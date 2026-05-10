@@ -166,6 +166,7 @@ const BoardTreasurerDashboardPage = lazy(() => import('../pages/BoardTreasurerDa
 const StrategicAnalyticsPage = lazy(() => import('../pages/StrategicAnalyticsPage'))
 const AdminAudiobooksPage = lazy(() => import('../pages/AdminAudiobooksPage'))
 const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
+const PredictiveAnalyticsPage = lazy(() => import("../pages/staff/PredictiveAnalyticsPage"))
 const AdminSettingsHubPage = lazy(() => import("../pages/AdminSettingsHubPage"))
 const BoardHubPage = lazy(() => import("../pages/BoardHubPage"))
 const LibraryHubPage = lazy(() => import("../pages/LibraryHubPage"))
@@ -370,6 +371,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/analytics" element={<Auth><AnalyticsDashboardPage /></Auth>} />
       <Route path="admin/analytics/sharing" element={<Auth><AdminSharingAnalyticsPage /></Auth>} />
       <Route path="admin/analytics/journeys" element={<RequireFeature feature="outreach_enabled"><Auth><JourneyAnalyticsDashboard /></Auth></RequireFeature>} />
+      <Route path="admin/analytics/predictive" element={<Auth><PredictiveAnalyticsPage /></Auth>} />
       <Route path="admin/legal" element={<RequireFeature feature="legal_services_enabled"><Auth><AdminLegalPage /></Auth></RequireFeature>} />
       <Route path="admin/compliance" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminComplianceDashboardPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/unified-compliance" element={<Navigate to="/staff/admin/compliance#audit" replace />} />
