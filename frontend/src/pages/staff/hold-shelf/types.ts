@@ -76,4 +76,36 @@ export interface MarkNotPickedUpResponse {
   next_hold?: { hold_id: number; patron_name: string; shelf_slot: string | null }
 }
 
-export type ViewMode = "pull-list" | "expiring"
+export type ViewMode = "pull-list" | "expiring" | "expired"
+
+
+export interface ExpiredHold {
+  hold_id: number
+  item_id: number
+  item_title: string
+  item_author: string | null
+  patron_name: string
+  patron_initials: string
+  shelf_slot: string | null
+  expires_at: string | null
+  patron_library_card: string | null
+  no_show_count: number
+}
+
+export interface ShelfSlotUpdateResponse {
+  hold_id: number
+  shelf_slot: string | null
+  message: string
+}
+
+export interface FulfillHoldResponse {
+  hold_id: number
+  status: string
+  message: string
+}
+
+export interface PatronOnWayToggleResponse {
+  hold_id: number
+  patron_on_way: boolean
+  message: string
+}

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { fetchApi } from "@/lib/api-client"
@@ -15,6 +15,9 @@ import type {
   MarkNotPickedUpResponse,
   PullListItem,
   ViewMode,
+  ShelfSlotUpdateResponse,
+  FulfillHoldResponse,
+  PatronOnWayToggleResponse,
 } from "../types"
 import { esc } from "../constants"
 
@@ -33,6 +36,7 @@ export function useHoldShelf() {
   const [batchAssigning, setBatchAssigning] = useState(false)
   const [pendingNotPickedUp, setPendingNotPickedUp] = useState<number | null>(null)
   const [pendingRequeue, setPendingRequeue] = useState<number | null>(null)
+  const [searchQuery, setSearchQuery] = useState("")
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
@@ -47,6 +51,44 @@ export function useHoldShelf() {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, token, user])
+
+  // --- Filtered items based on search query ---
+  const filteredPullList = useMemo(() => {
+    if (!pullList || !searchQuery.trim()) return pullList
+    const q = searchQuery.toLowerCase()
+    const filteredLocations = pullList.locations
+      .map((loc) => ({
+        ...loc,
+        items: loc.items.filter(
+          (item) =>
+            item.patron_name.toLowerCase().includes(q) ||
+            item.item_title.toLowerCase().includes(q)
+        ),
+        item_count: 0,
+      }))
+      .map((loc) => ({ ...loc, item_count: loc.items.length }))
+      .filter((loc) => loc.items.length > 0)
+
+    return {
+      ...pullList,
+      locations: filteredLocations,
+      total_items: filteredLocations.reduce((sum, loc) => sum + loc.items.length, 0),
+    }
+  }, [pullList, searchQuery])
+
+  // --- Expired holds: items from pullList where days_until_expiry < 0 ---
+  const expiredHolds = useMemo(() => {
+    if (!pullList) return []
+    const items: PullListItem[] = []
+    for (const loc of pullList.locations) {
+      for (const item of loc.items) {
+        if (item.days_until_expiry !== null && item.days_until_expiry < 0) {
+          items.push(item)
+        }
+      }
+    }
+    return items
+  }, [pullList])
 
   const loadPullList = async () => {
     if (!token) return
@@ -173,6 +215,92 @@ export function useHoldShelf() {
     }
   }
 
+  const handleUpdateShelfSlot = async (holdId: number, shelfSlot: string | null) => {
+    if (!token) return
+    setProcessingHoldId(holdId)
+    try {
+      const response = await fetchApi<ShelfSlotUpdateResponse>(
+        `/circulation/holds/${holdId}/shelf-slot`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ shelf_slot: shelfSlot || null }),
+        }
+      )
+      toast.success(response.message)
+      // Update local state to avoid full reload
+      if (pullList) {
+        const updated = { ...pullList }
+        for (const loc of updated.locations) {
+          for (const item of loc.items) {
+            if (item.hold_id === holdId) {
+              item.shelf_slot = response.shelf_slot
+            }
+          }
+        }
+        setPullList({ ...updated })
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to update shelf slot")
+    } finally {
+      setProcessingHoldId(null)
+    }
+  }
+
+  const handleFulfillHold = async (holdId: number) => {
+    if (!token) return
+    setProcessingHoldId(holdId)
+    try {
+      const response = await fetchApi<FulfillHoldResponse>(
+        `/circulation/holds/${holdId}/fulfill`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      toast.success(response.message)
+      await loadPullList()
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to mark hold as picked up")
+    } finally {
+      setProcessingHoldId(null)
+    }
+  }
+
+  const handleTogglePatronOnWay = async (holdId: number) => {
+    if (!token) return
+    setProcessingHoldId(holdId)
+    try {
+      const response = await fetchApi<PatronOnWayToggleResponse>(
+        `/circulation/holds/${holdId}/patron-on-way`,
+        {
+          method: "PATCH",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      toast.success(response.message)
+      // Update local state
+      if (pullList) {
+        const updated = { ...pullList }
+        for (const loc of updated.locations) {
+          for (const item of loc.items) {
+            if (item.hold_id === holdId) {
+              item.patron_on_way = response.patron_on_way
+            }
+          }
+        }
+        setPullList({ ...updated })
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to toggle patron on way")
+    } finally {
+      setProcessingHoldId(null)
+    }
+  }
+
   const handlePrintSlip = async (holdId: number) => {
     if (!token) return
     try {
@@ -202,7 +330,7 @@ export function useHoldShelf() {
             })
           : "N/A"
 
-        const qrUrl = "" // QR generation removed: patron codes must not be sent to third-party servers
+        const qrUrl = ""
 
         printWindow.document.write(`
           <html>
@@ -353,16 +481,19 @@ export function useHoldShelf() {
   return {
     // State
     pullList,
+    filteredPullList,
     isLoading,
     selectedLocation,
     capacityStatus,
     processingHoldId,
     viewMode,
     expiringHolds,
+    expiredHolds,
     batchAssigning,
     pendingNotPickedUp,
     pendingRequeue,
     authLoading,
+    searchQuery,
 
     // Derived
     onWayCount,
@@ -371,12 +502,16 @@ export function useHoldShelf() {
     // Setters
     setPendingNotPickedUp,
     setPendingRequeue,
+    setSearchQuery,
 
     // Handlers
     handleViewModeChange,
     handleMarkNotPickedUp,
     handleRequeue,
     handleBatchAssignSlots,
+    handleUpdateShelfSlot,
+    handleFulfillHold,
+    handleTogglePatronOnWay,
     handlePrintSlip,
     handlePrintLabels,
     handleLocationSelect,
