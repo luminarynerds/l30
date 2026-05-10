@@ -11,6 +11,7 @@ import { useAuth } from "../../../../contexts/AuthContext"
 import { fetchApi } from "../../../../api/fetchApi"
 import { useTranslation } from '@/i18n'
 import { ResetPasswordButton } from "./ResetPasswordButton"
+import { PatronTagsSection } from "./PatronTagsSection"
 
 interface PatronProfileTabProps {
   patron: PatronDetail
@@ -426,6 +427,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           </p>
         )}
       </div>
+
+      {/* Patron Tags */}
+      <PatronTagsSection patronId={patron.id} />
 
       {/* Family / Linked Accounts */}
       {isLoadingFamily ? (
