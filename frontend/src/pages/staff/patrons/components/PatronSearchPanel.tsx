@@ -2,10 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, useRef } from "react"
-import { Search, Filter, Loader2 } from "lucide-react"
+import { useState, useEffect, useRef } from "react"
+import { Search, Filter, Loader2, ChevronDown, ChevronUp, X } from "lucide-react"
 import { useAdaptiveDebounce } from "../../../../hooks/useAdaptiveDebounce"
 import type { StatusFilter } from "../types"
+import type { PatronAdvancedFilters, OverdueFilter } from "@/api/staff-api/patrons"
 import { useTranslation} from '@/i18n'
 
 interface PatronSearchPanelProps {
@@ -17,6 +18,10 @@ interface PatronSearchPanelProps {
   isSearching: boolean
   onPageChange?: (page: number) => void
   onDebouncedSearch?: (query: string) => void
+  advancedFilters: PatronAdvancedFilters
+  onAdvancedFiltersChange: (filters: PatronAdvancedFilters) => void
+  onClearAdvancedFilters: () => void
+  activeFilterCount: number
 }
 
 export function PatronSearchPanel({
@@ -28,8 +33,13 @@ export function PatronSearchPanel({
   isSearching,
   onPageChange,
   onDebouncedSearch,
+  advancedFilters,
+  onAdvancedFiltersChange,
+  onClearAdvancedFilters,
+  activeFilterCount,
 }: PatronSearchPanelProps) {
   const { t } = useTranslation()
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false)
   const hasTriggeredInitialDebounceRef = useRef(false)
   const onDebouncedSearchRef = useRef(onDebouncedSearch)
 
@@ -50,6 +60,25 @@ export function PatronSearchPanel({
       onDebouncedSearchRef.current(debouncedQuery)
     }
   }, [debouncedQuery])
+
+  const updateFilter = <K extends keyof PatronAdvancedFilters>(
+    key: K,
+    value: PatronAdvancedFilters[K] | undefined
+  ) => {
+    const next = { ...advancedFilters }
+    if (value === undefined || value === "") {
+      delete next[key]
+    } else {
+      next[key] = value
+    }
+    onAdvancedFiltersChange(next)
+    onPageChange?.(1)
+  }
+
+  const inputClasses =
+    "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+  const labelClasses =
+    "block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
@@ -99,6 +128,131 @@ export function PatronSearchPanel({
           </button>
         </div>
       </form>
+
+      {/* Advanced Filters Toggle */}
+      <div className="mt-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
+          className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream flex items-center gap-1 transition-colors"
+        >
+          {isAdvancedOpen ? (
+            <ChevronUp className="w-4 h-4" />
+          ) : (
+            <ChevronDown className="w-4 h-4" />
+          )}
+          {t('patronSearchPanel.advancedFilters')}
+          {activeFilterCount > 0 && (
+            <span className="ml-1 px-1.5 py-0.5 text-xs font-medium bg-lsc-orange text-white rounded-full">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
+        {activeFilterCount > 0 && (
+          <button
+            type="button"
+            onClick={onClearAdvancedFilters}
+            className="text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 flex items-center gap-0.5 transition-colors"
+          >
+            <X className="w-3 h-3" />
+            {t('patronSearchPanel.clearFilters')}
+          </button>
+        )}
+      </div>
+
+      {/* Advanced Filters Panel */}
+      {isAdvancedOpen && (
+        <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* Fines Balance Range */}
+          <div>
+            <label className={labelClasses}>{t('patronSearchPanel.finesMin')}</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={advancedFilters.finesMin ?? ""}
+              onChange={(e) =>
+                updateFilter("finesMin", e.target.value ? parseFloat(e.target.value) : undefined)
+              }
+              placeholder="0.00"
+              className={inputClasses}
+            />
+          </div>
+          <div>
+            <label className={labelClasses}>{t('patronSearchPanel.finesMax')}</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={advancedFilters.finesMax ?? ""}
+              onChange={(e) =>
+                updateFilter("finesMax", e.target.value ? parseFloat(e.target.value) : undefined)
+              }
+              placeholder="0.00"
+              className={inputClasses}
+            />
+          </div>
+
+          {/* Checkout Count Min */}
+          <div>
+            <label className={labelClasses}>{t('patronSearchPanel.checkoutCountMin')}</label>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={advancedFilters.checkoutCountMin ?? ""}
+              onChange={(e) =>
+                updateFilter("checkoutCountMin", e.target.value ? parseInt(e.target.value, 10) : undefined)
+              }
+              placeholder="0"
+              className={inputClasses}
+            />
+          </div>
+
+          {/* Has Overdue */}
+          <div>
+            <label className={labelClasses}>{t('patronSearchPanel.overdueItems')}</label>
+            <select
+              value={advancedFilters.hasOverdue ?? "all"}
+              onChange={(e) => {
+                const val = e.target.value as OverdueFilter
+                updateFilter("hasOverdue", val === "all" ? undefined : val)
+              }}
+              className={inputClasses}
+            >
+              <option value="all">{t('patronSearchPanel.overdueAll')}</option>
+              <option value="has_overdue">{t('patronSearchPanel.overdueYes')}</option>
+              <option value="no_overdue">{t('patronSearchPanel.overdueNo')}</option>
+            </select>
+          </div>
+
+          {/* Member Since */}
+          <div>
+            <label className={labelClasses}>{t('patronSearchPanel.memberSince')}</label>
+            <input
+              type="date"
+              value={advancedFilters.memberSinceFrom ?? ""}
+              onChange={(e) =>
+                updateFilter("memberSinceFrom", e.target.value || undefined)
+              }
+              className={inputClasses}
+            />
+          </div>
+
+          {/* Member Before */}
+          <div>
+            <label className={labelClasses}>{t('patronSearchPanel.memberBefore')}</label>
+            <input
+              type="date"
+              value={advancedFilters.memberSinceTo ?? ""}
+              onChange={(e) =>
+                updateFilter("memberSinceTo", e.target.value || undefined)
+              }
+              className={inputClasses}
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

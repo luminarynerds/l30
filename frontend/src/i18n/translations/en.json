@@ -7829,7 +7829,18 @@
     "allPatrons": "All Patrons",
     "activeOnly": "Active Only",
     "blockedOnly": "Blocked Only",
-    "search": "Search"
+    "search": "Search",
+    "advancedFilters": "Advanced Filters",
+    "clearFilters": "Clear Filters",
+    "finesMin": "Min Fines Balance",
+    "finesMax": "Max Fines Balance",
+    "checkoutCountMin": "Min Checkout Count",
+    "overdueItems": "Overdue Items",
+    "overdueAll": "Any",
+    "overdueYes": "Has Overdue",
+    "overdueNo": "No Overdue",
+    "memberSince": "Member Since",
+    "memberBefore": "Member Before"
   },
   "patronListTable": {
     "patrons": "Patrons",

@@ -113,6 +113,10 @@ export default function StaffPatronsPage(): React.ReactElement {
     sortDirection,
     updateSort,
     updatePatronInList,
+    advancedFilters,
+    activeFilterCount,
+    setAdvancedFilters,
+    clearAdvancedFilters,
   } = usePatronSearch(token, isAuthenticated)
 
   // Debounced search callback - triggers search when debounced query changes
@@ -287,6 +291,10 @@ export default function StaffPatronsPage(): React.ReactElement {
             isSearching={isSearching}
             onPageChange={setCurrentPage}
             onDebouncedSearch={handleDebouncedSearch}
+            advancedFilters={advancedFilters}
+            onAdvancedFiltersChange={setAdvancedFilters}
+            onClearAdvancedFilters={clearAdvancedFilters}
+            activeFilterCount={activeFilterCount}
           />
 
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

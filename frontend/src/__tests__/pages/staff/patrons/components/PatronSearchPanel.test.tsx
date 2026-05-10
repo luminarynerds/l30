@@ -7,6 +7,13 @@ import { describe, it, expect, vi } from "vitest"
 import { PatronSearchPanel } from "@/pages/staff/patrons/components/PatronSearchPanel"
 import { I18nProvider } from "@/i18n/I18nContext"
 
+const defaultAdvancedProps = {
+  advancedFilters: {},
+  onAdvancedFiltersChange: vi.fn(),
+  onClearAdvancedFilters: vi.fn(),
+  activeFilterCount: 0,
+}
+
 function renderPanel(searchQuery = "") {
   const onDebouncedSearch = vi.fn()
 
@@ -19,6 +26,7 @@ function renderPanel(searchQuery = "") {
       onSearch={vi.fn()}
       isSearching={false}
       onDebouncedSearch={onDebouncedSearch}
+      {...defaultAdvancedProps}
     />
     </I18nProvider>
   )
@@ -48,6 +56,7 @@ describe("PatronSearchPanel", () => {
           onSearch={vi.fn()}
           isSearching={false}
           onDebouncedSearch={onDebouncedSearch}
+          {...defaultAdvancedProps}
         />
       </I18nProvider>
     )
@@ -71,6 +80,7 @@ describe("PatronSearchPanel", () => {
           onSearch={vi.fn()}
           isSearching={false}
           onDebouncedSearch={initialCallback}
+          {...defaultAdvancedProps}
         />
       </I18nProvider>
     )
@@ -85,6 +95,7 @@ describe("PatronSearchPanel", () => {
           onSearch={vi.fn()}
           isSearching={false}
           onDebouncedSearch={nextCallback}
+          {...defaultAdvancedProps}
         />
       </I18nProvider>
     )
