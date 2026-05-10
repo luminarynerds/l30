@@ -104,6 +104,11 @@ export default function StaffCatalogingPage(): React.ReactElement {
         isSearchingZ3950={cataloging.isSearchingZ3950}
         onZ3950Search={cataloging.handleZ3950Search}
         onZ3950Import={cataloging.importZ3950Record}
+        selectedZ3950Record={cataloging.selectedZ3950Record}
+        onSelectZ3950Record={cataloging.selectZ3950Record}
+        onUseZ3950Field={cataloging.useZ3950Field}
+        onUseAllZ3950Data={cataloging.useAllZ3950Data}
+        onClearZ3950Selection={cataloging.clearZ3950Selection}
         isFetchingCover={cataloging.isFetchingCover}
         onFetchCover={cataloging.handleFetchCover}
         catalogImages={cataloging.catalogImages}
