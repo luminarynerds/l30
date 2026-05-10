@@ -245,6 +245,9 @@ export default function StaffCirculationPage(): React.ReactElement {
                   handleCheckout={(e) => checkout.handleCheckout(e, search.selectedPatron!.id, handleCheckoutRefresh)}
                   clearPatron={handleClearPatron}
                   checkoutInputRef={checkoutInputRef}
+                  checkoutError={checkout.checkoutError}
+                  onDismissError={checkout.clearCheckoutError}
+                  onShowErrorDetails={checkout.openProblemModal}
                 />
               )}
             </div>}
@@ -327,7 +330,7 @@ export default function StaffCirculationPage(): React.ReactElement {
         onCancel={() => renewal.setShowRenewConfirm(false)}
       />
 
-      {checkout.problemModal && search.selectedPatron && (
+      {checkout.showProblemModal && checkout.problemModal && search.selectedPatron && (
         <ProblemResolutionModal
           problem={checkout.problemModal}
           patronId={search.selectedPatron.id}
