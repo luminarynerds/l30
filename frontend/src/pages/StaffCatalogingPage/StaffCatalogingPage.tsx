@@ -113,6 +113,11 @@ export default function StaffCatalogingPage(): React.ReactElement {
         onFetchCover={cataloging.handleFetchCover}
         catalogImages={cataloging.catalogImages}
         onImagesChanged={cataloging.handleImagesChanged}
+        isStale={cataloging.isStale}
+        conflictData={cataloging.conflictData}
+        onForceSave={cataloging.onForceSave}
+        onReloadItem={cataloging.onReloadItem}
+        onCancelConflict={cataloging.onCancelConflict}
       />
 
       {/* Delete Confirmation */}

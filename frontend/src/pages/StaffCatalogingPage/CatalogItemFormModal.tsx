@@ -10,6 +10,8 @@ import CatalogImageUpload from "../../components/catalog/CatalogImageUpload"
 import { PrintableBarcode } from "../../components/print"
 import { X, Loader2, Search, Check, AlertCircle, ExternalLink, Image, RefreshCw, Library, Eye } from "lucide-react"
 import { ITEM_TYPES, ITEM_STATUSES, CATALOGING_DRAFT_KEY, emptyForm, type FormData } from "./constants"
+import ConflictWarning from "../../components/catalog/ConflictWarning"
+import type { ConflictData } from "../../hooks/useOptimisticLock"
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import Z3950PreviewPanel from "./Z3950PreviewPanel"
@@ -54,6 +56,13 @@ interface CatalogItemFormModalProps {
   // Images
   catalogImages: CatalogImageType[]
   onImagesChanged: () => void
+
+  // Optimistic locking
+  isStale: boolean
+  conflictData: ConflictData | null
+  onForceSave: () => void
+  onReloadItem: () => void
+  onCancelConflict: () => void
 }
 
 const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
@@ -86,6 +95,11 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
   onFetchCover,
   catalogImages,
   onImagesChanged,
+  isStale,
+  conflictData,
+  onForceSave,
+  onReloadItem,
+  onCancelConflict,
 // eslint-disable-next-line complexity
 }) => {
   const { token } = useAuth()
@@ -239,6 +253,16 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
           </div>
         )}
 
+
+        {/* Concurrent edit conflict warning */}
+        {isStale && conflictData && (
+          <ConflictWarning
+            conflictData={conflictData}
+            onForceSave={onForceSave}
+            onReload={onReloadItem}
+            onCancel={onCancelConflict}
+          />
+        )}
         <form onSubmit={onSubmit} className="p-6 space-y-4">
           {/* Draft restored notice */}
           {draftRestored && (
