@@ -14,7 +14,7 @@ import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
 import { getPatronStatistics, type PatronStatistics } from "../api/api"
 import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType } from "../api/staff-api"
-import { Barcode, Bell, RefreshCw, Loader2 } from "lucide-react"
+import { Barcode, Bell, RefreshCw, Loader2, CreditCard, Calendar, Clock, Copy, Shield } from "lucide-react"
 import toast from "react-hot-toast"
 import { filterPatronsByAlertStatus } from "./staff/patrons/utils/patronFilters"
 
@@ -348,6 +348,97 @@ export default function StaffPatronsPage(): React.ReactElement {
                           <RefreshCw className="w-5 h-5" />
                         )}
                       </button>
+                    </div>
+
+                    {/* Patron Info Bar */}
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                      {/* Status Badge */}
+                      {selectedPatron.patron_status && (
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
+                          {
+                            active: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+                            suspended: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+                            blocked: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+                            deceased: "bg-gray-100 text-gray-600 dark:bg-gray-800/50 dark:text-gray-400",
+                          }[selectedPatron.patron_status] || ""
+                        }`}>
+                          <Shield className="w-3 h-3" />
+                          {selectedPatron.patron_status.charAt(0).toUpperCase() + selectedPatron.patron_status.slice(1)}
+                        </span>
+                      )}
+
+                      {/* Library Card Number */}
+                      {selectedPatron.library_card && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70">
+                          <CreditCard className="w-3 h-3" />
+                          <span className="font-mono">{selectedPatron.library_card}</span>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(selectedPatron.library_card!)
+                              toast.success(t("staffPatrons.cardCopied", "Card number copied"))
+                            }}
+                            className="ml-0.5 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                            title="Copy card number"
+                          >
+                            <Copy className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+
+                      {/* Card Type */}
+                      {selectedPatron.card_type && (
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                          selectedPatron.card_type === "temporary"
+                            ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                            : "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                        }`}>
+                          {selectedPatron.card_type.charAt(0).toUpperCase() + selectedPatron.card_type.slice(1)}
+                        </span>
+                      )}
+
+                      {/* Card Expiry */}
+                      {selectedPatron.card_expires_at && (() => {
+                        const expiryDate = new Date(selectedPatron.card_expires_at!)
+                        const daysUntilExpiry = Math.ceil((expiryDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                        const isExpiringSoon = daysUntilExpiry <= 30 && daysUntilExpiry > 0
+                        const isExpired = daysUntilExpiry <= 0
+                        return (
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
+                            isExpired
+                              ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                              : isExpiringSoon
+                                ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                                : "bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70"
+                          }`}>
+                            <Calendar className="w-3 h-3" />
+                            {isExpired ? "Expired" : `Exp ${expiryDate.toLocaleDateString()}`}
+                          </span>
+                        )
+                      })()}
+
+                      {/* Member Since */}
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70">
+                        <Calendar className="w-3 h-3" />
+                        Member since {new Date(selectedPatron.created_at).toLocaleDateString()}
+                      </span>
+
+                      {/* Last Login */}
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70">
+                        <Clock className="w-3 h-3" />
+                        {selectedPatron.last_login
+                          ? (() => {
+                              const diff = Date.now() - new Date(selectedPatron.last_login).getTime()
+                              const minutes = Math.floor(diff / 60000)
+                              const hours = Math.floor(diff / 3600000)
+                              const days = Math.floor(diff / 86400000)
+                              if (minutes < 1) return "Active now"
+                              if (minutes < 60) return `${minutes}m ago`
+                              if (hours < 24) return `${hours}h ago`
+                              if (days < 30) return `${days}d ago`
+                              return `${Math.floor(days / 30)}mo ago`
+                            })()
+                          : "Never logged in"}
+                      </span>
                     </div>
 
                     {/* Tab Navigation */}
