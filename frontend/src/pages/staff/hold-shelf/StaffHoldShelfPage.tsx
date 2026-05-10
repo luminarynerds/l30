@@ -11,31 +11,40 @@ import { ViewModeTabs } from "./components/ViewModeTabs"
 import { CapacityWarning } from "./components/CapacityWarning"
 import { StatsBar } from "./components/StatsBar"
 import { LocationFilter } from "./components/LocationFilter"
+import { SearchBar } from "./components/SearchBar"
 import { ExpiringHoldsView } from "./components/ExpiringHoldsView"
+import { ExpiredHoldsSectionView } from "./components/ExpiredHoldsView"
 import { PullListView } from "./components/PullListView"
 import { EmptyState } from "./components/EmptyState"
 
 export default function StaffHoldShelfPage(): React.ReactElement {
   const {
     pullList,
+    filteredPullList,
     isLoading,
     selectedLocation,
     capacityStatus,
     processingHoldId,
     viewMode,
     expiringHolds,
+    expiredHolds,
     batchAssigning,
     pendingNotPickedUp,
     pendingRequeue,
     authLoading,
+    searchQuery,
     onWayCount,
     noShowCount,
     setPendingNotPickedUp,
     setPendingRequeue,
+    setSearchQuery,
     handleViewModeChange,
     handleMarkNotPickedUp,
     handleRequeue,
     handleBatchAssignSlots,
+    handleUpdateShelfSlot,
+    handleFulfillHold,
+    handleTogglePatronOnWay,
     handlePrintSlip,
     handlePrintLabels,
     handleLocationSelect,
@@ -49,6 +58,8 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     )
   }
 
+  const displayList = filteredPullList || pullList
+
   return (
     <AdminShell title="Smart Hold Shelf">
         <div className="p-8">
@@ -60,6 +71,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           <ViewModeTabs
             viewMode={viewMode}
             onViewModeChange={handleViewModeChange}
+            expiredCount={expiredHolds.length}
           />
 
           {capacityStatus && (
@@ -67,19 +79,19 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           )}
 
           {viewMode === "pull-list" && pullList && (
-            <StatsBar
-              pullList={pullList}
-              onWayCount={onWayCount}
-              noShowCount={noShowCount}
-            />
-          )}
-
-          {viewMode === "pull-list" && pullList && (
-            <LocationFilter
-              pullList={pullList}
-              selectedLocation={selectedLocation}
-              onLocationSelect={handleLocationSelect}
-            />
+            <>
+              <StatsBar
+                pullList={pullList}
+                onWayCount={onWayCount}
+                noShowCount={noShowCount}
+              />
+              <SearchBar value={searchQuery} onChange={setSearchQuery} />
+              <LocationFilter
+                pullList={pullList}
+                selectedLocation={selectedLocation}
+                onLocationSelect={handleLocationSelect}
+              />
+            </>
           )}
 
           {/* Main Content */}
@@ -94,15 +106,40 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               onRequeue={handleRequeue}
               onMarkNotPickedUp={handleMarkNotPickedUp}
             />
-          ) : pullList ? (
-            <PullListView
-              pullList={pullList}
-              processingHoldId={processingHoldId}
-              onPrintSlip={handlePrintSlip}
-              onPrintLabels={handlePrintLabels}
-              onRequeue={handleRequeue}
-              onMarkNotPickedUp={handleMarkNotPickedUp}
-            />
+          ) : viewMode === "expired" ? (
+            expiredHolds.length > 0 ? (
+              <ExpiredHoldsSectionView
+                expiredHolds={expiredHolds}
+                processingHoldId={processingHoldId}
+                onRequeue={handleRequeue}
+                onMarkNotPickedUp={handleMarkNotPickedUp}
+              />
+            ) : (
+              <EmptyState />
+            )
+          ) : displayList ? (
+            <>
+              <PullListView
+                pullList={displayList}
+                processingHoldId={processingHoldId}
+                onPrintSlip={handlePrintSlip}
+                onPrintLabels={handlePrintLabels}
+                onRequeue={handleRequeue}
+                onMarkNotPickedUp={handleMarkNotPickedUp}
+                onUpdateShelfSlot={handleUpdateShelfSlot}
+                onFulfillHold={handleFulfillHold}
+                onTogglePatronOnWay={handleTogglePatronOnWay}
+              />
+              {/* Show expired holds at bottom of pull list view too */}
+              {expiredHolds.length > 0 && (
+                <ExpiredHoldsSectionView
+                  expiredHolds={expiredHolds}
+                  processingHoldId={processingHoldId}
+                  onRequeue={handleRequeue}
+                  onMarkNotPickedUp={handleMarkNotPickedUp}
+                />
+              )}
+            </>
           ) : (
             <EmptyState />
           )}

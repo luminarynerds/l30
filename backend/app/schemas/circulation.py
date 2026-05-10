@@ -300,3 +300,30 @@ class OnWayCancelResponse(BaseModel):
     hold_id: int
     patron_on_way: bool
     message: str
+
+
+
+class ShelfSlotUpdateRequest(BaseModel):
+    """Request to manually update a hold's shelf slot assignment."""
+    shelf_slot: str | None = None
+
+
+class ShelfSlotUpdateResponse(BaseModel):
+    """Response after updating a hold's shelf slot."""
+    hold_id: int
+    shelf_slot: str | None = None
+    message: str
+
+
+class FulfillHoldResponse(BaseModel):
+    """Response after marking a hold as picked up / fulfilled."""
+    hold_id: int
+    status: str
+    message: str
+
+
+class StaffPatronOnWayToggleResponse(BaseModel):
+    """Response after staff toggles patron-on-way flag."""
+    hold_id: int
+    patron_on_way: bool
+    message: str
