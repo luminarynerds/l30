@@ -4,7 +4,7 @@ import re
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, JSON
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -80,6 +80,8 @@ class User(Base):
 
     role = Column(SQLEnum(UserRole, values_callable=lambda x: [e.value for e in x]), default=UserRole.PATRON, nullable=False, index=True)
     staff_role = Column(String(50), nullable=True)  # 'front_desk', 'cataloger', 'youth_services', 'manager'
+    dashboard_functions = Column(JSON, nullable=True)  # e.g. ["front_desk", "board_ops"]
+    dashboard_tone = Column(String(20), nullable=False, server_default="standard")  # calm, standard, full
     is_active = Column(Boolean, default=True, nullable=False, index=True)
 
     # Patron status for lifecycle management (keeps is_active for backwards compatibility)
