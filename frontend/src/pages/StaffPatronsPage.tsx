@@ -14,7 +14,7 @@ import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
 import { getPatronStatistics, type PatronStatistics } from "../api/api"
 import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType } from "../api/staff-api"
-import { Barcode, Bell } from "lucide-react"
+import { Barcode, Bell, RefreshCw, Loader2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { filterPatronsByAlertStatus } from "./staff/patrons/utils/patronFilters"
 
@@ -125,6 +125,8 @@ export default function StaffPatronsPage(): React.ReactElement {
     setSelectedPatron,
     familyData,
     selectPatron,
+    refreshPatron,
+    isRefreshing,
   } = usePatronDetail(token)
 
   // Load activity data when history tab is active
@@ -334,6 +336,18 @@ export default function StaffPatronsPage(): React.ReactElement {
                         </h2>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{selectedPatron.email}</p>
                       </div>
+                      <button
+                        onClick={refreshPatron}
+                        disabled={isRefreshing}
+                        className="p-2 rounded-lg border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors disabled:opacity-50"
+                        title="Refresh patron data"
+                      >
+                        {isRefreshing ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : (
+                          <RefreshCw className="w-5 h-5" />
+                        )}
+                      </button>
                     </div>
 
                     {/* Tab Navigation */}

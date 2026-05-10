@@ -29,6 +29,7 @@ interface UsePatronDetailReturn {
   editForm: Partial<Patron>
   isSaving: boolean
   isTogglingBlock: boolean
+  isRefreshing: boolean
   setSelectedPatron: (patron: PatronDetail | null) => void
   setActiveTab: (tab: "profile" | "checkouts" | "holds" | "fines" | "history" | "communication") => void
   setIsEditing: (editing: boolean) => void
@@ -36,6 +37,7 @@ interface UsePatronDetailReturn {
   selectPatron: (patron: Patron) => Promise<void>
   setIsSaving: (saving: boolean) => void
   setIsTogglingBlock: (toggling: boolean) => void
+  refreshPatron: () => Promise<void>
 }
 
 export function usePatronDetail(token: string | null): UsePatronDetailReturn {
@@ -47,6 +49,7 @@ export function usePatronDetail(token: string | null): UsePatronDetailReturn {
   const [editForm, setEditForm] = useState<Partial<Patron>>({})
   const [isSaving, setIsSaving] = useState(false)
   const [isTogglingBlock, setIsTogglingBlock] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
 
   const selectPatron = useCallback(
     async (patron: Patron) => {
@@ -88,6 +91,42 @@ export function usePatronDetail(token: string | null): UsePatronDetailReturn {
     [token]
   )
 
+  const refreshPatron = useCallback(
+    async () => {
+      if (!token || !selectedPatron) return
+      setIsRefreshing(true)
+
+      try {
+        const [patronData, checkouts, holds, family] = await Promise.all([
+          getPatron(token, selectedPatron.id),
+          getPatronCheckouts(token, selectedPatron.id),
+          getPatronHolds(token, selectedPatron.id),
+          getPatronFamily(token, selectedPatron.id),
+        ])
+
+        setSelectedPatron({
+          ...patronData,
+          checkouts,
+          holds,
+          fines: [],
+          reading_history: [],
+        })
+        setFamilyData(family)
+        setEditForm({
+          first_name: patronData.first_name,
+          last_name: patronData.last_name,
+          phone: patronData.phone,
+          address: patronData.address,
+        })
+      } catch {
+        toast.error("Failed to refresh patron details")
+      } finally {
+        setIsRefreshing(false)
+      }
+    },
+    [token, selectedPatron]
+  )
+
   return {
     selectedPatron,
     isLoadingPatron,
@@ -104,5 +143,7 @@ export function usePatronDetail(token: string | null): UsePatronDetailReturn {
     selectPatron,
     setIsSaving,
     setIsTogglingBlock,
+    refreshPatron,
+    isRefreshing,
   }
 }
