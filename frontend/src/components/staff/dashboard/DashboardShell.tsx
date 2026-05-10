@@ -9,7 +9,7 @@ import { useDashboardProfile } from '@/hooks/useDashboardProfile'
 import { updateDashboardProfile, DashboardFunction, DashboardTone } from '@/api/staff-api/dashboard-profile'
 import { useAuth } from '@/contexts/AuthContext'
 import RoleSwitcher from './RoleSwitcher'
-import ToneToggle from './ToneToggle'
+import DashboardSettings from './DashboardSettings'
 
 const FrontDeskDashboard = lazy(() => import('./dashboards/FrontDeskDashboard'))
 const BoardOpsDashboard = lazy(() => import('./dashboards/BoardOpsDashboard'))
@@ -38,7 +38,7 @@ function DashboardSpinner() {
 
 export default function DashboardShell() {
   const { token } = useAuth()
-  const { profile, isLoading } = useDashboardProfile()
+  const { profile, isLoading, saveProfile } = useDashboardProfile()
   const [activeFunction, setActiveFunction] = useState<DashboardFunction | null>(null)
 
   const functions = profile?.dashboard_functions ?? []
@@ -53,6 +53,13 @@ export default function DashboardShell() {
     })
   }, [token, functions])
 
+  const handleSettingsSave = useCallback(async (newFunctions: DashboardFunction[], newTone: DashboardTone) => {
+    await saveProfile({ dashboard_functions: newFunctions, dashboard_tone: newTone })
+    if (!newFunctions.includes(currentFunction)) {
+      setActiveFunction(newFunctions[0])
+    }
+  }, [saveProfile, currentFunction])
+
   if (isLoading) return <DashboardSpinner />
 
   return (
@@ -65,7 +72,11 @@ export default function DashboardShell() {
         />
         <div className="flex-1 min-w-0 space-y-4">
           <div className="flex items-center justify-end">
-            <ToneToggle />
+            <DashboardSettings
+              currentFunctions={functions}
+              currentTone={profile?.dashboard_tone ?? 'standard'}
+              onSave={handleSettingsSave}
+            />
           </div>
           <Suspense fallback={<DashboardSpinner />}>
             <ActiveDashboard />
