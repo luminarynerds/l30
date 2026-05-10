@@ -31,6 +31,7 @@ from ...schemas.user import UserResponse, UserListResponse
 
 from .auth import get_current_user
 from .dependencies import require_admin
+from ...services.reports.cache_invalidator import invalidate_patron_reports
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -515,6 +516,10 @@ async def create_user(
 
     await db.commit()
     await db.refresh(user)
+
+    # Invalidate patron report cache after new user creation
+    await invalidate_patron_reports()
+
     return user
 
 
