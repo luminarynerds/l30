@@ -43,6 +43,12 @@ export interface Patron {
   estate_followup_required?: boolean
   last_login?: string | null
   card_type?: string | null
+  date_of_birth?: string | null
+  preferred_contact_method?: "email" | "phone" | "mail" | null
+  language_preference?: string | null
+  accessibility_needs?: string | null
+  emergency_contact_name?: string | null
+  emergency_contact_phone?: string | null
 }
 
 export interface PatronSearchResult {
