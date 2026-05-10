@@ -81,17 +81,22 @@ if git diff --cached --name-only | grep -q "frontend/"; then
     cd frontend
   fi
 
-  # Run unit accessibility tests
-  echo "📋 Running jest-axe unit tests..."
-  npm run test:a11y -- --run 2>&1
-
-  A11Y_TEST_EXIT=$?
-
-  if [ $A11Y_TEST_EXIT -ne 0 ]; then
-    echo "❌ Accessibility unit tests failed!"
-    CHECKS_FAILED=1
+  # Skip if node_modules not installed (containerized dev environment)
+  if [ ! -d "node_modules" ]; then
+    echo "⏭️  Skipping accessibility tests (node_modules not installed on host)"
   else
-    echo "✅ Accessibility tests passed!"
+    # Run unit accessibility tests
+    echo "📋 Running jest-axe unit tests..."
+    npm run test:a11y -- --run 2>&1
+
+    A11Y_TEST_EXIT=$?
+
+    if [ $A11Y_TEST_EXIT -ne 0 ]; then
+      echo "❌ Accessibility unit tests failed!"
+      CHECKS_FAILED=1
+    else
+      echo "✅ Accessibility tests passed!"
+    fi
   fi
 
   # Return to original directory
