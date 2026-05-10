@@ -4,7 +4,7 @@
  */
 import { fetchApi } from '@/lib/api-client'
 
-export type DashboardFunction = 'front_desk' | 'board_ops' | 'board_president'
+export type DashboardFunction = 'front_desk' | 'board_ops' | 'board_president' | 'kids_services'
 export type DashboardTone = 'calm' | 'standard' | 'full'
 
 export interface DashboardProfile {

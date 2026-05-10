@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { ClipboardList, Briefcase, Gavel } from 'lucide-react'
+import { ClipboardList, Briefcase, Gavel, Baby } from 'lucide-react'
 
-type DashboardFunction = 'front_desk' | 'board_ops' | 'board_president'
+type DashboardFunction = 'front_desk' | 'board_ops' | 'board_president' | 'kids_services'
 type DashboardTone = 'calm' | 'standard' | 'full'
 
 interface DashboardProfileUpdate {
@@ -22,6 +22,7 @@ const FUNCTION_OPTIONS: { id: DashboardFunction; label: string; sub: string; ico
   { id: 'front_desk', label: 'Public service', sub: 'Circ, reference, programs', icon: <ClipboardList className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" /> },
   { id: 'board_ops', label: 'Board / governance', sub: 'Trustees, secretary', icon: <Gavel className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" /> },
   { id: 'board_president', label: 'Board president / chair', sub: 'Sign-offs, meeting prep', icon: <Briefcase className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" /> },
+  { id: 'kids_services', label: 'Kids & teen services', sub: 'Programs, storytime, reading', icon: <Baby className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" /> },
 ]
 
 const TONE_OPTIONS: { id: DashboardTone; label: string; sub: string }[] = [

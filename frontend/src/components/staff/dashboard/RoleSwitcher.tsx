@@ -2,14 +2,15 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { ClipboardList, Gavel, Briefcase } from 'lucide-react'
+import { ClipboardList, Gavel, Briefcase, Baby } from 'lucide-react'
 
-type DashboardFunction = 'front_desk' | 'board_ops' | 'board_president'
+type DashboardFunction = 'front_desk' | 'board_ops' | 'board_president' | 'kids_services'
 
 const FUNCTION_META: Record<DashboardFunction, { label: string; icon: React.ReactNode }> = {
   front_desk: { label: 'Front Desk', icon: <ClipboardList className="w-5 h-5" aria-hidden="true" /> },
   board_ops: { label: 'Board', icon: <Gavel className="w-5 h-5" aria-hidden="true" /> },
   board_president: { label: 'President', icon: <Briefcase className="w-5 h-5" aria-hidden="true" /> },
+  kids_services: { label: 'Kids', icon: <Baby className="w-5 h-5" aria-hidden="true" /> },
 }
 
 interface Props {
