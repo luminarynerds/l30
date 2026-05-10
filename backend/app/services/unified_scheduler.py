@@ -83,6 +83,9 @@ class ScheduleType(str, Enum):
     EDI_POLLING = "edi_polling"
     EDI_RETRY = "edi_retry"
 
+    # Collection weeding
+    WEEDING_ANALYSIS = "weeding_analysis"
+
 
 @dataclass
 class ScheduleConfig:

@@ -22,6 +22,7 @@ import * as weedingApi from "../api/weeding-api"
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
+import WeedingScheduleSettings from '../components/WeedingScheduleSettings'
 
 // ============ Constants ============
 
@@ -139,6 +140,11 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
         <p className="font-medium mb-1">No weeding data available yet</p>
         <p className="text-sm">Run a Smart Analysis to generate weeding candidates and dashboard metrics.</p>
       </div>
+
+      {/* Schedule Settings */}
+      <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
+        <WeedingScheduleSettings token={token} onRunAnalysis={handleRunAnalysis} />
+      </div>
     </div>
   )
 
@@ -226,6 +232,11 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
           </p>
         </div>
       )}
+
+      {/* Schedule Settings */}
+      <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
+        <WeedingScheduleSettings token={token} onRunAnalysis={handleRunAnalysis} />
+      </div>
     </div>
   )
 }
