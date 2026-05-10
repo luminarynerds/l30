@@ -134,6 +134,22 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       .filter(Boolean) as MenuItem[]
   }, [favoritePaths, filteredCategories])
 
+  // Prune stale favorites that no longer exist in the menu
+  useEffect(() => {
+    if (favoritePaths.length === 0) return
+    const validPaths = new Set(
+      filteredCategories.flatMap((cat) => {
+        if (cat.items) return cat.items.map((i) => i.path)
+        if (cat.subGroups) return cat.subGroups.flatMap((sg) => sg.items.map((i) => i.path))
+        return []
+      }),
+    )
+    const cleaned = favoritePaths.filter((p) => validPaths.has(p))
+    if (cleaned.length < favoritePaths.length) {
+      setFavoritePaths(cleaned)
+    }
+  }, [filteredCategories]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const [showFullNav, setShowFullNav] = usePersistedState<boolean>(
     'staff-sidebar-show-full-nav',
     true,

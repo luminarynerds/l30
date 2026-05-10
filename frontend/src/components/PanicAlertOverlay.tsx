@@ -37,7 +37,7 @@ export default function PanicAlertOverlay() {
 
   const isManager = user && MANAGER_ROLES.includes(user.role)
 
-  // Poll for active alerts every 5 seconds
+  // Poll for active alerts: 5s when alerts active, 15s when idle
   useEffect(() => {
     if (!isAuthenticated || !isManager) return
 
@@ -51,12 +51,13 @@ export default function PanicAlertOverlay() {
     }
 
     poll()
-    pollIntervalRef.current = setInterval(poll, 5000)
+    const interval = activeAlerts.length > 0 ? 5000 : 15000
+    pollIntervalRef.current = setInterval(poll, interval)
 
     return () => {
       if (pollIntervalRef.current) clearInterval(pollIntervalRef.current)
     }
-  }, [isAuthenticated, isManager])
+  }, [isAuthenticated, isManager, activeAlerts.length])
 
   // Trigger alarm when NEW alerts appear
   useEffect(() => {
