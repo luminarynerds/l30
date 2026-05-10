@@ -12,8 +12,8 @@ import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
-import { getPatronStatistics, type PatronStatistics, renewCheckout, returnItem } from "../api/api"
-import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts } from "../api/staff-api"
+import { getPatronStatistics, type PatronStatistics, renewCheckout, returnItem, cancelHold } from "../api/api"
+import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds } from "../api/staff-api"
 import { Barcode, Bell, RefreshCw, Loader2, CreditCard, Calendar, Clock, Copy, Shield } from "lucide-react"
 import toast from "react-hot-toast"
 import { filterPatronsByAlertStatus } from "./staff/patrons/utils/patronFilters"
@@ -194,6 +194,26 @@ export default function StaffPatronsPage(): React.ReactElement {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated, user, navigate])
+
+  // Refresh holds for the currently selected patron without resetting the view
+  const refreshHolds = useCallback(async () => {
+    if (!token || !selectedPatron) return
+    try {
+      const holds = await getPatronHolds(token, selectedPatron.id)
+      setSelectedPatron({ ...selectedPatron, holds })
+    } catch {
+      // Silently fail -- the stale data is still visible
+    }
+  }, [token, selectedPatron, setSelectedPatron])
+
+  // Hold action callbacks
+  const handleCancelHold = useCallback(async (holdId: number) => {
+    if (!token) return
+    await cancelHold(token, holdId, "Cancelled by staff")
+    toast.success("Hold cancelled")
+    await refreshHolds()
+  }, [token, refreshHolds])
+
 
   // Refetch checkouts for the selected patron and update state
   const refreshCheckouts = useCallback(async () => {
@@ -529,7 +549,12 @@ export default function StaffPatronsPage(): React.ReactElement {
                       />
                     )}
 
-                    {activeTab === "holds" && <PatronHoldsTab holds={selectedPatron.holds || []} />}
+                    {activeTab === "holds" && (
+                      <PatronHoldsTab
+                        holds={selectedPatron.holds || []}
+                        onCancelHold={handleCancelHold}
+                      />
+                    )}
 
                     {activeTab === "fines" && <PatronFinesTab selectedPatron={selectedPatron} />}
 
