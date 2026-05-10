@@ -24,6 +24,7 @@ from ....core.security import (
 from ....models.user import User, UserRole
 from ....schemas.user import MessageResponse, UserCreate, UserResponse
 from .helpers import generate_temp_card, get_current_user
+from ....services.reports.cache_invalidator import invalidate_patron_reports
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -83,6 +84,8 @@ async def register(
     await db.refresh(user)
     # Set explicitly to avoid lazy-load MissingGreenlet error in async serialization
 
+    # Invalidate patron report cache after new registration
+    await invalidate_patron_reports()
 
     # Auto-detect residency if zip code is available
     if user.zip_code:
