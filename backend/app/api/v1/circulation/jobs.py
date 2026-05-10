@@ -47,7 +47,7 @@ async def process_expired_holds_endpoint(
     advances the hold queue for each affected item.
     """
     if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=403, detail="This action requires a staff account. Please ask a librarian for help.")
 
     expired_count = await process_expired_holds(db)
     await db.commit()
@@ -229,7 +229,7 @@ async def resolve_checkout_problem(
     # Get patron_id from input_data (frontend sends it)
     patron_id = request.input_data.get("patron_id") if request.input_data else None
     if not patron_id:
-        raise HTTPException(status_code=400, detail="patron_id required in input_data")
+        raise HTTPException(status_code=400, detail="A patron account is needed to complete this action. Please select a patron.")
 
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 

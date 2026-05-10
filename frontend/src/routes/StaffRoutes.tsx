@@ -107,6 +107,7 @@ const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagemen
 const StaffReferenceChatPage = lazy(() => import('../pages/StaffReferenceChatPage'))
 const UnifiedReportsPage = lazy(() => import('../pages/UnifiedReportsPage'))
 const CustomReportBuilderPage = lazy(() => import('../pages/staff/CustomReportBuilderPage'))
+const ReportAuditLogPage = lazy(() => import('../pages/staff/ReportAuditLogPage'))
 const StaffHomepageManagerPage = lazy(() => import('../pages/StaffHomepageManagerPage'))
 const StaffAmasPage = lazy(() => import('../pages/StaffAmasPage'))
 const StaffBookClubsPage = lazy(() => import('../pages/StaffBookClubsPage'))
@@ -315,6 +316,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="print" element={<RequireFeature feature="printing_enabled"><Auth><StaffPrintManagementPage /></Auth></RequireFeature>} />
       <Route path="reports/unified" element={<Auth><UnifiedReportsPage /></Auth>} />
       <Route path="custom-reports" element={<Auth><CustomReportBuilderPage /></Auth>} />
+      <Route path="reports/audit-log" element={<Auth><ReportAuditLogPage /></Auth>} />
       <Route path="reference-chat" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffReferenceChatPage /></Auth></RequireFeature>} />
       <Route path="support" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffSupportAgentPage /></Auth></RequireFeature>} />
       <Route path="support/tickets" element={<RequireFeature feature="ai_tools_enabled"><Auth><SupportTicketsPage /></Auth></RequireFeature>} />
