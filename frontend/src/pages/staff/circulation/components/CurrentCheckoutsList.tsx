@@ -2,10 +2,53 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Book, Calendar, AlertTriangle, Loader2 } from "lucide-react"
+import { useState } from "react"
+import { Book, Calendar, AlertTriangle, Loader2, Info, DollarSign, Clock } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { formatDate, isOverdue } from "../types"
 import type { Patron, PatronCheckout } from "../types"
+
+const DAILY_FINE_RATE = 0.25
+const MAX_FINE_PER_ITEM = 10.0
+
+function getDaysOverdue(dueDate: string): number {
+  const due = new Date(dueDate)
+  const now = new Date()
+  const diffMs = now.getTime() - due.getTime()
+  return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)))
+}
+
+function getDaysUntilDue(dueDate: string): number {
+  const due = new Date(dueDate)
+  const now = new Date()
+  const diffMs = due.getTime() - now.getTime()
+  return Math.ceil(diffMs / (1000 * 60 * 60 * 24))
+}
+
+function calculateFine(dueDate: string): number {
+  const days = getDaysOverdue(dueDate)
+  if (days <= 0) return 0
+  return Math.min(days * DAILY_FINE_RATE, MAX_FINE_PER_ITEM)
+}
+
+function isDueToday(dueDate: string): boolean {
+  const due = new Date(dueDate)
+  const now = new Date()
+  return (
+    due.getFullYear() === now.getFullYear() &&
+    due.getMonth() === now.getMonth() &&
+    due.getDate() === now.getDate()
+  )
+}
+
+function isDueSoon(dueDate: string): boolean {
+  const days = getDaysUntilDue(dueDate)
+  return days > 0 && days <= 3
+}
+
+function formatCurrency(amount: number): string {
+  return `$${amount.toFixed(2)}`
+}
 
 interface CurrentCheckoutsListProps {
   selectedPatron: Patron
@@ -23,6 +66,13 @@ export function CurrentCheckoutsList({
   onRenewAllClick,
 }: CurrentCheckoutsListProps): React.ReactElement {
   const { t } = useTranslation()
+  const [showFineInfo, setShowFineInfo] = useState(false)
+
+  const overdueCheckouts = patronCheckouts.filter((c) => isOverdue(c.due_date))
+  const totalProjectedFines = overdueCheckouts.reduce(
+    (sum, c) => sum + calculateFine(c.due_date),
+    0
+  )
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
@@ -47,24 +97,98 @@ export function CurrentCheckoutsList({
           ? 'Loading checkouts...'
           : `${patronCheckouts.length} ${patronCheckouts.length === 1 ? 'item' : 'items'} checked out`}
       </div>
+      {/* Fine projection summary */}
+      {!loadingCheckouts && overdueCheckouts.length > 0 && (
+        <div className="flex items-center gap-2 mb-3 p-2 md:p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40">
+          <DollarSign className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
+          <p className="text-xs md:text-sm text-red-700 dark:text-red-300 flex-1">
+            <span className="font-medium">
+              {overdueCheckouts.length} overdue {overdueCheckouts.length === 1 ? 'item' : 'items'}
+            </span>
+            {' '}&mdash; projected fines if unreturned: <span className="font-semibold">{formatCurrency(totalProjectedFines)}</span>
+          </p>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowFineInfo((v) => !v)}
+              className="p-0.5 rounded-full text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-800/30 transition-colors"
+              aria-label="Fine rate information"
+              aria-expanded={showFineInfo}
+            >
+              <Info className="w-3.5 h-3.5" />
+            </button>
+            {showFineInfo && (
+              <div className="absolute right-0 top-6 z-10 w-56 p-2.5 rounded-lg bg-lsc-white dark:bg-earth-700 shadow-lg border border-lsc-border dark:border-earth-600 text-xs text-lsc-dark/80 dark:text-lsc-cream/80">
+                <p className="font-medium mb-1">Fine policy</p>
+                <p>{formatCurrency(DAILY_FINE_RATE)}/day per overdue item</p>
+                <p>Maximum {formatCurrency(MAX_FINE_PER_ITEM)} per item</p>
+                <p className="mt-1 text-lsc-dark/60 dark:text-lsc-cream/60">Fines accrue daily after the due date. Actual charges may vary by item type.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       {loadingCheckouts ? (
         <div className="flex items-center justify-center py-6 md:py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
       ) : patronCheckouts.length === 0 ? (
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-6 md:py-8 text-sm md:text-base">{t('staffCirculation.noItemsCheckedOut')}</p>
       ) : (
         <div className="space-y-2 md:space-y-3">
-          {patronCheckouts.map((checkout) => (
-            <div key={checkout.id} className={`flex items-start gap-2 md:gap-3 p-2 md:p-3 rounded-xl md:rounded-xl ${isOverdue(checkout.due_date) ? "bg-lsc-cream dark:bg-lsc-dark/20" : "bg-lsc-cream dark:bg-lsc-brown/50"}`}>
-              <Book className={`w-4 h-4 md:w-5 md:h-5 mt-0.5 flex-shrink-0 ${isOverdue(checkout.due_date) ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={checkout.item_title || "Unknown Item"}>{checkout.item_title || "Unknown Item"}</p>
-                {checkout.item_author && <p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${checkout.item_author}`}>by {checkout.item_author}</p>}
-                <div className="flex items-center gap-2 mt-1">
-                  {isOverdue(checkout.due_date) ? <span className="flex items-center gap-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light"><AlertTriangle aria-hidden="true" className="w-3 h-3" />Overdue - was due {formatDate(checkout.due_date)}</span> : <span className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70"><Calendar aria-hidden="true" className="w-3 h-3" />Due {formatDate(checkout.due_date)}</span>}
+          {patronCheckouts.map((checkout) => {
+            const overdue = isOverdue(checkout.due_date)
+            const dueToday = isDueToday(checkout.due_date)
+            const dueSoon = isDueSoon(checkout.due_date)
+            const fine = calculateFine(checkout.due_date)
+            const daysOver = getDaysOverdue(checkout.due_date)
+
+            return (
+              <div key={checkout.id} className={`flex items-start gap-2 md:gap-3 p-2 md:p-3 rounded-xl ${overdue ? "bg-red-50 dark:bg-red-900/10 border border-red-200/60 dark:border-red-800/30" : dueToday ? "bg-amber-50 dark:bg-amber-900/10 border border-amber-200/60 dark:border-amber-800/30" : dueSoon ? "bg-amber-50/50 dark:bg-amber-900/5 border border-amber-100 dark:border-amber-900/20" : "bg-lsc-cream dark:bg-lsc-brown/50"}`}>
+                <Book className={`w-4 h-4 md:w-5 md:h-5 mt-0.5 flex-shrink-0 ${overdue ? "text-red-500 dark:text-red-400" : dueToday ? "text-amber-600 dark:text-amber-400" : dueSoon ? "text-amber-500 dark:text-amber-400" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={checkout.item_title || "Unknown Item"}>{checkout.item_title || "Unknown Item"}</p>
+                  {checkout.item_author && <p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${checkout.item_author}`}>by {checkout.item_author}</p>}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                    {overdue ? (
+                      <>
+                        <span className="flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
+                          <AlertTriangle aria-hidden="true" className="w-3 h-3" />
+                          Overdue - was due {formatDate(checkout.due_date)}
+                        </span>
+                        <span className="text-xs font-semibold text-red-600 dark:text-red-400">
+                          {formatCurrency(fine)} accrued ({daysOver} {daysOver === 1 ? 'day' : 'days'})
+                        </span>
+                      </>
+                    ) : dueToday ? (
+                      <>
+                        <span className="flex items-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+                          <Clock aria-hidden="true" className="w-3 h-3" />
+                          Due today
+                        </span>
+                        <span className="text-xs text-amber-600 dark:text-amber-400">
+                          {formatCurrency(DAILY_FINE_RATE)}/day after today
+                        </span>
+                      </>
+                    ) : dueSoon ? (
+                      <>
+                        <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                          <Calendar aria-hidden="true" className="w-3 h-3" />
+                          Due {formatDate(checkout.due_date)}
+                        </span>
+                        <span className="text-xs text-amber-500 dark:text-amber-400/80">
+                          {formatCurrency(DAILY_FINE_RATE)}/day after due date
+                        </span>
+                      </>
+                    ) : (
+                      <span className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <Calendar aria-hidden="true" className="w-3 h-3" />
+                        Due {formatDate(checkout.due_date)}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>
