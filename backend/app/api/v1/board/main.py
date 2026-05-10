@@ -41,6 +41,7 @@ from . import (
     attendance,
     coi_disclosures,
     committees,
+    dashboard,
     documents,
     meetings,
     members,
@@ -126,3 +127,6 @@ router.include_router(audit_logs.router)
 # Records retention and COI
 router.include_router(retention.router)
 router.include_router(coi_disclosures.router)
+
+# Dashboard
+router.include_router(dashboard.router)
