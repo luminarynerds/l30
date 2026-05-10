@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.cache import get_redis
 from ..core.cache_strategies import CacheTTL
 from ..models.organization_features import OrganizationFeatures
+from ..models.operations_audit_log import PolicyChangeLog
 from ..models.user import User
 
 logger = logging.getLogger(__name__)
@@ -198,16 +199,45 @@ class OrganizationFeaturesService:
         """
         Update organization features and immediately invalidate the cache
         so changes propagate in real time.
+
+        Writes a PolicyChangeLog entry with before/after snapshots so
+        every toggle change is auditable.
         """
         try:
             features = await OrganizationFeaturesService.get_or_create_features(db)
 
+            # Snapshot before-state for the fields being changed
+            before_state: Dict[str, Any] = {}
+            fields_changed: list[str] = []
+            reason = update_data.get("reason")
+
             for key, value in update_data.items():
-                if key != "reason" and hasattr(features, key):
-                    setattr(features, key, value)
+                if key == "reason" or not hasattr(features, key):
+                    continue
+                old_val = getattr(features, key)
+                if old_val != value:
+                    before_state[key] = old_val
+                    fields_changed.append(key)
+                setattr(features, key, value)
 
             features.updated_at = datetime.now(timezone.utc)
             features.updated_by_id = updated_by.id
+
+            # Write audit trail if anything actually changed
+            if fields_changed:
+                after_state = {k: update_data[k] for k in fields_changed}
+                audit_entry = PolicyChangeLog(
+                    policy_type="organization_features",
+                    policy_name="Feature toggle" if len(fields_changed) == 1
+                        else f"Feature toggles ({len(fields_changed)} fields)",
+                    changed_by_staff_id=updated_by.id,
+                    changed_by_identifier=f"email:{updated_by.email}",
+                    before_value=before_state,
+                    after_value=after_state,
+                    fields_changed=fields_changed,
+                    reason=reason,
+                )
+                db.add(audit_entry)
 
             await db.commit()
             await db.refresh(features)
@@ -217,9 +247,10 @@ class OrganizationFeaturesService:
             await OrganizationFeaturesService._set_cached_snapshot(features)
 
             logger.info(
-                "Organization features updated by %s. Reason: %s",
+                "Organization features updated by %s (changed: %s). Reason: %s",
                 updated_by.email,
-                update_data.get("reason", "Not provided"),
+                ", ".join(fields_changed) if fields_changed else "none",
+                reason or "Not provided",
             )
 
             return features

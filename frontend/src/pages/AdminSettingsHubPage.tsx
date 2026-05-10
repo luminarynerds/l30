@@ -13,6 +13,7 @@ import {
   BarChart3,
   Building2,
   ChevronRight,
+  ChevronDown,
   Globe,
   Megaphone,
   Plug,
@@ -140,9 +141,12 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
 
 export default function AdminSettingsHubPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  const isSearching = searchQuery.trim().length > 0;
 
   const filteredCategories = useMemo(() => {
-    if (!searchQuery.trim()) return SETTINGS_CATEGORIES;
+    if (!isSearching) return SETTINGS_CATEGORIES;
 
     const query = searchQuery.toLowerCase();
     return SETTINGS_CATEGORIES.map((category) => ({
@@ -154,10 +158,22 @@ export default function AdminSettingsHubPage() {
           category.title.toLowerCase().includes(query)
       ),
     })).filter((category) => category.items.length > 0);
-  }, [searchQuery]);
+  }, [searchQuery, isSearching]);
 
   const totalItems = SETTINGS_CATEGORIES.reduce((sum, c) => sum + c.items.length, 0);
   const filteredItems = filteredCategories.reduce((sum, c) => sum + c.items.length, 0);
+
+  const toggleCategory = (title: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(title)) {
+        next.delete(title);
+      } else {
+        next.add(title);
+      }
+      return next;
+    });
+  };
 
   return (
     <AdminShell
@@ -175,7 +191,7 @@ export default function AdminSettingsHubPage() {
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
         />
-        {searchQuery && (
+        {isSearching && (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
             {filteredItems} result{filteredItems !== 1 ? "s" : ""}
           </span>
@@ -197,19 +213,25 @@ export default function AdminSettingsHubPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredCategories.map((category) => {
               const Icon = category.icon;
+              const isOpen = isSearching || expanded.has(category.title);
               return (
                 <div
                   key={category.title}
                   className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
                 >
-                  <div className="px-5 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3">
-                    <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 p-2 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => toggleCategory(category.title)}
+                    className="w-full px-5 py-4 flex items-center gap-3 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors text-left"
+                    aria-expanded={isOpen}
+                  >
+                    <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 p-2 rounded-lg flex-shrink-0">
                       <Icon className="w-5 h-5 text-lsc-orange" />
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                         {category.title}
                       </h2>
@@ -217,27 +239,34 @@ export default function AdminSettingsHubPage() {
                         {category.items.length} setting{category.items.length !== 1 ? "s" : ""}
                       </p>
                     </div>
-                  </div>
-                  <ul className="divide-y divide-lsc-border/50 dark:divide-earth-700/50">
-                    {category.items.map((item) => (
-                      <li key={item.path}>
-                        <Link
-                          to={item.path}
-                          className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
-                              {item.label}
-                            </p>
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">
-                              {item.description}
-                            </p>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange flex-shrink-0 ml-2 transition-colors" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                    {isOpen ? (
+                      <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <ul className="border-t border-lsc-border dark:border-earth-700 divide-y divide-lsc-border/50 dark:divide-earth-700/50">
+                      {category.items.map((item) => (
+                        <li key={item.path}>
+                          <Link
+                            to={item.path}
+                            className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                                {item.label}
+                              </p>
+                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">
+                                {item.description}
+                              </p>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange flex-shrink-0 ml-2 transition-colors" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               );
             })}
