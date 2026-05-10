@@ -490,6 +490,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_dashboard_profile.router, prefix="/api/v1")
     staff_desk_state = _lazy_import('app.api.v1.staff.desk_state')
     app.include_router(staff_desk_state.router, prefix="/api/v1")
+    staff_shelver_dash = _lazy_import('app.api.v1.staff.shelver_dashboard')
+    app.include_router(staff_shelver_dash.router, prefix="/api/v1")
     staff_schedule = _lazy_import('app.api.v1.staff.schedule_today')
     app.include_router(staff_schedule.router, prefix="/api/v1")
 <<<<<<< HEAD
