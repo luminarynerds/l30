@@ -12,6 +12,7 @@ import { fetchApi } from "../../../../api/fetchApi"
 import { useTranslation } from '@/i18n'
 import { ResetPasswordButton } from "./ResetPasswordButton"
 
+import { PatronAccountSection } from "./PatronAccountSection"
 interface PatronProfileTabProps {
   patron: PatronDetail
   isLoadingFamily: boolean
@@ -427,6 +428,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
         )}
       </div>
 
+
+      {/* Prepaid Account */}
+      <PatronAccountSection patronId={patron.id} />
       {/* Family / Linked Accounts */}
       {isLoadingFamily ? (
         <div className="flex items-center justify-center py-8">
