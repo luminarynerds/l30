@@ -61,7 +61,7 @@ export function BranchFinder({
         setBranches(withDistance)
         setFilteredBranches(withDistance)
       } catch (_err) {
-        setError(_err instanceof Error ? _err.message : 'Failed to load branches')
+        setError(_err instanceof Error ? _err.message : 'Couldn\'t load library locations. Please try refreshing the page.')
       } finally {
         setLoading(false)
       }

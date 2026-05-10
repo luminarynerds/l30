@@ -72,7 +72,7 @@ export function useItemActions(token: string | null, item: CatalogItem | undefin
       }
       refetchFavorites()
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Failed to update favorite'
+      const message = error instanceof Error ? error.message : 'Couldn't update your favorites right now. Please try again.'
       toast.error(message)
       announceToScreenReader(message)
     } finally {
@@ -91,7 +91,7 @@ export function useItemActions(token: string | null, item: CatalogItem | undefin
       setShowListDropdown(false)
       refetchLists()
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Failed to add to list'
+      const message = error instanceof Error ? error.message : 'Couldn't add this to your list right now. Please try again.'
       toast.error(message)
       announceToScreenReader(message)
     }
@@ -116,7 +116,7 @@ export function useItemActions(token: string | null, item: CatalogItem | undefin
       setShowCreateListForm(false)
       setShowListDropdown(false)
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Failed to create list'
+      const message = error instanceof Error ? error.message : 'Couldn't create that list right now. Please try again.'
       toast.error(message)
       announceToScreenReader(message)
     } finally {

@@ -465,23 +465,23 @@ async def get_catalog_item_by_barcode(
     result = await db.execute(select(CatalogItem).where(CatalogItem.barcode == barcode))
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Item not found with that barcode")
+        raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
 
     # Check visibility based on user role and item properties
     if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
         not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]
     ):
-        raise HTTPException(status_code=404, detail="Item not found with that barcode")
+        raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
 
     # Check sensitivity level
     if not current_user:
         # Public user: only see PUBLIC items
         if item.sensitivity_level != SensitivityLevel.PUBLIC:
-            raise HTTPException(status_code=404, detail="Item not found with that barcode")
+            raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
     elif current_user.role == UserRole.PATRON:
         # Patron: cannot see CONFIDENTIAL items
         if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
-            raise HTTPException(status_code=404, detail="Item not found with that barcode")
+            raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
 
     response_data = CatalogItemResponse.model_validate(item)
 
@@ -530,17 +530,17 @@ async def get_catalog_item_by_id(
     if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
         not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]
     ):
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
 
     # Check sensitivity level
     if not current_user:
         # Public user: only see PUBLIC items
         if item.sensitivity_level != SensitivityLevel.PUBLIC:
-            raise HTTPException(status_code=404, detail="Item not found")
+            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
     elif current_user.role == UserRole.PATRON:
         # Patron: cannot see CONFIDENTIAL items
         if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
-            raise HTTPException(status_code=404, detail="Item not found")
+            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
     # STAFF and ADMIN can see all
 
     response_data = CatalogItemResponse.model_validate(item)
@@ -734,17 +734,17 @@ async def get_catalog_item(
     if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
         not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]
     ):
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
 
     # Check sensitivity level
     if not current_user:
         # Public user: only see PUBLIC items
         if item.sensitivity_level != SensitivityLevel.PUBLIC:
-            raise HTTPException(status_code=404, detail="Item not found")
+            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
     elif current_user.role == UserRole.PATRON:
         # Patron: cannot see CONFIDENTIAL items
         if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
-            raise HTTPException(status_code=404, detail="Item not found")
+            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
     # STAFF and ADMIN can see all
 
     response_data = CatalogItemResponse.model_validate(item)

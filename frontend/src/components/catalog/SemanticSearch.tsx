@@ -355,7 +355,7 @@ export function SemanticSearch() {
         setResults([])
         setSimilarAuthors([])
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Search failed')
+        setError(e instanceof Error ? e.message : 'Search didn\'t return results. Please try different terms or try again.')
       } finally {
         setLoading(false)
       }
@@ -374,7 +374,7 @@ export function SemanticSearch() {
         setResults([])
         setGems([])
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Search failed')
+        setError(e instanceof Error ? e.message : 'Search didn\'t return results. Please try different terms or try again.')
       } finally {
         setLoading(false)
       }
@@ -399,7 +399,7 @@ export function SemanticSearch() {
       setGems([])
       setSimilarAuthors([])
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Search failed')
+      setError(e instanceof Error ? e.message : 'Search didn\'t return results. Please try different terms or try again.')
     } finally {
       setLoading(false)
     }
@@ -447,7 +447,7 @@ export function SemanticSearch() {
       setSearchTime(similar.search_time_ms)
       setQuery(`Similar to: ${result.title}`)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to find similar items')
+      setError(e instanceof Error ? e.message : 'Couldn\'t find similar items right now. Please try again.')
     } finally {
       setLoading(false)
     }

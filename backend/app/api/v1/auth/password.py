@@ -117,7 +117,7 @@ async def reset_password(
             severity="WARNING",
             details={"reason": "token_not_found"},
         )
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid reset token")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This password reset link is no longer valid. Please request a new one.")
 
     if (
         user.reset_token_expires
@@ -129,7 +129,7 @@ async def reset_password(
             email=user.email,
             severity="WARNING",
         )
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Reset token has expired")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This password reset link has expired. Please request a new one.")
 
     # Validate new password
     try:
@@ -155,7 +155,7 @@ async def reset_password(
         )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
+            detail="Please choose a different password. For security, you can't reuse one of your last 5 passwords.",
         )
 
     # Check against password history
@@ -178,7 +178,7 @@ async def reset_password(
             )
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
+                detail="Please choose a different password. For security, you can't reuse one of your last 5 passwords.",
             )
 
     # Save current password to history before updating
@@ -224,7 +224,7 @@ async def change_password(
 ):
     """Change password for authenticated user."""
     if not await verify_password_async(change_request.current_password, current_user.password_hash):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="That password didn't match your current one. Please try again.")
 
     # Validate new password
     try:
@@ -236,7 +236,7 @@ async def change_password(
     if await verify_password_async(change_request.new_password, current_user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
+            detail="Please choose a different password. For security, you can't reuse one of your last 5 passwords.",
         )
 
     # Check against password history
@@ -252,7 +252,7 @@ async def change_password(
         if await verify_password_async(change_request.new_password, history_entry.password_hash):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
+                detail="Please choose a different password. For security, you can't reuse one of your last 5 passwords.",
             )
 
     # Save current password to history before updating
@@ -308,13 +308,13 @@ async def verify_email(
     user = result.scalar_one_or_none()
 
     if not user:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid verification token")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This verification link is no longer valid. Please request a new one.")
 
     if (
         user.verification_token_expires
         and datetime.now(timezone.utc) > user.verification_token_expires
     ):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Verification token has expired")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This verification link has expired. Please request a new one.")
 
     user.email_verified = True
     user.verification_token = None

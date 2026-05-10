@@ -77,7 +77,7 @@ async def revoke_session(
     token = result.scalar_one_or_none()
 
     if not token:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That session was not found or has already ended.")
 
     token.revoked_at = datetime.now(timezone.utc)
     await db.commit()

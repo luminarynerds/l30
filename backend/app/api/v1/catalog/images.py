@@ -53,7 +53,7 @@ async def fetch_cover_for_item(
     """
     from ....services.cover_service import get_cover_url
 
-    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "We couldn't find that item. It may have been removed from the catalog.")
 
     # Fetch cover URL
     cover_url = await get_cover_url(
@@ -207,7 +207,7 @@ async def list_catalog_images(
     db: AsyncSession = Depends(get_db),
 ):
     """List all images for a catalog item, ordered by display_order."""
-    await get_or_404(db, CatalogItem, item_id, "Item not found")
+    await get_or_404(db, CatalogItem, item_id, "We couldn't find that item. It may have been removed from the catalog.")
 
     result = await db.execute(
         select(CatalogImage)
@@ -243,7 +243,7 @@ async def upload_catalog_image(
     Accepts PNG, JPEG, GIF, and WebP images up to 10MB.
     Staff-only endpoint.
     """
-    await get_or_404(db, CatalogItem, item_id, "Item not found")
+    await get_or_404(db, CatalogItem, item_id, "We couldn't find that item. It may have been removed from the catalog.")
 
     content = await file.read()
 
@@ -253,14 +253,14 @@ async def upload_catalog_image(
     if detected_mime is None or not detected_mime.startswith("image/"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="File must be an image. Accepted types: PNG, JPEG, GIF, WebP",
+            detail="This file doesn't appear to be an image. Please upload a PNG, JPEG, GIF, or WebP file.",
         )
 
     # File size validation
     if not validate_file_size(len(content), "image"):
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="File too large (max 10MB)",
+            detail="This image is too large (max 10 MB). Try resizing it or choosing a smaller file.",
         )
 
     from datetime import datetime, timezone
@@ -350,7 +350,7 @@ async def update_catalog_image(
     )
     image = result.scalar_one_or_none()
     if not image:
-        raise HTTPException(status_code=404, detail="Image not found")
+        raise HTTPException(status_code=404, detail="That image isn't available. It may have been removed.")
 
     if is_primary is not None and is_primary:
         # Unmark existing primary
@@ -388,7 +388,7 @@ async def reorder_catalog_images(
     current_user: User = Depends(require_staff),
 ):
     """Reorder images for a catalog item. Staff-only."""
-    await get_or_404(db, CatalogItem, item_id, "Item not found")
+    await get_or_404(db, CatalogItem, item_id, "We couldn't find that item. It may have been removed from the catalog.")
 
     result = await db.execute(
         select(CatalogImage).where(CatalogImage.catalog_item_id == item_id)
@@ -423,7 +423,7 @@ async def delete_catalog_image(
     )
     image = result.scalar_one_or_none()
     if not image:
-        raise HTTPException(status_code=404, detail="Image not found")
+        raise HTTPException(status_code=404, detail="That image isn't available. It may have been removed.")
 
     # Delete from storage
     storage = get_storage()
