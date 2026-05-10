@@ -114,7 +114,7 @@ class ShiftSwapListing(Base):
     shift_start_time = Column(Time, nullable=False)
     shift_end_time = Column(Time, nullable=False)
     shift_type = Column(
-        SQLEnum(ShiftType, name="shifttype", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(ShiftType, name="fairnessshifttype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 

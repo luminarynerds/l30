@@ -56,7 +56,7 @@ class BlogPost(Base):
 
 
 class BlogTag(Base):
-    __tablename__ = "tags"
+    __tablename__ = "blog_tags"
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), unique=True, nullable=False)
@@ -69,7 +69,7 @@ class BlogPostTag(Base):
     __tablename__ = "blog_post_tags"
 
     post_id = Column(Integer, ForeignKey("blog_posts.id", ondelete="CASCADE"), primary_key=True)
-    tag_id = Column(Integer, ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True)
+    tag_id = Column(Integer, ForeignKey("blog_tags.id", ondelete="CASCADE"), primary_key=True)
 
     __table_args__ = (UniqueConstraint("post_id", "tag_id"),)
 
