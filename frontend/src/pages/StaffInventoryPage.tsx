@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
-import { Loader2, Package, Clipboard, Search, Plus, Trash2, X, Check, QrCode, Clock } from "lucide-react"
+import { Loader2, Package, Clipboard, Search, Plus, Trash2, X, Check, QrCode, Clock, Download } from "lucide-react"
 import toast from "react-hot-toast"
 import { getItemCopyLifecycle, LifecycleTimeline as LifecycleTimelineType } from "../api/api"
 import { LifecycleTimeline } from "../components/LifecycleTimeline"
@@ -32,19 +32,46 @@ const CONDITION_COLORS: Record<string, string> = {
   withdrawn: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 }
 
+const INVENTORY_CSV_COLUMNS = ["barcode", "catalog_title", "catalog_author", "copy_number", "condition", "location", "replacement_cost", "is_available"] as const
+
+function escapeCsvField(value: string): string {
+  if (value.includes(",") || value.includes('"') || value.includes("\n")) {
+    return '"' + value.replace(/"/g, '""') + '"'
+  }
+  return value
+}
+
+function exportInventoryCsv(copies: ItemCopy[]) {
+  const header = INVENTORY_CSV_COLUMNS.map(escapeCsvField).join(",")
+  const rows = copies.map((copy) =>
+    INVENTORY_CSV_COLUMNS.map((col) => {
+      const val = copy[col as keyof ItemCopy]
+      return escapeCsvField(val != null ? String(val) : "")
+    }).join(",")
+  )
+  const csv = [header, ...rows].join("\n")
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `inventory-export-${new Date().toISOString().slice(0, 10)}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export default function StaffInventoryPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState("copies")
   const [isLoading, setIsLoading] = useState(false)
-  
+
   const [copies, setCopies] = useState<ItemCopy[]>([])
   const [conditionFilter, setConditionFilter] = useState("")
   const [locationFilter, setLocationFilter] = useState("")
   const [showCopyForm, setShowCopyForm] = useState(false)
   const [copyForm, setCopyForm] = useState({ catalog_item_id: 0, barcode: "", location: "", condition: "good", replacement_cost: 0 })
-  
+
   const [audits, setAudits] = useState<Audit[]>([])
   const [showAuditForm, setShowAuditForm] = useState(false)
   const [auditForm, setAuditForm] = useState({ name: "", description: "", location_filter: "" })
@@ -172,12 +199,21 @@ export default function StaffInventoryPage(): React.ReactElement {
     }
   }
 
+  const handleExportCopies = () => {
+    if (copies.length === 0) {
+      toast.error("No copies to export")
+      return
+    }
+    exportInventoryCsv(copies)
+    toast.success(`Exported ${copies.length} copies`)
+  }
+
   if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
   if (!user || user.role === "patron") return <></>
 
   return (
     <AdminShell title="Inventory" subtitle={t('staffInventory.managePhysicalCopiesAndRun')} actions={<button onClick={() => navigate("/staff/inventory/scan")} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"><QrCode aria-hidden="true" className="w-4 h-4" />Mobile Scan</button>}>
-          
+
           <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700">
             {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors " + (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon className="w-4 h-4" />{tab.label}</button>))}
           </div>
@@ -194,9 +230,12 @@ export default function StaffInventoryPage(): React.ReactElement {
                     <input type="text" value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} placeholder={t('placeholder.lostDamagedReports.filterByLocation')} aria-label={t('aria.lostDamagedReports.filterByLocation')} className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm w-48" />
                     <button onClick={loadData} className="px-3 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm flex items-center gap-1" aria-label={t('aria.staffInventory.searchInventory')}><Search aria-hidden="true" className="w-4 h-4" /></button>
                   </div>
-                  <button onClick={() => setShowCopyForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"><Plus aria-hidden="true" className="w-4 h-4" />Add Copy</button>
+                  <div className="flex gap-2">
+                    <button onClick={handleExportCopies} disabled={copies.length === 0} className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 rounded-xl transition-colors border border-lsc-border dark:border-earth-700"><Download aria-hidden="true" className="w-4 h-4" />Export CSV</button>
+                    <button onClick={() => setShowCopyForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"><Plus aria-hidden="true" className="w-4 h-4" />Add Copy</button>
+                  </div>
                 </div>
-                
+
                 {copies.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No copies found</p> : (
                   <div className="overflow-x-auto">
                     <table className="w-full">
@@ -240,14 +279,14 @@ export default function StaffInventoryPage(): React.ReactElement {
                       </div>
                       <button onClick={handleCompleteAudit} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Check aria-hidden="true" className="w-4 h-4" />Complete Audit</button>
                     </div>
-                    
+
                     <div className="grid grid-cols-4 gap-4">
                       <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4 text-center"><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{activeAudit.items_expected}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expected</p></div>
                       <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-green-600">{activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Found</p></div>
                       <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-red-600">{activeAudit.items_expected - activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Missing</p></div>
                       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{activeAudit.items_misplaced}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Misplaced</p></div>
                     </div>
-                    
+
                     <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 space-y-4">
                       <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><QrCode aria-hidden="true" className="w-5 h-5" />Scan Item</h3>
                       <div className="flex gap-2">
