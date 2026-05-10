@@ -2,11 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { BookOpen, Calendar, Clock, AlertTriangle, CheckCircle2, AlertCircle } from "lucide-react"
+import { useState } from "react"
+import { BookOpen, Calendar, Clock, AlertTriangle, CheckCircle2, AlertCircle, RotateCcw, LogIn, Loader2 } from "lucide-react"
 import type { PatronCheckout } from "../../../../api/api"
 
 interface PatronCheckoutsTabProps {
   checkouts: PatronCheckout[]
+  onRenew?: (checkoutId: number) => void
+  onCheckIn?: (checkoutId: number) => void
 }
 
 type DueStatus = "overdue" | "due-soon" | "normal"
@@ -68,7 +71,25 @@ const statusConfig: Record<DueStatus, {
   },
 }
 
-export function PatronCheckoutsTab({ checkouts }: PatronCheckoutsTabProps) {
+export function PatronCheckoutsTab({ checkouts, onRenew, onCheckIn }: PatronCheckoutsTabProps) {
+  const [loadingItems, setLoadingItems] = useState<Record<number, "renew" | "checkin">>({})
+  const hasActions = !!(onRenew || onCheckIn)
+
+  const handleAction = async (checkoutId: number, action: "renew" | "checkin") => {
+    const handler = action === "renew" ? onRenew : onCheckIn
+    if (!handler) return
+    setLoadingItems((prev) => ({ ...prev, [checkoutId]: action }))
+    try {
+      await handler(checkoutId)
+    } finally {
+      setLoadingItems((prev) => {
+        const next = { ...prev }
+        delete next[checkoutId]
+        return next
+      })
+    }
+  }
+
   if (!checkouts || checkouts.length === 0) {
     return (
       <div className="text-center py-16 text-lsc-dark/70 dark:text-lsc-cream/60">
@@ -167,6 +188,40 @@ export function PatronCheckoutsTab({ checkouts }: PatronCheckoutsTabProps) {
                   )}
                 </div>
               </div>
+
+              {/* Action buttons */}
+              {hasActions && (
+                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-lsc-border/50 dark:border-earth-700/50">
+                  {onRenew && dueStatus !== "overdue" && (
+                    <button
+                      onClick={() => handleAction(checkout.id, "renew")}
+                      disabled={!!loadingItems[checkout.id]}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {loadingItems[checkout.id] === "renew" ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      )}
+                      Renew
+                    </button>
+                  )}
+                  {onCheckIn && (
+                    <button
+                      onClick={() => handleAction(checkout.id, "checkin")}
+                      disabled={!!loadingItems[checkout.id]}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-lsc-orange/10 text-lsc-orange hover:bg-lsc-orange/20 dark:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {loadingItems[checkout.id] === "checkin" ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <LogIn className="w-3.5 h-3.5" />
+                      )}
+                      Check In
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )
         })}
