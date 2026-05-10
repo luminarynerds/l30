@@ -8,7 +8,6 @@ import { ToneProvider } from '@/contexts/ToneContext'
 import { useDashboardProfile } from '@/hooks/useDashboardProfile'
 import { updateDashboardProfile, DashboardFunction, DashboardTone } from '@/api/staff-api/dashboard-profile'
 import { useAuth } from '@/contexts/AuthContext'
-import DashboardOnboarding from './DashboardOnboarding'
 import RoleSwitcher from './RoleSwitcher'
 import ToneToggle from './ToneToggle'
 
@@ -32,8 +31,8 @@ function DashboardSpinner() {
 }
 
 export default function DashboardShell() {
-  const { user, token } = useAuth()
-  const { profile, isLoading, saveProfile, needsOnboarding } = useDashboardProfile()
+  const { token } = useAuth()
+  const { profile, isLoading } = useDashboardProfile()
   const [activeFunction, setActiveFunction] = useState<DashboardFunction | null>(null)
 
   const functions = profile?.dashboard_functions ?? []
@@ -49,17 +48,6 @@ export default function DashboardShell() {
   }, [token, functions])
 
   if (isLoading) return <DashboardSpinner />
-
-  if (needsOnboarding) {
-    return (
-      <DashboardOnboarding
-        userName={user?.first_name ?? ''}
-        onComplete={async (data) => {
-          await saveProfile(data)
-        }}
-      />
-    )
-  }
 
   return (
     <ToneProvider initialTone={profile?.dashboard_tone ?? 'standard'} onToneChange={handleToneChange}>

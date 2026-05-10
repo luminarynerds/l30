@@ -9,9 +9,9 @@ const ACTIONS = [
   { label: 'Check out', icon: <ArrowRight className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation?tab=checkout' },
   { label: 'Return', icon: <ArrowLeft className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation?tab=checkin' },
   { label: 'Renew', icon: <RefreshCw className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation?tab=renew' },
-  { label: 'New patron', icon: <UserPlus className="w-4 h-4" aria-hidden="true" />, to: '/staff/patrons?action=new' },
-  { label: 'Pay fees', icon: <Banknote className="w-4 h-4" aria-hidden="true" />, to: '/staff/patrons?tab=fines' },
-  { label: 'Place hold', icon: <Bookmark className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation?tab=holds' },
+  { label: 'New patron', icon: <UserPlus className="w-4 h-4" aria-hidden="true" />, to: '/staff/patrons' },
+  { label: 'Pay fees', icon: <Banknote className="w-4 h-4" aria-hidden="true" />, to: '/staff/patrons' },
+  { label: 'Place hold', icon: <Bookmark className="w-4 h-4" aria-hidden="true" />, to: '/staff/holds/shelf' },
 ]
 
 export default function FrontDeskQuickActions() {
