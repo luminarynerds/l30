@@ -47,6 +47,7 @@ export function useStaffCataloging() {
   const [showZ3950Search, setShowZ3950Search] = useState(false)
   const [z3950Results, setZ3950Results] = useState<Z3950SearchResult[]>([])
   const [isSearchingZ3950, setIsSearchingZ3950] = useState(false)
+  const [selectedZ3950Record, setSelectedZ3950Record] = useState<Z3950SearchResult | null>(null)
 
   // Cover fetch state
   const [isFetchingCover, setIsFetchingCover] = useState(false)
@@ -222,7 +223,7 @@ export function useStaffCataloging() {
     }
   }
 
-  // Import Z39.50 record into form
+  // Import Z39.50 record into form (bulk import, kept for backward compat)
   const importZ3950Record = (record: Z3950SearchResult) => {
     setFormData(prev => ({
       ...prev,
@@ -236,7 +237,29 @@ export function useStaffCataloging() {
     }))
     setShowZ3950Search(false)
     setZ3950Results([])
+    setSelectedZ3950Record(null)
     toast.success(t('toast.useStaffCataloging.recordImportedFromLibraryOf'))
+  }
+
+  // Select a Z39.50 record for side-by-side preview
+  const selectZ3950Record = (record: Z3950SearchResult) => {
+    setSelectedZ3950Record(record)
+  }
+
+  // Import a single field from the selected Z39.50 record
+  const useZ3950Field = (key: keyof FormData, value: string) => {
+    setFormData(prev => ({ ...prev, [key]: value }))
+  }
+
+  // Import all fields from the selected Z39.50 record
+  const useAllZ3950Data = () => {
+    if (!selectedZ3950Record) return
+    importZ3950Record(selectedZ3950Record)
+  }
+
+  // Clear the Z39.50 preview selection (back to results list)
+  const clearZ3950Selection = () => {
+    setSelectedZ3950Record(null)
   }
 
   // Fetch cover for current item
@@ -301,6 +324,7 @@ export function useStaffCataloging() {
     setEditingItem(null)
     setDuplicates([])
     setShowDuplicateWarning(false)
+    setSelectedZ3950Record(null)
     setShowAddForm(true)
   }
 
@@ -340,6 +364,7 @@ export function useStaffCataloging() {
     setShowDuplicateWarning(false)
     setShowZ3950Search(false)
     setZ3950Results([])
+    setSelectedZ3950Record(null)
     setDraftRestored(false)
     localStorage.removeItem(CATALOGING_DRAFT_KEY)
   }
@@ -543,6 +568,11 @@ export function useStaffCataloging() {
     isSearchingZ3950,
     handleZ3950Search,
     importZ3950Record,
+    selectedZ3950Record,
+    selectZ3950Record,
+    useZ3950Field,
+    useAllZ3950Data,
+    clearZ3950Selection,
 
     // Cover
     isFetchingCover,
