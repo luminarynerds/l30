@@ -171,8 +171,11 @@ export interface OverdueItemsParams {
   page?: number
 }
 
+export type Granularity = "hourly" | "daily" | "weekly" | "monthly"
+
 export interface CirculationTrendsParams extends DateRangeParams {
   days?: number
+  granularity?: Granularity
   compare_previous_period?: boolean
   compare_previous_year?: boolean
 }
@@ -368,6 +371,7 @@ export async function getInventorySummary(): Promise<InventorySummary> {
 export async function fetchAllCirculationReports(
   trendDays: number = 30,
   dateRange?: DateRangeParams,
+  granularity?: Granularity,
 ): Promise<{
   daily: DailyStats
   holds: HoldStats
@@ -383,7 +387,7 @@ export async function fetchAllCirculationReports(
     getFineStats(dateRange),
     getPopularItemsFromReports({ days: trendDays, limit: 10, ...dateRange }),
     getOverdueItems({ per_page: 10 }),
-    getCirculationTrendsFromReports({ days: trendDays, ...dateRange }),
+    getCirculationTrendsFromReports({ days: trendDays, granularity, ...dateRange }),
     getInventorySummary(),
   ])
 
