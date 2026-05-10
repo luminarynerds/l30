@@ -39,7 +39,7 @@ async def checkout_item(
     if not can_proceed:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before checking out.",
+            detail=f"Your account has ${balance:.2f} in unpaid fines, which needs to be resolved before checking out. Please visit the front desk or pay online.",
         )
 
     # Delegate to service layer
@@ -98,7 +98,7 @@ async def checkin_item(
     checkout = result.scalar_one_or_none()
 
     if not checkout:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that checkout. It may have already been returned.")
 
     is_staff = current_user.role in staff_roles
 
@@ -114,7 +114,7 @@ async def checkin_item(
     previous_status = checkout.status
 
     if checkout.status not in allowed_statuses:
-        raise HTTPException(status_code=400, detail="This checkout is not active")
+        raise HTTPException(status_code=400, detail="This item has already been returned or is no longer checked out.")
 
     # Delegate to service layer
     result = await return_checkout(checkout, db, current_user, create_lifecycle_event)
@@ -170,10 +170,10 @@ async def return_item(
     checkout = result.scalar_one_or_none()
 
     if not checkout:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that checkout. It may have already been returned.")
 
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        raise HTTPException(status_code=400, detail="This checkout is not active")
+        raise HTTPException(status_code=400, detail="This item has already been returned or is no longer checked out.")
 
     # Delegate to service layer
     ret = await return_checkout(checkout, db, current_user, create_lifecycle_event)
@@ -223,7 +223,7 @@ async def get_active_checkouts(
             valid = [s.value for s in CheckoutStatus]
             raise HTTPException(
                 status_code=400,
-                detail=f"Invalid status '{status}'. Valid values: {valid}",
+                detail=f"'{status}' is not a recognized status. Try one of: {valid}",
             )
         status_filter = Checkout.status == parsed_status
     else:

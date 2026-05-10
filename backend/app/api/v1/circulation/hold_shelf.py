@@ -256,7 +256,7 @@ async def assign_hold_shelf_slot(
     if hold.status != HoldStatus.ready:
         raise HTTPException(
             status_code=400,
-            detail="Only ready holds can be assigned a shelf slot",
+            detail="This hold isn't ready for pickup yet, so it can't be assigned a shelf slot.",
         )
 
     slot, qr_code = await auto_assign_slot_and_qr(hold, db)
@@ -336,11 +336,11 @@ async def patron_on_way(
     hold = await get_or_404(db, Hold, hold_id, "Hold not found")
 
     if hold.status != HoldStatus.ready:
-        raise HTTPException(status_code=400, detail="Hold is not ready for pickup")
+        raise HTTPException(status_code=400, detail="This hold isn't ready for pickup yet. You'll get a notification when it's available.")
 
     # Only the patron or staff can mark on-way
     if hold.user_id != current_user.id and current_user.role == UserRole.PATRON:
-        raise HTTPException(status_code=403, detail="Not authorized for this hold")
+        raise HTTPException(status_code=403, detail="This hold belongs to a different account.")
 
     extended = await mark_patron_on_way(hold, db)
     await db.commit()
@@ -372,11 +372,11 @@ async def signal_patron_on_way(
     hold = await get_or_404(db, Hold, request.hold_id, "Hold not found")
 
     if hold.status != HoldStatus.ready:
-        raise HTTPException(status_code=400, detail="Hold is not ready for pickup")
+        raise HTTPException(status_code=400, detail="This hold isn't ready for pickup yet. You'll get a notification when it's available.")
 
     # Only the patron or staff can mark on-way
     if hold.user_id != current_user.id and current_user.role == UserRole.PATRON:
-        raise HTTPException(status_code=403, detail="Not authorized for this hold")
+        raise HTTPException(status_code=403, detail="This hold belongs to a different account.")
 
     extended = await mark_patron_on_way(hold, db)
     await db.commit()
@@ -475,11 +475,11 @@ async def cancel_patron_on_way(
 
     # Only the patron or staff can cancel on-way
     if hold.user_id != current_user.id and current_user.role == UserRole.PATRON:
-        raise HTTPException(status_code=403, detail="Not authorized for this hold")
+        raise HTTPException(status_code=403, detail="This hold belongs to a different account.")
 
     if not hold.patron_on_way:
         raise HTTPException(
-            status_code=400, detail="Hold is not marked as patron on-way"
+            status_code=400, detail="This hold doesn't have an on-my-way signal to cancel."
         )
 
     # Cancel the on-way signal
@@ -510,10 +510,10 @@ async def requeue_hold(
     )
     hold = hold_result.scalar_one_or_none()
     if not hold:
-        raise HTTPException(status_code=404, detail="Hold not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that hold. It may have already been cancelled or picked up.")
 
     if hold.status != HoldStatus.ready:
-        raise HTTPException(status_code=400, detail="Only ready holds can be re-queued")
+        raise HTTPException(status_code=400, detail="This hold can only be re-queued if it's currently ready for pickup.")
 
     new_position = await requeue_hold_after_no_show(hold, db)
     await db.commit()
@@ -546,10 +546,10 @@ async def mark_hold_not_picked_up(
     )
     hold = hold_result.unique().scalar_one_or_none()
     if not hold:
-        raise HTTPException(status_code=404, detail="Hold not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that hold. It may have already been cancelled or picked up.")
 
     if hold.status != HoldStatus.ready:
-        raise HTTPException(status_code=400, detail="Hold is not in ready status")
+        raise HTTPException(status_code=400, detail="This hold is no longer ready for pickup, so it can't be marked as not picked up.")
 
     # Record no-show
     await record_no_show(hold, db)
@@ -629,7 +629,7 @@ async def get_hold_no_show_stats(
     hold = await get_or_404(db, Hold, hold_id, "Hold not found")
 
     if not hold.user_id:
-        raise HTTPException(status_code=400, detail="Hold has no associated patron")
+        raise HTTPException(status_code=400, detail="This hold doesn't have a patron linked to it. It may need to be re-created.")
 
     # Get patron info
     user = await get_or_404(db, User, hold.user_id, "Patron not found")
@@ -685,7 +685,7 @@ async def get_hold_shelf_slip(
     hold = await get_or_404(db, Hold, hold_id, "Hold not found")
 
     if hold.status != HoldStatus.ready:
-        raise HTTPException(status_code=400, detail="Only ready holds have shelf slips")
+        raise HTTPException(status_code=400, detail="A shelf slip can only be printed for holds that are ready for pickup.")
 
     # Auto-assign slot and QR if not already done
     if not hold.shelf_slot or not hold.qr_pickup_code:
@@ -712,7 +712,7 @@ async def get_shelf_capacity_alert(
     """
     result = await get_shelf_capacity_with_expiring(branch_id, db)
     if not result:
-        raise HTTPException(status_code=404, detail="Branch not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that branch location.")
 
     return HoldShelfCapacityAlert(**result)
 

@@ -141,7 +141,7 @@ async def place_hold(
     if not can_proceed:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before placing holds.",
+            detail=f"Your account has ${balance:.2f} in unpaid fines, which needs to be resolved before placing a hold. Please visit the front desk or pay online.",
         )
 
     # Lock the item row to prevent race conditions on hold position
@@ -153,7 +153,7 @@ async def place_hold(
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="We couldn't find that item in the catalog. It may have been removed.")
 
     # Process any expired holds on this item first
     await process_expired_holds(db, item_id=item.id)
@@ -167,7 +167,7 @@ async def place_hold(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have a hold on this item"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have a hold on this item. Check My Account > Holds to see your place in line."
         )
 
     checkout_existing = await db.execute(
@@ -179,7 +179,7 @@ async def place_hold(
     )
     if checkout_existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have this item checked out"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have this item checked out. No need to place a hold!"
         )
 
     # Lock all existing holds for this item to prevent race condition on position assignment
@@ -348,7 +348,7 @@ async def cancel_hold(
     if not hold:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Hold not found",
+            detail="We couldn't find that hold. It may have already been cancelled or picked up.",
         )
 
     # Authorization: patrons can only cancel their own holds
@@ -356,14 +356,14 @@ async def cancel_hold(
     if hold.user_id != current_user.id and not is_staff:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="You can only cancel your own holds",
+            detail="This hold belongs to a different account.",
         )
 
     # Only pending or ready holds can be cancelled
     if hold.status not in (HoldStatus.pending, HoldStatus.ready):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot cancel hold with status '{hold.status}'",
+            detail=f"This hold can't be cancelled because it has already been {hold.status}.",
         )
 
     # Determine who is cancelling
@@ -522,7 +522,7 @@ async def renew_item(
     if current_user.patron_status != PatronStatus.ACTIVE:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Account is suspended/blocked. Contact the library to resolve your account status.",
+            detail="Your account is currently on hold. Please contact the library at the front desk or by phone to get this resolved.",
         )
 
     # Lock the checkout to prevent concurrent modifications
@@ -534,14 +534,14 @@ async def renew_item(
     checkout = result.scalar_one_or_none()
 
     if not checkout:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that checkout. It may have already been returned.")
 
     # 2. Renewal limit check
     max_renewals = await get_max_renewals(current_user, db)
     if checkout.renewal_count >= max_renewals:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Maximum renewals reached ({max_renewals}). Please return the item.",
+            detail=f"This item has been renewed the maximum {max_renewals} times. Please return it so others can enjoy it too.",
         )
 
     # 3. Hold queue check - block renewal if other patrons are waiting
@@ -555,7 +555,7 @@ async def renew_item(
     if holds_result.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Item has pending holds from other patrons. Please return it by your due date.",
+            detail="Someone else is waiting for this item, so it can't be renewed. Please return it by the due date.",
         )
 
     # 4. Overdue grace check - block renewal if item is too far overdue
@@ -568,7 +568,7 @@ async def renew_item(
         if overdue_days > 14:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Item is too overdue to renew ({overdue_days} days past due). Please return it.",
+                detail=f"This item is {overdue_days} days overdue and can no longer be renewed. Please return it as soon as possible.",
             )
 
     # 5. Check fine balance
@@ -576,7 +576,7 @@ async def renew_item(
     if not can_proceed:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before renewing.",
+            detail=f"Your account has ${balance:.2f} in unpaid fines, which needs to be resolved before renewing. Please visit the front desk or pay online.",
         )
 
     # Delegate to service layer (handles status validation and due date extension)

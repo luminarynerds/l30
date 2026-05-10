@@ -60,5 +60,5 @@ async def validate_pickup_location(db: AsyncSession, pickup_location_id: int | N
     if branch_result.scalar_one_or_none() is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid pickup_location_id: {pickup_location_id}",
+            detail=f"That pickup location isn't available. Please choose a different branch.",
         )
