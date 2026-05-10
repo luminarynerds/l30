@@ -40,6 +40,7 @@ const AdminReadingListsPage = lazy(() => import('../pages/AdminReadingListsPage'
 const AdminCuratedShelvesPage = lazy(() => import('../pages/AdminCuratedShelvesPage'))
 const StaffRoomsPage = lazy(() => import('../pages/staff/rooms/StaffRoomsPage'))
 const StaffPatronSegmentationPage = lazy(() => import('../pages/StaffPatronSegmentationPage'))
+const CohortAnalysisPage = lazy(() => import("../pages/staff/CohortAnalysisPage"))
 const StaffAuditLogPage = lazy(() => import('../pages/StaffAuditLogPage'))
 const StaffSIP2Page = lazy(() => import('../pages/staff/sip2/StaffSIP2Page'))
 const StaffContentFlagsPage = lazy(() => import('../pages/StaffContentFlagsPage'))
@@ -218,6 +219,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="archival-collections" element={<Auth><StaffArchivalCollectionsPage /></Auth>} />
       <Route path="reports" element={<Auth><CirculationReportsPage /></Auth>} />
       <Route path="analytics" element={<Auth><StaffAnalyticsPage /></Auth>} />
+      <Route path="analytics/cohorts" element={<Auth><CohortAnalysisPage /></Auth>} />
       <Route path="reading-review" element={<RequireFeature feature="gamification_enabled"><Auth><ReadingLogsReviewPage /></Auth></RequireFeature>} />
       <Route path="patrons" element={<Auth><StaffPatronsPage /></Auth>} />
       <Route path="card-applications" element={<Auth><StaffCardApplicationsPage /></Auth>} />
