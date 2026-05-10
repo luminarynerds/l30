@@ -13,6 +13,7 @@ import { useTranslation } from '@/i18n'
 import { ResetPasswordButton } from "./ResetPasswordButton"
 import { PatronTagsSection } from "./PatronTagsSection"
 
+import { PatronAccountSection } from "./PatronAccountSection"
 interface PatronProfileTabProps {
   patron: PatronDetail
   isLoadingFamily: boolean
@@ -580,6 +581,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
 
       {/* Patron Tags */}
       <PatronTagsSection patronId={patron.id} />
+
+      {/* Prepaid Account */}
+      <PatronAccountSection patronId={patron.id} />
 
       {/* Family / Linked Accounts */}
       {isLoadingFamily ? (
