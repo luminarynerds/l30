@@ -4,6 +4,7 @@ from enum import Enum
 
 from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Index
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -238,6 +239,9 @@ class CatalogItem(Base, TimestampMixin):
 
     # Circulation statistics
     total_checkouts = Column(Integer, default=0, nullable=False, index=True)
+
+    # Full-text search vector (maintained by trigger, not ORM)
+    search_tsv = Column(TSVECTOR, nullable=True)
 
     __table_args__ = (
         CheckConstraint(
