@@ -749,7 +749,7 @@ class ComplianceAlert(Base):
     title = Column(String(500), nullable=False)
     message = Column(Text, nullable=False)
     severity = Column(
-        SQLEnum(LegalAlertSeverity, name="alertseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(LegalAlertSeverity, name="monitoringalertseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
