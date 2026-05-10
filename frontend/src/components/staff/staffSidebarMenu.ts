@@ -94,6 +94,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     featureFlag: 'collection_management_enabled',
     items: [
       { label: 'Collection Hub', path: '/staff/collection-hub', icon: Library },
+      { label: 'Intelligence', path: '/staff/collection-dashboard', icon: BarChart3 },
       { label: 'Cataloging', path: '/staff/cataloging', icon: BookPlus },
       { label: 'Inventory', path: '/staff/inventory', icon: Package },
       { label: 'Staff Picks', path: '/staff/picks', icon: ListChecks },
@@ -124,6 +125,18 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Members', path: '/board/members', icon: Users },
       { label: 'Meetings', path: '/board/meetings', icon: Calendar },
       { label: 'Documents', path: '/board/documents', icon: FileText },
+    ],
+  },
+  {
+    id: 'reports',
+    label: 'Reports',
+    icon: BarChart3,
+    access: ['reports'],
+    items: [
+      { label: 'Report Hub', path: '/staff/report-hub', icon: BarChart3 },
+      { label: 'Circulation', path: '/staff/reports', icon: ArrowRightLeft },
+      { label: 'Financial', path: '/staff/admin/financial', icon: Wallet },
+      { label: 'Annual Reports', path: '/staff/admin/annual-reports', icon: FileText },
     ],
   },
   {
