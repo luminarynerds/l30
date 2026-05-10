@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB
 
 revision = "rpt_sched_001"
-down_revision = None
+down_revision = "merge_001"
 branch_labels = None
 depends_on = None
 
