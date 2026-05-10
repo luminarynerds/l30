@@ -37,6 +37,7 @@ from ....schemas.circulation import CheckoutResponse, HoldResponse
 from ....schemas.fine import FineResponse
 from ....schemas.user import UserResponse, UserUpdate
 from ..dependencies import require_staff
+from ....services.reports.cache_invalidator import invalidate_patron_reports
 
 
 def _cardholder_filter():
@@ -1374,6 +1375,10 @@ async def update_patron(
         sa_select(User).where(User.id == patron_id)
     )
     patron = result.scalar_one()
+
+    # Invalidate patron report cache after profile update
+    await invalidate_patron_reports()
+
     return patron
 
 

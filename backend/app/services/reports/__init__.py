@@ -27,6 +27,7 @@ from .builders import (
     PatronActivityReportBuilder,
 )
 from .factory import ReportFactory, ReportType
+from .cache_invalidator import invalidate_report_cache
 
 __all__ = [
     "OutputFormat",
@@ -40,4 +41,5 @@ __all__ = [
     "ComplianceReportBuilder",
     "FinancialReportBuilder",
     "PatronActivityReportBuilder",
+    "invalidate_report_cache",
 ]

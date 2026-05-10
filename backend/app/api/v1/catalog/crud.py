@@ -7,6 +7,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.cache import invalidate_catalog_cache
+from ....services.reports.cache_invalidator import invalidate_collection_reports
 from ....core.database import AsyncSessionLocal, get_db
 from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
@@ -236,6 +237,7 @@ async def create_catalog_item(
 
         # Invalidate catalog search cache since results may have changed
         await invalidate_catalog_cache()
+        await invalidate_collection_reports()
     except HTTPException:
         raise
     except Exception:
@@ -280,6 +282,7 @@ async def update_catalog_item(
 
     # Invalidate catalog search cache since item data may have changed
     await invalidate_catalog_cache()
+    await invalidate_collection_reports()
 
     return item
 

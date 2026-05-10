@@ -23,6 +23,7 @@ import {
   getReportResult,
   downloadReport,
   invalidateReportCache,
+  refreshReportData,
   type ReportType,
   type OutputFormat,
 } from '@/api/unified-reports-api'
@@ -275,6 +276,17 @@ export default function UnifiedReportsPage(): React.ReactElement {
     }
   }, [selectedType, t])
 
+  const handleRefreshData = useCallback(async () => {
+    try {
+      await refreshReportData(selectedType)
+      toast.success('Cache cleared -- regenerating fresh data')
+      await runSyncGenerate({ useCache: false })
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error('Failed to refresh report data')
+    }
+  }, [selectedType, runSyncGenerate])
+
   const handleCopyError = useCallback(async () => {
     if (!errorDetail) return
     try {
@@ -332,6 +344,15 @@ export default function UnifiedReportsPage(): React.ReactElement {
             <ClipboardList className="w-4 h-4" aria-hidden="true" />
             Audit Log
           </a>
+          <button
+            onClick={handleRefreshData}
+            disabled={isLoading}
+            className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg bg-library-600 hover:bg-library-700 text-white transition-colors disabled:opacity-50"
+            title="Clear cache and regenerate fresh report data"
+          >
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
+            Refresh Data
+          </button>
           <button
             onClick={handleClearCache}
             className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-800 transition-colors"

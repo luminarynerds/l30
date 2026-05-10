@@ -33,6 +33,7 @@ from ..models.permission import RoleSettings
 from ..models.user import User
 from app.core.datetime_utils import utc_now
 from . import operations_audit_service as ops_audit
+from .reports.cache_invalidator import invalidate_financial_reports
 
 logger = logging.getLogger(__name__)
 
@@ -455,6 +456,10 @@ async def record_fine_payment(
                 logger.info("Cash payment recorded but no active drawer session for staff %s", staff_id)
         except Exception:
             logger.exception("Failed to auto-log cash payment to drawer")
+
+    # Invalidate financial report cache after payment
+    await invalidate_financial_reports()
+
     return fine
 
 
@@ -512,6 +517,9 @@ async def waive_fine(
         await ops_audit.log_fine_waived(
             db, patron=patron_user, fine=fine, staff=staff_user, reason=reason,
         )
+
+    # Invalidate financial report cache after waiver
+    await invalidate_financial_reports()
 
     return fine
 
