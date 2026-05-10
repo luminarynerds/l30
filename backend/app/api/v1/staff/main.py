@@ -87,6 +87,8 @@ from .patrons_schemas import (
     ReturnAllResponse,
     SortDirection,
     StaffListResponse,
+    ItemHoldsCheckResponse,
+    ItemHoldInfo,
 )
 
 router = APIRouter(prefix="/staff", tags=["staff-patrons"])
@@ -1677,3 +1679,64 @@ async def staff_checkin_by_barcode(
     except Exception as e:
         await db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
+
+
+
+@router.get("/item-holds/{barcode}", response_model=ItemHoldsCheckResponse)
+async def check_item_holds_by_barcode(
+    barcode: str,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check active holds on an item by barcode before checkout.
+
+    Staff only. Returns hold queue info so staff can decide whether to
+    checkout to the selected patron or fulfill an existing hold.
+    """
+    normalized = barcode.replace("-", "")
+    result = await db.execute(select(ItemCopy).where(
+        (ItemCopy.barcode == barcode) | (ItemCopy.barcode == normalized)
+    ))
+    copy = result.scalar_one_or_none()
+    if copy:
+        item_result = await db.execute(select(CatalogItem).where(CatalogItem.id == copy.catalog_item_id))
+        item = item_result.scalar_one_or_none()
+    else:
+        result = await db.execute(select(CatalogItem).where(
+            (CatalogItem.barcode == barcode) | (CatalogItem.barcode == normalized)
+        ))
+        item = result.scalar_one_or_none()
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with that barcode")
+
+    holds_result = await db.execute(
+        select(Hold)
+        .options(selectinload(Hold.user))
+        .where(
+            Hold.item_id == item.id,
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+        )
+        .order_by(Hold.position)
+    )
+    holds = holds_result.unique().scalars().all()
+
+    hold_items = [
+        ItemHoldInfo(
+            hold_id=h.id,
+            patron_id=h.user_id,
+            patron_name=h.user.full_name if h.user else "Unknown",
+            position=h.position,
+            status=h.status.value if hasattr(h.status, "value") else str(h.status),
+            created_at=h.created_at,
+            expires_at=h.expires_at,
+        )
+        for h in holds
+    ]
+
+    return ItemHoldsCheckResponse(
+        item_id=item.id,
+        item_title=item.title,
+        item_barcode=item.barcode,
+        total_holds=len(hold_items),
+        holds=hold_items,
+    )

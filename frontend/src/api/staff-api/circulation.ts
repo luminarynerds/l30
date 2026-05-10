@@ -155,3 +155,38 @@ export async function placeHoldForPatron(
     throw error
   }
 }
+
+
+// ==================== Hold-Aware Checkout Functions ====================
+
+export interface ItemHoldInfo {
+  hold_id: number
+  patron_id: number
+  patron_name: string
+  position: number
+  status: string
+  created_at: string | null
+  expires_at: string | null
+}
+
+export interface ItemHoldsCheckResponse {
+  item_id: number
+  item_title: string
+  item_barcode: string | null
+  total_holds: number
+  holds: ItemHoldInfo[]
+}
+
+export async function staffCheckItemHolds(token: string, barcode: string): Promise<ItemHoldsCheckResponse> {
+  try {
+    return await fetchApi<ItemHoldsCheckResponse>(`/staff/item-holds/${encodeURIComponent(barcode)}`, { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      if (error.status === 404) {
+        throw new Error("Item not found with that barcode")
+      }
+      throw new Error(error.detail || "Failed to check item holds")
+    }
+    throw error
+  }
+}

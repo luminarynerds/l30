@@ -399,3 +399,28 @@ class PatronFamilyResponse(BaseModel):
 class StaffListResponse(BaseModel):
     staff: list[UserResponse]
     total_count: int
+
+
+# =============================================================================
+# Hold-Aware Checkout Schemas
+# =============================================================================
+
+
+class ItemHoldInfo(BaseModel):
+    """Hold information for an item, used in pre-checkout hold check."""
+    hold_id: int
+    patron_id: int
+    patron_name: str
+    position: int
+    status: str
+    created_at: datetime | None = None
+    expires_at: datetime | None = None
+
+
+class ItemHoldsCheckResponse(BaseModel):
+    """Response for checking holds on an item before checkout."""
+    item_id: int
+    item_title: str
+    item_barcode: str | None = None
+    total_holds: int
+    holds: list[ItemHoldInfo]
