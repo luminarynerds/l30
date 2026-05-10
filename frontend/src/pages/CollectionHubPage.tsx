@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import {
   Library, ChevronRight, ChevronDown,
   BookPlus, ShoppingCart, Package, ScanLine, History, Newspaper,
-  ListChecks, BookMarked, BookOpen, ClipboardCheck, Leaf,
+  ListChecks, BookMarked, BookOpen, ClipboardCheck, Leaf, Wrench,
 } from "lucide-react";
 import { AdminShell } from '../components/shells';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
@@ -46,6 +46,7 @@ const COLLECTION_CATEGORIES: HubCategory[] = [
       { label: "Curated Shelves", path: "/staff/curated-shelves", description: "Rotating display collections", icon: BookOpen },
       { label: "Processing Queue", path: "/staff/processing", description: "New items awaiting processing", icon: ClipboardCheck, featureFlag: "processing_queue_enabled" },
       { label: "Weeding", path: "/staff/weeding", description: "Collection maintenance and deselection", icon: Leaf },
+      { label: "Repair Queue", path: "/staff/repair-queue", description: "Damaged item triage with cost-benefit analysis", icon: Wrench },
     ],
   },
 ];

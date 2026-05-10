@@ -13,11 +13,13 @@ import { useDashboardProfile } from '@/hooks/useDashboardProfile'
 import DashboardOnboarding from '../components/staff/dashboard/DashboardOnboarding'
 import DashboardShell from '../components/staff/dashboard/DashboardShell'
 
+const SIDEBAR_FUNCTIONS = new Set(['front_desk', 'page_shelver', 'kids_services', 'marketing'])
+
 export default function StaffDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
-  const { isLoading: profileLoading, saveProfile, needsOnboarding } = useDashboardProfile()
+  const { profile, isLoading: profileLoading, saveProfile, needsOnboarding } = useDashboardProfile()
 
   useEffect(() => { if (!authLoading && (!user || (user.role === 'patron' && !user.is_board_member))) { toast.error(t('toast.acquisitionManagement.staffAccessRequired')); navigate('/account') } }, [authLoading, isAuthenticated, user, navigate, t])
 
@@ -33,9 +35,24 @@ export default function StaffDashboardPage(): React.ReactElement {
     )
   }
 
+  const defaultFunction = profile?.dashboard_functions?.[0]
+  const useShell = defaultFunction && SIDEBAR_FUNCTIONS.has(defaultFunction)
+
+  if (useShell) {
+    return (
+      <AdminShell title="Staff Dashboard" subtitle={`Welcome back, ${user.first_name}!`}>
+        <DashboardShell />
+      </AdminShell>
+    )
+  }
+
   return (
-    <AdminShell title="Staff Dashboard" subtitle={`Welcome back, ${user.first_name}!`}>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div>
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Dashboard</h1>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Welcome back, {user.first_name}!</p>
+      </div>
       <DashboardShell />
-    </AdminShell>
+    </div>
   )
 }
