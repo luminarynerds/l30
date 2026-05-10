@@ -5,12 +5,13 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
-  Search, Library, ChevronRight, ChevronDown,
+  Library, ChevronRight, ChevronDown,
   BookPlus, ShoppingCart, Package, ScanLine, History, Newspaper,
   ListChecks, BookMarked, BookOpen, ClipboardCheck, Leaf,
 } from "lucide-react";
 import { AdminShell } from '../components/shells';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
+import UnifiedCollectionSearch from '../components/collection/UnifiedCollectionSearch';
 
 interface HubItem {
   label: string;
@@ -50,11 +51,8 @@ const COLLECTION_CATEGORIES: HubCategory[] = [
 ];
 
 export default function CollectionHubPage() {
-  const [searchQuery, setSearchQuery] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const { isFeatureEnabled } = useOrganizationFeatures();
-
-  const isSearching = searchQuery.trim().length > 0;
 
   const enabledCategories = useMemo(() => {
     return COLLECTION_CATEGORIES.map((cat) => ({
@@ -63,22 +61,7 @@ export default function CollectionHubPage() {
     })).filter((cat) => cat.items.length > 0);
   }, [isFeatureEnabled]);
 
-  const filteredCategories = useMemo(() => {
-    if (!isSearching) return enabledCategories;
-    const query = searchQuery.toLowerCase();
-    return enabledCategories.map((category) => ({
-      ...category,
-      items: category.items.filter(
-        (item) =>
-          item.label.toLowerCase().includes(query) ||
-          item.description.toLowerCase().includes(query) ||
-          category.title.toLowerCase().includes(query)
-      ),
-    })).filter((category) => category.items.length > 0);
-  }, [searchQuery, isSearching, enabledCategories]);
-
   const totalItems = enabledCategories.reduce((sum, c) => sum + c.items.length, 0);
-  const filteredItems = filteredCategories.reduce((sum, c) => sum + c.items.length, 0);
 
   const toggleCategory = (title: string) => {
     setExpanded((prev) => {
@@ -95,32 +78,11 @@ export default function CollectionHubPage() {
       subtitle={`${totalItems} items across ${enabledCategories.length} categories`}
       icon={<Library className="w-7 h-7 text-lsc-orange" />}
     >
-      <div className="mb-6 relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
-        <input
-          type="text"
-          placeholder="Search collection..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
-        />
-        {isSearching && (
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
-            {filteredItems} result{filteredItems !== 1 ? "s" : ""}
-          </span>
-        )}
-      </div>
+      <UnifiedCollectionSearch />
       <div>
-        {filteredCategories.length === 0 ? (
-          <div className="text-center py-12">
-            <Search className="w-12 h-12 mx-auto text-lsc-dark/20 dark:text-lsc-cream/20" />
-            <p className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/60">No items match &ldquo;{searchQuery}&rdquo;</p>
-            <button onClick={() => setSearchQuery("")} className="mt-2 text-lsc-orange hover:underline text-sm">Clear search</button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredCategories.map((category) => {
-              const isOpen = isSearching || expanded.has(category.title);
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {enabledCategories.map((category) => {
+            const isOpen = expanded.has(category.title);
               return (
                 <div key={category.title} className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
                   <button type="button" onClick={() => toggleCategory(category.title)} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors text-left" aria-expanded={isOpen}>
@@ -145,7 +107,6 @@ export default function CollectionHubPage() {
               );
             })}
           </div>
-        )}
       </div>
     </AdminShell>
   );
