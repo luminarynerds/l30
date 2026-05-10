@@ -41,6 +41,13 @@ export interface Patron {
   date_of_death?: string | null
   estate_contact_name?: string | null
   estate_followup_required?: boolean
+  // Enhanced profile fields
+  date_of_birth?: string | null
+  preferred_contact_method?: "email" | "phone" | "mail" | null
+  language_preference?: string | null
+  accessibility_needs?: string | null
+  emergency_contact_name?: string | null
+  emergency_contact_phone?: string | null
 }
 
 export interface PatronSearchResult {
