@@ -5,12 +5,17 @@
 /**
  * KeyboardShortcutsHelpModal Component
  *
- * Modal displaying available keyboard shortcuts for the patron management page.
+ * Read-only modal displaying available keyboard shortcuts for the patron management page.
  * Organized by category for easy reference.
+ * For the customizable version, see KeyboardShortcutsPanel.
  */
 
 import { Navigation, Zap, Settings } from 'lucide-react'
-import { PATRON_SHORTCUTS, type KeyboardShortcut } from '@/hooks/usePatronKeyboardShortcuts'
+import {
+  DEFAULT_BINDINGS,
+  FIXED_SHORTCUTS,
+  type ShortcutBinding,
+} from '@/hooks/useKeyboardPreferences'
 import { Modal } from '../ui/Modal'
 
 // ==================== Types ====================
@@ -28,12 +33,11 @@ export default function KeyboardShortcutsHelpModal({
 }: KeyboardShortcutsHelpModalProps): React.ReactElement | null {
   if (!isOpen) return null
 
-  // Group shortcuts by category
-  const navigationShortcuts = PATRON_SHORTCUTS.filter(s => s.category === 'navigation')
-  const actionShortcuts = PATRON_SHORTCUTS.filter(s => s.category === 'actions')
-  const generalShortcuts = PATRON_SHORTCUTS.filter(s => s.category === 'general')
+  const allBindings = Object.values(DEFAULT_BINDINGS)
+  const actionShortcuts = allBindings.filter(s => s.category === 'actions')
+  const generalShortcuts = allBindings.filter(s => s.category === 'general')
 
-  const renderShortcut = (shortcut: KeyboardShortcut) => (
+  const renderShortcut = (shortcut: ShortcutBinding | typeof FIXED_SHORTCUTS[number]) => (
     <div
       key={shortcut.key}
       className="flex items-center justify-between py-2"
@@ -70,7 +74,7 @@ export default function KeyboardShortcutsHelpModal({
                   </h3>
                 </div>
                 <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4 divide-y divide-lsc-border/50 dark:divide-earth-600/50">
-                  {navigationShortcuts.map(renderShortcut)}
+                  {FIXED_SHORTCUTS.map(renderShortcut)}
                 </div>
               </div>
 
