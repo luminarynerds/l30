@@ -54,6 +54,13 @@ const INLINE_JSON_BYTES_LIMIT = 500_000 // 500 KB
 const ASYNC_SUGGESTION_DAYS = 90
 const ASYNC_PROGRESS_POLL_MS = 1500
 
+function estimateTime(days: number): string {
+  if (days <= 30) return '~5s'
+  if (days <= 90) return '~15s'
+  if (days <= 365) return '~30s'
+  return '~60s'
+}
+
 type PresetKey = 'last7' | 'mtd' | 'qtd' | 'ytd' | 'lastFy'
 
 function isoDate(d: Date): string {
@@ -538,6 +545,16 @@ export default function UnifiedReportsPage(): React.ReactElement {
         </div>
       </div>
 
+      {/* Large range suggestion */}
+      {largeRange && asyncState.kind === 'idle' && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-3 mb-4 flex items-center gap-2 text-sm">
+          <Clock className="w-4 h-4 text-amber-600 flex-shrink-0" />
+          <span className="text-amber-800 dark:text-amber-300">
+            Large date range ({rangeDays} days). Estimated: {estimateTime(rangeDays)}. Background generation recommended.
+          </span>
+        </div>
+      )}
+
       {/* Async progress banner */}
       {asyncState.kind === 'running' && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-library-200 dark:border-library-700 p-4 mb-6" aria-live="polite">
@@ -545,7 +562,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
             <Loader2 className="w-5 h-5 motion-safe:animate-spin text-library-600" aria-hidden="true" />
             <div className="flex-1">
               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                {t('unifiedReports.asyncProgress')}
+                Generating in background... Estimated: {estimateTime(rangeDays)}
               </p>
               {asyncState.message && (
                 <p className="text-xs text-earth-600 dark:text-earth-400">{asyncState.message}</p>
