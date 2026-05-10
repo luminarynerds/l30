@@ -11,6 +11,7 @@ import CatalogResultsTable from "./CatalogResultsTable"
 import CatalogItemFormModal from "./CatalogItemFormModal"
 import BulkActionModal from "./BulkActionModal"
 import CatalogQueuePanel from "./CatalogQueuePanel"
+import CsvImportExportPanel from "./CsvImportExportPanel"
 import { t } from '@/i18n'
 
 export default function StaffCatalogingPage(): React.ReactElement {
@@ -21,7 +22,12 @@ export default function StaffCatalogingPage(): React.ReactElement {
 
   return (
     <AdminShell title="Catalog Management" subtitle="Add, edit, and manage library items">
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-between">
+            <CsvImportExportPanel
+              searchResults={cataloging.searchResults}
+              token={cataloging.token}
+              onImportComplete={() => cataloging.handleSearch(1)}
+            />
             <button onClick={cataloging.openAddForm} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
               <Plus aria-hidden="true" className="w-4 h-4" />Add Item
             </button>
