@@ -21,6 +21,7 @@ from ....models.user import User, UserRole
 from ....schemas.circulation import (
     ExpiringHoldItem,
     ExpiringHoldsResponse,
+    FulfillHoldResponse,
     HoldShelfCapacityAlert,
     HoldShelfSlipData,
     LocationGroup,
@@ -36,6 +37,9 @@ from ....schemas.circulation import (
     QrPickupResponse,
     ReQueueResult,
     ShelfSlotAssignment,
+    ShelfSlotUpdateRequest,
+    ShelfSlotUpdateResponse,
+    StaffPatronOnWayToggleResponse,
 )
 from ....services.hold_jobs import _send_hold_ready_notification
 from ....services.smart_hold_shelf_service import (
@@ -754,3 +758,170 @@ async def batch_assign_shelf_slots(
         "assigned_count": len(assigned),
         "holds": assigned,
     }
+
+
+
+# =============================================================================
+# Manual Shelf Slot Update
+# =============================================================================
+
+
+@router.patch("/holds/{hold_id}/shelf-slot", response_model=ShelfSlotUpdateResponse)
+async def update_hold_shelf_slot(
+    hold_id: int,
+    body: ShelfSlotUpdateRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Manually update the shelf slot for a ready hold.
+
+    Staff only. Allows inline editing of slot assignments from the
+    holds shelf dashboard (e.g. changing "A-03" to "B-12").
+    Setting shelf_slot to None clears the assignment.
+    """
+    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(
+            status_code=400,
+            detail="Only ready holds can have shelf slots assigned",
+        )
+
+    hold.shelf_slot = body.shelf_slot
+    await db.commit()
+
+    slot_display = body.shelf_slot or "unassigned"
+    return ShelfSlotUpdateResponse(
+        hold_id=hold.id,
+        shelf_slot=hold.shelf_slot,
+        message=f"Shelf slot updated to {slot_display}",
+    )
+
+
+# =============================================================================
+# Fulfill Hold (Mark as Picked Up)
+# =============================================================================
+
+
+@router.post("/holds/{hold_id}/fulfill", response_model=FulfillHoldResponse)
+async def fulfill_hold(
+    hold_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a ready hold as picked up (fulfilled) by the patron.
+
+    Staff only. Sets the hold status to fulfilled, clears the shelf slot,
+    and releases the item back to available if no other holds are pending.
+    """
+    hold_result = await db.execute(
+        select(Hold)
+        .options(selectinload(Hold.item))
+        .where(Hold.id == hold_id)
+        .with_for_update()
+    )
+    hold = hold_result.unique().scalar_one_or_none()
+    if not hold:
+        raise HTTPException(status_code=404, detail="Hold not found")
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(
+            status_code=400,
+            detail="Only ready holds can be fulfilled",
+        )
+
+    # Mark fulfilled
+    hold.status = HoldStatus.fulfilled
+    hold.shelf_slot = None
+    hold.patron_on_way = False
+    hold.patron_on_way_at = None
+
+    # Check if there are more pending holds for this item
+    next_result = await db.execute(
+        select(Hold)
+        .where(
+            Hold.item_id == hold.item_id,
+            Hold.status == HoldStatus.pending,
+        )
+        .order_by(Hold.position)
+        .limit(1)
+        .with_for_update()
+    )
+    next_hold = next_result.scalar_one_or_none()
+
+    if next_hold:
+        # Promote next hold in queue
+        from datetime import timedelta
+        next_hold.status = HoldStatus.ready
+        next_hold.notified_at = utc_now()
+        next_hold.expires_at = utc_now() + timedelta(days=HOLD_EXPIRY_DAYS)
+        await auto_assign_slot_and_qr(next_hold, db)
+
+        # Notify next patron
+        if next_hold.user_id:
+            user_result = await db.execute(
+                select(User).where(User.id == next_hold.user_id)
+            )
+            next_user = user_result.scalar_one_or_none()
+            if next_user and hold.item:
+                await _send_hold_ready_notification(next_user, hold.item, db)
+    else:
+        # No more holds -- release item back to available
+        if hold.item_id:
+            item_result = await db.execute(
+                select(CatalogItem)
+                .where(CatalogItem.id == hold.item_id)
+                .with_for_update()
+            )
+            item = item_result.scalar_one_or_none()
+            if item and item.status == ItemStatus.on_hold:
+                item.status = ItemStatus.available
+
+    await db.commit()
+    await invalidate_catalog_cache()
+
+    return FulfillHoldResponse(
+        hold_id=hold.id,
+        status="fulfilled",
+        message="Hold marked as picked up",
+    )
+
+
+# =============================================================================
+# Staff Toggle Patron On Way
+# =============================================================================
+
+
+@router.patch(
+    "/holds/{hold_id}/patron-on-way",
+    response_model=StaffPatronOnWayToggleResponse,
+)
+async def toggle_patron_on_way(
+    hold_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Toggle the patron-on-way flag for a hold (staff action).
+
+    Staff only. Flips the current patron_on_way state. When toggling ON,
+    records the timestamp. When toggling OFF, clears it.
+    """
+    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(
+            status_code=400,
+            detail="Only ready holds can be marked on-way",
+        )
+
+    # Toggle
+    hold.patron_on_way = not hold.patron_on_way
+    hold.patron_on_way_at = utc_now() if hold.patron_on_way else None
+    await db.commit()
+
+    state = "on way" if hold.patron_on_way else "not on way"
+    return StaffPatronOnWayToggleResponse(
+        hold_id=hold.id,
+        patron_on_way=hold.patron_on_way,
+        message=f"Patron marked as {state}",
+    )
