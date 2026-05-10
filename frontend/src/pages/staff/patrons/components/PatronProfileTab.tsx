@@ -12,6 +12,7 @@ import { fetchApi } from "../../../../api/fetchApi"
 import { useTranslation } from '@/i18n'
 import { ResetPasswordButton } from "./ResetPasswordButton"
 import { PatronTagsSection } from "./PatronTagsSection"
+import { PatronOnboardingStatus } from "./PatronOnboardingStatus"
 
 import { PatronAccountSection } from "./PatronAccountSection"
 interface PatronProfileTabProps {
@@ -461,6 +462,13 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           </div>
         )}
       </div>
+
+      {/* Onboarding Status */}
+      <PatronOnboardingStatus
+        patronId={patron.id}
+        onboardingCompletedAt={patron.onboarding_completed_at}
+        onboardingSkipped={patron.onboarding_skipped}
+      />
 
       {/* Reading Minutes (Read-for-Fines) */}
       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
