@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-DashboardFunction = Literal["front_desk", "board_ops", "board_president", "marketing"]
+DashboardFunction = Literal["front_desk", "board_ops", "board_president", "marketing", "kids_services"]
 DashboardTone = Literal["calm", "standard", "full"]
 
 

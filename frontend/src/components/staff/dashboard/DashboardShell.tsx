@@ -15,11 +15,13 @@ const FrontDeskDashboard = lazy(() => import('./dashboards/FrontDeskDashboard'))
 const BoardOpsDashboard = lazy(() => import('./dashboards/BoardOpsDashboard'))
 const BoardPresidentDashboard = lazy(() => import('./dashboards/BoardPresidentDashboard'))
 const MarketingDashboard = lazy(() => import('./dashboards/MarketingDashboard'))
+const KidsDashboard = lazy(() => import('./dashboards/KidsDashboard'))
 
 const DASHBOARD_COMPONENTS: Record<DashboardFunction, React.LazyExoticComponent<() => React.JSX.Element>> = {
   front_desk: FrontDeskDashboard,
   board_ops: BoardOpsDashboard,
   board_president: BoardPresidentDashboard,
+  kids_services: KidsDashboard,
   marketing: MarketingDashboard,
 }
 
