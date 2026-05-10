@@ -8,7 +8,7 @@
 
 import { useState, useCallback, useEffect, useMemo, useRef } from "react"
 import { searchPatrons, Patron } from "../../../../api/api"
-import type { PatronSortField, SortDirection } from "@/api/staff-api/patrons"
+import type { PatronSortField, SortDirection, PatronAdvancedFilters } from "@/api/staff-api/patrons"
 import toast from "react-hot-toast"
 import { StatusFilter } from "../types"
 
@@ -28,8 +28,12 @@ interface UsePatronSearchReturn {
   isSearching: boolean
   sortBy: PatronSortField
   sortDirection: SortDirection
+  advancedFilters: PatronAdvancedFilters
+  activeFilterCount: number
   setSearchQuery: (query: string) => void
   setStatusFilter: (filter: StatusFilter) => void
+  setAdvancedFilters: (filters: PatronAdvancedFilters) => void
+  clearAdvancedFilters: () => void
   setCurrentPage: (page: number) => void
   setPerPage: (perPage: PageSize) => void
   updateSort: (field: PatronSortField) => void
@@ -48,6 +52,7 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
   const [isSearching, setIsSearching] = useState(false)
   const [sortBy, setSortBy] = useState<PatronSortField>("name")
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
+  const [advancedFilters, setAdvancedFilters] = useState<PatronAdvancedFilters>({})
   const hasSearchedRef = useRef(false)
   const lastExecutedQueryRef = useRef("")
 
@@ -60,7 +65,7 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
         token,
         query,
         page,
-        { sortBy, sortDirection },
+        { ...advancedFilters, sortBy, sortDirection },
         statusFilter,
         perPage
       )
@@ -71,7 +76,7 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
     } finally {
       setIsSearching(false)
     }
-  }, [token, statusFilter, sortBy, sortDirection, perPage])
+  }, [token, statusFilter, sortBy, sortDirection, perPage, advancedFilters])
 
   const performSearch = useCallback(async (options?: { page?: number; query?: string }) => {
     hasSearchedRef.current = true
@@ -96,7 +101,7 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
     if (token && isAuthenticated && hasSearchedRef.current) {
       void runSearch(currentPage, lastExecutedQueryRef.current)
     }
-  }, [token, isAuthenticated, currentPage, statusFilter, sortBy, sortDirection, perPage, runSearch])
+  }, [token, isAuthenticated, currentPage, statusFilter, sortBy, sortDirection, perPage, advancedFilters, runSearch])
 
   const handleSearch = useCallback((e: React.FormEvent) => {
     e.preventDefault()
@@ -137,6 +142,22 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
     )
   }, [])
 
+  const clearAdvancedFilters = useCallback(() => {
+    setAdvancedFilters({})
+    setCurrentPage(1)
+  }, [])
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0
+    if (advancedFilters.finesMin !== undefined) count++
+    if (advancedFilters.finesMax !== undefined) count++
+    if (advancedFilters.checkoutCountMin !== undefined) count++
+    if (advancedFilters.hasOverdue && advancedFilters.hasOverdue !== "all") count++
+    if (advancedFilters.memberSinceFrom) count++
+    if (advancedFilters.memberSinceTo) count++
+    return count
+  }, [advancedFilters])
+
   const totalPages = useMemo(() => Math.ceil(totalPatrons / perPage), [totalPatrons, perPage])
 
   return {
@@ -150,8 +171,12 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
     isSearching,
     sortBy,
     sortDirection,
+    advancedFilters,
+    activeFilterCount,
     setSearchQuery,
     setStatusFilter,
+    setAdvancedFilters,
+    clearAdvancedFilters,
     setCurrentPage,
     setPerPage,
     updateSort,
