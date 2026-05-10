@@ -12,8 +12,8 @@ import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
-import { getPatronStatistics, type PatronStatistics } from "../api/api"
-import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType } from "../api/staff-api"
+import { getPatronStatistics, type PatronStatistics, renewCheckout, returnItem } from "../api/api"
+import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts } from "../api/staff-api"
 import { Barcode, Bell, RefreshCw, Loader2, CreditCard, Calendar, Clock, Copy, Shield } from "lucide-react"
 import toast from "react-hot-toast"
 import { filterPatronsByAlertStatus } from "./staff/patrons/utils/patronFilters"
@@ -195,6 +195,42 @@ export default function StaffPatronsPage(): React.ReactElement {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated, user, navigate])
 
+  // Refetch checkouts for the selected patron and update state
+  const refreshCheckouts = useCallback(async () => {
+    if (!token || !selectedPatron) return
+    try {
+      const checkouts = await getPatronCheckouts(token, selectedPatron.id)
+      setSelectedPatron({ ...selectedPatron, checkouts })
+    } catch {
+      // silent - the action toast already informed the user
+    }
+  }, [token, selectedPatron, setSelectedPatron])
+
+  // Inline circulation handlers
+  const handleRenew = useCallback(async (checkoutId: number) => {
+    if (!token) return
+    try {
+      await renewCheckout(token, checkoutId)
+      toast.success("Item renewed")
+      await refreshCheckouts()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Renewal failed")
+      throw err
+    }
+  }, [token, refreshCheckouts])
+
+  const handleCheckIn = useCallback(async (checkoutId: number) => {
+    if (!token) return
+    try {
+      await returnItem(token, checkoutId)
+      toast.success("Item checked in")
+      await refreshCheckouts()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Check-in failed")
+      throw err
+    }
+  }, [token, refreshCheckouts])
+
   // Filter patrons based on alert filter
   const filteredPatrons = filterPatronsByAlertStatus(patrons, patronStats, activeAlertFilter)
 
@@ -239,7 +275,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     <AdminShell title="Patron Management">
           <div className="flex items-center justify-between">
             <div>
-              
+
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPatrons.searchAndManageLibraryPatrons')}</p>
             </div>
             <div className="flex items-center gap-2">
@@ -486,7 +522,11 @@ export default function StaffPatronsPage(): React.ReactElement {
                     )}
 
                     {activeTab === "checkouts" && (
-                      <PatronCheckoutsTab checkouts={selectedPatron.checkouts || []} />
+                      <PatronCheckoutsTab
+                        checkouts={selectedPatron.checkouts || []}
+                        onRenew={handleRenew}
+                        onCheckIn={handleCheckIn}
+                      />
                     )}
 
                     {activeTab === "holds" && <PatronHoldsTab holds={selectedPatron.holds || []} />}
