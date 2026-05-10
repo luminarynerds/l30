@@ -41,6 +41,8 @@ export interface Patron {
   date_of_death?: string | null
   estate_contact_name?: string | null
   estate_followup_required?: boolean
+  last_login?: string | null
+  card_type?: string | null
 }
 
 export interface PatronSearchResult {
