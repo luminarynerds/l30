@@ -94,6 +94,7 @@ export interface CatalogItem {
   location: string | null
   barcode: string | null
   created_at: string
+  updated_at: string | null
   is_large_print: boolean
   images: CatalogImage[]
 
