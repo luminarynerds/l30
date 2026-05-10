@@ -6,9 +6,9 @@ import { Link } from 'react-router-dom'
 import { Calculator, Key, AlertCircle, LogOut } from 'lucide-react'
 
 const ACTIONS = [
-  { label: 'Reconcile drawer', icon: <Calculator className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation?tab=drawer' },
-  { label: 'Lost & found', icon: <Key className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation?tab=lost' },
-  { label: 'Damaged item', icon: <AlertCircle className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation?tab=damaged' },
+  { label: 'Reconcile drawer', icon: <Calculator className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation' },
+  { label: 'Lost & found', icon: <Key className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation' },
+  { label: 'Damaged item', icon: <AlertCircle className="w-4 h-4" aria-hidden="true" />, to: '/staff/circulation' },
   { label: 'End shift', icon: <LogOut className="w-4 h-4" aria-hidden="true" />, to: '/staff' },
 ]
 
