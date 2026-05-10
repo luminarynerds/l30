@@ -12,7 +12,7 @@ import {
   Filter, Calendar, User, Tag, CheckCircle
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { fetchAllCirculationReports, type DateRangeParams } from "../api/reports-api"
+import { fetchAllCirculationReports, type DateRangeParams, type Granularity } from "../api/reports-api"
 import type {
   DailyStats,
   HoldStats,
@@ -60,6 +60,7 @@ export default function CirculationReportsPage(): React.ReactElement {
   const [trendData, setTrendData] = useState<TrendDataPoint[]>([])
   const [inventorySummary, setInventorySummary] = useState<InventorySummary | null>(null)
   const [trendDays, setTrendDays] = useState(30)
+  const [granularity, setGranularity] = useState<Granularity>("daily")
 
   // Drill-down modal state
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
@@ -129,7 +130,7 @@ export default function CirculationReportsPage(): React.ReactElement {
       const dateRange: DateRangeParams = {}
       if (appliedFilters.startDate) dateRange.start_date = appliedFilters.startDate
       if (appliedFilters.endDate) dateRange.end_date = appliedFilters.endDate
-      const reports = await fetchAllCirculationReports(trendDays, Object.keys(dateRange).length > 0 ? dateRange : undefined)
+      const reports = await fetchAllCirculationReports(trendDays, Object.keys(dateRange).length > 0 ? dateRange : undefined, granularity)
       setDailyStats(reports.daily)
       setHoldStats(reports.holds)
       setFineStats(reports.fines)
@@ -165,7 +166,7 @@ export default function CirculationReportsPage(): React.ReactElement {
       setIsLoading(false)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, trendDays, appliedFilters])
+  }, [token, trendDays, granularity, appliedFilters])
 
   const handleApplyFilters = () => {
     setAppliedFilters({ ...filters })
@@ -231,7 +232,15 @@ export default function CirculationReportsPage(): React.ReactElement {
             <div className="flex items-center gap-2">
               <select aria-label={t('aria.circulationReports.selectTimeRange')}
                 value={trendDays}
-                onChange={(e) => setTrendDays(Number(e.target.value))}
+                onChange={(e) => {
+                  const days = Number(e.target.value)
+                  setTrendDays(days)
+                  // Auto-switch granularity based on range
+                  if (days > 365) setGranularity("monthly")
+                  else if (days > 90) setGranularity("weekly")
+                  else if (days <= 7 && granularity !== "hourly") setGranularity("daily")
+                  else if (days > 7 && granularity === "hourly") setGranularity("daily")
+                }}
                 className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value={7}>Last 7 days</option>
@@ -513,6 +522,64 @@ export default function CirculationReportsPage(): React.ReactElement {
                 Checkout Trends
               </h2>
 
+              <div className="flex flex-wrap items-center gap-4">
+              {/* Granularity Selector */}
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Group by:</span>
+                <div className="flex items-center gap-1 bg-lsc-cream dark:bg-earth-700 rounded-lg p-1" role="radiogroup" aria-label="Time granularity">
+                  {trendDays <= 7 && (
+                    <button
+                      onClick={() => setGranularity("hourly")}
+                      role="radio"
+                      aria-checked={granularity === "hourly"}
+                      className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
+                        granularity === "hourly"
+                          ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                          : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      }`}
+                    >
+                      Hourly
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setGranularity("daily")}
+                    role="radio"
+                    aria-checked={granularity === "daily"}
+                    className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
+                      granularity === "daily"
+                        ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                        : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    }`}
+                  >
+                    Daily
+                  </button>
+                  <button
+                    onClick={() => setGranularity("weekly")}
+                    role="radio"
+                    aria-checked={granularity === "weekly"}
+                    className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
+                      granularity === "weekly"
+                        ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                        : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    }`}
+                  >
+                    Weekly
+                  </button>
+                  <button
+                    onClick={() => setGranularity("monthly")}
+                    role="radio"
+                    aria-checked={granularity === "monthly"}
+                    className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
+                      granularity === "monthly"
+                        ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                        : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    }`}
+                  >
+                    Monthly
+                  </button>
+                </div>
+              </div>
+
               {/* Comparison Mode Toggle */}
               <div className="flex items-center gap-2">
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Compare:</span>
@@ -552,6 +619,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   </button>
                 </div>
               </div>
+              </div>
             </div>
 
             {/* Chart Info */}
@@ -579,6 +647,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   formatDate={formatDate}
                   onDataPointClick={handleDataPointClick}
                   comparisonMode={comparisonMode}
+                  granularity={granularity}
                 />
               </Suspense>
             ) : (

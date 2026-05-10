@@ -12,11 +12,29 @@ interface TrendDataPoint {
   checkouts_previous_year?: number
 }
 
+type Granularity = "hourly" | "daily" | "weekly" | "monthly"
+
 interface CheckoutTrendsChartProps {
   data: TrendDataPoint[]
   formatDate: (dateStr: string) => string
   onDataPointClick?: (date: string) => void
   comparisonMode?: "none" | "previous_period" | "previous_year"
+  granularity?: Granularity
+}
+
+function formatTickByGranularity(value: string, granularity: Granularity): string {
+  const d = new Date(value)
+  if (isNaN(d.getTime())) return value
+  switch (granularity) {
+    case "hourly":
+      return d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric" })
+    case "weekly":
+      return `Week of ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+    case "monthly":
+      return d.toLocaleDateString("en-US", { month: "short", year: "numeric" })
+    default:
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+  }
 }
 
 // Accessible data table component for screen readers
@@ -95,7 +113,8 @@ export default function CheckoutTrendsChart({
   data,
   formatDate,
   onDataPointClick,
-  comparisonMode = "none"
+  comparisonMode = "none",
+  granularity = "daily"
 }: CheckoutTrendsChartProps): React.ReactElement {
   const { t } = useTranslation()
   const handleClick = (data: unknown) => {
@@ -154,13 +173,13 @@ export default function CheckoutTrendsChart({
             <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
             <XAxis
               dataKey="date"
-              tickFormatter={(v) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+              tickFormatter={(v) => formatTickByGranularity(v, granularity)}
               stroke="#8B7B6A"
               fontSize={12}
               aria-label={t('aria.charts.dateAxis')}
             />
             <YAxis stroke="#8B7B6A" fontSize={12} aria-label={t('aria.charts.checkoutCountAxis')} />
-            <Tooltip content={<CustomTooltip formatDate={formatDate} showClickHint={!!onDataPointClick} />} />
+            <Tooltip content={<CustomTooltip formatDate={(v: string) => formatTickByGranularity(v, granularity)} showClickHint={!!onDataPointClick} />} />
             {comparisonMode !== "none" && <Legend />}
 
             {/* Current period data - solid line with circle markers */}
