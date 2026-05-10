@@ -8,6 +8,26 @@ import toast from "react-hot-toast"
 import { useTranslation } from "@/i18n"
 import type { Patron } from "../types"
 
+const RECENT_PATRONS_KEY = "l30_recent_patrons"
+const MAX_RECENT = 5
+
+function loadRecentPatrons(): Patron[] {
+  try {
+    const raw = sessionStorage.getItem(RECENT_PATRONS_KEY)
+    return raw ? JSON.parse(raw) : []
+  } catch {
+    return []
+  }
+}
+
+function saveRecentPatrons(patrons: Patron[]): void {
+  try {
+    sessionStorage.setItem(RECENT_PATRONS_KEY, JSON.stringify(patrons))
+  } catch {
+    // sessionStorage full or unavailable - silently ignore
+  }
+}
+
 interface UsePatronSearchReturn {
   patronQuery: string
   setPatronQuery: (query: string) => void
@@ -15,6 +35,7 @@ interface UsePatronSearchReturn {
   selectedResultIndex: number
   isSearching: boolean
   selectedPatron: Patron | null
+  recentPatrons: Patron[]
   handlePatronSearch: (e: React.FormEvent) => void
   selectPatron: (patron: Patron, onSelect?: () => void) => void
   clearPatron: () => void
@@ -31,6 +52,16 @@ export function usePatronSearch(token: string | null): UsePatronSearchReturn {
   const [selectedResultIndex, setSelectedResultIndex] = useState(-1)
   const [isSearching, setIsSearching] = useState(false)
   const [selectedPatron, setSelectedPatron] = useState<Patron | null>(null)
+  const [recentPatrons, setRecentPatrons] = useState<Patron[]>(loadRecentPatrons)
+
+  const addToRecent = useCallback((patron: Patron) => {
+    setRecentPatrons((prev) => {
+      const deduped = prev.filter((p) => p.id !== patron.id)
+      const next = [patron, ...deduped].slice(0, MAX_RECENT)
+      saveRecentPatrons(next)
+      return next
+    })
+  }, [])
 
   const handlePatronSearch = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -47,9 +78,10 @@ export function usePatronSearch(token: string | null): UsePatronSearchReturn {
     setSelectedPatron(patron)
     setSearchResults([])
     setPatronQuery("")
+    addToRecent(patron)
     if (onSelect) onSelect()
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [addToRecent])
 
   const clearPatron = useCallback(() => {
     setSelectedPatron(null)
@@ -111,6 +143,7 @@ export function usePatronSearch(token: string | null): UsePatronSearchReturn {
     selectedResultIndex,
     isSearching,
     selectedPatron,
+    recentPatrons,
     handlePatronSearch,
     selectPatron,
     clearPatron,
