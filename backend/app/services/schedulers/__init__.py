@@ -97,6 +97,8 @@ from .indie_lending_jobs import (
     send_indie_due_soon_notifications,
 )
 
+from .weeding_jobs import scheduled_weeding_analysis
+
 __all__ = [
     # Main interface
     "init_scheduler",
@@ -150,4 +152,6 @@ __all__ = [
     # Indie lending jobs
     "expire_overdue_indie_borrows",
     "send_indie_due_soon_notifications",
+    # Weeding jobs
+    "scheduled_weeding_analysis",
 ]
