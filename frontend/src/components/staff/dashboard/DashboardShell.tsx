@@ -14,11 +14,13 @@ import ToneToggle from './ToneToggle'
 const FrontDeskDashboard = lazy(() => import('./dashboards/FrontDeskDashboard'))
 const BoardOpsDashboard = lazy(() => import('./dashboards/BoardOpsDashboard'))
 const BoardPresidentDashboard = lazy(() => import('./dashboards/BoardPresidentDashboard'))
+const MarketingDashboard = lazy(() => import('./dashboards/MarketingDashboard'))
 
 const DASHBOARD_COMPONENTS: Record<DashboardFunction, React.LazyExoticComponent<() => React.JSX.Element>> = {
   front_desk: FrontDeskDashboard,
   board_ops: BoardOpsDashboard,
   board_president: BoardPresidentDashboard,
+  marketing: MarketingDashboard,
 }
 
 function DashboardSpinner() {
