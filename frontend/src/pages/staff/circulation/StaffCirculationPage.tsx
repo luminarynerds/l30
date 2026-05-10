@@ -227,10 +227,15 @@ export default function StaffCirculationPage(): React.ReactElement {
                   itemBarcode={checkout.itemBarcode}
                   setItemBarcode={checkout.setItemBarcode}
                   isCheckingOut={checkout.isCheckingOut}
+                  isCheckingHolds={checkout.isCheckingHolds}
                   checkoutSuccess={checkout.checkoutSuccess}
                   handleCheckout={(e) => checkout.handleCheckout(e, search.selectedPatron!.id, handleCheckoutRefresh)}
                   clearPatron={handleClearPatron}
                   checkoutInputRef={checkoutInputRef}
+                  holdAlert={checkout.holdAlert}
+                  onProceedCheckout={() => checkout.proceedWithCheckout(search.selectedPatron!.id, handleCheckoutRefresh)}
+                  onFulfillHold={() => checkout.fulfillHold(handleCheckoutRefresh)}
+                  onDismissHoldAlert={checkout.dismissHoldAlert}
                 />
               )}
             </div>}
