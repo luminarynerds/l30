@@ -90,11 +90,14 @@ class Settings(BaseSettings):
     cache_refresh_interval_minutes: int = Field(default=30, alias="CACHE_REFRESH_INTERVAL_MINUTES")
 
     # Scheduler Job Store
-    scheduler_job_store: str = Field(default="sqlalchemy", alias="SCHEDULER_JOB_STORE")
+    scheduler_job_store: str = Field(default="memory", alias="SCHEDULER_JOB_STORE")
     scheduler_retry_enabled: bool = Field(default=True, alias="SCHEDULER_RETRY_ENABLED")
     scheduler_retry_max_attempts: int = Field(default=3, alias="SCHEDULER_RETRY_MAX_ATTEMPTS")
     scheduler_retry_initial_delay: float = Field(default=2.0, alias="SCHEDULER_RETRY_INITIAL_DELAY")
     scheduler_retry_max_delay: float = Field(default=300.0, alias="SCHEDULER_RETRY_MAX_DELAY")
+
+    # EDI
+    edi_polling_enabled: bool = Field(default=False, alias="EDI_POLLING_ENABLED")
 
     # Job Alerting
     job_alert_enabled: bool = Field(default=True, alias="JOB_ALERT_ENABLED")
