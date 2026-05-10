@@ -2,9 +2,25 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Search, User, Loader2 } from "lucide-react"
+import { useState } from "react"
+import { Search, User, Loader2, Clock } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import type { Patron } from "../types"
+
+function StatusBadge({ patron }: { patron: Patron }): React.ReactElement | null {
+  const status = patron.patron_status ?? (patron.is_active ? "active" : "blocked")
+  const config: Record<string, { label: string; className: string }> = {
+    active: { label: "Active", className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" },
+    blocked: { label: "Blocked", className: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" },
+    suspended: { label: "Suspended", className: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400" },
+    deceased: { label: "Deceased", className: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" },
+  }
+  const c = config[status]
+  if (!c) return null
+  return <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full whitespace-nowrap ${c.className}`}>{c.label}</span>
+}
+
+const INITIAL_RESULTS_LIMIT = 10
 
 interface PatronSearchSectionProps {
   patronQuery: string
@@ -12,6 +28,7 @@ interface PatronSearchSectionProps {
   searchResults: Patron[]
   selectedResultIndex: number
   isSearching: boolean
+  recentPatrons: Patron[]
   handlePatronSearch: (e: React.FormEvent) => void
   selectPatron: (patron: Patron) => void
   searchInputRef: React.RefObject<HTMLInputElement>
@@ -23,32 +40,58 @@ export function PatronSearchSection({
   searchResults,
   selectedResultIndex,
   isSearching,
+  recentPatrons,
   handlePatronSearch,
   selectPatron,
   searchInputRef,
 }: PatronSearchSectionProps): React.ReactElement {
   const { t } = useTranslation()
+  const [isFocused, setIsFocused] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+
+  const showRecent = isFocused && !patronQuery.trim() && recentPatrons.length > 0 && searchResults.length === 0
+  const visibleResults = showAll ? searchResults : searchResults.slice(0, INITIAL_RESULTS_LIMIT)
+  const hasMore = searchResults.length > INITIAL_RESULTS_LIMIT && !showAll
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
       <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Find Patron</h2>
       <form onSubmit={handlePatronSearch} className="flex gap-2">
-        <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => setPatronQuery(e.target.value)} aria-label={t('staffCirculation.searchPatronsByNameEmail')} placeholder={t('staffCirculation.searchByNameEmailOr')} className="flex-1 px-3 md:px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm md:text-base" />
+        <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => { setPatronQuery(e.target.value); setShowAll(false) }} onFocus={() => setIsFocused(true)} onBlur={() => setTimeout(() => setIsFocused(false), 200)} aria-label={t('staffCirculation.searchPatronsByNameEmail')} placeholder={t('staffCirculation.searchByNameEmailOr')} className="flex-1 px-3 md:px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm md:text-base" />
         <button type="submit" disabled={isSearching} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium flex items-center gap-2 text-sm md:text-base">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}<span className="hidden sm:inline">Search</span></button>
       </form>
       {/* Screen reader announcement for search results */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {searchResults.length > 0 && `${searchResults.length} patron${searchResults.length === 1 ? '' : 's'} found. Use arrow keys to navigate.`}
       </div>
+      {showRecent && (
+        <div className="mt-4 space-y-2">
+          <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 flex items-center gap-1"><Clock aria-hidden="true" className="w-3 h-3" />Recent</p>
+          <div className="space-y-1" role="listbox" aria-label="Recent patrons">
+            {recentPatrons.map((patron) => (
+              <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={false} className="w-full flex items-center gap-3 p-2.5 rounded-xl transition-colors text-left bg-lsc-cream/50 dark:bg-lsc-brown/30 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
+                <div className="w-8 h-8 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" /></div>
+                <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate">{patron.first_name} {patron.last_name}</p></div>
+                <StatusBadge patron={patron} />
+                <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70 hidden sm:block">{patron.library_card}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {searchResults.length > 0 && (
         <div className="mt-4 space-y-2" role="listbox" aria-label={t('aria.staffCirculation.patronSearchResults')}>
-          {searchResults.map((patron, index) => (
+          {visibleResults.map((patron, index) => (
             <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={index === selectedResultIndex} className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left ${index === selectedResultIndex ? "bg-lsc-orange/20 dark:bg-lsc-orange/10 ring-2 ring-lsc-orange" : "bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30"}`}>
               <div className="w-8 h-8 md:w-10 md:h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 md:w-5 md:h-5 text-lsc-orange dark:text-lsc-orange-light" /></div>
               <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={`${patron.first_name} ${patron.last_name}`}>{patron.first_name} {patron.last_name}</p><p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email}>{patron.email}</p></div>
+              <StatusBadge patron={patron} />
               <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70 hidden sm:block">{patron.library_card}</span>
             </button>
           ))}
+          {hasMore && (
+            <button type="button" onClick={() => setShowAll(true)} className="w-full text-center text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light py-1.5">Show all {searchResults.length} results</button>
+          )}
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-1">{t('staffCirculation.useArrowsToNavigateEnter')}</p>
         </div>
       )}
