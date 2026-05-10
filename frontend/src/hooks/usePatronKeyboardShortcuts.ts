@@ -6,18 +6,12 @@
  * usePatronKeyboardShortcuts Hook
  *
  * Provides keyboard navigation and shortcuts for the Staff Patrons page.
- * Shortcuts:
- * - Ctrl/Cmd + F: Focus search input
- * - Escape: Clear selection / close panels
- * - Arrow Up/Down: Navigate patron list
- * - Enter: Open selected patron details
- * - E: Edit selected patron
- * - B: Block/unblock selected patron
- * - N: Add new note
- * - ?: Show keyboard shortcuts help modal
+ * Reads customizable bindings from useKeyboardPreferences.
+ * Fixed shortcuts (arrows, enter, escape) are always active.
  */
 
 import { useEffect, useCallback, useRef } from 'react'
+import type { ShortcutBindings } from './useKeyboardPreferences'
 
 // ==================== Types ====================
 
@@ -36,109 +30,8 @@ export interface KeyboardShortcutsConfig {
   onQuickCheckin?: () => void
   onPrintReceipt?: () => void
   enabled?: boolean
+  bindings: ShortcutBindings
 }
-
-export interface KeyboardShortcut {
-  key: string
-  label: string
-  description: string
-  modifier?: 'ctrl' | 'shift' | 'alt' | 'meta'
-  category: 'navigation' | 'actions' | 'general'
-}
-
-// ==================== Constants ====================
-
-export const PATRON_SHORTCUTS: KeyboardShortcut[] = [
-  // Navigation shortcuts
-  {
-    key: 'ArrowUp',
-    label: 'Up Arrow',
-    description: 'Select previous patron in list',
-    category: 'navigation',
-  },
-  {
-    key: 'ArrowDown',
-    label: 'Down Arrow',
-    description: 'Select next patron in list',
-    category: 'navigation',
-  },
-  {
-    key: 'Enter',
-    label: 'Enter',
-    description: 'Open selected patron details',
-    category: 'navigation',
-  },
-  {
-    key: 'Escape',
-    label: 'Escape',
-    description: 'Clear selection / close panels',
-    category: 'navigation',
-  },
-  // Action shortcuts
-  {
-    key: 'e',
-    label: 'E',
-    description: 'Edit selected patron profile',
-    category: 'actions',
-  },
-  {
-    key: 'b',
-    label: 'B',
-    description: 'Block/unblock selected patron',
-    category: 'actions',
-  },
-  {
-    key: 'n',
-    label: 'N',
-    description: 'Add new note to patron',
-    category: 'actions',
-  },
-  {
-    key: 'c',
-    label: 'C',
-    description: 'Quick checkout for patron',
-    category: 'actions',
-  },
-  {
-    key: 'r',
-    label: 'R',
-    description: 'Renew all eligible items',
-    category: 'actions',
-  },
-  {
-    key: 'i',
-    label: 'I',
-    description: 'Quick check-in (focus input)',
-    category: 'actions',
-  },
-  {
-    key: 'p',
-    label: 'P',
-    description: 'Print receipt for patron',
-    category: 'actions',
-  },
-  // General shortcuts
-  {
-    key: 'f',
-    label: 'Ctrl + F',
-    description: 'Focus search input',
-    modifier: 'ctrl',
-    category: 'general',
-  },
-  {
-    key: 'p',
-    label: 'Ctrl + P',
-    description: 'Focus patron search input',
-    modifier: 'ctrl',
-    category: 'general',
-  },
-  {
-    key: '?',
-    label: '?',
-    description: 'Show keyboard shortcuts help',
-    category: 'general',
-  },
-]
 
 // ==================== Hook ====================
 
@@ -153,116 +46,98 @@ export function usePatronKeyboardShortcuts(config: KeyboardShortcutsConfig): voi
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     if (!enabled) return
 
+    const { bindings } = configRef.current
+
     // Check if focus is in an input, textarea, or contenteditable
     const target = event.target as HTMLElement
     const isInputFocused =
       target.tagName === 'INPUT' ||
       target.tagName === 'TEXTAREA' ||
       target.isContentEditable ||
-      target.closest('[role="dialog"]') !== null // Don't capture when modal is open
+      target.closest('[role="dialog"]') !== null
 
-    // Check for modifier keys
     const isMod = event.metaKey || event.ctrlKey
     const isShift = event.shiftKey
+    const pressedKey = event.key.toLowerCase()
 
-    // Handle Ctrl/Cmd + F (search focus) or Ctrl/Cmd + P (patron search) - works even in inputs
-    if (isMod && event.key.toLowerCase() === 'f') {
-      event.preventDefault()
-      configRef.current.onFocusSearch()
-      return
+    // --- Modifier shortcuts (work even in inputs) ---
+    // Check all bindings that require ctrl modifier
+    if (isMod) {
+      if (bindings.focusSearch.modifier === 'ctrl' && pressedKey === bindings.focusSearch.key) {
+        event.preventDefault()
+        configRef.current.onFocusSearch()
+        return
+      }
     }
 
-    // Handle Ctrl/Cmd + P (patron search) - alternative to Ctrl+F
-    if (isMod && event.key.toLowerCase() === 'p') {
-      event.preventDefault()
-      configRef.current.onFocusSearch()
-      return
-    }
-
-    // Handle ? for help - only when shift is pressed and not in input
-    if (event.key === '?' || (isShift && event.key === '/')) {
+    // --- ? for help (shift+/ or literal ?) ---
+    const helpBinding = bindings.showHelp
+    if (helpBinding.key === '?' && (event.key === '?' || (isShift && event.key === '/'))) {
       if (!isInputFocused) {
+        event.preventDefault()
+        configRef.current.onShowHelp()
+        return
+      }
+    } else if (helpBinding.key !== '?' && !helpBinding.modifier && pressedKey === helpBinding.key) {
+      if (!isInputFocused && !isMod) {
         event.preventDefault()
         configRef.current.onShowHelp()
         return
       }
     }
 
-    // Handle Escape - always works
+    // --- Escape (always works, fixed) ---
     if (event.key === 'Escape') {
-      // Don't prevent default if in input - let it blur the input
-      if (!isInputFocused) {
-        event.preventDefault()
-      }
+      if (!isInputFocused) event.preventDefault()
       configRef.current.onEscape()
       return
     }
 
-    // Following shortcuts only work when not in an input
+    // --- Following shortcuts only when not in an input ---
     if (isInputFocused) return
 
+    // Fixed navigation keys
     switch (event.key) {
       case 'ArrowUp':
         event.preventDefault()
         configRef.current.onNavigateUp()
-        break
+        return
       case 'ArrowDown':
         event.preventDefault()
         configRef.current.onNavigateDown()
-        break
+        return
       case 'Enter':
         event.preventDefault()
         configRef.current.onEnter()
-        break
-      case 'e':
-      case 'E':
-        if (!isMod) {
-          event.preventDefault()
-          configRef.current.onEdit()
-        }
-        break
-      case 'b':
-      case 'B':
-        if (!isMod) {
-          event.preventDefault()
-          configRef.current.onBlockToggle()
-        }
-        break
-      case 'n':
-      case 'N':
-        if (!isMod) {
-          event.preventDefault()
-          configRef.current.onAddNote()
-        }
-        break
-      case 'c':
-      case 'C':
-        if (!isMod && configRef.current.onQuickCheckout) {
-          event.preventDefault()
-          configRef.current.onQuickCheckout()
-        }
-        break
-      case 'r':
-      case 'R':
-        if (!isMod && configRef.current.onRenewAll) {
-          event.preventDefault()
-          configRef.current.onRenewAll()
-        }
-        break
-      case 'i':
-      case 'I':
-        if (!isMod && configRef.current.onQuickCheckin) {
-          event.preventDefault()
-          configRef.current.onQuickCheckin()
-        }
-        break
-      case 'p':
-      case 'P':
-        if (!isMod && configRef.current.onPrintReceipt) {
-          event.preventDefault()
-          configRef.current.onPrintReceipt()
-        }
-        break
+        return
+    }
+
+    // Customizable action bindings (no modifier required)
+    if (isMod) return
+
+    const actionMap: Record<string, () => void> = {}
+    const add = (binding: { key: string; modifier?: 'ctrl' | null }, handler: (() => void) | undefined) => {
+      if (!handler || binding.modifier === 'ctrl') return
+      actionMap[binding.key.toLowerCase()] = handler
+    }
+
+    add(bindings.editPatron, configRef.current.onEdit)
+    add(bindings.blockToggle, configRef.current.onBlockToggle)
+    add(bindings.addNote, configRef.current.onAddNote)
+    add(bindings.quickCheckout, configRef.current.onQuickCheckout)
+    add(bindings.renewAll, configRef.current.onRenewAll)
+    add(bindings.quickCheckin, configRef.current.onQuickCheckin)
+    add(bindings.printReceipt, configRef.current.onPrintReceipt)
+
+    // Also check focusSearch without modifier (if user rebound it)
+    if (bindings.focusSearch.modifier !== 'ctrl') {
+      add(bindings.focusSearch, configRef.current.onFocusSearch)
+    }
+
+    const handler = actionMap[pressedKey]
+    if (handler) {
+      event.preventDefault()
+      handler()
     }
   }, [enabled])
 

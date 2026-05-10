@@ -13,6 +13,7 @@ interface CurrentCheckoutsListProps {
   loadingCheckouts: boolean
   isRenewingAll: boolean
   onRenewAllClick: () => void
+  renewKeyLabel?: string
 }
 
 export function CurrentCheckoutsList({
@@ -21,6 +22,7 @@ export function CurrentCheckoutsList({
   loadingCheckouts,
   isRenewingAll,
   onRenewAllClick,
+  renewKeyLabel = 'R',
 }: CurrentCheckoutsListProps): React.ReactElement {
   const { t } = useTranslation()
 
@@ -34,10 +36,10 @@ export function CurrentCheckoutsList({
             disabled={isRenewingAll}
             className="flex items-center gap-2 px-2 md:px-3 py-1.5 text-xs md:text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-lg transition-colors"
             aria-label={t('staffCirculation.renewAllEligibleItemsR')}
-            title="Keyboard shortcut: R"
+            title={`Keyboard shortcut: ${renewKeyLabel}`}
           >
             {isRenewingAll ? <Loader2 className="w-3 h-3 motion-safe:animate-spin" aria-hidden="true" /> : <span>Renew All</span>}
-            <kbd className="hidden md:inline-block px-1 py-0.5 text-xs font-mono bg-lsc-orange/30 rounded">R</kbd>
+            <kbd className="hidden md:inline-block px-1 py-0.5 text-xs font-mono bg-lsc-orange/30 rounded">{renewKeyLabel}</kbd>
           </button>
         )}
       </div>
