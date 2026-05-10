@@ -540,39 +540,46 @@ async def get_circulation_trends(
     days: int = Query(30, ge=7, le=365),
     start_date: date | None = Query(None, description="Start date (YYYY-MM-DD). Overrides days."),
     end_date: date | None = Query(None, description="End date (YYYY-MM-DD). Defaults to today."),
+    granularity: str = Query("daily", description="Time granularity: hourly, daily, weekly, monthly"),
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Get daily checkout trends. Add ?format=csv|excel|pdf to download."""
+    """Get checkout trends at configurable granularity. Add ?format=csv|excel|pdf to download."""
+
+    if granularity not in ("hourly", "daily", "weekly", "monthly"):
+        granularity = "daily"
 
     since = start_date if start_date else date.today() - timedelta(days=days)
     until = end_date or date.today()
+    since_dt = datetime.combine(since, datetime.min.time(), tzinfo=timezone.utc)
+    until_dt = datetime.combine(until + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc)
 
-    # Get checkouts by day
+    if granularity == "hourly":
+        bucket = func.date_trunc("hour", Checkout.checked_out_at)
+    elif granularity == "weekly":
+        bucket = func.date_trunc("week", Checkout.checked_out_at)
+    elif granularity == "monthly":
+        bucket = func.date_trunc("month", Checkout.checked_out_at)
+    else:
+        bucket = func.date(Checkout.checked_out_at)
+
     query = (
-        select(
-            func.date(Checkout.checked_out_at).label("day"),
-            func.count(Checkout.id).label("count"),
-        )
-        .where(func.date(Checkout.checked_out_at) >= since, func.date(Checkout.checked_out_at) <= until)
-        .group_by(func.date(Checkout.checked_out_at))
-        .order_by(func.date(Checkout.checked_out_at))
+        select(bucket.label("bucket"), func.count(Checkout.id).label("count"))
+        .where(Checkout.checked_out_at >= since_dt, Checkout.checked_out_at < until_dt)
+        .group_by(bucket)
+        .order_by(bucket)
     )
 
     result = await db.execute(query)
-    daily_data = result.all()
+    rows = result.all()
 
     data_points = []
-    for day, count in daily_data:
-        data_points.append(
-            {
-                "date": day.isoformat() if hasattr(day, "isoformat") else str(day),
-                "checkouts": count,
-            }
-        )
+    for bucket_val, count in rows:
+        label = bucket_val.isoformat() if hasattr(bucket_val, "isoformat") else str(bucket_val)
+        data_points.append({"date": label, "checkouts": count})
 
-    data = {"period_days": days, "data": data_points}
+    data = {"period_days": days, "granularity": granularity, "data": data_points}
 
     if format:
         export = make_export_response(data, format, title="Circulation Trends", filename_prefix="circulation_trends")
