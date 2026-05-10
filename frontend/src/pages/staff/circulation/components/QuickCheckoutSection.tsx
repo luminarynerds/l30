@@ -6,6 +6,8 @@ import { User, X, Mail, Phone, CreditCard, Loader2, CheckCircle2, Barcode } from
 import { useTranslation } from "@/i18n"
 import { isValidBarcodeFormat } from "../types"
 import type { Patron } from "../types"
+import { InlineErrorDisplay } from "./InlineErrorDisplay"
+import type { CheckoutError } from "./InlineErrorDisplay"
 
 interface QuickCheckoutSectionProps {
   selectedPatron: Patron
@@ -16,6 +18,9 @@ interface QuickCheckoutSectionProps {
   handleCheckout: (e: React.FormEvent) => void
   clearPatron: () => void
   checkoutInputRef: React.RefObject<HTMLInputElement>
+  checkoutError?: CheckoutError | null
+  onDismissError?: () => void
+  onShowErrorDetails?: () => void
 }
 
 export function QuickCheckoutSection({
@@ -27,6 +32,9 @@ export function QuickCheckoutSection({
   handleCheckout,
   clearPatron,
   checkoutInputRef,
+  checkoutError,
+  onDismissError,
+  onShowErrorDetails,
 }: QuickCheckoutSectionProps): React.ReactElement {
   const { t } = useTranslation()
 
@@ -74,6 +82,11 @@ export function QuickCheckoutSection({
           </div>
           <button type="submit" disabled={isCheckingOut || !selectedPatron.is_active || !isValidBarcodeFormat(itemBarcode)} aria-label={t('staffCirculation.checkOutItem')} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium text-sm md:text-base transition-colors">{isCheckingOut ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('staffCirculation.tabCheckOut')}</button>
         </form>
+        <InlineErrorDisplay
+          error={checkoutError ?? null}
+          onDismiss={onDismissError ?? (() => {})}
+          onShowDetails={onShowErrorDetails}
+        />
         {!selectedPatron.is_active && <p className="text-sm text-red-600 dark:text-red-400 mt-2">{t('staffCirculation.thisPatronIsBlockedAnd')}</p>}
         {/* Screen reader announcement for checkout status */}
         <div aria-live="polite" aria-atomic="true" className="sr-only">
