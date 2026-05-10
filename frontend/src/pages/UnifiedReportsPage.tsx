@@ -8,7 +8,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import {
-  BarChart3, Download, FileText, Loader2, RefreshCw,
+  BarChart3, Download, FileText, Loader2, RefreshCw, ClipboardList,
   TrendingUp, DollarSign, Users, BookOpen, Shield,
   AlertCircle, Copy, Clock, Sparkles,
 } from 'lucide-react'
@@ -317,14 +317,23 @@ export default function UnifiedReportsPage(): React.ReactElement {
           </h1>
           <p className="text-earth-600 dark:text-earth-400 mt-1">{t('unifiedReports.subtitle')}</p>
         </div>
-        <button
-          onClick={handleClearCache}
-          className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-800 transition-colors self-start"
-          title={t('unifiedReports.clearCacheTitle')}
-        >
-          <RefreshCw className="w-4 h-4" aria-hidden="true" />
-          {t('unifiedReports.clearCache')}
-        </button>
+        <div className="flex items-center gap-2 self-start">
+          <a
+            href="/staff/reports/audit-log"
+            className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-800 transition-colors"
+          >
+            <ClipboardList className="w-4 h-4" aria-hidden="true" />
+            Audit Log
+          </a>
+          <button
+            onClick={handleClearCache}
+            className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-800 transition-colors"
+            title={t('unifiedReports.clearCacheTitle')}
+          >
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
+            {t('unifiedReports.clearCache')}
+          </button>
+        </div>
       </div>
 
       {/* Report Type Selection */}
