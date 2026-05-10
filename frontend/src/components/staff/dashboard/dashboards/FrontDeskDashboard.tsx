@@ -2,6 +2,20 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import FrontDeskSearchBar from '../panels/FrontDeskSearchBar'
+import FrontDeskStatePanel from '../panels/FrontDeskState'
+import FrontDeskQuickActions from '../panels/FrontDeskQuickActions'
+import FrontDeskSchedule from '../panels/FrontDeskSchedule'
+import FrontDeskLessCommon from '../panels/FrontDeskLessCommon'
+
 export default function FrontDeskDashboard() {
-  return <div className="text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">Front desk dashboard loading...</div>
+  return (
+    <div className="space-y-6">
+      <FrontDeskSearchBar />
+      <FrontDeskStatePanel />
+      <FrontDeskQuickActions />
+      <FrontDeskSchedule />
+      <FrontDeskLessCommon />
+    </div>
+  )
 }
