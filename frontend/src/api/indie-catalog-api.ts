@@ -345,7 +345,11 @@ export async function joinWaitlist(ebookId: number): Promise<WaitlistResponse> {
 
 export async function getPublicBookDetail(slugOrId: string): Promise<BookDetailPublic> {
   const id = extractIdFromSlug(slugOrId)
-  return fetchApi<BookDetailPublic>(`/ebooks/${id}`)
+  const data = await fetchApi<BookDetailPublic & { author_name?: string }>(`/ebooks/${id}`)
+  if (!data.author_pen_name && (data as any).author_name) {
+    data.author_pen_name = (data as any).author_name
+  }
+  return data
 }
 
 export async function getPublicBookReviews(slugOrId: string, _page: number = 1): Promise<PublicReview[]> {
