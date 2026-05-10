@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect, useCallback } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
@@ -62,8 +63,11 @@ export default function StaffPatronsPage(): React.ReactElement {
   )
 
   // Statistics state
-  const [patronStats, setPatronStats] = useState<PatronStatistics | null>(null)
-  const [statsLoading, setStatsLoading] = useState(true)
+  const { data: patronStats = null, isLoading: statsLoading } = useQuery({
+    queryKey: ['patron-statistics'],
+    queryFn: () => getPatronStatistics(token!),
+    enabled: !!token,
+  })
   const [activeAlertFilter, setActiveAlertFilter] = useState<"none" | "overdue" | "fines" | "inactive">("none")
   const [isDashboardExpanded, setIsDashboardExpanded] = useState(true)
 
@@ -72,15 +76,6 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [activityLoading, setActivityLoading] = useState(false)
   const [activityPage, setActivityPage] = useState(1)
   const [activityTypeFilter, setActivityTypeFilter] = useState<PatronActivityType | "">("")
-
-  useEffect(() => {
-    if (!token) return
-    setStatsLoading(true)
-    getPatronStatistics(token)
-      .then(setPatronStats)
-      .catch((err) => { setPatronStats(null); toast.error(err instanceof Error ? err.message : 'Failed to load patron statistics') })
-      .finally(() => setStatsLoading(false))
-  }, [token])
 
   // Bulk operations state
   const [isBulkMode, setIsBulkMode] = useState(false)
