@@ -94,6 +94,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     featureFlag: 'collection_management_enabled',
     items: [
       { label: 'Collection Hub', path: '/staff/collection-hub', icon: Library },
+      { label: 'Intelligence', path: '/staff/collection-dashboard', icon: BarChart3 },
       { label: 'Cataloging', path: '/staff/cataloging', icon: BookPlus },
       { label: 'Inventory', path: '/staff/inventory', icon: Package },
       { label: 'Staff Picks', path: '/staff/picks', icon: ListChecks },

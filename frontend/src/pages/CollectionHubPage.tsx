@@ -5,9 +5,9 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
-  Search, Library, ChevronRight, ChevronDown,
+  Search, Library, ChevronRight, ChevronDown, BarChart3,
   BookPlus, ShoppingCart, Package, ScanLine, History, Newspaper,
-  ListChecks, BookMarked, BookOpen, ClipboardCheck, Leaf,
+  ListChecks, BookMarked, BookOpen, ClipboardCheck, Leaf, Wrench,
 } from "lucide-react";
 import { AdminShell } from '../components/shells';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
@@ -45,6 +45,7 @@ const COLLECTION_CATEGORIES: HubCategory[] = [
       { label: "Curated Shelves", path: "/staff/curated-shelves", description: "Rotating display collections", icon: BookOpen },
       { label: "Processing Queue", path: "/staff/processing", description: "New items awaiting processing", icon: ClipboardCheck, featureFlag: "processing_queue_enabled" },
       { label: "Weeding", path: "/staff/weeding", description: "Collection maintenance and deselection", icon: Leaf },
+      { label: "Repair Queue", path: "/staff/repair-queue", description: "Damaged item triage with cost-benefit analysis", icon: Wrench },
     ],
   },
 ];
@@ -110,6 +111,19 @@ export default function CollectionHubPage() {
           </span>
         )}
       </div>
+      <Link
+        to="/staff/collection-dashboard"
+        className="mb-6 flex items-center gap-3 px-5 py-4 rounded-xl border border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10 hover:border-lsc-orange/50 transition-colors group"
+      >
+        <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 p-2 rounded-lg flex-shrink-0">
+          <BarChart3 className="w-5 h-5 text-lsc-orange" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Collection Intelligence</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Health overview, alerts, and recent activity across all modules</p>
+        </div>
+        <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors flex-shrink-0" />
+      </Link>
       <div>
         {filteredCategories.length === 0 ? (
           <div className="text-center py-12">
