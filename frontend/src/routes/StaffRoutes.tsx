@@ -96,6 +96,7 @@ const StaffDonationsPage = lazy(() => import('../pages/StaffDonationsPage'))
 const SelectorDashboardPage = lazy(() => import('../pages/SelectorDashboardPage'))
 const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
 const RepairQueuePage = lazy(() => import('../pages/staff/RepairQueuePage'))
+const RepairQueuePage = lazy(() => import("../pages/staff/RepairQueuePage"))
 const StaffProcessingQueuePage = lazy(() => import("../pages/StaffProcessingQueuePage"))
 const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementPage"))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
@@ -177,6 +178,7 @@ const LibraryHubPage = lazy(() => import("../pages/LibraryHubPage"))
 const ReportHubPage = lazy(() => import("../pages/staff/ReportHubPage"))
 const CollectionHubPage = lazy(() => import("../pages/CollectionHubPage"))
 const CollectionAnalyticsPage = lazy(() => import("../pages/staff/CollectionAnalyticsPage"))
+const CollectionDashboardPage = lazy(() => import("../pages/staff/CollectionDashboardPage"))
 const FrontDeskHubPage = lazy(() => import("../pages/FrontDeskHubPage"))
 const MarketingHubNavigationPage = lazy(() => import("../pages/MarketingHubNavigationPage"))
 const AdminSIP2SettingsPage = lazy(() => import('../pages/AdminSIP2SettingsPage'))
@@ -336,6 +338,7 @@ export default function StaffRoutes(): React.ReactElement {
 
       <Route path="collection-analytics" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionAnalyticsPage /></Auth></RequireFeature>} />
 
+      <Route path="collection-dashboard" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionDashboardPage /></Auth></RequireFeature>} />
       <Route path="front-desk-hub" element={<RequireFeature feature="front_desk_enabled"><Auth><FrontDeskHubPage /></Auth></RequireFeature>} />
       <Route path="marketing-nav" element={<RequireFeature feature="marketing_enabled"><Auth><MarketingHubNavigationPage /></Auth></RequireFeature>} />
       <Route path="admin/system" element={<AdminAuth><AdminSystemDashboardPage /></AdminAuth>} />
