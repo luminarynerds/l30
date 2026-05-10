@@ -8,10 +8,11 @@ import { Z3950SearchResult } from "../../api/cataloging-api"
 import { useAuth } from "../../contexts/AuthContext"
 import CatalogImageUpload from "../../components/catalog/CatalogImageUpload"
 import { PrintableBarcode } from "../../components/print"
-import { X, Loader2, Search, Check, AlertCircle, ExternalLink, Image, RefreshCw, Library } from "lucide-react"
+import { X, Loader2, Search, Check, AlertCircle, ExternalLink, Image, RefreshCw, Library, Eye } from "lucide-react"
 import { ITEM_TYPES, ITEM_STATUSES, CATALOGING_DRAFT_KEY, emptyForm, type FormData } from "./constants"
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import Z3950PreviewPanel from "./Z3950PreviewPanel"
 
 interface CatalogItemFormModalProps {
   isOpen: boolean
@@ -40,6 +41,11 @@ interface CatalogItemFormModalProps {
   isSearchingZ3950: boolean
   onZ3950Search: () => void
   onZ3950Import: (record: Z3950SearchResult) => void
+  selectedZ3950Record: Z3950SearchResult | null
+  onSelectZ3950Record: (record: Z3950SearchResult) => void
+  onUseZ3950Field: (key: keyof FormData, value: string) => void
+  onUseAllZ3950Data: () => void
+  onClearZ3950Selection: () => void
 
   // Cover
   isFetchingCover: boolean
@@ -71,6 +77,11 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
   isSearchingZ3950,
   onZ3950Search,
   onZ3950Import,
+  selectedZ3950Record,
+  onSelectZ3950Record,
+  onUseZ3950Field,
+  onUseAllZ3950Data,
+  onClearZ3950Selection,
   isFetchingCover,
   onFetchCover,
   catalogImages,
@@ -113,7 +124,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
         </div>
 
         {/* Z39.50 Import Panel */}
-        {showZ3950Search && !editingItem && (
+        {showZ3950Search && !editingItem && !selectedZ3950Record && (
           <div className="px-6 py-5 bg-earth-50 dark:bg-earth-800/20 border-b border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -161,10 +172,10 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                         {[record.publisher, record.isbn && `ISBN: ${record.isbn}`, record.lc_call_number].filter(Boolean).join(' · ')}
                       </p>
                     </div>
-                    <button onClick={() => onZ3950Import(record)}
+                    <button onClick={() => onSelectZ3950Record(record)}
                       className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg flex items-center gap-1 flex-shrink-0 transition-colors">
-                      <Check className="w-3 h-3" />
-                      Import
+                      <Eye className="w-3 h-3" />
+                      Review
                     </button>
                   </div>
                 ))}
@@ -179,6 +190,17 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
               Skip, enter details manually
             </button>
           </div>
+        )}
+
+        {/* Z39.50 Side-by-Side Preview */}
+        {selectedZ3950Record && !editingItem && (
+          <Z3950PreviewPanel
+            record={selectedZ3950Record}
+            formData={formData}
+            onUseField={onUseZ3950Field}
+            onUseAll={onUseAllZ3950Data}
+            onClose={onClearZ3950Selection}
+          />
         )}
 
         {/* Duplicate Warning */}
@@ -241,7 +263,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
           )}
 
           {/* Re-open import option */}
-          {!showZ3950Search && !editingItem && (
+          {!showZ3950Search && !editingItem && !selectedZ3950Record && (
             <button
               type="button"
               onClick={() => setShowZ3950Search(true)}
