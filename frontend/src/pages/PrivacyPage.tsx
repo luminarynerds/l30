@@ -19,7 +19,7 @@ export default function PrivacyPage(): React.ReactElement {
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Privacy Policy</h1>
-            <p className="text-lsc-border">{t('privacy.lastUpdatedMarchEst')}</p>
+            <p className="text-lsc-border">Last updated May 10, 2026</p>
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
@@ -56,7 +56,7 @@ export default function PrivacyPage(): React.ReactElement {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-              Borrowing history (retained only while items are checked out)
+              Borrowing history (you control this — opt in to keep your reading history, or leave it off and records are cleared after items are returned)
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
@@ -160,6 +160,39 @@ export default function PrivacyPage(): React.ReactElement {
         </div>
       </div>
 
+      {/* Children's Privacy (COPPA) */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+            <UserCheck aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            Children&apos;s Privacy
+          </h3>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          We take extra care with information about children under 13, in accordance with the Children&apos;s Online Privacy Protection Act (COPPA).
+        </p>
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            A parent or guardian must provide consent before a child under 13 can create an account
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            Parents can review, update, or request deletion of their child&apos;s information at any time
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            We collect only the minimum information needed to provide library services to children
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            Children&apos;s browsing and reading history is never shared or used for recommendations without parental consent
+          </li>
+        </ul>
+      </section>
+
       {/* Third-Party Services */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
@@ -176,6 +209,39 @@ export default function PrivacyPage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Our website may contain links to external sites. We are not responsible for the privacy practices of these sites and encourage you to review their policies.
         </p>
+      </section>
+
+      {/* Law Enforcement & Government Requests */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+            <Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            Law Enforcement &amp; Government Requests
+          </h3>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          We follow the American Library Association&apos;s guidelines on patron confidentiality. Your reading records and library usage are private.
+        </p>
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            We do not voluntarily share patron records with law enforcement or government agencies
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            We require a valid court order, subpoena, or warrant before releasing any patron information
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            All law enforcement requests are reviewed by library administration and logged
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            We will notify affected patrons of requests for their records unless legally prohibited from doing so
+          </li>
+        </ul>
       </section>
 
       {/* Cookies & Analytics */}
