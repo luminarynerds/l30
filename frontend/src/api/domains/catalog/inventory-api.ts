@@ -16,9 +16,12 @@ export interface ItemCopy {
   status: 'available' | 'checked_out' | 'on_hold' | 'in_transit' | 'in_repair' | 'lost' | 'withdrawn'
   acquisition_date: string | null
   acquisition_price: number | null
+  replacement_cost: number | null
   notes: string | null
   created_at: string
   updated_at: string
+  catalog_title?: string | null
+  catalog_author?: string | null
   catalog_item?: {
     id: number
     title: string
