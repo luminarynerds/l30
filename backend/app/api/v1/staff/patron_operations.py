@@ -1471,3 +1471,106 @@ async def get_patron_fraud_alerts(
         ],
         "total": len(alerts),
     }
+
+
+
+# =============================================================================
+# PATRON ONBOARDING STATUS (Staff view)
+# =============================================================================
+
+
+@router.get("/{patron_id}/onboarding-status", status_code=status.HTTP_200_OK)
+async def get_patron_onboarding_status(
+    patron_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get onboarding status for a patron (staff only)."""
+    from ....models.patron_onboarding import PatronOnboardingProgress
+
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
+
+    result = await db.execute(
+        select(PatronOnboardingProgress).where(
+            PatronOnboardingProgress.patron_id == patron_id
+        )
+    )
+    progress = result.scalar_one_or_none()
+
+    if not progress:
+        return {
+            "patron_id": patron_id,
+            "status": "not_started",
+            "current_step": 0,
+            "total_steps": 5,
+            "steps": {},
+            "skipped": False,
+            "completed_at": None,
+            "started_at": None,
+            "onboarding_completed_at": patron.onboarding_completed_at.isoformat() if patron.onboarding_completed_at else None,
+            "onboarding_skipped": patron.onboarding_skipped,
+        }
+
+    steps = {
+        "welcome": progress.step_welcome_completed,
+        "preferences": progress.step_preferences_completed,
+        "branch": progress.step_branch_completed,
+        "tour": progress.step_tour_completed,
+        "complete": progress.step_complete_completed,
+    }
+
+    if progress.completed_at:
+        status_label = "completed"
+    elif progress.skipped:
+        status_label = "skipped"
+    else:
+        status_label = "in_progress"
+
+    return {
+        "patron_id": patron_id,
+        "status": status_label,
+        "current_step": progress.current_step,
+        "total_steps": 5,
+        "steps": steps,
+        "skipped": progress.skipped,
+        "completed_at": progress.completed_at.isoformat() if progress.completed_at else None,
+        "started_at": progress.started_at.isoformat() if progress.started_at else None,
+        "onboarding_completed_at": patron.onboarding_completed_at.isoformat() if patron.onboarding_completed_at else None,
+        "onboarding_skipped": patron.onboarding_skipped,
+    }
+
+
+@router.post("/{patron_id}/onboarding/reset", status_code=status.HTTP_200_OK)
+async def reset_patron_onboarding(
+    patron_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reset onboarding for a patron so they can redo the setup wizard (staff only)."""
+    from ....models.patron_onboarding import PatronOnboardingProgress
+
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
+
+    result = await db.execute(
+        select(PatronOnboardingProgress).where(
+            PatronOnboardingProgress.patron_id == patron_id
+        )
+    )
+    progress = result.scalar_one_or_none()
+
+    if progress:
+        progress.step_welcome_completed = False
+        progress.step_preferences_completed = False
+        progress.step_branch_completed = False
+        progress.step_tour_completed = False
+        progress.step_complete_completed = False
+        progress.current_step = 1
+        progress.skipped = False
+        progress.skipped_at = None
+        progress.completed_at = None
+
+    patron.onboarding_completed_at = None
+    patron.onboarding_skipped = False
+
+    await db.flush()
+    return {"status": "ok", "message": "Onboarding reset for patron"}

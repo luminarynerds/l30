@@ -41,6 +41,9 @@ export interface Patron {
   date_of_death?: string | null
   estate_contact_name?: string | null
   estate_followup_required?: boolean
+  // Onboarding fields
+  onboarding_completed_at?: string | null
+  onboarding_skipped?: boolean
 }
 
 export interface PatronSearchResult {
