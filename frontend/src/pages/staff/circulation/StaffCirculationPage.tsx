@@ -28,6 +28,7 @@ import { QuickCheckinSection } from "./components/QuickCheckinSection"
 import { BatchCheckinSection } from "./components/BatchCheckinSection"
 import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
 import { CirculationAnalyticsTab } from "./components/CirculationAnalyticsTab"
+import { QuickMessagePanel } from "./components/QuickMessagePanel"
 
 export default function StaffCirculationPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -248,6 +249,13 @@ export default function StaffCirculationPage(): React.ReactElement {
                   checkoutError={checkout.checkoutError}
                   onDismissError={checkout.clearCheckoutError}
                   onShowErrorDetails={checkout.openProblemModal}
+                />
+              )}
+
+              {search.selectedPatron && token && (
+                <QuickMessagePanel
+                  patron={search.selectedPatron}
+                  token={token}
                 />
               )}
             </div>}
