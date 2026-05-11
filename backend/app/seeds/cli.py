@@ -24,6 +24,7 @@ from argparse import ArgumentParser
 from app.core.database import AsyncSessionLocal
 from app.seeds.seeder import initialize_database
 from app.seeds.bootstrap_library_system import bootstrap
+from app.seeds.fix_sequences import fix_sequences
 
 # Configure logging
 logging.basicConfig(
@@ -48,7 +49,10 @@ async def run_all_seeds(dry_run: bool = False, verbose: bool = False) -> bool:
         True if successful, False otherwise
     """
     async with AsyncSessionLocal() as session:
-        return await initialize_database(session, dry_run=dry_run, verbose=verbose)
+        result = await initialize_database(session, dry_run=dry_run, verbose=verbose)
+    if not dry_run:
+        await fix_sequences()
+    return result
 
 
 async def run_bootstrap_seed(dry_run: bool = False, verbose: bool = False) -> bool:
@@ -105,6 +109,12 @@ def create_parser() -> ArgumentParser:
         help="Simulate seeding without committing changes",
     )
 
+    # Fix sequences command
+    subparsers.add_parser(
+        "fix-sequences",
+        help="Reset all autoincrement sequences to match current MAX(id)",
+    )
+
     # Default: show help if no command
     if len(sys.argv) == 1:
         parser.print_help()
@@ -136,6 +146,10 @@ async def main():
             dry_run=args.dry_run,
             verbose=args.verbose,
         )
+    elif args.command == "fix-sequences":
+        logger.info("Fixing autoincrement sequences")
+        await fix_sequences()
+        success = True
     else:
         parser.print_help()
         return
