@@ -23,10 +23,13 @@ import {
   Settings,
   ChevronUp,
   Monitor,
+  SlidersHorizontal,
+  Check,
 } from 'lucide-react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { t } from '@/i18n'
 import FocusTrap from 'focus-trap-react'
+import type { AccessibilitySettings } from '../types/accessibility.types';
 
 interface QuickToggleProps {
   label: string;
@@ -92,6 +95,76 @@ function QuickToggle({
   );
 }
 
+const TOGGLE_REGISTRY: Record<string, {
+  label: string;
+  description: string;
+  icon: React.ReactNode;
+  settingKey: keyof AccessibilitySettings;
+}> = {
+  theme: {
+    label: 'Theme',
+    description: 'Cycle through themes',
+    icon: <Sun className="w-4 h-4" />,
+    settingKey: 'theme',
+  },
+  highContrast: {
+    label: 'High Contrast',
+    description: 'Increases contrast for better readability',
+    icon: <Eye className="w-4 h-4" />,
+    settingKey: 'highContrast',
+  },
+  fontSize: {
+    label: 'Large Text',
+    description: 'Toggle larger text',
+    icon: <Type className="w-4 h-4" />,
+    settingKey: 'fontSize',
+  },
+  dyslexiaFont: {
+    label: 'Dyslexia Font',
+    description: 'Uses OpenDyslexic for easier reading',
+    icon: <BookOpen className="w-4 h-4" />,
+    settingKey: 'dyslexiaFont',
+  },
+  focusMode: {
+    label: 'Focus Mode',
+    description: 'Dims surrounding content to reduce distractions',
+    icon: <Focus className="w-4 h-4" />,
+    settingKey: 'focusMode',
+  },
+  reduceMotion: {
+    label: 'Reduce Motion',
+    description: 'Minimizes animations and transitions',
+    icon: <Sparkles className="w-4 h-4" />,
+    settingKey: 'reduceMotion',
+  },
+  lineFocusGuide: {
+    label: 'Line Focus Guide',
+    description: 'Highlights the line you are reading',
+    icon: <BookOpen className="w-4 h-4" />,
+    settingKey: 'lineFocusGuide',
+  },
+  readingGuide: {
+    label: 'Reading Guide',
+    description: 'Highlights the line you are reading',
+    icon: <BookOpen className="w-4 h-4" />,
+    settingKey: 'readingGuide',
+  },
+  voiceControlEnabled: {
+    label: 'Voice Control',
+    description: 'Navigate using voice commands',
+    icon: <Volume2 className="w-4 h-4" />,
+    settingKey: 'voiceControlEnabled',
+  },
+  anonymousMode: {
+    label: 'Anonymous Mode',
+    description: 'Browse without tracking',
+    icon: <Eye className="w-4 h-4" />,
+    settingKey: 'anonymousMode',
+  },
+};
+
+const DEFAULT_PINNED = ['focusMode', 'theme', 'readingGuide', 'anonymousMode'];
+
 interface QuickAccessibilityWidgetProps {
   /** Position of the widget */
   position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
@@ -106,6 +179,7 @@ export function QuickAccessibilityWidget({
   const { settings, updateSetting } = useUnifiedAccessibility();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [isCustomizing, setIsCustomizing] = useState(false);
   const widgetRef = useRef<HTMLDivElement>(null);
 
   // Position classes
@@ -120,19 +194,24 @@ export function QuickAccessibilityWidget({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
-        setIsOpen(false);
+        if (isCustomizing) {
+          setIsCustomizing(false);
+        } else {
+          setIsOpen(false);
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, isCustomizing]);
 
   // Close on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (widgetRef.current && !widgetRef.current.contains(e.target as Node)) {
         setIsOpen(false);
+        setIsCustomizing(false);
       }
     };
 
@@ -159,6 +238,46 @@ export function QuickAccessibilityWidget({
       default:
         return <Sun className="w-4 h-4" />;
     }
+  };
+
+  const pinnedKeys = settings.quickSettingsPinned?.length
+    ? settings.quickSettingsPinned
+    : DEFAULT_PINNED;
+
+  const togglePinned = useCallback((key: string) => {
+    const current = settings.quickSettingsPinned?.length
+      ? [...settings.quickSettingsPinned]
+      : [...DEFAULT_PINNED];
+    const idx = current.indexOf(key);
+    if (idx >= 0) {
+      current.splice(idx, 1);
+    } else {
+      current.push(key);
+    }
+    updateSetting('quickSettingsPinned', current);
+  }, [settings.quickSettingsPinned, updateSetting]);
+
+  const getToggleActive = (key: string): boolean => {
+    const toggle = TOGGLE_REGISTRY[key];
+    if (!toggle) return false;
+    if (key === 'theme') return false;
+    if (key === 'fontSize') return settings.fontSize !== 'normal';
+    return !!settings[toggle.settingKey];
+  };
+
+  const handleToggleClick = (key: string) => {
+    if (key === 'theme') {
+      toggleTheme();
+      return;
+    }
+    const toggle = TOGGLE_REGISTRY[key];
+    if (!toggle) return;
+    if (key === 'fontSize') {
+      updateSetting('fontSize', settings.fontSize === 'normal' ? 'large' : 'normal');
+      return;
+    }
+    const currentVal = settings[toggle.settingKey];
+    updateSetting(toggle.settingKey, !currentVal);
   };
 
   // Don't show if disabled in settings
@@ -223,88 +342,58 @@ export function QuickAccessibilityWidget({
           </div>
 
           {/* Quick toggles */}
-          {!isMinimized && (
+          {!isMinimized && !isCustomizing && (
             <div className="p-2 space-y-1 max-h-96 overflow-y-auto">
-              {/* Theme toggle */}
+              {pinnedKeys.map(key => {
+                const toggle = TOGGLE_REGISTRY[key];
+                if (!toggle) return null;
+
+                if (key === 'theme') {
+                  return (
+                    <button
+                      key={key}
+                      onClick={toggleTheme}
+                      className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
+                    >
+                      <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
+                        {getThemeIcon()}
+                      </div>
+                      <div className="flex-1">
+                        <div className="font-medium text-sm">Theme</div>
+                        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+                          {settings.theme}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                }
+
+                const description = key === 'fontSize'
+                  ? `Currently: ${settings.fontSize}`
+                  : toggle.description;
+
+                return (
+                  <QuickToggle
+                    key={key}
+                    label={toggle.label}
+                    description={description}
+                    icon={toggle.icon}
+                    isActive={getToggleActive(key)}
+                    onClick={() => handleToggleClick(key)}
+                  />
+                );
+              })}
+
+              {/* Customize button */}
               <button
-                onClick={toggleTheme}
-                className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
+                onClick={() => setIsCustomizing(true)}
+                className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors mt-1 border-t border-lsc-border dark:border-earth-700 pt-3"
               >
                 <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
-                  {getThemeIcon()}
+                  <SlidersHorizontal className="w-4 h-4" />
                 </div>
-                <div className="flex-1">
-                  <div className="font-medium text-sm">Theme</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
-                    {settings.theme}
-                  </div>
-                </div>
+                <span className="font-medium text-sm">Customize</span>
               </button>
-
-              <QuickToggle
-                label="High Contrast"
-                description="Increases contrast for better readability"
-                icon={<Eye className="w-4 h-4" />}
-                isActive={settings.highContrast}
-                onClick={() => updateSetting('highContrast', !settings.highContrast)}
-              />
-
-              <QuickToggle
-                label="Large Text"
-                description={`Currently: ${settings.fontSize}`}
-                icon={<Type className="w-4 h-4" />}
-                isActive={settings.fontSize !== 'normal'}
-                onClick={() =>
-                  updateSetting(
-                    'fontSize',
-                    settings.fontSize === 'normal' ? 'large' : 'normal'
-                  )
-                }
-              />
-
-              <QuickToggle
-                label="Dyslexia Font"
-                description="Uses OpenDyslexic for easier reading"
-                icon={<BookOpen className="w-4 h-4" />}
-                isActive={settings.dyslexiaFont}
-                onClick={() => updateSetting('dyslexiaFont', !settings.dyslexiaFont)}
-              />
-
-              <QuickToggle
-                label="Focus Mode"
-                description="Dims surrounding content to reduce distractions"
-                icon={<Focus className="w-4 h-4" />}
-                isActive={settings.focusMode}
-                onClick={() => updateSetting('focusMode', !settings.focusMode)}
-              />
-
-              <QuickToggle
-                label="Reduce Motion"
-                description="Minimizes animations and transitions"
-                icon={<Sparkles className="w-4 h-4" />}
-                isActive={settings.reduceMotion}
-                onClick={() => updateSetting('reduceMotion', !settings.reduceMotion)}
-              />
-
-              <QuickToggle
-                label="Reading Guide"
-                description="Highlights the line you are reading"
-                icon={<BookOpen className="w-4 h-4" />}
-                isActive={settings.lineFocusGuide}
-                onClick={() =>
-                  updateSetting('lineFocusGuide', !settings.lineFocusGuide)
-                }
-              />
-
-              <QuickToggle
-                label="Voice Control"
-                description="Navigate using voice commands"
-                icon={<Volume2 className="w-4 h-4" />}
-                isActive={settings.voiceControlEnabled}
-                onClick={() =>
-                  updateSetting('voiceControlEnabled', !settings.voiceControlEnabled)
-                }
-              />
 
               {/* Open full settings */}
               {onOpenSettings && (
@@ -321,6 +410,65 @@ export function QuickAccessibilityWidget({
                   <span className="font-medium text-sm">All Settings</span>
                 </button>
               )}
+            </div>
+          )}
+
+          {/* Customize view */}
+          {!isMinimized && isCustomizing && (
+            <div className="p-2 space-y-1 max-h-96 overflow-y-auto">
+              <div className="px-3 pt-2 pb-1">
+                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">
+                  Choose pinned toggles
+                </p>
+              </div>
+              {Object.entries(TOGGLE_REGISTRY).map(([key, toggle]) => {
+                const isPinned = pinnedKeys.includes(key);
+                return (
+                  <button
+                    key={key}
+                    onClick={() => togglePinned(key)}
+                    className={`
+                      flex items-center gap-3 w-full p-3 rounded-lg text-left transition-colors
+                      ${isPinned
+                        ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300'
+                        : 'hover:bg-earth-100 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
+                      }
+                    `}
+                    role="checkbox"
+                    aria-checked={isPinned}
+                    aria-label={`${isPinned ? 'Unpin' : 'Pin'} ${toggle.label}`}
+                  >
+                    <div
+                      className={`
+                        w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0
+                        ${isPinned
+                          ? 'bg-amber-500 border-amber-500 text-white'
+                          : 'border-earth-300 dark:border-earth-600'
+                        }
+                      `}
+                    >
+                      {isPinned && <Check className="w-3 h-3" />}
+                    </div>
+                    <div className="p-1.5 rounded-lg bg-earth-100 dark:bg-earth-800">
+                      {toggle.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium text-sm">{toggle.label}</div>
+                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={toggle.description}>
+                        {toggle.description}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+
+              {/* Done button */}
+              <button
+                onClick={() => setIsCustomizing(false)}
+                className="flex items-center justify-center w-full p-2.5 rounded-lg text-sm font-medium bg-amber-500 hover:bg-amber-600 text-white transition-colors mt-2"
+              >
+                Done
+              </button>
             </div>
           )}
 
