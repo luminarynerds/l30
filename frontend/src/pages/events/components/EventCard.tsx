@@ -124,7 +124,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   {/* New This Week Badge */}
                   {isNew && !isPast && (
                     <span
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm motion-safe:animate-none"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-status-warning-400 to-orange-500 text-white shadow-sm motion-safe:animate-none"
                       role="status"
                       aria-label={t('events.newEventLabel')}
                     >

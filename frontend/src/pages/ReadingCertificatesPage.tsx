@@ -50,7 +50,7 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border-2 border-lsc-rose/20 dark:border-lsc-rose/30 shadow-sm hover:shadow-md transition-shadow">
-      <div className="h-2 bg-gradient-to-r from-lsc-rose to-amber-500 rounded-t-[10px]" />
+      <div className="h-2 bg-gradient-to-r from-lsc-rose to-status-warning-500 rounded-t-[10px]" />
       <div className="p-5">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center flex-shrink-0">

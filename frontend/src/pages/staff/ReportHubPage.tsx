@@ -184,7 +184,7 @@ export default function ReportHubPage() {
               aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
             >
               <Star
-                className={`w-4 h-4 transition-colors ${isFav ? "fill-amber-400 text-status-warning-400" : "text-lsc-dark/20 dark:text-lsc-cream/20 group-hover:text-lsc-dark/40 dark:group-hover:text-lsc-cream/40"}`}
+                className={`w-4 h-4 transition-colors ${isFav ? "fill-status-warning-400 text-status-warning-400" : "text-lsc-dark/20 dark:text-lsc-cream/20 group-hover:text-lsc-dark/40 dark:group-hover:text-lsc-cream/40"}`}
               />
             </button>
             <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />
@@ -222,7 +222,7 @@ export default function ReportHubPage() {
         <div className="mb-6 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
           <div className="px-5 py-4 flex items-center gap-3">
             <div className="bg-status-warning-100 dark:bg-status-warning-900/30 p-2 rounded-lg flex-shrink-0">
-              <Star className="w-5 h-5 fill-amber-400 text-status-warning-400" />
+              <Star className="w-5 h-5 fill-status-warning-400 text-status-warning-400" />
             </div>
             <div className="min-w-0 flex-1">
               <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Favorites</h2>

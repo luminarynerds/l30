@@ -138,7 +138,7 @@ export function PatronStatisticsDashboard({
                 </div>
 
                 {/* Outstanding Fines */}
-                <div className="bg-gradient-to-br from-amber-50 to-white dark:from-amber-900/20 dark:to-earth-800 rounded-xl p-4">
+                <div className="bg-gradient-to-br from-status-warning-50 to-white dark:from-status-warning-900/20 dark:to-earth-800 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">
                     <DollarSign className="w-5 h-5 text-status-warning-500 dark:text-status-warning-400" />
                     <span className="text-xs font-medium text-status-warning-600 dark:text-status-warning-400">Fines</span>

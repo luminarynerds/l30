@@ -50,8 +50,8 @@ const categoryColors: Record<string, CategoryColorConfig> = {
     bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
     text: 'text-status-warning-700 dark:text-status-warning-300',
     border: 'border-status-warning-300 dark:border-status-warning-700',
-    headerBg: 'from-amber-500 to-amber-600',
-    headerBgDark: 'dark:from-amber-700 dark:to-amber-800',
+    headerBg: 'from-status-warning-500 to-status-warning-600',
+    headerBgDark: 'dark:from-status-warning-700 dark:to-status-warning-800',
   },
   'Tech Class': {
     bg: 'bg-cyan-100 dark:bg-cyan-900/30',
@@ -113,8 +113,8 @@ const categoryColors: Record<string, CategoryColorConfig> = {
     bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
     text: 'text-status-warning-700 dark:text-status-warning-300',
     border: 'border-status-warning-300 dark:border-status-warning-700',
-    headerBg: 'from-amber-500 to-orange-600',
-    headerBgDark: 'dark:from-amber-700 dark:to-orange-800',
+    headerBg: 'from-status-warning-500 to-orange-600',
+    headerBgDark: 'dark:from-status-warning-700 dark:to-orange-800',
   },
   'All-ages events': {
     bg: 'bg-emerald-100 dark:bg-emerald-900/30',
@@ -127,8 +127,8 @@ const categoryColors: Record<string, CategoryColorConfig> = {
     bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
     text: 'text-status-warning-700 dark:text-status-warning-300',
     border: 'border-status-warning-300 dark:border-status-warning-700',
-    headerBg: 'from-amber-500 to-amber-600',
-    headerBgDark: 'dark:from-amber-700 dark:to-amber-800',
+    headerBg: 'from-status-warning-500 to-status-warning-600',
+    headerBgDark: 'dark:from-status-warning-700 dark:to-status-warning-800',
   },
   'Teen programs': {
     bg: 'bg-violet-100 dark:bg-violet-900/30',

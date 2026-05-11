@@ -284,7 +284,7 @@ export default function EventDetailPage() {
                   {event.title}
                 </h1>
                 {isNew && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm flex-shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-status-warning-400 to-orange-500 text-white shadow-sm flex-shrink-0">
                     <Sparkles className="w-3 h-3" aria-hidden="true" />
                     {t('events.new')}
                   </span>
@@ -322,7 +322,7 @@ export default function EventDetailPage() {
                 {event.title}
               </h1>
               {isNew && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm flex-shrink-0">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-status-warning-400 to-orange-500 text-white shadow-sm flex-shrink-0">
                   <Sparkles className="w-3 h-3" aria-hidden="true" />
                   {t('events.new')}
                 </span>
@@ -365,7 +365,7 @@ export default function EventDetailPage() {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
-                      className={`w-5 h-5 ${star <= Math.round(event.average_rating!) ? 'text-status-warning-400 fill-amber-400' : 'text-earth-300'}`}
+                      className={`w-5 h-5 ${star <= Math.round(event.average_rating!) ? 'text-status-warning-400 fill-status-warning-400' : 'text-earth-300'}`}
                       aria-hidden="true"
                     />
                   ))}

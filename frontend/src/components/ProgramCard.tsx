@@ -57,7 +57,7 @@ export default function ProgramCard({
         isFeatured
           ? 'border-lsc-rose dark:border-lsc-rose-light ring-2 ring-lsc-rose/20 dark:ring-lsc-rose-light/20'
           : 'border-lsc-border dark:border-earth-700'
-      } ${isEndingSoon && !hasEnded ? 'border-l-4 border-l-amber-500' : ''}`}
+      } ${isEndingSoon && !hasEnded ? 'border-l-4 border-l-status-warning-500' : ''}`}
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {

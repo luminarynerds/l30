@@ -300,7 +300,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       {/* Reading Certificates Link */}
       <a
         href="/reading/certificates"
-        className="flex items-center gap-4 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-xl p-4 border border-lsc-rose/20 hover:border-lsc-rose/40 transition-colors group"
+        className="flex items-center gap-4 bg-gradient-to-r from-status-warning-50 to-orange-50 dark:from-status-warning-900/10 dark:to-orange-900/10 rounded-xl p-4 border border-lsc-rose/20 hover:border-lsc-rose/40 transition-colors group"
       >
         <div className="w-10 h-10 rounded-xl bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
           <Award className="w-5 h-5 text-lsc-rose" />

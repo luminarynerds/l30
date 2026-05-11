@@ -339,7 +339,7 @@ export default function AboutStoryContent() {
               {data.milestones.map((milestone) => (
                 <div
                   key={milestone.id}
-                  className="bg-gradient-to-br from-amber-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-700 rounded-xl p-6 shadow-sm hover:shadow-md transition-all border border-earth-100 dark:border-earth-900/30"
+                  className="bg-gradient-to-br from-status-warning-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-700 rounded-xl p-6 shadow-sm hover:shadow-md transition-all border border-earth-100 dark:border-earth-900/30"
                 >
                   {milestone.photo_url && (
                     <img

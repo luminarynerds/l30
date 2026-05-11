@@ -151,7 +151,7 @@ export function getAvatarStyles(agent: LibraryAgent): { bg: string; text: string
     blue: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-lsc-rose dark:text-lsc-rose-light' },
     green: { bg: 'bg-status-success-100 dark:bg-status-success-900/30', text: 'text-status-success-700 dark:text-status-success-300' },
     purple: { bg: 'bg-category-100 dark:bg-category-900/30', text: 'text-category-700 dark:text-category-300' },
-    orange: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-rose dark:text-lsc-rose-light' },
+    warning: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-rose dark:text-lsc-rose-light' },
     red: { bg: 'bg-status-danger-100 dark:bg-status-danger-900/30', text: 'text-status-danger-700 dark:text-status-danger-300' },
     teal: { bg: 'bg-teal-100 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-300' },
     indigo: { bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-700 dark:text-indigo-300' },
@@ -161,6 +161,6 @@ export function getAvatarStyles(agent: LibraryAgent): { bg: string; text: string
     amber: { bg: 'bg-status-warning-100 dark:bg-status-warning-900/30', text: 'text-status-warning-700 dark:text-status-warning-300' },
     lsc: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-rose dark:text-lsc-rose-light' },
   }
-  const raw = agent.avatar_color?.replace(/^bg-/, '').replace(/-\d+$/, '') || 'orange'
-  return colorMap[raw] ?? colorMap['orange']!
+  const raw = agent.avatar_color?.replace(/^bg-/, '').replace(/-\d+$/, '') || 'warning'
+  return colorMap[raw] ?? colorMap['warning']!
 }

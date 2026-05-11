@@ -28,9 +28,9 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-3 gap-4">
-        <StatusSummary label="Pending OCR" count={pending.length} color="amber" />
-        <StatusSummary label="Processing" count={processing.length} color="blue" />
-        <StatusSummary label="OCR Complete" count={completed.length} color="green" />
+        <StatusSummary label="Pending OCR" count={pending.length} color="warning" />
+        <StatusSummary label="Processing" count={processing.length} color="accent" />
+        <StatusSummary label="OCR Complete" count={completed.length} color="success" />
       </div>
 
       {processing.length > 0 && (
@@ -122,9 +122,9 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
 
 function StatusSummary({ label, count, color }: { label: string; count: number; color: string }) {
   const colorClasses: Record<string, string> = {
-    amber: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800 text-status-warning-700 dark:text-status-warning-300',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light',
-    green: 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800 text-status-success-700 dark:text-status-success-300',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800 text-status-warning-700 dark:text-status-warning-300',
+    accent: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light',
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800 text-status-success-700 dark:text-status-success-300',
   }
   return (
     <div className={`rounded-xl border p-4 text-center ${colorClasses[color]}`}>

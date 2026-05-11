@@ -154,7 +154,7 @@ export default function AskLibrarianPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="relative bg-gradient-to-br from-earth-900/80 via-lsc-rose to-amber-700 p-8 rounded-xl text-center overflow-hidden">
+      <div className="relative bg-gradient-to-br from-earth-900/80 via-lsc-rose to-status-warning-700 p-8 rounded-xl text-center overflow-hidden">
         {/* Dark overlay for contrast */}
         <div className="absolute inset-0 bg-earth-900/20" aria-hidden="true" />
         <div className="relative">

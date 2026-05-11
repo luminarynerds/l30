@@ -158,7 +158,7 @@ const HoldQueueStatus: React.FC = () => {
           <div
             className={`h-full rounded-full transition-all ${
               isWarning
-                ? 'bg-gradient-to-r from-amber-400 to-red-500 w-3/4'
+                ? 'bg-gradient-to-r from-status-warning-400 to-red-500 w-3/4'
                 : 'bg-gradient-to-r from-green-400 to-emerald-500 w-full'
             }`}
           />

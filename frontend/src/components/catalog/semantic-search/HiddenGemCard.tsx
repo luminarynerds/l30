@@ -11,7 +11,7 @@ export function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
   const similarityPct = Math.round(gem.avg_similarity_to_popular * 100)
 
   return (
-    <div className="border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10">
+    <div className="border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4 bg-gradient-to-br from-status-warning-50 to-orange-50 dark:from-status-warning-900/10 dark:to-orange-900/10">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">

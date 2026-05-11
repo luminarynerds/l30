@@ -257,7 +257,7 @@ export default function AdminExternalResourcesPage() {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{resource.title}</span>
-                      {resource.is_featured && <Star className="w-4 h-4 text-status-warning-500 fill-amber-500" />}
+                      {resource.is_featured && <Star className="w-4 h-4 text-status-warning-500 fill-status-warning-500" />}
                     </div>
                     {resource.description && (
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5 line-clamp-1">{resource.description}</p>

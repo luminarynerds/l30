@@ -20,16 +20,16 @@ interface ThemeMatch {
 
 const THEME_KEYWORDS: [string[], ThemeMatch][] = [
   [['digital', 'internet', 'email', 'online'], { icon: Monitor, from: 'from-sky-400', to: 'to-blue-600' }],
-  [['makerspace', 'maker'], { icon: Wrench, from: 'from-amber-400', to: 'to-orange-600' }],
+  [['makerspace', 'maker'], { icon: Wrench, from: 'from-status-warning-400', to: 'to-orange-600' }],
   [['3d print', 'printer'], { icon: Printer, from: 'from-violet-400', to: 'to-category-600' }],
   [['laser', 'cnc', 'router'], { icon: Cpu, from: 'from-red-400', to: 'to-rose-600' }],
   [['tour', 'getting started', 'essentials', 'orientation'], { icon: Map, from: 'from-emerald-400', to: 'to-green-600' }],
   [['customer service', 'patron service', 'staff training'], { icon: Users, from: 'from-lsc-rose', to: 'to-blue-700' }],
   [['accessibility', 'a11y'], { icon: Headphones, from: 'from-teal-400', to: 'to-cyan-600' }],
   [['reference', 'research'], { icon: Search, from: 'from-slate-400', to: 'to-slate-700' }],
-  [['catalog', 'classification'], { icon: Library, from: 'from-amber-500', to: 'to-yellow-700' }],
+  [['catalog', 'classification'], { icon: Library, from: 'from-status-warning-500', to: 'to-yellow-700' }],
   [['children', 'youth'], { icon: Baby, from: 'from-pink-400', to: 'to-rose-500' }],
-  [['reader', 'advisory', 'book'], { icon: BookOpen, from: 'from-orange-400', to: 'to-amber-600' }],
+  [['reader', 'advisory', 'book'], { icon: BookOpen, from: 'from-orange-400', to: 'to-status-warning-600' }],
   [['visual', 'learning'], { icon: Palette, from: 'from-fuchsia-400', to: 'to-pink-600' }],
   [['assessment', 'quiz', 'interactive'], { icon: Award, from: 'from-lime-400', to: 'to-green-600' }],
   [['productivity', 'office'], { icon: Laptop, from: 'from-cyan-400', to: 'to-blue-500' }],
@@ -44,7 +44,7 @@ function getTheme(title: string): ThemeMatch {
   // Fallback: deterministic color based on title hash
   const hash = [...title].reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0);
   const fallbacks: ThemeMatch[] = [
-    { icon: BookOpen, from: 'from-orange-400', to: 'to-amber-600' },
+    { icon: BookOpen, from: 'from-orange-400', to: 'to-status-warning-600' },
     { icon: Boxes, from: 'from-lsc-rose', to: 'to-violet-600' },
     { icon: Monitor, from: 'from-teal-400', to: 'to-emerald-600' },
   ];

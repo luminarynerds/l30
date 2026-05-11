@@ -112,7 +112,7 @@ function ProgressRing({ progress, size = 60, strokeWidth = 6 }: { progress: numb
 
 function BadgeCard({ badge }: { badge: Achievement }) {
   return (
-    <div className={`relative p-3 rounded-xl border-2 transition-all ${badge.earned ? "bg-gradient-to-br from-amber-50 to-amber-100 dark:from-lsc-dark/30 dark:to-lsc-dark/30 border-lsc-border dark:border-earth-700" : "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700 opacity-60"}`}>
+    <div className={`relative p-3 rounded-xl border-2 transition-all ${badge.earned ? "bg-gradient-to-br from-status-warning-50 to-status-warning-100 dark:from-lsc-dark/30 dark:to-lsc-dark/30 border-lsc-border dark:border-earth-700" : "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700 opacity-60"}`}>
       <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 ${badge.earned ? "bg-lsc-cream dark:bg-lsc-rose-light text-lsc-rose dark:text-lsc-rose-light/50" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"}`}>
         {ICON_MAP[badge.icon] || <Star className="w-6 h-6" />}
       </div>
@@ -317,7 +317,7 @@ export default function ReadToReducePage(): React.ReactElement {
 
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-lsc-dark/20 rounded-xl p-4 text-center border border-status-warning-100 dark:border-status-warning-800">
+          <div className="bg-gradient-to-br from-orange-50 to-status-warning-50 dark:from-orange-900/20 dark:to-lsc-dark/20 rounded-xl p-4 text-center border border-status-warning-100 dark:border-status-warning-800">
             <div className="flex items-center justify-center gap-1 mb-1"><Flame className="w-5 h-5 text-status-warning-500" /><span className="text-2xl font-bold text-status-warning-600">{stats.streak}</span></div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Day Streak</p>
           </div>
@@ -329,7 +329,7 @@ export default function ReadToReducePage(): React.ReactElement {
             <span className="text-2xl font-bold text-lsc-rose">{balance?.balance || 0}</span>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes to Go</p>
           </div>
-          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-lsc-dark/20 dark:to-yellow-900/20 rounded-xl p-4 text-center border border-earth-100 dark:border-earth-800">
+          <div className="bg-gradient-to-br from-status-warning-50 to-yellow-50 dark:from-lsc-dark/20 dark:to-yellow-900/20 rounded-xl p-4 text-center border border-earth-100 dark:border-earth-800">
             <span className="text-2xl font-bold text-lsc-rose">{achievements.filter(a => a.earned).length}/{achievements.length}</span>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Badges Earned</p>
           </div>

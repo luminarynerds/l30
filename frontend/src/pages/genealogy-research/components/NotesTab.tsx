@@ -185,7 +185,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
 
   const noteTypeColors: Record<string, string> = {
     observation: 'border-l-blue-400',
-    hypothesis: 'border-l-amber-400',
+    hypothesis: 'border-l-status-warning-400',
     brick_wall: 'border-l-red-500',
     breakthrough: 'border-l-green-500',
     question: 'border-l-category-400',
@@ -269,7 +269,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
         <div className="space-y-3">
           {filteredNotes.map((note) => (
             <div key={note.id} className={`bg-lsc-white dark:bg-earth-800 rounded-lg border-l-4 border border-lsc-border dark:border-earth-700 p-4 ${
-              note.is_pinned ? 'border-l-amber-400 !border-status-warning-200 dark:border-status-warning-800 dark:!border-status-warning-800' : (noteTypeColors[note.note_type] || 'border-l-earth-400')
+              note.is_pinned ? 'border-l-status-warning-400 !border-status-warning-200 dark:border-status-warning-800 dark:!border-status-warning-800' : (noteTypeColors[note.note_type] || 'border-l-earth-400')
             } ${note.is_resolved ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">

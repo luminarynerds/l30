@@ -289,7 +289,7 @@ export default function StrategicPlanPage() {
           </div>
           <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-lsc-rose to-amber-600 transition-all duration-500"
+              className="h-full bg-gradient-to-r from-lsc-rose to-status-warning-600 transition-all duration-500"
               style={{ width: `${progress.overall}%` }}
             />
           </div>

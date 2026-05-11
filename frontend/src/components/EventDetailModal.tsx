@@ -186,7 +186,7 @@ function StarRating({ rating, reviewCount, hideCount = false }: { rating: number
             key={star}
             className={`w-4 h-4 ${
               star <= Math.round(rating)
-                ? 'text-status-warning-400 fill-amber-400'
+                ? 'text-status-warning-400 fill-status-warning-400'
                 : 'text-earth-300 dark:text-earth-300'
             }`}
             aria-hidden="true"
@@ -433,7 +433,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   {/* New This Week Badge */}
                   {isNew && (
                     <span
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm motion-safe:animate-pulse"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-status-warning-400 to-orange-500 text-white shadow-sm motion-safe:animate-pulse"
                       role="status"
                       aria-label={t('events.newEventLabel')}
                     >
@@ -483,7 +483,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     {/* New This Week Badge */}
                     {isNew && (
                       <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm motion-safe:animate-pulse"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-status-warning-400 to-orange-500 text-white shadow-sm motion-safe:animate-pulse"
                         role="status"
                         aria-label={t('events.newEventLabel')}
                       >

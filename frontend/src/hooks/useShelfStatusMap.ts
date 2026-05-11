@@ -33,7 +33,7 @@ export function useShelfStatusMap(): Map<number, ShelfStatus> {
 export const SHELF_BORDER_COLORS: Record<ShelfStatus, string> = {
   currently_reading: 'border-l-green-500 dark:border-l-green-400',
   want_to_read: 'border-l-blue-500 dark:border-l-blue-400',
-  on_hold: 'border-l-amber-500 dark:border-l-amber-400',
+  on_hold: 'border-l-status-warning-500 dark:border-l-status-warning-400',
   finished: 'border-l-gray-400 dark:border-l-gray-500',
   did_not_finish: 'border-l-gray-300 dark:border-l-gray-600',
 }
@@ -42,7 +42,7 @@ export const SHELF_BORDER_COLORS: Record<ShelfStatus, string> = {
 export const SHELF_TOP_BORDER_COLORS: Record<ShelfStatus, string> = {
   currently_reading: 'border-t-green-500 dark:border-t-green-400',
   want_to_read: 'border-t-blue-500 dark:border-t-blue-400',
-  on_hold: 'border-t-amber-500 dark:border-t-amber-400',
+  on_hold: 'border-t-status-warning-500 dark:border-t-status-warning-400',
   finished: 'border-t-gray-400 dark:border-t-gray-500',
   did_not_finish: 'border-t-gray-300 dark:border-t-gray-600',
 }

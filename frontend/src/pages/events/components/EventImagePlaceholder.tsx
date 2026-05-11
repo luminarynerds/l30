@@ -17,7 +17,7 @@ const CATEGORY_THEMES: Record<string, CategoryTheme> = {
   'Workshop': { icon: Monitor, from: 'from-green-400', to: 'to-emerald-600' },
   'Storytime': { icon: Baby, from: 'from-pink-400', to: 'to-rose-500' },
   'Story Time': { icon: Baby, from: 'from-pink-400', to: 'to-rose-500' },
-  'Book Club': { icon: Coffee, from: 'from-amber-400', to: 'to-orange-500' },
+  'Book Club': { icon: Coffee, from: 'from-status-warning-400', to: 'to-orange-500' },
   'Tech Class': { icon: Monitor, from: 'from-cyan-400', to: 'to-blue-600' },
   'Community': { icon: Users, from: 'from-teal-400', to: 'to-cyan-600' },
   'Reading': { icon: BookOpen, from: 'from-lsc-rose', to: 'to-violet-600' },
@@ -26,7 +26,7 @@ const CATEGORY_THEMES: Record<string, CategoryTheme> = {
   'Discussion': { icon: MessageCircle, from: 'from-slate-400', to: 'to-slate-600' },
 }
 
-const DEFAULT_THEME: CategoryTheme = { icon: BookOpen, from: 'from-lsc-rose', to: 'to-amber-600' }
+const DEFAULT_THEME: CategoryTheme = { icon: BookOpen, from: 'from-lsc-rose', to: 'to-status-warning-600' }
 
 export default function EventImagePlaceholder({ category }: { category: string | null }): React.ReactElement {
   const theme = (category && CATEGORY_THEMES[category]) || DEFAULT_THEME
