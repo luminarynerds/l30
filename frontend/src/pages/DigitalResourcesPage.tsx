@@ -2,14 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Monitor, Newspaper, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
   Sparkles, Clock, Zap, ExternalLink, Shield,
   ClipboardCheck,
-  ArrowRight, Library, BookOpen, Headphones,
+  ArrowRight, Library, BookOpen, Headphones, Play, X, Info,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -36,6 +36,8 @@ interface Resource {
   offlineAccess?: boolean // Can access offline
   downloadLimits?: string // e.g., "5 per week"
   noSignupRequired?: boolean // True when no account/library card needed
+  tryItUrl?: string // URL for inline preview (no-signup resources only)
+  inLibraryOnly?: boolean // Resource only available on library computers
   // Transparency fields
   privacyPolicyUrl?: string // Link to vendor's privacy policy
   // Getting started + data removal info
@@ -68,6 +70,19 @@ function ResourceCard({ resource, expanded, onToggle }: {
 }): React.ReactElement {
   const { t } = useTranslation()
   const resourceId = sanitizeId(resource.name)
+  const [showPreview, setShowPreview] = useState(false)
+  const [iframeLoaded, setIframeLoaded] = useState(false)
+
+  const handleTryIt = useCallback(() => {
+    setShowPreview(true)
+    setIframeLoaded(false)
+  }, [])
+
+  const handleClosePreview = useCallback(() => {
+    setShowPreview(false)
+    setIframeLoaded(false)
+  }, [])
+
   return (
     <div id={`resource-card-${resourceId}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
       <button
@@ -155,6 +170,69 @@ function ResourceCard({ resource, expanded, onToggle }: {
                 {t('digitalResources.explore', { name: resource.name })}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
+            )}
+
+            {/* Try It Now preview for no-signup resources */}
+            {resource.noSignupRequired && resource.tryItUrl && (
+              <div className="space-y-3">
+                {resource.inLibraryOnly && (
+                  <div className="flex items-start gap-2 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
+                    <Info className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      {t('digitalResources.inLibraryOnlyNote')}
+                    </p>
+                  </div>
+                )}
+                {!showPreview ? (
+                  <button
+                    type="button"
+                    onClick={handleTryIt}
+                    className={clsx(
+                      'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
+                      'bg-lsc-orange text-lsc-white hover:bg-lsc-orange/90',
+                      'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800',
+                    )}
+                  >
+                    <Play className="w-4 h-4" aria-hidden="true" />
+                    {t('digitalResources.tryItNow')}
+                  </button>
+                ) : (
+                  <div className="rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+                    <div className="flex items-center justify-between px-4 py-2 bg-lsc-cream dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700">
+                      <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                        {resource.name}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleClosePreview}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-white dark:hover:bg-earth-700 rounded-lg transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                        {t('digitalResources.closePreview')}
+                      </button>
+                    </div>
+                    <div className="relative" style={{ height: '28rem' }}>
+                      {!iframeLoaded && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-lsc-white dark:bg-earth-800">
+                          <div className="text-center space-y-2">
+                            <div className="w-6 h-6 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin mx-auto" />
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                              {t('digitalResources.loadingPreview')}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                      <iframe
+                        src={resource.tryItUrl}
+                        title={resource.name}
+                        className="w-full h-full border-0"
+                        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                        onLoad={() => setIframeLoaded(true)}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Quick facts grid */}
@@ -409,6 +487,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       ],
       offlineAccess: true,
       noSignupRequired: true,
+      tryItUrl: 'https://www.gutenberg.org',
       downloadLimits: t('digitalResources.projectGutenberg.downloadLimits'),
       usageGuide: {
         service: 'Project Gutenberg',
@@ -511,6 +590,8 @@ export default function DigitalResourcesPage(): React.ReactElement {
       features: [t('digitalResources.ancestryLibrary.feature1'), t('digitalResources.ancestryLibrary.feature2'), t('digitalResources.ancestryLibrary.feature3'), t('digitalResources.ancestryLibrary.feature4'), t('digitalResources.ancestryLibrary.feature5')],
       offlineAccess: false,
       noSignupRequired: true,
+      tryItUrl: 'https://www.ancestrylibrary.com',
+      inLibraryOnly: true,
       privacyPolicyUrl: 'https://www.ancestrylibrary.com/c/legal/privacystatement',
       usageGuide: {
         service: 'Ancestry Library Edition',
