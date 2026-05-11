@@ -136,11 +136,11 @@ When editing staff portal components, follow these rules. When building new comp
 | Card bg | `bg-lsc-white` | `dark:bg-earth-800` |
 | Input bg | `bg-lsc-white` | `dark:bg-earth-900` |
 | Borders | `border-lsc-border` | `dark:border-earth-700` |
-| Primary accent | `bg-lsc-orange` | `hover:bg-lsc-orange/90` |
-| Success | `bg-lsc-green` | (not `bg-green-600`) |
-| Danger | `bg-red-600` | `hover:bg-red-700` |
+| Primary accent | `bg-lsc-rose` | `hover:bg-lsc-rose/90` |
+| Success | `bg-status-success-600` | (not raw Tailwind colors) |
+| Danger | `bg-status-danger-600` | `hover:bg-status-danger-700` |
 
-**Banned tokens**: `text-gray-*`, `text-slate-*`, `dark:text-white` (use `dark:text-lsc-cream`), `bg-white` (use `bg-lsc-white`), `bg-indigo-*`, `bg-lsc-gold` for buttons
+**Banned tokens**: `text-gray-*`, `text-slate-*`, `dark:text-white` (use `dark:text-lsc-cream`), `bg-white` (use `bg-lsc-white`), `bg-indigo-*`, `bg-lsc-gold` for buttons, raw `red-*` (use `status-danger-*`), raw `green-*` (use `status-success-*`), raw `amber-*`/`orange-*`/`yellow-*` (use `status-warning-*`), raw `blue-*` (use `status-info-*`), raw `purple-*` (use `category-*`)
 
 ### Typography
 - Page titles: `text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream`
@@ -150,7 +150,7 @@ When editing staff portal components, follow these rules. When building new comp
 ### Components
 - Border radius: `rounded-xl` for cards/modals, `rounded-lg` for buttons/inputs
 - Spinners: always `motion-safe:animate-spin` (never bare `animate-spin`)
-- Focus rings: all inputs must have `focus:ring-2 focus:ring-lsc-orange focus:border-transparent`
+- Focus rings: all inputs must have `focus:ring-2 focus:ring-lsc-rose focus:border-transparent`
 - Status badges: `rounded-full` with `px-2.5 py-1 text-xs font-medium`
 - Modals: use `<Modal>` component for standard dialogs, hand-rolled only for custom layouts
 - Cancel buttons: `text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg`
