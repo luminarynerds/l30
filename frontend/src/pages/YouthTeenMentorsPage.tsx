@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import {
-import YouthSubNav from '@/pages/youth/YouthSubNav'
   Users,
   AlertCircle,
   Info,
   Mail,
 } from 'lucide-react'
+import YouthSubNav from '@/pages/youth/YouthSubNav'
 
 export default function YouthTeenMentorsPage(): React.ReactElement {
   return (
