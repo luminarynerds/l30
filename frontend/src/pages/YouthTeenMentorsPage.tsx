@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import {
+import YouthSubNav from '@/pages/youth/YouthSubNav'
   Users,
   AlertCircle,
   Info,
@@ -12,6 +13,7 @@ import {
 export default function YouthTeenMentorsPage(): React.ReactElement {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <YouthSubNav />
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">

@@ -10,6 +10,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/i18n'
 import { getActiveReadingPrograms, getUpcomingYouthEvents, getMyReadingProgress, type ActiveReadingProgram, type UpcomingYouthEvent } from '@/api/domains/reading/youth-reading-api'
+import YouthSubNav from '@/pages/youth/YouthSubNav'
 
 interface YouthProgram {
   title: string

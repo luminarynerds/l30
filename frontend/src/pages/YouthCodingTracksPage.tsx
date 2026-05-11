@@ -12,6 +12,7 @@ import {
   BarChart3,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import YouthSubNav from '@/pages/youth/YouthSubNav'
 
 interface Track {
   id: string
@@ -100,6 +101,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <YouthSubNav />
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
