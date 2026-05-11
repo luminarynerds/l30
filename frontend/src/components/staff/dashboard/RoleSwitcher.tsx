@@ -4,7 +4,7 @@
  */
 import { ClipboardList, Gavel, Briefcase, Baby, Megaphone, ListChecks } from 'lucide-react'
 
-type DashboardFunction = 'front_desk' | 'board_ops' | 'board_president' | 'kids_services'
+type DashboardFunction = 'front_desk' | 'board_ops' | 'board_president' | 'kids_services' | 'page_shelver' | 'marketing'
 
 const FUNCTION_META: Record<DashboardFunction, { label: string; icon: React.ReactNode }> = {
   front_desk: { label: 'Front Desk', icon: <ClipboardList className="w-5 h-5" aria-hidden="true" /> },

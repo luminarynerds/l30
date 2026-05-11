@@ -707,7 +707,7 @@ class MotionBase(BaseModel):
 
 class MotionCreate(MotionBase):
     meeting_id: int
-    moved_by_id: int
+    moved_by_id: Optional[int] = None
     parent_motion_id: Optional[int] = None
     amended_text: Optional[str] = None
 
@@ -746,7 +746,7 @@ class MotionResponse(MotionBase):
     status: str
     parent_motion_id: Optional[int] = None
     amended_text: Optional[str] = None
-    moved_by_id: int
+    moved_by_id: Optional[int] = None
     moved_at: datetime
     seconded_by_id: Optional[int] = None
     seconded_at: Optional[datetime] = None
@@ -766,7 +766,7 @@ class MotionResponse(MotionBase):
     withdrawn_at: Optional[datetime] = None
     withdrawn_reason: Optional[str] = None
     created_at: datetime | None = None
-    created_by_id: int
+    created_by_id: Optional[int] = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -1033,7 +1033,7 @@ class BoardReportResponse(BoardReportBase):
     file_powerpoint: Optional[bool] = None
     file_pdf: Optional[bool] = None
     format_generated: str
-    email_sent: bool = False
+    email_sent: Optional[bool] = False
     email_sent_at: Optional[datetime] = None
     created_at: datetime | None = None
     generated_at: Optional[datetime] = None
