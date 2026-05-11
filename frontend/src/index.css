@@ -1230,3 +1230,50 @@ article p,
 .dark .ProseMirror a {
   color: #e9a466;
 }
+
+
+/* Role-specific vibe overrides */
+
+/* Board President / Board Ops: Formal Heritage */
+.vibe-formal h2,
+.vibe-formal h3,
+.vibe-formal h4 {
+  font-family: var(--font-serif, ui-serif, Georgia, serif);
+}
+.vibe-formal .rounded-xl {
+  border-radius: 0.75rem;
+}
+
+/* Kids Services: Soft Play */
+.vibe-playful .rounded-xl {
+  border-radius: 1.25rem;
+}
+.vibe-playful .rounded-lg {
+  border-radius: 1rem;
+}
+.vibe-playful .gap-4 {
+  gap: 1.25rem;
+}
+.vibe-playful .gap-6 {
+  gap: 1.75rem;
+}
+
+/* Shelver: High-Contrast Utility */
+.vibe-utility {
+  font-variant-numeric: tabular-nums;
+}
+.vibe-utility .text-sm {
+  font-size: 0.8125rem;
+}
+.vibe-utility .gap-6 {
+  gap: 1rem;
+}
+.vibe-utility .gap-4 {
+  gap: 0.75rem;
+}
+
+/* Marketing: Creative */
+.vibe-creative h2,
+.vibe-creative h3 {
+  letter-spacing: -0.01em;
+}

@@ -5,6 +5,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { getKidsDashboard, KidsDashboardData } from '@/api/staff-api/kids-dashboard'
+import DutyHero from '../panels/DutyHero'
 import KidsNextProgram from '../panels/KidsNextProgram'
 import KidsReadingStats from '../panels/KidsReadingStats'
 import KidsUpcomingPrograms from '../panels/KidsUpcomingPrograms'
@@ -24,15 +25,18 @@ export default function KidsDashboard() {
   return (
     <div className="space-y-6">
       <div className="motion-safe:animate-dashboard-enter-0">
-        <KidsNextProgram program={data.next_program} />
+        <DutyHero role="kids_services" />
       </div>
       <div className="motion-safe:animate-dashboard-enter-1">
-        <KidsReadingStats stats={data.reading_stats} />
+        <KidsNextProgram program={data.next_program} />
       </div>
       <div className="motion-safe:animate-dashboard-enter-2">
-        <KidsQuickActions />
+        <KidsReadingStats stats={data.reading_stats} />
       </div>
       <div className="motion-safe:animate-dashboard-enter-3">
+        <KidsQuickActions />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-4">
         <KidsUpcomingPrograms programs={data.upcoming_programs} />
       </div>
     </div>

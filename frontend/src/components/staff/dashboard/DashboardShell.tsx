@@ -12,6 +12,7 @@ import RoleSwitcher from './RoleSwitcher'
 import DashboardSettings from './DashboardSettings'
 import StaffMessages from './panels/StaffMessages'
 import MyCourses from './panels/MyCourses'
+import LibraryHeartbeat from './panels/LibraryHeartbeat'
 
 const FrontDeskDashboard = lazy(() => import('./dashboards/FrontDeskDashboard'))
 const BoardOpsDashboard = lazy(() => import('./dashboards/BoardOpsDashboard'))
@@ -33,6 +34,15 @@ const TIME_SENSITIVE_ROLES: DashboardFunction[] = ['front_desk', 'page_shelver']
 const SHIFT_BOUNDARIES_MIN = [13 * 60, 17 * 60, 20 * 60]
 const SUNSET_LEAD_MIN = 30
 const LIBRARY_TIMEZONE = 'America/New_York'
+
+const VIBE_CLASS: Record<DashboardFunction, string> = {
+  board_president: 'vibe-formal',
+  board_ops: 'vibe-formal',
+  kids_services: 'vibe-playful',
+  page_shelver: 'vibe-utility',
+  marketing: 'vibe-creative',
+  front_desk: '',
+}
 
 function useShiftSunset(role: DashboardFunction): number {
   const [progress, setProgress] = useState(0)
@@ -155,6 +165,7 @@ export default function DashboardShell() {
   const currentFunction = activeFunction ?? functions[0] ?? 'front_desk'
   const ActiveDashboard = DASHBOARD_COMPONENTS[currentFunction]
   const sunsetProgress = useShiftSunset(currentFunction)
+  const currentVibe = VIBE_CLASS[currentFunction] ?? ''
 
   const handleToneChange = useCallback(async (tone: DashboardTone) => {
     if (!token || !functions.length) return
@@ -190,7 +201,7 @@ export default function DashboardShell() {
           active={currentFunction}
           onSwitch={setActiveFunction}
         />
-        <div className="flex-1 min-w-0 space-y-4">
+        <div className={`flex-1 min-w-0 space-y-4 ${currentVibe}`}>
           <div className="flex items-center justify-end">
             <DashboardSettings
               currentFunctions={functions}
@@ -205,6 +216,7 @@ export default function DashboardShell() {
               </Suspense>
             </div>
             <aside className="hidden lg:block w-80 shrink-0 space-y-4">
+              <LibraryHeartbeat />
               <h3 className="text-sm font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider px-1">Personal</h3>
               <StaffMessages />
               <MyCourses />
