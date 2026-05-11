@@ -96,7 +96,7 @@ const eventTypeColors: Record<LifecycleEventType, string> = {
   location_changed: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
   transferred: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
   note_added: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
-  selected: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+  selected: 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-800 dark:text-status-info-300',
   selection_approved: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300',
   patron_requested: 'bg-category-100 dark:bg-category-900/30 text-category-800 dark:text-category-300',
   other: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',

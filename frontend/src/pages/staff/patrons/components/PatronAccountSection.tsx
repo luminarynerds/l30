@@ -72,7 +72,7 @@ function txTypeLabel(type: string): string {
 function txTypeColor(type: string): string {
   switch (type) {
     case "deposit": return "text-status-success-600"
-    case "refund": return "text-blue-600"
+    case "refund": return "text-status-info-600"
     case "charge": return "text-status-danger-600"
     default: return "text-lsc-dark/70 dark:text-lsc-cream/70"
   }

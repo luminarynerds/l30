@@ -80,7 +80,7 @@ const WeekView = React.memo(function WeekView({
                   isSelected
                     ? 'bg-forest-700/10 dark:bg-forest-500/20 text-forest-800 dark:text-forest-500'
                     : isToday
-                      ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
+                      ? 'bg-status-info-50 dark:bg-status-info-900/20 text-status-info-600 dark:text-status-info-400'
                       : 'text-lsc-dark dark:text-lsc-cream'
                 )}
               >
@@ -132,7 +132,7 @@ const WeekView = React.memo(function WeekView({
                   isSelected
                     ? 'bg-forest-800 text-white'
                     : isToday
-                      ? 'bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500'
+                      ? 'bg-status-info-50 dark:bg-status-info-900/20 ring-1 ring-blue-500'
                       : ''
                 )}
                 role="columnheader"
@@ -153,7 +153,7 @@ const WeekView = React.memo(function WeekView({
                     isSelected
                       ? 'text-white'
                       : isToday
-                        ? 'text-blue-600 dark:text-blue-400'
+                        ? 'text-status-info-600 dark:text-status-info-400'
                         : 'text-lsc-dark dark:text-lsc-cream'
                   )}
                 >

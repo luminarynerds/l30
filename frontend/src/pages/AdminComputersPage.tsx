@@ -101,7 +101,7 @@ export default function AdminComputersPage(): React.ReactElement {
           {[
             { label: 'Total', value: computers.length, color: 'text-lsc-dark dark:text-lsc-cream' },
             { label: 'Available', value: computers.filter(c => c.status === 'available').length, color: 'text-status-success-700 dark:text-status-success-400' },
-            { label: 'In Use', value: computers.filter(c => c.status === 'in_use').length, color: 'text-blue-700 dark:text-blue-400' },
+            { label: 'In Use', value: computers.filter(c => c.status === 'in_use').length, color: 'text-status-info-700 dark:text-status-info-400' },
             { label: 'Maintenance', value: computers.filter(c => ['maintenance', 'out_of_order'].includes(c.status)).length, color: 'text-status-warning-700 dark:text-status-warning-400' },
           ].map(stat => (
             <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">

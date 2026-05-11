@@ -38,14 +38,14 @@ function StatusIndicator({ status, className }: { status: string; className?: st
   const colorClass = {
     green: 'text-status-success-600 dark:text-status-success-400',
     amber: 'text-status-warning-500 dark:text-status-warning-400',
-    blue: 'text-blue-500 dark:text-blue-400',
+    blue: 'text-status-info-500 dark:text-status-info-400',
   }[color]
   return <Icon className={clsx('w-4 h-4 flex-shrink-0', colorClass, className)} aria-hidden="true" />
 }
 
 /** Background colors for source badges (mirrors CatalogListCard). */
 const SOURCE_BADGE_COLORS: Record<string, string> = {
-  local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+  local: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/40 dark:text-status-info-300',
   indie: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
 }
 
@@ -110,7 +110,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
             'rounded-lg text-xs font-bold text-white backdrop-blur-sm',
             color === 'green' && 'bg-status-success-900/95',
             color === 'amber' && 'bg-status-warning-900/95',
-            color === 'blue' && 'bg-blue-900/95',
+            color === 'blue' && 'bg-status-info-900/95',
           )}
         >
           <StatusIndicator status={item.status} className="w-3.5 h-3.5 !text-white" />

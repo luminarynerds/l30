@@ -61,7 +61,7 @@ function phaseStatusIcon(status: string) {
     case 'locked':
       return <Lock className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
     case 'ready':
-      return <div className="w-5 h-5 rounded-full border-2 border-blue-500" />
+      return <div className="w-5 h-5 rounded-full border-2 border-status-info-500" />
     case 'uploading':
     case 'validating':
     case 'executing':
@@ -86,7 +86,7 @@ function phaseStatusColor(status: string): string {
     case 'failed': return 'bg-status-danger-100 dark:bg-status-danger-900 text-status-danger-800 dark:text-status-danger-200'
     case 'executing': return 'bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200'
     case 'validated': return 'bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200'
-    case 'ready': return 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200'
+    case 'ready': return 'bg-status-info-100 dark:bg-status-info-900 text-status-info-800 dark:text-status-info-200'
     default: return 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
   }
 }

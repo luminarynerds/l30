@@ -678,7 +678,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                       </p>
                     )}
                     {preorder.hold_count > 0 && (
-                      <p className="text-xs text-blue-600 dark:text-blue-400 mt-1 flex items-center gap-1">
+                      <p className="text-xs text-status-info-600 dark:text-status-info-400 mt-1 flex items-center gap-1">
                         <Users className="w-3 h-3" />
                         {preorder.hold_count} {preorder.hold_count === 1 ? 'person' : 'people'} interested
                       </p>

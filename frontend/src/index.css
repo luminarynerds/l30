@@ -800,14 +800,14 @@ textarea:focus-visible,
    ============================================================================ */
 
 /* --- Background colors: blue/violet/purple/indigo → dusty rose --- */
-.bg-blue-500, .bg-blue-600, .bg-indigo-500, .bg-indigo-600,
+.bg-status-info-500, .bg-status-info-600, .bg-indigo-500, .bg-indigo-600,
 .bg-violet-500, .bg-violet-600, .bg-category-500, .bg-category-600 {
   background-color: #8B5E5E !important;
 }
-.bg-blue-400, .bg-indigo-400, .bg-violet-400, .bg-category-400 {
+.bg-status-info-400, .bg-indigo-400, .bg-violet-400, .bg-category-400 {
   background-color: #D49898 !important;
 }
-.bg-blue-700, .bg-indigo-700, .bg-violet-700, .bg-category-700 {
+.bg-status-info-700, .bg-indigo-700, .bg-violet-700, .bg-category-700 {
   background-color: #904E4E !important;
 }
 .bg-cyan-500, .bg-cyan-600, .bg-teal-500, .bg-teal-600 {
@@ -815,7 +815,7 @@ textarea:focus-visible,
 }
 
 /* Hover variants */
-.hover\:bg-blue-600:hover, .hover\:bg-blue-700:hover,
+.hover\:bg-status-info-600:hover, .hover\:bg-status-info-700:hover,
 .hover\:bg-indigo-600:hover, .hover\:bg-indigo-700:hover,
 .hover\:bg-violet-600:hover, .hover\:bg-violet-700:hover,
 .hover\:bg-category-600:hover, .hover\:bg-category-700:hover {
@@ -823,12 +823,12 @@ textarea:focus-visible,
 }
 
 /* --- Border colors --- */
-.border-blue-500, .border-blue-600, .border-indigo-500, .border-indigo-600,
+.border-status-info-500, .border-status-info-600, .border-indigo-500, .border-indigo-600,
 .border-violet-500, .border-violet-600, .border-category-500, .border-category-600,
 .border-violet-400, .border-violet-300 {
   border-color: #8B5E5E !important;
 }
-.hover\:border-violet-400:hover, .hover\:border-blue-500:hover {
+.hover\:border-violet-400:hover, .hover\:border-status-info-500:hover {
   border-color: #8B5E5E !important;
 }
 
@@ -866,15 +866,15 @@ textarea:focus-visible,
 }
 
 /* --- Dark mode variants for the above --- */
-.dark .bg-blue-500, .dark .bg-blue-600, .dark .bg-indigo-500, .dark .bg-indigo-600,
+.dark .bg-status-info-500, .dark .bg-status-info-600, .dark .bg-indigo-500, .dark .bg-indigo-600,
 .dark .bg-violet-500, .dark .bg-violet-600, .dark .bg-category-500, .dark .bg-category-600 {
   background-color: #8B5E5E !important;
 }
 
-.dark .border-blue-500, .dark .border-violet-400, .dark .border-violet-500 {
+.dark .border-status-info-500, .dark .border-violet-400, .dark .border-violet-500 {
   border-color: #8B5E5E !important;
 }
-.dark .border-blue-200, .dark .border-violet-200, .dark .border-violet-300 {
+.dark .border-status-info-200, .dark .border-violet-200, .dark .border-violet-300 {
   border-color: #4A3545 !important;
 }
 

@@ -505,7 +505,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg"><Zap className="w-5 h-5 text-blue-600 dark:text-blue-400" /></div>
+                          <div className="p-2 bg-status-info-100 dark:bg-status-info-900/30 rounded-lg"><Zap className="w-5 h-5 text-status-info-600 dark:text-status-info-400" /></div>
                           <div><h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Read Operations (GET)</h4><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Cache lookups</p></div>
                         </div>
                         <div className="space-y-2">

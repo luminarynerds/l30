@@ -43,7 +43,7 @@ interface PayrollExport {
 
 const statusBadgeClass: Record<string, string> = {
   exported: 'bg-lsc-green text-white',
-  confirmed: 'bg-blue-500 text-white',
+  confirmed: 'bg-status-info-500 text-white',
   pending: 'bg-status-warning-500 text-white',
   error: 'bg-status-danger-600 text-white',
 }

@@ -132,7 +132,7 @@ async function toggleUpvote(
 // ---------------------------------------------------------------------------
 
 const STATUS_META: Record<string, { label: string; color: string; icon: typeof Radio }> = {
-  upcoming: { label: 'Upcoming', color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300', icon: Calendar },
+  upcoming: { label: 'Upcoming', color: 'bg-status-info-500/10 text-status-info-700 dark:text-status-info-300', icon: Calendar },
   live: { label: 'Live Now', color: 'bg-status-danger-500/10 text-status-danger-600 dark:text-status-danger-400', icon: Radio },
   grace_period: { label: 'Grace Period', color: 'bg-status-warning-500/10 text-status-warning-700 dark:text-status-warning-300', icon: Clock },
   archived: { label: 'Archived', color: 'bg-earth-200/60 text-lsc-dark/70 dark:bg-earth-700/60 dark:text-lsc-cream/60', icon: Archive },
@@ -210,13 +210,13 @@ function CountdownBanner({ scheduledStart }: { scheduledStart: string }) {
   }, [scheduledStart])
 
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-blue-500/10 dark:bg-blue-900/20 border border-blue-300/30 dark:border-blue-700/30 px-5 py-4">
-      <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+    <div className="flex items-center gap-3 rounded-xl bg-status-info-500/10 dark:bg-status-info-900/20 border border-status-info-300/30 dark:border-status-info-700/30 px-5 py-4">
+      <Clock className="w-5 h-5 text-status-info-600 dark:text-status-info-400 flex-shrink-0" />
       <div>
-        <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
+        <p className="text-sm font-medium text-status-info-800 dark:text-status-info-200">
           {isPast ? 'Starting soon' : `Starts in ${timeLeft}`}
         </p>
-        <p className="text-xs text-blue-700/70 dark:text-blue-300/70 mt-0.5">
+        <p className="text-xs text-status-info-700/70 dark:text-status-info-300/70 mt-0.5">
           {formatDate(scheduledStart)} at {formatTime(scheduledStart)}
         </p>
       </div>
@@ -667,7 +667,7 @@ export default function AmaDetailPage(): React.ReactElement {
     )
   }
 
-  const fallbackMeta = { label: 'Upcoming', color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300', icon: Calendar }
+  const fallbackMeta = { label: 'Upcoming', color: 'bg-status-info-500/10 text-status-info-700 dark:text-status-info-300', icon: Calendar }
   const statusMeta = STATUS_META[session.status] ?? fallbackMeta
   const StatusIcon = statusMeta.icon
   const authorName = getAuthorName(session.author)

@@ -129,7 +129,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
   const getMethodColor = (method: string) => {
     switch (method.toUpperCase()) {
       case 'GET': return 'text-status-success-700 dark:text-status-success-400 bg-status-success-50 dark:bg-status-success-900/20'
-      case 'POST': return 'text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
+      case 'POST': return 'text-status-info-700 dark:text-status-info-400 bg-status-info-50 dark:bg-status-info-900/20'
       case 'PUT': return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20'
       case 'DELETE': return 'text-status-danger-700 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20'
       default: return 'text-earth-700 dark:text-earth-400 bg-earth-50 dark:bg-earth-900/20'

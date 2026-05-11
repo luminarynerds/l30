@@ -15,7 +15,7 @@ const CONFIG: Record<ChannelType, { icon: typeof Mail; label: string; classes: s
   email: {
     icon: Mail,
     label: 'Email channel',
-    classes: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800',
+    classes: 'bg-status-info-50 text-status-info-700 border-status-info-200 dark:bg-status-info-900/20 dark:text-status-info-300 dark:border-status-info-800',
   },
   sms: {
     icon: MessageSquare,

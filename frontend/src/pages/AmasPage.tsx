@@ -73,7 +73,7 @@ function getStatusBadge(status: AmaSessionStatus) {
       return {
         label: 'Upcoming',
         className:
-          'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800',
+          'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-700 dark:text-status-info-400 border border-status-info-200 dark:border-status-info-800',
         dot: false,
       }
     case 'grace_period':

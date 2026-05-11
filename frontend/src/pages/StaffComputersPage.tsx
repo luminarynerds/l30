@@ -104,7 +104,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   available: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
-  in_use: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  in_use: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
   maintenance: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   offline: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   reserved: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
@@ -112,7 +112,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 const RESERVATION_STATUS_COLORS: Record<string, string> = {
   pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-  confirmed: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  confirmed: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
   in_session: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
   completed: 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300',
   cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
@@ -351,10 +351,10 @@ export default function StaffComputersPage() {
 
                     {/* Active session info */}
                     {comp.active_session ? (
-                      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 mb-3 space-y-1.5">
+                      <div className="bg-status-info-50 dark:bg-status-info-900/20 rounded-lg p-3 mb-3 space-y-1.5">
                         <div className="flex items-center gap-2">
-                          <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                          <span className="text-sm font-medium text-blue-800 dark:text-blue-300">
+                          <Users className="w-4 h-4 text-status-info-600 dark:text-status-info-400" />
+                          <span className="text-sm font-medium text-status-info-800 dark:text-status-info-300">
                             {comp.active_session.patron_name || 'Unknown patron'}
                           </span>
                           {comp.active_session.is_guest && (
@@ -575,7 +575,7 @@ export default function StaffComputersPage() {
                       { label: 'Completed Sessions', value: stats.total_completed_sessions, color: 'text-status-success-700 dark:text-status-success-400' },
                       { label: 'No-Shows', value: stats.no_show_count, color: 'text-status-danger-700 dark:text-status-danger-400' },
                       { label: 'Cancelled', value: stats.cancelled_reservations, color: 'text-status-warning-700 dark:text-status-warning-400' },
-                      { label: 'Avg Session', value: `${stats.average_session_minutes}m`, color: 'text-blue-700 dark:text-blue-400' },
+                      { label: 'Avg Session', value: `${stats.average_session_minutes}m`, color: 'text-status-info-700 dark:text-status-info-400' },
                       { label: 'Total Time Used', value: formatMinutes(stats.total_minutes_used), color: 'text-lsc-dark dark:text-lsc-cream' },
                       { label: 'Cardholder Sessions', value: stats.cardholders_sessions, color: 'text-lsc-dark dark:text-lsc-cream' },
                       { label: 'Guest Sessions', value: stats.guest_sessions, color: 'text-category-700 dark:text-category-400' },

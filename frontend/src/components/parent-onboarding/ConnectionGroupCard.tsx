@@ -21,7 +21,7 @@ interface ConnectionGroupCardProps {
 const TYPE_CONFIG: Record<ConnectionGroupType, { label: string; color: string }> = {
   first_time_parents: {
     label: 'First-Time Parents',
-    color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400',
+    color: 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-700 dark:text-status-info-400',
   },
   teen_parents: {
     label: 'Teen Parents',

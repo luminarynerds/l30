@@ -34,7 +34,7 @@ const CATEGORY_LABELS: Record<ShelfNoteCategory, string> = {
 const CATEGORY_COLORS: Record<ShelfNoteCategory, string> = {
   content_warning: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300",
   recommendation: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300",
-  context: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  context: "bg-status-info-100 text-status-info-700 dark:bg-status-info-900/30 dark:text-status-info-300",
   accessibility: "bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300",
   other: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
 }

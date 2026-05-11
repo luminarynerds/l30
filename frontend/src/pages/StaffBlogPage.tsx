@@ -436,7 +436,7 @@ export default function StaffBlogPage(): React.ReactElement {
                       {post.status}
                     </StatusBadge>
                     {post.status === "scheduled" && post.scheduled_at && (
-                      <p className="text-xs text-blue-600 dark:text-blue-400 mt-0.5">
+                      <p className="text-xs text-status-info-600 dark:text-status-info-400 mt-0.5">
                         {new Date(post.scheduled_at).toLocaleString()}
                       </p>
                     )}
@@ -471,7 +471,7 @@ export default function StaffBlogPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => { setScheduleConfirm(post); setScheduleDate("") }}
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-blue-600"
+                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-status-info-600"
                             aria-label={`Schedule ${post.title}`}
                           >
                             <Clock className="w-4 h-4" />
@@ -544,7 +544,7 @@ export default function StaffBlogPage(): React.ReactElement {
               <button
                 onClick={handleSchedule}
                 disabled={!scheduleDate}
-                className="px-4 py-2 text-sm rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 text-sm rounded-xl bg-status-info-600 text-white hover:bg-status-info-700 disabled:opacity-50"
               >
                 Schedule
               </button>

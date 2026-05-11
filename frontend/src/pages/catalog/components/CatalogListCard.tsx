@@ -55,7 +55,7 @@ function StatusIndicator({ status, className }: { status: string; className?: st
   const colorClass = {
     green: 'text-status-success-600 dark:text-status-success-400',
     amber: 'text-status-warning-500 dark:text-status-warning-400',
-    blue: 'text-blue-500 dark:text-blue-400',
+    blue: 'text-status-info-500 dark:text-status-info-400',
   }[color]
   return <Icon className={clsx('w-4 h-4 flex-shrink-0', colorClass, className)} aria-hidden="true" />
 }
@@ -82,7 +82,7 @@ export const FORMAT_ICONS: Record<string, React.ReactNode> = {
 
 /** Background colors for source badges. */
 const SOURCE_BADGE_COLORS: Record<string, string> = {
-  local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+  local: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/40 dark:text-status-info-300',
   indie: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
 }
 

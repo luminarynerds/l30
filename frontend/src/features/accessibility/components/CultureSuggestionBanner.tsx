@@ -36,18 +36,18 @@ export function CultureSuggestionBanner() {
   };
 
   return (
-    <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-3 flex items-center justify-between gap-3">
-      <p className="text-sm text-blue-800 dark:text-blue-200">{suggestion.message}</p>
+    <div className="bg-status-info-50 dark:bg-status-info-900/20 border border-status-info-200 dark:border-status-info-800 rounded-lg p-3 mb-3 flex items-center justify-between gap-3">
+      <p className="text-sm text-status-info-800 dark:text-status-info-200">{suggestion.message}</p>
       <div className="flex gap-2 shrink-0">
         <button
           onClick={apply}
-          className="px-3 py-1 text-sm font-medium rounded bg-blue-600 text-white hover:bg-blue-700"
+          className="px-3 py-1 text-sm font-medium rounded bg-status-info-600 text-white hover:bg-status-info-700"
         >
           Apply
         </button>
         <button
           onClick={dismiss}
-          className="px-3 py-1 text-sm font-medium rounded border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-800/40"
+          className="px-3 py-1 text-sm font-medium rounded border border-status-info-300 dark:border-status-info-700 text-status-info-700 dark:text-status-info-300 hover:bg-status-info-100 dark:hover:bg-status-info-800/40"
         >
           Dismiss
         </button>

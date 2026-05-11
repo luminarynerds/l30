@@ -108,7 +108,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
       {/* Federal resources — always shown, real URLs */}
       <section>
         <div className="flex items-center gap-3 mb-5">
-          <div className="p-3 rounded-xl text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20">
+          <div className="p-3 rounded-xl text-status-info-600 dark:text-status-info-400 bg-status-info-50 dark:bg-status-info-900/20">
             <Monitor aria-hidden="true" className="w-6 h-6" />
           </div>
           <div>

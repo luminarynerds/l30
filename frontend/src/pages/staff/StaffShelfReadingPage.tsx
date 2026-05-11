@@ -26,7 +26,7 @@ import { listBranches, type Branch } from "../../api/branch-api"
 
 function StatusBadge({ status }: { status: ShelfReadingStatus }) {
   const styles: Record<ShelfReadingStatus, string> = {
-    in_progress: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+    in_progress: "bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-300",
     paused: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300",
     completed: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300",
     cancelled: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300",
@@ -302,7 +302,7 @@ const StaffShelfReadingPage: React.FC = () => {
             </div>
           )}
           {isPaused && (
-            <button onClick={() => handleSessionAction("resume")} disabled={actionLoading} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors min-h-[44px]">
+            <button onClick={() => handleSessionAction("resume")} disabled={actionLoading} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-300 hover:bg-status-info-200 dark:hover:bg-status-info-900/50 transition-colors min-h-[44px]">
               <Play className="w-4 h-4" /> Resume
             </button>
           )}

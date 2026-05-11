@@ -21,7 +21,7 @@ export function YourListsSection() {
         </h2>
         <Link
           to="/account?tab=lists"
-          className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400 flex items-center gap-0.5"
+          className="text-xs font-medium text-status-info-600 hover:underline dark:text-status-info-400 flex items-center gap-0.5"
         >
           Manage lists
           <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -34,7 +34,7 @@ export function YourListsSection() {
             to={`/account?tab=lists&list=${list.id}`}
             className="min-w-[180px] rounded-lg border border-lsc-dark/10 bg-white p-4 shadow-sm hover:shadow-md dark:border-lsc-cream/10 dark:bg-lsc-dark/60 transition-shadow flex-shrink-0"
           >
-            <BookOpen className="w-5 h-5 text-blue-500 dark:text-blue-400 mb-2" aria-hidden="true" />
+            <BookOpen className="w-5 h-5 text-status-info-500 dark:text-status-info-400 mb-2" aria-hidden="true" />
             <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate" title={list.name}>
               {list.name}
             </h3>

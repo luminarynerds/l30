@@ -44,7 +44,7 @@ function getTypeBadgeClasses(type: string): string {
   const t = type.toLowerCase()
   if (t.includes('preference')) return 'bg-lsc-green text-white'
   if (t.includes('coverage')) return 'bg-lsc-rose text-white'
-  if (t.includes('fairness')) return 'bg-blue-500 text-white'
+  if (t.includes('fairness')) return 'bg-status-info-500 text-white'
   return 'bg-earth-600 text-white'
 }
 

@@ -18,10 +18,10 @@ export interface StatCardProps {
 
 const iconColorClasses: Record<StatCardColor, string> = {
   accent: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30',
-  green: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400',
-  orange: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-  red: 'bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-  purple: 'bg-category-100 text-category-600 dark:bg-category-900/30 dark:text-category-400',
+  success: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400',
+  warning: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+  danger: 'bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400',
+  category: 'bg-category-100 text-category-600 dark:bg-category-900/30 dark:text-category-400',
 }
 
 export function StatCard({

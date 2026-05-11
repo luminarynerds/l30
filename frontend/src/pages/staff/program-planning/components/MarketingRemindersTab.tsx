@@ -122,7 +122,7 @@ function MarketingRemindersTab() {
                     type="button"
                     onClick={() => handleToggleNotes(reminder)}
                     className={`flex-shrink-0 p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors ${
-                      reminder.notes ? 'text-blue-500 dark:text-blue-400' : 'text-lsc-dark/30 dark:text-lsc-cream/40'
+                      reminder.notes ? 'text-status-info-500 dark:text-status-info-400' : 'text-lsc-dark/30 dark:text-lsc-cream/40'
                     }`}
                     aria-label="Toggle notes"
                   >
@@ -153,7 +153,7 @@ function MarketingRemindersTab() {
                     <button
                       type="button"
                       onClick={() => saveNotes.mutate({ id: reminder.id, notes: notesDraft[reminder.id] ?? '' })}
-                      className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                      className="px-3 py-1.5 text-sm bg-status-info-600 text-white rounded hover:bg-status-info-700 transition-colors"
                     >
                       Save
                     </button>

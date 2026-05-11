@@ -35,7 +35,7 @@ const GROUP_TYPE_LABELS: Record<ConnectionGroupType, string> = {
 }
 
 const GROUP_TYPE_COLORS: Record<ConnectionGroupType, string> = {
-  first_time_parents: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  first_time_parents: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
   teen_parents: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
   single_parents: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   postpartum_support: 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-400',

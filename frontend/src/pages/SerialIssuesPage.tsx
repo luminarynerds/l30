@@ -28,7 +28,7 @@ const STATUS_LABELS: Record<SerialIssueStatus, string> = {
 }
 
 const STATUS_COLORS: Record<SerialIssueStatus, string> = {
-  expected: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
+  expected: 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-800 dark:text-status-info-200',
   received: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200',
   late: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
   claimed: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',

@@ -90,7 +90,7 @@ export default function StaffStreamingPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-status-info-600" />
       </div>
     )
   }
@@ -105,7 +105,7 @@ export default function StaffStreamingPage() {
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-status-info-600 text-white rounded-lg hover:bg-status-info-700 disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'motion-safe:animate-spin' : ''}`} />
               Refresh
@@ -124,7 +124,7 @@ export default function StaffStreamingPage() {
                 onClick={() => setActiveTab(tab.id as TabType)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+                    ? 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-700 dark:text-status-info-300'
                     : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700'
                 }`}
               >
@@ -220,12 +220,12 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                      service.service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                      service.service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-status-info-100 dark:bg-status-info-900/30'
                     }`}
                   >
                     <Play
                       className={`w-5 h-5 ${
-                        service.service === 'palace' ? 'text-status-success-600' : 'text-blue-600'
+                        service.service === 'palace' ? 'text-status-success-600' : 'text-status-info-600'
                       }`}
                     />
                   </div>
@@ -271,7 +271,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                       </div>
                       <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-blue-500 rounded-full"
+                          className="h-full bg-status-info-500 rounded-full"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
@@ -324,7 +324,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
             return (
               <div
                 key={day.date}
-                className="flex-1 bg-blue-500 rounded-t hover:bg-blue-600 transition-colors cursor-pointer group relative"
+                className="flex-1 bg-status-info-500 rounded-t hover:bg-status-info-600 transition-colors cursor-pointer group relative"
                 style={{ height: `${height}%`, minHeight: '4px' }}
                 title={`${day.date}: ${day.checkouts} checkouts`}
               >
@@ -391,7 +391,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
           </div>
           <button
             onClick={() => setShowCreate(!showCreate)}
-            className="flex items-center gap-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+            className="flex items-center gap-1 px-3 py-2 bg-status-info-600 text-white rounded-lg hover:bg-status-info-700 text-sm"
           >
             <Plus className="w-4 h-4" />
             Create Budget
@@ -405,7 +405,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                 <select
                   value={createForm.service_config_id}
                   onChange={(e) => setCreateForm({ ...createForm, service_config_id: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
                 >
                   <option value="">Select service...</option>
                   {configs.map((c) => (
@@ -423,7 +423,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                   value={createForm.monthly_amount}
                   onChange={(e) => setCreateForm({ ...createForm, monthly_amount: e.target.value })}
                   placeholder="0.00"
-                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
                 />
               </div>
               <div>
@@ -432,7 +432,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                   type="text"
                   value={createForm.fiscal_year}
                   onChange={(e) => setCreateForm({ ...createForm, fiscal_year: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
                 />
               </div>
             </div>
@@ -440,7 +440,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
               <button
                 onClick={handleCreateBudget}
                 disabled={creating || !createForm.service_config_id || !createForm.monthly_amount}
-                className="flex items-center gap-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+                className="flex items-center gap-1 px-4 py-2 bg-status-info-600 text-white rounded-lg hover:bg-status-info-700 disabled:opacity-50 text-sm"
               >
                 <Save className="w-4 h-4" />
                 {creating ? 'Creating...' : 'Create'}
@@ -470,14 +470,14 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                     <div className="flex items-center gap-3">
                       <div
                         className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                          budget.service_name === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                          budget.service_name === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-status-info-100 dark:bg-status-info-900/30'
                         }`}
                       >
                         <Play
                           className={`w-5 h-5 ${
                             budget.service_name === 'palace'
                               ? 'text-status-success-600'
-                              : 'text-blue-600'
+                              : 'text-status-info-600'
                           }`}
                         />
                       </div>
@@ -650,7 +650,7 @@ function SettingsTab({
                         <button
                           onClick={saveEdit}
                           disabled={saving}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+                          className="flex items-center gap-1 px-3 py-1.5 bg-status-info-600 text-white rounded-lg hover:bg-status-info-700 disabled:opacity-50 text-sm"
                         >
                           <Save className="w-3.5 h-3.5" />
                           {saving ? 'Saving...' : 'Save'}
@@ -669,7 +669,7 @@ function SettingsTab({
                         type="checkbox"
                         checked={editForm.is_active}
                         onChange={(e) => setEditForm({ ...editForm, is_active: e.target.checked })}
-                        className="w-4 h-4 rounded border-lsc-border text-blue-600 focus:ring-blue-500"
+                        className="w-4 h-4 rounded border-lsc-border text-status-info-600 focus:ring-blue-500"
                       />
                       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active</span>
                     </label>
@@ -680,7 +680,7 @@ function SettingsTab({
                           type="text"
                           value={editForm.api_base_url}
                           onChange={(e) => setEditForm({ ...editForm, api_base_url: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm font-mono"
                         />
                       </div>
                       <div>
@@ -689,7 +689,7 @@ function SettingsTab({
                           type="text"
                           value={editForm.library_id}
                           onChange={(e) => setEditForm({ ...editForm, library_id: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
                         />
                       </div>
                       <div>
@@ -699,7 +699,7 @@ function SettingsTab({
                           step="0.01"
                           value={editForm.cost_per_checkout}
                           onChange={(e) => setEditForm({ ...editForm, cost_per_checkout: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
                         />
                       </div>
                       <div>
@@ -708,7 +708,7 @@ function SettingsTab({
                           type="text"
                           value={editForm.web_deep_link_template}
                           onChange={(e) => setEditForm({ ...editForm, web_deep_link_template: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm font-mono"
                         />
                       </div>
                     </div>
@@ -719,12 +719,12 @@ function SettingsTab({
                   <div className="flex items-center gap-4">
                     <div
                       className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                        config.service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                        config.service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-status-info-100 dark:bg-status-info-900/30'
                       }`}
                     >
                       <Play
                         className={`w-6 h-6 ${
-                          config.service === 'palace' ? 'text-status-success-600' : 'text-blue-600'
+                          config.service === 'palace' ? 'text-status-success-600' : 'text-status-info-600'
                         }`}
                       />
                     </div>
@@ -800,7 +800,7 @@ function StatCard({
   color: 'blue' | 'green' | 'purple' | 'orange'
 }) {
   const colors = {
-    blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+    blue: 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-600',
     green: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600',
     purple: 'bg-category-100 dark:bg-category-900/30 text-category-600',
     orange: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600',

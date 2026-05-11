@@ -129,9 +129,9 @@ function SuccessMetricsTab() {
             </ul>
           </div>
           {/* Bottom-right: Try Better Marketing (low attendance, low cost) */}
-          <div className={`${quadrantStyle} bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800`}>
-            <p className={`${titleStyle} text-blue-800 dark:text-blue-200`}>Try Better Marketing</p>
-            <ul className={`${listStyle} text-blue-700 dark:text-blue-300`}>
+          <div className={`${quadrantStyle} bg-status-info-50 dark:bg-status-info-900/30 border border-status-info-200 dark:border-status-info-800`}>
+            <p className={`${titleStyle} text-status-info-800 dark:text-status-info-200`}>Try Better Marketing</p>
+            <ul className={`${listStyle} text-status-info-700 dark:text-status-info-300`}>
               {quadrants.tryMarketing.length ? quadrants.tryMarketing.map(p => (
                 <li key={p.program_id}>{p.program_title} ({p.attendance_rate}%, ${p.cost_per_attendee})</li>
               )) : <li className="italic opacity-60">None</li>}

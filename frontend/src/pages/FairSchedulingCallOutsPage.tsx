@@ -52,7 +52,7 @@ const URGENCY_BADGE: Record<string, string> = {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  open: 'bg-blue-500 text-white',
+  open: 'bg-status-info-500 text-white',
   searching: 'bg-status-warning-500 text-white',
   covered: 'bg-lsc-green text-white',
   partial: 'bg-status-warning-500 text-white',

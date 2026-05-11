@@ -48,7 +48,7 @@ const EMPTY_DRAFT: EditorState["draft"] = {
 function VisibilityBadge({ value }: { value: MarcMacroVisibility }) {
   const styles =
     value === "shared"
-      ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+      ? "bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-300"
       : "bg-lsc-cream text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream"
   return (
     <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${styles}`}>

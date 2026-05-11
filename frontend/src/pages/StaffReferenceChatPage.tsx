@@ -212,15 +212,15 @@ export default function StaffReferenceChatPage() {
                         <div className="flex justify-start">
                           <div className="max-w-[80%]">
                             <div className="flex items-center gap-1 mb-1">
-                              <User className="h-3 w-3 text-blue-500" />
-                              <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                              <User className="h-3 w-3 text-status-info-500" />
+                              <span className="text-xs font-medium text-status-info-600 dark:text-status-info-400">
                                 Patron
                               </span>
                               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                                 {new Date(msg.created_at).toLocaleString()}
                               </span>
                             </div>
-                            <div className="bg-blue-50 dark:bg-blue-900/20 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg rounded-bl-none">
+                            <div className="bg-status-info-50 dark:bg-status-info-900/20 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg rounded-bl-none">
                               {msg.user_message}
                             </div>
                           </div>
