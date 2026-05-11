@@ -15,5 +15,7 @@ router.include_router(authority_reconciliation.router)
 router.include_router(batch_update.router)
 router.include_router(my_activity.router)
 router.include_router(browse.router)
+router.include_router(availability_watch.router)
+router.include_router(shelf_notes.router)
 
 __all__ = ["router", "authority", "authority_reconciliation", "batch_update", "browse", "crud", "my_activity", "search", "images", "opds"]

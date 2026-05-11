@@ -1,0 +1,175 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+import { useState } from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { StickyNote, Loader2, Plus, ChevronDown } from "lucide-react"
+import toast from "react-hot-toast"
+import { clsx } from "@/utils/helpers"
+import { useAuth } from "@/contexts/AuthContext"
+import { apiClient } from "@/lib/api-client"
+import { Button } from "@/components/ui/Button"
+
+type ShelfNoteCategory = "content_warning" | "recommendation" | "context" | "accessibility" | "other"
+
+interface ShelfNoteData {
+  id: number
+  catalog_item_id: number
+  user_id: number
+  user_first_name: string
+  content: string
+  category: ShelfNoteCategory
+  is_approved: boolean
+  created_at: string
+}
+
+const CATEGORY_LABELS: Record<ShelfNoteCategory, string> = {
+  content_warning: "Content Warning",
+  recommendation: "Recommendation",
+  context: "Context",
+  accessibility: "Accessibility",
+  other: "Other",
+}
+const CATEGORY_COLORS: Record<ShelfNoteCategory, string> = {
+  content_warning: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+  recommendation: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
+  context: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  accessibility: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+  other: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
+}
+
+interface ShelfNotesProps {
+  itemId: number
+}
+
+export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
+  const { user } = useAuth()
+  const queryClient = useQueryClient()
+  const [showForm, setShowForm] = useState(false)
+  const [content, setContent] = useState("")
+  const [category, setCategory] = useState<ShelfNoteCategory>("other")
+
+  const { data: notes, isLoading } = useQuery({
+    queryKey: ["shelf-notes", itemId],
+    queryFn: () => apiClient<ShelfNoteData[]>(`/catalog/items/${itemId}/shelf-notes`),
+  })
+
+  const createMutation = useMutation({
+    mutationFn: (payload: { content: string; category: ShelfNoteCategory }) =>
+      apiClient<ShelfNoteData>(`/catalog/items/${itemId}/shelf-notes`, {
+        method: "POST",
+        body: payload,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["shelf-notes", itemId] })
+      setContent("")
+      setCategory("other")
+      setShowForm(false)
+      toast.success("Thanks! Your note will appear after review.")
+    },
+    onError: () => {
+      toast.error("Could not add note. Please try again.")
+    },
+  })
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!content.trim()) return
+    createMutation.mutate({ content: content.trim(), category })
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <StickyNote aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          Community Notes
+        </h2>
+        {user && !showForm && (
+          <Button variant="secondary" size="sm" onClick={() => setShowForm(true)}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Add a note</span>
+          </Button>
+        )}
+      </div>
+
+      {showForm && (
+        <form onSubmit={handleSubmit} className="mb-6 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl border border-lsc-border dark:border-earth-700">
+          <div className="mb-3">
+            <label htmlFor="shelf-note-category" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Category
+            </label>
+            <div className="relative">
+              <select
+                id="shelf-note-category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value as ShelfNoteCategory)}
+                className="w-full appearance-none rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              >
+                {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 pointer-events-none" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="mb-3">
+            <label htmlFor="shelf-note-content" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Note
+            </label>
+            <textarea
+              id="shelf-note-content"
+              value={content}
+              onChange={(e) => setContent(e.target.value.slice(0, 280))}
+              rows={3}
+              maxLength={280}
+              placeholder="Share something helpful about this item..."
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+            />
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-right mt-1">
+              {content.length}/280
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="primary" size="sm" type="submit" disabled={!content.trim() || createMutation.isPending}>
+              {createMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Submit"}
+            </Button>
+            <Button variant="tertiary" size="sm" type="button" onClick={() => { setShowForm(false); setContent(""); setCategory("other") }}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
+      {isLoading && (
+        <div className="flex items-center justify-center py-6">
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" aria-label="Loading notes" />
+        </div>
+      )}
+
+      {!isLoading && (!notes || notes.length === 0) && (
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/50">
+          No community notes yet.{user ? " Be the first to add one!" : ""}
+        </p>
+      )}
+
+      {notes && notes.length > 0 && (
+        <ul className="space-y-3">
+          {notes.map((note) => (
+            <li key={note.id} className="p-3 bg-lsc-cream dark:bg-lsc-dark rounded-lg border border-lsc-border dark:border-earth-700">
+              <div className="flex items-center gap-2 mb-1">
+                <span className={clsx("text-xs font-medium px-2 py-0.5 rounded-full", CATEGORY_COLORS[note.category])}>
+                  {CATEGORY_LABELS[note.category]}
+                </span>
+                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  {note.user_first_name}
+                </span>
+              </div>
+              <p className="text-sm text-lsc-dark dark:text-lsc-cream">{note.content}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+

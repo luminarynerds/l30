@@ -37,6 +37,8 @@ import { searchCatalog } from '@/api'
 import type { CatalogItem } from '@/api'
 import { RelatedItems } from './components/RelatedItems'
 import { ReadingTimeline } from './components/ReadingTimeline'
+import { NotifyWhenAvailable } from './components/NotifyWhenAvailable'
+import { ShelfNotes } from './components/ShelfNotes'
 import { useChallengeNotice } from './hooks/useChallengeNotice'
 
 // Text-to-Speech utilities
@@ -541,6 +543,7 @@ export default function CatalogItemPage(): React.ReactElement {
         <div className="border-t border-lsc-border dark:border-earth-700" />
         <div className="p-6 md:p-8">
           <BranchAvailability itemId={item.id} />
+          <NotifyWhenAvailable itemId={item.id} itemStatus={item.status} />
         </div>
         {/* Reading Status + Rating */}
         {user && token && item && (
@@ -676,6 +679,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
                 {/* Personal reading activity timeline */}
         {user && item && <ReadingTimeline itemId={item.id} />}
+        {item && <ShelfNotes itemId={item.id} />}
 
         {/* Secondary actions (favorite, share, lists) */}
         <div className="p-6 md:p-8">
