@@ -230,6 +230,7 @@ class RoomAvailabilitySlot(BaseModel):
     start_time: datetime
     end_time: datetime
     duration_minutes: int
+    max_available_minutes: int | None = None
 
 
 class RoomAvailabilityResponse(BaseModel):

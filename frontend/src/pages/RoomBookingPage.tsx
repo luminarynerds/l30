@@ -19,6 +19,7 @@ interface AvailabilitySlot {
   start_time: string
   end_time: string
   duration_minutes: number
+  max_available_minutes?: number
 }
 
 interface RoomAvailability {
@@ -95,6 +96,8 @@ export default function RoomBookingPage() {
   const [selectedRoom, setSelectedRoom] = useState<number | null>(null)
   const [selectedDate, setSelectedDate] = useState('')
   const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(null)
+  const [selectedStartTime, setSelectedStartTime] = useState<string | null>(null)
+  const [selectedDuration, setSelectedDuration] = useState<number>(30)
   const [guestCount, setGuestCount] = useState('1')
   const [purpose, setPurpose] = useState('')
   const [name, setName] = useState('')
@@ -157,6 +160,7 @@ export default function RoomBookingPage() {
     if (!selectedRoom || !selectedDate) {
       setAvailability(null)
       setSelectedSlot(null)
+      setSelectedStartTime(null)
       setAvailabilityError(null)
       return
     }
@@ -166,6 +170,7 @@ export default function RoomBookingPage() {
     const loadAvailability = async () => {
       setLoadingAvailability(true)
       setSelectedSlot(null)
+      setSelectedStartTime(null)
       setAvailabilityError(null)
       try {
         const data: RoomAvailability = await api.get(
@@ -192,6 +197,13 @@ export default function RoomBookingPage() {
   }, [selectedRoom, selectedDate, retryAvailabilityKey])
 
   const selectedRoomData: Room | undefined = rooms.find(r => r.id === selectedRoom)
+
+  // Reset duration to room's minimum when room changes
+  useEffect(() => {
+    if (selectedRoomData) {
+      setSelectedDuration(selectedRoomData.min_duration_minutes)
+    }
+  }, [selectedRoomData?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const filteredRooms = rooms.filter(room => {
     if (typeFilter && room.room_type !== typeFilter) return false
@@ -257,6 +269,7 @@ export default function RoomBookingPage() {
           )
           setAvailability(data)
           setSelectedSlot(null)
+          setSelectedStartTime(null)
         } catch { /* ignore */ }
       } else if (httpErr.status === 401) {
         toast.error(t('roomBooking.pleaseLogInToMake'))
@@ -296,6 +309,8 @@ export default function RoomBookingPage() {
     setSelectedRoom(null)
     setSelectedDate('')
     setSelectedSlot(null)
+    setSelectedStartTime(null)
+    setSelectedDuration(30)
     setGuestCount('1')
     setPurpose('')
     setName('')
@@ -735,24 +750,82 @@ export default function RoomBookingPage() {
 
                   {!loadingAvailability && !availabilityError && availability && availability.available_slots.length > 0 && (
                     <>
-                    <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
+                    {/* Start Time */}
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">Pick a start time</p>
+                    <div className="grid gap-2 grid-cols-3 sm:grid-cols-4 md:grid-cols-6">
                       {availability.available_slots.map((slot, idx) => (
                         <button
                           key={idx}
                           type="button"
-                          onClick={() => setSelectedSlot(slot)}
-                          className={`p-3 rounded-lg border-2 text-center transition text-sm ${
-                            selectedSlot?.start_time === slot.start_time
+                          onClick={() => {
+                            setSelectedStartTime(slot.start_time)
+                            const maxAvail = slot.max_available_minutes || selectedDuration
+                            const dur = Math.min(selectedDuration, maxAvail)
+                            setSelectedDuration(dur)
+                            const start = new Date(slot.start_time)
+                            const end = new Date(start.getTime() + dur * 60000)
+                            setSelectedSlot({
+                              start_time: slot.start_time,
+                              end_time: end.toISOString(),
+                              duration_minutes: dur,
+                              max_available_minutes: slot.max_available_minutes,
+                            })
+                          }}
+                          className={`p-2 rounded-lg border-2 text-center transition text-sm ${
+                            selectedStartTime === slot.start_time
                               ? 'border-lsc-rose bg-lsc-rose/10 text-lsc-rose font-semibold'
                               : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50 text-lsc-dark dark:text-lsc-cream'
                           }`}
                         >
                           <div className="font-medium">{formatSlotTime(slot.start_time)}</div>
-                          <div className="text-xs opacity-70">to {formatSlotTime(slot.end_time)}</div>
-                          <div className="text-xs opacity-50">{slot.duration_minutes} min</div>
                         </button>
                       ))}
                     </div>
+
+                    {/* Duration picker */}
+                    {selectedStartTime && selectedRoomData && (
+                      <div className="mt-4">
+                        <label htmlFor="room-duration" className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+                          How long do you need?
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {Array.from(
+                            { length: Math.floor((selectedRoomData.max_duration_minutes - selectedRoomData.min_duration_minutes) / 30) + 1 },
+                            (_, i) => selectedRoomData.min_duration_minutes + i * 30
+                          ).filter(dur => {
+                            const maxAvail = selectedSlot?.max_available_minutes
+                            return !maxAvail || dur <= maxAvail
+                          }).map(dur => {
+                            const label = dur >= 60 ? `${Math.floor(dur / 60)}h${dur % 60 ? ` ${dur % 60}m` : ''}` : `${dur}m`
+                            return (
+                              <button
+                                key={dur}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedDuration(dur)
+                                  const start = new Date(selectedStartTime)
+                                  const end = new Date(start.getTime() + dur * 60000)
+                                  setSelectedSlot({
+                                    start_time: selectedStartTime,
+                                    end_time: end.toISOString(),
+                                    duration_minutes: dur,
+                                    max_available_minutes: selectedSlot?.max_available_minutes,
+                                  })
+                                }}
+                                className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition ${
+                                  selectedDuration === dur
+                                    ? 'border-lsc-rose bg-lsc-rose/10 text-lsc-rose'
+                                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50 text-lsc-dark dark:text-lsc-cream'
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     {selectedSlot && (
                       <div className="mt-4 p-3 bg-lsc-rose/5 border border-lsc-rose/20 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream">
                         <strong>Selected:</strong> {formatSlotTime(selectedSlot.start_time)} &mdash; {formatSlotTime(selectedSlot.end_time)} ({selectedSlot.duration_minutes} minutes)
