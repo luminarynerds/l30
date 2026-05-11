@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Bookmark, BookOpen, Loader2 } from 'lucide-react'
 import { getMyBookmarks } from '@/api/indie-engagement-api'
-import { browseIndieCatalog, generateSlug, type IndieEbookPublic } from '@/api/indie-catalog-api'
+import { getPublicBookDetail, generateSlug, type BookDetailPublic } from '@/api/indie-catalog-api'
 import BookmarkButton from '@/components/indie/BookmarkButton'
 
 export default function IndieSavedBooksPage() {
@@ -25,10 +25,12 @@ export default function IndieSavedBooksPage() {
     queryKey: ['indie-bookmark-books', ebookIds],
     queryFn: async () => {
       if (ebookIds.length === 0) return []
-      // Fetch all at once -- the catalog API doesn't support filtering by IDs,
-      // so we fetch a big page and filter client-side
-      const result = await browseIndieCatalog({ per_page: 100 })
-      return result.items.filter((b) => ebookIds.includes(b.id))
+      const results = await Promise.all(
+        ebookIds.map((id) =>
+          getPublicBookDetail(String(id)).catch(() => null),
+        ),
+      )
+      return results.filter((b): b is BookDetailPublic => b !== null)
     },
     enabled: ebookIds.length > 0,
   })
@@ -67,7 +69,7 @@ export default function IndieSavedBooksPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {books.map((ebook: IndieEbookPublic) => (
+          {books.map((ebook: BookDetailPublic) => (
             <div
               key={ebook.id}
               className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 flex gap-4"
