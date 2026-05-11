@@ -69,6 +69,7 @@ class NotificationType(str, Enum):
 
     # Staff operational alerts
     STAFF_DAILY_ALERT = "staff_daily_alert"
+    STAFF_HELP_REQUESTED = "staff_help_requested"
 
     # Shift swap notifications (shared with shift_swap module)
     NEW_MATCH = "new_match"

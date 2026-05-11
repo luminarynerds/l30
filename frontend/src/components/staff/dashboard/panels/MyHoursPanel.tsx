@@ -1,0 +1,214 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+import { useState, useEffect } from "react"
+import { Clock } from "lucide-react"
+import {
+  getTimesheetToday,
+  getTimesheetSummary,
+  TimesheetDayResponse,
+  TimesheetSummaryResponse,
+} from "@/api/domains/staff/staff-presence-api"
+
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const
+
+function getWeekBounds(today: Date): { monday: string; sunday: string } {
+  const d = new Date(today)
+  const day = d.getDay()
+  const diffToMon = day === 0 ? -6 : 1 - day
+  const monday = new Date(d)
+  monday.setDate(d.getDate() + diffToMon)
+  const sunday = new Date(monday)
+  sunday.setDate(monday.getDate() + 6)
+  const fmt = (dt: Date) => dt.toISOString().slice(0, 10)
+  return { monday: fmt(monday), sunday: fmt(sunday) }
+}
+
+function fmtTime(iso: string | null): string {
+  if (!iso) return "--"
+  return new Date(iso).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  })
+}
+
+function fmtHours(h: number | null): string {
+  if (h == null) return "--"
+  return h.toFixed(1)
+}
+
+function statusColor(status: string): string {
+  if (status === "completed") return "text-emerald-600 dark:text-emerald-400"
+  if (status === "in_progress") return "text-amber-600 dark:text-amber-400"
+  return "text-lsc-dark/40 dark:text-lsc-cream/40"
+}
+
+function statusLabel(status: string): string {
+  if (status === "in_progress") return "In progress"
+  if (status === "completed") return "Completed"
+  return "Not started"
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const bg =
+    status === "completed" || status === "in_progress"
+      ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
+      : "bg-earth-200 dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50"
+  return (
+    <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${bg}`}>
+      {statusLabel(status)}
+    </span>
+  )
+}
+
+export default function MyHoursPanel() {
+  const [today, setToday] = useState<TimesheetDayResponse | null>(null)
+  const [summary, setSummary] = useState<TimesheetSummaryResponse | null>(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    const now = new Date()
+    const { monday, sunday } = getWeekBounds(now)
+    Promise.all([getTimesheetToday(), getTimesheetSummary(monday, sunday)])
+      .then(([t, s]) => {
+        setToday(t)
+        setSummary(s)
+      })
+      .catch(() => setError(true))
+  }, [])
+
+  if (error) {
+    return (
+      <div>
+        <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1.5 mb-2">
+          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+          My hours
+        </p>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+            Hours tracking unavailable
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!today || !summary) {
+    return (
+      <div>
+        <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1.5 mb-2">
+          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+          My hours
+        </p>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm animate-pulse">
+          <div className="h-3 bg-earth-200 dark:bg-earth-700 rounded w-1/3" />
+        </div>
+      </div>
+    )
+  }
+
+  const todayDateStr = new Date().toISOString().slice(0, 10)
+
+  return (
+    <div>
+      <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1.5 mb-2">
+        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+        My hours
+      </p>
+
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm divide-y divide-lsc-border dark:divide-earth-700">
+        {/* Today section */}
+        <div className="p-4 space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-lsc-dark/40 dark:text-lsc-cream/40">
+            Today
+          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+              Clocked in: <span className="text-lsc-dark dark:text-lsc-cream">{fmtTime(today.clock_in)}</span>
+            </p>
+            <StatusBadge status={today.status} />
+          </div>
+          {today.breaks.length > 0 && (
+            <div className="space-y-0.5">
+              {today.breaks.map((b, i) => (
+                <p key={i} className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  Break: {fmtTime(b.start)} - {fmtTime(b.end)}
+                  {b.duration_minutes != null && (
+                    <span className="text-lsc-dark/50 dark:text-lsc-cream/50"> ({b.duration_minutes} min)</span>
+                  )}
+                </p>
+              ))}
+            </div>
+          )}
+          <div className="flex items-center justify-between text-xs">
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+              Worked{today.status === "in_progress" ? " so far" : ""}:{" "}
+              <span className="text-lsc-dark dark:text-lsc-cream">{fmtHours(today.total_worked_hours)} hrs</span>
+            </p>
+            {today.scheduled_hours != null && (
+              <p className="text-lsc-dark/50 dark:text-lsc-cream/50">
+                Scheduled: {fmtHours(today.scheduled_hours)} hrs
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Week section */}
+        <div className="p-4 space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-lsc-dark/40 dark:text-lsc-cream/40">
+            This week
+          </p>
+          <div className="space-y-1">
+            {summary.days.map((day) => {
+              const dt = new Date(day.shift_date + "T00:00:00")
+              const dayName = DAY_NAMES[dt.getDay()]
+              const isToday = day.shift_date === todayDateStr
+              const color = isToday
+                ? "text-amber-600 dark:text-amber-400"
+                : day.status === "completed"
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-lsc-dark/40 dark:text-lsc-cream/40"
+
+              let label: string
+              if (isToday && day.status === "in_progress") {
+                label = "(today - in progress)"
+              } else if (day.status === "completed") {
+                label = `${fmtHours(day.total_worked_hours)} hrs`
+              } else if (day.status === "not_started" && day.scheduled_hours) {
+                label = "(scheduled)"
+              } else if (day.status === "not_started") {
+                label = "--"
+              } else {
+                label = `${fmtHours(day.total_worked_hours)} hrs`
+              }
+
+              const scheduled =
+                day.scheduled_hours != null && day.status === "completed"
+                  ? ` (of ${fmtHours(day.scheduled_hours)})`
+                  : ""
+
+              return (
+                <div key={day.shift_date} className={`flex items-center justify-between text-xs ${color}`}>
+                  <span className="w-8 font-medium">{dayName}</span>
+                  <span>
+                    {label}
+                    {scheduled && (
+                      <span className="text-lsc-dark/40 dark:text-lsc-cream/40">{scheduled}</span>
+                    )}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+          <div className="pt-1 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between text-xs">
+            <span className="font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Total</span>
+            <span className="text-lsc-dark dark:text-lsc-cream">
+              {fmtHours(summary.total_worked_hours)} / {fmtHours(summary.total_scheduled_hours)} hrs
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
