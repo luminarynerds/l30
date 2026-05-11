@@ -41,7 +41,7 @@ async def register(
     # Check if email exists -- use generic message to prevent user enumeration
     result = await db.execute(select(User).where(User.email == user_in.email))
     if result.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration failed. Please check your information and try again.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="We couldn't create your account. Please check that all required fields are filled in and try again.")
 
     # Check if email is blocked from re-registration (90-day fraud prevention)
     from ..privacy import check_email_blocked
@@ -50,7 +50,7 @@ async def register(
         # Don't reveal exact reason for security
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This email cannot be used for registration at this time"
+            detail="This email is not available for registration right now."
         )
 
     # Validate password
@@ -143,7 +143,7 @@ async def check_duplicate(
     Uses generic error messages that don't distinguish email vs phone conflicts.
     """
     if not email and not phone:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Either email or phone must be provided")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Please provide either an email address or phone number so we can set up your account.")
 
     # Check both fields independently (constant-time to prevent timing attacks)
     # Always execute both checks regardless of first result to avoid user enumeration
@@ -164,7 +164,7 @@ async def check_duplicate(
             phone_exists = True
 
     if email_exists or phone_exists:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this information already exists")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this information already exists. Try signing in instead.. Try signing in instead.")
 
     return MessageResponse(message="No duplicate found")
 

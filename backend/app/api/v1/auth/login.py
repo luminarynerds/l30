@@ -82,7 +82,7 @@ async def login(
         )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Either email or username must be provided",
+            detail="Please enter your email address or library card number to sign in.",
         )
 
     # Query user by email (treating username as email for backwards compatibility)
@@ -119,7 +119,7 @@ async def login(
         )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
+            detail="That email and password combination didn't work. Please check and try again.",
         )
 
     password_valid = await verify_password_async(
@@ -156,7 +156,7 @@ async def login(
 
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
+            detail="That email and password combination didn't work. Please check and try again.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -170,7 +170,7 @@ async def login(
         )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
+            detail="That email and password combination didn't work. Please check and try again.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -505,7 +505,7 @@ async def refresh_token(
     if not refresh_token_value:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Refresh token not provided",
+            detail="Your session has expired. Please sign in again.",
         )
 
     result = await db.execute(
@@ -516,7 +516,7 @@ async def refresh_token(
     if not token or not token.is_valid():
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired refresh token",
+            detail="Your session has expired. Please sign in again.",
         )
 
     # Get user
@@ -526,7 +526,7 @@ async def refresh_token(
     if not user or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found or inactive",
+            detail="Your session is no longer active. Please sign in again.",
         )
 
     # SECURITY: Rotate refresh token (one-time use)
@@ -654,7 +654,7 @@ async def verify_magic_link(
         )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired magic link",
+            detail="This sign-in link is no longer valid. Please request a new one.",
         )
 
     # Check token expiry
@@ -687,7 +687,7 @@ async def verify_magic_link(
 
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired magic link",
+            detail="This sign-in link is no longer valid. Please request a new one.",
         )
 
     if user.is_locked():

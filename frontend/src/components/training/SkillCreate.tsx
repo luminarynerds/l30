@@ -33,15 +33,15 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
     const newErrors: Record<string, string> = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Skill name is required';
+      newErrors.name = 'Please enter a name for this skill.';
     }
 
     if (!formData.category.trim()) {
-      newErrors.category = 'Category is required';
+      newErrors.category = 'Please choose a category for this skill.';
     }
 
     if (formData.proficiency_levels.length === 0) {
-      newErrors.proficiency_levels = 'At least one proficiency level must be selected';
+      newErrors.proficiency_levels = 'Please select at least one proficiency level.';
     }
 
     setErrors(newErrors);
@@ -89,7 +89,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
       onSuccess();
       onClose();
     } catch (_err) {
-      const errorMessage = _err instanceof Error ? _err.message : 'Failed to create skill';
+      const errorMessage = _err instanceof Error ? _err.message : 'Could not create this skill right now. Please try again.';
       setErrors({ submit: errorMessage });
       onShowToast?.(errorMessage, 'error');
     } finally {

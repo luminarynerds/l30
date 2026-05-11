@@ -103,7 +103,7 @@ async def export_catalog_marc_batch(
     count_result = await db.execute(select(func.count()).select_from(base_query.limit(limit).subquery()))
     total = count_result.scalar_one()
     if total == 0:
-        raise HTTPException(status_code=404, detail="No items found matching criteria")
+        raise HTTPException(status_code=404, detail="No items matched your search. Try broadening your filters or removing some criteria.")
 
     # Process in batches to avoid loading all items into memory at once
     batch_size = 200
@@ -214,7 +214,7 @@ async def advanced_catalog_search(
     if not queries:
         raise HTTPException(
             status_code=400,
-            detail="At least one search query is required",
+            detail="Please enter a search term to get started.",
         )
 
     cache_key = make_cache_key(
@@ -475,7 +475,7 @@ async def export_item_marc(
     )
     item = result.scalar_one_or_none()
     if item is None:
-        raise HTTPException(status_code=404, detail="Item not found")
+        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
 
     try:
         if format == "binary":

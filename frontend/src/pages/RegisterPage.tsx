@@ -170,7 +170,7 @@ export default function RegisterPage(): React.ReactElement {
     setTouchedFields(prev => ({ ...prev, ...touched }))
 
     if (duplicateError) {
-      setError('This email is already registered. Please log in or use "Forgot Password" to reset your account.')
+      setError('An account with this email already exists. You can sign in or use "Forgot Password" to get back in.')
       return
     }
 
@@ -190,7 +190,7 @@ export default function RegisterPage(): React.ReactElement {
     setError('')
 
     if (duplicateError) {
-      setError('This email is already registered. Please log in or use "Forgot Password" to reset your account.')
+      setError('An account with this email already exists. You can sign in or use "Forgot Password" to get back in.')
       return
     }
 
@@ -217,7 +217,7 @@ export default function RegisterPage(): React.ReactElement {
       const authError = normalizeAuthError(err)
       const lower = authError.message.toLowerCase()
       if (lower.includes('email already registered') || lower.includes('email already exists')) {
-        setError('An account with this email already exists. Try logging in instead, or use "Forgot Password" if you need to reset your password.')
+        setError('An account with this email already exists. You can sign in or use "Forgot Password" to get back in.')
       } else {
         setError(authError.message)
       }
