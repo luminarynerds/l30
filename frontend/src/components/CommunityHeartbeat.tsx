@@ -86,7 +86,7 @@ export default function CommunityHeartbeat({ openStatus, upcomingEvent }: Commun
       {/* Checkouts today */}
       <span>
         <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{checkouts.toLocaleString()}</span>
-        {' '}{t('home.heartbeat.checkedOutToday')}
+        {' '}{checkouts === 1 ? t('home.heartbeat.checkedOutTodaySingular') : t('home.heartbeat.checkedOutToday')}
       </span>
 
       {/* Next event countdown */}

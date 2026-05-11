@@ -2013,6 +2013,7 @@
       "approximateCount": "approximate count",
       "books": "books",
       "checkedOutToday": "items checked out today",
+      "checkedOutTodaySingular": "item checked out today",
       "holds": "holds",
       "label": "Community Pulse",
       "noUpcoming": "Check our calendar",
@@ -2274,6 +2275,7 @@
       "openUntil": "Open until {time}",
       "opensAt": "Opens at {time}",
       "checkedOutToday": "items checked out today",
+      "checkedOutTodaySingular": "item checked out today",
       "hoursAndLocation": "Hours & Locations"
     },
     "visitUs": {

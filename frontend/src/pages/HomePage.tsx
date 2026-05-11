@@ -78,6 +78,7 @@ const LIBRARY_QUOTES = [
 export default function HomePage(): React.ReactElement {
   usePageTitle('')
   const [quoteIndex] = useState(() => Math.floor(Math.random() * LIBRARY_QUOTES.length))
+  const [eventFilter, setEventFilter] = useState("all")
   const navigate = useNavigate()
   const { t, language } = useTranslation()
   const { isAuthenticated } = useAuth()
@@ -209,8 +210,12 @@ export default function HomePage(): React.ReactElement {
     return true
   })?.filter((a) => !dismissedIds.includes(a.id))
 
+  const eventCategories = eventsData?.data
+    ? ['all', ...new Set(eventsData.data.map(e => e.category).filter(Boolean))]
+    : ['all']
+
   return (
-    <div className="space-y-12 md:space-y-20">
+    <div className="space-y-8 md:space-y-14">
       {/* Hero + Search - Primary entry point */}
       <HeroSection
         onSearch={(query) => {
@@ -225,7 +230,7 @@ export default function HomePage(): React.ReactElement {
             {activeAnnouncements.map((announcement) => (
               <Link
                 key={announcement.id}
-                to="/announcements"
+                to={`/announcements#announcement-${announcement.id}`}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors text-lsc-dark dark:text-lsc-cream no-underline ${
                   announcement.priority === 'urgent' || announcement.priority === 'important'
                     ? 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800'
@@ -406,9 +411,30 @@ export default function HomePage(): React.ReactElement {
               {t('home.whatsHappening.viewAll')} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
+          {eventCategories.length > 2 && (
+            <div className="flex flex-wrap gap-2 mb-4">
+              {eventCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setEventFilter(cat)}
+                  className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
+                    eventFilter === cat
+                      ? 'bg-lsc-orange text-white border-lsc-orange'
+                      : 'bg-lsc-cream/50 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-600 hover:border-lsc-orange'
+                  }`}
+                >
+                  {cat === 'all' ? 'All' : cat}
+                </button>
+              ))}
+            </div>
+          )}
           {eventsData?.data && eventsData.data.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {eventsData.data.slice(0, 6).map((event) => {
+            {eventsData.data
+              .filter(event => eventFilter === 'all' || event.category === eventFilter)
+              .slice(0, 6)
+              .map((event) => {
               const eventDate = new Date(event.start_time)
               return (
                 <Link
@@ -567,7 +593,7 @@ export default function HomePage(): React.ReactElement {
       </section>
       </>)}
 
-      {isFeatureEnabled('collection_management_enabled') && (<>
+      {isFeatureEnabled('collection_management_enabled') && (recentItemsLoading || (recentItems?.items && recentItems.items.length > 0)) && (<>
       <SectionDivider />
       <section >
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
