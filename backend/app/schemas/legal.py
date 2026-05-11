@@ -661,6 +661,8 @@ class LegalClinicResponse(LegalClinicBase):
     topic_name: Optional[str] = None
     provider_name: Optional[str] = None
     spots_available: int = 0
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
 
     class Config:
         from_attributes = True
@@ -679,6 +681,8 @@ class LegalClinicSummaryResponse(BaseModel):
     current_registrations: int
     capacity: int
     spots_available: int
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
     topic_name: Optional[str] = None
 
     class Config:
