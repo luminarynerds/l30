@@ -4,7 +4,7 @@
  */
 import { useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MapPin } from 'lucide-react'
+import { MapPin, ChevronDown } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
@@ -219,6 +219,64 @@ export function FormatTabs({
             Sign in to place a hold or join the waitlist.
           </p>
         )}
+
+
+
+      {/* Format comparison */}
+      {formats.length > 1 && (
+        <details className="mt-4 group">
+          <summary className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700/50 rounded-lg select-none list-none transition-colors">
+            <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+            Compare formats
+          </summary>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-lsc-border dark:border-earth-700">
+                  <th className="text-left py-2 pr-4 font-medium text-lsc-dark/80 dark:text-lsc-cream/80">Format</th>
+                  <th className="text-left py-2 pr-4 font-medium text-lsc-dark/80 dark:text-lsc-cream/80">Status</th>
+                  <th className="text-left py-2 pr-4 font-medium text-lsc-dark/80 dark:text-lsc-cream/80">Details</th>
+                  <th className="text-left py-2 font-medium text-lsc-dark/80 dark:text-lsc-cream/80">Location</th>
+                </tr>
+              </thead>
+              <tbody>
+                {formats.map((format) => {
+                  const fBadge = getAvailabilityBadge(format.status)
+                  return (
+                    <tr key={format.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 last:border-0">
+                      <td className="py-2.5 pr-4">
+                        <button
+                          onClick={() => format.isCurrent ? undefined : navigate(`/catalog/${format.id}`)}
+                          className={clsx(
+                            'font-medium',
+                            format.isCurrent
+                              ? 'text-lsc-orange dark:text-lsc-orange-light cursor-default'
+                              : 'text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light'
+                          )}
+                        >
+                          {format.label}
+                          {format.isCurrent && <span className="text-xs ml-1 text-lsc-dark/50 dark:text-lsc-cream/50">(current)</span>}
+                        </button>
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        <span className={clsx('text-xs px-2 py-0.5 rounded-full font-medium', fBadge.className)}>
+                          {fBadge.label}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+                        {format.page_count ? `${format.page_count} pages` : format.runtime_minutes ? `${Math.floor(format.runtime_minutes / 60)}h ${format.runtime_minutes % 60}m` : '\u2014'}
+                      </td>
+                      <td className="py-2.5 text-lsc-dark/70 dark:text-lsc-cream/70">
+                        {format.location || (format.item_type === 'ebook' ? 'Digital' : '\u2014')}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
 
         {/* Waitlist timeline */}
         {showWaitlist && (

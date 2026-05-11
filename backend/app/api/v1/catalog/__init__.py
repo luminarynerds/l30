@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from fastapi import APIRouter
-from . import authority, authority_reconciliation, batch_update, browse, crud, search, images, opds
+from . import authority, authority_reconciliation, batch_update, browse, crud, my_activity, search, images, opds
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 # Order matters: crud/search/images/opds/authority/batch_update before browse because
@@ -13,6 +13,9 @@ router.include_router(opds.router)
 router.include_router(authority.router)
 router.include_router(authority_reconciliation.router)
 router.include_router(batch_update.router)
+router.include_router(my_activity.router)
 router.include_router(browse.router)
+router.include_router(availability_watch.router)
+router.include_router(shelf_notes.router)
 
-__all__ = ["router", "authority", "authority_reconciliation", "batch_update", "browse", "crud", "search", "images", "opds"]
+__all__ = ["router", "authority", "authority_reconciliation", "batch_update", "browse", "crud", "my_activity", "search", "images", "opds"]

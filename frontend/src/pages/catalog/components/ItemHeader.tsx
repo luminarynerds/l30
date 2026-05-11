@@ -40,7 +40,15 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
   const SHORT_DESC_LEN = 200
   const hasLongDesc = (item.description?.length ?? 0) > SHORT_DESC_LEN
   const shortDesc = hasLongDesc
-    ? item.description!.slice(0, SHORT_DESC_LEN).replace(/\s+\S*$/, '') + '...'
+    ? (() => {
+        const text = item.description!
+        const withinLimit = text.slice(0, SHORT_DESC_LEN)
+        const lastSentence = withinLimit.match(/^(.*[.!?])\s/s)
+        if (lastSentence && lastSentence[1]!.length > 60) {
+          return lastSentence[1]!
+        }
+        return withinLimit.replace(/\s+\S*$/, '') + '...'
+      })()
     : item.description
 
   // Build list of all available images (uploaded images first, then cover_url as fallback)
@@ -109,7 +117,14 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
                 )}
               </>
             ) : (
-              <CatalogItemThumbnail title={item.title} itemType={item.item_type} size="lg" className="w-full rounded-xl" />
+              <div className="w-full h-full relative">
+                <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="lg" className="w-full rounded-xl" />
+                <div className="absolute bottom-3 left-3 right-3 text-center">
+                  <p className="text-white/90 text-sm font-serif font-semibold line-clamp-2 drop-shadow-md leading-tight">
+                    {item.title}
+                  </p>
+                </div>
+              </div>
             )}
           </div>
         </div>
@@ -290,7 +305,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
             {subjects.map((subject, index) => (
               <Link
                 key={index}
-                to={`/catalog?q=${encodeURIComponent(subject)}`}
+                to={`/catalog?subject=${encodeURIComponent(subject)}`}
                 className="text-xs px-2.5 py-1.5 bg-lsc-cream/60 dark:bg-earth-800 text-lsc-dark/80 dark:text-lsc-cream/80 rounded-full border border-lsc-border dark:border-earth-700 hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors font-medium"
               >
                 {subject}

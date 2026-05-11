@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@sentry/browser"
-import { useState, useCallback } from "react"
+import { useState, useCallback, useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { apiClient } from "@/lib/api-client"
 
@@ -57,16 +57,29 @@ export function useItemReviews(item: { id: number } | undefined) {
     saveSimilarItemsPreferences(newPrefs)
   }, [preferences])
 
+  const rawItems = recommendationsData?.items || []
+  const sortedItems = useMemo(
+    () => [...rawItems].sort((a, b) => {
+      if (a.available === b.available) return 0
+      return a.available ? -1 : 1
+    }),
+    [rawItems]
+  )
+  const availableCount = useMemo(
+    () => sortedItems.filter((i) => i.available).length,
+    [sortedItems]
+  )
+
   return {
     preferences,
     showSettings,
     setShowSettings,
-    similarItems: recommendationsData?.items || [],
+    similarItems: sortedItems,
+    availableCount,
     totalPinned: recommendationsData?.total_pinned || 0,
     algorithmUsed: recommendationsData?.algorithm_used || "",
     isLoading,
     handlePreferenceChange,
-    similarAvailableNow: [],
   }
 }
 
