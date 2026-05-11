@@ -393,7 +393,10 @@ export async function getActiveReadingProgress(): Promise<ReadingProgressRespons
   if (!token) return []
   try {
     return await fetchApi<ReadingProgressResponse[]>("/indie/reading-progress/active", { token })
-=======
+  } catch {
+    return []
+  }
+}
 // ==================== Author Events ====================
 
 export interface AuthorEvent {
