@@ -101,7 +101,7 @@ export default function LibraryPulse({
   const open = openStatus?.is_open ?? false
 
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-3 gap-6" aria-label={t('home.heartbeat.label')}>
+    <section className="grid grid-cols-1 lg:grid-cols-3 gap-6" aria-label={t('home.communityPulse.label')}>
       {/* 1. Primary Status & Announcements */}
       <div className="lg:col-span-2 space-y-4">
         {/* Urgent/Important Announcements first */}
@@ -109,9 +109,9 @@ export default function LibraryPulse({
           <Link
             key={announcement.id}
             to="/announcements"
-            className="flex items-center gap-3 px-4 py-3 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/30 border border-status-danger-200 dark:border-status-danger-800/50 motion-safe:transition-all duration-300 hover:translate-x-1 text-lsc-dark dark:text-lsc-cream no-underline"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 motion-safe:transition-all duration-300 hover:translate-x-1 text-lsc-dark dark:text-lsc-cream no-underline"
           >
-            <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <span className="text-sm font-semibold">{announcement.title}</span>
             </div>
@@ -126,15 +126,15 @@ export default function LibraryPulse({
         ))}
 
         {/* Main Status Hub */}
-        <div className="bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 overflow-hidden hover:scale-[1.01] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+        <div className="bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 overflow-hidden hover:scale-[1.01] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-soft-sm hover:shadow-soft-md">
           <div className="p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${open ? 'bg-forest-50 dark:bg-forest-900/20' : 'bg-status-warning-50 dark:bg-status-warning-900/20'}`}>
-                  <Clock className={`w-6 h-6 ${open ? 'text-forest-600 dark:text-forest-400' : 'text-status-warning-600 dark:text-status-warning-400'}`} />
+              <div className="flex items-center gap-4">
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${open ? 'bg-forest-50 dark:bg-forest-900/20' : 'bg-amber-50 dark:bg-amber-900/20'} transition-colors duration-500`}>
+                  <Clock className={`w-7 h-7 ${open ? 'text-forest-600 dark:text-forest-400' : 'text-amber-600 dark:text-amber-400'}`} />
                 </div>
                 <div>
-                  <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {open ? t('home.heartbeat.open') : t('home.heartbeat.closed')}
                   </h2>
                   <p className="text-sm text-earth-600 dark:text-earth-400">
@@ -146,10 +146,10 @@ export default function LibraryPulse({
                 </div>
               </div>
               
-              <div className="flex items-center gap-3 sm:border-l sm:border-earth-200 dark:sm:border-earth-700 sm:pl-6">
+              <div className="flex items-center gap-3 sm:border-l sm:border-earth-200 dark:sm:border-earth-700 sm:pl-8">
                 <div className="text-right">
-                  <p className="text-xs font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">{t('home.heartbeat.checkedOutToday')}</p>
-                  <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{(pulseData?.checkouts_today ?? 0).toLocaleString()}</p>
+                  <p className="text-xs font-mono uppercase tracking-widest text-earth-500 dark:text-earth-400">{t('home.heartbeat.checkedOutToday')}</p>
+                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream tracking-tight">{(pulseData?.checkouts_today ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>
@@ -159,8 +159,8 @@ export default function LibraryPulse({
               <div className="mt-4 pt-4 border-t border-earth-100 dark:border-earth-700/50 space-y-3">
                 {activeAnnouncements.filter(a => a.priority === 'normal').map(announcement => (
                   <div key={announcement.id} className="flex items-start gap-3 group">
-                    <Info className="w-4 h-4 mt-0.5 text-sage-600 dark:text-lsc-rose" />
-                    <Link to="/announcements" className="text-sm text-earth-700 dark:text-earth-300 hover:text-lsc-rose transition-colors line-clamp-1">
+                    <Info className="w-4 h-4 mt-0.5 text-sage-600 dark:text-lsc-orange" />
+                    <Link to="/announcements" className="text-sm text-earth-700 dark:text-earth-300 hover:text-lsc-orange transition-colors line-clamp-1">
                       {announcement.title}
                     </Link>
                     <button onClick={(e) => dismissAnnouncement(announcement.id, e)} className="opacity-0 group-hover:opacity-100 p-1 transition-opacity">
@@ -175,7 +175,7 @@ export default function LibraryPulse({
             {event && countdown && (
               <Link 
                 to={`/events/detail/${event.id}`} 
-                className="mt-6 flex items-center justify-between p-3 rounded-xl bg-earth-50 dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 group hover:border-sage-400 transition-all duration-300"
+                className="mt-6 flex items-center justify-between p-4 rounded-xl bg-earth-50 dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 group hover:border-sage-400 transition-all duration-300"
               >
                 <div className="flex items-center gap-3">
                   <Calendar className="w-4 h-4 text-sage-600" />
@@ -192,24 +192,24 @@ export default function LibraryPulse({
 
       {/* 2. Visit Us Card (Distilled) */}
       <div className="lg:col-span-1">
-        <div className="h-full bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 p-6 flex flex-col hover:scale-[1.01] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
-          <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+        <div className="h-full bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 p-6 flex flex-col hover:scale-[1.01] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-soft-sm hover:shadow-soft-md">
+          <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
             {t('home.visitUs.title')}
           </h2>
           
-          <div className="space-y-5 flex-1">
+          <div className="space-y-6 flex-1">
             {mainBranch?.address_line1 && (
               <div className="flex items-start gap-4">
-                <div className="w-8 h-8 rounded-lg bg-earth-50 dark:bg-earth-900/20 flex items-center justify-center flex-shrink-0">
-                  <MapPin className="w-4 h-4 text-earth-500" />
+                <div className="w-10 h-10 rounded-xl bg-earth-50 dark:bg-earth-900/20 flex items-center justify-center flex-shrink-0">
+                  <MapPin className="w-5 h-5 text-earth-500" />
                 </div>
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400 mb-1">Address</p>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-earth-500 dark:text-earth-400 mb-1">Address</p>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mainBranch.address_line1)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-lsc-dark dark:text-lsc-cream hover:text-sage-600 transition-colors"
+                    className="text-sm text-lsc-dark dark:text-lsc-cream hover:text-sage-600 transition-colors leading-relaxed"
                   >
                     {mainBranch.address_line1}<br/>
                     {mainBranch.city}, {mainBranch.state} {mainBranch.postal_code}
@@ -220,11 +220,11 @@ export default function LibraryPulse({
 
             {mainBranch?.phone && (
               <div className="flex items-start gap-4">
-                <div className="w-8 h-8 rounded-lg bg-earth-50 dark:bg-earth-900/20 flex items-center justify-center flex-shrink-0">
-                  <Phone className="w-4 h-4 text-earth-500" />
+                <div className="w-10 h-10 rounded-xl bg-earth-50 dark:bg-earth-900/20 flex items-center justify-center flex-shrink-0">
+                  <Phone className="w-5 h-5 text-earth-500" />
                 </div>
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400 mb-1">Phone</p>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-earth-500 dark:text-earth-400 mb-1">Phone</p>
                   <a href={`tel:${mainBranch.phone}`} className="text-sm text-lsc-dark dark:text-lsc-cream hover:text-sage-600 transition-colors">
                     {mainBranch.phone}
                   </a>
@@ -235,7 +235,7 @@ export default function LibraryPulse({
 
           <Link
             to="/branches"
-            className="mt-8 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-earth-50 dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 text-sm font-semibold text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 transition-colors"
+            className="mt-8 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-earth-50 dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 text-sm font-bold text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-900 transition-colors"
           >
             {t('home.heartbeat.hoursAndLocation')}
           </Link>
