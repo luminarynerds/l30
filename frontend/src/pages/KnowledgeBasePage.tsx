@@ -576,6 +576,23 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   </span>
                 </div>
               </div>
+              {relatedArticles.length > 0 && (
+                <div className="border-t border-earth-200 dark:border-earth-700 mt-4 pt-4">
+                  <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t("knowledgeBase.relatedArticles")}</h3>
+                  <ul className="space-y-1">
+                    {relatedArticles.map((article) => (
+                      <li key={article.id}>
+                        <button
+                          onClick={() => setSelectedEntry(article)}
+                          className="text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream hover:underline text-left"
+                        >
+                          {article.title}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </ModalBackdrop>
         )}
