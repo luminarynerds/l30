@@ -498,6 +498,12 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_marketing_dashboard.router, prefix="/api/v1")
     staff_kids_dashboard = _lazy_import('app.api.v1.staff.kids_dashboard')
     app.include_router(staff_kids_dashboard.router, prefix="/api/v1")
+    staff_presence = _lazy_import('app.api.v1.staff.staff_presence')
+    app.include_router(staff_presence.router, prefix="/api/v1")
+    staff_timesheet = _lazy_import('app.api.v1.staff.timesheet')
+    app.include_router(staff_timesheet.router, prefix="/api/v1")
+    staff_desk_schedule = _lazy_import('app.api.v1.staff.desk_schedule')
+    app.include_router(staff_desk_schedule.router, prefix="/api/v1")
     app.include_router(staff_message_board.router, prefix="/api/v1")
     app.include_router(stats.router, prefix="/api/v1")
     app.include_router(public_stats.router, prefix="/api/v1")
@@ -639,6 +645,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     _emerg_deps = [Depends(require_emergency_services_enabled)]
     app.include_router(staff_safety.router, prefix="/api/v1", dependencies=_emerg_deps)
     app.include_router(staff_medical_alerts.router, prefix="/api/v1", dependencies=_emerg_deps)
+    staff_help = _lazy_import("app.api.v1.staff.staff_help")
+    app.include_router(staff_help.router, prefix="/api/v1")
 
     # =====================================================================
     # Batch 4: Top-level routers with feature guards

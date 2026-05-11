@@ -15,6 +15,7 @@ from ...models.end_of_shift import (
 )
 from ...models.user import User
 from app.core.datetime_utils import utc_now
+from app.services.time_entry_service import sync_shift_actuals
 
 router = APIRouter()
 
@@ -311,6 +312,13 @@ async def complete_shift_session(
     session.is_completed = True
     session.shift_end_time = utc_now()
     session.completed_at = utc_now()
+
+    # Sync actual hours to StaffShift
+    try:
+        shift_date = session.shift_date.date() if hasattr(session.shift_date, "date") else session.shift_date
+        await sync_shift_actuals(db, current_user.id, shift_date)
+    except Exception:
+        pass  # Non-critical -- timesheet sync failure should not block shift completion
 
     await db.commit()
     return {"message": "Shift session completed. Permission to leave on time granted! 👋", "session_id": session_id}

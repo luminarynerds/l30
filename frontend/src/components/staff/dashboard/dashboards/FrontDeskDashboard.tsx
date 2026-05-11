@@ -4,9 +4,11 @@
  */
 import FrontDeskSearchBar from '../panels/FrontDeskSearchBar'
 import FrontDeskStatePanel from '../panels/FrontDeskState'
+import DeskSchedulePanel from '../panels/DeskSchedulePanel'
 import FrontDeskQuickActions from '../panels/FrontDeskQuickActions'
 import FrontDeskSchedule from '../panels/FrontDeskSchedule'
 import FrontDeskLessCommon from '../panels/FrontDeskLessCommon'
+import MyHoursPanel from "../panels/MyHoursPanel"
 import StaffMessages from '../panels/StaffMessages'
 import MyCourses from '../panels/MyCourses'
 
@@ -15,8 +17,10 @@ export default function FrontDeskDashboard() {
     <div className="space-y-6">
       <FrontDeskSearchBar />
       <FrontDeskStatePanel />
+      <DeskSchedulePanel />
       <FrontDeskQuickActions />
       <FrontDeskSchedule />
+      <MyHoursPanel />
       <FrontDeskLessCommon />
       <StaffMessages />
       <MyCourses />

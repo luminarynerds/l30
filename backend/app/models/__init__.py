@@ -717,6 +717,8 @@ from .end_of_shift import (
     ShiftChecklistSession, ChecklistItem, DailyWin, ChecklistTemplate,
     ChecklistCategory, ChecklistItemStatus,
 )
+from .staff_presence import StaffPresence, PresenceStatus
+from .staff_time_entry import StaffTimeEntry, TimeEntryType
 from .joy_capture import (
     BrightSpot, PatronThankYou, JoyJarEntry,
     JoyVisibility, MoodType, JoyMomentType,
@@ -1470,3 +1472,4 @@ from .beta_invite import BetaInvite, BetaInviteRedemption, InviteStatus  # noqa:
 from .report_audit import ReportGenerationLog  # noqa: F401
 
 from .report_schedule import UnifiedReportSchedule  # noqa: F401
+from .learning_path_waitlist import LearningPathWaitlist  # noqa: F401

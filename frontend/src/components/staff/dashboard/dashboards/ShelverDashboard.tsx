@@ -9,6 +9,7 @@ import ShelverShiftInfo from '../panels/ShelverShiftInfo'
 import ShelverTaskList from '../panels/ShelverTaskList'
 import ShelverActions from '../panels/ShelverActions'
 import StaffMessages from '../panels/StaffMessages'
+import MyHoursPanel from "../panels/MyHoursPanel"
 import MyCourses from '../panels/MyCourses'
 
 export default function ShelverDashboard() {
@@ -27,6 +28,7 @@ export default function ShelverDashboard() {
       <ShelverShiftInfo firstName={firstName} shift={data?.shift ?? null} />
       {data && <ShelverTaskList tasks={data.tasks} />}
       <ShelverActions />
+      <MyHoursPanel />
       <StaffMessages />
       <MyCourses />
     </div>
