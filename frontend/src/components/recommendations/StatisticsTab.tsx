@@ -23,8 +23,8 @@ interface StatCardProps {
 
 function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.ReactElement {
   const colorClasses = {
-    orange: 'bg-orange-50 dark:bg-orange-900/20 text-lsc-orange',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
+    orange: 'bg-orange-50 dark:bg-orange-900/20 text-lsc-rose',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
   }
@@ -55,7 +55,7 @@ export function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="h-8 w-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -107,7 +107,7 @@ export function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps
       {stats.algorithm_performance.length > 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-lsc-orange" />
+            <TrendingUp className="h-5 w-5 text-lsc-rose" />
             Algorithm Performance
           </h3>
           <div className="overflow-x-auto">
@@ -156,7 +156,7 @@ export function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps
       {stats.most_recommended_items.length > 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-lsc-orange" />
+            <BookOpen className="h-5 w-5 text-lsc-rose" />
             Most Recommended Items
           </h3>
           <div className="space-y-3">

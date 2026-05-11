@@ -14,7 +14,7 @@ function CPRGuideSection() {
     <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between w-full font-semibold text-lg text-earth-900 hover:text-lsc-orange dark:text-lsc-orange-light"
+        className="flex items-center justify-between w-full font-semibold text-lg text-earth-900 hover:text-lsc-rose dark:text-lsc-rose-light"
       >
         <div className="flex items-center gap-3">
           <Heart className="w-6 h-6" />
@@ -26,8 +26,8 @@ function CPRGuideSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 1: Check Responsiveness</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-rose-light/80 mb-2">STEP 1: Check Responsiveness</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-rose-light">
               <li>{t('staffMedicalEmergency.tapShouldersAndShoutAre')}</li>
               <li>{t('staffMedicalEmergency.checkForNormalBreathingMax')}</li>
               <li>{t('staffMedicalEmergency.ifNoResponseBeginCpr')}</li>
@@ -35,8 +35,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepPositionThePerson')}</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-rose-light/80 mb-2">{t('staffMedicalEmergency.stepPositionThePerson')}</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-rose-light">
               <li>{t('staffMedicalEmergency.placeOnFirmFlatSurface')}</li>
               <li>{t('staffMedicalEmergency.ensureAirwayIsClearRemove')}</li>
               <li>{t('staffMedicalEmergency.tiltHeadBackSlightlyTo')}</li>
@@ -44,8 +44,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepHandPositionForCompression')}</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-rose-light/80 mb-2">{t('staffMedicalEmergency.stepHandPositionForCompression')}</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-rose-light">
               <li>{t('staffMedicalEmergency.placeHeelOfOneHand')}</li>
               <li>{t('staffMedicalEmergency.placeOtherHandOnTop')}</li>
               <li>{t('staffMedicalEmergency.keepArmsStraightElbowsLocked')}</li>
@@ -53,8 +53,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 4: Chest Compressions</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-rose-light/80 mb-2">STEP 4: Chest Compressions</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-rose-light">
               <li>{t('staffMedicalEmergency.pushHardAndFastAt')}</li>
               <li>{t('staffMedicalEmergency.rateCompressionsPerMinuteThink')}</li>
               <li>{t('staffMedicalEmergency.allowChestToFullyRecoil')}</li>
@@ -62,8 +62,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepRescueBreathingRatio')}</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-rose-light/80 mb-2">{t('staffMedicalEmergency.stepRescueBreathingRatio')}</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-rose-light">
               <li>{t('staffMedicalEmergency.afterCompressionsGiveRescueBreaths')}</li>
               <li>{t('staffMedicalEmergency.pinchNoseSealMouthBlow')}</li>
               <li>{t('staffMedicalEmergency.watchForChestRiseRepeat')}</li>
@@ -71,9 +71,9 @@ function CPRGuideSection() {
             </ul>
           </div>
 
-          <div className="bg-earth-100 dark:bg-earth-800/30 p-3 rounded border-l-4 border-lsc-orange mt-4">
-            <p className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">⏱️ Continue CPR until:</p>
-            <ul className="list-disc list-inside mt-2 text-earth-800 dark:text-lsc-orange-light text-xs">
+          <div className="bg-earth-100 dark:bg-earth-800/30 p-3 rounded border-l-4 border-lsc-rose mt-4">
+            <p className="font-semibold text-earth-900 dark:text-lsc-rose-light/80">⏱️ Continue CPR until:</p>
+            <ul className="list-disc list-inside mt-2 text-earth-800 dark:text-lsc-rose-light text-xs">
               <li>{t('staffMedicalEmergency.personStartsBreathingMoving')}</li>
               <li>{t('staffMedicalEmergency.aedArrivesAndIsApplied')}</li>
               <li>{t('staffMedicalEmergency.emergencyRespondersTakeOver')}</li>

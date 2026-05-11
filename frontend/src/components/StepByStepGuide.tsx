@@ -59,12 +59,12 @@ function StepItem({
         <button
           onClick={onActivate}
           className={clsx(
-            'w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center font-bold text-base motion-safe:transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange',
+            'w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center font-bold text-base motion-safe:transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose',
             isCompleted
               ? 'bg-green-500 text-white shadow-md'
               : isActive
-                ? 'bg-lsc-orange text-white shadow-lg scale-110'
-                : 'bg-lsc-cream dark:bg-lsc-brown border-2 border-lsc-border dark:border-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10'
+                ? 'bg-lsc-rose text-white shadow-lg scale-110'
+                : 'bg-lsc-cream dark:bg-lsc-brown border-2 border-lsc-border dark:border-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10'
           )}
           aria-label={`Step ${stepNumber}: ${step.actionTitle}`}
           aria-pressed={isActive}
@@ -82,7 +82,7 @@ function StepItem({
           <div
             className={clsx(
               'w-1 flex-grow min-h-12 motion-safe:transition-colors',
-              isCompleted || isActive ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-lsc-brown/50'
+              isCompleted || isActive ? 'bg-lsc-rose' : 'bg-lsc-border dark:bg-lsc-brown/50'
             )}
             aria-hidden="true"
           />
@@ -108,7 +108,7 @@ function StepItem({
               href={step.actionUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm font-medium rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
               aria-label={`${step.actionLabel || 'Open link'} (opens in new tab)`}
             >
               {step.actionLabel || 'Open'}
@@ -120,7 +120,7 @@ function StepItem({
           {!isCompleted && (
             <button
               onClick={() => onMarkComplete(step.id)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream text-sm font-medium border-2 border-lsc-border dark:border-lsc-brown rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream text-sm font-medium border-2 border-lsc-border dark:border-lsc-brown rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
               aria-label={`Mark step ${stepNumber} as complete`}
             >
               Mark Done
@@ -193,7 +193,7 @@ export function StepByStepGuide({
         {/* Progress bar */}
         <div className="w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden border border-lsc-border dark:border-lsc-brown">
           <div
-            className="h-full bg-lsc-orange motion-safe:transition-all duration-300 ease-out"
+            className="h-full bg-lsc-rose motion-safe:transition-all duration-300 ease-out"
             style={{ width: `${completionPercentage}%` }}
             role="progressbar"
             aria-valuenow={completionPercentage}

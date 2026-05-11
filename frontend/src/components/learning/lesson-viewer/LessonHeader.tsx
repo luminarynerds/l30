@@ -36,7 +36,7 @@ export function LessonHeader({
       <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link
           to={`/learn/course/${courseId}`}
-          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange"
+          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose"
         >
           <ChevronLeft aria-hidden="true" className="w-5 h-5" />
           Back to Course
@@ -56,7 +56,7 @@ export function LessonHeader({
             onClick={onToggleBookmark}
             className={`p-2 rounded-lg transition-colors ${
               isBookmarked
-                ? 'text-lsc-orange'
+                ? 'text-lsc-rose'
                 : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
             }`}
             aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark lesson'}
@@ -77,7 +77,7 @@ export function LessonHeader({
           ) : (
             <button
               onClick={onComplete}
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:brightness-90 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 bg-lsc-rose hover:brightness-90 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors"
               title="Mark complete (M)"
             >
               <CheckCircle aria-hidden="true" className="w-4 h-4" />

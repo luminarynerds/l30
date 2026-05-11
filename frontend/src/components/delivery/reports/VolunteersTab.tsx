@@ -50,7 +50,7 @@ interface Props {
   volunteerRecognition: VolunteerRecognition | undefined
 }
 
-const RANK_COLORS = ['bg-yellow-500', 'bg-earth-400', 'bg-amber-700', 'bg-lsc-orange']
+const RANK_COLORS = ['bg-yellow-500', 'bg-earth-400', 'bg-amber-700', 'bg-lsc-rose']
 
 export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volunteerRecognition }: Props) {
   const { t } = useTranslation()
@@ -71,7 +71,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={v.name}>{v.name}</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
                   </div>
-                  <span className="text-sm font-bold text-lsc-orange">{v.hours}h</span>
+                  <span className="text-sm font-bold text-lsc-rose">{v.hours}h</span>
                 </div>
               ))}
               {volunteerRecognition.top_by_hours.length === 0 && (
@@ -91,7 +91,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={v.name}>{v.name}</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
                   </div>
-                  <span className="text-sm font-bold text-lsc-orange">{v.deliveries}</span>
+                  <span className="text-sm font-bold text-lsc-rose">{v.deliveries}</span>
                 </div>
               ))}
             </div>
@@ -134,7 +134,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
         </div>
         {volunteerReportsLoading ? (
           <div className="flex items-center justify-center py-6">
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : volunteerReports && volunteerReports.length > 0 ? (
           <div className="overflow-x-auto">

@@ -31,8 +31,8 @@ export default function WiFiPage() {
       {/* Header */}
       <div className="mb-12">
         <div className="inline-flex items-center gap-3 mb-4">
-          <div className="p-3 bg-lsc-orange/10 rounded-full">
-            <Wifi className="w-8 h-8 text-lsc-orange" />
+          <div className="p-3 bg-lsc-rose/10 rounded-full">
+            <Wifi className="w-8 h-8 text-lsc-rose" />
           </div>
           <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Free High-Speed WiFi</h1>
         </div>
@@ -55,7 +55,7 @@ export default function WiFiPage() {
               {copied === 'Network Name' ? (
                 <Check className="w-5 h-5 text-green-600" />
               ) : (
-                <Copy className="w-5 h-5 text-lsc-orange" />
+                <Copy className="w-5 h-5 text-lsc-rose" />
               )}
             </button>
           </div>
@@ -74,9 +74,9 @@ export default function WiFiPage() {
                 className="p-2 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-lg transition"
               >
                 {showPassword ? (
-                  <EyeOff className="w-5 h-5 text-lsc-orange" />
+                  <EyeOff className="w-5 h-5 text-lsc-rose" />
                 ) : (
-                  <Eye className="w-5 h-5 text-lsc-orange" />
+                  <Eye className="w-5 h-5 text-lsc-rose" />
                 )}
               </button>
               <button
@@ -86,7 +86,7 @@ export default function WiFiPage() {
                 {copied === 'Password' ? (
                   <Check className="w-5 h-5 text-green-600" />
                 ) : (
-                  <Copy className="w-5 h-5 text-lsc-orange" />
+                  <Copy className="w-5 h-5 text-lsc-rose" />
                 )}
               </button>
             </div>
@@ -100,9 +100,9 @@ export default function WiFiPage() {
 
         <div className="space-y-6">
           {/* iPhone/iPad */}
-          <div className="border-l-4 border-lsc-orange pl-4">
+          <div className="border-l-4 border-lsc-rose pl-4">
             <div className="flex items-center gap-2 mb-3">
-              <Smartphone className="w-5 h-5 text-lsc-orange" />
+              <Smartphone className="w-5 h-5 text-lsc-rose" />
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">iPhone/iPad</h3>
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
@@ -114,9 +114,9 @@ export default function WiFiPage() {
           </div>
 
           {/* Android */}
-          <div className="border-l-4 border-lsc-orange pl-4">
+          <div className="border-l-4 border-lsc-rose pl-4">
             <div className="flex items-center gap-2 mb-3">
-              <Smartphone className="w-5 h-5 text-lsc-orange" />
+              <Smartphone className="w-5 h-5 text-lsc-rose" />
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Android Phone/Tablet</h3>
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
@@ -128,9 +128,9 @@ export default function WiFiPage() {
           </div>
 
           {/* Laptop/Computer */}
-          <div className="border-l-4 border-lsc-orange pl-4">
+          <div className="border-l-4 border-lsc-rose pl-4">
             <div className="flex items-center gap-2 mb-3">
-              <Laptop className="w-5 h-5 text-lsc-orange" />
+              <Laptop className="w-5 h-5 text-lsc-rose" />
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Windows/Mac/Linux</h3>
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
@@ -146,13 +146,13 @@ export default function WiFiPage() {
       {/* Troubleshooting */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-center gap-2 mb-6">
-          <AlertCircle className="w-6 h-6 text-lsc-orange" />
+          <AlertCircle className="w-6 h-6 text-lsc-rose" />
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Troubleshooting</h2>
         </div>
 
         <div className="space-y-4">
           <details className="border-b border-lsc-border dark:border-earth-700 pb-4">
-            <summary className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange">
+            <summary className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-rose">
               Can't see the WiFi network?
             </summary>
             <p className="mt-3 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
@@ -161,7 +161,7 @@ export default function WiFiPage() {
           </details>
 
           <details className="border-b border-lsc-border dark:border-earth-700 pb-4">
-            <summary className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange">
+            <summary className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-rose">
               Wrong password error?
             </summary>
             <p className="mt-3 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
@@ -170,7 +170,7 @@ export default function WiFiPage() {
           </details>
 
           <details className="border-b border-lsc-border dark:border-earth-700 pb-4">
-            <summary className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange">
+            <summary className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-rose">
               Connected but no internet?
             </summary>
             <p className="mt-3 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
@@ -179,7 +179,7 @@ export default function WiFiPage() {
           </details>
 
           <details className="border-b border-lsc-border dark:border-earth-700 pb-4">
-            <summary className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange">
+            <summary className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-rose">
               Slow connection speed?
             </summary>
             <p className="mt-3 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
@@ -190,15 +190,15 @@ export default function WiFiPage() {
       </div>
 
       {/* Need Help */}
-      <div className="mt-8 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-6 border border-lsc-orange/30">
+      <div className="mt-8 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-xl p-6 border border-lsc-rose/30">
         <div className="flex items-center gap-3 mb-3">
-          <HelpCircle className="w-6 h-6 text-lsc-orange" />
+          <HelpCircle className="w-6 h-6 text-lsc-rose" />
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Still having trouble?</h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Our tech support team is here to help! Visit the tech support desk or ask any staff member for assistance.
         </p>
-        <a href="/tech-support" className="inline-block px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition">
+        <a href="/tech-support" className="inline-block px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition">
           Visit Tech Support
         </a>
       </div>

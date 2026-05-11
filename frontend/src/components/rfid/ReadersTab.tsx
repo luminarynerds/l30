@@ -34,7 +34,7 @@ export function ReadersTab({
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Simulated Readers</h2>
         <button
           onClick={onShowCreateReader}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"
         >
           <Plus className="w-4 h-4" />Create Reader
         </button>
@@ -110,7 +110,7 @@ export function ReadersTab({
           <button
             onClick={onSimulateStatusChange}
             disabled={!statusForm.reader_id}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium"
           >
             Simulate Status Change
           </button>

@@ -154,7 +154,7 @@ export function SearchFilters({
         {hasActiveFilters && (
           <button
             onClick={clearAllFilters}
-            className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange rounded px-1"
+            className="text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose rounded px-1"
             aria-label={t('aria.catalog.clearAllFilters')}
           >
             Clear all
@@ -227,7 +227,7 @@ export function SearchFilters({
                         : current.filter(t => t !== type.value)
                       updateFilter('itemTypes', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
+                    className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light focus:ring-2 focus:ring-lsc-rose"
                     aria-label={`Filter by ${type.label}`}
                   />
                   <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{type.label}</span>
@@ -258,7 +258,7 @@ export function SearchFilters({
                         : current.filter(l => l !== lang.value)
                       updateFilter('languages', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
+                    className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light focus:ring-2 focus:ring-lsc-rose"
                     aria-label={`Filter by ${lang.label}`}
                   />
                   <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{lang.label}</span>
@@ -288,7 +288,7 @@ export function SearchFilters({
                   value={option.value}
                   checked={filters.availability === option.value}
                   onChange={(e) => updateFilter('availability', e.target.value as unknown)}
-                  className="border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
+                  className="border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light focus:ring-2 focus:ring-lsc-rose"
                   aria-label={`Filter to ${option.label}`}
                 />
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{option.label}</span>

@@ -58,7 +58,7 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
       <div className="flex items-center gap-2 mb-4">
-        <Video className="h-5 w-5 text-lsc-orange" />
+        <Video className="h-5 w-5 text-lsc-rose" />
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Meeting Recording
         </h2>
@@ -129,7 +129,7 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
             href={recordingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors text-sm font-medium"
           >
             <ExternalLink className="h-4 w-4" />
             Open Recording

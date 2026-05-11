@@ -70,7 +70,7 @@ const UserTable: React.FC<UserTableProps> = ({
     return (
       <div className="flex justify-center items-center py-16">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-lsc-orange motion-safe:animate-spin mx-auto mb-4" />
+          <Loader2 className="w-12 h-12 text-lsc-rose motion-safe:animate-spin mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Loading users...
           </p>
@@ -108,7 +108,7 @@ const UserTable: React.FC<UserTableProps> = ({
         {searchQuery ? (
           <button
             onClick={onClearSearch}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold rounded-xl transition-colors duration-200"
           >
             <Search className="w-5 h-5" />
             Clear search
@@ -116,7 +116,7 @@ const UserTable: React.FC<UserTableProps> = ({
         ) : (
           <button
             onClick={onAddUser}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold rounded-xl transition-colors duration-200"
           >
             <Plus className="w-5 h-5" />
             Add first user
@@ -215,7 +215,7 @@ const UserTable: React.FC<UserTableProps> = ({
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => onEdit(user)}
-                        className="p-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange"
+                        className="p-2 hover:bg-lsc-rose/20 rounded-lg transition-colors text-lsc-rose"
                         aria-label={`Edit user ${user.first_name || ''} ${user.last_name || user.email}`.trim()}
                       >
                         <Edit className="w-5 h-5" aria-hidden="true" />
@@ -255,7 +255,7 @@ const UserTable: React.FC<UserTableProps> = ({
                         className={`p-2 rounded-lg transition-colors ${
                           user.is_locked
                             ? 'opacity-50 cursor-not-allowed text-lsc-dark/70 dark:text-lsc-cream/70'
-                            : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                            : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
                         }`}
                         aria-label={
                           user.is_locked
@@ -339,7 +339,7 @@ const UserTable: React.FC<UserTableProps> = ({
               <div className="flex flex-wrap gap-2 pt-2 border-t border-lsc-border dark:border-earth-700">
                 <button
                   onClick={() => onEdit(user)}
-                  className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange text-sm font-medium flex items-center justify-center gap-2"
+                  className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-lsc-rose/20 rounded-lg transition-colors text-lsc-rose text-sm font-medium flex items-center justify-center gap-2"
                 >
                   <Edit className="w-4 h-4" />
                   Edit
@@ -382,7 +382,7 @@ const UserTable: React.FC<UserTableProps> = ({
                   className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                     user.is_locked
                       ? 'opacity-50 cursor-not-allowed text-lsc-dark/70 dark:text-lsc-cream/70'
-                      : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                      : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
                   }`}
                   title={
                     user.is_locked

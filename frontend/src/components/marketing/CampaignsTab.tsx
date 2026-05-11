@@ -154,7 +154,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
               aria-label={t('aria.marketingCampaigns.searchCampaigns')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <select
@@ -171,7 +171,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
+          className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors"
         >
           <Plus className="w-5 h-5" />
           Create Campaign
@@ -180,7 +180,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : filteredCampaigns.length === 0 ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">

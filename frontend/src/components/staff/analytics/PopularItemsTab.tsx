@@ -52,7 +52,7 @@ export function PopularItemsTab({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -75,8 +75,8 @@ export function PopularItemsTab({
           onClick={() => setViewMode("checkouts")}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             viewMode === "checkouts"
-              ? "bg-lsc-orange text-white"
-              : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20"
+              ? "bg-lsc-rose text-white"
+              : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/20"
           }`}
         >
           Most Checked Out
@@ -85,8 +85,8 @@ export function PopularItemsTab({
           onClick={() => setViewMode("holds")}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             viewMode === "holds"
-              ? "bg-lsc-orange text-white"
-              : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20"
+              ? "bg-lsc-rose text-white"
+              : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/20"
           }`}
         >
           Most Requested (Holds)
@@ -97,13 +97,13 @@ export function PopularItemsTab({
         {/* Top Items List */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <TrendingUp className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             Top 10 {viewMode === "checkouts" ? "Checkouts" : "Holds"}
           </h3>
           <div className="space-y-3">
             {currentItems.slice(0, 10).map((item, idx) => (
               <div key={item.itemId} className="flex items-center gap-3">
-                <span className="w-7 h-7 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center text-sm font-semibold text-lsc-orange">
+                <span className="w-7 h-7 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center text-sm font-semibold text-lsc-rose">
                   {idx + 1}
                 </span>
                 <div className="flex-1 min-w-0">
@@ -114,7 +114,7 @@ export function PopularItemsTab({
                     {item.author}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-lsc-orange">
+                <span className="text-sm font-semibold text-lsc-rose">
                   {formatNumber(item.count)}
                 </span>
               </div>
@@ -125,7 +125,7 @@ export function PopularItemsTab({
         {/* Category Breakdown */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <PieChart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <PieChart className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             By Category
           </h3>
           <AccessibleChartWrapper
@@ -166,7 +166,7 @@ export function PopularItemsTab({
       {/* Trending Items */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <TrendingUp className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           Trending (Biggest Growth)
         </h3>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

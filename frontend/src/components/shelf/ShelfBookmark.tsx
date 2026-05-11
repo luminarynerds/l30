@@ -103,7 +103,7 @@ export default function ShelfBookmark({ catalogItemId, className }: ShelfBookmar
         className={clsx(
           'flex items-center justify-center w-9 h-9 rounded-lg transition-all',
           'backdrop-blur-sm bg-black/30 hover:bg-black/50',
-          'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1',
+          'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1',
           'disabled:opacity-50',
         )}
       >

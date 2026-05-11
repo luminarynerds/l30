@@ -39,7 +39,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({
       {/* Info Banner */}
       <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
         <div className="flex items-start gap-3">
-          <Info aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
+          <Info aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5" />
           <div>
             <p className="text-sm text-lsc-dark dark:text-lsc-cream">
               <strong>{t('makerspace.firstTimeUsingTheMakerspace')}</strong> Some equipment requires a brief certification course before use.
@@ -52,7 +52,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({
       {/* Equipment Grid */}
       {resourcesLoading ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-rose mb-2" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading equipment...</p>
         </div>
       ) : resourcesData?.items && resourcesData.items.length > 0 ? (
@@ -85,7 +85,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({
               )}
               <div className="flex items-center justify-between">
                 {resource.requires_certification ? (
-                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1">
+                  <span className="text-xs text-lsc-rose dark:text-lsc-rose-light flex items-center gap-1">
                     <Info aria-hidden="true" className="w-3 h-3" />
                     Certification required
                     {hasResourceCertification(resource.id) && (
@@ -103,7 +103,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({
                   disabled={resource.status !== 'available'}
                   className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                     resource.status === 'available'
-                      ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                      ? 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   }`}
                 >

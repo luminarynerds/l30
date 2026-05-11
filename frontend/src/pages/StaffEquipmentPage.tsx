@@ -361,7 +361,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -374,7 +374,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Laptop className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <Laptop className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -404,7 +404,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Available</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{summaryData.checked_out_count}</p>
+              <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{summaryData.checked_out_count}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checked Out</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
@@ -430,7 +430,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 onClick={() => handleTabChange(tab.id)}
                 className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
-                    ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
+                    ? "border-lsc-rose text-lsc-rose dark:text-lsc-rose-light"
                     : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 }`}
               >
@@ -496,7 +496,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   resetEquipmentForm()
                   setShowEquipmentForm(true)
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm font-medium"
               >
                 <Plus className="w-4 h-4" /> Add Equipment
               </button>
@@ -524,7 +524,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
               {equipmentLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                 </div>
               ) : equipmentData?.items && equipmentData.items.length > 0 ? (
                 <div className="overflow-x-auto">
@@ -545,7 +545,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                         <tr key={equipment.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-700 rounded-lg flex items-center justify-center text-lsc-orange dark:text-lsc-orange-light">
+                              <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-700 rounded-lg flex items-center justify-center text-lsc-rose dark:text-lsc-rose-light">
                                 {getEquipmentIcon(equipment.equipment_type)}
                               </div>
                               <div>
@@ -631,7 +631,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   <p>No equipment found</p>
                   <button
                     onClick={() => setShowEquipmentForm(true)}
-                    className="mt-4 text-lsc-orange hover:underline"
+                    className="mt-4 text-lsc-rose hover:underline"
                   >
                     Add your first equipment item
                   </button>
@@ -681,7 +681,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   })
                   setShowMaintenanceForm(true)
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm font-medium"
               >
                 <Plus className="w-4 h-4" /> Schedule Maintenance
               </button>
@@ -716,7 +716,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                               setMaintenanceForm({ ...maintenanceForm, equipment_id: eq.id })
                               setShowMaintenanceForm(true)
                             }}
-                            className="px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-lg"
+                            className="px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm rounded-lg"
                           >
                             Schedule
                           </button>
@@ -759,7 +759,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
 
             {alertsLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : alertsData?.items && alertsData.items.length > 0 ? (
               <div className="space-y-3">
@@ -784,7 +784,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                           <AlertCircle className={`w-5 h-5 ${
                             alert.priority === "high" ? "text-red-600 dark:text-red-400" :
                             alert.priority === "medium" ? "text-yellow-600 dark:text-yellow-400" :
-                            "text-lsc-orange dark:text-lsc-orange-light"
+                            "text-lsc-rose dark:text-lsc-rose-light"
                           }`} />
                         </div>
                         <div>
@@ -802,7 +802,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                           <button
                             onClick={() => acknowledgeAlertMutation.mutate({ alertId: alert.id })}
                             disabled={acknowledgeAlertMutation.isPending}
-                            className="px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-lg"
+                            className="px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm rounded-lg"
                           >
                             Acknowledge
                           </button>

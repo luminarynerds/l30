@@ -21,7 +21,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -96,7 +96,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Average Click Rate</span>
-              <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <span className="text-xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                 {analytics.average_click_rate.toFixed(1)}%
               </span>
             </div>
@@ -118,7 +118,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
                 <div className="flex items-center gap-3">
                   <div className="w-24 bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
                     <div
-                      className="bg-lsc-orange h-2 rounded-full"
+                      className="bg-lsc-rose h-2 rounded-full"
                       style={{
                         width: `${(count / analytics.active_subscribers) * 100}%`,
                       }}
@@ -159,7 +159,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
             return (
               <div
                 key={point.date}
-                className="flex-1 bg-lsc-orange/70 hover:bg-lsc-orange rounded-t transition-colors"
+                className="flex-1 bg-lsc-rose/70 hover:bg-lsc-rose rounded-t transition-colors"
                 style={{ height: `${height}%` }}
                 title={`${point.date}: ${point.count.toLocaleString()} subscribers`}
               />

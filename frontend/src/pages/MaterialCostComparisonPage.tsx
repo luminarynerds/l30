@@ -60,11 +60,11 @@ function CostRange({ factor }: { factor: CostFactor }) {
         <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{factor.unit}</span>
       </div>
       <div className="flex items-baseline gap-1 mb-2">
-        <span className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">
+        <span className="text-lg font-semibold text-lsc-rose dark:text-lsc-rose-light">
           {formatCurrency(factor.low_estimate)}
         </span>
         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
-        <span className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">
+        <span className="text-lg font-semibold text-lsc-rose dark:text-lsc-rose-light">
           {formatCurrency(factor.high_estimate)}
         </span>
       </div>
@@ -131,7 +131,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
           {/* Cost breakdown */}
           <div>
             <h5 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-lsc-orange" />
+              <DollarSign className="w-4 h-4 text-lsc-rose" />
               Cost Breakdown
             </h5>
             <div className="grid sm:grid-cols-2 gap-3">
@@ -158,12 +158,12 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
               </div>
             )}
             <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-700 rounded-lg border border-lsc-border dark:border-earth-700">
-              <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
+              <Users className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5" />
               <div>
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   Simultaneous Users
                 </div>
-                <div className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">
+                <div className="text-lg font-semibold text-lsc-rose dark:text-lsc-rose-light">
                   {format.simultaneous_users}
                 </div>
               </div>
@@ -254,7 +254,7 @@ function SummaryCard({ summary }: { summary: CostComparisonSummary }) {
       <div className="space-y-2">
         <div className="flex justify-between text-sm">
           <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Cost per circulation</span>
-          <span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">
+          <span className="font-semibold text-lsc-rose dark:text-lsc-rose-light">
             {formatCurrency(summary.avg_total_cost_per_circulation)}
           </span>
         </div>
@@ -306,7 +306,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
     return (
       <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark">
         <div className="text-center">
-          <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange mx-auto mb-4"></div>
+          <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-rose mx-auto mb-4"></div>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading cost data...</p>
         </div>
       </div>
@@ -331,8 +331,8 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
       <header className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <div className="container mx-auto px-4 py-12 max-w-5xl">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-full flex items-center justify-center">
-              <Scale className="w-6 h-6 text-lsc-orange" />
+            <div className="w-12 h-12 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-full flex items-center justify-center">
+              <Scale className="w-6 h-6 text-lsc-rose" />
             </div>
             <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Material Cost Transparency
@@ -350,23 +350,23 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
         {/* Methodology note */}
         <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-5 border border-lsc-border dark:border-earth-700 mb-8">
           <div className="flex items-start gap-3">
-            <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" />
+            <Info className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5 flex-shrink-0" />
             <div>
-              <h3 className="font-serif font-semibold text-earth-800 dark:text-lsc-orange-light mb-1">
+              <h3 className="font-serif font-semibold text-earth-800 dark:text-lsc-rose-light mb-1">
                 About This Data
               </h3>
-              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{data.methodology_note}</p>
+              <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">{data.methodology_note}</p>
               <div className="mt-3">
-                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-1">
+                <p className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium mb-1">
                   Data sources:
                 </p>
-                <ul className="text-xs text-lsc-orange dark:text-lsc-orange-light list-disc list-inside">
+                <ul className="text-xs text-lsc-rose dark:text-lsc-rose-light list-disc list-inside">
                   {data.data_sources.map((source, idx) => (
                     <li key={idx}>{source}</li>
                   ))}
                 </ul>
               </div>
-              <p className="text-xs text-earth-600 dark:text-lsc-orange-light mt-2">
+              <p className="text-xs text-earth-600 dark:text-lsc-rose-light mt-2">
                 Last updated: {data.last_updated}
               </p>
             </div>
@@ -377,7 +377,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
         {summary.length > 0 && (
           <section className="mb-10">
             <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="w-5 h-5 text-lsc-orange" />
+              <BarChart3 className="w-5 h-5 text-lsc-rose" />
               <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Quick Comparison
               </h2>
@@ -405,7 +405,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
                   onClick={() => setActiveCategory(category.category_name)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                     isActive
-                      ? 'bg-lsc-orange text-white'
+                      ? 'bg-lsc-rose text-white'
                       : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-sage-50 dark:hover:bg-earth-700 border border-lsc-border dark:border-earth-700'
                   }`}
                 >
@@ -451,7 +451,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
             </p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
               Have questions about our collection decisions?{' '}
-              <a href="/contact" className="text-lsc-orange hover:underline">
+              <a href="/contact" className="text-lsc-rose hover:underline">
                 Contact us
               </a>{' '}
               - we'd love to hear from you.

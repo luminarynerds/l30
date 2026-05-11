@@ -34,7 +34,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
   if (satisfactionLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }

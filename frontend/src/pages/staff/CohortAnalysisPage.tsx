@@ -140,7 +140,7 @@ function buildEngagementTiers(
       range: '3-9 checkouts/quarter',
       count: medCount,
       percentage: Math.round((medCount / total) * 100),
-      color: 'bg-lsc-orange',
+      color: 'bg-lsc-rose',
     },
     {
       label: 'Low',
@@ -273,7 +273,7 @@ function StatCard({
   value,
   icon,
   subtext,
-  color = 'text-lsc-orange',
+  color = 'text-lsc-rose',
 }: {
   label: string
   value: string
@@ -351,7 +351,7 @@ function ComparisonBar({
           </span>
           <div className="flex-1 bg-lsc-cream dark:bg-earth-700 rounded-full h-5 overflow-hidden">
             <div
-              className="bg-lsc-orange h-full rounded-full flex items-center justify-end pr-2 transition-all duration-500"
+              className="bg-lsc-rose h-full rounded-full flex items-center justify-end pr-2 transition-all duration-500"
               style={{ width: `${Math.max((valueA / max) * 100, 8)}%` }}
             >
               <span className="text-xs font-medium text-white whitespace-nowrap">
@@ -440,7 +440,7 @@ function CohortPanel({
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <div className="flex items-center justify-center h-48">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         </div>
       </div>
     )
@@ -490,7 +490,7 @@ function CohortPanel({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <BarChart3
-            className="w-5 h-5 text-lsc-orange"
+            className="w-5 h-5 text-lsc-rose"
             aria-hidden="true"
           />
           Engagement Tiers
@@ -529,7 +529,7 @@ function CohortSelector({
       </label>
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 text-left hover:border-lsc-orange transition-colors"
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 text-left hover:border-lsc-rose transition-colors"
       >
         <div className="flex items-center gap-2">
           {config?.icon}
@@ -690,7 +690,7 @@ export default function CohortAnalysisPage() {
       subtitle="Cross-report patron segmentation and retention metrics"
       icon={
         <BarChart3
-          className="w-6 h-6 text-lsc-orange"
+          className="w-6 h-6 text-lsc-rose"
           aria-hidden="true"
         />
       }
@@ -700,8 +700,8 @@ export default function CohortAnalysisPage() {
           onClick={toggleCompare}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             compareMode
-              ? 'bg-lsc-orange text-white'
-              : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10'
+              ? 'bg-lsc-rose text-white'
+              : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10'
           }`}
         >
           <GitCompare className="w-4 h-4" aria-hidden="true" />
@@ -777,7 +777,7 @@ export default function CohortAnalysisPage() {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center h-48">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       )}
 
@@ -802,7 +802,7 @@ export default function CohortAnalysisPage() {
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-lsc-orange" />
+                <div className="w-3 h-3 rounded-full bg-lsc-rose" />
                 {configA.label}
               </h3>
               <CohortPanel
@@ -830,7 +830,7 @@ export default function CohortAnalysisPage() {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-5 flex items-center gap-2">
                 <GitCompare
-                  className="w-5 h-5 text-lsc-orange"
+                  className="w-5 h-5 text-lsc-rose"
                   aria-hidden="true"
                 />
                 Side-by-Side Comparison

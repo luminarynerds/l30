@@ -49,7 +49,7 @@ export function StatsBar({ pullList, onWayCount, noShowCount }: StatsBarProps) {
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
           <Navigation className="h-3 w-3" /> On Way
         </div>
-        <div className="text-2xl font-bold mt-1 text-lsc-orange dark:text-lsc-orange-light">{onWayCount}</div>
+        <div className="text-2xl font-bold mt-1 text-lsc-rose dark:text-lsc-rose-light">{onWayCount}</div>
       </div>
       <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">

@@ -227,7 +227,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
         <button
           type="button"
           onClick={onNext}
-          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-orange hover:bg-lsc-orange/90 transition-colors"
+          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
         >
           Next
         </button>

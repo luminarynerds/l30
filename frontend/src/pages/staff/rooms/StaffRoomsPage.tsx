@@ -140,7 +140,7 @@ function EquipmentFormModal({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, requires_checkout: e.target.checked }))
                 }
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">Requires Checkout</span>
             </label>
@@ -150,7 +150,7 @@ function EquipmentFormModal({
                 type="checkbox"
                 checked={formData.is_active}
                 onChange={(e) => setFormData((prev) => ({ ...prev, is_active: e.target.checked }))}
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">Active</span>
             </label>
@@ -167,7 +167,7 @@ function EquipmentFormModal({
             <button
               type="submit"
               disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {equipment ? 'Update' : 'Create'}
@@ -374,7 +374,7 @@ export default function StaffRoomsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -388,7 +388,7 @@ export default function StaffRoomsPage(): React.ReactElement {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-                <DoorOpen className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                <DoorOpen className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
               </div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Room Management
@@ -424,7 +424,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                      ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
                       : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                   }`}
                 >
@@ -494,7 +494,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                     type="checkbox"
                     checked={includeInactive}
                     onChange={(e) => setIncludeInactive(e.target.checked)}
-                    className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                    className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
                   />
                   Show Inactive
                 </label>
@@ -504,7 +504,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                     setEditingEquipment(null)
                     setShowEquipmentModal(true)
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm"
                 >
                   <Plus className="w-4 h-4" /> Add Equipment
                 </button>
@@ -512,7 +512,7 @@ export default function StaffRoomsPage(): React.ReactElement {
 
               {equipmentLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
                 </div>
               ) : equipmentData && equipmentData.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -555,7 +555,7 @@ export default function StaffRoomsPage(): React.ReactElement {
 
                       {item.requires_checkout && (
                         <div className="mt-2">
-                          <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light rounded">
+                          <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light rounded">
                             Requires Checkout
                           </span>
                         </div>
@@ -581,7 +581,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   <p>No equipment found</p>
                   <button
                     onClick={() => setShowEquipmentModal(true)}
-                    className="mt-3 text-lsc-orange hover:underline"
+                    className="mt-3 text-lsc-rose hover:underline"
                   >
                     Add your first equipment
                   </button>
@@ -619,7 +619,7 @@ export default function StaffRoomsPage(): React.ReactElement {
             <div className="space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Settings className="w-5 h-5 text-lsc-orange" />
+                  <Settings className="w-5 h-5 text-lsc-rose" />
                   Room Booking Defaults
                 </h3>
                 <div className="grid md:grid-cols-2 gap-6">
@@ -687,7 +687,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           type="checkbox"
                           checked={settings.requireApproval}
                           onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, requireApproval: e.target.checked }))}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                           Require approval for meeting rooms
@@ -698,7 +698,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           type="checkbox"
                           checked={settings.sendConfirmationEmails}
                           onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, sendConfirmationEmails: e.target.checked }))}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                           Send confirmation emails
@@ -709,7 +709,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           type="checkbox"
                           checked={settings.sendReminders}
                           onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, sendReminders: e.target.checked }))}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                           Send reminder notifications (1 hour before)
@@ -720,7 +720,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           type="checkbox"
                           checked={settings.allowRecurring}
                           onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, allowRecurring: e.target.checked }))}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                           Allow recurring reservations
@@ -760,7 +760,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           type="checkbox"
                           checked={settings.operatingHours[day]?.isOpen ?? true}
                           onChange={(e) => updateOperatingHours(day, 'isOpen', e.target.checked)}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
                         />
                         <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Open</span>
                       </label>
@@ -774,7 +774,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                 <button
                   onClick={handleSaveSettings}
                   disabled={isSavingSettings}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                 >
                   {isSavingSettings ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

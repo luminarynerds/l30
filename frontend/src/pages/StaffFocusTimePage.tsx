@@ -43,7 +43,7 @@ export default function StaffFocusTimePage(): React.ReactElement {
           className={clsx(
             'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
             activeTab === 'schedule'
-              ? 'text-lsc-orange border-lsc-orange'
+              ? 'text-lsc-rose border-lsc-rose'
               : 'text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
           )}
         >
@@ -56,7 +56,7 @@ export default function StaffFocusTimePage(): React.ReactElement {
             className={clsx(
               'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
               activeTab === 'approvals'
-                ? 'text-lsc-orange border-lsc-orange'
+                ? 'text-lsc-rose border-lsc-rose'
                 : 'text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
             )}
           >
@@ -70,7 +70,7 @@ export default function StaffFocusTimePage(): React.ReactElement {
             className={clsx(
               'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
               activeTab === 'analytics'
-                ? 'text-lsc-orange border-lsc-orange'
+                ? 'text-lsc-rose border-lsc-rose'
                 : 'text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream'
             )}
           >

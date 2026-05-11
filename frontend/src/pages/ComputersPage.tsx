@@ -74,7 +74,7 @@ export default function ComputersPage() {
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <Monitor aria-hidden="true" className="w-8 h-8 text-lsc-orange" />
+        <Monitor aria-hidden="true" className="w-8 h-8 text-lsc-rose" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Public Computers</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Browse, reserve, and manage computer sessions</p>
@@ -99,9 +99,9 @@ export default function ComputersPage() {
               aria-controls={`computers-panel-${key}`}
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setTab(key)}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent ${
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent ${
                 isSelected
-                  ? 'border-lsc-orange text-lsc-orange'
+                  ? 'border-lsc-rose text-lsc-rose'
                   : 'border-transparent text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
               }`}
             >
@@ -192,7 +192,7 @@ export default function ComputersPage() {
               <button
                 type="button"
                 onClick={() => setTab('stations')}
-                className="mt-3 text-lsc-orange hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 rounded-lg"
+                className="mt-3 text-lsc-rose hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 rounded-lg"
               >
                 Browse available computers
               </button>

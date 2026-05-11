@@ -95,8 +95,8 @@ export function LibraryCardPrintModal({ isOpen, onClose, patronName, libraryCard
         {/* Card Preview */}
         <div ref={cardRef} className="mx-auto max-w-xs border-2 border-lsc-dark/20 dark:border-lsc-cream/20 rounded-xl p-5 bg-gradient-to-br from-lsc-cream to-white dark:from-earth-700 dark:to-earth-800">
           <div className="flex items-center gap-2 mb-4">
-            <BookOpen className="w-5 h-5 text-lsc-orange" />
-            <span className="font-serif font-bold text-lsc-orange text-sm">{branding.library_short_name}</span>
+            <BookOpen className="w-5 h-5 text-lsc-rose" />
+            <span className="font-serif font-bold text-lsc-rose text-sm">{branding.library_short_name}</span>
           </div>
           <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">{patronName}</div>
           {libraryCardNumber && (
@@ -116,7 +116,7 @@ export function LibraryCardPrintModal({ isOpen, onClose, patronName, libraryCard
           </button>
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-lsc-rose rounded-lg hover:bg-lsc-rose/90 transition-colors"
           >
             <Printer className="w-4 h-4" />
             Print Card

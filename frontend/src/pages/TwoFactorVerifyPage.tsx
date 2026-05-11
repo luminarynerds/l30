@@ -83,8 +83,8 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 mb-4">
-            <Shield className="w-8 h-8 text-lsc-orange" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 mb-4">
+            <Shield className="w-8 h-8 text-lsc-rose" />
           </div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             {simplifiedView ? 'Please confirm it\'s you' : t('accountSecurity.verify.title')}
@@ -111,7 +111,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   maxLength={6}
                   value={code}
                   onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
-                  className="w-full px-4 py-3 text-2xl text-center font-mono tracking-[0.5em] border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-3 text-2xl text-center font-mono tracking-[0.5em] border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                   placeholder={t('placeholder.twoFactorVerify.000000')}
                   autoFocus
                   required
@@ -123,7 +123,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   type="checkbox"
                   checked={trustDevice}
                   onChange={e => setTrustDevice(e.target.checked)}
-                  className="w-4 h-4 rounded border-sage/30 text-lsc-orange focus:ring-lsc-orange"
+                  className="w-4 h-4 rounded border-sage/30 text-lsc-rose focus:ring-lsc-rose"
                 />
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {t('accountSecurity.verify.trustDevice')}
@@ -139,7 +139,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
               <button
                 type="submit"
                 disabled={loading || code.length !== 6}
-                className="w-full py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -168,7 +168,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   type="text"
                   value={recoveryCode}
                   onChange={e => setRecoveryCode(e.target.value.toUpperCase())}
-                  className="w-full px-4 py-3 text-lg text-center font-mono tracking-wider border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-3 text-lg text-center font-mono tracking-wider border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                   placeholder={t('placeholder.twoFactorVerify.xxxxxxxx')}
                   autoFocus
                   required
@@ -187,7 +187,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
               <button
                 type="submit"
                 disabled={loading || !recoveryCode.trim()}
-                className="w-full py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -208,7 +208,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
         </div>
 
         <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
-          <a href="/login" className="text-lsc-orange hover:underline">{t('accountSecurity.verify.backToSignIn')}</a>
+          <a href="/login" className="text-lsc-rose hover:underline">{t('accountSecurity.verify.backToSignIn')}</a>
         </p>
       </div>
     </div>

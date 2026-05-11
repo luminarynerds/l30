@@ -32,7 +32,7 @@ const LABS = [
     subtitle: 'Hallucination Spotter',
     description: 'AI makes stuff up. Can you tell fact from fiction?',
     icon: MessageSquareWarning,
-    color: 'from-lsc-orange to-orange-500',
+    color: 'from-lsc-rose to-orange-500',
     bgColor: 'bg-lsc-cream dark:bg-lsc-dark/20',
     time: '5 min',
     difficulty: 'Medium',
@@ -70,7 +70,7 @@ export default function LabsPage() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium mb-4">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light rounded-full text-sm font-medium mb-4">
             <Zap aria-hidden="true" className="w-4 h-4" />
             Interactive Learning
           </div>
@@ -85,9 +85,9 @@ export default function LabsPage() {
 
         {/* Registration prompt for unauthenticated users */}
         {!isAuthenticated && (
-          <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 rounded-xl p-4 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 border border-lsc-rose/30 rounded-xl p-4 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
+              <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-rose flex-shrink-0" />
               <p className="text-lsc-dark dark:text-lsc-cream">
                 <span className="font-medium">{t('labs.earnBadgesAsYouPlay')}</span>{' '}
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('labs.createAFreeAccountTo')}</span>
@@ -95,7 +95,7 @@ export default function LabsPage() {
             </div>
             <Link
               to="/account"
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
             >
               Sign Up Free
             </Link>
@@ -121,14 +121,14 @@ export default function LabsPage() {
                 <div className="p-6">
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange transition-colors">
+                      <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose transition-colors">
                         {lab.title}
                       </h2>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {lab.subtitle}
                       </p>
                     </div>
-                    <ArrowRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange group-hover:translate-x-1 transition-all" />
+                    <ArrowRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-rose group-hover:translate-x-1 transition-all" />
                   </div>
 
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -142,7 +142,7 @@ export default function LabsPage() {
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${lab.bgColor} ${
                       lab.difficulty === 'Easy' ? 'text-green-700 dark:text-green-300' :
-                      lab.difficulty === 'Medium' ? 'text-lsc-orange dark:text-lsc-orange-light' :
+                      lab.difficulty === 'Medium' ? 'text-lsc-rose dark:text-lsc-rose-light' :
                       'text-red-700 dark:text-red-300'
                     }`}>
                       {lab.difficulty}

@@ -16,7 +16,7 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
     return (
       <div className="flex justify-center py-12">
         <RefreshCw
-          className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
+          className="h-8 w-8 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-spin"
           aria-hidden="true"
         />
       </div>
@@ -29,7 +29,7 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
         <div className="flex justify-end">
           <button
             type="button"
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg flex items-center gap-2"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add Vendor
@@ -48,7 +48,7 @@ export function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): Re
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-earth-100 dark:bg-earth-800 rounded-lg">
                     <Building2
-                      className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light"
+                      className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light"
                       aria-hidden="true"
                     />
                   </div>

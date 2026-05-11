@@ -27,7 +27,7 @@ export function PageHeaderWithRefresh({
     <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
       <div className="flex items-start gap-3 min-w-0">
         {Icon && (
-          <div className="p-2 rounded-lg bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange-light/15 dark:text-lsc-orange-light shrink-0">
+          <div className="p-2 rounded-lg bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose-light/15 dark:text-lsc-rose-light shrink-0">
             <Icon className="h-6 w-6" aria-hidden="true" />
           </div>
         )}

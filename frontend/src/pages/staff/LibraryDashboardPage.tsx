@@ -177,7 +177,7 @@ const LibraryDashboardPage: React.FC = () => {
                     {hiddenTiles.length > 0 && (
                       <button
                         onClick={() => { resetToDefaults(); setCustomizeOpen(false); }}
-                        className="w-full flex items-center justify-center gap-2 mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                        className="w-full flex items-center justify-center gap-2 mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         Reset to defaults
@@ -205,7 +205,7 @@ const LibraryDashboardPage: React.FC = () => {
             {/* Refresh button */}
             <button
               onClick={handleManualRefresh}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
               aria-label={t('aria.analyticsDashboard.refreshDashboard')}
             >
               <RefreshCw className="h-4 w-4" />

@@ -340,7 +340,7 @@ export default function FamilyReadingChallengesPage() {
                         </div>
                         <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-4 overflow-hidden">
                           <div
-                            className="bg-lsc-orange h-full transition-all duration-500"
+                            className="bg-lsc-rose h-full transition-all duration-500"
                             style={{
                               width: `${reg.goalMinutes > 0 ? Math.min((reg.minutesRead / reg.goalMinutes) * 100, 100) : 0}%`,
                             }}
@@ -382,7 +382,7 @@ export default function FamilyReadingChallengesPage() {
                         reg.progressPercentage >= 100
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                           : reg.progressPercentage >= 75
-                            ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80'
+                            ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                             : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                       }`}
                     >
@@ -395,7 +395,7 @@ export default function FamilyReadingChallengesPage() {
                       reg.status === 'completed'
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                         : reg.status === 'active'
-                          ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80'
+                          ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                           : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                     }`}
                   >

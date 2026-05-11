@@ -129,7 +129,7 @@ export function BulkActionModal({
             <button
               onClick={onConfirm}
               disabled={isPending}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg"
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg"
             >
               Confirm
             </button>

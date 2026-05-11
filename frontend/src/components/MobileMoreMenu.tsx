@@ -208,8 +208,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     clsx(
       'flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl transition-colors touch-manipulation',
       isActive(path)
-        ? 'bg-lsc-orange/10 text-lsc-orange'
-        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
+        ? 'bg-lsc-rose/10 text-lsc-rose'
+        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10'
     )
 
   return (
@@ -224,8 +224,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
         className={clsx(
           'flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-4 py-2.5 min-w-[48px] sm:min-w-[68px] min-h-[56px] sm:min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation',
           isOpen
-            ? 'text-lsc-orange dark:text-lsc-orange-light'
-            : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
+            ? 'text-lsc-rose dark:text-lsc-rose-light'
+            : 'text-lsc-dark hover:text-lsc-rose dark:text-lsc-cream dark:hover:text-lsc-rose'
         )}
         aria-label={t('navigation.menu')}
         aria-expanded={isOpen}
@@ -288,7 +288,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       haptic.light()
                       handleClose()
                     }}
-                    className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-amber-400 touch-manipulation"
+                    className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-amber-400 touch-manipulation"
                     aria-label={t('common.close')}
                   >
                     <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -300,7 +300,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               <div className="flex flex-wrap gap-2 px-4 pb-3 flex-shrink-0">
                 <Link
                   to="/get-help"
-                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium transition-colors hover:bg-lsc-orange/15 dark:hover:bg-lsc-orange/20 touch-manipulation"
+                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-rose/10 dark:bg-lsc-rose/15 text-lsc-rose dark:text-lsc-rose-light rounded-full text-sm font-medium transition-colors hover:bg-lsc-rose/15 dark:hover:bg-lsc-rose/20 touch-manipulation"
                 >
                   <MessageCircle aria-hidden="true" className="w-4 h-4" />
                   {t('navigation.getHelp')}
@@ -335,7 +335,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   <div className="space-y-2 pb-2">
                     <button
                       onClick={handleSignIn}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl transition-colors"
                     >
                       <LogIn aria-hidden="true" className="w-5 h-5" />
                       <span className="font-medium">{t('navigation.login')}</span>
@@ -517,7 +517,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       haptic.medium()
                       toggleTheme()
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors touch-manipulation"
                     aria-pressed={isDark}
                   >
                     {isDark ? (
@@ -535,7 +535,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       haptic.medium()
                       updateA11ySetting('quietMode', !quietMode)
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors touch-manipulation"
                     aria-pressed={quietMode}
                   >
                     {quietMode ? (
@@ -560,7 +560,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
                   <button
                     onClick={() => setShowLanguages(!showLanguages)}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors touch-manipulation"
                     aria-expanded={showLanguages}
                   >
                     <Globe aria-hidden="true" className="w-5 h-5" />

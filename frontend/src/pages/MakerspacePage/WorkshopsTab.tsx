@@ -32,7 +32,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
   return (
     <div className="space-y-4">
       <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6">
-        <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
+        <p className="text-sm text-lsc-dark dark:text-lsc-rose-light/50">
           <strong>{t('makerspace.allWorkshopsAreFree')}</strong> Registration is required as space is limited.
           Some workshops provide certification for equipment use.
         </p>
@@ -40,7 +40,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
 
       {workshopsLoading ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-rose mb-2" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading workshops...</p>
         </div>
       ) : workshopsData?.items && workshopsData.items.length > 0 ? (
@@ -62,7 +62,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                           : event.skill_level === 'intermediate'
                           ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
-                          : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                          : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
                       }`}
                     >
                       {event.skill_level}
@@ -115,7 +115,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
               {event.max_participants > 0 ? (
                 <button
                   onClick={() => setSelectedEvent(event as unknown as Event)}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap"
+                  className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap"
                 >
                   {event.spots_remaining === 0 ? 'Join Waitlist' : 'Register'}
                 </button>

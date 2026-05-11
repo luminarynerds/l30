@@ -67,8 +67,8 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
               className={clsx(
                 "flex gap-3 p-4 rounded-lg border transition-all border-l-4",
                 isAvailable
-                  ? "border-lsc-border dark:border-earth-700 border-l-green-500 dark:border-l-green-400 hover:border-lsc-orange hover:shadow-md"
-                  : "border-lsc-border/60 dark:border-earth-700/60 border-l-transparent opacity-75 hover:opacity-100 hover:border-lsc-orange hover:shadow-md"
+                  ? "border-lsc-border dark:border-earth-700 border-l-green-500 dark:border-l-green-400 hover:border-lsc-rose hover:shadow-md"
+                  : "border-lsc-border/60 dark:border-earth-700/60 border-l-transparent opacity-75 hover:opacity-100 hover:border-lsc-rose hover:shadow-md"
               )}
             >
               {/* Cover image or icon */}
@@ -96,7 +96,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
               {/* Content */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-start gap-2 mb-1">
-                  <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded-full font-medium flex-shrink-0">
+                  <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark text-lsc-rose dark:text-earth-300 rounded-full font-medium flex-shrink-0">
                     {formatItemType(candidate.item_type)}
                   </span>
                 </div>

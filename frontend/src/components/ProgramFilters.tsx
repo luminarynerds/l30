@@ -70,7 +70,7 @@ export default function ProgramFilters({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={t('placeholder.programFilters.searchByName')}
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/60 focus:outline-none focus:ring-2 focus:ring-lsc-orange text-sm"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/60 focus:outline-none focus:ring-2 focus:ring-lsc-rose text-sm"
             />
             {searchQuery && (
               <button
@@ -96,7 +96,7 @@ export default function ProgramFilters({
             id="program-sort"
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
-            className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange cursor-pointer"
+            className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose cursor-pointer"
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -110,7 +110,7 @@ export default function ProgramFilters({
       <hr className="border-lsc-border dark:border-earth-700" />
 
       <div className="flex items-center gap-2">
-        <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <Filter className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         <h2 className="font-medium text-lsc-dark dark:text-lsc-cream">Filters</h2>
       </div>
 
@@ -124,7 +124,7 @@ export default function ProgramFilters({
             onClick={() => handleActiveChange(false)}
             className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
               !filters.active_only
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-lsc-rose text-white'
                 : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
             }`}
           >
@@ -134,7 +134,7 @@ export default function ProgramFilters({
             onClick={() => handleActiveChange(true)}
             className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
               filters.active_only
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-lsc-rose text-white'
                 : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
             }`}
           >
@@ -153,7 +153,7 @@ export default function ProgramFilters({
             onClick={() => handleTypeChange(null)}
             className={`w-full px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors ${
               !filters.program_type
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-lsc-rose text-white'
                 : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
             }`}
           >
@@ -167,7 +167,7 @@ export default function ProgramFilters({
                 onClick={() => handleTypeChange(type.value)}
                 className={`w-full px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors flex items-center gap-2 ${
                   filters.program_type === type.value
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-lsc-rose text-white'
                     : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
                 }`}
               >
@@ -186,7 +186,7 @@ export default function ProgramFilters({
             onChange({})
             onSearchChange?.('')
           }}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 transition-colors border border-lsc-orange/30 dark:border-lsc-orange-light/30 rounded-lg hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose/80 dark:hover:text-lsc-rose/80 transition-colors border border-lsc-rose/30 dark:border-lsc-rose-light/30 rounded-lg hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10"
         >
           <X className="w-4 h-4" aria-hidden="true" />
           Clear all filters

@@ -135,7 +135,7 @@ function OverdueBar({
       </span>
       <div className="flex-1 h-5 bg-lsc-cream dark:bg-earth-700 rounded overflow-hidden">
         <div
-          className="h-full bg-lsc-orange/80 dark:bg-lsc-orange rounded transition-all"
+          className="h-full bg-lsc-rose/80 dark:bg-lsc-rose rounded transition-all"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -165,7 +165,7 @@ function StatCard({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 md:p-4 shadow-sm">
       <div className="flex items-center gap-2 mb-1">
         <Icon
-          className={`w-4 h-4 ${warn ? "text-red-500 dark:text-red-400" : "text-lsc-orange"}`}
+          className={`w-4 h-4 ${warn ? "text-red-500 dark:text-red-400" : "text-lsc-rose"}`}
         />
         <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
           {label}
@@ -229,7 +229,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
   if (daily.isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -237,7 +237,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
   if (daily.isError) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm text-center">
-        <AlertTriangle className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
+        <AlertTriangle className="w-6 h-6 text-lsc-rose mx-auto mb-2" />
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Failed to load analytics. Try refreshing.
         </p>
@@ -295,14 +295,14 @@ export function CirculationAnalyticsTab(): React.ReactElement {
         {/* Popular Items This Week */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="w-4 h-4 text-lsc-orange" />
+            <TrendingUp className="w-4 h-4 text-lsc-rose" />
             <h3 className="font-serif text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
               Top Items This Week
             </h3>
           </div>
           {popular.isLoading ? (
             <div className="flex justify-center py-4">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : !popular.data?.items?.length ? (
             <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 text-center py-4">
@@ -326,7 +326,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
                       {item.author}
                     </p>
                   </div>
-                  <span className="text-xs font-medium text-lsc-orange tabular-nums shrink-0">
+                  <span className="text-xs font-medium text-lsc-rose tabular-nums shrink-0">
                     {item.checkout_count}x
                   </span>
                 </li>
@@ -338,7 +338,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
         {/* Overdue Breakdown */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <Clock className="w-4 h-4 text-lsc-orange" />
+            <Clock className="w-4 h-4 text-lsc-rose" />
             <h3 className="font-serif text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
               Overdue Breakdown
             </h3>
@@ -350,7 +350,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
           </div>
           {overdue.isLoading ? (
             <div className="flex justify-center py-4">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : overdue.data?.total === 0 ? (
             <p className="text-sm text-green-600 dark:text-green-400 text-center py-4">

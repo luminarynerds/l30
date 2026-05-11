@@ -56,7 +56,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
           </p>
           <Link
             to="/parent-mentors"
-            className="inline-flex items-center gap-2 text-sm font-medium text-sage-700 dark:text-lsc-orange hover:underline"
+            className="inline-flex items-center gap-2 text-sm font-medium text-sage-700 dark:text-lsc-rose hover:underline"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back to Parent Mentors
@@ -75,7 +75,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
       <div className="max-w-lg mx-auto">
         <Link
           to="/parent-mentors"
-          className="inline-flex items-center gap-1.5 text-sm text-sage-700 dark:text-lsc-orange hover:underline mb-6"
+          className="inline-flex items-center gap-1.5 text-sm text-sage-700 dark:text-lsc-rose hover:underline mb-6"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to Parent Mentors
@@ -131,7 +131,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               value={form.babyAge}
               onChange={(e) => handleChange('babyAge', e.target.value)}
               required
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors"
             >
               <option value="">Select...</option>
               <option value="expecting">Expecting</option>
@@ -155,7 +155,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               id="moveTimeline"
               value={form.moveTimeline}
               onChange={(e) => handleChange('moveTimeline', e.target.value)}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors"
             >
               <option value="">Select...</option>
               <option value="less-3m">Less than 3 months ago</option>
@@ -181,7 +181,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               required
               rows={4}
               placeholder={t('placeholder.parentMentorRequest.justSomeoneToTalk')}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors"
             />
           </div>
 
@@ -207,7 +207,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
                     onChange={(e) =>
                       handleChange('contactMethod', e.target.value)
                     }
-                    className="accent-lsc-orange"
+                    className="accent-lsc-rose"
                   />
                   <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {option.label}

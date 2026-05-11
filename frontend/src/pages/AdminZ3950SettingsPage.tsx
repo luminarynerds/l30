@@ -187,7 +187,7 @@ export default function AdminZ3950SettingsPage() {
     return (
       <AdminShell title="Z39.50 Sources">
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       </AdminShell>
     );
@@ -199,14 +199,14 @@ export default function AdminZ3950SettingsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Database className="w-8 h-8 text-lsc-orange" />
+            <Database className="w-8 h-8 text-lsc-rose" />
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Z39.50 Sources
             </h1>
           </div>
           <button
             onClick={openAddModal}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add Source
@@ -235,7 +235,7 @@ export default function AdminZ3950SettingsPage() {
             <button
               onClick={handleSeed}
               disabled={seeding}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
             >
               {seeding ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}
               Seed Default Sources
@@ -305,7 +305,7 @@ export default function AdminZ3950SettingsPage() {
                   <button
                     onClick={() => handleTest(source.id)}
                     disabled={testingId === source.id}
-                    className="p-2 text-earth-600 hover:text-lsc-orange hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+                    className="p-2 text-earth-600 hover:text-lsc-rose hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
                     title="Test Connection"
                   >
                     {testingId === source.id ? (
@@ -317,7 +317,7 @@ export default function AdminZ3950SettingsPage() {
                   {/* Edit */}
                   <button
                     onClick={() => openEditModal(source)}
-                    className="p-2 text-earth-600 hover:text-lsc-orange hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                    className="p-2 text-earth-600 hover:text-lsc-rose hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                     title="Edit"
                   >
                     <Pencil className="w-4 h-4" />
@@ -369,7 +369,7 @@ export default function AdminZ3950SettingsPage() {
                   value={form.name}
                   onChange={(e) => updateField('name', e.target.value)}
                   placeholder={t('placeholder.adminZ3950Settings.egLibraryOfCongress')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               {/* Host + Port */}
@@ -383,7 +383,7 @@ export default function AdminZ3950SettingsPage() {
                     value={form.host}
                     onChange={(e) => updateField('host', e.target.value)}
                     placeholder={t('placeholder.adminZ3950Settings.lx2locgov')}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
                 <div>
@@ -394,7 +394,7 @@ export default function AdminZ3950SettingsPage() {
                     type="number"
                     value={form.port}
                     onChange={(e) => updateField('port', parseInt(e.target.value) || 210)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
               </div>
@@ -408,7 +408,7 @@ export default function AdminZ3950SettingsPage() {
                   value={form.database_name}
                   onChange={(e) => updateField('database_name', e.target.value)}
                   placeholder={t('placeholder.adminZ3950Settings.lcdb')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               {/* Syntax + Encoding */}
@@ -420,7 +420,7 @@ export default function AdminZ3950SettingsPage() {
                   <select
                     value={form.syntax}
                     onChange={(e) => updateField('syntax', e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   >
                     <option value="USMARC">USMARC</option>
                     <option value="MARC21">MARC21</option>
@@ -435,7 +435,7 @@ export default function AdminZ3950SettingsPage() {
                   <select
                     value={form.encoding}
                     onChange={(e) => updateField('encoding', e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   >
                     <option value="UTF-8">UTF-8</option>
                     <option value="MARC-8">MARC-8</option>
@@ -453,7 +453,7 @@ export default function AdminZ3950SettingsPage() {
                   value={form.sru_url || ''}
                   onChange={(e) => updateField('sru_url', e.target.value || null)}
                   placeholder={t('placeholder.adminZ3950Settings.httpslx2locgovsrulcdb')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               {/* Auth */}
@@ -462,7 +462,7 @@ export default function AdminZ3950SettingsPage() {
                   type="checkbox"
                   checked={form.requires_auth}
                   onChange={(e) => updateField('requires_auth', e.target.checked)}
-                  className="w-4 h-4 text-lsc-orange rounded border-lsc-border focus:ring-lsc-orange"
+                  className="w-4 h-4 text-lsc-rose rounded border-lsc-border focus:ring-lsc-rose"
                 />
                 <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Requires Authentication
@@ -478,7 +478,7 @@ export default function AdminZ3950SettingsPage() {
                       type="text"
                       value={form.username || ''}
                       onChange={(e) => updateField('username', e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -489,7 +489,7 @@ export default function AdminZ3950SettingsPage() {
                       type="password"
                       value={form.password || ''}
                       onChange={(e) => updateField('password', e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -503,7 +503,7 @@ export default function AdminZ3950SettingsPage() {
                   value={form.notes || ''}
                   onChange={(e) => updateField('notes', e.target.value)}
                   rows={2}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
             </div>
@@ -518,7 +518,7 @@ export default function AdminZ3950SettingsPage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
               >
                 {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 {editingId ? 'Save Changes' : 'Add Source'}

@@ -31,7 +31,7 @@ function AnalyticsPanel({ analytics }: { analytics: BlogAnalytics }) {
   return (
     <div className="space-y-4 rounded-xl border border-lsc-border dark:border-earth-700 p-4 bg-lsc-white dark:bg-earth-800">
       <div className="flex items-center gap-2 mb-2">
-        <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <BarChart3 className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
           Reading Analytics
         </h2>
@@ -76,7 +76,7 @@ function AnalyticsPanel({ analytics }: { analytics: BlogAnalytics }) {
               {analytics.views_by_day.map((day) => (
                 <div
                   key={day.date}
-                  className="flex-1 bg-lsc-orange/80 hover:bg-lsc-orange rounded-t transition-colors cursor-default relative group"
+                  className="flex-1 bg-lsc-rose/80 hover:bg-lsc-rose rounded-t transition-colors cursor-default relative group"
                   style={{ height: `${Math.max((day.count / maxDayCount) * 100, 4)}%` }}
                   title={`${day.date}: ${day.count} views`}
                 >
@@ -106,7 +106,7 @@ function AnalyticsPanel({ analytics }: { analytics: BlogAnalytics }) {
             <ol className="space-y-1.5">
               {topFive.map((post, i) => (
                 <li key={post.id} className="flex items-center gap-2 text-sm">
-                  <span className="text-xs font-bold text-lsc-orange w-4 text-right">{i + 1}.</span>
+                  <span className="text-xs font-bold text-lsc-rose w-4 text-right">{i + 1}.</span>
                   <span className="truncate flex-1 text-lsc-dark dark:text-lsc-cream">{post.title}</span>
                   <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 tabular-nums">
                     {post.view_count.toLocaleString()} views
@@ -284,7 +284,7 @@ export default function StaffBlogPage(): React.ReactElement {
             onClick={() => setShowAnalytics(!showAnalytics)}
             className={`flex items-center gap-2 px-3 py-2 rounded-2xl border text-sm font-medium transition-colors ${
               showAnalytics
-                ? "border-lsc-orange text-lsc-orange bg-lsc-orange/5"
+                ? "border-lsc-rose text-lsc-rose bg-lsc-rose/5"
                 : "border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60"
             }`}
             aria-label="Toggle analytics"
@@ -294,7 +294,7 @@ export default function StaffBlogPage(): React.ReactElement {
           </button>
           <button
             onClick={() => navigate("/staff/blog/new")}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-2xl font-medium hover:bg-lsc-rose/90 transition-colors"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             New Post
@@ -325,7 +325,7 @@ export default function StaffBlogPage(): React.ReactElement {
               aria-label="Search posts"
             />
           </div>
-          <button type="submit" className="px-4 py-2 bg-lsc-orange text-white rounded-2xl font-medium">
+          <button type="submit" className="px-4 py-2 bg-lsc-rose text-white rounded-2xl font-medium">
             Search
           </button>
         </form>
@@ -344,7 +344,7 @@ export default function StaffBlogPage(): React.ReactElement {
 
       {/* Bulk action bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-orange/30">
+        <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-rose/30">
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
             {selectedIds.size} selected
           </span>
@@ -364,7 +364,7 @@ export default function StaffBlogPage(): React.ReactElement {
           </button>
           <button
             onClick={() => setSelectedIds(new Set())}
-            className="ml-auto text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange"
+            className="ml-auto text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose"
           >
             Clear
           </button>
@@ -386,7 +386,7 @@ export default function StaffBlogPage(): React.ReactElement {
                 <th className="px-4 py-3 w-10">
                   <button onClick={toggleSelectAll} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg" aria-label="Select all">
                     {postsData && selectedIds.size === postsData.items.length ? (
-                      <CheckSquare className="w-4 h-4 text-lsc-orange" />
+                      <CheckSquare className="w-4 h-4 text-lsc-rose" />
                     ) : (
                       <Square className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40" />
                     )}
@@ -411,11 +411,11 @@ export default function StaffBlogPage(): React.ReactElement {
             </thead>
             <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
               {postsData?.items.map((post) => (
-                <tr key={post.id} className={`hover:bg-lsc-cream/30 dark:hover:bg-earth-800/50 ${selectedIds.has(post.id) ? "bg-lsc-orange/5" : ""}`}>
+                <tr key={post.id} className={`hover:bg-lsc-cream/30 dark:hover:bg-earth-800/50 ${selectedIds.has(post.id) ? "bg-lsc-rose/5" : ""}`}>
                   <td className="px-4 py-3">
                     <button onClick={() => toggleSelect(post.id)} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg" aria-label={`Select ${post.title}`}>
                       {selectedIds.has(post.id) ? (
-                        <CheckSquare className="w-4 h-4 text-lsc-orange" />
+                        <CheckSquare className="w-4 h-4 text-lsc-rose" />
                       ) : (
                         <Square className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40" />
                       )}

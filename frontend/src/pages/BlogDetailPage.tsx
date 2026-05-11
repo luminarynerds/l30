@@ -137,7 +137,7 @@ export default function BlogDetailPage(): React.ReactElement {
     return (
       <div className="max-w-3xl mx-auto text-center py-12">
         <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('blog.postNotFound')}</p>
-        <Link to="/blog" className="text-lsc-orange hover:underline mt-2 inline-block">
+        <Link to="/blog" className="text-lsc-rose hover:underline mt-2 inline-block">
           Back to blog
         </Link>
       </div>
@@ -164,7 +164,7 @@ export default function BlogDetailPage(): React.ReactElement {
     <>
       {/* Reading progress bar */}
       <div
-        className="fixed top-0 left-0 h-1 bg-lsc-orange z-50 transition-[width] duration-150"
+        className="fixed top-0 left-0 h-1 bg-lsc-rose z-50 transition-[width] duration-150"
         style={{ width: `${readProgress}%` }}
         role="progressbar"
         aria-valuenow={Math.round(readProgress)}
@@ -177,7 +177,7 @@ export default function BlogDetailPage(): React.ReactElement {
         {/* Back link */}
         <Link
           to="/blog"
-          className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors"
+          className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to blog
@@ -226,7 +226,7 @@ export default function BlogDetailPage(): React.ReactElement {
                 <Link
                   key={tag.id}
                   to={`/blog?tag=${tag.slug}`}
-                  className="px-2.5 py-1 text-xs rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10 transition-colors"
+                  className="px-2.5 py-1 text-xs rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-rose/10 transition-colors"
                 >
                   {tag.name}
                 </Link>
@@ -248,7 +248,7 @@ export default function BlogDetailPage(): React.ReactElement {
           <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mr-1">Share:</span>
           <button
             onClick={handleCopyLink}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/40 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose/40 transition-colors"
             aria-label="Copy link"
           >
             <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -258,7 +258,7 @@ export default function BlogDetailPage(): React.ReactElement {
             href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/40 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose/40 transition-colors"
             aria-label="Share on X"
           >
             <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -268,7 +268,7 @@ export default function BlogDetailPage(): React.ReactElement {
             href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/40 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose/40 transition-colors"
             aria-label="Share on Facebook"
           >
             <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -278,7 +278,7 @@ export default function BlogDetailPage(): React.ReactElement {
             href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/40 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose/40 transition-colors"
             aria-label="Share on LinkedIn"
           >
             <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -286,7 +286,7 @@ export default function BlogDetailPage(): React.ReactElement {
           </a>
           <a
             href={`mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(shareUrl)}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/40 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose/40 transition-colors"
             aria-label="Share via email"
           >
             <Mail className="w-3.5 h-3.5" aria-hidden="true" />
@@ -296,7 +296,7 @@ export default function BlogDetailPage(): React.ReactElement {
 
         {/* TL;DR */}
         {post.tldr && (
-          <aside className="px-5 py-4 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl border-l-4 border-lsc-orange">
+          <aside className="px-5 py-4 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl border-l-4 border-lsc-rose">
             <p className="text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-1">
               Quick version
             </p>
@@ -313,7 +313,7 @@ export default function BlogDetailPage(): React.ReactElement {
                 <li key={h.id} className={h.level === 3 ? "ml-4" : ""}>
                   <a
                     href={`#${h.id}`}
-                    className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+                    className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
                   >
                     {h.text}
                   </a>
@@ -328,8 +328,8 @@ export default function BlogDetailPage(): React.ReactElement {
           className="prose prose-lg dark:prose-invert max-w-none
             prose-headings:font-serif prose-headings:text-lsc-dark dark:prose-headings:text-lsc-cream
             prose-p:text-lsc-dark/80 dark:prose-p:text-lsc-cream/80
-            prose-a:text-lsc-orange hover:prose-a:underline
-            prose-blockquote:border-lsc-orange prose-blockquote:text-lsc-dark/70 dark:prose-blockquote:text-lsc-cream/70
+            prose-a:text-lsc-rose hover:prose-a:underline
+            prose-blockquote:border-lsc-rose prose-blockquote:text-lsc-dark/70 dark:prose-blockquote:text-lsc-cream/70
             prose-code:bg-lsc-cream dark:prose-code:bg-earth-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded"
           dangerouslySetInnerHTML={{ __html: sanitizedBody }}
         />
@@ -393,8 +393,8 @@ export default function BlogDetailPage(): React.ReactElement {
 
         {/* Author bio card */}
         <div className="flex items-start gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700">
-          <div className="w-14 h-14 rounded-full bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
-            <User className="w-7 h-7 text-lsc-orange" />
+          <div className="w-14 h-14 rounded-full bg-lsc-rose/20 flex items-center justify-center flex-shrink-0">
+            <User className="w-7 h-7 text-lsc-rose" />
           </div>
           <div>
             <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{post.author_name}</p>
@@ -411,7 +411,7 @@ export default function BlogDetailPage(): React.ReactElement {
             {prevPost ? (
               <Link
                 to={`/blog/${prevPost.slug}`}
-                className="flex-1 flex items-center gap-2 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 transition-colors"
+                className="flex-1 flex items-center gap-2 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose/40 transition-colors"
               >
                 <ChevronLeft className="w-5 h-5 shrink-0 text-lsc-dark/70" aria-hidden="true" />
                 <div className="min-w-0">
@@ -425,7 +425,7 @@ export default function BlogDetailPage(): React.ReactElement {
             {nextPost ? (
               <Link
                 to={`/blog/${nextPost.slug}`}
-                className="flex-1 flex items-center justify-end gap-2 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 transition-colors text-right"
+                className="flex-1 flex items-center justify-end gap-2 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose/40 transition-colors text-right"
               >
                 <div className="min-w-0">
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Next in series</p>
@@ -446,7 +446,7 @@ export default function BlogDetailPage(): React.ReactElement {
       {showBackToTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="fixed bottom-6 right-6 p-3 rounded-full bg-lsc-orange text-white shadow-lg hover:bg-lsc-orange/90 transition-opacity z-40"
+          className="fixed bottom-6 right-6 p-3 rounded-full bg-lsc-rose text-white shadow-lg hover:bg-lsc-rose/90 transition-opacity z-40"
           aria-label="Back to top"
         >
           <ArrowUp className="w-5 h-5" />

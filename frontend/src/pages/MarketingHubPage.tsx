@@ -72,9 +72,9 @@ export default function MarketingHubPage(): React.ReactElement {
                 aria-controls={`${tablistId}-${tab.id}-panel`}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose ${
                   selected
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-lsc-rose text-white'
                     : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
                 }`}
               >

@@ -197,7 +197,7 @@ export function SandboxPlayer({ content, onComplete }: { content: SandboxContent
           {showHint < content.hints.length && (
             <button
               onClick={() => setShowHint(prev => prev + 1)}
-              className="text-sm text-lsc-orange hover:underline"
+              className="text-sm text-lsc-rose hover:underline"
             >
               {showHint === 0 ? 'Need a hint?' : 'Show another hint'}
             </button>
@@ -220,7 +220,7 @@ export function SandboxPlayer({ content, onComplete }: { content: SandboxContent
       <div className="mt-6 flex gap-3">
         <button
           onClick={checkAnswer}
-          className="flex-1 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:brightness-90 transition-colors"
+          className="flex-1 py-3 bg-lsc-rose text-white rounded-xl font-medium hover:brightness-90 transition-colors"
         >
           Check Answer
         </button>

@@ -45,14 +45,14 @@ export function RosterTab({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             aria-label={t('aria.homeDeliveryVolunteers.searchVolunteers')}
-            className="w-full pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => onStatusFilterChange(e.target.value as VolunteerStatus | '')}
           aria-label={t('homeDeliveryVolunteers.filterVolunteersByStatus')}
-          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
         >
           <option value="">All Statuses</option>
           <option value="active">Active</option>
@@ -65,7 +65,7 @@ export function RosterTab({
 
       {volunteersLoading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : volunteers.length > 0 ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -117,7 +117,7 @@ export function RosterTab({
                   </span>
                 )}
                 {volunteer.training_completed && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light">
                     <CheckCircle className="w-3 h-3" /> Trained
                   </span>
                 )}
@@ -150,7 +150,7 @@ export function RosterTab({
                 </button>
                 <button
                   onClick={() => onOpenHoursModal(volunteer)}
-                  className="flex items-center gap-1 px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
+                  className="flex items-center gap-1 px-2 py-1 text-xs bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded"
                 >
                   <Clock className="w-3 h-3" /> Hours
                 </button>

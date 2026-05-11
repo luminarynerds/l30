@@ -126,7 +126,7 @@ export function EditSubscriptionModal({
             type="submit"
             form="sub-form"
             disabled={saveMutation.isPending}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg disabled:opacity-50"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg disabled:opacity-50"
           >
             {saveMutation.isPending ? 'Saving...' : isEditMode ? 'Save Changes' : 'Create'}
           </button>

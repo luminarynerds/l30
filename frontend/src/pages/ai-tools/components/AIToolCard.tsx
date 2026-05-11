@@ -10,8 +10,8 @@ import type { AITool } from '../data/ai-tools-data'
 function StatusBadge({ status }: { status: AITool['status'] }): React.ReactElement {
   const styles = {
     'available': 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-    'in-library': 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light',
-    'coming-soon': 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light',
+    'in-library': 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
+    'coming-soon': 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
   }
   const labels = {
     'available': 'Available now',
@@ -39,13 +39,13 @@ export default function AIToolCard({ tool, expanded, onToggle }: {
         className="w-full p-5 flex items-start gap-4 text-left"
       >
         <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <tool.icon className={clsx('w-6 h-6', tool.iconColor || 'text-lsc-orange')} />
+          <tool.icon className={clsx('w-6 h-6', tool.iconColor || 'text-lsc-rose')} />
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {tool.name}
           </h2>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light italic mt-0.5">
+          <p className="text-sm text-lsc-rose dark:text-lsc-rose-light italic mt-0.5">
             {tool.tagline}
           </p>
           {tool.summary && (
@@ -68,7 +68,7 @@ export default function AIToolCard({ tool, expanded, onToggle }: {
             {tool.link && (
               <Link
                 to={tool.link}
-                className="inline-flex items-center gap-2 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="inline-flex items-center gap-2 mt-3 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Explore
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />

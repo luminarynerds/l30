@@ -85,7 +85,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
   return (
     <div className={clsx('space-y-8 px-4 py-8 bg-lsc-cream dark:bg-lsc-dark min-h-screen')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
-        <p className="inline-flex items-center rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
+        <p className="inline-flex items-center rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
           Story arc browser
         </p>
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
@@ -111,7 +111,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
               maxLength={1000}
               placeholder={t('placeholder.browseStoryArcs.searchStoryArcsBy')}
               aria-label={t('aria.browseStoryArcs.searchStoryArcs')}
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
             {searchQuery && (
               <Button variant="secondary" size="sm"
@@ -140,11 +140,11 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
               <Link
                 key={arc.name}
                 to={`/catalog?q=${encodeURIComponent(arc.name)}`}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark flex items-start gap-4"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark flex items-start gap-4"
               >
                 {/* Icon */}
-                <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-                  <Zap className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+                <div className="w-12 h-12 rounded-lg bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+                  <Zap className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
                 </div>
 
                 {/* Content */}
@@ -161,7 +161,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
 
                     {/* Crossover Badge */}
                     {arc.isCrossover && (
-                      <span className="text-xs px-3 py-1.5 bg-lsc-orange/10 text-lsc-orange rounded-full font-medium whitespace-nowrap flex-shrink-0 flex items-center gap-1">
+                      <span className="text-xs px-3 py-1.5 bg-lsc-rose/10 text-lsc-rose rounded-full font-medium whitespace-nowrap flex-shrink-0 flex items-center gap-1">
                         <Zap className="w-3 h-3" aria-hidden="true" />
                         Crossover
                       </span>
@@ -184,7 +184,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">No story arcs found</p>
           <p className="text-sm mb-3">Try adjusting your search terms.</p>
-          <Link to="/catalog" className="text-sm font-medium text-lsc-orange hover:underline">
+          <Link to="/catalog" className="text-sm font-medium text-lsc-rose hover:underline">
             Browse all comics in catalog
           </Link>
         </div>

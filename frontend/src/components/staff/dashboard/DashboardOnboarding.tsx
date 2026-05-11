@@ -71,7 +71,7 @@ export default function DashboardOnboarding({ userName, onComplete }: Props) {
               key={opt.id}
               className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                 selectedFunctions.has(opt.id)
-                  ? 'border-lsc-orange bg-lsc-cream/50 dark:bg-lsc-brown/30 dark:border-lsc-orange-light'
+                  ? 'border-lsc-rose bg-lsc-cream/50 dark:bg-lsc-brown/30 dark:border-lsc-rose-light'
                   : 'border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-lsc-brown/20'
               }`}
             >
@@ -100,7 +100,7 @@ export default function DashboardOnboarding({ userName, onComplete }: Props) {
               key={opt.id}
               className={`block p-3 rounded-xl border cursor-pointer transition-colors text-center ${
                 selectedTone === opt.id
-                  ? 'border-lsc-orange bg-lsc-cream/50 dark:bg-lsc-brown/30 dark:border-lsc-orange-light'
+                  ? 'border-lsc-rose bg-lsc-cream/50 dark:bg-lsc-brown/30 dark:border-lsc-rose-light'
                   : 'border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-lsc-brown/20'
               }`}
             >
@@ -128,7 +128,7 @@ export default function DashboardOnboarding({ userName, onComplete }: Props) {
         <button
           onClick={handleSubmit}
           disabled={selectedFunctions.size === 0}
-          className="px-5 py-2 text-sm font-medium rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="px-5 py-2 text-sm font-medium rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           Done
         </button>

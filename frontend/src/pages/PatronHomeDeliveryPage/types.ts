@@ -56,7 +56,7 @@ export function statusBadge(status: string): string {
     case 'waitlisted':
     case 'paused':
     case 'packed':
-      return `${base} bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light`
+      return `${base} bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light`
     case 'out_for_delivery':
       return `${base} bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300`
     default:

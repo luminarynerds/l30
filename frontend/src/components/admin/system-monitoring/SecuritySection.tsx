@@ -140,19 +140,19 @@ export function SecuritySection({ onBack }: SecuritySectionProps) {
           <SettingsCard title="Password Policy Summary" icon={Lock}>
             <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-2">
               <div className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <Info className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                 <span>Minimum length: <strong>{config.password_min_length}</strong> characters</span>
               </div>
               <div className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <Info className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                 <span>Account locks after <strong>{config.max_login_attempts}</strong> failed attempts for <strong>{config.lockout_duration_minutes}</strong> minutes</span>
               </div>
               <div className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <Info className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                 <span>Sessions expire after <strong>{config.access_token_expire_minutes}</strong> minutes of inactivity</span>
               </div>
               <div className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <Info className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                 <span>{t('admin.adminSecuritySettings.usersMustReLoginAfter')} <strong>{config.refresh_token_expire_days}</strong> days</span>
               </div>
             </div>

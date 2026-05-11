@@ -37,7 +37,7 @@ export function ConfigTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -72,7 +72,7 @@ export function ConfigTab() {
         <button
           onClick={() => save()}
           disabled={saving || !dirty}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm"
         >
           {saving ? (
             <><Loader2 className="w-4 h-4 motion-safe:animate-spin" /> Saving...</>

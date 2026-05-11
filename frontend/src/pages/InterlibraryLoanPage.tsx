@@ -59,17 +59,17 @@ import { t } from '@/i18n'
 
 const STATUS_COLORS: Record<ILLRequestStatus, string> = {
   pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  searching: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
-  located: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
+  searching: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
+  located: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
   not_found: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   submitted: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-  in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   received: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400',
   checked_out: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   returned: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  return_in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  return_in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   lost: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -536,7 +536,7 @@ function StaffRequestRow({
           {request.status === 'approved' && (
             <button
               onClick={() => advanceStatus('in_transit')}
-              className="p-1 rounded text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:hover:bg-earth-800/30"
+              className="p-1 rounded text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-50 dark:hover:bg-earth-800/30"
               title="Mark as shipped"
             >
               <Truck className="w-4 h-4" />
@@ -592,7 +592,7 @@ function StaffRequestRow({
           {request.status === 'returned' && (
             <button
               onClick={() => advanceStatus('return_in_transit')}
-              className="p-1 rounded text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:hover:bg-earth-800/30"
+              className="p-1 rounded text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-50 dark:hover:bg-earth-800/30"
               title={t('interlibraryLoan.shipBackToLender')}
             >
               <Truck className="w-4 h-4" />

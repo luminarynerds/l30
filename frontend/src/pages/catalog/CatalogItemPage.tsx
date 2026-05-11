@@ -369,7 +369,7 @@ export default function CatalogItemPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]" role="status" aria-label={t('aria.catalogItem.loadingItemDetails')}>
-        <div className="flex flex-col items-center gap-3"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Loading item details...</p></div>
+        <div className="flex flex-col items-center gap-3"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" /><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Loading item details...</p></div>
       </div>
     )
   }
@@ -386,7 +386,7 @@ export default function CatalogItemPage(): React.ReactElement {
         </p>
         <Link
           to="/catalog"
-          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Catalog
@@ -402,7 +402,7 @@ export default function CatalogItemPage(): React.ReactElement {
         {canGoBack ? (
           <button
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline"
           >
             <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             Back to results
@@ -410,7 +410,7 @@ export default function CatalogItemPage(): React.ReactElement {
         ) : (
           <Link
             to="/catalog"
-            className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline"
           >
             <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             Back to Catalog
@@ -444,7 +444,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 <Link
                   key={alt.id}
                   to={`/catalog/${alt.id}`}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-rose transition-colors"
                 >
                   {alt.label}
                   {alt.status === 'available' && <CircleCheck className="w-3 h-3 text-green-600 dark:text-green-400" aria-hidden="true" />}
@@ -459,9 +459,9 @@ export default function CatalogItemPage(): React.ReactElement {
               onClick={handleSpeak}
               className={clsx(
                 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
-                'border border-lsc-border dark:border-earth-700 hover:border-lsc-orange',
+                'border border-lsc-border dark:border-earth-700 hover:border-lsc-rose',
                 isSpeaking
-                  ? 'bg-lsc-orange/10 text-lsc-orange border-lsc-orange'
+                  ? 'bg-lsc-rose/10 text-lsc-rose border-lsc-rose'
                   : 'text-lsc-dark dark:text-lsc-cream'
               )}
               aria-label={isSpeaking ? 'Stop reading aloud' : 'Read this page aloud'}
@@ -580,7 +580,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 <div className="relative" ref={shelfDropdownRef}>
                   <button
                     onClick={() => setShowShelfDropdown(!showShelfDropdown)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-rose transition-colors"
                     aria-haspopup="listbox"
                     aria-expanded={showShelfDropdown}
                     aria-label={readingStatus.currentStatus ? `Current shelf: ${readingStatus.SHELF_LABELS[readingStatus.currentStatus.status]}. Change shelf` : 'Add to shelf'}
@@ -605,7 +605,7 @@ export default function CatalogItemPage(): React.ReactElement {
                           className={clsx(
                             'w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors',
                             readingStatus.currentStatus?.status === value
-                              ? 'text-lsc-orange font-semibold'
+                              ? 'text-lsc-rose font-semibold'
                               : 'text-lsc-dark dark:text-lsc-cream'
                           )}
                           onClick={() => {
@@ -664,8 +664,8 @@ export default function CatalogItemPage(): React.ReactElement {
                             className={clsx(
                               'w-6 h-6 transition-colors',
                               isFilled
-                                ? 'text-lsc-orange fill-lsc-orange'
-                                : 'text-earth-300 dark:text-earth-600 hover:text-lsc-orange/40'
+                                ? 'text-lsc-rose fill-lsc-rose'
+                                : 'text-earth-300 dark:text-earth-600 hover:text-lsc-rose/40'
                             )}
                             aria-hidden="true"
                           />
@@ -683,13 +683,13 @@ export default function CatalogItemPage(): React.ReactElement {
                       Clear
                     </button>
                   )}
-                  {reviews.isSubmitting && <span className="text-xs text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-pulse">Saving...</span>}
+                  {reviews.isSubmitting && <span className="text-xs text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-pulse">Saving...</span>}
                 </div>
 
                 {/* Aggregate Rating */}
                 {reviews.aggregate.rating_count > 0 && (
                   <div className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <Star className="w-4 h-4 text-lsc-orange fill-lsc-orange" aria-hidden="true" />
+                    <Star className="w-4 h-4 text-lsc-rose fill-lsc-rose" aria-hidden="true" />
                     <span>{reviews.aggregate.average_rating}</span>
                     {!noFOMO && <span>({reviews.aggregate.rating_count} rating{reviews.aggregate.rating_count !== 1 ? 's' : ''})</span>}
                   </div>
@@ -741,8 +741,8 @@ export default function CatalogItemPage(): React.ReactElement {
       {isFeatureEnabled('ill_enabled') && ['withdrawn', 'lost', 'missing', 'damaged_withdrawn'].includes(item.status) && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8 border border-lsc-border/60 dark:border-earth-700/80">
           <div className="flex items-start gap-4">
-            <div className="flex-shrink-0 w-10 h-10 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
-              <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <div className="flex-shrink-0 w-10 h-10 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center">
+              <Library className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             </div>
             <div className="flex-1 min-w-0">
               <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -753,7 +753,7 @@ export default function CatalogItemPage(): React.ReactElement {
               </p>
               <Link
                 to={`/interlibrary-loan?title=${encodeURIComponent(item.title)}${item.author ? `&author=${encodeURIComponent(item.author)}` : ''}${item.isbn ? `&isbn=${encodeURIComponent(item.isbn)}` : ''}`}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
               >
                 <Library className="w-4 h-4" aria-hidden="true" />
                 {t('catalogItem.illPrompt.requestButton')}
@@ -780,7 +780,7 @@ export default function CatalogItemPage(): React.ReactElement {
       {/* Similar items section */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1 flex items-center gap-2">
-          <BookMarked aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <BookMarked aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           You May Also Like
         </h2>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4">Available items are highlighted</p>
@@ -798,7 +798,7 @@ export default function CatalogItemPage(): React.ReactElement {
               <Link
                 key={m.slug}
                 to={`/catalog/mood/${m.slug}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 hover:border-lsc-orange/50 hover:text-lsc-orange transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 hover:border-lsc-rose/50 hover:text-lsc-rose transition-colors"
               >
                 <MoodIcon name={
                   m.slug === 'quiet' ? 'CloudSun' :
@@ -818,7 +818,7 @@ export default function CatalogItemPage(): React.ReactElement {
       {reviews.staffReviews.length > 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <Star aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <Star aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             Staff Reviews
           </h2>
           <div className="space-y-4">
@@ -832,7 +832,7 @@ export default function CatalogItemPage(): React.ReactElement {
                         className={clsx(
                           'w-4 h-4',
                           (review.rating ?? 0) >= s
-                            ? 'text-lsc-orange fill-lsc-orange'
+                            ? 'text-lsc-rose fill-lsc-rose'
                             : 'text-earth-300 dark:text-earth-600'
                         )}
                         aria-hidden="true"
@@ -895,7 +895,7 @@ export default function CatalogItemPage(): React.ReactElement {
               <button
                 onClick={item.item_type === 'ebook' && item.status === 'available' ? handleBorrowEbook : () => itemActions.setShowHoldModal(true)}
                 disabled={!user || !token || isBorrowing}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 {item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
               </button>

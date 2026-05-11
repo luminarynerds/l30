@@ -74,12 +74,12 @@ export default function StaffDirectoryPage() {
                 value={localSearchQuery}
                 onChange={(e) => setLocalSearchQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-cream dark:border-lsc-brown/50 bg-lsc-white dark:bg-lsc-brown/20 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-cream dark:border-lsc-brown/50 bg-lsc-white dark:bg-lsc-brown/20 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
             <button
               onClick={handleSearch}
-              className="px-6 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors font-medium"
+              className="px-6 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors font-medium"
             >
               Search
             </button>
@@ -95,7 +95,7 @@ export default function StaffDirectoryPage() {
                 <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Staff Members
                 </h2>
-                <span className="text-xs px-2 py-1 bg-lsc-orange/20 dark:bg-lsc-orange/30 text-lsc-orange rounded">
+                <span className="text-xs px-2 py-1 bg-lsc-rose/20 dark:bg-lsc-rose/30 text-lsc-rose rounded">
                   {totalStaff}
                 </span>
               </div>
@@ -159,7 +159,7 @@ export default function StaffDirectoryPage() {
                           <span className="font-medium">Email:</span>{' '}
                           <a
                             href={`mailto:${selectedStaff.email}`}
-                            className="text-lsc-orange hover:underline"
+                            className="text-lsc-rose hover:underline"
                           >
                             {selectedStaff.email}
                           </a>
@@ -205,7 +205,7 @@ export default function StaffDirectoryPage() {
                           {selectedStaff.permissions.map((perm) => (
                             <span
                               key={perm}
-                              className="inline-block px-3 py-1 bg-lsc-orange/20 dark:bg-lsc-orange/30 text-lsc-dark dark:text-lsc-cream text-xs rounded-full font-medium"
+                              className="inline-block px-3 py-1 bg-lsc-rose/20 dark:bg-lsc-rose/30 text-lsc-dark dark:text-lsc-cream text-xs rounded-full font-medium"
                             >
                               {perm}
                             </span>

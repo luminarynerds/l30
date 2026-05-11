@@ -37,7 +37,7 @@ const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, statsLoading }) 
           <>
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-                <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <Users className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               </div>
               <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                 Total Users

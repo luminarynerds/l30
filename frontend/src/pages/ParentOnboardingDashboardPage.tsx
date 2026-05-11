@@ -94,7 +94,7 @@ export default function ParentOnboardingDashboardPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -146,7 +146,7 @@ export default function ParentOnboardingDashboardPage() {
         <StatCard
           label={t('Active Families')}
           value={dashboard.active_families}
-          icon={<Users className="w-5 h-5 text-lsc-orange" />}
+          icon={<Users className="w-5 h-5 text-lsc-rose" />}
         />
         <StatCard
           label={t('Upcoming Sessions')}
@@ -214,7 +214,7 @@ export default function ParentOnboardingDashboardPage() {
                       <StatusBadge status={session.status} />
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />
                 </Link>
               ))}
             </div>
@@ -284,7 +284,7 @@ export default function ParentOnboardingDashboardPage() {
             {dashboard.upcoming_visits.map((visit: ParentHomeVisit) => (
               <div
                 key={visit.id}
-                className="p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/30 transition-colors"
+                className="p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-rose/30 transition-colors"
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">

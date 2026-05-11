@@ -135,7 +135,7 @@ export default function SiteSearchPage(): React.ReactElement {
                 {' '}<button
                   type="button"
                   onClick={() => setTypeFilter('')}
-                  className="ml-1 text-lsc-orange hover:underline"
+                  className="ml-1 text-lsc-rose hover:underline"
                 >
                   clear
                 </button>
@@ -151,7 +151,7 @@ export default function SiteSearchPage(): React.ReactElement {
           <button
             type="button"
             onClick={() => applySuggestion(result.did_you_mean!)}
-            className="font-semibold text-lsc-orange hover:underline"
+            className="font-semibold text-lsc-rose hover:underline"
           >
             {result.did_you_mean}
           </button>
@@ -191,7 +191,7 @@ export default function SiteSearchPage(): React.ReactElement {
                     onClick={() => setTypeFilter('')}
                     className={`w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-sm transition ${
                       !activeType
-                        ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
+                        ? 'bg-lsc-rose/10 text-lsc-rose font-medium'
                         : 'text-lsc-brown/80 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700'
                     }`}
                   >
@@ -208,7 +208,7 @@ export default function SiteSearchPage(): React.ReactElement {
                       onClick={() => setTypeFilter(type)}
                       className={`w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-sm transition ${
                         activeType === type
-                          ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
+                          ? 'bg-lsc-rose/10 text-lsc-rose font-medium'
                           : 'text-lsc-brown/80 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700'
                       }`}
                     >
@@ -232,7 +232,7 @@ export default function SiteSearchPage(): React.ReactElement {
                 <ul className="list-disc list-inside space-y-1">
                   <li>Check your spelling or use different keywords</li>
                   <li>Use fewer or broader search terms</li>
-                  <li><Link to="/catalog" className="text-lsc-orange hover:underline">Browse the catalog</Link> directly</li>
+                  <li><Link to="/catalog" className="text-lsc-rose hover:underline">Browse the catalog</Link> directly</li>
                 </ul>
               </div>
             ) : (
@@ -241,10 +241,10 @@ export default function SiteSearchPage(): React.ReactElement {
                   to={item.url}
                   key={item.id}
                   onClick={() => handleResultClick(item, index)}
-                  className="block rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-4 hover:border-lsc-orange/60 hover:shadow-sm transition"
+                  className="block rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-4 hover:border-lsc-rose/60 hover:shadow-sm transition"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="mt-0.5 text-lsc-orange">
+                    <span className="mt-0.5 text-lsc-rose">
                       {item.entity_type === 'ebook' ? <Library className="w-4 h-4" aria-hidden="true" /> :
                        item.entity_type === 'catalog' ? <BookOpen className="w-4 h-4" aria-hidden="true" /> :
                        item.entity_type === 'event' ? <Calendar className="w-4 h-4" aria-hidden="true" /> :
@@ -255,7 +255,7 @@ export default function SiteSearchPage(): React.ReactElement {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="font-serif text-base font-semibold text-lsc-brown dark:text-lsc-cream">{item.title}</h2>
-                        <span className="text-xs uppercase tracking-wide px-2 py-0.5 rounded bg-lsc-orange/10 text-lsc-orange">
+                        <span className="text-xs uppercase tracking-wide px-2 py-0.5 rounded bg-lsc-rose/10 text-lsc-rose">
                           {ENTITY_LABEL[item.entity_type] ?? item.entity_type}
                         </span>
                       </div>

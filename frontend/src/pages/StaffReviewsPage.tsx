@@ -20,7 +20,7 @@ function StarRating({ rating }: { rating: number }) {
           className={clsx(
             'w-4 h-4',
             star <= rating
-              ? 'fill-lsc-orange text-lsc-orange dark:fill-lsc-orange-light dark:text-lsc-orange-light'
+              ? 'fill-lsc-rose text-lsc-rose dark:fill-lsc-rose-light dark:text-lsc-rose-light'
               : 'fill-none text-earth-300 dark:text-earth-600',
           )}
           aria-hidden="true"
@@ -44,7 +44,7 @@ export default function StaffReviewsPage() {
     <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
-        <Star className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <Star className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Reviews</h1>
       </div>
 
@@ -87,7 +87,7 @@ export default function StaffReviewsPage() {
                     <div className="flex-1 min-w-0">
                       <Link
                         to={`/catalog/${review.catalog_item_id}`}
-                        className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light line-clamp-2"
+                        className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light line-clamp-2"
                       >
                         {item?.title ?? 'Unknown Title'}
                       </Link>
@@ -123,7 +123,7 @@ export default function StaffReviewsPage() {
                       )}
                       <Link
                         to={`/catalog/${review.catalog_item_id}`}
-                        className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline ml-auto"
+                        className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline ml-auto"
                         aria-label={`Read more about ${review.title}`}
                       >
                         Read more

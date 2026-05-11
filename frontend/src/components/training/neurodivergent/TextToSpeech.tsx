@@ -83,7 +83,7 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
     <div className="flex items-center gap-2">
       <button
         onClick={isPlaying ? (isPaused ? resume : pause) : speak}
-        className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose transition-colors"
         aria-label={isPlaying ? (isPaused ? 'Resume' : 'Pause') : 'Play'}
       >
         {isPlaying ? (

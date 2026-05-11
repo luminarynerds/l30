@@ -129,14 +129,18 @@ export interface ForYouFeedResponse {
 
 // ==================== Follows (stubbed) ====================
 
+// STUBBED: no-op (indie backend removed)
 export async function followAuthor(_authorId: number): Promise<void> {}
 
+// STUBBED: no-op (indie backend removed)
 export async function unfollowAuthor(_authorId: number): Promise<void> {}
 
+// STUBBED: returns false (indie backend removed)
 export async function getFollowStatus(_authorId: number): Promise<{ following: boolean }> {
   return { following: false }
 }
 
+// STUBBED: returns 0 (indie backend removed)
 export async function getFollowerCount(_authorId: number): Promise<{ count: number }> {
   return { count: 0 }
 }
@@ -190,30 +194,37 @@ export async function getFavoriteStatus(ebookId: number): Promise<{ favorited: b
   const result = await getBookmarkStatus(ebookId)
   return { favorited: result.bookmarked }
 }
+// STUBBED: returns 0 (indie backend removed)
 export async function getFavoriteCount(_ebookId: number): Promise<{ count: number }> {
   return { count: 0 }
 }
 
 // ==================== Reading Lists (stubbed) ====================
 
+// STUBBED: returns empty list (indie backend removed)
 export async function getMyReadingLists(): Promise<ReadingListResponse[]> {
   return []
 }
 
+// STUBBED: no-op (indie backend removed)
 export async function addToReadingList(_listId: number, _ebookId: number): Promise<void> {}
 
 // ==================== Author Updates (stubbed) ====================
 
+// STUBBED: returns empty list (indie backend removed)
 export async function getAuthorUpdates(_authorId: number): Promise<AuthorUpdateResponse[]> {
   return []
 }
 
+// STUBBED: no-op (indie backend removed)
 export async function reactToUpdate(_updateId: number): Promise<void> {}
 
+// STUBBED: no-op (indie backend removed)
 export async function unreactToUpdate(_updateId: number): Promise<void> {}
 
 // ==================== Discovery (stubbed) ====================
 
+// STUBBED: returns empty list (indie backend removed)
 export async function getEditorialFeatures(_page?: number, _typeSlug?: string): Promise<EditorialFeatureResponse[]> {
   return []
 }
@@ -233,6 +244,7 @@ export async function getForYouFeed(page?: number): Promise<ForYouFeedResponse> 
   }
 }
 
+// STUBBED: returns empty defaults (indie backend removed)
 export async function getHappeningNow(): Promise<HappeningNowResponse> {
   return {
     events: [],

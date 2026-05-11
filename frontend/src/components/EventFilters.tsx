@@ -73,15 +73,15 @@ function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveF
     <div className="border-b border-lsc-border/50 dark:border-earth-700/50 last:border-b-0">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between py-2 text-left focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-inset rounded-lg"
+        className="w-full flex items-center justify-between py-2 text-left focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-inset rounded-lg"
         aria-expanded={isExpanded}
         aria-controls={sectionId}
       >
         <div className="flex items-center gap-2">
-          <span className="text-lsc-orange dark:text-lsc-orange-light">{icon}</span>
+          <span className="text-lsc-rose dark:text-lsc-rose-light">{icon}</span>
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{title}</span>
           {hasActiveFilter && (
-            <span className="w-2 h-2 rounded-full bg-lsc-orange motion-safe:animate-pulse" aria-label={t('aria.eventFilters.filterActive')} />
+            <span className="w-2 h-2 rounded-full bg-lsc-rose motion-safe:animate-pulse" aria-label={t('aria.eventFilters.filterActive')} />
           )}
         </div>
         <ChevronDown
@@ -183,16 +183,16 @@ export default function EventFilters({
       <div className="flex items-center justify-between">
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 rounded-lg"
+          className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1 rounded-lg"
           aria-expanded={!isCollapsed}
           aria-controls="event-filters-body"
         >
-          <Filter className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <Filter className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {t('events.filters.title')}
           </h2>
           {activeFilterCount > 0 && (
-            <span className="px-2 py-0.5 text-xs bg-lsc-orange text-white rounded-full">
+            <span className="px-2 py-0.5 text-xs bg-lsc-rose text-white rounded-full">
               {activeFilterCount}
             </span>
           )}
@@ -204,7 +204,7 @@ export default function EventFilters({
         {activeFilterCount > 0 && !isCollapsed && (
           <button
             onClick={handleClearFilters}
-            className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 font-medium flex items-center gap-1"
+            className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose/80 font-medium flex items-center gap-1"
           >
             <X className="w-4 h-4" />
             {t('events.filters.clearAll')}
@@ -217,7 +217,7 @@ export default function EventFilters({
       {activeFilterCount > 0 && (
         <div className="flex flex-wrap gap-2 pb-2 border-b border-lsc-border/50 dark:border-earth-700/50">
           {filters.search && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light">
               <Search className="w-3 h-3" aria-hidden="true" />
               "{filters.search}"
               <button
@@ -280,7 +280,7 @@ export default function EventFilters({
           aria-label={t('events.filters.searchPlaceholder')}
           value={filters.search || ''}
           onChange={(e) => handleSearchChange(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
         />
         {filters.search && (
           <button

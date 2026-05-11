@@ -47,7 +47,7 @@ const guides: Guide[] = [
     description: 'Connect your phone, tablet, or laptop to the library printers and print wirelessly.',
     href: '/guides/wireless-printing',
     icon: <Printer className="w-6 h-6" />,
-    color: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+    color: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light',
   },
   {
     title: 'Check Print Jobs',
@@ -68,7 +68,7 @@ const guides: Guide[] = [
     description: 'Get your email working on your iPhone or Android phone so you never miss a message.',
     href: '/guides/email-on-phone',
     icon: <Smartphone className="w-6 h-6" />,
-    color: 'bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light',
+    color: 'bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light',
   },
   {
     title: 'WiFi Troubleshooting',
@@ -102,7 +102,7 @@ export default function GuidesIndexPage(): React.ReactElement {
     >
       <div className="max-w-4xl mx-auto">
         <div className="bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 mb-8 flex items-start gap-4">
-          <BookOpen className="w-6 h-6 text-lsc-orange flex-shrink-0 mt-0.5" />
+          <BookOpen className="w-6 h-6 text-lsc-rose flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-lsc-dark dark:text-lsc-cream font-medium">{t('guidesIndex.noTechExperienceNeeded')}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -116,21 +116,21 @@ export default function GuidesIndexPage(): React.ReactElement {
             <Link
               key={guide.href}
               to={guide.href}
-              className="group block bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all hover:shadow-md"
+              className="group block bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 hover:border-lsc-rose dark:hover:border-lsc-rose transition-all hover:shadow-md"
             >
               <div className="flex items-start gap-4">
                 <div className={`flex-shrink-0 w-11 h-11 rounded-lg flex items-center justify-center ${guide.color}`}>
                   {guide.icon}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
                     {guide.title}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={guide.description}>
                     {guide.description}
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all flex-shrink-0 mt-1" />
+                <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose group-hover:translate-x-0.5 transition-all flex-shrink-0 mt-1" />
               </div>
             </Link>
           ))}
@@ -139,7 +139,7 @@ export default function GuidesIndexPage(): React.ReactElement {
         <div className="mt-8 text-center">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             Need help with something not listed here?{' '}
-            <Link to="/tech" className="text-lsc-orange hover:underline font-medium">
+            <Link to="/tech" className="text-lsc-rose hover:underline font-medium">
               Visit our Tech Support page
             </Link>{' '}
             or ask at any service desk.

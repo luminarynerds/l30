@@ -21,7 +21,7 @@ export default function RepCard({ rep, isSelected, onSelect }: RepCardProps): Re
     <div
       className={`bg-lsc-white dark:bg-earth-800 rounded-xl border p-5 cursor-pointer transition-shadow hover:shadow-md ${
         isSelected
-          ? 'border-lsc-orange dark:border-lsc-orange ring-2 ring-lsc-orange/30'
+          ? 'border-lsc-rose dark:border-lsc-rose ring-2 ring-lsc-rose/30'
           : 'border-lsc-border dark:border-earth-700'
       }`}
       onClick={() => onSelect(rep)}
@@ -48,7 +48,7 @@ export default function RepCard({ rep, isSelected, onSelect }: RepCardProps): Re
             />
           ) : null}
           <div
-            className={`w-12 h-12 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 items-center justify-center text-lsc-orange dark:text-lsc-orange-light font-bold text-sm ${
+            className={`w-12 h-12 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 items-center justify-center text-lsc-rose dark:text-lsc-rose-light font-bold text-sm ${
               rep.photoUrl ? 'hidden' : 'flex'
             }`}
             aria-hidden="true"
@@ -74,7 +74,7 @@ export default function RepCard({ rep, isSelected, onSelect }: RepCardProps): Re
             {phone && (
               <a
                 href={`tel:${phone}`}
-                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
                 onClick={(e) => e.stopPropagation()}
                 aria-label={`Call ${rep.name} at ${phone}`}
               >
@@ -85,7 +85,7 @@ export default function RepCard({ rep, isSelected, onSelect }: RepCardProps): Re
             {email && (
               <a
                 href={`mailto:${email}`}
-                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
                 onClick={(e) => e.stopPropagation()}
                 aria-label={`Email ${rep.name}`}
               >
@@ -98,7 +98,7 @@ export default function RepCard({ rep, isSelected, onSelect }: RepCardProps): Re
                 href={website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
                 onClick={(e) => e.stopPropagation()}
                 aria-label={`Visit ${rep.name}'s website`}
               >
@@ -111,7 +111,7 @@ export default function RepCard({ rep, isSelected, onSelect }: RepCardProps): Re
       </div>
 
       {isSelected && (
-        <p className="mt-3 text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+        <p className="mt-3 text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
           Selected for letter composition
         </p>
       )}

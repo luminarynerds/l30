@@ -55,9 +55,9 @@ export function HoursModal({
 
           {hoursData ? (
             <div>
-              <div className="p-3 bg-lsc-orange/10 rounded-lg mb-4">
+              <div className="p-3 bg-lsc-rose/10 rounded-lg mb-4">
                 <p className="text-center">
-                  <span className="text-3xl font-bold text-lsc-orange">{hoursData.total_hours}</span>
+                  <span className="text-3xl font-bold text-lsc-rose">{hoursData.total_hours}</span>
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">total hours</span>
                 </p>
               </div>
@@ -91,7 +91,7 @@ export function HoursModal({
             </div>
           ) : (
             <div className="flex justify-center py-4">
-              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           )}
 

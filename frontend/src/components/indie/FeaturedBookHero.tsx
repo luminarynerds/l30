@@ -87,7 +87,7 @@ export default function FeaturedBookHero({
           {/* Top row: badges */}
           <div className="flex flex-wrap items-center gap-3">
             {/* Featured badge */}
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-lsc-orange px-3 py-1 text-xs font-bold text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-lsc-rose px-3 py-1 text-xs font-bold text-white">
               <Star className="h-3.5 w-3.5" aria-hidden="true" />
               Featured
             </span>
@@ -113,7 +113,7 @@ export default function FeaturedBookHero({
           <h2 className="max-w-2xl text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream md:text-3xl">
             <Link
               to={`/indie/book/${book.slug || generateSlug(book.title, book.id)}`}
-              className="hover:text-lsc-orange transition-colors"
+              className="hover:text-lsc-rose transition-colors"
             >
               {book.title}
             </Link>
@@ -124,7 +124,7 @@ export default function FeaturedBookHero({
             by{' '}
             <Link
               to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id ?? 0)}`}
-              className="font-medium text-lsc-orange underline hover:text-lsc-orange/80"
+              className="font-medium text-lsc-rose underline hover:text-lsc-rose/80"
             >
               {book.author_pen_name}
             </Link>
@@ -157,7 +157,7 @@ export default function FeaturedBookHero({
               <Link
                 to={`/indie/book/${book.slug || generateSlug(book.title, book.id)}`}
                 aria-label={`Borrow ${book.title}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-lsc-orange px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+                className="inline-flex items-center gap-2 rounded-xl bg-lsc-rose px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
               >
                 <BookMarked className="h-4 w-4" aria-hidden="true" />
                 Borrow

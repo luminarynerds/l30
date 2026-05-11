@@ -117,7 +117,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -145,7 +145,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             </div>
             <button
               onClick={fetchData}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw aria-hidden="true" className="w-4 h-4" />
               Refresh
@@ -157,31 +157,31 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             <div className="grid md:grid-cols-4 gap-4">
               <div>
                 <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                  <Calendar className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                   Start Date
                 </label>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               <div>
                 <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                  <Calendar className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                   End Date
                 </label>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               <div>
                 <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  <MapPin className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                  <MapPin className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                   Location
                 </label>
                 <input
@@ -190,13 +190,13 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                   aria-label={t('aria.lostDamagedReports.filterByLocation')}
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               <div className="flex items-end gap-2">
                 <button
                   onClick={handleApplyFilters}
-                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium"
+                  className="flex-1 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
                 >
                   Apply
                 </button>
@@ -258,11 +258,11 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-                    <DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                    <DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                   </div>
                   <div>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Waived</p>
-                    <p className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    <p className="text-lg font-bold text-lsc-rose dark:text-lsc-rose-light">
                       {formatMoney(financialSummary.total_waived)}
                     </p>
                   </div>
@@ -286,7 +286,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-                    <BarChart3 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                    <BarChart3 aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                   </div>
                   <div>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Collection Rate</p>
@@ -305,12 +305,12 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <DollarSign className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                  <DollarSign className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                   Charges by Type
                 </h2>
                 <button
                   onClick={() => chargesByType && exportToCSV([chargesByType], "charges-by-type.csv")}
-                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose flex items-center gap-1"
                   aria-label={t('lostDamagedReports.exportChargesByTypeTo')}
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
@@ -354,7 +354,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             {/* Inventory Summary */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                <Package aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                <Package aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
                 Inventory Summary
               </h2>
               {inventorySummary && (
@@ -392,12 +392,12 @@ export default function LostDamagedReportsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                <BarChart3 className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                 Lost Items by Category
               </h2>
               <button
                 onClick={() => exportToCSV(lostByCategory, "lost-by-category.csv")}
-                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose flex items-center gap-1"
                 aria-label={t('lostDamagedReports.exportLostItemsByCategory')}
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
@@ -438,12 +438,12 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                  <MapPin className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                   Lost Items by Location
                 </h2>
                 <button
                   onClick={() => exportToCSV(lostByLocation, "lost-by-location.csv")}
-                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose flex items-center gap-1"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
@@ -470,12 +470,12 @@ export default function LostDamagedReportsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                <TrendingUp className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                 Monthly Trends
               </h2>
               <button
                 onClick={() => exportToCSV(monthlyTrend, "monthly-trend.csv")}
-                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose flex items-center gap-1"
                 aria-label={t('lostDamagedReports.exportMonthlyTrendsToCsv')}
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
@@ -521,12 +521,12 @@ export default function LostDamagedReportsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                <Users className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                 High-Risk Patrons
               </h2>
               <button
                 onClick={() => exportToCSV(patronRisk, "patron-risk-report.csv")}
-                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose flex items-center gap-1"
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
                 Export
@@ -580,7 +580,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                               ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400'
                               : patron.risk_score >= 5
                               ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400'
-                              : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
+                              : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light'
                           }`}>
                             {patron.risk_score.toFixed(1)}
                           </span>

@@ -131,7 +131,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
             <div className="relative">
               <button
                 onClick={() => setShowExportMenu(!showExportMenu)}
-                className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 aria-label={t('aria.eventCalendarView.exportCalendar')}
                 aria-expanded={showExportMenu}
                 aria-haspopup="menu"
@@ -159,14 +159,14 @@ const EventCalendarView = React.memo(function EventCalendarView({
             <button
               onClick={goToPrevious}
               aria-label={viewMode === 'month' ? 'Previous month' : 'Previous week'}
-              className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <button
               onClick={goToNext}
               aria-label={viewMode === 'month' ? 'Next month' : 'Next week'}
-              className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             >
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>

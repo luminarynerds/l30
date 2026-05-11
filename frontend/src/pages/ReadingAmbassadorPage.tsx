@@ -202,7 +202,7 @@ export default function ReadingAmbassadorPage() {
       actions={
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 transition text-sm font-medium whitespace-nowrap"
+          className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 transition text-sm font-medium whitespace-nowrap"
         >
           + New Certification
         </button>
@@ -394,7 +394,7 @@ export default function ReadingAmbassadorPage() {
                   <button
                     onClick={() => handleDownloadCertificate(cert.id)}
                     aria-label={`Download certificate for ${cert.teacher_name}`}
-                    className="flex-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 transition text-sm font-medium"
+                    className="flex-1 px-3 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 transition text-sm font-medium"
                   >
                     Download
                   </button>
@@ -471,7 +471,7 @@ export default function ReadingAmbassadorPage() {
                     handleDownloadCertificate(selectedCert.id)
                     setShowCertModal(false)
                   }}
-                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition"
+                  className="flex-1 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition"
                 >
                   Download PDF
                 </button>
@@ -569,7 +569,7 @@ export default function ReadingAmbassadorPage() {
                 </button>
                 <button
                   onClick={handleCreateCertification}
-                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 transition"
+                  className="flex-1 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 transition"
                 >
                   Create
                 </button>

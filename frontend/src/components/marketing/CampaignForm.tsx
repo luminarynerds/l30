@@ -80,7 +80,7 @@ export function CampaignForm({
               required
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               placeholder={t('placeholder.marketingCampaigns.januaryNewsletter')}
             />
           </div>
@@ -97,7 +97,7 @@ export function CampaignForm({
                   campaign_type: e.target.value as MarketingCampaign['campaign_type'],
                 }))
               }
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="newsletter">Newsletter</option>
               <option value="promotion">Promotion</option>
@@ -116,7 +116,7 @@ export function CampaignForm({
             type="text"
             value={formData.description}
             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             placeholder={t('marketingCampaigns.briefDescriptionOfThisCampaign')}
           />
         </div>
@@ -130,7 +130,7 @@ export function CampaignForm({
             required
             value={formData.subject}
             onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             placeholder={t('marketingCampaigns.whatSNewAtYour')}
           />
         </div>
@@ -144,7 +144,7 @@ export function CampaignForm({
             rows={8}
             value={formData.content}
             onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
             placeholder={t('marketingCampaigns.enterEmailContentHtmlSupported')}
           />
         </div>
@@ -164,8 +164,8 @@ export function CampaignForm({
                 onClick={() => toggleInterest(interest.id)}
                 className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
                   formData.target_interests?.includes(interest.id)
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20'
+                    ? 'bg-lsc-rose text-white'
+                    : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/20'
                 }`}
               >
                 {interest.name}
@@ -182,7 +182,7 @@ export function CampaignForm({
             type="datetime-local"
             value={formData.scheduled_at}
             onChange={(e) => setFormData((prev) => ({ ...prev, scheduled_at: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Leave empty to save as draft
@@ -201,7 +201,7 @@ export function CampaignForm({
           <button
             type="submit"
             disabled={isLoading}
-            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+            className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>

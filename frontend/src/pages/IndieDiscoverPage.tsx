@@ -24,7 +24,6 @@ import {
   BookMarked,
   User,
   Tag,
-  Newspaper,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
@@ -35,16 +34,10 @@ import {
   type BookCard,
 } from '@/api/indie-catalog-api'
 import {
-  getHappeningNow,
   getForYouFeed,
-  getEditorialFeatures,
-  type HappeningNowResponse,
   type ForYouFeedResponse,
-  type EditorialFeatureResponse,
 } from '@/api/indie-engagement-api'
 import { getRatingInfo } from '@/utils/content-ratings'
-import HappeningNowSection from '@/components/indie/HappeningNowSection'
-import EditorialFeatureCard from '@/components/indie/EditorialFeatureCard'
 import { useBranding } from '@/contexts/BrandingContext'
 
 function formatGenreName(name: string): string {
@@ -74,7 +67,7 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <BookOpen className="w-16 h-16 text-lsc-orange/30" aria-hidden="true" />
+              <BookOpen className="w-16 h-16 text-lsc-rose/30" aria-hidden="true" />
             </div>
           )}
         </div>
@@ -82,7 +75,7 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
             {book.title}
           </h3>
-          <p className="text-sm text-lsc-orange truncate" title={book.author_pen_name}>{book.author_pen_name}</p>
+          <p className="text-sm text-lsc-rose truncate" title={book.author_pen_name}>{book.author_pen_name}</p>
           <div className="flex items-center gap-2 mt-2">
             {book.average_rating && (
               <span className="flex items-center gap-1 text-xs">
@@ -109,14 +102,14 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
         {book.cover_url ? (
           <img src={book.cover_url} alt={`Cover of ${book.title}`} className="w-full h-full object-cover" />
         ) : (
-          <BookOpen className="w-6 h-6 text-lsc-orange/50" aria-hidden="true" />
+          <BookOpen className="w-6 h-6 text-lsc-rose/50" aria-hidden="true" />
         )}
       </div>
       <div className="flex-1 min-w-0">
         <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
           {book.title}
         </h3>
-        <p className="text-xs text-lsc-orange truncate" title={book.author_pen_name}>{book.author_pen_name}</p>
+        <p className="text-xs text-lsc-rose truncate" title={book.author_pen_name}>{book.author_pen_name}</p>
         <div className="flex items-center gap-2 mt-1">
           {book.average_rating && (
             <span className="flex items-center gap-0.5 text-xs">
@@ -148,13 +141,13 @@ function SectionHeader({
   return (
     <div className="flex items-center justify-between mb-4">
       <h2 className="flex items-center gap-2 text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-        <Icon className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <Icon className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         {title}
       </h2>
       {link && (
         <Link
           to={link}
-          className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+          className="flex items-center gap-1 text-sm text-lsc-rose hover:underline"
         >
           {linkText || 'View all'}
           <ChevronRight className="w-4 h-4" />
@@ -177,31 +170,12 @@ export default function IndieDiscoverPage(): React.ReactElement {
     queryKey: ['indie-collections'],
     queryFn: getCollectionList,
   })
-
-  const { data: happeningNow } = useQuery<HappeningNowResponse>({
-    queryKey: ['indie-happening-now'],
-    queryFn: getHappeningNow,
-    staleTime: 60_000,
-  })
-
   const { data: forYouData } = useQuery<ForYouFeedResponse>({
     queryKey: ['indie-for-you'],
     queryFn: () => getForYouFeed(1),
     enabled: !!user,
     staleTime: 120_000,
   })
-
-  const { data: editorialRaw } = useQuery({
-    queryKey: ['indie-editorial-preview'],
-    queryFn: () => getEditorialFeatures(1),
-    staleTime: 300_000,
-  })
-
-  const editorialFeatures: EditorialFeatureResponse[] = Array.isArray(editorialRaw)
-    ? editorialRaw.slice(0, 3)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    : ((editorialRaw as any)?.items ?? []).slice(0, 3)
-
   // Set page title
   useEffect(() => {
     document.title = 'Discover Indie Books | Local Authors, Local Stories'
@@ -211,7 +185,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]" role="status">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
         <span className="sr-only">Loading indie books...</span>
       </div>
     )
@@ -235,8 +209,8 @@ export default function IndieDiscoverPage(): React.ReactElement {
     
     <div className="space-y-10">
         {/* Hero Section */}
-        <div className="text-center py-8 bg-gradient-to-b from-lsc-orange/10 to-transparent dark:from-lsc-orange/5 rounded-xl">
-          <Heart className="w-12 h-12 mx-auto mb-4 text-lsc-orange" aria-hidden="true" />
+        <div className="text-center py-8 bg-gradient-to-b from-lsc-rose/10 to-transparent dark:from-lsc-rose/5 rounded-xl">
+          <Heart className="w-12 h-12 mx-auto mb-4 text-lsc-rose" aria-hidden="true" />
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             Discover Local Stories
           </h1>
@@ -247,14 +221,14 @@ export default function IndieDiscoverPage(): React.ReactElement {
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               to="/indie"
-              className="px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 flex items-center gap-2"
+              className="px-6 py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 flex items-center gap-2"
             >
               <BookOpen className="w-5 h-5" aria-hidden="true" />
               Browse All Books
             </Link>
             <Link
               to="/indie/author/register"
-              className="px-6 py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 flex items-center gap-2"
+              className="px-6 py-3 border-2 border-lsc-rose text-lsc-rose rounded-xl font-medium hover:bg-lsc-rose/10 flex items-center gap-2"
             >
               <User className="w-5 h-5" aria-hidden="true" />
               Become an Author
@@ -262,8 +236,6 @@ export default function IndieDiscoverPage(): React.ReactElement {
           </div>
         </div>
 
-        {/* Happening Now Section */}
-        {happeningNow && <HappeningNowSection data={happeningNow} />}
 
         {/* For You Section (authenticated users only) */}
         {user && forYouData && forYouData.items.length > 0 && (
@@ -280,7 +252,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                     {item.item.cover_url ? (
                       <img src={item.item.cover_url} alt={`Cover of ${item.item.title}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
                     ) : (
-                      <BookOpen className="w-10 h-10 text-lsc-orange/30" aria-hidden="true" />
+                      <BookOpen className="w-10 h-10 text-lsc-rose/30" aria-hidden="true" />
                     )}
                   </div>
                   <div className="p-3">
@@ -288,7 +260,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                       {item.item.title}
                     </h3>
                     {item.item.author_pen_name && (
-                      <p className="text-xs text-lsc-orange truncate" title={item.item.author_pen_name}>{item.item.author_pen_name}</p>
+                      <p className="text-xs text-lsc-rose truncate" title={item.item.author_pen_name}>{item.item.author_pen_name}</p>
                     )}
                     <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/50 mt-1 line-clamp-1" title={item.feed_reason_detail || item.feed_reason}>
                       {item.feed_reason_detail || item.feed_reason}
@@ -321,7 +293,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                 <Link
                   key={genre.name}
                   to={`/indie/genre/${encodeURIComponent(genre.name)}`}
-                  className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/20 transition-colors text-center"
+                  className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/20 transition-colors text-center"
                 >
                   <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                     {formatGenreName(genre.name)}
@@ -344,7 +316,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                 <Link
                   key={collection.id}
                   to={`/indie/collection/${collection.slug}`}
-                  className="bg-gradient-to-br from-lsc-orange/20 to-lsc-cream dark:from-lsc-orange/30 dark:to-earth-800 rounded-xl p-5 hover:shadow-md transition-all"
+                  className="bg-gradient-to-br from-lsc-rose/20 to-lsc-cream dark:from-lsc-rose/30 dark:to-earth-800 rounded-xl p-5 hover:shadow-md transition-all"
                 >
                   <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
                     {collection.title}
@@ -352,22 +324,10 @@ export default function IndieDiscoverPage(): React.ReactElement {
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 line-clamp-2" title={collection.description ?? undefined}>
                     {collection.description}
                   </p>
-                  <span className="text-xs text-lsc-orange">
+                  <span className="text-xs text-lsc-rose">
                     {collection.book_count} {collection.book_count === 1 ? 'book' : 'books'}
                   </span>
                 </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* From the Library (Editorial Features) */}
-        {editorialFeatures.length > 0 && (
-          <section>
-            <SectionHeader icon={Newspaper} title="From the Library" link="/indie/editorial" linkText="View all" />
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {editorialFeatures.map((feature) => (
-                <EditorialFeatureCard key={feature.id} feature={feature} />
               ))}
             </div>
           </section>
@@ -423,7 +383,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               to="/indie/feed"
-              className="px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90"
+              className="px-6 py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90"
             >
               Browse Feed
             </Link>

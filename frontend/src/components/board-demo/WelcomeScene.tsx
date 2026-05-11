@@ -25,7 +25,7 @@ export function WelcomeScene() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
         <StaggeredList staggerMs={120}>
           {[
-            { label: 'Active Patrons', value: 2847, icon: Users, color: 'text-lsc-orange dark:text-lsc-orange-light' },
+            { label: 'Active Patrons', value: 2847, icon: Users, color: 'text-lsc-rose dark:text-lsc-rose-light' },
             { label: 'Items in Collection', value: 31450, icon: BookOpen, color: 'text-emerald-600' },
             { label: 'Checkouts This Year', value: 48293, icon: TrendingUp, color: 'text-amber-600' },
             { label: 'Programs Run', value: 186, icon: Star, color: 'text-violet-600' },
@@ -43,7 +43,7 @@ export function WelcomeScene() {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 max-w-2xl mx-auto">
         <div className="flex items-start gap-3">
-          <Clock className="w-5 h-5 text-lsc-orange mt-0.5 shrink-0" />
+          <Clock className="w-5 h-5 text-lsc-rose mt-0.5 shrink-0" />
           <div>
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('boardDemo.todayAposSAgendaMinutes')}</h3>
             <div className="mt-3 space-y-2">

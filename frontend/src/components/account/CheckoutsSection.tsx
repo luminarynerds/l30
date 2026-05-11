@@ -126,7 +126,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
                 <button
                   onClick={() => onRenew(checkout.id)}
                   disabled={renewingId === checkout.id}
-                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
+                  className="ml-4 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {renewingId === checkout.id ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

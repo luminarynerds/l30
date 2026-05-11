@@ -47,7 +47,7 @@ export function TeamTab(): React.ReactElement {
       <div className="flex items-center justify-center min-h-[240px]">
         <Loader2
           aria-hidden="true"
-          className="w-8 h-8 motion-safe:animate-spin text-lsc-orange"
+          className="w-8 h-8 motion-safe:animate-spin text-lsc-rose"
         />
         <span className="sr-only">Loading your team's training progress</span>
       </div>

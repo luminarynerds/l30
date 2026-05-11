@@ -14,7 +14,7 @@ import { StatCard, ProgressBar } from './training-primitives'
 export function DashboardTab({ training, pipeline, readiness, loading }: {
   training: TrainingStats | null; pipeline: PipelineStats | null; readiness: Record<string, ReadinessResult>; loading: boolean
 }) {
-  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" /></div>
   if (!training || !pipeline) return null
 
   const domains = Object.keys(training.by_persona)

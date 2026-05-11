@@ -83,7 +83,7 @@ function SharedResourcesTab({
         {!isEditing && (
           <button
             onClick={() => setIsEditing(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
           >
             <Edit2 className="w-4 h-4" />
             Edit Settings
@@ -96,7 +96,7 @@ function SharedResourcesTab({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg">
-              <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Search className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Catalog Sharing
@@ -117,7 +117,7 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-rose rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-rose"></div>
                 </label>
               ) : (
                 <span
@@ -145,7 +145,7 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-rose rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-rose"></div>
                 </label>
               ) : (
                 <span
@@ -187,7 +187,7 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-rose rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-rose"></div>
                 </label>
               ) : (
                 <span
@@ -265,7 +265,7 @@ function SharedResourcesTab({
                     onChange={(e) => setFormData({ ...formData, enable_ill: e.target.checked })}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-rose rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-rose"></div>
                 </label>
               ) : (
                 <span
@@ -349,7 +349,7 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-rose rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-rose"></div>
                 </label>
               ) : (
                 <span
@@ -403,7 +403,7 @@ function SharedResourcesTab({
           <button
             onClick={handleSave}
             disabled={isSubmitting}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

@@ -48,7 +48,7 @@ function getLevelDisplay(level: WCAGLevel) {
     case 'AA':
       return {
         icon: Check,
-        color: 'text-lsc-orange dark:text-lsc-orange-light',
+        color: 'text-lsc-rose dark:text-lsc-rose-light',
         bg: 'bg-earth-100 dark:bg-earth-800/30',
         label: 'AA - Good',
       };

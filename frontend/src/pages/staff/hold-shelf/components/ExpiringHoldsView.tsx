@@ -86,7 +86,7 @@ export function ExpiringHoldsView({
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-earth-100 dark:bg-earth-800/30">
-                        <span className="text-sm font-bold text-lsc-orange dark:text-lsc-orange-light">
+                        <span className="text-sm font-bold text-lsc-rose dark:text-lsc-rose-light">
                           {hold.patron_initials}
                         </span>
                       </div>
@@ -130,7 +130,7 @@ export function ExpiringHoldsView({
                   </td>
                   <td className="px-6 py-4">
                     {hold.patron_on_way && (
-                      <span className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light text-sm font-medium">
+                      <span className="inline-flex items-center gap-1 text-lsc-rose dark:text-lsc-rose-light text-sm font-medium">
                         <Navigation className="h-3 w-3" /> On Way
                       </span>
                     )}

@@ -65,7 +65,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
             <select
               value={selectedJobResource}
               onChange={(e) => setSelectedJobResource(e.target.value ? Number(e.target.value) : '')}
-              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">Choose a printer...</option>
               {jobCapableResources.map((resource) => (
@@ -85,7 +85,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
               value={jobProjectName}
               onChange={(e) => setJobProjectName(e.target.value)}
               placeholder={t('makerspace.enterAProjectName')}
-              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
 
@@ -130,7 +130,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
               onChange={(e) => setJobNotes(e.target.value)}
               placeholder={t('makerspace.anySpecialInstructionsMaterialPreferences')}
               rows={3}
-              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
             />
           </div>
 
@@ -140,7 +140,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
             disabled={!selectedJobResource || !jobFile || !jobProjectName || submitJobMutation.isPending}
             className={`w-full px-6 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
               selectedJobResource && jobFile && jobProjectName && !submitJobMutation.isPending
-                ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                ? 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
                 : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
             }`}
           >
@@ -166,7 +166,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
         </h3>
         {jobsLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-rose mb-2" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading jobs...</p>
           </div>
         ) : myJobsData?.items && myJobsData.items.length > 0 ? (

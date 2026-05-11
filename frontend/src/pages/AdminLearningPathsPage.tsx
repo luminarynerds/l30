@@ -55,7 +55,7 @@ export default function AdminLearningPathsPage() {
       actions={
         <Link
           to="/staff/admin/learning-paths/new"
-          className="bg-lsc-orange text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-orange/90"
+          className="bg-lsc-rose text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-rose/90"
         >
           <Plus className="w-5 h-5" />
           Create Path
@@ -64,7 +64,7 @@ export default function AdminLearningPathsPage() {
     >
       {loading ? (
         <div className="text-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-rose" />
         </div>
       ) : paths.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLearningPaths.noLearningPathsYet')}</div>
@@ -90,7 +90,7 @@ export default function AdminLearningPathsPage() {
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
                     <Link
                       to={`/staff/admin/learning-paths/${path.id}/edit`}
-                      className="text-lsc-orange hover:text-lsc-orange/80 mr-4"
+                      className="text-lsc-rose hover:text-lsc-rose/80 mr-4"
                     >
                       <Edit className="w-5 h-5 inline" />
                     </Link>

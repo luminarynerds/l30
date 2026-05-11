@@ -44,7 +44,7 @@ export function GroupsView({
             </p>
             <button
               onClick={onCreateGroup}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Create Group
@@ -95,21 +95,21 @@ export function GroupsView({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => onEditGroup(selectedGroup)}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                     title="Edit group"
                   >
                     <Edit3 className="w-4 h-4" />
                   </button>
                   <button
                     onClick={onSendMessage}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                     title="Send message"
                   >
                     <Mail className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => onExportGroup(selectedGroup.id)}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                     title="Export members"
                   >
                     <Download className="w-4 h-4" />
@@ -178,7 +178,7 @@ export function GroupsView({
                       </p>
                     </div>
                     {member.role && (
-                      <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                      <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded">
                         {member.role}
                       </span>
                     )}

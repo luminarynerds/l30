@@ -180,7 +180,7 @@ export default function RepairQueuePage() {
     <AdminShell
       title="Repair Queue"
       subtitle="Damaged and poor condition items awaiting disposition"
-      icon={<Wrench className="w-7 h-7 text-lsc-orange" />}
+      icon={<Wrench className="w-7 h-7 text-lsc-rose" />}
     >
       {/* Stats bar */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -215,7 +215,7 @@ export default function RepairQueuePage() {
             onClick={() => setConditionFilter(f)}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               conditionFilter === f
-                ? "bg-lsc-orange text-lsc-white"
+                ? "bg-lsc-rose text-lsc-white"
                 : "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream/50 dark:hover:bg-earth-600"
             }`}
           >
@@ -236,7 +236,7 @@ export default function RepairQueuePage() {
       {/* Loading state */}
       {isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 animate-spin text-lsc-rose" />
           <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/50">Loading repair queue...</span>
         </div>
       )}
@@ -304,7 +304,7 @@ export default function RepairQueuePage() {
                           placeholder="0.00"
                           value={d.repairEstimate}
                           onChange={(e) => updateDecision(item.id, { repairEstimate: e.target.value })}
-                          className="w-24 pl-6 pr-2 py-1 text-sm rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-1 focus:ring-lsc-orange/50"
+                          className="w-24 pl-6 pr-2 py-1 text-sm rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-1 focus:ring-lsc-rose/50"
                         />
                       </div>
                     </div>
@@ -347,7 +347,7 @@ export default function RepairQueuePage() {
                       placeholder="Describe repair needed..."
                       value={d.repairNotes}
                       onChange={(e) => updateDecision(item.id, { repairNotes: e.target.value })}
-                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/30 focus:outline-none focus:ring-1 focus:ring-lsc-orange/50"
+                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/30 focus:outline-none focus:ring-1 focus:ring-lsc-rose/50"
                     />
                   </div>
                 )}
@@ -358,7 +358,7 @@ export default function RepairQueuePage() {
                     onClick={() => updateDecision(item.id, { decision: "repair" })}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                       d.decision === "repair"
-                        ? "bg-lsc-orange text-lsc-white"
+                        ? "bg-lsc-rose text-lsc-white"
                         : "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream/50 dark:hover:bg-earth-600"
                     }`}
                   >

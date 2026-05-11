@@ -71,12 +71,12 @@ function getHelpStyles(type: ContextualHelpType): {
     },
     info: {
       container:
-        'bg-earth-50 dark:bg-earth-800/20 border-l-4 border-lsc-orange/50 dark:border-earth-600',
-      icon: 'text-lsc-orange dark:text-lsc-orange-light',
+        'bg-earth-50 dark:bg-earth-800/20 border-l-4 border-lsc-rose/50 dark:border-earth-600',
+      icon: 'text-lsc-rose dark:text-lsc-rose-light',
       title: 'text-earth-900 dark:text-earth-200',
-      text: 'text-earth-800 dark:text-lsc-orange-light/80',
+      text: 'text-earth-800 dark:text-lsc-rose-light/80',
       button:
-        'bg-lsc-orange hover:bg-lsc-orange/90 text-white dark:bg-earth-700 dark:hover:bg-lsc-orange',
+        'bg-lsc-rose hover:bg-lsc-rose/90 text-white dark:bg-earth-700 dark:hover:bg-lsc-rose',
     },
     success: {
       container:

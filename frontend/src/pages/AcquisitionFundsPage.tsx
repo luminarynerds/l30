@@ -126,7 +126,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
       active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      inactive: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      inactive: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       closed: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
     }
     return colors[status] || colors.active
@@ -159,7 +159,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-              <DollarSign className="w-8 h-8 text-lsc-orange" />
+              <DollarSign className="w-8 h-8 text-lsc-rose" />
               Acquisition Funds
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('acquisitionFunds.manageBudgetAllocationsAndTrack')}</p>
@@ -174,7 +174,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             </button>
             <button
               onClick={() => { resetForm(); setEditingFund(null); setShowModal(true) }}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90"
             >
               <Plus className="w-4 h-4" />
               New Fund
@@ -218,7 +218,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">${totals.initial.toLocaleString()}</p>
               </div>
               <div className="p-3 rounded-full bg-earth-100 dark:bg-earth-800/30">
-                <PieChart className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                <PieChart className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
               </div>
             </div>
           </div>
@@ -260,7 +260,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         {/* Funds Table */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
@@ -425,7 +425,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <button
                   onClick={handleSubmit}
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -476,7 +476,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <button
                   onClick={() => rolloverMutation.mutate({ source_fiscal_year: fiscalYear, target_fiscal_year: rolloverTarget })}
                   disabled={rolloverMutation.isPending}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
                 >
                   {rolloverMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Rollover'}
                 </button>

@@ -141,7 +141,7 @@ export default function StatsHeader({
   return (
     <header className="mb-8">
       <div className="flex items-center gap-3 mb-2">
-        <Sparkles aria-hidden="true" className="w-7 h-7 text-lsc-orange" />
+        <Sparkles aria-hidden="true" className="w-7 h-7 text-lsc-rose" />
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Marketing Hub
         </h1>
@@ -192,7 +192,7 @@ function StatTile({ tile, onSelectTab }: StatTileProps): React.ReactElement {
         <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
           {label}
         </span>
-        <Icon aria-hidden="true" className="w-5 h-5 text-lsc-orange shrink-0" />
+        <Icon aria-hidden="true" className="w-5 h-5 text-lsc-rose shrink-0" />
       </span>
       <span className="mt-2 block text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
         {isLoading ? (
@@ -216,7 +216,7 @@ function StatTile({ tile, onSelectTab }: StatTileProps): React.ReactElement {
   const baseClasses =
     'block w-full text-left rounded-xl p-4 border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 transition-colors'
   const interactiveClasses =
-    'hover:border-lsc-orange focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-900 cursor-pointer'
+    'hover:border-lsc-rose focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-900 cursor-pointer'
 
   const ariaProps = {
     'aria-busy': isLoading || undefined,

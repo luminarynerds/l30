@@ -88,7 +88,7 @@ export default function LegalResourcesPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Scale aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <Scale aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -108,7 +108,7 @@ export default function LegalResourcesPage(): React.ReactElement {
           aria-label={t('aria.legalResources.legalDisclaimer')}
           className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4"
         >
-          <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
+          <p className="text-sm text-lsc-dark dark:text-lsc-rose-light/50">
             <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
             For specific legal matters, please consult with a qualified attorney or legal aid service.
           </p>
@@ -145,7 +145,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
-                    ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-earth-50'
                 }`}
               >

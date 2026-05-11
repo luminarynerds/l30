@@ -67,8 +67,8 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       {/* Tooltips Section */}
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
-          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
-            <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-lg">
+            <Lightbulb className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div className="flex-1">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -82,7 +82,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                 type="checkbox"
                 checked={showTooltips}
                 onChange={(e) => toggleTooltips(e.target.checked)}
-                className="w-5 h-5 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                 Show helpful tips and tooltips
@@ -94,7 +94,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                   toggleTooltips(true);
                   resetTooltips();
                 }}
-                className="mt-3 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline flex items-center gap-1"
+                className="mt-3 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline flex items-center gap-1"
               >
                 <RotateCcw className="w-4 h-4" />
                 Reset and show all tips again
@@ -107,8 +107,8 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       {/* Feature Highlights Section */}
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
-          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
-            <Sparkles className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-lg">
+            <Sparkles className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div className="flex-1">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -122,7 +122,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                 type="checkbox"
                 checked={showFeatureHighlights}
                 onChange={(e) => toggleFeatureHighlights(e.target.checked)}
-                className="w-5 h-5 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                 Show new feature highlights
@@ -135,8 +135,8 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       {/* Welcome Tour Section */}
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
-          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
-            <HelpCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-lg">
+            <HelpCircle className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div className="flex-1">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -162,7 +162,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                 </div>
                 <button
                   onClick={resetWelcomeWizard}
-                  className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-lg hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/30 transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Take the tour again
@@ -180,8 +180,8 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       {/* Getting Started Checklist Section */}
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
-          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
-            <CheckCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-lg">
+            <CheckCircle className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div className="flex-1">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -201,7 +201,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
               {/* Progress bar */}
               <div className="h-2 bg-lsc-border dark:bg-earth-600 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-lsc-orange transition-all duration-300"
+                  className="h-full bg-lsc-rose transition-all duration-300"
                   style={{ width: `${(completedChecklistItems / checklistItems.length) * 100}%` }}
                 />
               </div>
@@ -214,7 +214,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
 
               <button
                 onClick={resetChecklist}
-                className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-lg hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/30 transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
                 Reset checklist
@@ -227,8 +227,8 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       {/* Redo Setup Wizard Section */}
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
-          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
-            <PlayCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-lg">
+            <PlayCircle className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div className="flex-1">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -239,7 +239,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             </p>
             <button
               onClick={handleRedoSetup}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
             >
               <PlayCircle className="w-4 h-4" />
               Redo setup wizard

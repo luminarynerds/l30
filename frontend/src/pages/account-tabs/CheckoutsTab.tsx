@@ -97,7 +97,7 @@ export default function CheckoutsTab({
             <button
               onClick={handleRenewAll}
               disabled={loading || renewingAll || renewingId !== null}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
             >
               {renewingAll ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -182,7 +182,7 @@ export default function CheckoutsTab({
                 <button
                   onClick={() => handleRenew(checkout.id)}
                   disabled={renewingId === checkout.id || renewingAll}
-                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  className="ml-4 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {renewingId === checkout.id ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

@@ -123,11 +123,11 @@ const ExitStrategySection = React.forwardRef<
             hover:bg-lsc-cream dark:hover:bg-lsc-brown/40
             active:bg-lsc-cream/70 dark:active:bg-lsc-brown/60
             transition-colors duration-150
-            focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-inset
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-inset
           `}
         >
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <Rocket className="w-5 h-5 flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Rocket className="w-5 h-5 flex-shrink-0 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             <span className="truncate" title={`How to get started with ${service}`}>
               How to get started with{' '}
               <span className="font-bold">{service}</span>
@@ -137,7 +137,7 @@ const ExitStrategySection = React.forwardRef<
           <ChevronDown
             className={`
               w-5 h-5 flex-shrink-0
-              text-lsc-orange dark:text-lsc-orange-light
+              text-lsc-rose dark:text-lsc-rose-light
               transition-transform duration-300
               ${isExpanded ? 'rotate-180' : ''}
             `}
@@ -167,7 +167,7 @@ const ExitStrategySection = React.forwardRef<
                         inline-flex items-center justify-center
                         w-6 h-6 flex-shrink-0
                         rounded-full
-                        bg-lsc-orange text-white
+                        bg-lsc-rose text-white
                         font-bold text-xs
                       `}
                       aria-label={`Step ${index + 1}`}
@@ -193,8 +193,8 @@ const ExitStrategySection = React.forwardRef<
 
             {/* Alternative Promo Section (Optional) */}
             {alternativePromo && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-lsc-orange dark:text-lsc-orange-light mb-2">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border-2 border-lsc-rose/30 dark:border-lsc-rose-light/30">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-lsc-rose dark:text-lsc-rose-light mb-2">
                   Interested in Alternatives?
                 </h4>
                 <p className="text-sm text-lsc-dark dark:text-lsc-cream mb-3">
@@ -205,9 +205,9 @@ const ExitStrategySection = React.forwardRef<
                   className={`
                     inline-flex items-center gap-2
                     text-sm font-bold
-                    text-lsc-orange dark:text-lsc-orange-light
+                    text-lsc-rose dark:text-lsc-rose-light
                     hover:gap-3 transition-all duration-200
-                    focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800
+                    focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800
                     rounded px-2 py-1
                   `}
                 >

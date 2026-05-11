@@ -63,16 +63,16 @@ export default function SeasonalFAQBanner() {
       {visible.map((faq: SeasonalFAQ) => (
         <div
           key={faq.id}
-          className="relative bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-4 border border-lsc-orange/20"
+          className="relative bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-4 border border-lsc-rose/20"
           role="region"
           aria-label={`${SEASON_LABELS[faq.season] ?? faq.season} update`}
         >
           <div className="flex items-start gap-3">
-            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-lsc-orange/20 flex items-center justify-center">
-              <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-lsc-rose/20 flex items-center justify-center">
+              <Calendar className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-orange/10 text-lsc-orange mb-1">
+              <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-rose/10 text-lsc-rose mb-1">
                 {SEASON_LABELS[faq.season] ?? faq.season}
               </span>
               {faq.seasonal_note && (
@@ -82,7 +82,7 @@ export default function SeasonalFAQBanner() {
               )}
               <Link
                 to="/help"
-                className="inline-flex items-center gap-1 mt-2 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                className="inline-flex items-center gap-1 mt-2 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
               >
                 View FAQ
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />

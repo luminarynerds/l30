@@ -33,7 +33,7 @@ const aiTools: AITool[] = [
     description: 'Tell us what you liked (or didn\'t), and we\'ll suggest your next read. No tracking, no ads, just books.',
     icon: BookOpen,
     status: 'available',
-    iconColor: 'text-lsc-orange',
+    iconColor: 'text-lsc-rose',
   },
   {
     name: 'AR Local History Tours',
@@ -51,7 +51,7 @@ const aiTools: AITool[] = [
     description: 'Create professional podcasts with AI-powered script writing, voice cloning, and audio editing. Perfect for local creators, businesses, and storytellers.',
     icon: Headphones,
     status: 'available',
-    iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+    iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
   },
 ]
 
@@ -86,7 +86,7 @@ export default function AIToolsPage(): React.ReactElement {
       {/* AI Promise */}
       <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-4">
-          <ShieldCheck aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <ShieldCheck aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Our AI Promise
           </h2>
@@ -97,7 +97,7 @@ export default function AIToolsPage(): React.ReactElement {
         <div className="grid md:grid-cols-3 gap-6">
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center mb-4">
-              <Server aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <Server aria-hidden="true" className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Runs on our computers
@@ -108,7 +108,7 @@ export default function AIToolsPage(): React.ReactElement {
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center mb-4">
-              <ShieldCheck aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <ShieldCheck aria-hidden="true" className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               No training on your data
@@ -119,7 +119,7 @@ export default function AIToolsPage(): React.ReactElement {
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center mb-4">
-              <EyeOff aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <EyeOff aria-hidden="true" className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               No tracking, period
@@ -132,7 +132,7 @@ export default function AIToolsPage(): React.ReactElement {
       </section>
 
       {/* Board Policy Quote — standalone callout */}
-      <blockquote className="border-l-4 border-lsc-orange pl-6 py-4">
+      <blockquote className="border-l-4 border-lsc-rose pl-6 py-4">
         <p className="text-lg font-serif italic text-lsc-dark dark:text-lsc-cream">
           "All AI systems deployed by the library shall operate with full transparency. Patrons have the right to understand how automated systems affect their library experience."
         </p>
@@ -144,7 +144,7 @@ export default function AIToolsPage(): React.ReactElement {
       {/* All AI Tools — moved to top */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             All AI Tools
           </h2>
@@ -168,7 +168,7 @@ export default function AIToolsPage(): React.ReactElement {
       <section className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-xl bg-lsc-white dark:bg-earth-800 flex items-center justify-center flex-shrink-0">
-            <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+            <Users aria-hidden="true" className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
             <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('aITools.preferAHuman', 'Prefer a Human?')}</h2>
@@ -178,7 +178,7 @@ export default function AIToolsPage(): React.ReactElement {
             <Link
               to="/contact"
               aria-label={t('aITools.preferAHumanContactAria', 'Contact the library for help with AI tools')}
-              className="inline-flex items-center gap-1 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 rounded"
+              className="inline-flex items-center gap-1 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded"
             >
               {t('aITools.contactUs', 'Contact us')}
               <ArrowRight aria-hidden="true" className="w-4 h-4" />
@@ -190,7 +190,7 @@ export default function AIToolsPage(): React.ReactElement {
       {/* Consolidated FAQ — after tools, before deep dive */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Questions People Actually Ask
           </h2>
@@ -264,23 +264,23 @@ export default function AIToolsPage(): React.ReactElement {
           to="/digital"
           className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl hover:shadow-md transition-shadow group"
         >
-          <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+          <BookOpen className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" aria-hidden="true" />
           <div className="flex-1">
             <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Looking for eBooks, movies, or music?</span>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">See all digital resources</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors flex-shrink-0" aria-hidden="true" />
         </Link>
         <Link
           to="/about/ai-policy"
           className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl hover:shadow-md transition-shadow group"
         >
-          <ShieldCheck className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+          <ShieldCheck className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" aria-hidden="true" />
           <div className="flex-1">
             <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Our position on AI in collections</span>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Read the full AI policy</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors flex-shrink-0" aria-hidden="true" />
         </Link>
       </div>
 
@@ -343,7 +343,7 @@ export default function AIToolsPage(): React.ReactElement {
         {/* Metrics Grid */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
-            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-rose dark:text-lsc-rose-light mb-2">
               +34%
             </p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -354,7 +354,7 @@ export default function AIToolsPage(): React.ReactElement {
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
-            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-rose dark:text-lsc-rose-light mb-2">
               +89%
             </p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -365,7 +365,7 @@ export default function AIToolsPage(): React.ReactElement {
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
-            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-rose dark:text-lsc-rose-light mb-2">
               3 min
             </p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -380,7 +380,7 @@ export default function AIToolsPage(): React.ReactElement {
         {/* Additional Metrics */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
-            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-rose dark:text-lsc-rose-light mb-2">
               40+
             </p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -391,7 +391,7 @@ export default function AIToolsPage(): React.ReactElement {
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
-            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-rose dark:text-lsc-rose-light mb-2">
               0
             </p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -402,7 +402,7 @@ export default function AIToolsPage(): React.ReactElement {
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
-            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-rose dark:text-lsc-rose-light mb-2">
               0
             </p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -420,7 +420,7 @@ export default function AIToolsPage(): React.ReactElement {
             What Folks Are Saying
           </h3>
           <div className="space-y-6">
-            <div className="border-l-4 border-lsc-orange pl-6">
+            <div className="border-l-4 border-lsc-rose pl-6">
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 italic mb-3">
                 "I used to be afraid of the computers. Now I come in three times a week to use the book recommender. It helped me find books about my mother's village in Taiwan—books I didn't even know existed. And it never makes me feel slow."
               </p>
@@ -428,7 +428,7 @@ export default function AIToolsPage(): React.ReactElement {
                 — Eleanor Chen, 74, retired teacher
               </p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-6">
+            <div className="border-l-4 border-lsc-rose pl-6">
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 italic mb-3">
                 "I was the biggest skeptic on staff. I thought AI would replace us. Instead, it handles the routine questions so I can actually do reference work. Last month I helped a genealogist trace her family back five generations. That's why I became a librarian."
               </p>
@@ -451,45 +451,45 @@ export default function AIToolsPage(): React.ReactElement {
             Before anything goes live, it must pass all eight criteria. No exceptions. No "well, maybe just this once."
           </p>
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.isTheSessionWipedWhen')}</p>
-              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+              <p className="text-xs font-bold text-lsc-rose">Must be YES</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Transparency</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.canWeExplainHowThis')}</p>
-              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+              <p className="text-xs font-bold text-lsc-rose">Must be YES</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Local Control</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.doesYourDataStayOn')}</p>
-              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+              <p className="text-xs font-bold text-lsc-rose">Must be YES</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Equity</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.doesThisWorkInSensory')}</p>
-              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+              <p className="text-xs font-bold text-lsc-rose">Must be YES</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Bias Audit</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.haveWeTestedForBias')}</p>
-              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+              <p className="text-xs font-bold text-lsc-rose">Must be YES</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Staff Impact</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.doesThisHelpOurTeam')}</p>
-              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+              <p className="text-xs font-bold text-lsc-rose">Must be YES</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Patron Benefit</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.isThisActuallyForPatrons')}</p>
-              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+              <p className="text-xs font-bold text-lsc-rose">Must be YES</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reversibility</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('aITools.canWeTurnThisOff')}</p>
-              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+              <p className="text-xs font-bold text-lsc-rose">Must be YES</p>
             </div>
           </div>
         </div>
@@ -508,10 +508,10 @@ export default function AIToolsPage(): React.ReactElement {
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">Before AI</p>
                   <div className="flex gap-4 items-center">
                     <div className="flex-1 flex gap-2 h-12">
-                      <div className="flex-1 bg-lsc-orange rounded-l-lg flex items-center justify-center">
+                      <div className="flex-1 bg-lsc-rose rounded-l-lg flex items-center justify-center">
                         <span className="text-xs font-semibold text-lsc-white">60% routine</span>
                       </div>
-                      <div className="flex-1 bg-lsc-orange/30 rounded-r-lg flex items-center justify-center">
+                      <div className="flex-1 bg-lsc-rose/30 rounded-r-lg flex items-center justify-center">
                         <span className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">40% meaningful</span>
                       </div>
                     </div>
@@ -522,10 +522,10 @@ export default function AIToolsPage(): React.ReactElement {
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">After AI</p>
                   <div className="flex gap-4 items-center">
                     <div className="flex-1 flex gap-2 h-12">
-                      <div className="flex-1 bg-lsc-orange/30 rounded-l-lg flex items-center justify-center">
+                      <div className="flex-1 bg-lsc-rose/30 rounded-l-lg flex items-center justify-center">
                         <span className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">25% routine</span>
                       </div>
-                      <div className="flex-1 bg-lsc-orange rounded-r-lg flex items-center justify-center">
+                      <div className="flex-1 bg-lsc-rose rounded-r-lg flex items-center justify-center">
                         <span className="text-xs font-semibold text-lsc-white">75% meaningful</span>
                       </div>
                     </div>
@@ -540,19 +540,19 @@ export default function AIToolsPage(): React.ReactElement {
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('aITools.whereTheTimeWent')}</h4>
               <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex gap-3">
-                  <span className="text-lsc-orange font-bold mt-0.5">+</span>
+                  <span className="text-lsc-rose font-bold mt-0.5">+</span>
                   <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">40 new programs</span> — Coding club, "tech help, no judgment" sessions</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-lsc-orange font-bold mt-0.5">+</span>
+                  <span className="text-lsc-rose font-bold mt-0.5">+</span>
                   <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Community outreach</span> — Regular visits to the senior center, food bank, and high school</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-lsc-orange font-bold mt-0.5">+</span>
+                  <span className="text-lsc-rose font-bold mt-0.5">+</span>
                   <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Deep reference work</span> — Genealogy, local history with Moira, business research—the work librarians trained for</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-lsc-orange font-bold mt-0.5">+</span>
+                  <span className="text-lsc-rose font-bold mt-0.5">+</span>
                   <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Better collection development</span> — More time to talk to patrons and build a collection that reflects our community</span>
                 </li>
               </ul>
@@ -571,7 +571,7 @@ export default function AIToolsPage(): React.ReactElement {
           {/* Safety Guardrails */}
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
             <div className="flex items-center gap-2 mb-4">
-              <Lock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <Lock aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
               <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Safety Guardrails
               </h3>
@@ -581,35 +581,35 @@ export default function AIToolsPage(): React.ReactElement {
             </p>
             <ul className="space-y-3 text-sm">
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">No medical advice:</span> {t('aITools.willSuggestCallingANurse')}</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">No legal advice:</span> {t('aITools.pointsToLegalAidResources')}</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">No financial advice:</span> {t('aITools.suggestsTheFreeTaxPrep')}</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Family-friendly only:</span> {t('aITools.contentFilterEnabledRedirectsInappropriate')}</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Admits uncertainty:</span> {t('aITools.trainedToSayIDon')}</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Human escalation:</span> {t('aITools.complexQuestionsGetRoutedTo')}</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Vendor compliance:</span> {t('aITools.allToolsComplyWithVendor')}</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Accuracy limits:</span> {t('aITools.weApplyHumanOversightAnd')}</span>
               </li>
             </ul>
@@ -618,7 +618,7 @@ export default function AIToolsPage(): React.ReactElement {
           {/* Radical Transparency */}
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
             <div className="flex items-center gap-2 mb-4">
-              <Eye aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <Eye aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
               <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Radical Transparency
               </h3>
@@ -628,19 +628,19 @@ export default function AIToolsPage(): React.ReactElement {
             </p>
             <ul className="space-y-3 text-sm">
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('aITools.askToSeeTheSystem')}</span> - We'll print it out for you. It's not secret.</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('aITools.requestTheirInteractionLogs')}</span> - Oh wait, there aren't any. We don't log what you type.</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('aITools.talkToStevieAboutThe')}</span> - She loves explaining it. Too much, honestly. Bring coffee.</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-lsc-orange font-bold">•</span>
+                <span className="text-lsc-rose font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Suggest improvements</span> - Several of our best prompts came from patron feedback.</span>
               </li>
             </ul>
@@ -693,7 +693,7 @@ export default function AIToolsPage(): React.ReactElement {
       {/* How We Steer It — system prompts anchor-linkable */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             How We Steer It
           </h2>
@@ -714,7 +714,7 @@ export default function AIToolsPage(): React.ReactElement {
             <p className="font-semibold">{t('aITools.youAreAReaderS')}</p>
 
             <div>
-              <p className="font-semibold text-lsc-orange">ROLE:</p>
+              <p className="font-semibold text-lsc-rose">ROLE:</p>
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
                 <li>{t('aITools.suggestBooksBasedOnWhat')}</li>
                 <li>{t('aITools.considerMoodReadingLevelAnd')}</li>
@@ -724,7 +724,7 @@ export default function AIToolsPage(): React.ReactElement {
             </div>
 
             <div>
-              <p className="font-semibold text-lsc-orange">LOCAL CONTEXT:</p>
+              <p className="font-semibold text-lsc-rose">LOCAL CONTEXT:</p>
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
                 <li>{t('aITools.ourCatalogIncludesTitlesAcross')}</li>
                 <li>{t('aITools.readingGroupsMeetMonthlySuggest')}</li>
@@ -734,7 +734,7 @@ export default function AIToolsPage(): React.ReactElement {
             </div>
 
             <div>
-              <p className="font-semibold text-lsc-orange">GUARDRAILS:</p>
+              <p className="font-semibold text-lsc-rose">GUARDRAILS:</p>
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
                 <li>{t('aITools.neverGiveMedicalLegalOr')}</li>
                 <li>{t('aITools.ifUnsureAboutARecommendation')}</li>
@@ -757,25 +757,25 @@ export default function AIToolsPage(): React.ReactElement {
             The AI knows about our community because we taught it. Here's what we fed in:
           </p>
           <div className="space-y-4">
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Patty's Read-Alike Database</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">30 years of "if you liked X, try Y" recommendations, manually documented over 6 months</p>
-              <p className="text-xs text-lsc-orange font-medium mt-1">2,847 book connections</p>
+              <p className="text-xs text-lsc-rose font-medium mt-1">2,847 book connections</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Community Context</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('aITools.localEventsSchoolSchedulesReading')}</p>
-              <p className="text-xs text-lsc-orange font-medium mt-1">Updated monthly</p>
+              <p className="text-xs text-lsc-rose font-medium mt-1">Updated monthly</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('aITools.masterGardenerWisdomZone')}</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">5b planting guides, frost dates, local soil tips, pest identification</p>
-              <p className="text-xs text-lsc-orange font-medium mt-1">{t('aITools.fromElmdaleSGardeningClub')}</p>
+              <p className="text-xs text-lsc-rose font-medium mt-1">{t('aITools.fromElmdaleSGardeningClub')}</p>
             </div>
-            <div className="border-l-4 border-lsc-orange pl-4">
+            <div className="border-l-4 border-lsc-rose pl-4">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">FAQ History</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">5 years of reference desk questions, anonymized and categorized by Thel</p>
-              <p className="text-xs text-lsc-orange font-medium mt-1">12,000+ Q&A pairs</p>
+              <p className="text-xs text-lsc-rose font-medium mt-1">12,000+ Q&A pairs</p>
             </div>
           </div>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-6 italic">
@@ -789,7 +789,7 @@ export default function AIToolsPage(): React.ReactElement {
         <Scale className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           AI tools are statistical models, not experts. Content may not be copyrightable under current US guidance. All vendor integrations comply with COPPA and Terms of Service.{' '}
-          <Link to="/ai/legal" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">
+          <Link to="/ai/legal" className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium">
             Full legal disclaimers &rarr;
           </Link>
         </p>
@@ -806,14 +806,14 @@ export default function AIToolsPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             to="/digital"
-            className="inline-flex items-center justify-center px-6 py-3 bg-lsc-orange text-lsc-white rounded-xl font-semibold hover:bg-lsc-orange/90 transition-colors"
+            className="inline-flex items-center justify-center px-6 py-3 bg-lsc-rose text-lsc-white rounded-xl font-semibold hover:bg-lsc-rose/90 transition-colors"
           >
             All Digital Resources
             <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
           </Link>
           <Link
             to="/contact"
-            className="inline-flex items-center justify-center px-6 py-3 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded-xl font-semibold hover:bg-lsc-cream/80 dark:hover:bg-lsc-dark/50 transition-colors border border-lsc-orange"
+            className="inline-flex items-center justify-center px-6 py-3 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light rounded-xl font-semibold hover:bg-lsc-cream/80 dark:hover:bg-lsc-dark/50 transition-colors border border-lsc-rose"
           >
             Get in Touch
           </Link>

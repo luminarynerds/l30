@@ -94,10 +94,10 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           <p className="text-xs text-green-700 dark:text-green-300">Successful</p>
         </div>
         <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-3 text-center">
-          <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+          <p className="text-xl font-bold text-lsc-rose dark:text-lsc-rose-light">
             {session.holds_trapped}
           </p>
-          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">Holds</p>
+          <p className="text-xs text-lsc-rose dark:text-lsc-rose-light">Holds</p>
         </div>
         <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-3 text-center">
           <p className="text-xl font-bold text-purple-600 dark:text-purple-400">
@@ -121,12 +121,12 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           onChange={(e) => onBarcodeChange(e.target.value)}
           placeholder={t('bookDropProcessingPanel.scanOrEnterBarcode')}
           autoFocus
-          className="flex-1 px-4 py-3 text-lg border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="flex-1 px-4 py-3 text-lg border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         />
         <button
           type="submit"
           disabled={isProcessing || !barcodeInput.trim()}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isProcessing ? (
             <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -165,7 +165,7 @@ const NoSession: React.FC<NoSessionProps> = ({
       <div className="flex justify-center gap-3">
         <button
           onClick={onStartSession}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
         >
           <Play className="w-4 h-4" />
           Start New Session

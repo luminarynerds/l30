@@ -50,7 +50,7 @@ export default function CatalogQueuePanel({ activeStatus, onStatusClick }: Catal
 
   return (
     <details className="mb-6" open>
-      <summary className="text-sm font-semibold text-lsc-orange cursor-pointer select-none mb-3 hover:text-lsc-orange/80">
+      <summary className="text-sm font-semibold text-lsc-rose cursor-pointer select-none mb-3 hover:text-lsc-rose/80">
         Workflow Status
       </summary>
 
@@ -63,7 +63,7 @@ export default function CatalogQueuePanel({ activeStatus, onStatusClick }: Catal
             icon={Package}
             color={activeStatus === status ? "orange" : "blue"}
             onClick={() => onStatusClick(activeStatus === status ? null : status)}
-            className={activeStatus === status ? "ring-2 ring-lsc-orange" : ""}
+            className={activeStatus === status ? "ring-2 ring-lsc-rose" : ""}
           />
         ))}
       </StatGrid>

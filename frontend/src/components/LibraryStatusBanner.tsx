@@ -105,7 +105,7 @@ export default function LibraryStatusBanner({
           </div>
 
           {announcement && (
-            <div className="flex items-center gap-1.5 text-lsc-orange dark:text-lsc-orange-light">
+            <div className="flex items-center gap-1.5 text-lsc-rose dark:text-lsc-rose-light">
               <AlertCircle aria-hidden="true" className="w-3.5 h-3.5 flex-shrink-0" />
               <span className="truncate max-w-[120px] sm:max-w-xs text-xs sm:text-sm">{announcement}</span>
             </div>

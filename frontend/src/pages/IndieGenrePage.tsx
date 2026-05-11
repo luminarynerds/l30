@@ -78,14 +78,14 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
               className="w-full h-full object-cover"
             />
           ) : (
-            <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange/50" />
+            <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-rose/50" />
           )}
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
             {book.title}
           </h3>
-          <p className="text-sm text-lsc-orange truncate" title={`by ${book.author_pen_name}`}>by {book.author_pen_name}</p>
+          <p className="text-sm text-lsc-rose truncate" title={`by ${book.author_pen_name}`}>by {book.author_pen_name}</p>
 
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             <span
@@ -167,7 +167,7 @@ export default function IndieGenrePage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -182,7 +182,7 @@ export default function IndieGenrePage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This genre may not exist or has no available books.
         </p>
-        <Link to="/indie/discover" className="text-lsc-orange underline hover:text-lsc-orange/80">
+        <Link to="/indie/discover" className="text-lsc-rose underline hover:text-lsc-rose/80">
           Browse all genres
         </Link>
       </div>
@@ -195,19 +195,19 @@ export default function IndieGenrePage(): React.ReactElement {
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <nav aria-label={t('aria.indieGenre.indieSectionNavigation')} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Link to="/indie" className="text-lsc-orange underline hover:text-lsc-orange/80">Indie Books</Link>
+          <Link to="/indie" className="text-lsc-rose underline hover:text-lsc-rose/80">Indie Books</Link>
           <span className="mx-2">/</span>
-          <Link to="/indie/discover" className="text-lsc-orange underline hover:text-lsc-orange/80">Discover</Link>
+          <Link to="/indie/discover" className="text-lsc-rose underline hover:text-lsc-rose/80">Discover</Link>
           <span className="mx-2">/</span>
           <span className="text-lsc-dark dark:text-lsc-cream">{formatGenreName(data.genre)}</span>
         </nav>
 
         {/* Header */}
-        <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
+        <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <Tag className="w-8 h-8 text-lsc-orange" />
+                <Tag className="w-8 h-8 text-lsc-rose" />
                 <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   {formatGenreName(data.genre)}
                 </h1>
@@ -238,7 +238,7 @@ export default function IndieGenrePage(): React.ReactElement {
                 <span key={related}>
                   <Link
                     to={`/indie/genre/${encodeURIComponent(related)}`}
-                    className="text-sm text-lsc-orange underline hover:text-lsc-orange/80"
+                    className="text-sm text-lsc-rose underline hover:text-lsc-rose/80"
                   >
                     {formatGenreName(related)}
                   </Link>
@@ -269,8 +269,8 @@ export default function IndieGenrePage(): React.ReactElement {
                   className={clsx(
                     'px-3 py-1.5 text-sm rounded-lg transition-colors',
                     sort === option.value
-                      ? 'bg-lsc-orange text-white'
-                      : 'bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-orange/20'
+                      ? 'bg-lsc-rose text-white'
+                      : 'bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-rose/20'
                   )}
                 >
                   {option.label}
@@ -332,7 +332,7 @@ export default function IndieGenrePage(): React.ReactElement {
                   <Link
                     key={g.name}
                     to={`/indie/genre/${encodeURIComponent(g.name)}`}
-                    className="px-3 py-1.5 bg-lsc-white dark:bg-earth-700 rounded-lg text-sm hover:bg-lsc-orange/20 transition-colors"
+                    className="px-3 py-1.5 bg-lsc-white dark:bg-earth-700 rounded-lg text-sm hover:bg-lsc-rose/20 transition-colors"
                   >
                     {formatGenreName(g.name)}
                     <span className="ml-1 text-lsc-dark/70 dark:text-lsc-cream/70">({g.count})</span>

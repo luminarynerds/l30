@@ -45,7 +45,7 @@ export function LessonQuiz({
           <button
             onClick={onSubmit}
             disabled={Object.keys(answers).length < questions.length}
-            className="w-full md:w-auto bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white px-8 py-3 rounded-xl font-medium transition-colors"
+            className="w-full md:w-auto bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 text-white px-8 py-3 rounded-xl font-medium transition-colors"
           >
             Submit Answers
           </button>
@@ -99,7 +99,7 @@ function QuizQuestionRow({ question, index, selected, submitted, result, onAnswe
                 <span
                   className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm ${
                     isSelected
-                      ? 'border-lsc-orange bg-lsc-orange text-white'
+                      ? 'border-lsc-rose bg-lsc-rose text-white'
                       : 'border-lsc-border dark:border-earth-700'
                   }`}
                 >
@@ -137,7 +137,7 @@ function QuizResultPanel({ result, onRetry }: { result: QuizResult; onRetry: () 
         className={`font-medium ${
           result.passed
             ? 'text-green-700 dark:text-green-300'
-            : 'text-lsc-orange dark:text-lsc-orange-light'
+            : 'text-lsc-rose dark:text-lsc-rose-light'
         }`}
       >
         {result.passed ? 'Congratulations! You passed!' : 'Keep practicing!'}
@@ -148,7 +148,7 @@ function QuizResultPanel({ result, onRetry }: { result: QuizResult; onRetry: () 
       {!result.passed && (
         <button
           onClick={onRetry}
-          className="mt-3 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          className="mt-3 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
         >
           Try Again
         </button>

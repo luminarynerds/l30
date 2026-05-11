@@ -88,7 +88,7 @@ export function FormField({
           disabled={disabled}
           aria-invalid={!!error}
           aria-describedby={describedBy || undefined}
-          className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream transition-all duration-200 ${
+          className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream transition-all duration-200 ${
             error
               ? 'border-red-500 dark:border-red-500 pr-10'
               : isValid

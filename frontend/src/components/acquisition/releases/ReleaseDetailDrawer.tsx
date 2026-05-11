@@ -77,7 +77,7 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
                     days < 0 ? (
                       <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-1">(released)</span>
                     ) : days === 0 ? (
-                      <span className="text-xs text-lsc-orange ml-1">(today)</span>
+                      <span className="text-xs text-lsc-rose ml-1">(today)</span>
                     ) : (
                       <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-1">({days} days)</span>
                     )
@@ -112,7 +112,7 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
               )}
               <div>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Patron Demand</p>
-                <p className="font-medium text-lsc-orange flex items-center gap-1">
+                <p className="font-medium text-lsc-rose flex items-center gap-1">
                   {release.demand_score > 0 ? (
                     <>
                       <Star className="w-4 h-4" />
@@ -149,7 +149,7 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
               {release.library_status === "new" && (
                 <button
                   onClick={onAddToPO}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"
                 >
                   <ShoppingCart className="w-4 h-4" />
                   Add to Purchase Order

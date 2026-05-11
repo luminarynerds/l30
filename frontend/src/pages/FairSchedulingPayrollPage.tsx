@@ -216,7 +216,7 @@ export default function FairSchedulingPayrollPage(): React.ReactElement {
           <button
             onClick={handleGenerate}
             disabled={generating}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
+            className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
           >
             {generating ? (
               <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -228,7 +228,7 @@ export default function FairSchedulingPayrollPage(): React.ReactElement {
           <button
             onClick={handleViewSummary}
             disabled={loadingSummary}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
+            className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
           >
             {loadingSummary ? (
               <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -240,7 +240,7 @@ export default function FairSchedulingPayrollPage(): React.ReactElement {
           <button
             onClick={handleExport}
             disabled={exporting}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
+            className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
           >
             {exporting ? (
               <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -255,7 +255,7 @@ export default function FairSchedulingPayrollPage(): React.ReactElement {
               setShowApproveConfirm(true)
             }}
             disabled={approving}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
+            className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
           >
             {approving ? (
               <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -387,7 +387,7 @@ export default function FairSchedulingPayrollPage(): React.ReactElement {
             <button
               onClick={handleExport}
               disabled={exporting}
-              className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
+              className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
             >
               {exporting ? (
                 <Loader2 className="h-4 w-4 motion-safe:animate-spin" />

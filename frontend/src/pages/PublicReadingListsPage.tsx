@@ -125,7 +125,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
     <Link
       to={`/public-reading-lists/${list.id}`}
       className={clsx(
-        'block rounded-lg border-2 p-4 transition-all hover:shadow-lg hover:border-lsc-orange cursor-pointer',
+        'block rounded-lg border-2 p-4 transition-all hover:shadow-lg hover:border-lsc-rose cursor-pointer',
         isDark
           ? 'bg-earth-800 border-earth-600 hover:bg-earth-700'
           : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:bg-lsc-cream'
@@ -149,7 +149,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
         </div>
         <div className={clsx(
           'flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium whitespace-nowrap',
-          isDark ? 'bg-earth-700 text-lsc-orange-light' : 'bg-lsc-orange/10 text-lsc-orange'
+          isDark ? 'bg-earth-700 text-lsc-rose-light' : 'bg-lsc-rose/10 text-lsc-rose'
         )}>
           <Share2 className="w-4 h-4" aria-hidden="true" />
           <span>{list.share_count}</span>
@@ -190,7 +190,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
           <div className="text-center">
             <div className={clsx(
               'font-bold',
-              isDark ? 'text-lsc-orange-light' : 'text-lsc-orange'
+              isDark ? 'text-lsc-rose-light' : 'text-lsc-rose'
             )}>
               {list.share_stats.bluesky_shares}
             </div>
@@ -199,7 +199,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
           <div className="text-center">
             <div className={clsx(
               'font-bold',
-              isDark ? 'text-lsc-orange-light' : 'text-lsc-orange'
+              isDark ? 'text-lsc-rose-light' : 'text-lsc-rose'
             )}>
               {list.share_stats.mastodon_shares}
             </div>
@@ -208,7 +208,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
           <div className="text-center">
             <div className={clsx(
               'font-bold',
-              isDark ? 'text-lsc-orange-light' : 'text-lsc-orange'
+              isDark ? 'text-lsc-rose-light' : 'text-lsc-rose'
             )}>
               {list.share_stats.email_shares}
             </div>
@@ -217,7 +217,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
           <div className="text-center">
             <div className={clsx(
               'font-bold',
-              isDark ? 'text-lsc-orange-light' : 'text-lsc-orange'
+              isDark ? 'text-lsc-rose-light' : 'text-lsc-rose'
             )}>
               {list.share_stats.total_shares}
             </div>
@@ -351,7 +351,7 @@ export default function PublicReadingListsPage() {
       )}>
         <div className="max-w-6xl mx-auto px-4 py-8 md:py-12">
           <div className="flex items-center gap-3 mb-4">
-            <Library className="w-8 h-8 text-lsc-orange" aria-hidden="true" />
+            <Library className="w-8 h-8 text-lsc-rose" aria-hidden="true" />
             <h1 className={clsx(
               'text-3xl md:text-4xl font-bold font-serif',
               isDark ? 'text-lsc-cream' : 'text-lsc-brown'
@@ -374,7 +374,7 @@ export default function PublicReadingListsPage() {
         {!searchQuery && (
           <section className="mb-12">
             <div className="flex items-center gap-2 mb-6">
-              <Zap className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+              <Zap className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
               <h2 className={clsx(
                 'text-2xl font-bold font-serif',
                 isDark ? 'text-lsc-cream' : 'text-lsc-brown'
@@ -414,8 +414,8 @@ export default function PublicReadingListsPage() {
               <div className={clsx(
                 'flex-1 flex items-center gap-2 rounded-lg border-2 px-4 py-2 transition-colors',
                 isDark
-                  ? 'bg-earth-800 border-earth-600 focus-within:border-lsc-orange'
-                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 focus-within:border-lsc-orange'
+                  ? 'bg-earth-800 border-earth-600 focus-within:border-lsc-rose'
+                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 focus-within:border-lsc-rose'
               )}>
                 <Search className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
                 <input
@@ -442,7 +442,7 @@ export default function PublicReadingListsPage() {
               </div>
               <button
                 type="submit"
-                className="px-6 py-2 rounded-lg bg-lsc-orange text-white font-semibold hover:bg-lsc-orange/90 transition-colors"
+                className="px-6 py-2 rounded-lg bg-lsc-rose text-white font-semibold hover:bg-lsc-rose/90 transition-colors"
                 aria-label={t('aria.essentialsHomePage.search')}
               >
                 Search
@@ -487,8 +487,8 @@ export default function PublicReadingListsPage() {
                         'w-full text-left px-4 py-3 flex items-center gap-2 transition-colors',
                         selectedSort === option.value
                           ? isDark
-                            ? 'bg-earth-700 text-lsc-orange'
-                            : 'bg-lsc-orange/10 text-lsc-orange'
+                            ? 'bg-earth-700 text-lsc-rose'
+                            : 'bg-lsc-rose/10 text-lsc-rose'
                           : isDark
                           ? 'text-lsc-cream hover:bg-earth-700'
                           : 'text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800'
@@ -594,7 +594,7 @@ export default function PublicReadingListsPage() {
                             className={clsx(
                               'w-8 h-8 rounded transition-colors font-medium',
                               isCurrentPage
-                                ? 'bg-lsc-orange text-white'
+                                ? 'bg-lsc-rose text-white'
                                 : isDark
                                 ? 'text-lsc-cream hover:bg-earth-700'
                                 : 'text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'

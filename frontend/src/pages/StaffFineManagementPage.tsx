@@ -41,7 +41,7 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 const PLAN_STATUS_COLORS: Record<string, string> = {
-  active: "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light",
+  active: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
   completed: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   cancelled: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-200",
   defaulted: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",

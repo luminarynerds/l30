@@ -38,7 +38,7 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
           </div>
 
           <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            <p>URL: <a href={alert.url} target="_blank" rel="noopener noreferrer" className="text-lsc-orange hover:underline">{alert.url}</a></p>
+            <p>URL: <a href={alert.url} target="_blank" rel="noopener noreferrer" className="text-lsc-rose hover:underline">{alert.url}</a></p>
             <p>Created: {new Date(alert.created_at).toLocaleString()}</p>
             <p>Status: {alert.status}</p>
           </div>

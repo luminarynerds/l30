@@ -45,14 +45,14 @@ export default function DemoLandingPage(): React.ReactElement {
               <div className="space-y-3">
                 <a
                   href="/catalog"
-                  className="w-full flex items-center justify-center gap-2 bg-[#8B5E5E] hover:bg-[#6E4A4A] text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
+                  className="w-full flex items-center justify-center gap-2 bg-[#8B5E5E] hover:bg-[#6E4A4A] text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 min-h-[44px]"
                 >
                   <BookOpen className="w-5 h-5" aria-hidden="true" />
                   Explore the Library
                 </a>
                 <a
                   href="mailto:hello@l30.org?subject=L30 Demo Request"
-                  className="w-full flex items-center justify-center gap-2 bg-lsc-white dark:bg-earth-700 hover:bg-earth-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold py-3 px-6 rounded-lg border-2 border-lsc-border dark:border-earth-600 transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
+                  className="w-full flex items-center justify-center gap-2 bg-lsc-white dark:bg-earth-700 hover:bg-earth-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold py-3 px-6 rounded-lg border-2 border-lsc-border dark:border-earth-600 transition-colors duration-200 focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 min-h-[44px]"
                 >
                   Schedule a Walkthrough
                 </a>

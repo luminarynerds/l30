@@ -15,7 +15,7 @@ export default function DigitalTransitionPage(): React.ReactElement {
     >
       <Link
         to="/digital"
-        className="inline-flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+        className="inline-flex items-center gap-2 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         Back to Digital Resources
@@ -106,7 +106,7 @@ export default function DigitalTransitionPage(): React.ReactElement {
 
       {/* Contact */}
       <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 flex gap-3">
-        <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <AlertCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
           Questions about this transition? Contact the director's office or review the full cost analysis in the March 2026 board packet.
         </p>

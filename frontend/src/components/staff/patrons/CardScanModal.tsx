@@ -94,7 +94,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
         {/* Header */}
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Barcode className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+            <Barcode className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
             <h2 id="card-scan-modal-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Patron Card Scan
             </h2>
@@ -125,7 +125,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
                     setError(null)
                   }}
                   placeholder={t('components.staff.cardScan.scanCardOrEnterPatron')}
-                  className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   disabled={loading}
                 />
               </div>
@@ -140,7 +140,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
+                className="w-full px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
               >
                 {loading ? (
                   <>
@@ -177,7 +177,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
                 </button>
                 <button
                   onClick={onClose}
-                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange transition-colors"
+                  className="flex-1 px-4 py-2 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose transition-colors"
                 >
                   Close
                 </button>

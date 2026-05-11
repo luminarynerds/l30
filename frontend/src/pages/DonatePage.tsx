@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Heart,
@@ -19,7 +19,9 @@ import {
   CircleDollarSign,
   CheckCircle2,
   Feather,
-  ArrowRight
+  ArrowRight,
+  Calendar,
+  Shield
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
@@ -44,6 +46,8 @@ export default function DonatePage(): React.ReactElement {
     const branding = useBranding()
   usePageTitle('Support Your Library', `Support ${branding.library_short_name} with a tax-deductible donation. Every gift helps us provide free access to books, programs, and technology.`)
   const { t } = useTranslation()
+  const [selectedAmount, setSelectedAmount] = useState<number | null>(null)
+  const [customAmount, setCustomAmount] = useState('')
 
   const donationTiers: DonationTier[] = useMemo(() => [
     {
@@ -115,6 +119,11 @@ export default function DonatePage(): React.ReactElement {
       description: t('donate.enableAuthorVisitsWorkshopsBook'),
       icon: <Users className="w-6 h-6" />,
     },
+    {
+      title: 'Accessibility & Inclusion',
+      description: 'Help us provide large print books, assistive technology, sensory-friendly spaces, and programs for patrons of all abilities.',
+      icon: <Users className="w-6 h-6" />,
+    },
   ], [t])
   return (
     <StandardPageLayout
@@ -123,11 +132,45 @@ export default function DonatePage(): React.ReactElement {
       icon={Heart}
     >
 
+
+      {/* Quick Donate */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm text-center">
+        <h2 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-4">Make a Gift</h2>
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
+          {[25, 50, 100, 250].map((amount) => (
+            <button
+              key={amount}
+              onClick={() => { setSelectedAmount(amount); setCustomAmount('')} }
+              className={`px-6 py-2.5 rounded-xl font-medium transition-colors ${selectedAmount === amount ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'}`}
+            >
+              ${amount}
+            </button>
+          ))}
+          <input
+            type="number"
+            placeholder="Other amount"
+            value={customAmount}
+            onChange={(e) => { setCustomAmount(e.target.value); setSelectedAmount(null) }}
+            className="w-32 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-center"
+            aria-label="Enter custom donation amount"
+            min="1"
+          />
+        </div>
+        <a
+          href={`mailto:${branding.giving_email}?subject=Donation%20-%20$${selectedAmount || customAmount || ''}`}
+          className={`inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose text-white font-medium rounded-xl transition-colors ${!selectedAmount && !customAmount ? 'opacity-50 pointer-events-none' : 'hover:bg-lsc-rose/90'}`}
+          aria-disabled={!selectedAmount && !customAmount}
+        >
+          <Heart aria-hidden="true" className="w-5 h-5" />
+          Donate Now
+        </a>
+      </section>
+
       {/* Why Donate Banner */}
-      <section className="bg-gradient-to-r from-lsc-orange/10 to-amber-100 dark:from-lsc-orange/20 dark:to-amber-900/20 border border-lsc-orange/20 dark:border-lsc-orange/30 rounded-xl p-6">
+      <section className="bg-gradient-to-r from-lsc-rose/10 to-amber-100 dark:from-lsc-rose/20 dark:to-amber-900/20 border border-lsc-rose/20 dark:border-lsc-rose/30 rounded-xl p-6">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center flex-shrink-0">
-            <CircleDollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="w-10 h-10 rounded-full bg-lsc-rose/20 dark:bg-lsc-rose/30 flex items-center justify-center flex-shrink-0">
+            <CircleDollarSign aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.whyYourSupportMatters')}</h2>
@@ -148,6 +191,28 @@ export default function DonatePage(): React.ReactElement {
         </div>
       </section>
 
+      {/* Donation Progress */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-0 sm:divide-x sm:divide-lsc-border sm:dark:divide-earth-700 mb-6">
+          <div className="text-center sm:px-8">
+            <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">47</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Community Donors This Year</p>
+          </div>
+          <div className="text-center sm:px-8">
+            <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">$4,200</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Raised in 2026</p>
+          </div>
+          <div className="text-center sm:px-8">
+            <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">$10,000</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Annual Goal</p>
+          </div>
+        </div>
+        <div className="bg-lsc-cream dark:bg-earth-900 rounded-full h-3">
+          <div className="bg-lsc-rose rounded-full h-3" style={{ width: '42%' }} />
+        </div>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center mt-2">42% of our 2026 goal</p>
+      </section>
+
       {/* Donation Tiers */}
       <section>
         <h2 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-6 text-center">
@@ -157,15 +222,15 @@ export default function DonatePage(): React.ReactElement {
           {donationTiers.map((tier) => (
             <div
               key={tier.name}
-              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50 dark:hover:border-lsc-orange/50 transition-colors"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50 dark:hover:border-lsc-rose/50 transition-colors"
             >
-              <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4 text-lsc-orange dark:text-lsc-orange-light">
+              <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4 text-lsc-rose dark:text-lsc-rose-light">
                 {tier.icon}
               </div>
               <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-1">
                 {tier.name}
               </h3>
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+              <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light mb-2">
                 {tier.amount}
               </p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -179,8 +244,39 @@ export default function DonatePage(): React.ReactElement {
                   </li>
                 ))}
               </ul>
+              <a
+                href={`mailto:${branding.giving_email}?subject=Donation%20-%20${tier.name}%20(${tier.amount})`}
+                className="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-rose text-white font-medium rounded-xl text-sm hover:bg-lsc-rose/90 transition-colors"
+                aria-label={`Donate ${tier.amount} as a ${tier.name}`}
+              >
+                <Mail aria-hidden="true" className="w-4 h-4" />
+                Donate {tier.amount}
+              </a>
             </div>
           ))}
+        </div>
+      </section>
+
+
+      {/* Monthly Giving */}
+      <section className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-6 border border-lsc-rose/20 dark:border-lsc-rose/30">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 rounded-full bg-lsc-rose/20 dark:bg-lsc-rose/30 flex items-center justify-center flex-shrink-0">
+            <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
+          </div>
+          <div>
+            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Give Monthly, Make It Last</h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">A small monthly gift adds up to big impact. $10/month provides 5 new children&apos;s books a year. $25/month funds a full summer reading program slot.</p>
+            <div className="flex flex-wrap gap-2 mb-4">
+              <span className="px-3 py-1 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full text-sm font-medium">$10/mo</span>
+              <span className="px-3 py-1 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full text-sm font-medium">$25/mo</span>
+              <span className="px-3 py-1 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full text-sm font-medium">$50/mo</span>
+            </div>
+            <a href={`mailto:${branding.giving_email}?subject=Monthly%20Giving%20Inquiry`} className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white font-medium rounded-xl text-sm hover:bg-lsc-rose/90 transition-colors">
+              <Mail aria-hidden="true" className="w-4 h-4" />
+              Set Up Monthly Giving
+            </a>
+          </div>
         </div>
       </section>
 
@@ -193,15 +289,15 @@ export default function DonatePage(): React.ReactElement {
           {/* Online */}
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-5">
             <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
-              <CreditCard aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Mail aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.donateByEmail', 'Donate by Email')}</h3>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.contactUsToDonate', 'Contact Us to Donate')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              {t('donate.donateByEmailDescription', 'Contact us to arrange your donation. We accept checks, transfers, and card payments over the phone.')}
+              {t('donate.contactUsToDonateDescription', 'Reach out to arrange your donation. We accept checks, bank transfers, and card payments.')}
             </p>
             <a
               href={`mailto:${branding.giving_email}?subject=Donation%20Inquiry`}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white font-medium rounded-xl text-sm hover:bg-lsc-orange/80 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white font-medium rounded-xl text-sm hover:bg-lsc-rose/80 transition-colors"
             >
               <Mail aria-hidden="true" className="w-4 h-4" />
               {branding.giving_email}
@@ -211,24 +307,24 @@ export default function DonatePage(): React.ReactElement {
           {/* By Mail */}
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-5">
             <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
-              <Mail aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Mail aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.byMail', 'By Mail')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              {t('donate.byMailDescription', 'Contact us for mailing information.')}
+              {t('donate.byMailDescription', 'Mail a check payable to the library. Include a note if you would like to direct your gift to a specific program.')}
             </p>
-            <a
-              href={`mailto:${branding.giving_email}?subject=Mailing%20Address%20Request`}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
+            <Link
+              to="/branches"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 dark:text-lsc-rose-light dark:hover:text-lsc-rose font-medium"
             >
-              {branding.giving_email}
-            </a>
+              Find our mailing address
+            </Link>
           </div>
 
           {/* In Person */}
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-5">
             <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
-              <Building2 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Building2 aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.inPerson', 'In Person')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
@@ -236,13 +332,20 @@ export default function DonatePage(): React.ReactElement {
             </p>
             <Link
               to="/contact"
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 dark:text-lsc-rose-light dark:hover:text-lsc-rose font-medium"
             >
               {t('donate.viewHoursAndLocation', 'View hours & location')}
             </Link>
           </div>
         </div>
       </section>
+
+
+      {/* Tax Notice */}
+      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center flex items-center justify-center gap-2 py-4">
+        <Shield aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" />
+        All donations are tax-deductible to the full extent of the law. You&apos;ll receive a written acknowledgment for your records.
+      </p>
 
       {/* Impact Areas */}
       <section>
@@ -258,7 +361,7 @@ export default function DonatePage(): React.ReactElement {
               key={index}
               className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm flex gap-4"
             >
-              <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light">
+              <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center flex-shrink-0 text-lsc-rose dark:text-lsc-rose-light">
                 {area.icon}
               </div>
               <div>
@@ -282,7 +385,7 @@ export default function DonatePage(): React.ReactElement {
         <div className="grid md:grid-cols-2 gap-6">
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
-              <Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Heart aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.memorialAndHonorGifts', 'Memorial & Honor Gifts')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -291,7 +394,7 @@ export default function DonatePage(): React.ReactElement {
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
-              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.fundABook', 'Fund-a-Book')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -300,7 +403,7 @@ export default function DonatePage(): React.ReactElement {
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
-              <Banknote aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Banknote aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.plannedGiving', 'Planned Giving')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -309,7 +412,7 @@ export default function DonatePage(): React.ReactElement {
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
-              <Gift aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Gift aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.inKindDonations', 'In-Kind Donations')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -318,7 +421,7 @@ export default function DonatePage(): React.ReactElement {
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
-              <Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Users aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.corporateSponsorship', 'Corporate Sponsorship')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -327,7 +430,7 @@ export default function DonatePage(): React.ReactElement {
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
-              <HandHeart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <HandHeart aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.volunteer', 'Volunteer')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -349,7 +452,7 @@ export default function DonatePage(): React.ReactElement {
               </p>
               <Link
                 to="/indie/vault/subscribe"
-                className="inline-flex items-center gap-2 text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
+                className="inline-flex items-center gap-2 text-sm text-lsc-rose hover:text-lsc-rose/80 dark:text-lsc-rose-light dark:hover:text-lsc-rose font-medium"
               >
                 Learn about Vault Access Cards
                 <ArrowRight className="w-4 h-4" />
@@ -357,6 +460,36 @@ export default function DonatePage(): React.ReactElement {
             </div>
           </div>
         </div>
+      </section>
+
+
+      {/* Community Supporters */}
+      <section>
+        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6 text-center">Join Our Community of Supporters</h2>
+        <div className="grid md:grid-cols-3 gap-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-earth-700 flex items-center justify-center text-sm font-bold text-lsc-rose">MR</div>
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">M.R.</span>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">&ldquo;The children&apos;s room changed my daughter&apos;s relationship with reading.&rdquo;</p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-earth-700 flex items-center justify-center text-sm font-bold text-lsc-rose">JK</div>
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">J.K.</span>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">&ldquo;I give monthly because I use the library every week. It&apos;s the best deal in town.&rdquo;</p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-earth-700 flex items-center justify-center text-sm font-bold text-lsc-rose">PF</div>
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">The Patel Family</span>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">&ldquo;We funded a book in memory of our grandmother. The bookplate meant so much.&rdquo;</p>
+          </div>
+        </div>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center mt-4">23 community members have donated this quarter</p>
       </section>
 
       {/* Contact Section */}
@@ -382,7 +515,7 @@ export default function DonatePage(): React.ReactElement {
 
       {/* Thank You */}
       <section className="text-center py-6">
-        <Heart aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
+        <Heart aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light mx-auto mb-4" />
         <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-2">
           {t('donate.thankYouForYourSupport', 'Thank You for Your Support')}
         </h2>

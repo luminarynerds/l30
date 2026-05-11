@@ -86,13 +86,13 @@ export default function AdminComputersPage(): React.ReactElement {
       <div>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl"><Monitor className="w-6 h-6 text-lsc-orange" /></div>
+            <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl"><Monitor className="w-6 h-6 text-lsc-rose" /></div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Computer Management</h1>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{computers.length} computers across {branches.length} branches</p>
             </div>
           </div>
-          <button onClick={() => { resetForm(); setEditing(null); setShowModal(true) }} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm">
+          <button onClick={() => { resetForm(); setEditing(null); setShowModal(true) }} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm">
             <Plus className="w-4 h-4" /> Add Computer
           </button>
         </div>
@@ -112,7 +112,7 @@ export default function AdminComputersPage(): React.ReactElement {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
+          <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" /></div>
         ) : computers.length === 0 ? (
           <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60"><Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" /><p>No computers configured</p></div>
         ) : (
@@ -126,7 +126,7 @@ export default function AdminComputersPage(): React.ReactElement {
                   </div>
                   <div className="flex items-center gap-1">
                     <StatusBadge variant={statusVariant(comp.status)}>{comp.status.replace('_', ' ')}</StatusBadge>
-                    <button onClick={() => openEdit(comp)} className="p-1 text-lsc-dark/70 hover:text-lsc-orange dark:text-lsc-cream/40"><Edit className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => openEdit(comp)} className="p-1 text-lsc-dark/70 hover:text-lsc-rose dark:text-lsc-cream/40"><Edit className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 mb-3">
@@ -172,7 +172,7 @@ export default function AdminComputersPage(): React.ReactElement {
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => { setShowModal(false); setEditing(null) }} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
-                  <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50">{saving ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : editing ? 'Update' : 'Add'}</button>
+                  <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">{saving ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : editing ? 'Update' : 'Add'}</button>
                 </div>
               </form>
             </div>

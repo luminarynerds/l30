@@ -18,7 +18,7 @@ export function getEmergencyIcon(type: string) {
     case 'unconscious_unresponsive':
       return <Activity {...iconProps} className="w-5 h-5 text-red-700 dark:text-red-300" />;
     case 'acute_mental_health':
-      return <Shield {...iconProps} className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />;
+      return <Shield {...iconProps} className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />;
     default:
       return <AlertTriangle {...iconProps} className="w-5 h-5 text-yellow-600" />;
   }

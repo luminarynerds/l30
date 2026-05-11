@@ -27,7 +27,7 @@ export function LessonHero({ title, estimatedMinutes, sensoryNotes }: Props) {
       </div>
 
       {sensoryNotes && (
-        <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-xl mb-6">
+        <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 text-lsc-rose dark:text-lsc-rose-light px-4 py-3 rounded-xl mb-6">
           <AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5 flex-shrink-0" />
           <div>
             <strong className="font-medium">Sensory Note:</strong> {sensoryNotes}

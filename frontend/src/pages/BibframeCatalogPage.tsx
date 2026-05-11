@@ -154,7 +154,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
         <div className="flex items-center gap-3">
           <Link
             to="/catalog"
-            className="inline-flex items-center gap-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Standard Catalog
@@ -164,7 +164,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-              <Layers className="w-7 h-7 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+              <Layers className="w-7 h-7 text-lsc-rose flex-shrink-0" aria-hidden="true" />
               BIBFRAME Catalog
             </h1>
             <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed max-w-2xl">
@@ -173,7 +173,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 href="https://www.loc.gov/bibframe/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-lsc-orange hover:underline"
+                className="text-lsc-rose hover:underline"
               >
                 BIBFRAME
               </a>{' '}
@@ -190,12 +190,12 @@ export default function BibframeCatalogPage(): React.ReactElement {
         </div>
 
         <div className="flex items-center gap-3 flex-wrap pt-1">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-rose text-white text-xs font-semibold">
             <Layers className="w-3 h-3" aria-hidden="true" />
             Work — abstract content
           </span>
           <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-rose text-white text-xs font-semibold">
             <Package className="w-3 h-3" aria-hidden="true" />
             Instance — edition / format
           </span>
@@ -222,7 +222,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
               maxLength={500}
               placeholder={t('placeholder.bibframeCatalog.searchTitlesSubjectsPress')}
               aria-label={t('aria.bibframeCatalog.searchBibframeCatalog')}
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
             {query && (
               <button
@@ -238,7 +238,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isLoading}
-            className="px-5 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold shadow-sm disabled:opacity-50 transition-colors"
+            className="px-5 py-3 rounded-xl bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold shadow-sm disabled:opacity-50 transition-colors"
           >
             {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label={t('aria.bibframeCatalog.searching')} /> : 'Search'}
           </button>
@@ -250,14 +250,14 @@ export default function BibframeCatalogPage(): React.ReactElement {
             className={clsx(
               'px-4 py-3 rounded-xl border-2 font-medium flex items-center gap-2 transition-colors',
               showFilters
-                ? 'bg-lsc-orange text-white border-lsc-orange'
+                ? 'bg-lsc-rose text-white border-lsc-rose'
                 : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
             )}
           >
             <Filter className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Filters</span>
             {hasFilters && (
-              <span className="bg-lsc-white dark:bg-earth-800 text-lsc-orange text-xs px-1.5 py-0.5 rounded-full font-bold">
+              <span className="bg-lsc-white dark:bg-earth-800 text-lsc-rose text-xs px-1.5 py-0.5 rounded-full font-bold">
                 {Object.values(filters).filter(Boolean).length}
               </span>
             )}
@@ -283,7 +283,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
               <span className="font-medium text-lsc-dark dark:text-lsc-cream">{totalItems.toLocaleString()}</span>
               {' '}Work{totalItems !== 1 ? 's' : ''} found
               {(isFetching && !isLoading) && (
-                <span className="ml-2 text-lsc-orange text-xs">(refreshing…)</span>
+                <span className="ml-2 text-lsc-rose text-xs">(refreshing…)</span>
               )}
             </>
           )}
@@ -298,7 +298,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             id="bf-sort"
             value={sortValue}
             onChange={(e) => handleSortChange(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -332,7 +332,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm"
+              className="mt-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm"
             >
               Retry
             </button>
@@ -356,7 +356,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={handleClearSearch}
-                    className="px-4 py-2 rounded-lg border border-lsc-orange/30 text-lsc-orange text-sm hover:bg-lsc-orange/10"
+                    className="px-4 py-2 rounded-lg border border-lsc-rose/30 text-lsc-rose text-sm hover:bg-lsc-rose/10"
                   >
                     Clear search
                   </button>
@@ -365,7 +365,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={handleClearFilters}
-                    className="px-4 py-2 rounded-lg border border-lsc-orange/30 text-lsc-orange text-sm hover:bg-lsc-orange/10"
+                    className="px-4 py-2 rounded-lg border border-lsc-rose/30 text-lsc-rose text-sm hover:bg-lsc-rose/10"
                   >
                     Clear filters
                   </button>

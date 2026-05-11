@@ -44,7 +44,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
   }
 
   const typeColors: Record<string, string> = {
-    person: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    person: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
     document: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
     note: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   }

@@ -37,7 +37,7 @@ export function CheckoutScene() {
         <button
           onClick={() => { setAutoPlay(!autoPlay); if (!autoPlay && step >= timeline.length - 1) setStep(0) }}
           aria-label={autoPlay ? 'Pause demo animation' : 'Replay demo animation'}
-          className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+          className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
         >
           {autoPlay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           {autoPlay ? 'Pause' : 'Replay'}

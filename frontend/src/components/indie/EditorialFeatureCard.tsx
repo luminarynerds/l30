@@ -31,7 +31,7 @@ export default function EditorialFeatureCard({
   onClick,
 }: EditorialFeatureCardProps): React.ReactElement {
   const typeSlug = feature.feature_type?.slug || ''
-  const badgeColor = TYPE_COLORS[typeSlug] || 'bg-lsc-orange'
+  const badgeColor = TYPE_COLORS[typeSlug] || 'bg-lsc-rose'
 
   const cardContent = (
     <>
@@ -47,7 +47,7 @@ export default function EditorialFeatureCard({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <BookOpen className="w-12 h-12 text-lsc-orange/20" aria-hidden="true" />
+            <BookOpen className="w-12 h-12 text-lsc-rose/20" aria-hidden="true" />
           </div>
         )}
         {/* Gradient overlay */}

@@ -216,8 +216,8 @@ export default function CommunityArchivesPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-lsc-orange/10 flex items-center justify-center">
-            <Upload className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <div className="w-16 h-16 rounded-full bg-lsc-rose/10 flex items-center justify-center">
+            <Upload className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           </div>
         </div>
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -251,7 +251,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           const Icon = item.icon
           return (
             <div key={idx} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
-              <Icon className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" aria-hidden="true" />
+              <Icon className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light mx-auto mb-3" aria-hidden="true" />
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 {item.title}
               </h3>
@@ -358,7 +358,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           </p>
           {isLoadingSubmissions ? (
             <div className="flex items-center justify-center py-8">
-              <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+              <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
               <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading items...</span>
             </div>
           ) : (
@@ -366,8 +366,8 @@ export default function CommunityArchivesPage(): React.ReactElement {
               {submissions.map(submission => (
                 <div key={submission.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
                   <div className="flex items-start gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-                      <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                    <div className="w-10 h-10 rounded-lg bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={submission.title}>
@@ -405,7 +405,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
       )}
 
       {/* Call to Action */}
-      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/30 dark:border-lsc-orange/40 rounded-xl p-8 text-center space-y-4">
+      <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-rose/5 dark:from-lsc-rose/20 dark:to-lsc-rose/10 border-2 border-lsc-rose/30 dark:border-lsc-rose/40 rounded-xl p-8 text-center space-y-4">
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Ready to Share Your History?
         </h2>
@@ -423,7 +423,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           </Button>
           <a
             href="/genealogy/ask-genealogist"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium transition-colors border border-lsc-border dark:border-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium transition-colors border border-lsc-border dark:border-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800"
           >
             Ask a Question
           </a>

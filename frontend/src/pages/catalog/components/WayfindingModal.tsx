@@ -128,7 +128,7 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
                       ? 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 border-lsc-border dark:border-earth-700'
                       : isTarget
                         ? [
-                            'bg-lsc-orange/20 dark:bg-lsc-orange/30 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light font-bold ring-2 ring-lsc-orange/40',
+                            'bg-lsc-rose/20 dark:bg-lsc-rose/30 border-lsc-rose text-lsc-rose dark:text-lsc-rose-light font-bold ring-2 ring-lsc-rose/40',
                             !reduceMotion && 'motion-safe:animate-pulse',
                           ]
                         : 'bg-lsc-cream/60 dark:bg-earth-700/60 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border/30 dark:border-earth-700/30'
@@ -149,7 +149,7 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
           <ol className="space-y-3">
             {directions.map((step, idx) => (
               <li key={idx} className="flex gap-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-lsc-orange text-white flex items-center justify-center text-xs font-bold">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-lsc-rose text-white flex items-center justify-center text-xs font-bold">
                   {idx + 1}
                 </span>
                 <span className="pt-0.5">{step}</span>

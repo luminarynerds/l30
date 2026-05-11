@@ -135,7 +135,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
   if (authLoading || (isLoading && !statistics)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -160,7 +160,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-rose">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div></div>
@@ -179,7 +179,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             </button>
             <button
               onClick={loadSyncData}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-semibold flex items-center gap-2"
+              className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-semibold flex items-center gap-2"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -194,7 +194,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Total Items</h3>
               <TrendingUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
-            <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{statistics?.total_items || 0}</div>
+            <div className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">{statistics?.total_items || 0}</div>
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-yellow-200 dark:border-yellow-800 p-6">
@@ -236,7 +236,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
               </div>
               <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-4 overflow-hidden">
                 <div
-                  className="bg-lsc-orange h-full transition-all duration-300"
+                  className="bg-lsc-rose h-full transition-all duration-300"
                   style={{
                     width: `${
                       statistics ? ((statistics.synced / statistics.total_items) * 100).toFixed(1) : 0
@@ -266,7 +266,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             <select
               value={filterStatus || ""}
               onChange={(e) => setFilterStatus(e.target.value || null)}
-              className="p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-orange outline-none"
+              className="p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-rose outline-none"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -281,7 +281,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             <select
               value={filterEntityType || ""}
               onChange={(e) => setFilterEntityType(e.target.value || null)}
-              className="p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-orange outline-none"
+              className="p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-rose outline-none"
             >
               <option value="">All Types</option>
               {entityTypes.map((type) => (
@@ -338,7 +338,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                         )}
                         {item.status === "failed" && <XCircle className="w-5 h-5 text-red-600" />}
                         {item.status === "processing" && (
-                          <Loader2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
+                          <Loader2 className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-spin" />
                         )}
 
                         <div className="flex-1">
@@ -407,7 +407,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                         <button
                           onClick={() => handleCompleteSyncItem(item.id)}
                           disabled={isSyncing}
-                          className="w-full mt-3 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                          className="w-full mt-3 px-3 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                         >
                           {isSyncing ? (
                             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

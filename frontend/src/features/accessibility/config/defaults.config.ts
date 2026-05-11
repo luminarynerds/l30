@@ -19,30 +19,24 @@ import type { AccessibilitySettings, AccessibilityProfile } from '../types/acces
 /**
  * Culture-aware accessibility defaults
  *
- * Different cultures and regions may have different accessibility preferences.
- * These defaults are tailored based on research and cultural considerations.
+ * Returns empty defaults for all locales. Culture-specific suggestions
+ * (e.g. CJK readability) are offered via CultureSuggestionBanner instead
+ * of being applied silently.
  */
 function getCultureAwareDefaults(locale: string = 'en'): Partial<AccessibilitySettings> {
+  // Culture-specific defaults are now offered via prompt, not applied silently
   const cultureDefaults: Record<string, Partial<AccessibilitySettings>> = {
-    // East Asian cultures often prefer higher contrast for better readability
-    'zh': { highContrast: true, fontSize: 'large' },
-    'ja': { highContrast: true, fontSize: 'large' },
-    'ko': { highContrast: true, fontSize: 'large' },
-
-    // RTL languages - no theme override, use system preference
-    'ar': {}, // RTL considerations handled by CSS, not theme
-
-    // European cultures may prefer system themes
-    'de': { theme: 'system' },
-    'fr': { theme: 'system' },
-    'es': { theme: 'system' },
-
-    // Default fallback
+    'ar': {}, // RTL handled by CSS
     'default': {}
   };
-
   return (cultureDefaults[locale] || cultureDefaults.default) as Partial<AccessibilitySettings>;
 }
+
+export const CULTURE_SUGGESTIONS: Record<string, { message: string; settings: Partial<AccessibilitySettings> }> = {
+  'zh': { message: 'Would you like larger text and higher contrast for better CJK character readability?', settings: { highContrast: true, fontSize: 'large' } },
+  'ja': { message: 'Would you like larger text and higher contrast for better readability?', settings: { highContrast: true, fontSize: 'large' } },
+  'ko': { message: 'Would you like larger text and higher contrast for better readability?', settings: { highContrast: true, fontSize: 'large' } },
+};
 
 /**
  * Default accessibility settings
@@ -128,6 +122,9 @@ function createDefaultSettings(): AccessibilitySettings {
 
     // Visual Theme
     theme: 'light',
+    autoThemeSchedule: 'system',
+    autoThemeDarkStart: 19,
+    autoThemeLightStart: 7,
     reduceMotion: false,
     highContrast: false,
     colorBlindMode: 'none',

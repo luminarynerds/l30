@@ -133,7 +133,7 @@ export default function StaffBookChallengesPage() {
     if (status === 'withdrawn') return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     if (status === 'board_review') return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
     if (status === 'committee_review') return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
-    return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+    return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
   }
 
   return (
@@ -142,7 +142,7 @@ export default function StaffBookChallengesPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-            <AlertTriangle className="w-8 h-8 text-lsc-orange" />
+            <AlertTriangle className="w-8 h-8 text-lsc-rose" />
             Book Challenge Tracking
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -151,7 +151,7 @@ export default function StaffBookChallengesPage() {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
         >
           <Plus className="w-5 h-5" />
           New Challenge
@@ -163,7 +163,7 @@ export default function StaffBookChallengesPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
-              <BarChart3 className="w-5 h-5 text-lsc-orange" />
+              <BarChart3 className="w-5 h-5 text-lsc-rose" />
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total</span>
             </div>
             <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -175,7 +175,7 @@ export default function StaffBookChallengesPage() {
               <Loader2 className="w-5 h-5 text-earth-600" />
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending</span>
             </div>
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+            <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
               {stats.pending_challenges}
             </div>
           </div>
@@ -228,7 +228,7 @@ export default function StaffBookChallengesPage() {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center p-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : challengesData && challengesData.items.length > 0 ? (
           <>
@@ -270,7 +270,7 @@ export default function StaffBookChallengesPage() {
                     <td className="px-4 py-3 text-right">
                       <button
                         onClick={() => loadChallengeDetail(challenge.id)}
-                        className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+                        className="p-2 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
                         title="View Details"
                       >
                         <Eye className="w-4 h-4" />
@@ -309,7 +309,7 @@ export default function StaffBookChallengesPage() {
           </>
         ) : (
           <div className="p-12 text-center">
-            <AlertTriangle className="w-12 h-12 text-lsc-orange/50 mx-auto mb-4" />
+            <AlertTriangle className="w-12 h-12 text-lsc-rose/50 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               No Challenges Found
             </h3>
@@ -318,7 +318,7 @@ export default function StaffBookChallengesPage() {
             </p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
             >
               <Plus className="w-5 h-5" />
               Record First Challenge
@@ -500,7 +500,7 @@ function CreateChallengeModal({
             <button
               type="submit"
               disabled={isLoading}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2"
             >
               {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Create Challenge
@@ -562,7 +562,7 @@ function ChallengeDetailModal({
           </div>
           <button
             onClick={() => setEditMode(!editMode)}
-            className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+            className="p-2 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
           >
             <Edit className="w-5 h-5" />
           </button>
@@ -737,7 +737,7 @@ function ChallengeDetailModal({
               <button
                 onClick={() => newNote && onAddNote(newNote)}
                 disabled={!newNote || isAddingNote}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
               >
                 {isAddingNote ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : 'Add'}
               </button>
@@ -756,7 +756,7 @@ function ChallengeDetailModal({
             <button
               onClick={handleSave}
               disabled={isUpdating}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2"
             >
               {isUpdating && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Save Changes

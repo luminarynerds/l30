@@ -56,7 +56,7 @@ export default function AttendanceTrackingPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab.id
-                ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light dark:border-earth-400 dark:text-lsc-orange-light'
+                ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light dark:border-earth-400 dark:text-lsc-rose-light'
                 : 'border-transparent text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-dark/70'
             }`}
           >

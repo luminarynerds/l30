@@ -95,14 +95,14 @@ export default function StaffTransitPage(): React.ReactElement {
   const getBranchName = (id: number) => branches.find(b => b.id === id)?.name || `Branch #${id}`
 
   const statusColor = (s: string) => {
-    const colors: Record<string, string> = { requested: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', approved: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light', picked_up: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300', in_transit: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', received: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' }
+    const colors: Record<string, string> = { requested: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', approved: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light', picked_up: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300', in_transit: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', received: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' }
     return colors[s] || 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300'
   }
 
   const actionButtons = (req: TransitRequest) => {
     const actions: Record<string, string[]> = { requested: ['approve'], approved: ['pickup'], picked_up: ['receive'], in_transit: ['receive'] }
     return (actions[req.status] || []).map(action => (
-      <button key={action} onClick={() => handleAction(req.id, action)} className="px-2 py-1 text-xs rounded bg-lsc-orange text-white hover:bg-lsc-orange/90 capitalize">{action}</button>
+      <button key={action} onClick={() => handleAction(req.id, action)} className="px-2 py-1 text-xs rounded bg-lsc-rose text-white hover:bg-lsc-rose/90 capitalize">{action}</button>
     ))
   }
 
@@ -114,10 +114,10 @@ export default function StaffTransitPage(): React.ReactElement {
       <div>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl"><Truck className="w-6 h-6 text-lsc-orange" /></div>
+            <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl"><Truck className="w-6 h-6 text-lsc-rose" /></div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Transit Management</h1>
           </div>
-          <button onClick={() => tab === 'requests' ? setShowNewRequest(true) : setShowNewShipment(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm">
+          <button onClick={() => tab === 'requests' ? setShowNewRequest(true) : setShowNewShipment(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm">
             <Plus className="w-4 h-4" /> {tab === 'requests' ? 'New Request' : 'New Shipment'}
           </button>
         </div>
@@ -125,13 +125,13 @@ export default function StaffTransitPage(): React.ReactElement {
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
           <nav className="flex gap-4">
             {(['requests', 'shipments'] as TabId[]).map(t => (
-              <button key={t} onClick={() => setTab(t)} className={`pb-3 px-1 border-b-2 font-medium capitalize ${tab === t ? 'border-lsc-orange text-lsc-orange' : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70'}`}>{t}</button>
+              <button key={t} onClick={() => setTab(t)} className={`pb-3 px-1 border-b-2 font-medium capitalize ${tab === t ? 'border-lsc-rose text-lsc-rose' : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70'}`}>{t}</button>
             ))}
           </nav>
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
+          <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" /></div>
         ) : tab === 'requests' ? (
           <div className="space-y-3">
             {requests.length === 0 ? (
@@ -173,7 +173,7 @@ export default function StaffTransitPage(): React.ReactElement {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{ship.item_count} items</span>
-                    {!ship.shipped_at && <button onClick={() => handleShipAction(ship.id, 'ship')} className="px-2 py-1 text-xs rounded bg-lsc-orange text-white hover:bg-lsc-orange/90">Ship</button>}
+                    {!ship.shipped_at && <button onClick={() => handleShipAction(ship.id, 'ship')} className="px-2 py-1 text-xs rounded bg-lsc-rose text-white hover:bg-lsc-rose/90">Ship</button>}
                     {ship.shipped_at && !ship.received_at && <button onClick={() => handleShipAction(ship.id, 'receive')} className="px-2 py-1 text-xs rounded bg-green-600 text-white hover:bg-green-700">Receive</button>}
                     {ship.received_at && <CheckCircle className="w-4 h-4 text-green-500" />}
                   </div>
@@ -204,7 +204,7 @@ export default function StaffTransitPage(): React.ReactElement {
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowNewRequest(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
-                  <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50">{saving ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create'}</button>
+                  <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">{saving ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create'}</button>
                 </div>
               </form>
             </div>
@@ -227,7 +227,7 @@ export default function StaffTransitPage(): React.ReactElement {
                 <div><label className={labelCls}>Notes</label><textarea value={shipForm.notes} onChange={e => setShipForm({...shipForm, notes: e.target.value})} rows={2} className={inputCls} /></div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowNewShipment(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
-                  <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50">{saving ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create'}</button>
+                  <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">{saving ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create'}</button>
                 </div>
               </form>
             </div>

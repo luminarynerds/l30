@@ -38,7 +38,7 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
     <div className="mb-6">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+        className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
         aria-expanded={isOpen}
       >
         <MapPin className="w-4 h-4" aria-hidden="true" />

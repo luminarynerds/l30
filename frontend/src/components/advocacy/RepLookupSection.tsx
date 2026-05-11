@@ -77,7 +77,7 @@ export default function RepLookupSection({
   return (
     <section aria-labelledby="reps-heading">
       <div className="flex items-center gap-2 mb-4">
-        <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <MapPin className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         <h2 id="reps-heading" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
           Find Your Representatives
         </h2>
@@ -95,7 +95,7 @@ export default function RepLookupSection({
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder={t('advocacy.enterYourFullStreetAddress')}
-              className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               aria-label={t('advocacy.streetAddressForRepresentativeLookup')}
               disabled={isLookingUp}
             />
@@ -103,7 +103,7 @@ export default function RepLookupSection({
           <button
             type="submit"
             disabled={isLookingUp || !address.trim()}
-            className="px-6 py-3 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center gap-2 justify-center whitespace-nowrap"
+            className="px-6 py-3 bg-lsc-rose text-white font-semibold rounded-xl hover:bg-lsc-rose/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center gap-2 justify-center whitespace-nowrap"
           >
             {isLookingUp ? (
               <>
@@ -172,7 +172,7 @@ export default function RepLookupSection({
       {hasResults && (
         <div>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Users className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             {selectedRep
               ? 'Click a representative to select them for the letter composer below.'
               : 'Click a representative card to select them for the letter composer.'}

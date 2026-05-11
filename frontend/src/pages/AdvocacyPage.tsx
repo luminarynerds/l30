@@ -28,7 +28,7 @@ export default function AdvocacyPage(): React.ReactElement {
       subtitle={t('advocacy.findYourRepresentativesAndMake')}
       icon={Megaphone}
     >
-      <div className="bg-gradient-to-r from-lsc-orange to-lsc-brown rounded-xl p-8 text-white mb-8 -mt-4">
+      <div className="bg-gradient-to-r from-lsc-rose to-lsc-brown rounded-xl p-8 text-white mb-8 -mt-4">
         <div className="flex items-start gap-4">
           <Megaphone className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
           <div>
@@ -43,10 +43,10 @@ export default function AdvocacyPage(): React.ReactElement {
 
       {banTrackingEnabled && (
         <div className="flex items-center gap-2 -mt-4 mb-2">
-          <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <BookOpen className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           <Link
             to="/ban-tracker"
-            className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium flex items-center gap-1"
+            className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium flex items-center gap-1"
           >
             See what books are being banned
             <ChevronRight className="w-4 h-4" aria-hidden="true" />

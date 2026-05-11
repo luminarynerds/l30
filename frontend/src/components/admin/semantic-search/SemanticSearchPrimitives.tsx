@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ENTITY_TYPES } from './semantic-search-admin-data';
 import { getEmbeddingProgress } from './semantic-search-api-helpers';
 
-export function ProgressBar({ percent, color = 'bg-lsc-orange' }: { percent: number; color?: string }) {
+export function ProgressBar({ percent, color = 'bg-lsc-rose' }: { percent: number; color?: string }) {
   return (
     <div className="w-full bg-earth-100 dark:bg-earth-700 rounded-full h-2 overflow-hidden">
       <div
@@ -103,7 +103,7 @@ export function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_T
     }
     if (progress.status === 'running') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light text-xs rounded-full">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light text-xs rounded-full">
           <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
           Running
         </span>
@@ -134,7 +134,7 @@ export function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_T
               {entityType.label}
             </h3>
             {entityType.recommended && (
-              <span className="px-1.5 py-0.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light text-xs rounded">
+              <span className="px-1.5 py-0.5 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light text-xs rounded">
                 Recommended
               </span>
             )}
@@ -148,7 +148,7 @@ export function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_T
         <div className="space-y-2">
           <ProgressBar
             percent={progress.progress.progress_percent}
-            color={progress.status === 'failed' ? 'bg-red-500' : 'bg-lsc-orange'}
+            color={progress.status === 'failed' ? 'bg-red-500' : 'bg-lsc-rose'}
           />
           <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 tabular-nums">
             <span>

@@ -157,7 +157,7 @@ export default function MyEquipmentPage() {
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <Laptop className="w-8 h-8 text-lsc-orange" />
+        <Laptop className="w-8 h-8 text-lsc-rose" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Equipment Lending</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Browse, reserve, and track equipment loans</p>
@@ -172,7 +172,7 @@ export default function MyEquipmentPage() {
             onClick={() => setTab(key)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               tab === key
-                ? 'border-lsc-orange text-lsc-orange'
+                ? 'border-lsc-rose text-lsc-rose'
                 : 'border-transparent text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
             }`}
           >
@@ -187,7 +187,7 @@ export default function MyEquipmentPage() {
         <div className="space-y-4">
           {browseLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 animate-spin text-lsc-rose" />
             </div>
           ) : equipment.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-400">
@@ -222,7 +222,7 @@ export default function MyEquipmentPage() {
                       end.setDate(end.getDate() + item.loan_period_days)
                       setReserveEnd(end.toISOString().slice(0, 10))
                     }}
-                    className="w-full text-sm font-medium px-3 py-2 rounded-md bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+                    className="w-full text-sm font-medium px-3 py-2 rounded-md bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
                   >
                     Reserve
                   </button>
@@ -246,7 +246,7 @@ export default function MyEquipmentPage() {
         <div className="space-y-4">
           {checkoutsLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 animate-spin text-lsc-rose" />
             </div>
           ) : (
             <>
@@ -254,7 +254,7 @@ export default function MyEquipmentPage() {
                 <div className="text-center py-12 text-earth-600 dark:text-earth-400">
                   <Laptop className="w-12 h-12 mx-auto mb-3 opacity-50" />
                   <p>No active checkouts</p>
-                  <button onClick={() => setTab('browse')} className="mt-3 text-lsc-orange hover:underline">
+                  <button onClick={() => setTab('browse')} className="mt-3 text-lsc-rose hover:underline">
                     Browse available equipment
                   </button>
                 </div>
@@ -298,7 +298,7 @@ export default function MyEquipmentPage() {
 
               <button
                 onClick={() => setShowHistory(h => !h)}
-                className="text-sm text-lsc-orange hover:underline"
+                className="text-sm text-lsc-rose hover:underline"
               >
                 {showHistory ? 'Hide history' : 'Show checkout history'}
               </button>
@@ -342,13 +342,13 @@ export default function MyEquipmentPage() {
         <div className="space-y-4">
           {reservationsLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 animate-spin text-lsc-rose" />
             </div>
           ) : reservations.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-400">
               <CalendarClock className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>No reservations</p>
-              <button onClick={() => setTab('browse')} className="mt-3 text-lsc-orange hover:underline">
+              <button onClick={() => setTab('browse')} className="mt-3 text-lsc-rose hover:underline">
                 Browse available equipment
               </button>
             </div>
@@ -441,7 +441,7 @@ export default function MyEquipmentPage() {
               <button
                 onClick={handleReserveSubmit}
                 disabled={reserveSubmitting}
-                className="w-full text-sm font-medium px-3 py-2 rounded-md bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="w-full text-sm font-medium px-3 py-2 rounded-md bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 {reserveSubmitting ? 'Reserving...' : 'Confirm Reservation'}
               </button>

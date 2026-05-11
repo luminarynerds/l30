@@ -32,7 +32,7 @@ export const aiTools: AITool[] = [
     description: 'Tell us what you liked (or didn\'t), and we\'ll suggest your next read. No tracking, no ads, just books.',
     icon: BookOpen,
     status: 'available',
-    iconColor: 'text-lsc-orange',
+    iconColor: 'text-lsc-rose',
   },
   {
     name: 'Ask Ernie',
@@ -40,7 +40,7 @@ export const aiTools: AITool[] = [
     description: 'Quick answers about library hours, events, your account, and basic reference questions. Ernie judges silently.',
     icon: Cat,
     status: 'available',
-    iconColor: 'text-lsc-orange',
+    iconColor: 'text-lsc-rose',
   },
   {
     name: 'AR Local History Tours',

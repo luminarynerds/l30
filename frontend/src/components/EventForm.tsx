@@ -228,7 +228,7 @@ export default function EventForm({
           onBlur={handleBlur}
           aria-invalid={touched.title && !!errors.title}
           aria-describedby={touched.title && errors.title ? 'title-error' : undefined}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           placeholder={t('components.eventForm.storyTimeForKids')}
         />
         {touched.title && errors.title && (
@@ -251,7 +251,7 @@ export default function EventForm({
           rows={4}
           value={formData.description}
           onChange={handleChange}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           placeholder={t('components.eventForm.eventDetailsAndWhatTo')}
         />
       </div>
@@ -269,7 +269,7 @@ export default function EventForm({
             name="category"
             value={formData.category}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           >
             <option value="">Select a category...</option>
             {availableCategories.map((category) => (
@@ -292,7 +292,7 @@ export default function EventForm({
             name="audience"
             value={formData.audience}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           >
             <option value="">Select an audience...</option>
             {availableAudiences.map((audience) => (
@@ -317,7 +317,7 @@ export default function EventForm({
           name="location"
           value={formData.location}
           onChange={handleChange}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           placeholder={t('placeholder.eventForm.mainReadingRoom')}
         />
       </div>
@@ -340,7 +340,7 @@ export default function EventForm({
             onBlur={handleBlur}
             aria-invalid={touched.start_time && !!errors.start_time}
             aria-describedby={touched.start_time && errors.start_time ? 'start-time-error' : undefined}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
           {touched.start_time && errors.start_time && (
             <p id="start-time-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
@@ -365,7 +365,7 @@ export default function EventForm({
             onBlur={handleBlur}
             aria-invalid={touched.end_time && !!errors.end_time}
             aria-describedby={touched.end_time && errors.end_time ? 'end-time-error' : undefined}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
           {touched.end_time && errors.end_time && (
             <p id="end-time-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
@@ -382,7 +382,7 @@ export default function EventForm({
           name="registration_required"
           checked={formData.registration_required}
           onChange={handleChange}
-          className="w-4 h-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-orange"
+          className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
         />
         <label
           htmlFor="registration_required"
@@ -410,7 +410,7 @@ export default function EventForm({
             onBlur={handleBlur}
             aria-invalid={touched.max_attendees && !!errors.max_attendees}
             aria-describedby={touched.max_attendees && errors.max_attendees ? 'max-attendees-error' : undefined}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             placeholder={t('placeholder.eventForm.25')}
           />
           {touched.max_attendees && errors.max_attendees && (
@@ -433,7 +433,7 @@ export default function EventForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+          className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose text-white rounded-xl transition-colors flex items-center justify-center gap-2"
         >
           {isSubmitting ? (
             <>

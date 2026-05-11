@@ -40,8 +40,8 @@ export default function KeyboardShortcutsHelpModal({
     >
       {/* Header with icon */}
       <div className="flex items-center gap-3 mb-4 -mt-2 -ml-2">
-        <div className="w-10 h-10 bg-lsc-orange/20 dark:bg-lsc-orange/30 rounded-xl flex items-center justify-center flex-shrink-0">
-          <Keyboard className="w-5 h-5 text-lsc-orange" />
+        <div className="w-10 h-10 bg-lsc-rose/20 dark:bg-lsc-rose/30 rounded-xl flex items-center justify-center flex-shrink-0">
+          <Keyboard className="w-5 h-5 text-lsc-rose" />
         </div>
       </div>
 

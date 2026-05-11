@@ -61,7 +61,7 @@ function SkillCoursesDisclosure({ skill }: { skill: Skill }): React.ReactElement
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
         aria-controls={panelId}
-        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-earth-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
       >
         <ChevronRight
           aria-hidden="true"
@@ -103,7 +103,7 @@ function SkillCoursesDisclosure({ skill }: { skill: Skill }): React.ReactElement
                 <li key={c.id} className="text-sm">
                   <a
                     href={`/learn/course/${c.id}`}
-                    className="text-lsc-orange dark:text-lsc-orange-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 rounded"
+                    className="text-lsc-rose dark:text-lsc-rose-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded"
                   >
                     {c.title}
                   </a>
@@ -197,7 +197,7 @@ export const SkillsList: React.FC<{
   if (loading && skills.length === 0) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     );
   }
@@ -216,7 +216,7 @@ export const SkillsList: React.FC<{
         </div>
         <button
           onClick={onAddClick}
-          className="inline-flex items-center gap-2 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange dark:bg-lsc-orange-light dark:hover:bg-lsc-orange transition-colors"
+          className="inline-flex items-center gap-2 rounded-xl bg-lsc-rose px-4 py-2.5 font-medium text-white hover:bg-lsc-rose dark:bg-lsc-rose-light dark:hover:bg-lsc-rose transition-colors"
         >
           <Plus aria-hidden="true" className="w-5 h-5" />
           Add Skill
@@ -234,7 +234,7 @@ export const SkillsList: React.FC<{
             aria-label={t('components.training.skillsList.searchSkillsByName2')}
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-            className="w-full rounded-xl border border-lsc-border bg-lsc-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="w-full rounded-xl border border-lsc-border bg-lsc-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
           />
         </div>
 
@@ -248,7 +248,7 @@ export const SkillsList: React.FC<{
               aria-label={t('aria.training.filterByCategory')}
               value={filters.category}
               onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
-              className="flex-1 rounded-xl border border-lsc-border bg-lsc-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="flex-1 rounded-xl border border-lsc-border bg-lsc-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
             >
               <option value="">All Categories</option>
               {categories.map((cat) => (
@@ -270,7 +270,7 @@ export const SkillsList: React.FC<{
                 sort: e.target.value as FiltersState['sort'],
               }))
             }
-            className="rounded-xl border border-lsc-border bg-lsc-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="rounded-xl border border-lsc-border bg-lsc-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
           >
             <option value="name">Sort by Name</option>
             <option value="category">Sort by Category</option>
@@ -336,7 +336,7 @@ export const SkillsList: React.FC<{
                     <SkillCoursesDisclosure skill={skill} />
                   </td>
                   <td className="px-6 py-4 text-sm">
-                    <span className="inline-block rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-cream">
+                    <span className="inline-block rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-rose dark:text-lsc-cream">
                       {skill.category}
                     </span>
                   </td>
@@ -349,8 +349,8 @@ export const SkillsList: React.FC<{
                             level === 'beginner'
                               ? 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-earth-300'
                               : level === 'intermediate'
-                              ? 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light'
-                              : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown/30 dark:text-lsc-orange-light'
+                              ? 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light'
+                              : 'bg-lsc-cream text-lsc-rose dark:bg-lsc-brown/30 dark:text-lsc-rose-light'
                           }`}
                         >
                           {level}
@@ -361,7 +361,7 @@ export const SkillsList: React.FC<{
                   <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <button
                       onClick={() => onAssessmentClick(skill)}
-                      className="hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                      className="hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
                     >
                       {skill.assessments_count} question{skill.assessments_count !== 1 ? 's' : ''}
                     </button>
@@ -370,14 +370,14 @@ export const SkillsList: React.FC<{
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => onViewClick(skill)}
-                        className="rounded-xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange-light dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-xl p-2 text-lsc-rose hover:bg-lsc-cream dark:text-lsc-rose-light dark:hover:bg-lsc-brown transition-colors"
                         title="View progress"
                       >
                         <Eye aria-hidden="true" className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onEditClick(skill)}
-                        className="rounded-xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange-light dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-xl p-2 text-lsc-rose hover:bg-lsc-cream dark:text-lsc-rose-light dark:hover:bg-lsc-brown transition-colors"
                         title="Edit skill"
                       >
                         <Edit aria-hidden="true" className="w-4 h-4" />

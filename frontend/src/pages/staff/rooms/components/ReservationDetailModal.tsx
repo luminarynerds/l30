@@ -39,7 +39,7 @@ export function ReservationDetailModal({
     return (
       <ModalBackdrop title="Dialog">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       </ModalBackdrop>
     )
@@ -67,7 +67,7 @@ export function ReservationDetailModal({
         <div className="p-6 space-y-4">
           {/* Room Info */}
           <div className="flex items-start gap-3">
-            <DoorOpen className="w-5 h-5 text-lsc-orange mt-0.5" />
+            <DoorOpen className="w-5 h-5 text-lsc-rose mt-0.5" />
             <div>
               <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {reservation.room_name || `Room #{reservation.room_id}`}
@@ -77,7 +77,7 @@ export function ReservationDetailModal({
 
           {/* Time */}
           <div className="flex items-start gap-3">
-            <Clock className="w-5 h-5 text-lsc-orange mt-0.5" />
+            <Clock className="w-5 h-5 text-lsc-rose mt-0.5" />
             <div>
               <p className="text-lsc-dark dark:text-lsc-cream">
                 {formatDateTime(reservation.start_time, locale)}
@@ -90,7 +90,7 @@ export function ReservationDetailModal({
 
           {/* Contact */}
           <div className="flex items-start gap-3">
-            <Users className="w-5 h-5 text-lsc-orange mt-0.5" />
+            <Users className="w-5 h-5 text-lsc-rose mt-0.5" />
             <div>
               <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {reservation.patron_name || reservation.contact_name || "Unknown"}
@@ -111,7 +111,7 @@ export function ReservationDetailModal({
           {/* Purpose */}
           {reservation.purpose && (
             <div className="flex items-start gap-3">
-              <FileText className="w-5 h-5 text-lsc-orange mt-0.5" />
+              <FileText className="w-5 h-5 text-lsc-rose mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Purpose</p>
                 <p className="text-lsc-dark dark:text-lsc-cream">{reservation.purpose}</p>
@@ -157,7 +157,7 @@ export function ReservationDetailModal({
                 <button
                   onClick={onCheckIn}
                   disabled={isCheckingIn}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm disabled:opacity-50"
                 >
                   {isCheckingIn ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <LogIn className="w-4 h-4" />} Check In
                 </button>

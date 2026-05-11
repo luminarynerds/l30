@@ -28,7 +28,7 @@ export const SCENES: DemoScene[] = [
     title: 'Patron Checkout',
     subtitle: 'Smooth, Fast, Delightful',
     icon: Zap,
-    color: 'text-lsc-orange dark:text-lsc-orange-light',
+    color: 'text-lsc-rose dark:text-lsc-rose-light',
     bgGradient: 'from-blue-50 to-cyan-50 dark:from-blue-950/30 dark:to-cyan-950/30',
     durationMinutes: 4,
     talkingPoints: [

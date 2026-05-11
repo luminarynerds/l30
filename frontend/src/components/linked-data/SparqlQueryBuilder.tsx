@@ -202,7 +202,7 @@ export default function SparqlQueryBuilder({
           href={binding.value}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-lsc-orange dark:text-lsc-orange-light hover:underline break-all"
+          className="text-lsc-rose dark:text-lsc-rose-light hover:underline break-all"
         >
           {binding.value}
         </a>
@@ -239,7 +239,7 @@ export default function SparqlQueryBuilder({
       {/* Header */}
       <div className="bg-lsc-cream dark:bg-earth-900 px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
         <h2 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Code className="w-5 h-5 text-lsc-orange" />
+          <Code className="w-5 h-5 text-lsc-rose" />
           SPARQL Query Builder
         </h2>
 
@@ -262,7 +262,7 @@ export default function SparqlQueryBuilder({
                     onClick={() => insertPrefix(prefix, uri)}
                     className="w-full px-3 py-2 text-left hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
                   >
-                    <span className="font-mono text-sm text-lsc-orange">{prefix}:</span>
+                    <span className="font-mono text-sm text-lsc-rose">{prefix}:</span>
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-2 break-all">
                       {uri}
                     </span>
@@ -313,7 +313,7 @@ export default function SparqlQueryBuilder({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={t('components.linkedData.sparqlQueryBuilder.enterYourSparqlQueryHere')}
-            className="w-full h-48 font-mono text-sm p-4 bg-lsc-cream/50 dark:bg-lsc-brown rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            className="w-full h-48 font-mono text-sm p-4 bg-lsc-cream/50 dark:bg-lsc-brown rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
             spellCheck={false}
           />
 
@@ -329,7 +329,7 @@ export default function SparqlQueryBuilder({
             <button
               onClick={executeQuery}
               disabled={loading || !query.trim()}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 disabled:cursor-not-allowed text-white rounded-lg font-medium flex items-center gap-2 transition-colors"
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 disabled:cursor-not-allowed text-white rounded-lg font-medium flex items-center gap-2 transition-colors"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -374,7 +374,7 @@ export default function SparqlQueryBuilder({
                     onClick={() => setResultFormat('table')}
                     className={`px-3 py-1 text-sm flex items-center gap-1 transition-colors ${
                       resultFormat === 'table'
-                        ? 'bg-lsc-orange text-white'
+                        ? 'bg-lsc-rose text-white'
                         : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-white dark:hover:bg-earth-700'
                     }`}
                   >
@@ -385,7 +385,7 @@ export default function SparqlQueryBuilder({
                     onClick={() => setResultFormat('json')}
                     className={`px-3 py-1 text-sm flex items-center gap-1 transition-colors ${
                       resultFormat === 'json'
-                        ? 'bg-lsc-orange text-white'
+                        ? 'bg-lsc-rose text-white'
                         : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-white dark:hover:bg-earth-700'
                     }`}
                   >

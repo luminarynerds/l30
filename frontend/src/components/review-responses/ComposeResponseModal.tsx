@@ -37,7 +37,7 @@ export function ComposeResponseModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-lsc-orange" />
+            <MessageSquare className="w-5 h-5 text-lsc-rose" />
             Compose Response
           </h2>
           <button
@@ -87,7 +87,7 @@ export function ComposeResponseModal({
               maxLength={2000}
               required
               placeholder={t('staffReviewResponses.writeAThoughtfulResponseTo')}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
             />
             <div className="flex justify-between mt-1">
               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -104,9 +104,9 @@ export function ComposeResponseModal({
 
           <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-4 flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-earth-600 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+            <div className="text-sm text-lsc-rose dark:text-lsc-rose-light">
               <p className="font-medium mb-1">Staff Response Guidelines</p>
-              <ul className="list-disc list-inside text-xs space-y-1 text-lsc-orange dark:text-lsc-orange-light">
+              <ul className="list-disc list-inside text-xs space-y-1 text-lsc-rose dark:text-lsc-rose-light">
                 <li>{t('staffReviewResponses.beProfessionalAndCourteous')}</li>
                 <li>{t('staffReviewResponses.addressSpecificConcernsRaisedIn')}</li>
                 <li>{t('staffReviewResponses.provideHelpfulInformationWhenPossible')}</li>
@@ -126,7 +126,7 @@ export function ComposeResponseModal({
             <button
               type="submit"
               disabled={content.trim().length < 10 || isSubmitting}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
             >
               {isSubmitting ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

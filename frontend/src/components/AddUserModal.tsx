@@ -82,7 +82,7 @@ export default function AddUserModal({
             aria-required="true"
             aria-invalid={!!form.errors.email}
             aria-describedby={form.errors.email ? 'add-user-email-error' : undefined}
-            className={`w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+            className={`w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
               form.errors.email
                 ? 'border-red-500 dark:border-red-400'
                 : 'border-lsc-border dark:border-earth-700'
@@ -112,7 +112,7 @@ export default function AddUserModal({
               aria-required="true"
               aria-invalid={!!form.errors.password}
               aria-describedby={form.errors.password ? 'add-user-password-error' : undefined}
-              className={`w-full px-4 py-2 pr-12 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+              className={`w-full px-4 py-2 pr-12 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
                 form.errors.password
                   ? 'border-red-500 dark:border-red-400'
                   : 'border-lsc-border dark:border-earth-700'
@@ -150,7 +150,7 @@ export default function AddUserModal({
             value={form.formData.first_name}
             onChange={form.handleChange}
             placeholder={t('placeholder.addUserModal.john')}
-            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors"
           />
         </div>
 
@@ -166,7 +166,7 @@ export default function AddUserModal({
             value={form.formData.last_name}
             onChange={form.handleChange}
             placeholder={t('placeholder.addUserModal.doe')}
-            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors"
           />
         </div>
 
@@ -183,7 +183,7 @@ export default function AddUserModal({
             aria-required="true"
             aria-invalid={!!form.errors.role}
             aria-describedby={form.errors.role ? 'add-user-role-error' : undefined}
-            className={`w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+            className={`w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
               form.errors.role
                 ? 'border-red-500 dark:border-red-400'
                 : 'border-lsc-border dark:border-earth-700'
@@ -224,7 +224,7 @@ export default function AddUserModal({
           <button
             type="submit"
             disabled={form.loading}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
           >
             {form.loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             {form.loading ? 'Creating...' : 'Create User'}

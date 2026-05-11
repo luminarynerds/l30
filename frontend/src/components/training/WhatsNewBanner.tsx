@@ -74,9 +74,9 @@ const typeLabels: Record<AnnouncementType, string> = {
 const typeColors: Record<AnnouncementType, string> = {
   new_course: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   new_feature: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  content_update: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  content_update: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   tip: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-  announcement: 'bg-lsc-orange/10 text-lsc-orange',
+  announcement: 'bg-lsc-rose/10 text-lsc-rose',
 };
 
 function getDismissedIds(storageKey: string): Set<string> {
@@ -148,12 +148,12 @@ export function WhatsNewBanner({
     const announcement = visibleAnnouncements[0]!;
     return (
       <div
-        className="relative bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-4 border border-lsc-orange/20"
+        className="relative bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-4 border border-lsc-rose/20"
         role="region"
         aria-label={t('components.training.whatsNewBanner.whatSNewInTraining')}
       >
         <div className="flex items-start gap-4">
-          <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-lsc-orange/20 flex items-center justify-center text-lsc-orange">
+          <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-lsc-rose/20 flex items-center justify-center text-lsc-rose">
             {typeIcons[announcement.type]}
           </div>
           <div className="flex-1 min-w-0">
@@ -176,7 +176,7 @@ export function WhatsNewBanner({
             {announcement.linkUrl && (
               <Link
                 to={announcement.linkUrl}
-                className="inline-flex items-center gap-1 mt-2 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                className="inline-flex items-center gap-1 mt-2 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
                 aria-label={announcement.linkText ? undefined : `Learn more about ${announcement.title}`}
               >
                 {announcement.linkText || 'Learn more'}
@@ -205,11 +205,11 @@ export function WhatsNewBanner({
       >
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Bell className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <Bell className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               What's New
             </h2>
-            <span className="px-2 py-0.5 bg-lsc-orange/10 text-lsc-orange rounded-full text-xs font-medium">
+            <span className="px-2 py-0.5 bg-lsc-rose/10 text-lsc-rose rounded-full text-xs font-medium">
               {visibleAnnouncements.length}
             </span>
           </div>
@@ -217,7 +217,7 @@ export function WhatsNewBanner({
             {onViewAll && (
               <button
                 onClick={onViewAll}
-                className="text-sm text-lsc-orange hover:text-lsc-orange/80"
+                className="text-sm text-lsc-rose hover:text-lsc-rose/80"
               >
                 View All
               </button>
@@ -252,7 +252,7 @@ export function WhatsNewBanner({
                   {announcement.linkUrl && (
                     <Link
                       to={announcement.linkUrl}
-                      className="inline-flex items-center gap-1 mt-2 text-xs text-lsc-orange hover:text-lsc-orange/80"
+                      className="inline-flex items-center gap-1 mt-2 text-xs text-lsc-rose hover:text-lsc-rose/80"
                     >
                       {announcement.linkText || 'View'}
                       <ChevronRight className="w-3 h-3" aria-hidden="true" />
@@ -287,8 +287,8 @@ export function WhatsNewBanner({
         aria-expanded={isExpanded}
       >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-lsc-orange/10 flex items-center justify-center">
-            <Sparkles className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+          <div className="w-8 h-8 rounded-lg bg-lsc-rose/10 flex items-center justify-center">
+            <Sparkles className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
           </div>
           <div className="text-left">
             <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">

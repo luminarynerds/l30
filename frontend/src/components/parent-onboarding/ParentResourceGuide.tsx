@@ -103,7 +103,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
         {/* Header */}
         <div className="p-5 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {t('parentOnboarding.resourceGuide', 'Parent Resource Guide')}
             </h2>
@@ -137,7 +137,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
                   >
                     <div className="flex items-center gap-2">
                       {section.icon && (
-                        <span className="text-lsc-orange" aria-hidden="true">
+                        <span className="text-lsc-rose" aria-hidden="true">
                           {section.icon}
                         </span>
                       )}
@@ -204,7 +204,7 @@ function ResourceItem({ item }: { item: ResourceGuideItem }) {
         {item.phone && (
           <a
             href={`tel:${item.phone}`}
-            className="flex items-center gap-1 hover:text-lsc-orange transition-colors"
+            className="flex items-center gap-1 hover:text-lsc-rose transition-colors"
           >
             <Phone className="w-3 h-3" />
             {item.phone}
@@ -215,7 +215,7 @@ function ResourceItem({ item }: { item: ResourceGuideItem }) {
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 hover:text-lsc-orange transition-colors"
+            className="flex items-center gap-1 hover:text-lsc-rose transition-colors"
           >
             <ExternalLink className="w-3 h-3" />
             Website

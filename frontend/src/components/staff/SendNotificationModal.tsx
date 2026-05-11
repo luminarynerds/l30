@@ -169,8 +169,8 @@ export default function SendNotificationModal({
                         }}
                         className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
                           notificationType === type
-                            ? 'bg-lsc-orange text-white border-lsc-orange'
-                            : 'bg-lsc-white dark:bg-lsc-brown border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange'
+                            ? 'bg-lsc-rose text-white border-lsc-rose'
+                            : 'bg-lsc-white dark:bg-lsc-brown border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:border-lsc-rose'
                         } ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
                         <Icon className="w-4 h-4" aria-hidden="true" />
@@ -199,7 +199,7 @@ export default function SendNotificationModal({
                   id="notification-template"
                   value={selectedTemplate}
                   onChange={(e) => setSelectedTemplate(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 >
                   {filteredTemplates.map((template: { id: string; name: string }) => (
                     <option key={template.id} value={template.id}>
@@ -224,7 +224,7 @@ export default function SendNotificationModal({
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder={t('placeholder.staff.emailSubject')}
-                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
               )}
@@ -243,7 +243,7 @@ export default function SendNotificationModal({
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={t('placeholder.staff.enterYourMessage')}
                   rows={4}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
                 />
                 <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {message.length} / 500 characters
@@ -274,7 +274,7 @@ export default function SendNotificationModal({
               <button
                 type="submit"
                 disabled={!message.trim() || isLoading}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <>

@@ -49,7 +49,7 @@ export function PatronHistoryTab({
   const getActivityIcon = (activityType: PatronActivityType) => {
     switch (activityType) {
       case "checkout":
-        return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+        return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
       case "return":
         return <Undo2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "renewal":
@@ -61,7 +61,7 @@ export function PatronHistoryTab({
       case "fine_waived":
         return <XCircle aria-hidden="true" className="w-4 h-4 text-orange-600 dark:text-orange-400" />
       case "hold_placed":
-        return <Bookmark aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+        return <Bookmark aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
       case "hold_fulfilled":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "hold_cancelled":
@@ -73,7 +73,7 @@ export function PatronHistoryTab({
       case "account_unblocked":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "account_created":
-        return <UserPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+        return <UserPlus aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
       case "profile_updated":
         return <Edit3 aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
       default:
@@ -123,7 +123,7 @@ export function PatronHistoryTab({
           <select
             value={activityTypeFilter}
             onChange={(e) => onActivityTypeFilterChange(e.target.value as PatronActivityType | "")}
-            className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-2 py-1 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+            className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-2 py-1 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose"
           >
             <option value="">All Activities</option>
             <option value="checkout">Checkouts</option>
@@ -147,7 +147,7 @@ export function PatronHistoryTab({
       {/* Loading state */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
         </div>
       ) : !activityData || activityData.activities.length === 0 ? (
         /* Empty state */
@@ -188,7 +188,7 @@ export function PatronHistoryTab({
                     </p>
                   )}
                   {activity.fine_amount && (
-                    <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mt-0.5">
+                    <p className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light mt-0.5">
                       ${activity.fine_amount}
                     </p>
                   )}

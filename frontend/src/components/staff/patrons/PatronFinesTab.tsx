@@ -62,8 +62,8 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
           <p
             className={`text-xl font-bold ${
               Number(selectedPatron.fines_balance) > 0
-                ? "text-lsc-orange dark:text-lsc-orange-light"
-                : "text-lsc-orange dark:text-lsc-orange-light"
+                ? "text-lsc-rose dark:text-lsc-rose-light"
+                : "text-lsc-rose dark:text-lsc-rose-light"
             }`}
           >
             ${Number(selectedPatron.fines_balance ?? 0).toFixed(2)}
@@ -72,8 +72,8 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
       </div>
       {Number(selectedPatron.fines_balance) === 0 ? (
         <div className="text-center py-8">
-          <DollarSign aria-hidden="true" className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-orange-light mx-auto mb-3" />
-          <p className="text-lsc-orange dark:text-lsc-orange-light">No outstanding fines</p>
+          <DollarSign aria-hidden="true" className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-rose-light mx-auto mb-3" />
+          <p className="text-lsc-rose dark:text-lsc-rose-light">No outstanding fines</p>
         </div>
       ) : (
         <PatronFinesList

@@ -182,7 +182,7 @@ export default function CommunityOutcomesDashboardPage() {
               onClick={() => setPreset(p.key)}
               className={`px-3 py-1.5 text-sm rounded-lg border ${
                 preset === p.key
-                  ? 'bg-lsc-orange text-white border-lsc-orange'
+                  ? 'bg-lsc-rose text-white border-lsc-rose'
                   : 'border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
@@ -210,7 +210,7 @@ export default function CommunityOutcomesDashboardPage() {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="motion-safe:animate-spin text-lsc-orange" size={32} />
+          <Loader2 className="motion-safe:animate-spin text-lsc-rose" size={32} />
         </div>
       ) : dashboard ? (
         <div className="grid md:grid-cols-2 gap-6">

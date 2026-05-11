@@ -82,11 +82,11 @@ const Z3950PreviewPanel: React.FC<Z3950PreviewPanelProps> = ({
   return (
     <div className="px-6 py-5 bg-earth-50 dark:bg-earth-800/20 border-b border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-serif text-lg font-semibold text-earth-800 dark:text-lsc-orange-light/80">
+        <h3 className="font-serif text-lg font-semibold text-earth-800 dark:text-lsc-rose-light/80">
           Review Z39.50 Record
         </h3>
         <button onClick={onClose} aria-label="Close preview"
-          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl focus:outline-none focus:ring-2 focus:ring-lsc-rose">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -144,7 +144,7 @@ const Z3950PreviewPanel: React.FC<Z3950PreviewPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => onUseField(field.formKey, field.z3950Value)}
-                    className="px-2 py-0.5 text-xs bg-lsc-orange/10 hover:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded font-medium transition-colors"
+                    className="px-2 py-0.5 text-xs bg-lsc-rose/10 hover:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded font-medium transition-colors"
                   >
                     Use this
                   </button>
@@ -161,7 +161,7 @@ const Z3950PreviewPanel: React.FC<Z3950PreviewPanelProps> = ({
           <button
             type="button"
             onClick={onUseAll}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg flex items-center gap-2 font-medium text-sm transition-colors"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg flex items-center gap-2 font-medium text-sm transition-colors"
           >
             <Check className="w-4 h-4" />
             Use All Z39.50 Data

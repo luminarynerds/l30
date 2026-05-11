@@ -51,14 +51,14 @@ export default function NotFoundPage(): React.ReactElement {
       <div className="flex flex-col sm:flex-row gap-4 mb-10">
         <Link
           to="/"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors"
         >
           <Home aria-hidden="true" className="w-5 h-5" />
           {t('notFound.backToHome')}
         </Link>
         <Link
           to="/catalog"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose-light transition-colors"
         >
           <Search aria-hidden="true" className="w-5 h-5" />
           {t('notFound.catalog')}
@@ -84,7 +84,7 @@ export default function NotFoundPage(): React.ReactElement {
           </div>
           <button
             type="submit"
-            className="px-5 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors"
+            className="px-5 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium transition-colors"
             aria-label={t('notFound.searchButtonAriaLabel')}
           >
             Search

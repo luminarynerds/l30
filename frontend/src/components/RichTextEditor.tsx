@@ -214,7 +214,7 @@ export default function RichTextEditor({
                 onClick={() => setShowPreview(!showPreview)}
                 className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors ${
                   showPreview
-                    ? "bg-lsc-orange/10 text-lsc-orange"
+                    ? "bg-lsc-rose/10 text-lsc-rose"
                     : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 }`}
                 title={showPreview ? "Edit mode" : "Preview mode"}

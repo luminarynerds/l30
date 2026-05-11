@@ -174,7 +174,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
   const directMessaging: CardDef[] = [
     {
       id: 'email-notifications',
-      icon: <Mail className="w-5 h-5 text-lsc-orange" />,
+      icon: <Mail className="w-5 h-5 text-lsc-rose" />,
       title: 'Email Notifications',
       description: 'Controls what emails patrons get -- due date reminders, hold alerts, event reminders. You set the rules, patrons set their preferences.',
       channel: 'email',
@@ -183,7 +183,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
     },
     {
       id: 'sms',
-      icon: <MessageSquare className="w-5 h-5 text-lsc-orange" />,
+      icon: <MessageSquare className="w-5 h-5 text-lsc-rose" />,
       title: 'SMS Settings',
       description: 'Text message notifications for patrons who prefer texts. Includes quiet hours so you never wake anyone up.',
       channel: 'sms',
@@ -192,7 +192,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
     },
     {
       id: 'email-marketing',
-      icon: <Send className="w-5 h-5 text-lsc-orange" />,
+      icon: <Send className="w-5 h-5 text-lsc-rose" />,
       title: 'Email Marketing (Mailchimp)',
       description: 'Connect to Mailchimp for newsletters and bulk email. Also configures SendGrid for transactional mail delivery.',
       channel: 'email',
@@ -204,7 +204,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
   const campaignTools: CardDef[] = [
     {
       id: 'marketing-hub',
-      icon: <Sparkles className="w-5 h-5 text-lsc-orange" />,
+      icon: <Sparkles className="w-5 h-5 text-lsc-rose" />,
       title: 'Marketing Hub',
       description: 'Generate marketing copy, social posts, and newsletter content with AI. Save and reuse what works.',
       channel: 'ai',
@@ -213,7 +213,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
     },
     {
       id: 'campaigns',
-      icon: <Megaphone className="w-5 h-5 text-lsc-orange" />,
+      icon: <Megaphone className="w-5 h-5 text-lsc-rose" />,
       title: 'Marketing Campaigns',
       description: 'Create and manage email campaigns, track subscribers, and measure what resonates.',
       channel: 'campaign',
@@ -222,7 +222,7 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
     },
     {
       id: 'event-marketing',
-      icon: <CalendarDays className="w-5 h-5 text-lsc-orange" />,
+      icon: <CalendarDays className="w-5 h-5 text-lsc-rose" />,
       title: 'Event Marketing',
       description: 'Promote upcoming events across channels -- email, social, flyers, calendar feeds. Track which promotions drive attendance.',
       channel: 'campaign',

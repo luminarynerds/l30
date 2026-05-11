@@ -139,7 +139,7 @@ export default function StaffPrintManagementPage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -155,7 +155,7 @@ export default function StaffPrintManagementPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-                <Printer className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                <Printer className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
               </div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Print Management
@@ -164,7 +164,7 @@ export default function StaffPrintManagementPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowAddPrinter(true)}
-                className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" /> Add Printer
               </button>
@@ -239,7 +239,7 @@ export default function StaffPrintManagementPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                      ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
                       : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                   }`}
                 >
@@ -256,7 +256,7 @@ export default function StaffPrintManagementPage() {
           {/* Tab Content */}
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : (
             <>
@@ -322,7 +322,7 @@ export default function StaffPrintManagementPage() {
                                 <div className="w-full bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
                                   <div
                                     className={`h-2 rounded-full transition-all ${
-                                      printer.paper_level > 15 ? 'bg-lsc-orange' : 'bg-amber-500'
+                                      printer.paper_level > 15 ? 'bg-lsc-rose' : 'bg-amber-500'
                                     }`}
                                     style={{ width: `${printer.paper_level}%` }}
                                   />
@@ -421,7 +421,7 @@ export default function StaffPrintManagementPage() {
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowAddPrinter(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
-                  <button type="submit" disabled={addingPrinter} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50">
+                  <button type="submit" disabled={addingPrinter} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">
                     {addingPrinter ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add Printer'}
                   </button>
                 </div>

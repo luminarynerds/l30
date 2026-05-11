@@ -15,7 +15,7 @@ export const DOCUMENT_TYPES = [
 
 export const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-  processing: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  processing: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
   ocr_complete: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
   verified: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
   needs_review: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',

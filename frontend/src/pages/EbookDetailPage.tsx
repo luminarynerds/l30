@@ -148,7 +148,7 @@ export default function EbookDetailPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -163,7 +163,7 @@ export default function EbookDetailPage(): React.ReactElement {
         <p className="text-earth-600 dark:text-earth-400 mb-4">
           This eBook may have been removed or is temporarily unavailable.
         </p>
-        <Link to="/ebooks" className="text-lsc-orange hover:underline">
+        <Link to="/ebooks" className="text-lsc-rose hover:underline">
           Browse eBooks
         </Link>
       </div>
@@ -173,7 +173,7 @@ export default function EbookDetailPage(): React.ReactElement {
   const isOpenAccess = ebook.source_type === 'open_access'
   const sourceLabel = isOpenAccess ? 'Public Domain' : 'Indie Author'
   const sourceColor = isOpenAccess
-    ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80'
+    ? 'bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80'
     : 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
   const SourceIcon = isOpenAccess ? Globe : Feather
 
@@ -181,7 +181,7 @@ export default function EbookDetailPage(): React.ReactElement {
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
-        <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-orange transition-colors">
+        <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-rose transition-colors">
           <ArrowLeft className="w-4 h-4" />
           eBooks
         </Link>
@@ -203,7 +203,7 @@ export default function EbookDetailPage(): React.ReactElement {
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <BookOpen className="w-24 h-24 text-lsc-orange/30" />
+                <BookOpen className="w-24 h-24 text-lsc-rose/30" />
               </div>
             )}
           </div>
@@ -214,7 +214,7 @@ export default function EbookDetailPage(): React.ReactElement {
               <button
                 onClick={() => borrowMutation.mutate()}
                 disabled={borrowMutation.isPending || !user}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {borrowMutation.isPending ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -228,7 +228,7 @@ export default function EbookDetailPage(): React.ReactElement {
                 <button
                   onClick={() => borrowMutation.mutate()}
                   disabled={borrowMutation.isPending || !user}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {borrowMutation.isPending ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -295,7 +295,7 @@ export default function EbookDetailPage(): React.ReactElement {
 
           {!user && (
             <p className="text-xs text-earth-600 dark:text-earth-600 text-center">
-              <Link to="/login" className="text-lsc-orange hover:underline">Sign in</Link> to borrow ebooks
+              <Link to="/login" className="text-lsc-rose hover:underline">Sign in</Link> to borrow ebooks
             </p>
           )}
         </div>
@@ -312,7 +312,7 @@ export default function EbookDetailPage(): React.ReactElement {
               {ebook.entry_type === 'indie_ebook' ? (
                 <Link
                   to={`/indie/author/${ebook.author_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
-                  className="text-lsc-orange hover:underline"
+                  className="text-lsc-rose hover:underline"
                 >
                   {ebook.author_name}
                 </Link>
@@ -399,10 +399,10 @@ export default function EbookDetailPage(): React.ReactElement {
           {/* Availability notice for open access */}
           {isOpenAccess && (
             <div className="flex items-start gap-3 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-              <CheckCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+              <CheckCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-earth-800 dark:text-lsc-orange-light/80">Free to read</p>
-                <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-0.5">
+                <p className="font-medium text-earth-800 dark:text-lsc-rose-light/80">Free to read</p>
+                <p className="text-sm text-lsc-rose dark:text-lsc-rose-light mt-0.5">
                   This is a public domain work. You can read it anytime, no limits.
                 </p>
               </div>

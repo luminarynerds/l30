@@ -39,7 +39,7 @@ export function ToggleRow({
         onClick={() => !disabled && onChange(!checked)}
         className={clsx(
           'relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0',
-          checked ? 'bg-lsc-orange dark:bg-lsc-orange-light' : 'bg-earth-200 dark:bg-earth-700',
+          checked ? 'bg-lsc-rose dark:bg-lsc-rose-light' : 'bg-earth-200 dark:bg-earth-700',
           disabled && 'opacity-50 cursor-not-allowed',
         )}
       >

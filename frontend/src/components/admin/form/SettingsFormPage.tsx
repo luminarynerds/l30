@@ -39,7 +39,7 @@ export function SettingsFormPage({
     const spinner = (
       <div className="flex items-center justify-center h-64">
         <RefreshCw
-          className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light"
+          className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light"
           aria-hidden="true"
         />
       </div>
@@ -51,7 +51,7 @@ export function SettingsFormPage({
     <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-2">
           {Icon && (
-            <Icon className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Icon className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           )}
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h1>
@@ -73,7 +73,7 @@ export function SettingsFormPage({
             disabled={saving}
             className={clsx(
               'w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors',
-              'bg-lsc-orange hover:bg-lsc-orange/90 text-white disabled:opacity-50',
+              'bg-lsc-rose hover:bg-lsc-rose/90 text-white disabled:opacity-50',
             )}
           >
             {saving ? (

@@ -69,7 +69,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
         >
           <Loader2
             aria-hidden="true"
-            className="w-6 h-6 motion-safe:animate-spin text-lsc-orange"
+            className="w-6 h-6 motion-safe:animate-spin text-lsc-rose"
           />
           <span className="sr-only">Loading campaigns…</span>
         </div>
@@ -89,7 +89,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
           <Mail
             aria-hidden="true"
-            className="w-12 h-12 text-lsc-orange mx-auto mb-4 opacity-50"
+            className="w-12 h-12 text-lsc-rose mx-auto mb-4 opacity-50"
           />
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
             No campaigns yet
@@ -192,7 +192,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
       <div className="flex justify-end pt-2">
         <Link
           to="/staff/marketing"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
         >
           <Mail aria-hidden="true" className="w-4 h-4" />
           Open Campaign Manager

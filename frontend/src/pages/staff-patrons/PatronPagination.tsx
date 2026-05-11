@@ -76,7 +76,7 @@ export function PatronPagination({
           value={perPage}
           onChange={(e) => onPerPageChange(Number(e.target.value) as PageSize)}
           aria-label={t('aria.patronPagination.itemsPerPage')}
-          className="px-2 py-1 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent cursor-pointer"
+          className="px-2 py-1 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-rose focus:border-transparent cursor-pointer"
         >
           {PAGE_SIZE_OPTIONS.map((size) => (
             <option key={size} value={size}>
@@ -128,7 +128,7 @@ export function PatronPagination({
                 aria-label={`Page ${page}`}
                 className={`min-w-[2rem] px-2 py-1 text-sm rounded-lg font-medium transition-colors ${
                   page === currentPage
-                    ? "bg-lsc-orange text-white cursor-default"
+                    ? "bg-lsc-rose text-white cursor-default"
                     : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
               >

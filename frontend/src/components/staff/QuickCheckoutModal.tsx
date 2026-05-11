@@ -128,8 +128,8 @@ export default function QuickCheckoutModal({
                 </div>
                 {patron.fines_balance > 0 && (
                   <div className="flex items-center justify-between text-sm mt-1">
-                    <span className="text-lsc-orange dark:text-lsc-orange-light">Outstanding Fines:</span>
-                    <span className="font-medium text-lsc-orange dark:text-lsc-orange-light">
+                    <span className="text-lsc-rose dark:text-lsc-rose-light">Outstanding Fines:</span>
+                    <span className="font-medium text-lsc-rose dark:text-lsc-rose-light">
                       ${patron.fines_balance.toFixed(2)}
                     </span>
                   </div>
@@ -155,13 +155,13 @@ export default function QuickCheckoutModal({
                     placeholder={t('placeholder.staff.enterBarcode')}
                     autoComplete="off"
                     disabled={isLoading}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent disabled:opacity-50"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={!barcode.trim() || isLoading}
-                  className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                  className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <>

@@ -80,11 +80,11 @@ export default function SerialTitlesPage(): React.ReactElement {
     <AdminShell
       title="Serial Titles"
       subtitle={`${total} title${total === 1 ? '' : 's'}`}
-      icon={<BookOpen className="w-7 h-7 text-lsc-orange" />}
+      icon={<BookOpen className="w-7 h-7 text-lsc-rose" />}
       actions={
         <button
           onClick={() => setCreating(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           New title
@@ -103,7 +103,7 @@ export default function SerialTitlesPage(): React.ReactElement {
               setPage(1)
             }}
             placeholder="Search by title or ISSN"
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
           />
         </div>
         <select
@@ -180,7 +180,7 @@ export default function SerialTitlesPage(): React.ReactElement {
                     <td className="px-4 py-3 text-right">
                       <button
                         onClick={() => setEditing(title)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-lsc-orange hover:bg-lsc-orange/10 text-sm"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-lsc-rose hover:bg-lsc-rose/10 text-sm"
                       >
                         <Edit3 className="w-3 h-3" />
                         Edit
@@ -420,7 +420,7 @@ function TitleFormModal({ mode, title, onClose, onSaved }: ModalProps): React.Re
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
             >
               {saving ? 'Saving...' : mode === 'create' ? 'Create' : 'Save'}
             </button>

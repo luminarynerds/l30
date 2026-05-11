@@ -70,8 +70,8 @@ function CourseCard({
         aria-expanded={isExpanded}
         aria-controls={`course-${course.id}`}
       >
-        <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-          <Book className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <div className="w-12 h-12 rounded-lg bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+          <Book className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
@@ -132,7 +132,7 @@ function CourseCard({
                             {module.key_topics.map((topic: string, topicIdx: number) => (
                               <span
                                 key={topicIdx}
-                                className="text-xs bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded"
+                                className="text-xs bg-lsc-rose/10 text-lsc-rose dark:text-lsc-rose-light px-2 py-1 rounded"
                               >
                                 {topic}
                               </span>
@@ -156,10 +156,10 @@ function CourseCard({
               onClick={() => onEnroll(course.id)}
               disabled={isEnrolling}
               className={clsx(
-                'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800',
+                'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800',
                 isEnrolling
-                  ? 'bg-lsc-orange/50 text-white cursor-not-allowed'
-                  : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                  ? 'bg-lsc-rose/50 text-white cursor-not-allowed'
+                  : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
               )}
               aria-busy={isEnrolling}
             >
@@ -239,12 +239,12 @@ export default function GenealogyTrainingPage(): React.ReactElement {
 
       {/* Key Information */}
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-5 flex gap-4">
-        <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <AlertCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm">
           <p className="font-medium text-earth-900 dark:text-earth-200 mb-2">
             Getting Started
           </p>
-          <ul className="space-y-1 text-earth-800 dark:text-lsc-orange-light/80 list-disc list-inside">
+          <ul className="space-y-1 text-earth-800 dark:text-lsc-rose-light/80 list-disc list-inside">
             <li>
               All courses are <strong>free</strong> for library cardholders
             </li>
@@ -269,7 +269,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+            <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
             <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading courses...</span>
           </div>
         ) : courses.length > 0 ? (
@@ -307,13 +307,13 @@ export default function GenealogyTrainingPage(): React.ReactElement {
       </div>
 
       {/* Contact Genealogist */}
-      <div className="bg-lsc-orange/5 border border-lsc-orange/30 rounded-xl p-6 text-center">
+      <div className="bg-lsc-rose/5 border border-lsc-rose/30 rounded-xl p-6 text-center">
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Have questions before registering? Need a different time?
         </p>
         <a
           href="/genealogy/ask-genealogist"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800"
         >
           Ask a Genealogist
         </a>

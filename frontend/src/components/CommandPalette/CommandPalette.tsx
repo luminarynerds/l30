@@ -408,20 +408,20 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
                         isSelected
-                          ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20'
+                          ? 'bg-lsc-rose/10 dark:bg-lsc-rose/20'
                           : 'hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50'
                       }`}
                     >
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        isSelected ? 'bg-lsc-orange/20' : 'bg-lsc-cream dark:bg-earth-700'
+                        isSelected ? 'bg-lsc-rose/20' : 'bg-lsc-cream dark:bg-earth-700'
                       }`}>
                         <IconComponent className={`w-4 h-4 ${
-                          isSelected ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                          isSelected ? 'text-lsc-rose' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                         }`} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm font-medium truncate ${
-                          isSelected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'
+                          isSelected ? 'text-lsc-rose' : 'text-lsc-dark dark:text-lsc-cream'
                         }`} title={cmd.label}>
                           {cmd.label}
                         </p>

@@ -80,7 +80,7 @@ export function ItemOverview({
         {/* Title and badges */}
         <div className="mb-4">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded-full font-medium flex items-center gap-1">
+            <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-rose dark:text-earth-300 rounded-full font-medium flex items-center gap-1">
               {FORMAT_ICONS[item.item_type] ? (
                 <span className="scale-[0.3] -my-2 -mx-1">
                   {FORMAT_ICONS[item.item_type]?.icon}
@@ -112,7 +112,7 @@ export function ItemOverview({
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               <Link
                 to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
-                className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
               >
                 {item.series_name}
               </Link>
@@ -141,7 +141,7 @@ export function ItemOverview({
         {!simplifiedView && (readingTime || complexity) && (
           <div className="flex flex-wrap gap-3 mb-4">
             {readingTime && (
-              <span className="text-sm px-3 py-1.5 bg-earth-50 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light rounded-lg flex items-center gap-2">
+              <span className="text-sm px-3 py-1.5 bg-earth-50 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light rounded-lg flex items-center gap-2">
                 <Clock className="w-4 h-4" aria-hidden="true" />
                 {readingTime}
               </span>
@@ -194,7 +194,7 @@ export function ItemOverview({
         {item.description && (
           <div className="mb-6">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-              <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <Eye className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
               Description
             </h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">

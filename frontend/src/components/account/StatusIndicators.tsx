@@ -55,7 +55,7 @@ const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string;
   info: {
     icon: <AlertCircle className="w-3.5 h-3.5" />,
     bgClass: 'bg-earth-100 dark:bg-earth-800/30',
-    textClass: 'text-earth-800 dark:text-lsc-orange-light/80',
+    textClass: 'text-earth-800 dark:text-lsc-rose-light/80',
     borderClass: 'border-lsc-border dark:border-earth-700',
   },
   neutral: {
@@ -179,7 +179,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   const isNearLimit = percentage >= 80
 
   const colorClasses = {
-    default: isNearLimit ? 'bg-amber-500' : 'bg-lsc-orange',
+    default: isNearLimit ? 'bg-amber-500' : 'bg-lsc-rose',
     warning: 'bg-amber-500',
     success: 'bg-green-500',
   }
@@ -258,7 +258,7 @@ export const ItemStatus: React.FC<ItemStatusProps> = ({
 
       {/* Position for holds */}
       {position !== undefined && status === 'pending' && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light/80">
           <BookOpen className="w-3 h-3" />
           #{position} in queue - spot saved
         </span>
@@ -296,7 +296,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       className={`
         relative p-4 rounded-xl transition-all text-left w-full
         ${config.bgClass} border-2 ${config.borderClass}
-        ${onClick ? 'cursor-pointer hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2' : ''}
+        ${onClick ? 'cursor-pointer hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2' : ''}
       `}
     >
       <div className="flex items-center gap-3 mb-2">

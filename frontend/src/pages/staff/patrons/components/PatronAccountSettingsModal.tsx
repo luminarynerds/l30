@@ -123,7 +123,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
 
   const statusColors: Record<string, string> = {
     active: "bg-lsc-green/10 text-lsc-green dark:bg-lsc-green/20",
-    suspended: "bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20",
+    suspended: "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20",
     expired: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
   }
 
@@ -148,7 +148,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : (
           <div className="space-y-6">
@@ -260,7 +260,7 @@ function ToggleRow({ label, description, checked, onChange }: ToggleRowProps) {
           role="switch"
           aria-checked={checked}
           onClick={() => onChange(!checked)}
-          className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 ${
+          className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 ${
             checked ? "bg-lsc-green" : "bg-lsc-dark/20 dark:bg-lsc-cream/20"
           }`}
         >

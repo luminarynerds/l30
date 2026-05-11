@@ -93,7 +93,7 @@ export function FollowUpQuickBook({
     return null
 
   return (
-    <Card className="border-purple-500 bg-gradient-to-r from-purple-50 to-lsc-orange/10 dark:from-purple-900/20 dark:to-lsc-orange/20">
+    <Card className="border-purple-500 bg-gradient-to-r from-purple-50 to-lsc-rose/10 dark:from-purple-900/20 dark:to-lsc-rose/20">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
@@ -143,7 +143,7 @@ export function FollowUpQuickBook({
               <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-200 mb-1">
                 Recommendation
               </h4>
-              <p className="text-sm text-earth-800 dark:text-lsc-orange-light">{impact.staff_recommendation}</p>
+              <p className="text-sm text-earth-800 dark:text-lsc-rose-light">{impact.staff_recommendation}</p>
             </div>
           )}
         </div>

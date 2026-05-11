@@ -47,7 +47,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
 
       <div className="relative z-10 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-900 shadow-lg overflow-y-auto">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 bg-lsc-white dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light">
+          <div className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light">
             <Layers className="w-5 h-5" aria-hidden="true" />
             <span className="font-semibold text-sm uppercase tracking-wide">BIBFRAME Work Detail</span>
           </div>
@@ -63,7 +63,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
 
         {isLoading && (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-label={t('aria.bibframeCatalog.loadingWorkDetails')} />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-label={t('aria.bibframeCatalog.loadingWorkDetails')} />
           </div>
         )}
 
@@ -78,7 +78,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
           <div className="px-5 py-6 space-y-8">
             <section aria-labelledby="work-heading">
               <div className="flex items-center gap-2 mb-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-rose text-white text-xs font-semibold uppercase tracking-wide">
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                   <BibframeTooltip
                     term="Work"
@@ -105,7 +105,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
               <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {work.genre_form && (
                   <div className="flex items-start gap-2">
-                    <Tag className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Tag className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
                       <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Genre / Form</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{formatGenre(work.genre_form)}</dd>
@@ -114,7 +114,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                 )}
                 {work.language && (
                   <div className="flex items-start gap-2">
-                    <Globe className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Globe className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
                       <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Language</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.language}</dd>
@@ -123,7 +123,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                 )}
                 {work.origin_date && (
                   <div className="flex items-start gap-2">
-                    <Clock className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Clock className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
                       <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Origin Date</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.origin_date}</dd>
@@ -132,7 +132,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                 )}
                 {work.dewey_classification && (
                   <div className="flex items-start gap-2">
-                    <Hash className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Hash className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
                       <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Dewey Classification</dt>
                       <dd className="text-sm font-mono text-lsc-dark dark:text-lsc-cream">{work.dewey_classification}</dd>
@@ -141,7 +141,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                 )}
                 {work.lc_classification && (
                   <div className="flex items-start gap-2">
-                    <Hash className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Hash className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
                       <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">LC Classification</dt>
                       <dd className="text-sm font-mono text-lsc-dark dark:text-lsc-cream">{work.lc_classification}</dd>
@@ -150,7 +150,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
                 )}
                 {work.series_title && (
                   <div className="flex items-start gap-2 sm:col-span-2">
-                    <BookOpen className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <BookOpen className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
                       <dt className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Series</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">
@@ -165,7 +165,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
 
             <section aria-labelledby="instances-heading">
               <div className="flex items-center gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-rose text-white text-xs font-semibold uppercase tracking-wide">
                   <Package className="w-3.5 h-3.5" aria-hidden="true" />
                   <BibframeTooltip
                     term="Instances"

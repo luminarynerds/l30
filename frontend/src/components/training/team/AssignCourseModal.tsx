@@ -192,7 +192,7 @@ function AssignCourseForm({
           }
           disabled={coursesLoading || isPending}
           required
-          className="mt-1 w-full rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 px-3 py-2 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="mt-1 w-full rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 px-3 py-2 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         >
           <option value="">
             {coursesLoading ? 'Loading courses…' : 'Pick a course…'}
@@ -219,7 +219,7 @@ function AssignCourseForm({
           onChange={(e) => setDueDate(e.target.value)}
           aria-describedby="assign-due-date-hint"
           disabled={isPending}
-          className="mt-1 w-full rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 px-3 py-2 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="mt-1 w-full rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 px-3 py-2 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         />
         <p
           id="assign-due-date-hint"
@@ -237,7 +237,7 @@ function AssignCourseForm({
             checked={isRequired}
             onChange={(e) => setIsRequired(e.target.checked)}
             disabled={isPending}
-            className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+            className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
           />
           <span className="font-medium">Required</span>
         </label>
@@ -251,7 +251,7 @@ function AssignCourseForm({
           type="button"
           onClick={onClose}
           disabled={isPending}
-          className="px-4 py-2 rounded-lg text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+          className="px-4 py-2 rounded-lg text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50"
         >
           Cancel
         </button>
@@ -259,7 +259,7 @@ function AssignCourseForm({
           type="submit"
           disabled={isPending || courseId === ''}
           aria-busy={isPending}
-          className="px-4 py-2 rounded-lg text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 disabled:opacity-50"
+          className="px-4 py-2 rounded-lg text-sm font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 disabled:opacity-50"
         >
           {isPending ? 'Assigning…' : 'Assign training'}
         </button>

@@ -72,21 +72,21 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
       <div className="flex justify-between items-center">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Story Arcs</h2>
         <button onClick={() => setShowForm(!showForm)}
-          className={`px-4 py-2 rounded-lg flex items-center gap-2 ${showForm ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-lsc-orange text-white hover:bg-lsc-orange/90"}`}>
+          className={`px-4 py-2 rounded-lg flex items-center gap-2 ${showForm ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-lsc-rose text-white hover:bg-lsc-rose/90"}`}>
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? "Cancel" : "New Story Arc"}
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-rose/30">
           <h3 className="font-serif font-semibold mb-4">Create Story Arc</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series *</label>
               <select value={form.series_id || ""}
                 onChange={e => setForm(prev => ({ ...prev, series_id: Number(e.target.value) }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose">
                 <option value="">Select a series...</option>
                 {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
               </select>
@@ -96,35 +96,35 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
               <input type="text" value={form.arc_title}
                 onChange={e => setForm(prev => ({ ...prev, arc_title: e.target.value }))}
                 placeholder={t('placeholder.storyArcsTab.egTheDarkPhoenix')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Start Issue</label>
               <input type="text" value={form.start_issue_number || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { start_issue_number: e.target.value } : {}) }))}
                 placeholder={t('placeholder.storyArcsTab.eg129')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">End Issue</label>
               <input type="text" value={form.end_issue_number || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { end_issue_number: e.target.value } : {}) }))}
                 placeholder={t('placeholder.storyArcsTab.eg137')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Crossover Event Name</label>
               <input type="text" value={form.crossover_event_name || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { crossover_event_name: e.target.value } : {}) }))}
                 placeholder={t('placeholder.storyArcsTab.egSecretWars')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Sequence Number</label>
               <input type="number" value={form.sequence_number || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { sequence_number: Number(e.target.value) } : {}) }))}
                 placeholder={t('placeholder.storyArcsTab.orderInSeries')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div className="flex flex-col gap-2 pt-2">
               <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -154,18 +154,18 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
                 placeholder={t('placeholder.storyArcsTab.overviewOfThisStory')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div className="col-span-2">
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Skip Notes</label>
               <input type="text" value={form.skip_notes || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { skip_notes: e.target.value } : {}) }))}
                 placeholder={t('placeholder.storyArcsTab.notesForReadersWho')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
           </div>
           <button onClick={handleCreate} disabled={isSaving}
-            className="mt-4 px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
+            className="mt-4 px-6 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2">
             {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
             Create Story Arc
           </button>
@@ -177,7 +177,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
         <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Filter by Series:</label>
         <select value={selectedSeriesId}
           onChange={e => setSelectedSeriesId(e.target.value ? Number(e.target.value) : "")}
-          className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange text-sm">
+          className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose text-sm">
           <option value="">All series</option>
           {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
         </select>
@@ -207,8 +207,8 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{arc.arc_title}</h3>
                     {arc.is_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
                     {arc.recommended_reading_order && <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Recommended</span>}
-                    {arc.is_prequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full">Prequel</span>}
-                    {arc.is_sequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full">Sequel</span>}
+                    {arc.is_prequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-full">Prequel</span>}
+                    {arc.is_sequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-full">Sequel</span>}
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     {arc.start_issue_number && arc.end_issue_number

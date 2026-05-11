@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 const colorClasses = {
-  blue: 'bg-earth-100 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  blue: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light',
   green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400',
   orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400',
   red: 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400',

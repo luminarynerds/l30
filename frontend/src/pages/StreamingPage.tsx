@@ -105,7 +105,7 @@ export default function StreamingPage() {
               className="bg-lsc-white dark:bg-earth-800 rounded-lg px-4 py-3 border border-lsc-border dark:border-earth-700"
             >
               <div className="flex items-center gap-2">
-                <Play className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <Play className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                 <span className="font-medium text-earth-700 dark:text-lsc-cream">{service.service_name}</span>
               </div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

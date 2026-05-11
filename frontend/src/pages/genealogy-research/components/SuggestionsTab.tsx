@@ -124,7 +124,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
                     )}
                     <div className="flex gap-3 mt-3 text-xs">
                       {s.suggested_database && (
-                        <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded">
+                        <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light rounded">
                           {s.suggested_database}
                         </span>
                       )}

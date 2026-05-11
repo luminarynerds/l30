@@ -157,7 +157,7 @@ export function DeliveriesTab() {
                     {d.status === "delivered" && !d.has_feedback && feedbackDeliveryId !== d.id && (
                       <button
                         onClick={() => setFeedbackDeliveryId(d.id)}
-                        className="bg-lsc-orange text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors min-h-[44px] flex items-center gap-2"
+                        className="bg-lsc-rose text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lsc-rose/90 transition-colors min-h-[44px] flex items-center gap-2"
                         aria-label={`Leave feedback for delivery on ${formatDate(d.scheduled_date)}`}
                       >
                         <Star className="w-4 h-4" /> Leave Feedback

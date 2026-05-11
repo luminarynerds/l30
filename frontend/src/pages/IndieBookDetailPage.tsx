@@ -104,7 +104,7 @@ function RecommendationCard({ book }: { book: BookCard }): React.ReactElement {
           {book.cover_url ? (
             <img src={book.cover_url} alt={`Cover of ${book.title}`} className="w-full h-full object-cover" />
           ) : (
-            <BookOpen className="w-5 h-5 text-lsc-orange/50" />
+            <BookOpen className="w-5 h-5 text-lsc-rose/50" />
           )}
         </div>
         <div className="flex-1 min-w-0">
@@ -228,7 +228,7 @@ function WriteReviewForm({ bookId, onReviewSubmitted }: { bookId: number; onRevi
         placeholder="Share your thoughts about this book (optional)"
         rows={3}
         maxLength={2000}
-        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
       />
       <div className="flex items-center justify-between mt-3">
         <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
@@ -237,7 +237,7 @@ function WriteReviewForm({ bookId, onReviewSubmitted }: { bookId: number; onRevi
         <button
           onClick={() => reviewMutation.mutate()}
           disabled={reviewMutation.isPending || rating === 0}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
         >
           {reviewMutation.isPending ? (
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -372,7 +372,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]" role="status">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
         <span className="sr-only">Loading book details...</span>
       </div>
     )
@@ -388,7 +388,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This book may have been removed or is no longer available.
         </p>
-        <Link to="/indie" className="text-lsc-orange hover:underline">
+        <Link to="/indie" className="text-lsc-rose hover:underline">
           Browse other books
         </Link>
       </div>
@@ -401,11 +401,11 @@ export default function IndieBookDetailPage(): React.ReactElement {
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Link to="/indie" className="hover:text-lsc-orange hover:underline">Indie Books</Link>
+          <Link to="/indie" className="hover:text-lsc-rose hover:underline">Indie Books</Link>
           {book.genre && (
             <>
               <span className="mx-2">/</span>
-              <Link to={`/indie/genre/${encodeURIComponent(book.genre)}`} className="hover:text-lsc-orange hover:underline">
+              <Link to={`/indie/genre/${encodeURIComponent(book.genre)}`} className="hover:text-lsc-rose hover:underline">
                 {formatGenre(book.genre)}
               </Link>
             </>
@@ -427,7 +427,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <BookOpen className="w-24 h-24 text-lsc-orange/30" aria-hidden="true" />
+                  <BookOpen className="w-24 h-24 text-lsc-rose/30" aria-hidden="true" />
                 </div>
               )}
             </div>
@@ -499,7 +499,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                     )) : (
                       <p className="px-3 py-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                         No lists yet.{' '}
-                        <Link to="/account?tab=lists" className="text-lsc-orange hover:underline">
+                        <Link to="/account?tab=lists" className="text-lsc-rose hover:underline">
                           Create one from your dashboard
                         </Link>
                       </p>
@@ -519,7 +519,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               </h1>
               <Link
                 to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id)}`}
-                className="inline-flex items-center gap-2 text-lg text-lsc-orange hover:underline"
+                className="inline-flex items-center gap-2 text-lg text-lsc-rose hover:underline"
               >
                 <User className="w-5 h-5" aria-hidden="true" />
                 {book.author_pen_name}
@@ -535,7 +535,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <div className="flex items-center gap-2">
                   <StarRating rating={Math.round(book.average_rating)} />
                   <span className="font-medium text-lsc-dark dark:text-lsc-cream">{book.average_rating.toFixed(1)}</span>
-                  <a href="#reviews" className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange hover:underline cursor-pointer">
+                  <a href="#reviews" className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose hover:underline cursor-pointer">
                     ({book.rating_count} reviews)
                   </a>
                 </div>
@@ -556,7 +556,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               {book.subjects
                 ?.filter((s) => s.toLowerCase() !== (book.genre || "").toLowerCase())
                 .map((subject) => (
-                <Link key={subject} to={`/indie?q=${encodeURIComponent(subject)}`} className="px-3 py-1 bg-lsc-cream/50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-full text-xs hover:bg-lsc-orange/20 hover:text-lsc-orange transition-colors">
+                <Link key={subject} to={`/indie?q=${encodeURIComponent(subject)}`} className="px-3 py-1 bg-lsc-cream/50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-full text-xs hover:bg-lsc-rose/20 hover:text-lsc-rose transition-colors">
                   {subject}
                 </Link>
               ))}
@@ -659,8 +659,8 @@ export default function IndieBookDetailPage(): React.ReactElement {
                       className={clsx(
                         'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
                         followStatus?.following
-                          ? 'bg-lsc-orange/10 text-lsc-orange border border-lsc-orange/30'
-                          : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+                          ? 'bg-lsc-rose/10 text-lsc-rose border border-lsc-rose/30'
+                          : 'bg-lsc-rose text-white hover:bg-lsc-rose/90'
                       )}
                       aria-label={followStatus?.following ? 'Unfollow author' : 'Follow author'}
                     >
@@ -686,7 +686,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                     </p>
                     <Link
                       to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id)}`}
-                      className="text-sm text-lsc-orange hover:underline mt-2 inline-block"
+                      className="text-sm text-lsc-rose hover:underline mt-2 inline-block"
                     >
                       View all books by {book.author_pen_name}
                     </Link>
@@ -765,7 +765,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               <div className="flex gap-3 mt-4">
                 <button
                   onClick={handleCopyEmbedCode}
-                  className="flex-1 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 py-2 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 transition-colors flex items-center justify-center gap-2"
                 >
                   <Code className="w-4 h-4" />
                   Copy Code

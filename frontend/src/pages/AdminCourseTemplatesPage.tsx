@@ -98,7 +98,7 @@ export default function AdminCourseTemplatesPage() {
           >
             <div className="p-6">
               <div className="flex items-start gap-4 mb-4">
-                <div className="p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg text-lsc-orange">
+                <div className="p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg text-lsc-rose">
                   {template.icon}
                 </div>
                 <div className="flex-1">
@@ -115,7 +115,7 @@ export default function AdminCourseTemplatesPage() {
                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(template.difficulty)}`}>
                   {template.difficulty}
                 </span>
-                <span className="px-2 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
+                <span className="px-2 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light">
                   {template.accessLevel}
                 </span>
                 <span className="px-2 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300">
@@ -129,7 +129,7 @@ export default function AdminCourseTemplatesPage() {
                 </p>
                 {template.modules.map((module, idx) => (
                   <div key={idx} className="flex items-start gap-2 text-sm">
-                    <BookOpen className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
+                    <BookOpen className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" />
                     <div>
                       <span className="text-lsc-dark dark:text-lsc-cream">{module.title}</span>
                       <div className="flex gap-1 mt-1">
@@ -150,7 +150,7 @@ export default function AdminCourseTemplatesPage() {
 
               <button
                 onClick={() => setSelectedTemplate(template)}
-                className="w-full flex items-center justify-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                className="w-full flex items-center justify-center gap-2 bg-lsc-rose text-white px-4 py-2 rounded-lg hover:bg-lsc-rose/90 transition-colors"
               >
                 Use Template
                 <ArrowRight className="w-4 h-4" />
@@ -176,7 +176,7 @@ export default function AdminCourseTemplatesPage() {
                 value={courseTitle}
                 onChange={(e) => setCourseTitle(e.target.value)}
                 placeholder={t('admin.adminCourseTemplates.enterYourCourseTitle')}
-                className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 autoFocus
               />
             </div>
@@ -205,7 +205,7 @@ export default function AdminCourseTemplatesPage() {
               <button
                 onClick={() => handleCreateFromTemplate(selectedTemplate)}
                 disabled={creating === selectedTemplate.id || !courseTitle.trim()}
-                className="flex-1 flex items-center justify-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 bg-lsc-rose text-white px-4 py-2 rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
               >
                 {creating === selectedTemplate.id ? (
                   <>

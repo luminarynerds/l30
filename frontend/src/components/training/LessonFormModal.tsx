@@ -134,13 +134,13 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
             {isQuiz && (
               <div
                 className="
-                  rounded-lg border border-lsc-orange/40
-                  bg-lsc-orange/10 dark:bg-lsc-orange/20
+                  rounded-lg border border-lsc-rose/40
+                  bg-lsc-rose/10 dark:bg-lsc-rose/20
                   p-4 flex items-start gap-3
                 "
                 role="note"
               >
-                <ListChecks className="w-5 h-5 text-lsc-orange shrink-0 mt-0.5" aria-hidden="true" />
+                <ListChecks className="w-5 h-5 text-lsc-rose shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="flex-1 text-sm text-lsc-dark dark:text-lsc-cream">
                   <p className="font-medium mb-1">Quiz questions are managed in the lesson editor.</p>
                   {canEditQuestions ? (
@@ -148,8 +148,8 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
                       to={`/staff/admin/courses/${courseId}/lessons/${lessonForm.id}`}
                       className="
                         inline-flex items-center gap-1
-                        text-lsc-orange hover:underline
-                        focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded
+                        text-lsc-rose hover:underline
+                        focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
                       "
                     >
                       Edit quiz questions
@@ -191,10 +191,10 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
               type="button"
               onClick={onSave}
               className="
-                flex-1 bg-lsc-orange text-white
+                flex-1 bg-lsc-rose text-white
                 px-4 py-3 rounded-lg font-medium
-                hover:bg-lsc-orange/90 motion-safe:transition-colors
-                focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+                hover:bg-lsc-rose/90 motion-safe:transition-colors
+                focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
                 dark:focus:ring-offset-earth-800
                 min-h-[44px]
               "
@@ -210,7 +210,7 @@ export default function LessonFormModal({ editingLesson, lessonForm, setLessonFo
                 text-lsc-dark dark:text-lsc-cream
                 hover:bg-lsc-cream dark:hover:bg-earth-700
                 motion-safe:transition-colors
-                focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                focus:outline-none focus:ring-2 focus:ring-lsc-rose
                 min-h-[44px]
               "
             >

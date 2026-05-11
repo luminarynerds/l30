@@ -39,7 +39,7 @@ export function LimitsTab({
       </div>
 
       {editingLimit && (
-        <SectionCard className="border-2 border-lsc-orange">
+        <SectionCard className="border-2 border-lsc-rose">
           <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {editingLimit.id ? "Edit Limit" : "New Usage Limit"}
           </h4>

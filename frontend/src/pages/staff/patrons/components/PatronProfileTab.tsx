@@ -214,7 +214,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
     }
   }
 
-  const inputClass = "w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+  const inputClass = "w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/50"
   const labelClass = "block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/60 mb-1"
 
   return (
@@ -234,7 +234,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               />
               <button
                 onClick={startEditing}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-rose hover:bg-lsc-rose/10 rounded-lg transition-colors"
               >
                 <Pencil className="w-4 h-4" />
                 {t('patronProfileTab.edit')}
@@ -474,14 +474,14 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-lsc-orange" />
+            <BookOpen className="w-5 h-5 text-lsc-rose" />
             {t('patronProfileTab.readingMinutes')}
           </h3>
           {!readingMinutes && (
             <button
               onClick={loadReadingMinutes}
               disabled={isLoadingMinutes}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
             >
               {isLoadingMinutes ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('patronProfileTab.load')}
             </button>
@@ -510,7 +510,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
             <div className="flex gap-2">
               <button
                 onClick={() => { setShowAddMinutes(!showAddMinutes); setShowLogMinutes(false) }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-lsc-orange border border-lsc-orange/30 rounded-lg hover:bg-lsc-orange/5"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-lsc-rose border border-lsc-rose/30 rounded-lg hover:bg-lsc-rose/5"
               >
                 <Plus className="w-3 h-3" /> {t('patronProfileTab.addMinutesOwed')}
               </button>
@@ -523,7 +523,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
             </div>
 
             {showAddMinutes && (
-              <div className="p-3 bg-lsc-orange/5 border border-lsc-orange/20 rounded-lg space-y-2">
+              <div className="p-3 bg-lsc-rose/5 border border-lsc-rose/20 rounded-lg space-y-2">
                 <input
                   type="number"
                   placeholder={t('patronProfileTab.minutesPlaceholder1to500')}
@@ -543,7 +543,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 <button
                   onClick={handleAddMinutesOwed}
                   disabled={isSubmittingMinutes || !addMinutesValue || !addMinutesReason}
-                  className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-rose rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
                 >
                   {isSubmittingMinutes ? <Loader2 className="w-3 h-3 inline motion-safe:animate-spin mr-1" /> : null}
                   {t('patronProfileTab.add')}
@@ -596,7 +596,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       {/* Family / Linked Accounts */}
       {isLoadingFamily ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : familyData && familyData.linked_accounts && familyData.linked_accounts.length > 0 ? (
         <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">

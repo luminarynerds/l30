@@ -34,7 +34,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
         {/* Icon and Title */}
         <div className="text-center mb-6">
           <div className="mb-4 flex justify-center">
-            <BookOpen className="w-16 h-16 text-lsc-orange" aria-hidden="true" />
+            <BookOpen className="w-16 h-16 text-lsc-rose" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             Something unexpected happened
@@ -77,7 +77,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
               <strong>Contact us</strong> - If the problem continues, please email{' '}
               <a
                 href={`mailto:${branding.contact_email}`}
-                className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
               >
                 {branding.contact_email}
               </a>
@@ -88,7 +88,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
         {/* Common Causes */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
           <h2 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-2">Common causes:</h2>
-          <ul className="text-sm text-earth-800 dark:text-lsc-orange-light/80 space-y-1 list-disc list-inside">
+          <ul className="text-sm text-earth-800 dark:text-lsc-rose-light/80 space-y-1 list-disc list-inside">
             <li>Your internet connection was interrupted</li>
             <li>The page took too long to load</li>
             <li>Your browser needs to be updated</li>
@@ -99,7 +99,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
         {/* Error Details (only in development) */}
         {error && import.meta.env.DEV && (
           <details className="mb-6 p-4 bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl text-sm">
-            <summary className="cursor-pointer text-lsc-dark/70 dark:text-lsc-cream/70 font-medium hover:text-lsc-orange dark:hover:text-lsc-orange">
+            <summary className="cursor-pointer text-lsc-dark/70 dark:text-lsc-cream/70 font-medium hover:text-lsc-rose dark:hover:text-lsc-rose">
               Technical details (for advanced users)
             </summary>
             <pre className="mt-3 text-red-600 dark:text-red-400 whitespace-pre-wrap break-words p-3 bg-lsc-white dark:bg-earth-900 rounded border border-red-200 dark:border-red-800">
@@ -112,14 +112,14 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={onRefresh}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
           >
             <RefreshCw className="w-5 h-5" aria-hidden="true" />
             Refresh Page
           </button>
           <button
             onClick={() => { window.location.href = '/' }}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-lsc-brown text-lsc-brown dark:text-lsc-orange-light dark:border-lsc-orange-light hover:bg-lsc-brown/5 dark:hover:bg-lsc-orange/10 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-lsc-brown text-lsc-brown dark:text-lsc-rose-light dark:border-lsc-rose-light hover:bg-lsc-brown/5 dark:hover:bg-lsc-rose/10 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
           >
             <Home className="w-5 h-5" aria-hidden="true" />
             Go Home

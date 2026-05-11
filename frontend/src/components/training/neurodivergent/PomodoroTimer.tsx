@@ -77,9 +77,9 @@ export function PomodoroTimer({
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           {isBreak ? (
-            <Coffee aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
+            <Coffee aria-hidden="true" className="w-4 h-4 text-lsc-rose" />
           ) : (
-            <Timer aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+            <Timer aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
           )}
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
             {isBreak ? 'Break Time' : 'Focus Time'}
@@ -97,18 +97,18 @@ export function PomodoroTimer({
       </div>
 
       <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2 mb-3">
-        <div className={`h-2 rounded-full transition-all duration-1000 ${isBreak ? 'bg-lsc-orange' : 'bg-lsc-orange'}`} style={{ width: `${progress}%` }} />
+        <div className={`h-2 rounded-full transition-all duration-1000 ${isBreak ? 'bg-lsc-rose' : 'bg-lsc-rose'}`} style={{ width: `${progress}%` }} />
       </div>
 
       <button
         onClick={() => setIsRunning(!isRunning)}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors"
+        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose transition-colors"
       >
         {isRunning ? <><Pause aria-hidden="true" className="w-4 h-4" /><span>Pause</span></> : <><Play aria-hidden="true" className="w-4 h-4" /><span>Start</span></>}
       </button>
 
       {secondsLeft === 0 && !isBreak && (
-        <div className="mt-3 p-2 bg-lsc-cream dark:bg-lsc-dark/30 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-orange-light/50 text-sm text-center">
+        <div className="mt-3 p-2 bg-lsc-cream dark:bg-lsc-dark/30 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-rose-light/50 text-sm text-center">
           Time for a break! Great work!
         </div>
       )}

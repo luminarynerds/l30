@@ -93,7 +93,7 @@ export default function ActivityFeed() {
           {total > visibleCount && (
             <button
               onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-              className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
             >
               Show more
             </button>

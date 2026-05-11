@@ -148,8 +148,8 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-lsc-orange/10 flex items-center justify-center">
-            <Upload className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <div className="w-16 h-16 rounded-full bg-lsc-rose/10 flex items-center justify-center">
+            <Upload className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           </div>
         </div>
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -179,7 +179,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 value={formData.submitterName}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
 
@@ -194,7 +194,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 value={formData.submitterEmail}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
 
@@ -209,7 +209,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   name="submitterPhone"
                   value={formData.submitterPhone}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
 
@@ -223,7 +223,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   name="submitterRelationship"
                   value={formData.submitterRelationship}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 value={formData.materialType}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="">-- Select a type --</option>
                 <option value="photograph">Photograph</option>
@@ -274,7 +274,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 onChange={handleChange}
                 required
                 placeholder={t('placeholder.archiveSubmissionForm.egMainStreetIn')}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
 
@@ -290,7 +290,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 required
                 rows={4}
                 placeholder={t('archiveSubmissionForm.tellUsAboutThisMaterial')}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none"
               />
             </div>
 
@@ -306,7 +306,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   value={formData.dateOrPeriod}
                   onChange={handleChange}
                   placeholder={t('placeholder.archiveSubmissionForm.eg1950sOrJanuary')}
-                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
 
@@ -321,7 +321,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   value={formData.location}
                   onChange={handleChange}
                   placeholder={t('placeholder.archiveSubmissionForm.egMainStreetTown')}
-                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
             </div>
@@ -337,7 +337,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 value={formData.peopleInvolved}
                 onChange={handleChange}
                 placeholder={t('archiveSubmissionForm.namesOfPeopleInPhotos')}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
           </div>
@@ -410,7 +410,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 name="creativeCommonsLicense"
                 value={formData.creativeCommonsLicense}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="CC-BY-4.0">{t('archiveSubmissionForm.ccByAnyoneCanUse')}</option>
                 <option value="CC-BY-SA-4.0">{t('archiveSubmissionForm.ccBySaAnyoneCan')}</option>
@@ -428,8 +428,8 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
             className={clsx(
               'flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-earth-800',
               isSubmitting
-                ? 'bg-lsc-orange/50 cursor-not-allowed'
-                : 'bg-lsc-orange hover:bg-lsc-orange/90 focus:ring-lsc-orange'
+                ? 'bg-lsc-rose/50 cursor-not-allowed'
+                : 'bg-lsc-rose hover:bg-lsc-rose/90 focus:ring-lsc-rose'
             )}
             aria-busy={isSubmitting}
           >

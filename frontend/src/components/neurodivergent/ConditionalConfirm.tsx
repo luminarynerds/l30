@@ -103,7 +103,7 @@ export function ConditionalConfirm({
       case 'destructive':
         return <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
       case 'important':
-        return <Info className="w-6 h-6 text-lsc-orange" />
+        return <Info className="w-6 h-6 text-lsc-rose" />
       default:
         return <CheckCircle className="w-6 h-6 text-green-600" />
     }

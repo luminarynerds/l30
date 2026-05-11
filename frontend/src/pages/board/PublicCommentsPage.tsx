@@ -99,7 +99,7 @@ function PublicCommentsLanding() {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-center min-h-[400px]">
-          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+          <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
         </div>
       </div>
     )
@@ -109,7 +109,7 @@ function PublicCommentsLanding() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <MessageSquare className="h-7 w-7 text-lsc-orange" />
+          <MessageSquare className="h-7 w-7 text-lsc-rose" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Public Comments</h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -135,7 +135,7 @@ function PublicCommentsLanding() {
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
           <Calendar className="h-12 w-12 text-earth-400 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No upcoming meetings with public comments enabled.</p>
-          <Link to="/board/meetings" className="text-sm text-lsc-orange hover:underline">
+          <Link to="/board/meetings" className="text-sm text-lsc-rose hover:underline">
             View all board meetings
           </Link>
         </div>
@@ -147,7 +147,7 @@ function PublicCommentsLanding() {
               <Link
                 key={meeting.id}
                 to={`/board/public-comments/${meeting.id}`}
-                className="block bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md transition-all"
+                className="block bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:border-lsc-rose dark:hover:border-lsc-rose hover:shadow-md transition-all"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
@@ -186,7 +186,7 @@ function PublicCommentsLanding() {
 
       <div className="mt-8 bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
         <div className="flex items-center gap-2 mb-2">
-          <Info className="h-5 w-5 text-lsc-orange" />
+          <Info className="h-5 w-5 text-lsc-rose" />
           <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">How Public Comments Work</h2>
         </div>
         <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ml-7">
@@ -286,7 +286,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
           value={formData.commenter_name}
           onChange={handleChange}
           disabled={submitting}
-          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50"
         />
       </div>
 
@@ -301,7 +301,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
           value={formData.commenter_email}
           onChange={handleChange}
           disabled={submitting}
-          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50"
         />
       </div>
 
@@ -316,7 +316,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
           value={formData.subject}
           onChange={handleChange}
           disabled={submitting}
-          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50"
         />
       </div>
 
@@ -333,7 +333,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
           value={formData.comment_text}
           onChange={handleChange}
           disabled={submitting}
-          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50"
         />
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
           {formData.comment_text.length}/5000 characters
@@ -343,7 +343,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
       <button
         type="submit"
         disabled={submitting || !formData.commenter_name.trim() || !formData.comment_text.trim()}
-        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
       >
         {submitting ? (
           <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -417,7 +417,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-center min-h-[400px]">
-          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+          <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
         </div>
       </div>
     )
@@ -456,7 +456,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
         <div className="lg:col-span-2">
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-3 mb-6">
-              <MessageSquare className="h-6 w-6 text-lsc-orange" />
+              <MessageSquare className="h-6 w-6 text-lsc-rose" />
               <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 Submit Public Comment
               </h1>
@@ -489,7 +489,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
           {commentPeriods.length > 0 && (
             <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
               <div className="flex items-center gap-2 mb-4">
-                <Clock className="h-5 w-5 text-lsc-orange" />
+                <Clock className="h-5 w-5 text-lsc-rose" />
                 <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Comment Periods</h2>
               </div>
               <div className="space-y-4">
@@ -541,7 +541,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
           {/* Guidelines */}
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-2 mb-4">
-              <Info className="h-5 w-5 text-lsc-orange" />
+              <Info className="h-5 w-5 text-lsc-rose" />
               <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Guidelines</h2>
             </div>
             <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -570,25 +570,25 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
             <div className="space-y-2">
               <Link
                 to={`/board/meetings/${meetingId}`}
-                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 View Meeting Details
               </Link>
               <Link
                 to="/board/meetings"
-                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 All Board Meetings
               </Link>
               <Link
                 to="/board/documents"
-                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Meeting Documents
               </Link>
               <Link
                 to="/board/members"
-                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Board Members
               </Link>

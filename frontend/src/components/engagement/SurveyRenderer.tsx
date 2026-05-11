@@ -110,7 +110,7 @@ export function SurveyRenderer({ survey, onSubmit, onComplete }: Props) {
             type="button"
             disabled={submitting}
             onClick={handleSubmit}
-            className="px-5 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-lsc-white font-medium disabled:opacity-50"
+            className="px-5 py-2 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-lsc-white font-medium disabled:opacity-50"
           >
             {submitting ? (
               <span className="inline-flex items-center gap-2">
@@ -241,9 +241,9 @@ function LikertView({
               role="radio"
               aria-checked={selected}
               onClick={() => onChange(n)}
-              className={`min-w-10 h-10 px-2 rounded-lg border focus:ring-2 focus:ring-lsc-orange focus:border-transparent ${
+              className={`min-w-10 h-10 px-2 rounded-lg border focus:ring-2 focus:ring-lsc-rose focus:border-transparent ${
                 selected
-                  ? 'bg-lsc-orange text-lsc-white border-lsc-orange'
+                  ? 'bg-lsc-rose text-lsc-white border-lsc-rose'
                   : 'bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
@@ -274,13 +274,13 @@ function SingleChoiceView({
             key={opt.value}
             className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer ${
               selected
-                ? 'bg-lsc-orange/10 border-lsc-orange'
+                ? 'bg-lsc-rose/10 border-lsc-rose'
                 : 'bg-lsc-white dark:bg-earth-900 border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-700'
             }`}
           >
             <input
               type="radio"
-              className="mt-1 accent-lsc-orange"
+              className="mt-1 accent-lsc-rose"
               checked={selected}
               onChange={() => onChange(opt.value)}
             />
@@ -315,13 +315,13 @@ function MultiChoiceView({
             key={opt.value}
             className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer ${
               selected
-                ? 'bg-lsc-orange/10 border-lsc-orange'
+                ? 'bg-lsc-rose/10 border-lsc-rose'
                 : 'bg-lsc-white dark:bg-earth-900 border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-700'
             }`}
           >
             <input
               type="checkbox"
-              className="mt-1 accent-lsc-orange"
+              className="mt-1 accent-lsc-rose"
               checked={selected}
               onChange={() => toggle(opt.value)}
             />
@@ -351,7 +351,7 @@ function FreeTextView({
         maxLength={maxLength}
         onChange={(e) => onChange(e.target.value)}
         rows={4}
-        className="w-full px-3 py-2 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+        className="w-full px-3 py-2 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
       />
       {maxLength && (
         <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
@@ -382,7 +382,7 @@ function ScenarioView({
   }
   return (
     <div className="space-y-3">
-      <blockquote className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-900 border-l-4 border-lsc-orange text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">
+      <blockquote className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-900 border-l-4 border-lsc-rose text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">
         {options?.artifact || ''}
       </blockquote>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -396,13 +396,13 @@ function ScenarioView({
               key={opt.value}
               className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer ${
                 selected
-                  ? 'bg-lsc-orange/10 border-lsc-orange'
+                  ? 'bg-lsc-rose/10 border-lsc-rose'
                   : 'bg-lsc-white dark:bg-earth-900 border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
               <input
                 type="checkbox"
-                className="mt-1 accent-lsc-orange"
+                className="mt-1 accent-lsc-rose"
                 checked={selected}
                 onChange={() => toggle(opt.value)}
               />

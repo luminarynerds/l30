@@ -176,7 +176,7 @@ export default function FairSchedulingGeneratePage(): React.ReactElement {
           <button
             onClick={handleGenerate}
             disabled={generating}
-            className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {generating ? (
               <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -197,7 +197,7 @@ export default function FairSchedulingGeneratePage(): React.ReactElement {
         </div>
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : generations.length === 0 ? (
           <div className="px-6 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -274,7 +274,7 @@ export default function FairSchedulingGeneratePage(): React.ReactElement {
                           ) : (
                             <button
                               onClick={() => setConfirmPublishId(gen.id)}
-                              className="inline-flex items-center gap-1 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
+                              className="inline-flex items-center gap-1 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
                             >
                               Publish
                             </button>

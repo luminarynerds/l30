@@ -16,7 +16,7 @@ export function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React
     return (
       <div className="flex justify-center py-12">
         <RefreshCw
-          className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
+          className="h-8 w-8 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-spin"
           aria-hidden="true"
         />
       </div>

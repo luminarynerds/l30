@@ -94,25 +94,25 @@ export function CreateBookClubModal({ onClose, onCreated, editing }: Props) {
         <div>
           <label htmlFor="bc-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Club Name *</label>
           <input id="bc-name" name="name" type="text" value={formData.name} onChange={handleChange} required maxLength={255} placeholder="e.g. Mystery Lovers Monthly"
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
         </div>
 
         <div>
           <label htmlFor="bc-description" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Description</label>
           <textarea id="bc-description" name="description" value={formData.description} onChange={handleChange} rows={3} maxLength={1000} placeholder="What this book club is about..."
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor="bc-max-members" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Max Members</label>
             <input id="bc-max-members" name="max_members" type="number" min="1" value={formData.max_members} onChange={handleChange} placeholder="Unlimited"
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
           </div>
           <div>
             <label htmlFor="bc-frequency" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Meeting Frequency</label>
             <select id="bc-frequency" name="meeting_frequency" value={formData.meeting_frequency} onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose">
               <option value="">Not set</option>
               <option value="Weekly">Weekly</option>
               <option value="Biweekly">Biweekly</option>
@@ -124,7 +124,7 @@ export function CreateBookClubModal({ onClose, onCreated, editing }: Props) {
 
         <div className="flex items-center gap-2">
           <input id="bc-public" name="is_public" type="checkbox" checked={formData.is_public} onChange={handleChange}
-            className="rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange" />
+            className="rounded border-lsc-border dark:border-earth-600 text-lsc-rose focus:ring-lsc-rose" />
           <label htmlFor="bc-public" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Public (visible to all patrons)</label>
         </div>
 
@@ -134,7 +134,7 @@ export function CreateBookClubModal({ onClose, onCreated, editing }: Props) {
             Cancel
           </button>
           <button type="submit" disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2">
+            className="px-4 py-2 text-sm font-medium text-white bg-lsc-rose rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2">
             {loading ? (isEdit ? "Saving..." : "Creating...") : (isEdit ? "Save Changes" : "Create Club")}
           </button>
         </div>

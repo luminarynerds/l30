@@ -23,7 +23,7 @@ export default function MarketingInFlight({ data }: Props) {
         {/* Newsletter card */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-2">
-            <Mail className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Mail className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">Newsletter</p>
           </div>
           {nl.id ? (
@@ -41,14 +41,14 @@ export default function MarketingInFlight({ data }: Props) {
                 </div>
                 <div className="h-1.5 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-lsc-orange dark:bg-lsc-orange-light rounded-full transition-all"
+                    className="h-full bg-lsc-rose dark:bg-lsc-rose-light rounded-full transition-all"
                     style={{ width: `${nl.section_progress}%` }}
                   />
                 </div>
               </div>
               <Link
                 to="/staff/marketing/newsletters"
-                className="inline-block mt-3 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="inline-block mt-3 text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Continue draft
               </Link>
@@ -61,7 +61,7 @@ export default function MarketingInFlight({ data }: Props) {
         {/* Social queue card */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-2">
-            <Share2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Share2 className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">Social queue</p>
           </div>
           <div className="space-y-2">
@@ -76,7 +76,7 @@ export default function MarketingInFlight({ data }: Props) {
           </div>
           <Link
             to="/staff/marketing/social"
-            className="inline-block mt-3 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            className="inline-block mt-3 text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
           >
             View queue
           </Link>

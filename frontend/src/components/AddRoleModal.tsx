@@ -93,7 +93,7 @@ export default function AddRoleModal({
                 aria-required="true"
                 aria-invalid={!!form.errors.name}
                 aria-describedby={form.errors.name ? 'add-role-name-error' : undefined}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 ${
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 ${
                   form.errors.name
                     ? 'border-red-500 dark:border-red-500'
                     : 'border-lsc-border dark:border-earth-700'
@@ -120,7 +120,7 @@ export default function AddRoleModal({
                 rows={4}
                 aria-invalid={!!form.errors.description}
                 aria-describedby={form.errors.description ? 'add-role-desc-error' : 'add-role-desc-count'}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none ${
                   form.errors.description
                     ? 'border-red-500 dark:border-red-500'
                     : 'border-lsc-border dark:border-earth-700'
@@ -149,7 +149,7 @@ export default function AddRoleModal({
               <button
                 type="submit"
                 disabled={form.loading}
-                className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
               >
                 {form.loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
                 Create Role

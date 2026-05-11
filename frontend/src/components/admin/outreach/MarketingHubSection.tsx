@@ -143,7 +143,7 @@ function HistoryTab({ token }: { token: string }) {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : items.length === 0 ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center border border-lsc-border dark:border-earth-700">
@@ -161,7 +161,7 @@ function HistoryTab({ token }: { token: string }) {
             >
               <div className="flex items-center justify-between px-4 py-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 border-b border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-orange/10 text-lsc-orange">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-rose/10 text-lsc-rose">
                     {getContentTypeLabel(item.content_type)}
                   </span>
                   {item.title && (

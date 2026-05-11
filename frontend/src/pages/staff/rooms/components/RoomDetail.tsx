@@ -180,7 +180,7 @@ export function RoomDetail({
                     onClick={() => toggleAmenity(amenity.id)}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors ${
                       isSelected
-                        ? "bg-lsc-orange text-white"
+                        ? "bg-lsc-rose text-white"
                         : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600"
                     }`}
                   >
@@ -247,7 +247,7 @@ export function RoomDetail({
                 type="checkbox"
                 checked={formData.requires_approval}
                 onChange={e => setFormData(prev => ({ ...prev, requires_approval: e.target.checked }))}
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">Requires Staff Approval</span>
             </label>
@@ -257,7 +257,7 @@ export function RoomDetail({
                 type="checkbox"
                 checked={formData.is_active}
                 onChange={e => setFormData(prev => ({ ...prev, is_active: e.target.checked }))}
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">Active</span>
             </label>
@@ -275,7 +275,7 @@ export function RoomDetail({
             <button
               type="submit"
               disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {room ? "Update Room" : "Create Room"}

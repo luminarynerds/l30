@@ -284,11 +284,11 @@ function QuestionCard({
             aria-pressed={question.patron_has_upvoted}
             className={clsx(
               'flex items-center justify-center w-9 h-9 rounded-lg transition-all',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange/50',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose/50',
               question.patron_has_upvoted
-                ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20'
+                ? 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20'
                 : canInteract && user
-                  ? 'hover:bg-lsc-orange/10 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange'
+                  ? 'hover:bg-lsc-rose/10 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose'
                   : 'text-lsc-dark/20 dark:text-lsc-cream/20 cursor-default',
               isUpvoting && 'opacity-50',
             )}
@@ -303,7 +303,7 @@ function QuestionCard({
             className={clsx(
               'text-sm font-semibold tabular-nums',
               question.patron_has_upvoted
-                ? 'text-lsc-orange'
+                ? 'text-lsc-rose'
                 : 'text-lsc-dark/70 dark:text-lsc-cream/50',
             )}
           >
@@ -390,13 +390,13 @@ function QuestionForm({
   if (!user) {
     return (
       <div className="rounded-xl border border-lsc-border dark:border-earth-700/50 bg-lsc-white dark:bg-earth-800/50 p-5 text-center">
-        <LogIn className="w-6 h-6 mx-auto mb-2 text-lsc-orange/70" />
+        <LogIn className="w-6 h-6 mx-auto mb-2 text-lsc-rose/70" />
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
           Sign in to ask a question
         </p>
         <Link
           to="/login"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange/50"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose text-white text-sm font-medium hover:bg-lsc-rose-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose/50"
         >
           <LogIn className="w-4 h-4" />
           Sign In
@@ -427,7 +427,7 @@ function QuestionForm({
           'border-lsc-border dark:border-earth-700/50',
           'text-lsc-dark dark:text-lsc-cream',
           'placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40',
-          'focus:outline-none focus:ring-2 focus:ring-lsc-orange/40 focus:border-lsc-orange/40',
+          'focus:outline-none focus:ring-2 focus:ring-lsc-rose/40 focus:border-lsc-rose/40',
           'transition-colors',
         )}
       />
@@ -447,9 +447,9 @@ function QuestionForm({
           disabled={!canSubmit}
           className={clsx(
             'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange/50',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose/50',
             canSubmit
-              ? 'bg-lsc-orange text-white hover:bg-lsc-orange-dark'
+              ? 'bg-lsc-rose text-white hover:bg-lsc-rose-dark'
               : 'bg-lsc-dark/10 dark:bg-lsc-cream/10 text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed',
           )}
         >
@@ -640,7 +640,7 @@ export default function AmaDetailPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -658,7 +658,7 @@ export default function AmaDetailPage(): React.ReactElement {
         </p>
         <Link
           to="/events"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange-dark transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose text-white text-sm font-medium hover:bg-lsc-rose-dark transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Events
@@ -682,7 +682,7 @@ export default function AmaDetailPage(): React.ReactElement {
       {/* Back link */}
       <Link
         to="/events"
-        className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+        className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:underline"
       >
         <ArrowLeft className="w-4 h-4" />
         Events
@@ -730,8 +730,8 @@ export default function AmaDetailPage(): React.ReactElement {
               className="w-12 h-12 rounded-full object-cover border-2 border-lsc-border dark:border-earth-700"
             />
           ) : (
-            <div className="w-12 h-12 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
-              <User className="w-6 h-6 text-lsc-orange/60" />
+            <div className="w-12 h-12 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center">
+              <User className="w-6 h-6 text-lsc-rose/60" />
             </div>
           )}
           <div>

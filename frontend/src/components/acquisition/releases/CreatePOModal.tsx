@@ -82,7 +82,7 @@ export default function CreatePOModal({ selectedCount, vendors, funds, onClose, 
             <button
               onClick={handleConfirm}
               disabled={vendorId === 0 || fundId === 0}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               <ShoppingCart className="w-4 h-4" />
               Create PO

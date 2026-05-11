@@ -242,7 +242,7 @@ export default function LoginPage(): React.ReactElement {
                     autoFocus
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                     placeholder={t('auth.emailPlaceholder')}
                     maxLength={254}
                   />
@@ -263,13 +263,13 @@ export default function LoginPage(): React.ReactElement {
                       aria-describedby={error ? 'login-error' : undefined}
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                       placeholder={t('auth.enterPassword')}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
                       aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -299,7 +299,7 @@ export default function LoginPage(): React.ReactElement {
                   autoFocus
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                   placeholder={t('auth.emailPlaceholder')}
                   maxLength={254}
                 />
@@ -335,7 +335,7 @@ export default function LoginPage(): React.ReactElement {
                     autoFocus
                     value={formData.card}
                     onChange={(e) => setFormData({ ...formData, card: e.target.value })}
-                    className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
+                    className="w-full px-4 py-3 min-h-[44px] text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                     placeholder={t('auth.libraryCardPlaceholder')}
                   />
                   <p id="card-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -358,13 +358,13 @@ export default function LoginPage(): React.ReactElement {
                       aria-describedby={error ? 'login-error' : undefined}
                       value={formData.pin}
                       onChange={(e) => setFormData({ ...formData, pin: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                       placeholder={t('auth.enterPin')}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
                       aria-label={showPassword ? t('auth.hidePin') : t('auth.showPin')}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -392,7 +392,7 @@ export default function LoginPage(): React.ReactElement {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-earth-600 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+              className="w-full py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white disabled:text-earth-600 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
             >
               {isLoading ? (
                 <>
@@ -408,11 +408,11 @@ export default function LoginPage(): React.ReactElement {
             <div className="space-y-3 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
               <p className="text-lsc-dark/70 dark:text-earth-300">
                 {t('auth.dontHaveAccount')}{' '}
-                <Link to="/register" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
+                <Link to="/register" className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline">
                   {t('auth.createAccountNow')}
                 </Link>
               </p>
-              <Link to="/forgot-password" className="block text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
+              <Link to="/forgot-password" className="block text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
                 {t('auth.forgotPassword')}
               </Link>
             </div>
@@ -426,7 +426,7 @@ export default function LoginPage(): React.ReactElement {
           <Shield className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <p>
             {t('accountSecurity.loginTrustLine')}{' '}
-            <Link to="/privacy" className="text-lsc-orange dark:text-lsc-orange-light underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded">
+            <Link to="/privacy" className="text-lsc-rose dark:text-lsc-rose-light underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded">
               {t('accountSecurity.learnMore')}
             </Link>
           </p>
@@ -434,7 +434,7 @@ export default function LoginPage(): React.ReactElement {
 
         {/* Footer */}
         <p className="text-center mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          {t('auth.needHelp')} <Link to="/contact" className="underline underline-offset-2 text-lsc-orange dark:text-lsc-orange-light focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded">{t('auth.contactUs')}</Link>
+          {t('auth.needHelp')} <Link to="/contact" className="underline underline-offset-2 text-lsc-rose dark:text-lsc-rose-light focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded">{t('auth.contactUs')}</Link>
         </p>
 
         {/* Indie Ebook Showcase */}
@@ -457,7 +457,7 @@ function IndieShowcase(): React.ReactElement | null {
     <div className="mt-10 pt-8 border-t border-lsc-border/50 dark:border-earth-700/50">
       <div className="text-center mb-5">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Indie Author Collection
           </h2>
@@ -488,7 +488,7 @@ function IndieShowcase(): React.ReactElement | null {
       <div className="text-center mt-3">
         <Link
           to="/indie"
-          className="text-sm text-lsc-orange hover:underline font-medium"
+          className="text-sm text-lsc-rose hover:underline font-medium"
         >
           Browse the collection →
         </Link>

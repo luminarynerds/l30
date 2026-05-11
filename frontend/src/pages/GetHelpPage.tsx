@@ -88,16 +88,16 @@ export default function GetHelpPage(): React.ReactElement {
             <Link
               key={to}
               to={to}
-              className="group flex flex-col gap-4 p-6 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/40 dark:hover:border-lsc-orange/40 hover:shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+              className="group flex flex-col gap-4 p-6 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/40 dark:hover:border-lsc-rose/40 hover:shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
             >
-              <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center flex-shrink-0">
                 <Icon
-                  className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light"
+                  className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light"
                   aria-hidden="true"
                 />
               </div>
               <div>
-                <h3 className="font-serif text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+                <h3 className="font-serif text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">
                   {title}
                 </h3>
                 <p className="mt-1 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed">

@@ -120,8 +120,8 @@ export default function AskGenealogyPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-lsc-orange/10 flex items-center justify-center">
-            <MessageCircle className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <div className="w-16 h-16 rounded-full bg-lsc-rose/10 flex items-center justify-center">
+            <MessageCircle className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           </div>
         </div>
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -186,7 +186,7 @@ export default function AskGenealogyPage(): React.ReactElement {
               onChange={handleChange}
               required
               aria-required="true"
-              className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             />
           </div>
           <div>
@@ -201,7 +201,7 @@ export default function AskGenealogyPage(): React.ReactElement {
               onChange={handleChange}
               required
               aria-required="true"
-              className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             />
           </div>
         </div>
@@ -221,7 +221,7 @@ export default function AskGenealogyPage(): React.ReactElement {
               required
               aria-required="true"
               aria-describedby="email-help"
-              className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             />
             <p id="email-help" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               We'll use this to respond to your question
@@ -237,7 +237,7 @@ export default function AskGenealogyPage(): React.ReactElement {
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             />
           </div>
         </div>
@@ -252,7 +252,7 @@ export default function AskGenealogyPage(): React.ReactElement {
             name="preferredContact"
             value={formData.preferredContact}
             onChange={handleChange}
-            className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           >
             <option value="email">Email (preferred)</option>
             <option value="phone">Phone</option>
@@ -278,7 +278,7 @@ export default function AskGenealogyPage(): React.ReactElement {
                 onChange={handleChange}
                 required
                 aria-required="true"
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="">-- Select a topic --</option>
                 <option value="getting-started">Getting Started</option>
@@ -306,7 +306,7 @@ export default function AskGenealogyPage(): React.ReactElement {
                 aria-required="true"
                 rows={5}
                 placeholder="Tell us about your research question. Include details like: What are you trying to find? What have you already tried? What time period or location are you researching?"
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none"
               />
             </div>
 
@@ -321,7 +321,7 @@ export default function AskGenealogyPage(): React.ReactElement {
                 onChange={handleChange}
                 rows={3}
                 placeholder="Help us understand what's been difficult — this helps us give better advice."
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none"
               />
             </div>
           </div>
@@ -329,7 +329,7 @@ export default function AskGenealogyPage(): React.ReactElement {
 
         {/* Accessibility Notice */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex gap-3">
-          <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <AlertCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm text-earth-900 dark:text-earth-200">
             <strong>Accessibility:</strong> Need extra time or prefer a different format? Email {branding.contact_email} directly and let us know how we can help.
           </p>
@@ -343,8 +343,8 @@ export default function AskGenealogyPage(): React.ReactElement {
             className={clsx(
               'flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-earth-800',
               isSubmitting
-                ? 'bg-lsc-orange/50 cursor-not-allowed'
-                : 'bg-lsc-orange hover:bg-lsc-orange/90 focus:ring-lsc-orange'
+                ? 'bg-lsc-rose/50 cursor-not-allowed'
+                : 'bg-lsc-rose hover:bg-lsc-rose/90 focus:ring-lsc-rose'
             )}
             aria-busy={isSubmitting}
           >

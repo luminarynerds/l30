@@ -50,7 +50,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
           <div className="flex justify-center gap-3">
             <Link
               to="/catalog"
-              className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
             >
               Browse Catalog
             </Link>
@@ -112,7 +112,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
               <div className="flex-1 min-w-0">
                 <Link
                   to={`/catalog/${item.id}`}
-                  className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light line-clamp-1"
+                  className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light line-clamp-1"
                   title={item.title}
                 >
                   {item.title}

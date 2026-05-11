@@ -317,7 +317,7 @@ export default function EditPurchaseOrderModal({
       type="button"
       onClick={handleISBNLookup}
       disabled={isbnLoading || !itemFormData.isbn.replace(/[-\s]/g, '').length}
-      className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+      className="p-2 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
       title="Lookup ISBN"
     >
       {isbnLoading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
@@ -407,7 +407,7 @@ export default function EditPurchaseOrderModal({
             <button
               onClick={handleSavePOMetadata}
               disabled={!isEditable || loading}
-              className="mt-4 flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-4 flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="w-4 h-4" />
               Save PO Information
@@ -454,7 +454,7 @@ export default function EditPurchaseOrderModal({
               <button
                 onClick={() => setShowAddItem(true)}
                 disabled={!isEditable || loading || showAddItem}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
                 Add Item
@@ -525,7 +525,7 @@ export default function EditPurchaseOrderModal({
                   <button
                     onClick={handleAddLineItem}
                     disabled={loading}
-                    className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm disabled:opacity-50"
+                    className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium text-sm disabled:opacity-50"
                   >
                     Save Item
                   </button>
@@ -607,7 +607,7 @@ export default function EditPurchaseOrderModal({
                           <div className="mt-3 flex gap-2">
                             <button
                               onClick={() => handleUpdateLineItem(item.id)}
-                              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"
+                              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium text-sm"
                             >
                               Save
                             </button>
@@ -635,7 +635,7 @@ export default function EditPurchaseOrderModal({
                             <button
                               onClick={() => startEditingItem(item)}
                               disabled={!isEditable || loading || editingItemId !== null}
-                              className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="p-2 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
@@ -667,7 +667,7 @@ export default function EditPurchaseOrderModal({
             <div className="mt-4 flex justify-end">
               <div className="text-right">
                 <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Amount</div>
-                <div className="text-2xl font-bold text-lsc-orange">${Number(purchaseOrder.total_amount).toFixed(2)}</div>
+                <div className="text-2xl font-bold text-lsc-rose">${Number(purchaseOrder.total_amount).toFixed(2)}</div>
               </div>
             </div>
           </div>

@@ -384,12 +384,12 @@ export default function CsvImportExportPanel({
               {isImporting && (
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
                     Importing... {importProgress}%
                   </div>
                   <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
                     <div
-                      className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
+                      className="bg-lsc-rose h-2 rounded-full transition-all duration-300"
                       style={{ width: `${importProgress}%` }}
                     />
                   </div>
@@ -433,7 +433,7 @@ export default function CsvImportExportPanel({
                   <button
                     onClick={handleConfirmImport}
                     disabled={isImporting || validCount === 0}
-                    className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium flex items-center gap-2"
+                    className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium flex items-center gap-2"
                   >
                     {isImporting ? (
                       <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -450,7 +450,7 @@ export default function CsvImportExportPanel({
                     setParsedRows([])
                     setImportResults(null)
                   }}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
+                  className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"
                 >
                   Done
                 </button>

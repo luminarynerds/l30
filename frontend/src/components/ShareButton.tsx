@@ -121,7 +121,7 @@ const PLATFORM_CONFIG: Record<
   mastodon: {
     label: 'Mastodon',
     icon: <MastodonIcon className="w-4 h-4" />,
-    color: 'bg-lsc-orange hover:bg-lsc-orange/90',
+    color: 'bg-lsc-rose hover:bg-lsc-rose/90',
   },
   reddit: {
     label: 'Reddit',

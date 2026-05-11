@@ -251,7 +251,7 @@ export function EmailNotificationsSection({ onBack }: EmailNotificationsSectionP
       >
         {() => (
           <div className="flex items-center justify-center h-64">
-            <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+            <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
           </div>
         )}
       </SectionShell>
@@ -462,7 +462,7 @@ export function EmailNotificationsSection({ onBack }: EmailNotificationsSectionP
                             {template.variables.map((variable) => (
                               <span
                                 key={variable}
-                                className="px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 rounded font-mono"
+                                className="px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-rose-light/80 rounded font-mono"
                               >
                                 {'{' + variable + '}'}
                               </span>
@@ -551,7 +551,7 @@ export function EmailNotificationsSection({ onBack }: EmailNotificationsSectionP
               type="button"
               onClick={() => void handleSave()}
               disabled={saving}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors bg-lsc-orange hover:bg-lsc-orange/90 text-white disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors bg-lsc-rose hover:bg-lsc-rose/90 text-white disabled:opacity-50"
             >
               {saving ? (
                 <RefreshCw className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />

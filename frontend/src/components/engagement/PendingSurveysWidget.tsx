@@ -54,7 +54,7 @@ export function PendingSurveysWidget({ courseId, max }: Props) {
   return (
     <section className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow border border-lsc-border dark:border-earth-700 p-5">
       <header className="flex items-center gap-2 mb-3">
-        <ClipboardList className="w-5 h-5 text-lsc-orange" />
+        <ClipboardList className="w-5 h-5 text-lsc-rose" />
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Quick check-ins
         </h2>
@@ -83,7 +83,7 @@ export function PendingSurveysWidget({ courseId, max }: Props) {
             </div>
             <Link
               to={surveyLink(s)}
-              className="shrink-0 px-3 py-1.5 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-lsc-white text-sm font-medium"
+              className="shrink-0 px-3 py-1.5 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-lsc-white text-sm font-medium"
             >
               Start
             </Link>

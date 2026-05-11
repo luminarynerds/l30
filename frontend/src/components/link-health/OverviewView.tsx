@@ -45,7 +45,7 @@ export function OverviewView({
             <button
               onClick={() => onBulkCheck("external")}
               disabled={isRunningCheck}
-              className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
             >
               <Play className="w-4 h-4" />
               Check External Resources
@@ -104,7 +104,7 @@ export function OverviewView({
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Recent Broken Links</h3>
           <button
             onClick={onViewBroken}
-            className="text-sm text-lsc-orange hover:underline"
+            className="text-sm text-lsc-rose hover:underline"
           >
             View all
           </button>
@@ -144,7 +144,7 @@ export function OverviewView({
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Open Alerts</h3>
           <button
             onClick={onViewAlerts}
-            className="text-sm text-lsc-orange hover:underline"
+            className="text-sm text-lsc-rose hover:underline"
           >
             View all
           </button>

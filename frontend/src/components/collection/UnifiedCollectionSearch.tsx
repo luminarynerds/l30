@@ -178,8 +178,8 @@ export default function UnifiedCollectionSearch() {
             onClick={() => setMode(m)}
             className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${
               mode === m
-                ? "bg-lsc-orange text-white"
-                : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-orange/10"
+                ? "bg-lsc-rose text-white"
+                : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-rose/10"
             }`}
           >
             {MODE_LABELS[m]}
@@ -195,7 +195,7 @@ export default function UnifiedCollectionSearch() {
           placeholder={MODE_PLACEHOLDERS[mode]}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full pl-10 pr-10 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+          className="w-full pl-10 pr-10 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
         />
         {query && (
           <button
@@ -323,7 +323,7 @@ function ResultSection({
     <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
       <div className="px-4 py-3 flex items-center justify-between border-b border-lsc-border dark:border-earth-700">
         <div className="flex items-center gap-2">
-          <Icon className="w-4 h-4 text-lsc-orange" />
+          <Icon className="w-4 h-4 text-lsc-rose" />
           <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
           <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/40">
             {total > count ? `${count} of ${total}` : count}
@@ -332,7 +332,7 @@ function ResultSection({
         {total > count && (
           <Link
             to={viewAllPath}
-            className="text-xs text-lsc-orange hover:underline flex items-center gap-1"
+            className="text-xs text-lsc-rose hover:underline flex items-center gap-1"
           >
             {viewAllLabel}
             <ChevronRight className="w-3 h-3" />
@@ -366,7 +366,7 @@ function ResultRow({
         className="flex items-center justify-between px-4 py-2.5 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
       >
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors truncate">
+          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors truncate">
             {title}
           </p>
           <div className="flex items-center gap-2 mt-0.5">
@@ -388,7 +388,7 @@ function ResultRow({
               {status}
             </StatusBadge>
           )}
-          <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
+          <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-rose transition-colors" />
         </div>
       </Link>
     </li>

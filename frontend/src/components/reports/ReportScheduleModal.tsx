@@ -256,7 +256,7 @@ export default function ReportScheduleModal({ isOpen, onClose }: ReportScheduleM
                   <div className="flex gap-2">
                     <button
                       onClick={() => { setEditingId(s.id); setShowForm(true) }}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
+                      className="flex items-center gap-1 px-3 py-1.5 text-xs bg-earth-500 text-white rounded hover:bg-lsc-rose transition-colors"
                     >
                       <Edit2 className="w-3 h-3" /> Edit
                     </button>
@@ -518,7 +518,7 @@ function ScheduleForm({ scheduleId, onClose, onSuccess }: ScheduleFormProps) {
           {formData.recipient_emails.map((email) => (
             <span
               key={email}
-              className="px-2 py-1 bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 rounded text-xs flex items-center gap-1"
+              className="px-2 py-1 bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-rose-light/80 rounded text-xs flex items-center gap-1"
             >
               {email}
               <button type="button" onClick={() => removeEmail(email)} className="ml-1 hover:text-red-600">

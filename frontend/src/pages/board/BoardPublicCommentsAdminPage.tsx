@@ -367,7 +367,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       case 'rejected':
         return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
       case 'read_into_record':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'pending':
       default:
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
@@ -416,7 +416,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       <AdminShell title="Public Comments Management">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
           </div>
         </div>
       </AdminShell>
@@ -469,7 +469,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           onClick={() => setActiveTab('pending')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'pending'
-              ? 'border-lsc-orange text-lsc-orange'
+              ? 'border-lsc-rose text-lsc-rose'
               : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
@@ -482,7 +482,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           onClick={() => setActiveTab('approved')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'approved'
-              ? 'border-lsc-orange text-lsc-orange'
+              ? 'border-lsc-rose text-lsc-rose'
               : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
@@ -495,7 +495,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           onClick={() => setActiveTab('rejected')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'rejected'
-              ? 'border-lsc-orange text-lsc-orange'
+              ? 'border-lsc-rose text-lsc-rose'
               : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
@@ -510,7 +510,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               onClick={() => setActiveTab('speakers')}
               className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === 'speakers'
-                  ? 'border-lsc-orange text-lsc-orange'
+                  ? 'border-lsc-rose text-lsc-rose'
                   : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >
@@ -523,7 +523,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               onClick={() => setActiveTab('periods')}
               className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === 'periods'
-                  ? 'border-lsc-orange text-lsc-orange'
+                  ? 'border-lsc-rose text-lsc-rose'
                   : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >
@@ -667,7 +667,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                 className={`px-4 py-2 rounded-lg text-white disabled:opacity-50 ${
                   moderationAction.type === 'reject' || moderationAction.type === 'delete'
                     ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-lsc-orange hover:bg-lsc-orange/90'
+                    : 'bg-lsc-rose hover:bg-lsc-rose/90'
                 }`}
               >
                 {submitting ? 'Processing...' : (
@@ -720,7 +720,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               <button
                 onClick={handleStaffResponse}
                 disabled={submitting}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
               >
                 {submitting ? 'Submitting...' : 'Submit Response'}
               </button>

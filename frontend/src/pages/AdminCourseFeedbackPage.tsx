@@ -65,7 +65,7 @@ const FEEDBACK_TYPE_CONFIG: Record<string, { label: string; icon: React.ElementT
 
 const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; classes: string }> = {
   pending: { label: 'Pending', icon: Clock, classes: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' },
-  reviewed: { label: 'Reviewed', icon: Eye, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light' },
+  reviewed: { label: 'Reviewed', icon: Eye, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light' },
   resolved: { label: 'Resolved', icon: CheckCircle, classes: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' },
   dismissed: { label: 'Dismissed', icon: XCircle, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400' },
 };
@@ -158,7 +158,7 @@ export default function AdminCourseFeedbackPage() {
     <AdminShell
       title="Course Feedback"
       subtitle="Review and manage feedback submitted by patrons on courses and lessons."
-      icon={<MessageSquare className="w-7 h-7 text-lsc-orange" />}
+      icon={<MessageSquare className="w-7 h-7 text-lsc-rose" />}
     >
       {/* Summary cards */}
       {data && (
@@ -184,7 +184,7 @@ export default function AdminCourseFeedbackPage() {
         <select
           value={filterType}
           onChange={(e) => { setFilterType(e.target.value); setPage(1); }}
-          className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           aria-label={t('admin.adminCourseFeedback.filterByFeedbackType')}
         >
           <option value="">All Types</option>
@@ -198,7 +198,7 @@ export default function AdminCourseFeedbackPage() {
         <select
           value={filterStatus}
           onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}
-          className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           aria-label={t('aria.acquisition.filterByStatus')}
         >
           <option value="">All Statuses</option>
@@ -212,13 +212,13 @@ export default function AdminCourseFeedbackPage() {
       {/* Content */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16" role="status" aria-live="polite" aria-busy="true">
-          <Loader2 className="w-10 h-10 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+          <Loader2 className="w-10 h-10 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
           <span className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">Loading feedback...</span>
         </div>
       ) : !data || data.items.length === 0 ? (
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-12 text-center" role="status">
-          <div className="w-16 h-16 bg-lsc-orange/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <MessageSquare className="w-8 h-8 text-lsc-orange" aria-hidden="true" />
+          <div className="w-16 h-16 bg-lsc-rose/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <MessageSquare className="w-8 h-8 text-lsc-rose" aria-hidden="true" />
           </div>
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">No feedback yet</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mx-auto">
@@ -330,7 +330,7 @@ export default function AdminCourseFeedbackPage() {
                         onChange={(e) => setAdminNotes(prev => ({ ...prev, [fb.id]: e.target.value }))}
                         rows={2}
                         maxLength={2000}
-                        className="w-full text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                        className="w-full text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none"
                         placeholder={t('admin.adminCourseFeedback.addInternalNotesAboutThis')}
                       />
                     </div>
@@ -341,7 +341,7 @@ export default function AdminCourseFeedbackPage() {
                         <button
                           onClick={() => handleStatusUpdate(fb.id, 'reviewed')}
                           disabled={updating === fb.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
                         >
                           <Eye className="w-3.5 h-3.5" /> Mark Reviewed
                         </button>

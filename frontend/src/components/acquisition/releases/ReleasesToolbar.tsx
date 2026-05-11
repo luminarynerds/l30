@@ -88,7 +88,7 @@ export default function ReleasesToolbar({
       {selectedCount > 0 && (
         <button
           onClick={onCreatePO}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"
         >
           <ShoppingCart aria-hidden="true" className="w-4 h-4" />
           Create PO ({selectedCount})

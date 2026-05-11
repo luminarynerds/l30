@@ -119,7 +119,7 @@ export default function CompletePage(): React.ReactElement {
         {displayGenres.length > 0 && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
               Recommended for you
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
@@ -130,9 +130,9 @@ export default function CompletePage(): React.ReactElement {
                 <Link
                   key={genre}
                   to={`/catalog?genre=${encodeURIComponent(genre)}`}
-                  className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/10 transition-colors"
+                  className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/10 transition-colors"
                 >
-                  <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                  <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     Browse {genre}
                   </span>
@@ -154,13 +154,13 @@ export default function CompletePage(): React.ReactElement {
                 to={item.route}
                 className="flex items-center gap-3 p-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors group"
               >
-                <div className="w-8 h-8 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center group-hover:bg-lsc-orange/10">
-                  <item.icon className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <div className="w-8 h-8 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center group-hover:bg-lsc-rose/10">
+                  <item.icon className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                 </div>
-                <span className="flex-1 text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                <span className="flex-1 text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
                   {item.label}
                 </span>
-                <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" aria-hidden="true" />
               </Link>
             ))}
           </div>
@@ -179,7 +179,7 @@ export default function CompletePage(): React.ReactElement {
               {status.reading_goal === 'avid' && 'Avid reader - 5+ books per month'}
             </p>
             <div className="mt-3 w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full">
-              <div className="h-2 bg-lsc-orange rounded-full w-0" />
+              <div className="h-2 bg-lsc-rose rounded-full w-0" />
             </div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               0 of {status.reading_goal === 'casual' ? '2' : status.reading_goal === 'regular' ? '4' : '5'} this month
@@ -191,7 +191,7 @@ export default function CompletePage(): React.ReactElement {
         <div className="text-center pt-4">
           <button
             onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold py-3 px-8 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+            className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold py-3 px-8 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
           >
             Go to homepage
             <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -200,11 +200,11 @@ export default function CompletePage(): React.ReactElement {
 
         {/* Progress dots */}
         <div className="flex items-center justify-center gap-2" aria-label={t('aria.complete.step5Of5Complete')}>
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />
+          <div className="w-2 h-2 rounded-full bg-lsc-rose/40" />
+          <div className="w-2 h-2 rounded-full bg-lsc-rose/40" />
+          <div className="w-2 h-2 rounded-full bg-lsc-rose/40" />
+          <div className="w-2 h-2 rounded-full bg-lsc-rose/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-lsc-rose" />
         </div>
       </div>
     </div>

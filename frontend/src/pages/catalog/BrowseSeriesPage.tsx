@@ -84,7 +84,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
   return (
     <div className={clsx('space-y-8 px-4 py-8 bg-lsc-cream dark:bg-lsc-dark min-h-screen')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
-        <p className="inline-flex items-center rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
+        <p className="inline-flex items-center rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
           Comic series browser
         </p>
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
@@ -110,7 +110,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
               maxLength={1000}
               placeholder={t('placeholder.browseSeries.searchSeriesByTitle')}
               aria-label={t('aria.browseSeries.searchSeries')}
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
             {searchQuery && (
               <Button variant="secondary" size="sm"
@@ -131,7 +131,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
       </div>
       {isLoading ? (
         <div className="flex items-center justify-center py-12" aria-busy="true">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
         </div>
       ) : seriesList.length > 0 ? (
         <div className="max-w-6xl mx-auto">
@@ -168,7 +168,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                   <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={series.series}>
                     <Link
                       to={`/catalog?q=${encodeURIComponent(series.series)}`}
-                      className="hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
+                      className="hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
                       aria-label={`Browse books in the ${series.series} series`}
                     >
                       {series.series}
@@ -183,7 +183,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
 
                   {/* Issue Count Badge */}
                   <div className="flex items-center gap-2 pt-2 border-t border-lsc-border dark:border-earth-700">
-                    <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm font-medium">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-rose/10 text-lsc-rose rounded-full text-sm font-medium">
                       <BookText className="w-4 h-4" aria-hidden="true" />
                       {series.issueCount} {series.issueCount === 1 ? 'Issue' : 'Issues'}
                     </span>
@@ -204,7 +204,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                   <div className="pt-2 border-t border-lsc-border dark:border-earth-700 flex flex-wrap items-center gap-3">
                     <Link
                       to={`/catalog?q=${encodeURIComponent(series.series)}`}
-                      className="text-sm font-medium text-lsc-orange hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
+                      className="text-sm font-medium text-lsc-rose hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
                       aria-label={`See books in the ${series.series} series`}
                     >
                       See books in this series
@@ -212,7 +212,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                     {series.publisher && (
                       <Link
                         to={`/catalog?publisher=${encodeURIComponent(series.publisher)}`}
-                        className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
+                        className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
                         aria-label={`Filter catalog by publisher ${series.publisher}`}
                       >
                         More from {series.publisher}
@@ -229,7 +229,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">No series found</p>
           <p className="text-sm mb-3">Try adjusting your search terms.</p>
-          <Link to="/catalog" className="text-sm font-medium text-lsc-orange hover:underline">
+          <Link to="/catalog" className="text-sm font-medium text-lsc-rose hover:underline">
             Browse all comics in catalog
           </Link>
         </div>

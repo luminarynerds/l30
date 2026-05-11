@@ -69,7 +69,7 @@ export function CommentPeriodsTab({
             setPeriodForm(DEFAULT_PERIOD_FORM)
             setShowPeriodForm(true)
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
         >
           <Plus className="w-4 h-4" />
           Add Comment Period
@@ -195,7 +195,7 @@ export function CommentPeriodsTab({
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
               >
                 {submitting ? 'Saving...' : (editingPeriod ? 'Update' : 'Create')}
               </button>
@@ -245,7 +245,7 @@ export function CommentPeriodsTab({
                       {isOpen ? 'Open' : isPast ? 'Closed' : 'Upcoming'}
                     </span>
                     {hasStarted && !hasEnded && (
-                      <span className="px-3 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
+                      <span className="px-3 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light">
                         In Progress
                       </span>
                     )}

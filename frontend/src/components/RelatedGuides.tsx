@@ -58,7 +58,7 @@ export default function RelatedGuides({ currentGuideId }: RelatedGuidesProps): R
   return (
     <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mt-8">
       <h2 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-4 flex items-center gap-2">
-        <BookOpen className="w-5 h-5 text-lsc-orange" />
+        <BookOpen className="w-5 h-5 text-lsc-rose" />
         You Might Also Need
       </h2>
       <div className="space-y-2">
@@ -66,12 +66,12 @@ export default function RelatedGuides({ currentGuideId }: RelatedGuidesProps): R
           <Link
             key={guide.id}
             to={guide.route}
-            className="flex items-center justify-between p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 motion-safe:transition-colors group"
+            className="flex items-center justify-between p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-earth-700 motion-safe:transition-colors group"
           >
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light">
+            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light">
               {guide.title}
             </span>
-            <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light" />
+            <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light" />
           </Link>
         ))}
       </div>

@@ -43,7 +43,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
   const roleColors: Record<string, string> = {
     owner: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
     admin: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
-    editor: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+    editor: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light',
     viewer: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
   }
 

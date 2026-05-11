@@ -132,7 +132,7 @@ export default function BoardCommittees() {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           >
             <option value="">All Types</option>
             <option value="standing">Standing Committees</option>
@@ -147,7 +147,7 @@ export default function BoardCommittees() {
             type="checkbox"
             checked={includeInactive}
             onChange={(e) => setIncludeInactive(e.target.checked)}
-            className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+            className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
           />
           Show inactive/dissolved committees
         </label>
@@ -209,7 +209,7 @@ export default function BoardCommittees() {
           For questions about committee activities, please contact{" "}
           <a
             href={`mailto:${branding.contact_email}`}
-            className="text-lsc-orange hover:underline"
+            className="text-lsc-rose hover:underline"
           >
             {branding.contact_email}
           </a>
@@ -293,7 +293,7 @@ function CommitteeCard({
         </div>
       )}
 
-      <div className="flex items-center justify-end mt-4 text-lsc-orange">
+      <div className="flex items-center justify-end mt-4 text-lsc-rose">
         <span className="text-sm">View Details</span>
         <ChevronRight className="h-4 w-4 ml-1" />
       </div>

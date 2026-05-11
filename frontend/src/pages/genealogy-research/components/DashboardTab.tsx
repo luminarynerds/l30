@@ -22,7 +22,7 @@ function StatCard({ icon, label, value, color }: {
   color: string
 }) {
   const colorClasses: Record<string, string> = {
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
@@ -87,7 +87,7 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
             <div className="space-y-2">
               {dashboard.recent_persons.map(person => (
                 <div key={person.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700">
-                  <div className="w-8 h-8 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+                  <div className="w-8 h-8 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center text-sm font-medium text-lsc-rose dark:text-lsc-rose-light">
                     {person.given_names[0]}
                   </div>
                   <div>

@@ -23,7 +23,7 @@ export function LifecycleFiltersPanel({ stageFilter, onStageFilterChange }: Prop
             value={stageFilter}
             onChange={(e) => onStageFilterChange(e.target.value as LifecycleStage | "all")}
             aria-label={t('staffLifecycleManagement.filterByLifecycleStage')}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           >
             <option value="all">All Stages</option>
             {Object.entries(LIFECYCLE_STAGES).map(([key, stage]) => (

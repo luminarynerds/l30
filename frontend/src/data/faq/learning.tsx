@@ -34,7 +34,7 @@ export const learningCategory: FAQCategory = {
             <li><strong>Mango Languages</strong> - learn 70+ languages</li>
           </ul>
           <p className="text-sm mt-3">
-            Visit our <Link to="/learn" className="text-lsc-orange hover:underline">Learn page</Link> to browse courses.
+            Visit our <Link to="/learn" className="text-lsc-rose hover:underline">Learn page</Link> to browse courses.
           </p>
         </div>
       ),
@@ -77,7 +77,7 @@ export const learningCategory: FAQCategory = {
             </div>
           </div>
           <p className="text-sm mt-3">
-            Try them in our <Link to="/learn" className="text-lsc-orange hover:underline">Learn section</Link>!
+            Try them in our <Link to="/learn" className="text-lsc-rose hover:underline">Learn section</Link>!
           </p>
         </div>
       ),

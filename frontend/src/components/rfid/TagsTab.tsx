@@ -95,7 +95,7 @@ export function TagsTab({
           <button
             onClick={onSimulateScan}
             disabled={!selectedSession}
-            className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
+            className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
           >
             <Zap className="w-4 h-4" />Simulate Scan
           </button>
@@ -154,7 +154,7 @@ export function TagsTab({
           <button
             onClick={onSimulateBatchScan}
             disabled={!selectedSession}
-            className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
+            className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
           >
             <List className="w-4 h-4" />Simulate Batch ({batchForm.count} tags)
           </button>

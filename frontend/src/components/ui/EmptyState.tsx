@@ -133,7 +133,7 @@ export function EmptyState({
   // Variant styles
   const iconColor = variant === 'subtle'
     ? 'text-earth-300 dark:text-earth-300'
-    : 'text-lsc-orange/30 dark:text-lsc-orange/20'
+    : 'text-lsc-rose/30 dark:text-lsc-rose/20'
 
   return (
     <div
@@ -196,9 +196,9 @@ export function EmptyState({
                   className={clsx(
                     config.button,
                     'inline-flex items-center justify-center gap-2 min-h-[44px]',
-                    'bg-lsc-orange hover:bg-lsc-orange/90 text-white',
+                    'bg-lsc-rose hover:bg-lsc-rose/90 text-white',
                     'rounded-xl font-semibold shadow-sm hover:shadow-md',
-                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
                     'dark:focus:ring-offset-lsc-dark',
                     'touch-manipulation'
                   )}
@@ -211,9 +211,9 @@ export function EmptyState({
                   className={clsx(
                     config.button,
                     'inline-flex items-center justify-center gap-2 min-h-[44px]',
-                    'bg-lsc-orange hover:bg-lsc-orange/90 text-white',
+                    'bg-lsc-rose hover:bg-lsc-rose/90 text-white',
                     'rounded-xl font-semibold shadow-sm hover:shadow-md',
-                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
                     'dark:focus:ring-offset-lsc-dark',
                     'touch-manipulation'
                   )}
@@ -237,7 +237,7 @@ export function EmptyState({
                     'text-lsc-dark dark:text-lsc-cream/80',
                     'border-2 border-lsc-border dark:border-lsc-brown',
                     'rounded-xl font-medium shadow-sm hover:shadow',
-                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
                     'dark:focus:ring-offset-lsc-dark',
                     'touch-manipulation'
                   )}
@@ -254,7 +254,7 @@ export function EmptyState({
                     'text-lsc-dark dark:text-lsc-cream/80',
                     'border-2 border-lsc-border dark:border-lsc-brown',
                     'rounded-xl font-medium shadow-sm hover:shadow',
-                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
                     'dark:focus:ring-offset-lsc-dark',
                     'touch-manipulation'
                   )}
@@ -295,7 +295,7 @@ export function EmptyStateInline({
 }: Pick<EmptyStateProps, 'icon' | 'title' | 'description' | 'primaryAction' | 'className'>): React.ReactElement {
   return (
     <div className={clsx('flex items-center gap-4 p-4', className)} role="status" aria-live="polite">
-      <Icon className="w-8 h-8 text-lsc-orange/30 dark:text-lsc-orange/20 flex-shrink-0" aria-hidden="true" />
+      <Icon className="w-8 h-8 text-lsc-rose/30 dark:text-lsc-rose/20 flex-shrink-0" aria-hidden="true" />
       <div className="flex-1 min-w-0">
         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</p>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{description}</p>
@@ -305,14 +305,14 @@ export function EmptyStateInline({
           {primaryAction.href ? (
             <a
               href={primaryAction.href}
-              className="px-4 py-2 min-h-[44px] bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation flex-shrink-0"
+              className="px-4 py-2 min-h-[44px] bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation flex-shrink-0"
             >
               {primaryAction.label}
             </a>
           ) : (
             <button
               onClick={primaryAction.onClick}
-              className="px-4 py-2 min-h-[44px] bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation flex-shrink-0"
+              className="px-4 py-2 min-h-[44px] bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation flex-shrink-0"
             >
               {primaryAction.label}
             </button>

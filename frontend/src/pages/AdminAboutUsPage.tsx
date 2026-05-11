@@ -18,7 +18,7 @@ import {
   type StaffBioUpdate,
 } from "../api/domains/services/community-api"
 
-const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
 const labelClass = "block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
 
 function StaffBioForm({
@@ -102,7 +102,7 @@ function StaffBioForm({
         <button type="button" onClick={onCancel} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700">
           Cancel
         </button>
-        <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
+        <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2">
           {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
           {bio ? "Save Changes" : "Add Staff Bio"}
         </button>
@@ -173,12 +173,12 @@ export default function AdminAboutUsPage() {
     <AdminShell
       title="Manage About Us"
       subtitle="Manage staff bios displayed on the public About Us page"
-      icon={<Info className="w-7 h-7 text-lsc-orange" />}
+      icon={<Info className="w-7 h-7 text-lsc-rose" />}
       actions={
         !showForm && !editingBio ? (
           <button
             onClick={() => setShowForm(true)}
-            className="bg-lsc-orange text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-orange/90"
+            className="bg-lsc-rose text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-rose/90"
           >
             <Plus className="w-5 h-5" />
             Add Staff Bio
@@ -195,7 +195,7 @@ export default function AdminAboutUsPage() {
 
       {loading ? (
         <div className="text-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-rose" />
         </div>
       ) : bios.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -219,8 +219,8 @@ export default function AdminAboutUsPage() {
                   className="w-12 h-12 rounded-full object-cover flex-shrink-0"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-                  <User className="w-6 h-6 text-lsc-orange" />
+                <div className="w-12 h-12 rounded-full bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+                  <User className="w-6 h-6 text-lsc-rose" />
                 </div>
               )}
               <div className="flex-1 min-w-0">
@@ -240,7 +240,7 @@ export default function AdminAboutUsPage() {
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button
                   onClick={() => { setEditingBio(bio); setShowForm(false) }}
-                  className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange"
+                  className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-rose"
                   title="Edit"
                 >
                   <Edit className="w-4 h-4" />

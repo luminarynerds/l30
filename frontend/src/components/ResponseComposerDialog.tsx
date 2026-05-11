@@ -128,7 +128,7 @@ export default function ResponseComposerDialog({
             </h2>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               aria-label={t('aria.responseComposerDialog.closeDialog')}
             >
               <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -139,7 +139,7 @@ export default function ResponseComposerDialog({
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             {/* Info */}
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
-              <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
+              <p className="text-sm text-earth-800 dark:text-lsc-rose-light/80">
                 Your response will be reviewed by library staff before being published.
                 Keep your response professional and constructive.
               </p>
@@ -161,7 +161,7 @@ export default function ResponseComposerDialog({
                   setError(null)
                 }}
                 placeholder={t('components.responseComposerDialog.shareYourPerspectiveOnThis')}
-                className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none"
                 rows={6}
                 maxLength={MAX_CONTENT_LENGTH}
                 disabled={createMutation.isPending}
@@ -199,7 +199,7 @@ export default function ResponseComposerDialog({
               <button
                 type="submit"
                 disabled={!isValid || createMutation.isPending}
-                className="flex items-center gap-2 px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-lg transition-colors font-medium disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-lg transition-colors font-medium disabled:cursor-not-allowed"
               >
                 {createMutation.isPending ? (
                   <>

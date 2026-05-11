@@ -56,7 +56,7 @@ export default function EventCard({
 
   return (
     <div
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer relative group focus-within:ring-2 focus-within:ring-lsc-orange"
+      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer relative group focus-within:ring-2 focus-within:ring-lsc-rose"
       onClick={onClick}
       onKeyDown={handleKeyDown}
       role="button"
@@ -67,10 +67,10 @@ export default function EventCard({
       {showBookmark && onToggleBookmark && !(event.registration_required && !isRegistered) && (
         <button
           onClick={handleBookmarkClick}
-          className={`absolute top-3 right-3 p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+          className={`absolute top-3 right-3 p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
             isBookmarked
-              ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-              : 'bg-lsc-cream/80 dark:bg-earth-700/80 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700'
+              ? 'bg-lsc-rose/20 text-lsc-rose hover:bg-lsc-rose/30'
+              : 'bg-lsc-cream/80 dark:bg-earth-700/80 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose hover:bg-lsc-cream dark:hover:bg-earth-700'
           }`}
           aria-label={isBookmarked ? `Remove ${event.title} from saved events` : `Save ${event.title} for later`}
           aria-pressed={isBookmarked}
@@ -87,10 +87,10 @@ export default function EventCard({
         <div className="flex gap-4 flex-1 min-w-0">
           <div className="text-center flex-shrink-0">
             <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-800 rounded-xl flex flex-col items-center justify-center">
-              <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+              <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
                 {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
               </span>
-              <span className="text-lg sm:text-xl font-bold text-lsc-orange dark:text-lsc-cream">
+              <span className="text-lg sm:text-xl font-bold text-lsc-rose dark:text-lsc-cream">
                 {new Date(event.start_time).getDate()}
               </span>
             </div>
@@ -124,15 +124,15 @@ export default function EventCard({
             )}
             <div className="flex flex-wrap items-center gap-2 mt-3">
               {event.category && (
-                <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded">
+                <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-rose dark:text-earth-300 rounded">
                   {event.category}
                 </span>
               )}
               {spotsInfo && (
                 <span className={`text-xs px-2 py-1 rounded ${
                   event.spots_remaining === 0
-                    ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'bg-lsc-cream dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light'
+                    : 'bg-lsc-cream dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
                 }`}>
                   {spotsInfo}
                 </span>
@@ -160,8 +160,8 @@ export default function EventCard({
               }}
               className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                 event.spots_remaining === 0
-                  ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
-                  : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                  ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-rose dark:text-lsc-rose-light border-2 border-lsc-rose'
+                  : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
               }`}
             >
               <UserPlus aria-hidden="true" className="w-4 h-4" />

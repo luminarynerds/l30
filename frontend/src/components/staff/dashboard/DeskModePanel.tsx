@@ -15,7 +15,7 @@ interface DeskAction {
 }
 
 const circulationActions = (_stats?: StaffDashboardStats | null): DeskAction[] => [
-  { label: "Check Out", to: "/staff/checkout/streamlined", icon: LogOut, color: "bg-lsc-orange" },
+  { label: "Check Out", to: "/staff/checkout/streamlined", icon: LogOut, color: "bg-lsc-rose" },
   { label: "Check In", to: "/staff/circulation?tab=checkin", icon: LogIn, color: "bg-emerald-600" },
   { label: "Renew", to: "/staff/circulation?tab=renew", icon: RefreshCw, color: "bg-sky-600" },
 ]
@@ -28,7 +28,7 @@ const patronActions = (stats?: StaffDashboardStats | null): DeskAction[] => [
 
 const serviceActions: DeskAction[] = [
   { label: "Book a Room", to: "/staff/rooms", icon: DoorOpen, color: "bg-teal-600" },
-  { label: "Program Signup", to: "/staff/program-planning", icon: ClipboardCheck, color: "bg-lsc-orange" },
+  { label: "Program Signup", to: "/staff/program-planning", icon: ClipboardCheck, color: "bg-lsc-rose" },
   { label: "Cash Drawer", to: "/staff/cash-drawer", icon: Banknote, color: "bg-green-700" },
 ]
 
@@ -43,7 +43,7 @@ export default function DeskModePanel({ stats }: { stats?: StaffDashboardStats |
           to={action.to}
           className="relative flex flex-col items-center justify-center gap-2 p-4 min-h-[100px]
             bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700
-            hover:border-lsc-orange dark:hover:border-lsc-orange
+            hover:border-lsc-rose dark:hover:border-lsc-rose
             active:scale-95 transition-all rounded-xl shadow-sm"
         >
           <div className={`w-12 h-12 ${action.color} rounded-xl flex items-center justify-center`}>
@@ -51,7 +51,7 @@ export default function DeskModePanel({ stats }: { stats?: StaffDashboardStats |
           </div>
           <span className="text-sm font-semibold text-center text-lsc-dark dark:text-lsc-cream">{action.label}</span>
           {action.badge != null && action.badge > 0 && (
-            <span className="absolute top-2 right-2 min-w-[22px] h-[22px] px-1.5 flex items-center justify-center rounded-full bg-lsc-orange text-white text-xs font-bold">
+            <span className="absolute top-2 right-2 min-w-[22px] h-[22px] px-1.5 flex items-center justify-center rounded-full bg-lsc-rose text-white text-xs font-bold">
               {action.badge}
             </span>
           )}

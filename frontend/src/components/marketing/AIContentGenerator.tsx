@@ -410,7 +410,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
 
   const chipUnselected =
     'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-700'
-  const chipSelected = 'bg-lsc-orange text-white border border-lsc-orange'
+  const chipSelected = 'bg-lsc-rose text-white border border-lsc-rose'
 
   return (
     <div className="space-y-6">
@@ -440,7 +440,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 key={option.value}
                 type="button"
                 onClick={() => setContentType(option.value)}
-                className={`px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-colors text-center focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                className={`px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-colors text-center focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
                   contentType === option.value ? chipSelected : chipUnselected
                 }`}
               >
@@ -466,7 +466,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
             <select
               value={selectedProgramId ?? ''}
               onChange={(e) => setSelectedProgramId(e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">{t('components.marketing.aIContentGenerator.noneNoProgramContext')}</option>
               {programs.map((p: ProgramSummary) => (
@@ -486,7 +486,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
             <select
               value={selectedEventId ?? ''}
               onChange={(e) => setSelectedEventId(e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">{t('components.marketing.aIContentGenerator.noneNoEventContext')}</option>
               {events.map((e: EventSummary) => (
@@ -511,7 +511,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             placeholder={getPlaceholder(contentType)}
-            className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40"
+            className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40"
           />
         </div>
 
@@ -534,7 +534,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                   ? 'Save the current Instructions as a reusable template'
                   : 'Type some instructions first to save them as a template'
               }
-              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               Save current prompt as template…
@@ -552,7 +552,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 onClick={() => handleApplyTemplate(tpl)}
                 aria-label={`Use template: ${tpl.label}`}
                 title={tpl.prompt}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${chipUnselected}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose ${chipUnselected}`}
               >
                 {tpl.label}
               </button>
@@ -568,7 +568,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                   onClick={() => handleApplyTemplate(tpl)}
                   aria-label={`Use template: ${tpl.label}`}
                   title={tpl.prompt}
-                  className="px-3 py-1.5 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+                  className="px-3 py-1.5 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
                 >
                   {tpl.label}
                 </button>
@@ -577,7 +577,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                   onClick={() => handleDeleteTemplate(tpl)}
                   aria-label={`Delete template ${tpl.label}`}
                   title={`Delete template ${tpl.label}`}
-                  className="px-2 text-lsc-dark/50 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+                  className="px-2 text-lsc-dark/50 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -613,14 +613,14 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                   }
                 }}
                 placeholder="Template label (e.g., Saturday teen night)"
-                className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 text-sm"
+                className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 text-sm"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={handleSaveTemplate}
                   disabled={!newTemplateLabel.trim() || !canSaveAsTemplate}
-                  className="px-3 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/40 text-white rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+                  className="px-3 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/40 text-white rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
                 >
                   Save
                 </button>
@@ -630,7 +630,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                     setShowSaveTemplate(false)
                     setNewTemplateLabel('')
                   }}
-                  className="px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+                  className="px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
                 >
                   Cancel
                 </button>
@@ -657,7 +657,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => setTone(preset.value)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
                     isSelected ? chipSelected : chipUnselected
                   }`}
                 >
@@ -674,7 +674,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
           onClick={() => setShowAdvanced(!showAdvanced)}
           aria-expanded={showAdvanced}
           aria-controls="advanced-options"
-          className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-lg"
+          className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded-lg"
         >
           <Sliders className="w-4 h-4" aria-hidden="true" />
           Advanced Options
@@ -701,7 +701,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 step="0.1"
                 value={temperature}
                 onChange={(e) => setTemperature(Number(e.target.value))}
-                className="w-full accent-lsc-orange focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-lg"
+                className="w-full accent-lsc-rose focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded-lg"
               />
               <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 <span>Precise</span>
@@ -715,7 +715,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
         <button
           type="submit"
           disabled={generateMutation.isPending || !instructions.trim() || (aiStatus !== undefined && !aiStatus.available)}
-          className="w-full px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/40 text-white rounded-xl font-medium motion-safe:transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="w-full px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/40 text-white rounded-xl font-medium motion-safe:transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
         >
           {generateMutation.isPending ? (
             <>
@@ -756,7 +756,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 <button
                   onClick={handleRegenerate}
                   disabled={generateMutation.isPending}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   title="Regenerate"
                   aria-label="Regenerate"
                 >
@@ -764,7 +764,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 </button>
                 <button
                   onClick={handleCopy}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   title="Copy to clipboard"
                   aria-label="Copy to clipboard"
                 >
@@ -777,7 +777,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 <button
                   onClick={() => saveMutation.mutate()}
                   disabled={saveMutation.isPending}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   title="Save to history"
                   aria-label="Save to history"
                 >

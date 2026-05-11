@@ -86,7 +86,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
 
         <button
           onClick={() => setShowPackage(!showPackage)}
-          className="flex items-center gap-1 bg-lsc-orange text-white text-sm px-3 py-1 rounded hover:bg-lsc-orange/90"
+          className="flex items-center gap-1 bg-lsc-rose text-white text-sm px-3 py-1 rounded hover:bg-lsc-rose/90"
         >
           <BookOpen className="w-4 h-4" />
           Response Package
@@ -111,7 +111,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
           </button>
           <button
             onClick={() => resolveMutation.mutate('transferred')}
-            className="w-full bg-lsc-orange text-white py-1 rounded hover:bg-lsc-orange/90 text-sm"
+            className="w-full bg-lsc-rose text-white py-1 rounded hover:bg-lsc-rose/90 text-sm"
           >
             Transferred to Hospital
           </button>

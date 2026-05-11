@@ -115,9 +115,9 @@ export default function ConfirmDialog({
         }
       default:
         return {
-          bg: 'bg-lsc-orange hover:bg-lsc-orange/90',
-          icon: 'text-lsc-orange',
-          iconBg: 'bg-lsc-orange/20',
+          bg: 'bg-lsc-rose hover:bg-lsc-rose/90',
+          icon: 'text-lsc-rose',
+          iconBg: 'bg-lsc-rose/20',
         }
     }
   }

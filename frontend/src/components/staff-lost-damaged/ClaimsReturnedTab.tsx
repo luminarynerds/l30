@@ -55,7 +55,7 @@ export function ClaimsReturnedTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         {claimsLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : claimsData?.items && claimsData.items.length > 0 ? (
           <div className="overflow-x-auto">
@@ -106,7 +106,7 @@ export function ClaimsReturnedTab({
                         {!claim.status.startsWith("resolved") && (
                           <button
                             onClick={() => { setSelectedClaim(claim); setShowResolveClaimModal(true) }}
-                            className="p-1.5 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
+                            className="p-1.5 text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                             title="Resolve Claim"
                           >
                             <CheckCircle className="w-4 h-4" />

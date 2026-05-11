@@ -16,12 +16,12 @@ export function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <article
-      className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-5 hover:shadow-md transition-all duration-200 cursor-pointer focus-within:ring-2 focus-within:ring-lsc-orange border border-transparent hover:border-lsc-orange/20 dark:hover:border-lsc-orange/20"
+      className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-5 hover:shadow-md transition-all duration-200 cursor-pointer focus-within:ring-2 focus-within:ring-lsc-rose border border-transparent hover:border-lsc-rose/20 dark:hover:border-lsc-rose/20"
       onClick={() => onClick(work.id)}
     >
       <button
         type="button"
-        className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+        className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
         onClick={() => onClick(work.id)}
         aria-label={`View BIBFRAME details for ${work.title}`}
       >
@@ -39,7 +39,7 @@ export function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {typeof work.instance_count === 'number' && (
               <span
-                className="text-xs px-2 py-0.5 rounded-full bg-earth-50 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light font-medium"
+                className="text-xs px-2 py-0.5 rounded-full bg-earth-50 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light font-medium"
                 title={`${work.instance_count} edition(s) / format(s)`}
               >
                 {work.instance_count} ed.

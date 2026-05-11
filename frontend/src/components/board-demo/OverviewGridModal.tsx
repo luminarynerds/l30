@@ -14,7 +14,7 @@ export function OverviewGridModal({ onSelect, currentScene }: { onSelect: (i: nu
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div role="dialog" aria-modal="true" aria-labelledby="scene-overview-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-lg" onClick={(e) => e.stopPropagation()}>
         <h2 id="scene-overview-title" className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Grid3X3 className="w-5 h-5 text-lsc-orange" />
+          <Grid3X3 className="w-5 h-5 text-lsc-rose" />
           Scene Overview
         </h2>
         <div className="grid grid-cols-3 gap-3">
@@ -24,7 +24,7 @@ export function OverviewGridModal({ onSelect, currentScene }: { onSelect: (i: nu
               onClick={() => onSelect(i)}
               className={`rounded-xl p-4 text-left transition-all hover:scale-[1.03] hover:shadow-md border-2 ${
                 i === currentScene
-                  ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950/20'
+                  ? 'border-lsc-rose bg-orange-50 dark:bg-orange-950/20'
                   : 'border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800/50'
               }`}
             >

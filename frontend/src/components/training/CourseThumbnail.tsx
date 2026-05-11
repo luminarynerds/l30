@@ -24,7 +24,7 @@ const THEME_KEYWORDS: [string[], ThemeMatch][] = [
   [['3d print', 'printer'], { icon: Printer, from: 'from-violet-400', to: 'to-purple-600' }],
   [['laser', 'cnc', 'router'], { icon: Cpu, from: 'from-red-400', to: 'to-rose-600' }],
   [['tour', 'getting started', 'essentials', 'orientation'], { icon: Map, from: 'from-emerald-400', to: 'to-green-600' }],
-  [['customer service', 'patron service', 'staff training'], { icon: Users, from: 'from-lsc-orange', to: 'to-blue-700' }],
+  [['customer service', 'patron service', 'staff training'], { icon: Users, from: 'from-lsc-rose', to: 'to-blue-700' }],
   [['accessibility', 'a11y'], { icon: Headphones, from: 'from-teal-400', to: 'to-cyan-600' }],
   [['reference', 'research'], { icon: Search, from: 'from-slate-400', to: 'to-slate-700' }],
   [['catalog', 'classification'], { icon: Library, from: 'from-amber-500', to: 'to-yellow-700' }],
@@ -45,7 +45,7 @@ function getTheme(title: string): ThemeMatch {
   const hash = [...title].reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0);
   const fallbacks: ThemeMatch[] = [
     { icon: BookOpen, from: 'from-orange-400', to: 'to-amber-600' },
-    { icon: Boxes, from: 'from-lsc-orange', to: 'to-violet-600' },
+    { icon: Boxes, from: 'from-lsc-rose', to: 'to-violet-600' },
     { icon: Monitor, from: 'from-teal-400', to: 'to-emerald-600' },
   ];
   return fallbacks[Math.abs(hash) % fallbacks.length]!;

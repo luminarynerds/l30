@@ -27,7 +27,7 @@ export function TagsView({ tags, onCreateTag, onEditTag, onDeleteTag }: Props) {
           </p>
           <button
             onClick={onCreateTag}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Tag
@@ -58,7 +58,7 @@ export function TagsView({ tags, onCreateTag, onEditTag, onDeleteTag }: Props) {
                       </span>
                     )}
                     {!tag.is_custom && (
-                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 rounded text-lsc-orange dark:text-lsc-orange-light">
+                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 rounded text-lsc-rose dark:text-lsc-rose-light">
                         System
                       </span>
                     )}
@@ -68,7 +68,7 @@ export function TagsView({ tags, onCreateTag, onEditTag, onDeleteTag }: Props) {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => onEditTag(tag)}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                   title="Edit tag"
                 >
                   <Edit3 className="w-4 h-4" />

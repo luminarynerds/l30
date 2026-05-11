@@ -43,7 +43,7 @@ export default function DNATab({ projectId }: { projectId: number }) {
     <div className="space-y-4">
       <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">DNA Matching Interface</h2>
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
-        <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+        <p className="text-sm text-earth-800 dark:text-lsc-rose-light">
           <strong>Future Integration Ready.</strong> This interface is designed to integrate with DNA testing services
           (AncestryDNA, 23andMe, etc.). You can record DNA profiles and matches now, and full automated matching
           will be available in a future update.

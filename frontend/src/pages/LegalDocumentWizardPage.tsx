@@ -46,7 +46,7 @@ function ProgressBar({ percentage }: { percentage: number }) {
   return (
     <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-2">
       <div
-        className="bg-lsc-orange h-2 rounded-full transition-all duration-500"
+        className="bg-lsc-rose h-2 rounded-full transition-all duration-500"
         style={{ width: `${Math.max(5, percentage)}%` }}
       />
     </div>
@@ -88,8 +88,8 @@ function QuestionCard({
         </p>
         {question.help_text && (
           <div className="flex items-start gap-2 mt-3 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
-            <HelpCircle className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">{question.help_text}</p>
+            <HelpCircle className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-earth-800 dark:text-lsc-rose-light/80">{question.help_text}</p>
           </div>
         )}
       </div>
@@ -103,14 +103,14 @@ function QuestionCard({
               onClick={() => setLocalAnswer(option.value)}
               className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all ${
                 localAnswer === option.value
-                  ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                  : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                  ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
+                  : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
               }`}
             >
               <div className="flex items-center gap-3">
                 <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${
                   localAnswer === option.value
-                    ? 'border-lsc-orange bg-lsc-orange'
+                    ? 'border-lsc-rose bg-lsc-rose'
                     : 'border-lsc-border dark:border-earth-700'
                 }`}>
                   {localAnswer === option.value && (
@@ -147,13 +147,13 @@ function QuestionCard({
                 }}
                 className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all ${
                   selected
-                    ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                    ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
+                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-4 h-4 rounded border-2 flex-shrink-0 flex items-center justify-center ${
-                    selected ? 'border-lsc-orange bg-lsc-orange' : 'border-lsc-border dark:border-earth-700'
+                    selected ? 'border-lsc-rose bg-lsc-rose' : 'border-lsc-border dark:border-earth-700'
                   }`}>
                     {selected && <CheckCircle className="w-3 h-3 text-white" />}
                   </div>
@@ -172,7 +172,7 @@ function QuestionCard({
           onChange={e => setLocalAnswer(e.target.value)}
           placeholder={t('legalDocumentWizard.typeYourAnswerHere')}
           rows={question.question_type === 'textarea' ? 4 : 2}
-          className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 resize-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 resize-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         />
       )}
 
@@ -181,7 +181,7 @@ function QuestionCard({
         <button
           onClick={handleSubmit}
           disabled={!canSubmit || submitting}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium disabled:opacity-50 transition-colors"
         >
           {submitting ? (
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -213,7 +213,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a
             href="/legal"
-            className="flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium text-sm"
+            className="flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium text-sm"
           >
             <Users className="w-4 h-4" />
             Find Legal Aid
@@ -245,7 +245,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
       {hasForms && (
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <FileText className="w-5 h-5 text-lsc-orange" />
+            <FileText className="w-5 h-5 text-lsc-rose" />
             <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
               Recommended Forms ({results.recommended_forms.length})
             </h2>
@@ -280,7 +280,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                       href={form.form_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium flex-shrink-0"
+                      className="flex items-center gap-1.5 px-3 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium flex-shrink-0"
                     >
                       <Download className="w-4 h-4" />
                       Download
@@ -336,7 +336,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
       {hasGuides && (
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <BookOpen className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
               Recommended Guides ({results.recommended_guides.length})
             </h2>
@@ -397,7 +397,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
         <div className="grid sm:grid-cols-2 gap-3">
           <a
             href="/legal"
-            className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 text-sm font-medium"
           >
             <Users className="w-4 h-4" />
             Find Legal Aid Provider
@@ -527,7 +527,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         <div className="max-w-3xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Scale className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" />
+              <Scale className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -556,7 +556,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {wizardStatus === 'idle' && (
           <div className="space-y-6">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-              <Scale className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
+              <Scale className="w-16 h-16 mx-auto text-lsc-rose mb-4" />
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-3">
                 Find the Right Legal Forms
               </h2>
@@ -567,7 +567,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
                   onClick={handleStart}
-                  className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium"
+                  className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium"
                 >
                   Start the Wizard
                   <ChevronRight className="w-5 h-5" />
@@ -591,7 +591,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
                   { step: '3', title: 'Download & proceed', desc: 'Access your forms, instructions, and get connected to legal aid.' },
                 ].map(item => (
                   <div key={item.step} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                    <div className="w-7 h-7 bg-lsc-orange text-white rounded-full flex items-center justify-center text-sm font-bold mb-3">
+                    <div className="w-7 h-7 bg-lsc-rose text-white rounded-full flex items-center justify-center text-sm font-bold mb-3">
                       {item.step}
                     </div>
                     <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm mb-1">{item.title}</p>
@@ -607,7 +607,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {wizardStatus === 'loading' && (
           <div className="flex items-center justify-center py-20">
             <div className="text-center">
-              <Loader2 className="w-10 h-10 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
+              <Loader2 className="w-10 h-10 motion-safe:animate-spin text-lsc-rose mx-auto mb-4" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('legalDocumentWizard.startingYourWizardSession')}</p>
             </div>
           </div>
@@ -656,7 +656,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {(wizardStatus === 'active' && !wizardState.nextQuestion && isSubmitting) && (
           <div className="flex items-center justify-center py-20">
             <div className="text-center">
-              <Loader2 className="w-10 h-10 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
+              <Loader2 className="w-10 h-10 motion-safe:animate-spin text-lsc-rose mx-auto mb-4" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('legalDocumentWizard.findingTheBestResourcesFor')}</p>
             </div>
           </div>
@@ -694,13 +694,13 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
                 'Browse available legal aid providers',
               ].map((step, idx) => (
                 <div key={idx} className="flex items-start gap-2 text-sm text-lsc-dark dark:text-earth-50">
-                  <ChevronRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
+                  <ChevronRight className="w-4 h-4 text-lsc-rose flex-shrink-0 mt-0.5" />
                   {step}
                 </div>
               ))}
             </div>
             <div className="flex gap-3 justify-center mt-6">
-              <a href="/legal" className="px-5 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium text-sm">
+              <a href="/legal" className="px-5 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium text-sm">
                 Browse Legal Resources
               </a>
               <button onClick={handleReset} className="px-5 py-2.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-700 font-medium text-sm">
@@ -717,7 +717,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">We hit a snag</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{t('legalDocumentWizard.weWereUnableToStart')}</p>
             <div className="flex gap-3 justify-center">
-              <button onClick={handleReset} className="px-5 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium text-sm">
+              <button onClick={handleReset} className="px-5 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium text-sm">
                 Try Again
               </button>
               <a href="/legal" className="px-5 py-2.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-700 font-medium text-sm">
@@ -755,7 +755,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
               <button
                 onClick={() => helpMutation.mutate(helpReason)}
                 disabled={!helpReason.trim() || helpMutation.isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium disabled:opacity-50"
               >
                 {helpMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 Request Help

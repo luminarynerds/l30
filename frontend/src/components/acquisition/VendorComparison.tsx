@@ -149,7 +149,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
           }}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-sm transition-colors ${
             compareMode
-              ? "bg-lsc-orange text-white hover:bg-lsc-orange/90"
+              ? "bg-lsc-rose text-white hover:bg-lsc-rose/90"
               : "border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700"
           }`}
         >
@@ -160,7 +160,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
 
       {anyLoading && !allLoaded && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       )}
 
@@ -183,7 +183,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                   disabled={!isSelected && selectedVendors.length >= 4}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                     isSelected
-                      ? "bg-lsc-orange text-white"
+                      ? "bg-lsc-rose text-white"
                       : "border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700"
                   }`}
                 >
@@ -330,7 +330,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                   onClick={() => setActiveVendorId(isActive ? null : vendor.id)}
                   className={`text-left border rounded-xl p-4 transition-colors ${
                     isActive
-                      ? "border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10"
+                      ? "border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10"
                       : "border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700/50"
                   }`}
                 >
@@ -339,7 +339,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                       {vendor.name}
                     </h4>
                     {isLoading && (
-                      <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange flex-shrink-0" />
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose flex-shrink-0" />
                     )}
                   </div>
 
@@ -392,7 +392,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
           {activePerformance && activePerformance.orders && activePerformance.orders.length > 0 && (
             <div className="space-y-3">
               <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <ShoppingCart className="w-4 h-4 text-lsc-orange" />
+                <ShoppingCart className="w-4 h-4 text-lsc-rose" />
                 Order History — {activePerformance.vendor_name}
               </h4>
               <div className="overflow-x-auto">

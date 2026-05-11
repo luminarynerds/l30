@@ -91,7 +91,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           {!isComingSoon && !is_enrolled && isAuthenticated && onEnroll && (
             <button
               onClick={onEnroll}
-              className="bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange/90 transition-colors"
+              className="bg-lsc-rose text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-rose/90 transition-colors"
             >
               Enroll Now
             </button>
@@ -100,7 +100,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           {!isComingSoon && !is_enrolled && !isAuthenticated && (
             <Link
               to="/account"
-              className="inline-flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange/90 transition-colors"
+              className="inline-flex items-center gap-2 bg-lsc-rose text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-rose/90 transition-colors"
             >
               Sign In to Enroll
               <ChevronRight className="w-5 h-5" />
@@ -142,7 +142,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           )}
           {is_enrolled && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{enrollment_progress}%</div>
+              <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{enrollment_progress}%</div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Complete</div>
             </div>
           )}
@@ -173,7 +173,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           <div className="mt-6">
             <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
               <div
-                className="bg-lsc-orange h-3 rounded-full transition-all duration-300"
+                className="bg-lsc-rose h-3 rounded-full transition-all duration-300"
                 style={{ width: `${enrollment_progress}%` }}
               />
             </div>

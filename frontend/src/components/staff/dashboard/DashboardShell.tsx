@@ -30,7 +30,7 @@ const DASHBOARD_COMPONENTS: Record<DashboardFunction, React.LazyExoticComponent<
 function DashboardSpinner() {
   return (
     <div className="flex items-center justify-center min-h-[400px]" role="status" aria-live="polite">
-      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
       <span className="sr-only">Loading dashboard...</span>
     </div>
   )

@@ -140,7 +140,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
       </div>
     )
   }
@@ -180,7 +180,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
               fetchConfig()
               fetchStats()
             }}
-            className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             Refresh
@@ -193,7 +193,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
           <>
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
               </div>
             ) : config ? (
               <div className="space-y-6">
@@ -262,7 +262,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                           type="checkbox"
                           checked={config[key] as boolean}
                           onChange={(e) => setConfig({ ...config, [key]: e.target.checked })}
-                          className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
+                          className="w-4 h-4 text-lsc-rose bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-rose"
                         />
                         {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
                         {label}
@@ -300,7 +300,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                       type="button"
                       onClick={handleSaveConfig}
                       disabled={isSaving}
-                      className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                      className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
                     >
                       {isSaving ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
@@ -318,7 +318,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={fetchConfig}
-                  className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                  className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
                 >
                   Retry
                 </button>
@@ -384,7 +384,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
             </div>
           ) : (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
             </div>
           ))}
       </div>

@@ -126,7 +126,7 @@ export function HybridWeightSlider({
           step={0.1}
           value={semanticWeight}
           onChange={(e) => onChange(parseFloat(e.target.value))}
-          className="flex-1 h-1.5 accent-lsc-orange"
+          className="flex-1 h-1.5 accent-lsc-rose"
           aria-label={t('semanticSearch.adjustSemanticVsKeywordWeight')}
         />
         <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">AI</span>
@@ -159,8 +159,8 @@ export function CollectionFilter({
             className={clsx(
               'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors',
               active
-                ? 'bg-lsc-orange text-white border-lsc-orange'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-orange/30'
+                ? 'bg-lsc-rose text-white border-lsc-rose'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-rose/30'
             )}
             aria-pressed={active}
           >

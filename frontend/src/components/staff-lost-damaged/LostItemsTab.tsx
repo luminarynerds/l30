@@ -69,7 +69,7 @@ export function LostItemsTab({
         </select>
         <button
           onClick={() => setShowAutoConvertModal(true)}
-          className="ml-auto flex items-center gap-2 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
+          className="ml-auto flex items-center gap-2 px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm"
         >
           <Clock className="w-4 h-4" /> Auto-Convert Overdue
         </button>
@@ -79,7 +79,7 @@ export function LostItemsTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         {lostLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : lostItemsData?.items && lostItemsData.items.length > 0 ? (
           <div className="overflow-x-auto">

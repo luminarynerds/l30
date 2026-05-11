@@ -108,12 +108,12 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
   }
 
   const eventTypeColors: Record<string, string> = {
-    crossover: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    crossover: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
     mega_event: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
     mini_event: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
     annual_crossover: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
     universe_wide: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-    line_wide: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
+    line_wide: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
   }
 
   const handleClearSearch = () => {
@@ -123,7 +123,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
   return (
     <div className={clsx('space-y-8 px-4 py-8 bg-lsc-cream dark:bg-lsc-dark min-h-screen')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
-        <p className="inline-flex items-center rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
+        <p className="inline-flex items-center rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
           Reading orders
         </p>
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
@@ -149,7 +149,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
               maxLength={1000}
               placeholder={t('placeholder.browseReadingOrders.searchByEventName')}
               aria-label={t('aria.browseReadingOrders.searchReadingOrders')}
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
             {searchQuery && (
               <Button variant="secondary" size="sm"
@@ -178,7 +178,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
               <Link
                 key={order.id}
                 to={`/catalog?q=${encodeURIComponent(order.eventName)}`}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-4 mb-4">
@@ -217,7 +217,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
                       {order.primarySeries.map(series => (
                         <span
                           key={series}
-                          className="inline-flex items-center gap-1 px-2 py-1 bg-lsc-orange/10 text-lsc-orange rounded text-xs"
+                          className="inline-flex items-center gap-1 px-2 py-1 bg-lsc-rose/10 text-lsc-rose rounded text-xs"
                         >
                           <BookMarked className="w-3 h-3" aria-hidden="true" />
                           {series}
@@ -265,7 +265,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">No reading orders found</p>
           <p className="text-sm mb-3">Try adjusting your search terms.</p>
-          <Link to="/catalog" className="text-sm font-medium text-lsc-orange hover:underline">
+          <Link to="/catalog" className="text-sm font-medium text-lsc-rose hover:underline">
             Browse all comics in catalog
           </Link>
         </div>

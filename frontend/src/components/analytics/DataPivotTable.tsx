@@ -82,7 +82,7 @@ export function DataPivotTable({ data, columns, groupBy, title, isLoading = fals
   }, [sorted, groupBy])
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+    return <div className="flex items-center justify-center h-64"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
   }
   if (data.length === 0) {
     return <div className="flex items-center justify-center h-64 text-lsc-dark/70 dark:text-lsc-cream/70">No table data available</div>

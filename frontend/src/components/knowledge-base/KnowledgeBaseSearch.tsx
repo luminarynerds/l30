@@ -25,7 +25,7 @@ export default function KnowledgeBaseSearch({
           onChange={e => onQueryChange(e.target.value)}
           placeholder={t('components.knowledgeBase.knowledgeBaseSearch.searchPoliciesProceduresHowTo')}
           aria-label={t('components.knowledgeBase.knowledgeBaseSearch.searchPoliciesProceduresHowTo2')}
-          className="w-full pl-10 pr-10 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="w-full pl-10 pr-10 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         />
         {query && (
           <button

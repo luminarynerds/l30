@@ -419,7 +419,7 @@ export default function StrategicAdminPage() {
   return (
     <AdminShell
       title="Strategic Administration"
-      icon={<Target className="h-8 w-8 text-lsc-orange" />}
+      icon={<Target className="h-8 w-8 text-lsc-rose" />}
       subtitle="Create and manage your library's strategic plan"
       loading={loading}
       actions={
@@ -437,7 +437,7 @@ export default function StrategicAdminPage() {
           </select>
           <button
             onClick={createNewPlan}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose"
           >
             <Plus className="h-5 w-5" /> New Plan
           </button>
@@ -451,7 +451,7 @@ export default function StrategicAdminPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
               activeTab === tab.id
-                ? "text-lsc-orange border-b-2 border-earth-600"
+                ? "text-lsc-rose border-b-2 border-earth-600"
                 : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-border"
             }`}
           >

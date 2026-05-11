@@ -91,7 +91,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
   if (isLoading) {
     return (
       <div className="text-center py-12">
-        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
+        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-rose"></div>
       </div>
     );
   }
@@ -254,7 +254,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
         <button
           onClick={() => setShowVersionHistory(!showVersionHistory)}
-          className="flex items-center gap-2 font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange transition"
+          className="flex items-center gap-2 font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose transition"
         >
           <History className="w-5 h-5" />
           Version History

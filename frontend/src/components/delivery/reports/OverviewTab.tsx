@@ -57,26 +57,26 @@ export function OverviewTab({
           type="date"
           value={analyticsStart}
           onChange={(e) => setAnalyticsStart(e.target.value)}
-          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
         />
         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
         <input
           type="date"
           value={analyticsEnd}
           onChange={(e) => setAnalyticsEnd(e.target.value)}
-          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
         />
       </div>
 
       {serviceLoading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : serviceAnalytics ? (
         <div className="grid md:grid-cols-2 gap-6">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <Truck className="w-4 h-4 text-lsc-orange" />
+              <Truck className="w-4 h-4 text-lsc-rose" />
               Delivery Metrics
             </h3>
             <div className="space-y-3">
@@ -119,7 +119,7 @@ export function OverviewTab({
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <Heart className="w-4 h-4 text-lsc-orange" />
+              <Heart className="w-4 h-4 text-lsc-rose" />
               Volunteer Metrics
             </h3>
             <div className="space-y-3">
@@ -155,7 +155,7 @@ export function OverviewTab({
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <Users className="w-4 h-4 text-lsc-orange" />
+              <Users className="w-4 h-4 text-lsc-rose" />
               Patron Metrics
             </h3>
             <div className="space-y-3">
@@ -177,7 +177,7 @@ export function OverviewTab({
           {applicationPipeline && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-lsc-orange" />
+                <FileText className="w-4 h-4 text-lsc-rose" />
                 Application Pipeline
               </h3>
               <div className="space-y-2">

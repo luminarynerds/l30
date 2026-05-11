@@ -68,7 +68,7 @@ export function ProductivitySettings() {
                     focus_timer_duration: parseInt(e.target.value) || 25,
                   })
                 }
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light"
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 Recommended: 25 minutes
@@ -90,7 +90,7 @@ export function ProductivitySettings() {
                     break_duration: parseInt(e.target.value) || 5,
                   })
                 }
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light"
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 Recommended: 5 minutes

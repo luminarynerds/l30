@@ -82,7 +82,7 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <StickyNote aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <StickyNote aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           Community Notes
         </h2>
         {user && !showForm && (
@@ -104,7 +104,7 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
                 id="shelf-note-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ShelfNoteCategory)}
-                className="w-full appearance-none rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full appearance-none rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>{label}</option>
@@ -124,7 +124,7 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
               rows={3}
               maxLength={280}
               placeholder="Share something helpful about this item..."
-              className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none"
             />
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-right mt-1">
               {content.length}/280
@@ -142,7 +142,7 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
       )}
       {isLoading && (
         <div className="flex items-center justify-center py-6">
-          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" aria-label="Loading notes" />
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" aria-label="Loading notes" />
         </div>
       )}
 

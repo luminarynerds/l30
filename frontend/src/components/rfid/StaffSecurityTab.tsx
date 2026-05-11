@@ -21,7 +21,7 @@ export function StaffSecurityTab({ alerts, onRefresh, onResolve }: Props) {
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Shield className="w-5 h-5" />Security Alerts
         </h2>
-        <button onClick={onRefresh} className="flex items-center gap-2 text-sm text-lsc-orange hover:underline">
+        <button onClick={onRefresh} className="flex items-center gap-2 text-sm text-lsc-rose hover:underline">
           <RefreshCw className="w-4 h-4" />Refresh
         </button>
       </div>
@@ -49,7 +49,7 @@ export function StaffSecurityTab({ alerts, onRefresh, onResolve }: Props) {
                 </div>
                 <button
                   onClick={() => onResolve(alert.id)}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"
+                  className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium text-sm"
                 >
                   Resolve
                 </button>

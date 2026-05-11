@@ -38,7 +38,7 @@ export default function ReadingShelfPage() {
         <BookMarked className="w-12 h-12 mx-auto mb-4 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">My Reading Shelf</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Sign in to track your reading.</p>
-        <Link to="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
+        <Link to="/login" className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline">
           Sign in
         </Link>
       </div>
@@ -51,11 +51,11 @@ export default function ReadingShelfPage() {
     return (
       <div className="max-w-5xl mx-auto px-4 py-8">
         <div className="flex items-center gap-3 mb-6">
-          <BookMarked className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <BookMarked className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">My Reading Shelf</h1>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-12 text-center">
-          <BookOpen className="w-14 h-14 mx-auto mb-4 text-lsc-orange/40" aria-hidden="true" />
+          <BookOpen className="w-14 h-14 mx-auto mb-4 text-lsc-rose/40" aria-hidden="true" />
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             Start your reading journey
           </h2>
@@ -64,7 +64,7 @@ export default function ReadingShelfPage() {
           </p>
           <Link
             to="/catalog"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 transition-colors"
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
             Browse the Catalog
@@ -79,13 +79,13 @@ export default function ReadingShelfPage() {
       {/* Header with title + preferences gear */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <BookMarked className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <BookMarked className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">My Reading Shelf</h1>
         </div>
         <button
           onClick={() => setPrefsOpen(!prefsOpen)}
           aria-label={t('aria.readingShelf.shelfPreferences')}
-          className="w-8 h-8 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:border-lsc-orange transition-colors"
+          className="w-8 h-8 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:border-lsc-rose transition-colors"
         >
           <Settings className="w-4 h-4" aria-hidden="true" />
         </button>

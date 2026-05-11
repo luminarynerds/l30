@@ -215,7 +215,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
             <button
               onClick={fetchStats}
               disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`} />
               Refresh
@@ -236,7 +236,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                 type="checkbox"
                 checked={resetMetrics}
                 onChange={(e) => setResetMetrics(e.target.checked)}
-                className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
               />
               <div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Reset metrics when clearing</span>
@@ -268,7 +268,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : (
             <>
@@ -333,7 +333,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                             <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{((stats.redis_stats.memory.used_bytes / stats.redis_stats.memory.max_bytes) * 100).toFixed(1)}%</span>
                           </div>
                           <div className="bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
-                            <div className="h-2 rounded-full bg-lsc-orange" style={{ width: `${Math.min((stats.redis_stats.memory.used_bytes / stats.redis_stats.memory.max_bytes) * 100, 100)}%` }} />
+                            <div className="h-2 rounded-full bg-lsc-rose" style={{ width: `${Math.min((stats.redis_stats.memory.used_bytes / stats.redis_stats.memory.max_bytes) * 100, 100)}%` }} />
                           </div>
                         </div>
                       </div>

@@ -101,7 +101,7 @@ export default function StaffReferenceChatPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <MessageSquare className="h-8 w-8 text-lsc-orange" />
+          <MessageSquare className="h-8 w-8 text-lsc-rose" />
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Reference Chat
@@ -114,7 +114,7 @@ export default function StaffReferenceChatPage() {
         <button
           onClick={fetchSessions}
           disabled={isLoadingSessions}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange-dark text-white rounded-lg transition disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose-dark text-white rounded-lg transition disabled:opacity-50"
         >
           <RefreshCw className={`h-4 w-4 ${isLoadingSessions ? "motion-safe:animate-spin" : ""}`} />
           Refresh
@@ -147,7 +147,7 @@ export default function StaffReferenceChatPage() {
                   onClick={() => openSession(session.session_id)}
                   className={`w-full text-left p-4 hover:bg-lsc-border/30 dark:hover:bg-earth-700/50 transition ${
                     selectedSession?.session_id === session.session_id
-                      ? "bg-lsc-orange/10 dark:bg-lsc-orange/20 border-l-4 border-l-lsc-orange"
+                      ? "bg-lsc-rose/10 dark:bg-lsc-rose/20 border-l-4 border-l-lsc-rose"
                       : ""
                   }`}
                 >
@@ -189,7 +189,7 @@ export default function StaffReferenceChatPage() {
           {selectedSession ? (
             <>
               {/* Chat Header */}
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700 bg-lsc-orange/5 dark:bg-lsc-orange/10">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 bg-lsc-rose/5 dark:bg-lsc-rose/10">
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   {selectedSession.agent_name} - Session
                 </h3>
@@ -202,7 +202,7 @@ export default function StaffReferenceChatPage() {
               <div className="flex-1 max-h-[350px] overflow-y-auto p-4 space-y-4">
                 {isLoadingMessages ? (
                   <div className="flex justify-center py-8">
-                    <RefreshCw className="h-6 w-6 motion-safe:animate-spin text-lsc-orange" />
+                    <RefreshCw className="h-6 w-6 motion-safe:animate-spin text-lsc-rose" />
                   </div>
                 ) : (
                   selectedSession.messages.map((msg) => (
@@ -233,7 +233,7 @@ export default function StaffReferenceChatPage() {
                             <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mr-2">
                               {new Date(msg.created_at).toLocaleString()}
                             </span>
-                            <span className={`text-xs font-medium ${msg.is_staff_reply ? "text-green-600 dark:text-green-400" : "text-lsc-orange"}`}>
+                            <span className={`text-xs font-medium ${msg.is_staff_reply ? "text-green-600 dark:text-green-400" : "text-lsc-rose"}`}>
                               {msg.is_staff_reply ? "Staff" : msg.agent_name}
                             </span>
                             {msg.is_staff_reply && <CheckCircle className="h-3 w-3 text-green-500" />}
@@ -241,7 +241,7 @@ export default function StaffReferenceChatPage() {
                           <div className={`px-4 py-2 rounded-lg rounded-br-none ${
                             msg.is_staff_reply
                               ? "bg-green-50 dark:bg-green-900/20 text-lsc-dark dark:text-lsc-cream"
-                              : "bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-dark dark:text-lsc-cream"
+                              : "bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-dark dark:text-lsc-cream"
                           }`}>
                             {msg.agent_response}
                           </div>
@@ -286,13 +286,13 @@ export default function StaffReferenceChatPage() {
                     }}
                     placeholder={t('placeholder.staffReferenceChat.typeYourReplyTo')}
                     rows={2}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg resize-none bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:border-lsc-orange"
+                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg resize-none bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:border-lsc-rose"
                     disabled={isSending}
                   />
                   <button
                     onClick={sendReply}
                     disabled={isSending || !replyMessage.trim()}
-                    className="self-end bg-lsc-orange hover:bg-lsc-orange-dark disabled:opacity-50 text-white p-3 rounded-lg transition"
+                    className="self-end bg-lsc-rose hover:bg-lsc-rose-dark disabled:opacity-50 text-white p-3 rounded-lg transition"
                   >
                     <Send className="h-5 w-5" />
                   </button>

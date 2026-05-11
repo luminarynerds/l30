@@ -111,7 +111,7 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
           <button
             onClick={loadTeamFatigue}
             disabled={loading}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
+            className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
           >
             {loading && <Loader2 className="h-4 w-4 motion-safe:animate-spin" />}
             Load
@@ -202,7 +202,7 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
           <div className="space-y-4">
             {detailLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : (
               <>

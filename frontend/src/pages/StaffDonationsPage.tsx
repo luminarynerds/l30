@@ -45,7 +45,7 @@ const MATERIAL_TYPES = [
 function StatusBadge({ status }: { status: DonationStatus }) {
   const styles: Record<string, string> = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     accepted: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     declined: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     processed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
@@ -577,7 +577,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                         </p>
                       )}
                       {don.staff_notes && (
-                        <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">
+                        <p className="text-xs text-lsc-rose dark:text-lsc-rose-light mt-1">
                           Staff note: {don.staff_notes}
                         </p>
                       )}

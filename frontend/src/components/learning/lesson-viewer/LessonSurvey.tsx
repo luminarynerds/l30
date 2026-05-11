@@ -45,7 +45,7 @@ export function LessonSurvey({ content, onComplete }: Props) {
   if (!survey || typeof surveyId !== 'number') {
     return (
       <div className="p-12 flex items-center justify-center">
-        <span className="motion-safe:animate-spin h-6 w-6 border-2 border-lsc-orange/40 border-t-lsc-orange rounded-full" />
+        <span className="motion-safe:animate-spin h-6 w-6 border-2 border-lsc-rose/40 border-t-lsc-rose rounded-full" />
       </div>
     )
   }

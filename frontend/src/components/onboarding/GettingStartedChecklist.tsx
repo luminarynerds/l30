@@ -122,7 +122,7 @@ export default function GettingStartedChecklist({
             </div>
           ) : (
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown rounded-full">
-              <CheckCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <CheckCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
           )}
           <div>
@@ -159,7 +159,7 @@ export default function GettingStartedChecklist({
                   strokeWidth="3"
                   fill="none"
                   strokeLinecap="round"
-                  className="text-lsc-orange dark:text-lsc-orange-light"
+                  className="text-lsc-rose dark:text-lsc-rose-light"
                   strokeDasharray={`${progressPercent} 100`}
                 />
               </svg>
@@ -182,7 +182,7 @@ export default function GettingStartedChecklist({
         <div
           className={clsx(
             'h-full transition-all duration-500',
-            isComplete ? 'bg-green-500' : 'bg-lsc-orange'
+            isComplete ? 'bg-green-500' : 'bg-lsc-rose'
           )}
           style={{ width: `${progressPercent}%` }}
         />
@@ -207,7 +207,7 @@ export default function GettingStartedChecklist({
                 {showDismiss && (
                   <button
                     onClick={dismissChecklist}
-                    className="px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                    className="px-4 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
                   >
                     Dismiss
                   </button>
@@ -327,7 +327,7 @@ function InlineChecklist({
               'flex-1 h-2 rounded-full transition-colors',
               item.completed
                 ? 'bg-green-500'
-                : 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/30'
+                : 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-rose/30'
             )}
             title={item.title}
             aria-label={`${item.title}: ${item.completed ? 'completed' : 'not completed'}`}

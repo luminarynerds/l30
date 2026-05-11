@@ -33,11 +33,11 @@ export const LIBRARY_ZONES: LibraryZone[] = [
     icon: Cpu,
     description: '3D printing, digital tools & innovation',
     colors: {
-      accent: 'border-lsc-orange/50 dark:border-earth-400',
+      accent: 'border-lsc-rose/50 dark:border-earth-400',
       bg: 'bg-earth-50/50 dark:bg-earth-800/10',
       iconBg: 'bg-earth-100 dark:bg-earth-800/30',
-      iconText: 'text-lsc-orange dark:text-lsc-orange-light',
-      text: 'text-lsc-orange dark:text-lsc-orange-light',
+      iconText: 'text-lsc-rose dark:text-lsc-rose-light',
+      text: 'text-lsc-rose dark:text-lsc-rose-light',
     },
     gridClass: 'md:col-span-2',
     matchAgent: (a) => a.department === 'Technology',
@@ -48,11 +48,11 @@ export const LIBRARY_ZONES: LibraryZone[] = [
     icon: BookOpen,
     description: 'Research, local history & genealogy',
     colors: {
-      accent: 'border-lsc-orange',
+      accent: 'border-lsc-rose',
       bg: 'bg-lsc-cream/50 dark:bg-lsc-brown/10',
-      iconBg: 'bg-lsc-orange/10 dark:bg-lsc-orange/20',
-      iconText: 'text-lsc-orange dark:text-lsc-orange-light',
-      text: 'text-lsc-orange dark:text-lsc-orange-light',
+      iconBg: 'bg-lsc-rose/10 dark:bg-lsc-rose/20',
+      iconText: 'text-lsc-rose dark:text-lsc-rose-light',
+      text: 'text-lsc-rose dark:text-lsc-rose-light',
     },
     gridClass: '',
     matchAgent: (a) => a.department === 'Adult Services' || a.role.toLowerCase().includes('reference'),
@@ -148,10 +148,10 @@ export function assignAgentsToZones(agents: LibraryAgent[]): Map<string, Library
 
 export function getAvatarStyles(agent: LibraryAgent): { bg: string; text: string } {
   const colorMap: Record<string, { bg: string; text: string }> = {
-    blue: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-lsc-orange dark:text-lsc-orange-light' },
+    blue: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-lsc-rose dark:text-lsc-rose-light' },
     green: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-300' },
     purple: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-300' },
-    orange: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-orange dark:text-lsc-orange-light' },
+    orange: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-rose dark:text-lsc-rose-light' },
     red: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-300' },
     teal: { bg: 'bg-teal-100 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-300' },
     indigo: { bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-700 dark:text-indigo-300' },
@@ -159,7 +159,7 @@ export function getAvatarStyles(agent: LibraryAgent): { bg: string; text: string
     rose: { bg: 'bg-rose-100 dark:bg-rose-900/30', text: 'text-rose-700 dark:text-rose-300' },
     sky: { bg: 'bg-sky-100 dark:bg-sky-900/30', text: 'text-sky-700 dark:text-sky-300' },
     amber: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-300' },
-    lsc: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-orange dark:text-lsc-orange-light' },
+    lsc: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-rose dark:text-lsc-rose-light' },
   }
   const raw = agent.avatar_color?.replace(/^bg-/, '').replace(/-\d+$/, '') || 'orange'
   return colorMap[raw] ?? colorMap['orange']!

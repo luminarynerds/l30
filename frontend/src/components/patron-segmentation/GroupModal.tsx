@@ -51,7 +51,7 @@ export function GroupModal({ form, onChange, isEditing, isSaving, onSave, onClos
               value={form.name}
               onChange={(e) => onChange({ ...form, name: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.egBookClubMembers')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <div>
@@ -63,7 +63,7 @@ export function GroupModal({ form, onChange, isEditing, isSaving, onSave, onClos
               onChange={(e) => onChange({ ...form, description: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
               rows={2}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <div>
@@ -76,7 +76,7 @@ export function GroupModal({ form, onChange, isEditing, isSaving, onSave, onClos
               onChange={(e) => onChange({ ...form, max_members: e.target.value ? parseInt(e.target.value) : null })}
               placeholder={t('staffPatronSegmentation.leaveEmptyForUnlimited')}
               min={1}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -85,7 +85,7 @@ export function GroupModal({ form, onChange, isEditing, isSaving, onSave, onClos
               id="group-self-join"
               checked={form.allow_self_join}
               onChange={(e) => onChange({ ...form, allow_self_join: e.target.checked })}
-              className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+              className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
             />
             <label htmlFor="group-self-join" className="text-sm text-lsc-dark dark:text-lsc-cream">
               Allow patrons to join themselves
@@ -98,7 +98,7 @@ export function GroupModal({ form, onChange, isEditing, isSaving, onSave, onClos
                 id="group-active"
                 checked={form.is_active}
                 onChange={(e) => onChange({ ...form, is_active: e.target.checked })}
-                className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
               />
               <label htmlFor="group-active" className="text-sm text-lsc-dark dark:text-lsc-cream">
                 Active
@@ -116,7 +116,7 @@ export function GroupModal({ form, onChange, isEditing, isSaving, onSave, onClos
           <button
             onClick={onSave}
             disabled={isSaving || !form.name.trim()}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <Save className="w-4 h-4" />

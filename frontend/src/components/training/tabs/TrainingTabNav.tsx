@@ -111,9 +111,9 @@ export function TrainingTabNav({
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={clsx(
               'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
               isSelected
-                ? 'text-lsc-orange border-lsc-orange'
+                ? 'text-lsc-rose border-lsc-rose'
                 : 'text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent hover:text-lsc-dark dark:hover:text-lsc-cream',
             )}
           >

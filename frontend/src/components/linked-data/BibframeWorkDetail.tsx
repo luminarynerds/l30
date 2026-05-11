@@ -88,7 +88,7 @@ export default function BibframeWorkDetail({
   if (loading) {
     return (
       <div className={`flex items-center justify-center p-8 ${className}`}>
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         <span className="ml-2 text-lsc-dark dark:text-lsc-cream">Loading work details...</span>
       </div>
     )
@@ -105,7 +105,7 @@ export default function BibframeWorkDetail({
   return (
     <div className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange/80 px-6 py-6">
+      <div className="bg-gradient-to-r from-lsc-rose to-lsc-rose/80 px-6 py-6">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
@@ -148,7 +148,7 @@ export default function BibframeWorkDetail({
               onClick={() => setActiveTab(tab)}
               className={`px-6 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 activeTab === tab
-                  ? 'border-lsc-orange text-lsc-orange'
+                  ? 'border-lsc-rose text-lsc-rose'
                   : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >
@@ -194,7 +194,7 @@ export default function BibframeWorkDetail({
                           href={getAuthorityUrl('viaf', contributor.viaf_id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="ml-2 text-xs text-lsc-orange hover:underline"
+                          className="ml-2 text-xs text-lsc-rose hover:underline"
                         >
                           VIAF
                         </a>
@@ -216,7 +216,7 @@ export default function BibframeWorkDetail({
                   {work.subjects.map((subject) => (
                     <span
                       key={subject.id}
-                      className="px-3 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm"
+                      className="px-3 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-full text-sm"
                     >
                       {subject.label}
                       {subject.lcsh_id && (
@@ -322,14 +322,14 @@ export default function BibframeWorkDetail({
                   role={onInstanceClick ? "button" : undefined}
                   onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onInstanceClick?.(instance); } }}
                   onClick={() => onInstanceClick?.(instance)}
-                  className={`p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-orange/50 transition-colors ${
+                  className={`p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-rose/50 transition-colors ${
                     onInstanceClick ? 'cursor-pointer' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <BookOpen className="w-4 h-4 text-lsc-orange" />
+                        <BookOpen className="w-4 h-4 text-lsc-rose" />
                         <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                           {instance.title}
                         </span>

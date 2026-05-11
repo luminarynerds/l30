@@ -285,31 +285,31 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       {/* Reading Insights Link */}
       <a
         href="/my-reading-insights"
-        className="flex items-center gap-4 bg-gradient-to-r from-lsc-orange/5 to-purple-50 dark:from-lsc-orange/10 dark:to-purple-900/10 rounded-xl p-4 border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors group"
+        className="flex items-center gap-4 bg-gradient-to-r from-lsc-rose/5 to-purple-50 dark:from-lsc-rose/10 dark:to-purple-900/10 rounded-xl p-4 border border-lsc-rose/20 hover:border-lsc-rose/40 transition-colors group"
       >
-        <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-          <BarChart3 className="w-5 h-5 text-lsc-orange" />
+        <div className="w-10 h-10 rounded-xl bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+          <BarChart3 className="w-5 h-5 text-lsc-rose" />
         </div>
         <div className="flex-1">
-          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">My Reading Insights</h4>
+          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">My Reading Insights</h4>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.account.overviewSection.discoverTrendsAndPatternsIn')}</p>
         </div>
-        <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
+        <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />
       </a>
 
       {/* Reading Certificates Link */}
       <a
         href="/reading/certificates"
-        className="flex items-center gap-4 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-xl p-4 border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors group"
+        className="flex items-center gap-4 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-xl p-4 border border-lsc-rose/20 hover:border-lsc-rose/40 transition-colors group"
       >
-        <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-          <Award className="w-5 h-5 text-lsc-orange" />
+        <div className="w-10 h-10 rounded-xl bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+          <Award className="w-5 h-5 text-lsc-rose" />
         </div>
         <div className="flex-1">
-          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Reading Certificates</h4>
+          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">Reading Certificates</h4>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">View certificates earned from reading programs</p>
         </div>
-        <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
+        <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />
       </a>
 
       {/* Items Due Soon */}
@@ -321,7 +321,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           {activeCheckouts.length > 3 && onTabChange && (
             <button
               onClick={() => onTabChange('checkouts')}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 flex items-center gap-1"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 flex items-center gap-1"
             >
               View all
               <ChevronRight className="w-4 h-4" />
@@ -410,7 +410,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           {activeHolds.length > 3 && onTabChange && (
             <button
               onClick={() => onTabChange('holds')}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 flex items-center gap-1"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 flex items-center gap-1"
             >
               View all
               <ChevronRight className="w-4 h-4" />
@@ -508,10 +508,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
 
       {/* Helpful tip for new users */}
       {activeCheckouts.length === 0 && activeHolds.length === 0 && (
-        <div className="p-6 bg-gradient-to-r from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10 rounded-xl">
+        <div className="p-6 bg-gradient-to-r from-lsc-rose/5 to-sage/5 dark:from-lsc-rose/10 dark:to-sage/10 rounded-xl">
           <div className="flex items-start gap-4">
-            <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-lsc-orange" />
+            <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-lsc-rose/10 flex items-center justify-center">
+              <Sparkles className="w-6 h-6 text-lsc-rose" />
             </div>
             <div>
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -525,7 +525,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               </p>
               <a
                 href="/catalog"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 transition-colors"
               >
                 Browse Catalog
                 <ChevronRight className="w-4 h-4" />
@@ -538,12 +538,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       {/* Library card info - reassurance about expiration */}
       <div className="p-4 bg-earth-50/50 dark:bg-earth-800/10 border border-lsc-border/50 dark:border-earth-700/50 rounded-xl">
         <div className="flex items-start gap-3">
-          <IdCard className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+          <IdCard className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-sm font-medium text-earth-900 dark:text-lsc-orange-light/80">
+            <h4 className="text-sm font-medium text-earth-900 dark:text-lsc-rose-light/80">
               About your library card
             </h4>
-            <p className="text-sm text-earth-800 dark:text-lsc-orange-light mt-1">
+            <p className="text-sm text-earth-800 dark:text-lsc-rose-light mt-1">
               Library cards are valid for one year and can be renewed for free at any branch or online.
               We'll send you a reminder before it expires. Even if your card lapses, your holds,
               reading history, and account data are never lost - just renew to pick up where you left off.
@@ -564,7 +564,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               There are no silly questions at the library. Whether you need help finding a book,
               understanding your account, or using our digital resources, our staff love helping.
               Visit any service desk, call us, or{' '}
-              <a href="/faq" className="text-lsc-orange hover:underline">check our FAQ</a>.
+              <a href="/faq" className="text-lsc-rose hover:underline">check our FAQ</a>.
             </p>
           </div>
         </div>

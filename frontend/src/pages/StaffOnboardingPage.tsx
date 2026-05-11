@@ -38,7 +38,7 @@ export default function StaffOnboardingPage(): React.ReactElement {
     load()
   }, [])
 
-  const activeClass = 'px-4 py-2 text-sm font-medium border-b-2 border-lsc-orange text-lsc-orange'
+  const activeClass = 'px-4 py-2 text-sm font-medium border-b-2 border-lsc-rose text-lsc-rose'
   const inactiveClass = 'px-4 py-2 text-sm font-medium border-b-2 border-transparent text-earth-600 hover:text-earth-700'
 
   return (

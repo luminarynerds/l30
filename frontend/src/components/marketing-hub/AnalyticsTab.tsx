@@ -75,7 +75,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
             id={selectId}
             value={dateRange}
             onChange={(e) => setDateRange(Number(e.target.value) as DateRange)}
-            className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           >
             {RANGE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -94,7 +94,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
         >
           <Loader2
             aria-hidden="true"
-            className="w-6 h-6 motion-safe:animate-spin text-lsc-orange"
+            className="w-6 h-6 motion-safe:animate-spin text-lsc-rose"
           />
           <span className="sr-only">Loading analytics…</span>
         </div>
@@ -105,7 +105,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
         >
           <BarChart3
             aria-hidden="true"
-            className="w-12 h-12 text-lsc-orange mx-auto mb-4 opacity-50"
+            className="w-12 h-12 text-lsc-rose mx-auto mb-4 opacity-50"
           />
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
             No analytics yet
@@ -179,7 +179,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
                       return (
                         <div
                           key={point.date}
-                          className="flex-1 bg-lsc-orange/70 rounded-t"
+                          className="flex-1 bg-lsc-rose/70 rounded-t"
                           style={{ height: `${height}%` }}
                           title={label}
                           aria-label={label}
@@ -193,7 +193,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
                   <span>{trendPoints[trendPoints.length - 1]?.date}</span>
                 </div>
                 <details className="mt-4 text-sm">
-                  <summary className="cursor-pointer text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded">
+                  <summary className="cursor-pointer text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded">
                     View daily values
                   </summary>
                   <ul className="mt-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-1 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -216,7 +216,7 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
       <div className="flex justify-end pt-2">
         <Link
           to="/staff/marketing"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
         >
           <BarChart3 aria-hidden="true" className="w-4 h-4" />
           Open full analytics

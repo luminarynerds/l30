@@ -49,9 +49,9 @@ export default function LearningPathsPage() {
 
       {/* Registration prompt for unauthenticated users */}
       {!isAuthenticated && (
-        <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 border border-lsc-rose/30 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
+            <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-rose flex-shrink-0" />
             <p className="text-lsc-dark dark:text-lsc-cream">
               <span className="font-medium">{t('learningPaths.readyToStartALearning')}</span>{' '}
               <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learningPaths.registerForFreeToEnroll')}</span>
@@ -59,7 +59,7 @@ export default function LearningPathsPage() {
           </div>
           <Link
             to="/account"
-            className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
+            className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
           >
             Sign Up Free
           </Link>

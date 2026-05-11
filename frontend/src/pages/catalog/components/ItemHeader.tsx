@@ -143,7 +143,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
             by{' '}
             <Link
               to={`/catalog?q=${encodeURIComponent(item.author)}`}
-              className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="text-lsc-rose dark:text-lsc-rose-light hover:underline"
             >
               {item.author}
             </Link>
@@ -155,7 +155,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2">
             <Link
               to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-lsc-cream dark:bg-lsc-dark rounded-full text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-lsc-cream dark:bg-lsc-dark rounded-full text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
             >
               {item.series_name}
               {item.series_number && <span>#{item.series_number}</span>}
@@ -165,7 +165,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Badges row */}
         <div className="flex flex-wrap items-center gap-2 mt-3">
-          <span className="text-sm px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-full font-semibold flex items-center gap-1.5 border border-lsc-orange/30 dark:border-lsc-orange/40">
+          <span className="text-sm px-3 py-1.5 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full font-semibold flex items-center gap-1.5 border border-lsc-rose/30 dark:border-lsc-rose/40">
             {FORMAT_ICONS[item.item_type] ? (
               <span className="scale-[0.35] -my-2 -mx-0.5">
                 {FORMAT_ICONS[item.item_type]?.icon}
@@ -177,7 +177,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
             {statusConfig.label}
           </span>
           {item.is_large_print && (
-            <span className="text-sm px-3 py-1 bg-earth-50 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded-full font-medium">
+            <span className="text-sm px-3 py-1 bg-earth-50 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80 rounded-full font-medium">
               Large Print
             </span>
           )}
@@ -213,7 +213,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
             {hasLongDesc && (
               <button
                 onClick={() => setDescExpanded(!descExpanded)}
-                className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline mt-1 font-medium"
+                className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline mt-1 font-medium"
               >
                 {descExpanded ? 'Show less' : 'Read more'}
               </button>
@@ -306,7 +306,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
               <Link
                 key={index}
                 to={`/catalog?subject=${encodeURIComponent(subject)}`}
-                className="text-xs px-2.5 py-1.5 bg-lsc-cream/60 dark:bg-earth-800 text-lsc-dark/80 dark:text-lsc-cream/80 rounded-full border border-lsc-border dark:border-earth-700 hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors font-medium"
+                className="text-xs px-2.5 py-1.5 bg-lsc-cream/60 dark:bg-earth-800 text-lsc-dark/80 dark:text-lsc-cream/80 rounded-full border border-lsc-border dark:border-earth-700 hover:border-lsc-rose hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors font-medium"
               >
                 {subject}
               </Link>

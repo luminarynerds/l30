@@ -34,7 +34,7 @@ export default function YouthSubNav() {
                   className={clsx(
                     'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
                     isActive
-                      ? 'bg-lsc-orange text-white'
+                      ? 'bg-lsc-rose text-white'
                       : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700/50 hover:text-lsc-dark dark:hover:text-lsc-cream'
                   )}
                 >

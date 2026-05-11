@@ -41,9 +41,9 @@ function PreferenceChip({
     <button
       type="button"
       onClick={onToggle}
-      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
         isSelected
-          ? 'bg-lsc-orange text-white shadow-md'
+          ? 'bg-lsc-rose text-white shadow-md'
           : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600'
       }`}
       aria-pressed={isSelected}
@@ -100,8 +100,8 @@ export default function EventPreferencesModal({
           {/* Header */}
           <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 z-10">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-lsc-orange/20 rounded-xl">
-                <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <div className="p-2 bg-lsc-rose/20 rounded-xl">
+                <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
               </div>
               <div>
                 <h2
@@ -117,7 +117,7 @@ export default function EventPreferencesModal({
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               aria-label={t('aria.events.closePreferences')}
             >
               <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -211,7 +211,7 @@ export default function EventPreferencesModal({
             )}
             <button
               onClick={onClose}
-              className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+              className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
             >
               Done
             </button>

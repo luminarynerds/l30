@@ -81,7 +81,7 @@ export default function BookClubsPage(): React.ReactElement {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('placeholder.bookClubs.searchBookClubs')}
             aria-label={t('aria.bookClubs.searchBookClubs')}
-            className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -89,8 +89,8 @@ export default function BookClubsPage(): React.ReactElement {
             onClick={() => setSelectedGenre(null)}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
               !selectedGenre
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                ? 'bg-lsc-rose text-white'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
             }`}
           >
             <Filter className="w-4 h-4" />
@@ -102,8 +102,8 @@ export default function BookClubsPage(): React.ReactElement {
               onClick={() => setSelectedGenre(genre)}
               className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
                 selectedGenre === genre
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                  ? 'bg-lsc-rose text-white'
+                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
               }`}
             >
               {genre}
@@ -115,7 +115,7 @@ export default function BookClubsPage(): React.ReactElement {
       {/* Loading State */}
       {loading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       )}
 
@@ -125,7 +125,7 @@ export default function BookClubsPage(): React.ReactElement {
           <span className="text-red-700 dark:text-red-300 text-sm">{error}</span>
           <button
             onClick={() => { setError(null); setRetryKey(k => k + 1) }}
-            className="text-sm font-medium text-lsc-orange hover:underline ml-4 shrink-0"
+            className="text-sm font-medium text-lsc-rose hover:underline ml-4 shrink-0"
           >
             Try again
           </button>
@@ -139,9 +139,9 @@ export default function BookClubsPage(): React.ReactElement {
             <Link
               key={club.id}
               to={`/book-clubs/${club.id}`}
-              className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors"
+              className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors"
             >
-              <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
                 {club.name}
               </h3>
               {club.description && (
@@ -161,7 +161,7 @@ export default function BookClubsPage(): React.ReactElement {
                   </span>
                 )}
                 {club.next_meeting_date && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-lsc-orange font-medium">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-lsc-rose font-medium">
                     <BookOpen className="w-3.5 h-3.5" />
                     Next: {new Date(club.next_meeting_date).toLocaleDateString()}
                   </span>
@@ -194,8 +194,8 @@ export default function BookClubsPage(): React.ReactElement {
         </h2>
         <div className="grid sm:grid-cols-3 gap-6">
           <div className="text-center">
-            <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 flex items-center justify-center mx-auto mb-3">
-              <Search className="w-6 h-6 text-lsc-orange" />
+            <div className="w-12 h-12 rounded-xl bg-lsc-rose/10 flex items-center justify-center mx-auto mb-3">
+              <Search className="w-6 h-6 text-lsc-rose" />
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Browse & Join</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -203,8 +203,8 @@ export default function BookClubsPage(): React.ReactElement {
             </p>
           </div>
           <div className="text-center">
-            <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 flex items-center justify-center mx-auto mb-3">
-              <MessageCircle className="w-6 h-6 text-lsc-orange" />
+            <div className="w-12 h-12 rounded-xl bg-lsc-rose/10 flex items-center justify-center mx-auto mb-3">
+              <MessageCircle className="w-6 h-6 text-lsc-rose" />
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Discuss</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -212,8 +212,8 @@ export default function BookClubsPage(): React.ReactElement {
             </p>
           </div>
           <div className="text-center">
-            <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 flex items-center justify-center mx-auto mb-3">
-              <Calendar className="w-6 h-6 text-lsc-orange" />
+            <div className="w-12 h-12 rounded-xl bg-lsc-rose/10 flex items-center justify-center mx-auto mb-3">
+              <Calendar className="w-6 h-6 text-lsc-rose" />
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Meet</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

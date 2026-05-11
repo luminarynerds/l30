@@ -37,7 +37,7 @@ export const BookDropExceptionsPanel: React.FC<BookDropExceptionsPanelProps> = (
         <select
           value={filter}
           onChange={(e) => onFilterChange(e.target.value)}
-          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         >
           <option value="all">All Exception Types</option>
           {EXCEPTION_TYPES.map((t) => (
@@ -51,7 +51,7 @@ export const BookDropExceptionsPanel: React.FC<BookDropExceptionsPanelProps> = (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
           </div>
         ) : exceptions.length === 0 ? (
           <div className="p-8 text-center">
@@ -88,7 +88,7 @@ export const BookDropExceptionsPanel: React.FC<BookDropExceptionsPanelProps> = (
                 </div>
                 <button
                   onClick={() => onResolve(exception)}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
                 >
                   <CheckCircle className="w-4 h-4" />
                   Resolve

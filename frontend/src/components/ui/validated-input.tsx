@@ -134,7 +134,7 @@ export function ValidatedInput({
           className={cn(
             'w-full px-4 py-3 text-base border-2 rounded-lg',
             'bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream',
-            'focus:ring-2 focus:ring-lsc-orange focus:border-transparent',
+            'focus:ring-2 focus:ring-lsc-rose focus:border-transparent',
             'transition-all duration-200',
             displayError && 'border-red-500 dark:border-red-500 pr-10',
             showSuccess && 'border-green-500 dark:border-green-500 pr-10',
@@ -166,7 +166,7 @@ export function ValidatedInput({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded touch-manipulation focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded touch-manipulation focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (

@@ -227,7 +227,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                 fetchSessions()
                 fetchBypasses()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -259,7 +259,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
             <>
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                 </div>
               ) : stats ? (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -281,7 +281,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                       <Users className="w-4 h-4" />
                       <span className="text-xs font-semibold">Minor sessions</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                       {stats.active_minor_sessions}
                     </p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -382,7 +382,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                             : 'bg-earth-100 dark:bg-earth-700'
                         }`}>
                           {session.is_minor ? (
-                            <UserX className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                            <UserX className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                           ) : (
                             <Monitor className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                           )}
@@ -393,7 +393,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                               {session.workstation_id}
                             </span>
                             {session.is_minor && (
-                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light">
                                 Minor
                               </span>
                             )}
@@ -502,7 +502,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                 </div>
                 <button
                   onClick={handleGenerateReport}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   Generate Report

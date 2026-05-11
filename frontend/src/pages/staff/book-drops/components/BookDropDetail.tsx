@@ -52,7 +52,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 value={form.name}
                 onChange={(e) => onFormChange({ ...form, name: e.target.value })}
                 placeholder={t('placeholder.bookDropDetail.egMainEntranceBook')}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
             </div>
             <div>
@@ -64,7 +64,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 value={form.code}
                 onChange={(e) => onFormChange({ ...form, code: e.target.value.toUpperCase() })}
                 placeholder={t('placeholder.bookDropDetail.egBdmain')}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
             </div>
           </div>
@@ -79,7 +79,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 value={form.branch_location}
                 onChange={(e) => onFormChange({ ...form, branch_location: e.target.value })}
                 placeholder={t('placeholder.bookDropDetail.egMainLibrary')}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
             </div>
             <div>
@@ -91,7 +91,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 value={form.physical_location || ""}
                 onChange={(e) => onFormChange({ ...form, physical_location: e.target.value })}
                 placeholder={t('placeholder.bookDropDetail.egOutsideMainEntrance')}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
             </div>
           </div>
@@ -105,7 +105,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
               onChange={(e) => onFormChange({ ...form, description: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
               rows={2}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
             />
           </div>
 
@@ -117,7 +117,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
               <select
                 value={form.status || "active"}
                 onChange={(e) => onFormChange({ ...form, status: e.target.value as BookDropStatus })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               >
                 {BOOK_DROP_STATUSES.map((s) => (
                   <option key={s.value} value={s.value}>
@@ -142,7 +142,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 <select
                   value={form.backdate_mode}
                   onChange={(e) => onFormChange({ ...form, backdate_mode: e.target.value as BackdateMode })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 >
                   {BACKDATE_MODES.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -161,7 +161,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                     type="time"
                     value={form.backdate_fixed_time || ""}
                     onChange={(e) => onFormChange({ ...form, backdate_fixed_time: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
               )}
@@ -177,7 +177,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                     max="72"
                     value={form.backdate_hours || ""}
                     onChange={(e) => onFormChange(clean({ ...form, backdate_hours: parseInt(e.target.value) || undefined }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
               )}
@@ -193,7 +193,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                     max="7"
                     value={form.backdate_days || ""}
                     onChange={(e) => onFormChange(clean({ ...form, backdate_days: parseInt(e.target.value) || undefined }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
               )}
@@ -205,7 +205,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 id="exempt-fines"
                 checked={form.exempt_overnight_fines}
                 onChange={(e) => onFormChange({ ...form, exempt_overnight_fines: e.target.checked })}
-                className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
               />
               <label htmlFor="exempt-fines" className="text-sm text-lsc-dark dark:text-lsc-cream">
                 Exempt overnight fines for items returned to this book drop
@@ -227,7 +227,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                   type="time"
                   value={form.processing_start_time || ""}
                   onChange={(e) => onFormChange({ ...form, processing_start_time: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               <div>
@@ -238,7 +238,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                   type="time"
                   value={form.processing_end_time || ""}
                   onChange={(e) => onFormChange({ ...form, processing_end_time: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
             </div>
@@ -254,7 +254,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
           <button
             onClick={onSave}
             disabled={isSaving || !form.name.trim() || !form.code.trim() || !form.branch_location.trim()}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <Save className="w-4 h-4" />

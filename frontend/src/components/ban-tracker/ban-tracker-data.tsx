@@ -114,7 +114,7 @@ export function getBanTypeBadge(banType: string): { label: string; className: st
     case 'pending':
       return {
         label: 'Pending',
-        className: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+        className: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light',
       }
     default:
       return {
@@ -157,7 +157,7 @@ export function banTypeBadgeClasses(type: string): string {
 export function targetLevelBadgeClasses(level: string): string {
   switch (level) {
     case 'federal':
-      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
     case 'state':
       return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
     case 'local':

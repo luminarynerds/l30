@@ -44,7 +44,7 @@ export default function SurveyPage() {
         </div>
       ) : !survey ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow border border-lsc-border dark:border-earth-700 p-12 flex items-center justify-center">
-          <span className="motion-safe:animate-spin h-6 w-6 border-2 border-lsc-orange/40 border-t-lsc-orange rounded-full" />
+          <span className="motion-safe:animate-spin h-6 w-6 border-2 border-lsc-rose/40 border-t-lsc-rose rounded-full" />
         </div>
       ) : (
         <SurveyRenderer

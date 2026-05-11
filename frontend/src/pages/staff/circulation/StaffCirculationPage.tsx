@@ -203,7 +203,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 }}
                 className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeTab === tab.id
-                    ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
+                    ? "bg-lsc-white dark:bg-earth-800 text-lsc-rose shadow-sm"
                     : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-white/50 dark:hover:bg-earth-800/30"
                 }`}
               >

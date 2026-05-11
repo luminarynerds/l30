@@ -77,7 +77,7 @@ export default function CollectionHubPage() {
     <AdminShell
       title="Collection Hub"
       subtitle={`${totalItems} items across ${enabledCategories.length} categories`}
-      icon={<Library className="w-7 h-7 text-lsc-orange" />}
+      icon={<Library className="w-7 h-7 text-lsc-rose" />}
     >
       <UnifiedCollectionSearch />
       <div>
@@ -87,7 +87,7 @@ export default function CollectionHubPage() {
               return (
                 <div key={category.title} className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
                   <button type="button" onClick={() => toggleCategory(category.title)} className="w-full px-5 py-4 flex items-center gap-3 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors text-left" aria-expanded={isOpen}>
-                    <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 p-2 rounded-lg flex-shrink-0"><Library className="w-5 h-5 text-lsc-orange" /></div>
+                    <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 p-2 rounded-lg flex-shrink-0"><Library className="w-5 h-5 text-lsc-rose" /></div>
                     <div className="min-w-0 flex-1">
                       <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{category.title}</h2>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{category.items.length} item{category.items.length !== 1 ? "s" : ""}</p>
@@ -98,8 +98,8 @@ export default function CollectionHubPage() {
                     <ul className="border-t border-lsc-border dark:border-earth-700 divide-y divide-lsc-border/50 dark:divide-earth-700/50">
                       {category.items.map((item) => { const Icon = item.icon; return (
                         <li key={item.path}><Link to={item.path} className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group">
-                          <div className="flex items-center gap-3 min-w-0"><Icon className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" /><div className="min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">{item.label}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">{item.description}</p></div></div>
-                          <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange flex-shrink-0 ml-2 transition-colors" />
+                          <div className="flex items-center gap-3 min-w-0"><Icon className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" /><div className="min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">{item.label}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">{item.description}</p></div></div>
+                          <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose flex-shrink-0 ml-2 transition-colors" />
                         </Link></li>
                       ); })}
                     </ul>

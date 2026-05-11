@@ -72,7 +72,7 @@ function FollowupItem({
         {!expanded && (
           <button
             onClick={() => setExpanded(true)}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 whitespace-nowrap"
+            className="flex items-center gap-2 px-3 py-1.5 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 whitespace-nowrap"
           >
             <CheckCircle className="w-4 h-4" />
             Complete Follow-up
@@ -138,7 +138,7 @@ export function FeedbackFollowupTab() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 animate-spin text-lsc-rose" />
       </div>
     );
   }

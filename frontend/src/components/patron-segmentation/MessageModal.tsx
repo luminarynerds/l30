@@ -51,7 +51,7 @@ export function MessageModal({ selectedGroup, form, onChange, isSaving, onSend, 
               value={form.subject}
               onChange={(e) => onChange({ ...form, subject: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.messageSubject')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <div>
@@ -63,7 +63,7 @@ export function MessageModal({ selectedGroup, form, onChange, isSaving, onSend, 
               onChange={(e) => onChange({ ...form, message: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.yourMessage')}
               rows={5}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
         </div>
@@ -77,7 +77,7 @@ export function MessageModal({ selectedGroup, form, onChange, isSaving, onSend, 
           <button
             onClick={onSend}
             disabled={isSaving || !form.subject.trim() || !form.message.trim()}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <Mail className="w-4 h-4" />

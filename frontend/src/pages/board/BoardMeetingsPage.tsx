@@ -260,7 +260,7 @@ export default function BoardMeetingsPage() {
           </div>
         )}
         {meeting.is_virtual && meeting.virtual_meeting_url && (
-          <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light">
+          <div className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light">
             <Video className="h-4 w-4" />
             <a
               href={meeting.virtual_meeting_url}
@@ -321,7 +321,7 @@ export default function BoardMeetingsPage() {
           <a
             href={`${API_BASE}/board/meetings/calendar.ics`}
             title="Subscribe to calendar feed"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
           >
             <Calendar className="h-4 w-4" />
             <span className="sr-only sm:not-sr-only">iCal</span>
@@ -329,7 +329,7 @@ export default function BoardMeetingsPage() {
           <a
             href={`${API_BASE}/board/meetings/feed.xml`}
             title="RSS feed"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
           >
             <Rss className="h-4 w-4" />
             <span className="sr-only sm:not-sr-only">RSS</span>
@@ -451,7 +451,7 @@ export default function BoardMeetingsPage() {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/90">{error}</p>
           <button
             onClick={() => { setError(null); window.location.reload(); }}
-            className="mt-4 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="mt-4 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
           >
             Try Again
           </button>

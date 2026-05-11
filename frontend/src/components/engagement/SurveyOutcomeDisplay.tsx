@@ -72,8 +72,8 @@ function OutcomeCard({
 
   if (outcome_type === 'badge_awarded') {
     return (
-      <div className="flex items-start gap-3 p-4 rounded-xl bg-lsc-orange/10 border border-lsc-orange">
-        <Award className="w-6 h-6 text-lsc-orange shrink-0" />
+      <div className="flex items-start gap-3 p-4 rounded-xl bg-lsc-rose/10 border border-lsc-rose">
+        <Award className="w-6 h-6 text-lsc-rose shrink-0" />
         <div>
           <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Badge earned
@@ -89,7 +89,7 @@ function OutcomeCard({
   if (outcome_type === 'civic_email_sent') {
     return (
       <div className="flex items-start gap-3 p-4 rounded-xl bg-lsc-cream dark:bg-earth-900 border border-lsc-border dark:border-earth-700">
-        <Heart className="w-6 h-6 text-lsc-orange shrink-0" />
+        <Heart className="w-6 h-6 text-lsc-rose shrink-0" />
         <div className="flex-1">
           <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             We've sent you a link to get involved
@@ -102,7 +102,7 @@ function OutcomeCard({
               href={target}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1 inline-flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+              className="mt-1 inline-flex items-center gap-1 text-sm text-lsc-rose hover:underline"
             >
               Open now <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -115,7 +115,7 @@ function OutcomeCard({
   if (outcome_type === 'peer_tip_shown') {
     return (
       <div className="flex items-start gap-3 p-4 rounded-xl bg-lsc-cream dark:bg-earth-900 border border-lsc-border dark:border-earth-700">
-        <Lightbulb className="w-6 h-6 text-lsc-orange shrink-0" />
+        <Lightbulb className="w-6 h-6 text-lsc-rose shrink-0" />
         <div>
           <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             A tip from your peers
@@ -131,7 +131,7 @@ function OutcomeCard({
   if (outcome_type === 'remedial_lesson_queued') {
     return (
       <div className="flex items-start gap-3 p-4 rounded-xl bg-lsc-cream dark:bg-earth-900 border border-lsc-border dark:border-earth-700">
-        <Lightbulb className="w-6 h-6 text-lsc-orange shrink-0" />
+        <Lightbulb className="w-6 h-6 text-lsc-rose shrink-0" />
         <div>
           <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             A short refresher is ready
@@ -159,9 +159,9 @@ function Banner({
 }) {
   const cls =
     tone === 'warn'
-      ? 'bg-lsc-cream dark:bg-earth-900 border-lsc-orange'
+      ? 'bg-lsc-cream dark:bg-earth-900 border-lsc-rose'
       : tone === 'info'
-      ? 'bg-lsc-orange/10 border-lsc-orange'
+      ? 'bg-lsc-rose/10 border-lsc-rose'
       : 'bg-lsc-cream dark:bg-earth-900 border-lsc-border dark:border-earth-700'
   return (
     <div

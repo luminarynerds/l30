@@ -136,7 +136,7 @@ function ApplicationsTab() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -257,7 +257,7 @@ function ApplicationsTab() {
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   placeholder="Provide a reason for the rejection..."
                 />
               </div>
@@ -290,7 +290,7 @@ function RosterTab() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -378,7 +378,7 @@ export default function StaffVolunteerManagementPage(): React.ReactElement {
           title="Pending Applications"
           value={overview?.pending_applications ?? 0}
           icon={ClipboardList}
-          color="bg-lsc-orange"
+          color="bg-lsc-rose"
         />
         <StatCard
           title="Hours This Month"
@@ -396,7 +396,7 @@ export default function StaffVolunteerManagementPage(): React.ReactElement {
               onClick={() => setActiveTab(key)}
               className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition-colors ${
                 activeTab === key
-                  ? 'text-lsc-orange border-b-2 border-lsc-orange'
+                  ? 'text-lsc-rose border-b-2 border-lsc-rose'
                   : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >

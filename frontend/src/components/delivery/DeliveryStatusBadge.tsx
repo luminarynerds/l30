@@ -23,12 +23,12 @@ export function DeliveryProgressBar({ status }: { status: string }) {
           <div
             className={`h-2 flex-1 rounded-full transition-colors ${
               idx <= currentIndex
-                ? 'bg-lsc-orange'
+                ? 'bg-lsc-rose'
                 : 'bg-lsc-border dark:bg-earth-700'
             }`}
           />
           {idx < steps.length - 1 && (
-            <div className={`w-2 h-2 rounded-full mx-0.5 ${idx < currentIndex ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700'}`} />
+            <div className={`w-2 h-2 rounded-full mx-0.5 ${idx < currentIndex ? 'bg-lsc-rose' : 'bg-lsc-border dark:bg-earth-700'}`} />
           )}
         </div>
       ))}

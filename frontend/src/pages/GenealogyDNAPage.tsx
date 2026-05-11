@@ -37,7 +37,7 @@ const TESTING_COMPANIES = [
 
 const RELATIONSHIP_RANGES: Record<string, { cm: string; desc: string; color: string }> = {
   'Parent/Child': { cm: '~3,400–3,900 cM', desc: 'Parent, child, or identical twin', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' },
-  'Full Sibling': { cm: '~2,300–3,900 cM', desc: 'Full sibling', color: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light' },
+  'Full Sibling': { cm: '~2,300–3,900 cM', desc: 'Full sibling', color: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light' },
   '1st Cousin': { cm: '~550–1,200 cM', desc: 'First cousin or grandparent/grandchild', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' },
   '2nd Cousin': { cm: '~200–650 cM', desc: 'Second cousin or great-grandparent', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
   '3rd Cousin': { cm: '~50–200 cM', desc: 'Third cousin or more distant', color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' },
@@ -104,7 +104,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
   function getMatchStrength(cM: number | null): { label: string; color: string } {
     if (!cM) return { label: 'Unknown', color: 'text-lsc-dark/70 dark:text-lsc-cream/70' }
     if (cM >= 2000) return { label: 'Very Close', color: 'text-purple-600 dark:text-purple-400' }
-    if (cM >= 900) return { label: 'Close', color: 'text-lsc-orange dark:text-lsc-orange-light' }
+    if (cM >= 900) return { label: 'Close', color: 'text-lsc-rose dark:text-lsc-rose-light' }
     if (cM >= 400) return { label: 'Moderate', color: 'text-green-600 dark:text-green-400' }
     if (cM >= 100) return { label: 'Distant', color: 'text-amber-600 dark:text-amber-400' }
     return { label: 'Very Distant', color: 'text-red-600 dark:text-red-400' }
@@ -499,7 +499,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
               className="block p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="font-medium text-sm text-lsc-orange dark:text-lsc-orange-light">{db.name}</span>
+                <span className="font-medium text-sm text-lsc-rose dark:text-lsc-rose-light">{db.name}</span>
                 <ExternalLink className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               </div>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{db.desc}</p>

@@ -341,8 +341,8 @@ export function CoursesTab(): React.ReactElement {
   const getStatusBadge = (course: CourseProgress) => {
     const status = getTrainingStatus(course);
     const styles = {
-      completed: 'bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-cream/70',
-      in_progress: 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light',
+      completed: 'bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-rose dark:text-lsc-cream/70',
+      in_progress: 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light',
       not_started: 'bg-lsc-cream dark:bg-lsc-brown/50 text-lsc-dark/70 dark:text-lsc-cream/70',
       overdue: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
     };
@@ -492,7 +492,7 @@ export function CoursesTab(): React.ReactElement {
       {isLoading ? (
         <tr>
           <td colSpan={5} className="px-4 py-12 text-center">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light mx-auto" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light mx-auto" />
           </td>
         </tr>
       ) : rows.length === 0 ? (
@@ -525,17 +525,17 @@ export function CoursesTab(): React.ReactElement {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overall Completion</p>
-              <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">
+              <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light mt-1">
                 {isLoading ? '-' : `${kpis.completionRate}%`}
               </p>
             </div>
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
           </div>
           <div className="mt-3 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
             <div
-              className="h-full bg-lsc-orange dark:bg-sage-400 rounded-full transition-all duration-500"
+              className="h-full bg-lsc-rose dark:bg-sage-400 rounded-full transition-all duration-500"
               style={{ width: `${kpis.completionRate}%` }}
             />
           </div>
@@ -578,7 +578,7 @@ export function CoursesTab(): React.ReactElement {
                 className={clsx(
                   'text-3xl font-bold mt-1',
                   kpis.dueSoonCount > 0
-                    ? 'text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'text-lsc-rose dark:text-lsc-rose-light'
                     : 'text-lsc-dark dark:text-lsc-cream',
                 )}
               >
@@ -595,7 +595,7 @@ export function CoursesTab(): React.ReactElement {
                 className={clsx(
                   'w-5 h-5',
                   kpis.dueSoonCount > 0
-                    ? 'text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'text-lsc-rose dark:text-lsc-rose-light'
                     : 'text-lsc-dark/70 dark:text-lsc-cream/70',
                 )}
               />
@@ -625,7 +625,7 @@ export function CoursesTab(): React.ReactElement {
       {alerts.length > 0 && (
         <div className="space-y-3">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             Action Required
           </h2>
           <div className="space-y-2">
@@ -643,7 +643,7 @@ export function CoursesTab(): React.ReactElement {
                   {alert.type === 'overdue' ? (
                     <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
                   ) : (
-                    <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                    <Clock aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                   )}
                   <div>
                     <p
@@ -651,7 +651,7 @@ export function CoursesTab(): React.ReactElement {
                         'font-medium',
                         alert.type === 'overdue'
                           ? 'text-red-800 dark:text-red-200'
-                          : 'text-lsc-dark dark:text-lsc-orange-light/50',
+                          : 'text-lsc-dark dark:text-lsc-rose-light/50',
                       )}
                     >
                       {alert.courseTitle}
@@ -661,7 +661,7 @@ export function CoursesTab(): React.ReactElement {
                         'text-sm',
                         alert.type === 'overdue'
                           ? 'text-red-600 dark:text-red-300'
-                          : 'text-lsc-orange dark:text-lsc-orange-light',
+                          : 'text-lsc-rose dark:text-lsc-rose-light',
                       )}
                     >
                       {alert.message}
@@ -675,7 +675,7 @@ export function CoursesTab(): React.ReactElement {
                       'px-3 py-1.5 text-sm font-medium rounded-xl transition-colors',
                       alert.type === 'overdue'
                         ? 'bg-red-600 hover:bg-red-700 text-white'
-                        : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white',
+                        : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white',
                     )}
                   >
                     Resume
@@ -710,7 +710,7 @@ export function CoursesTab(): React.ReactElement {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label={t('aria.staffTrainingDashboard.searchTrainings')}
-                className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -723,7 +723,7 @@ export function CoursesTab(): React.ReactElement {
                 aria-label={t('aria.acquisition.filterByStatus')}
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-                className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="all">All Status</option>
                 <option value="completed">Completed</option>
@@ -771,7 +771,7 @@ export function CoursesTab(): React.ReactElement {
         <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
           <BookOpen
             aria-hidden="true"
-            className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light"
+            className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light"
           />
           <h2
             id="recommended-trainings-heading"
@@ -793,19 +793,19 @@ export function CoursesTab(): React.ReactElement {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-          <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <BarChart3 className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           Completion Timeline
         </h2>
         {isLoading ? (
           <div className="h-32 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
           </div>
         ) : (
           <div className="flex items-end justify-between gap-2 h-32">
             {completionTimeline.map((month, index) => (
               <div key={index} className="flex-1 flex flex-col items-center">
                 <div
-                  className="w-full max-w-[40px] bg-lsc-orange dark:bg-sage-400 rounded-t transition-all hover:bg-lsc-orange dark:hover:bg-sage-300"
+                  className="w-full max-w-[40px] bg-lsc-rose dark:bg-sage-400 rounded-t transition-all hover:bg-lsc-rose dark:hover:bg-sage-300"
                   style={{
                     height: month.count > 0 ? `${(month.count / maxCount) * 80 + 20}%` : '4px',
                     minHeight: month.count > 0 ? '20px' : '4px',
@@ -814,7 +814,7 @@ export function CoursesTab(): React.ReactElement {
                 />
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 text-center">{month.label}</p>
                 {month.count > 0 && (
-                  <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">{month.count}</p>
+                  <p className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">{month.count}</p>
                 )}
               </div>
             ))}
@@ -826,7 +826,7 @@ export function CoursesTab(): React.ReactElement {
               className="motion-safe:transition-opacity"
               aria-label={`Hours of training completed: ${stats.hoursLabel}`}
             >
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                 {stats.hoursLabel}
               </p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -841,7 +841,7 @@ export function CoursesTab(): React.ReactElement {
                   : `Certifications earned: ${certCountDisplay}`
               }
             >
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                 {certCountDisplay}
               </p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -856,7 +856,7 @@ export function CoursesTab(): React.ReactElement {
                   : `Skills covered: ${skillsCoveredDisplay}`
               }
             >
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                 {skillsCoveredDisplay}
               </p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Skills covered</p>
@@ -868,12 +868,12 @@ export function CoursesTab(): React.ReactElement {
       {/* Available Courses */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-          <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           Available Courses
         </h2>
         {allCoursesLoading ? (
           <div className="h-32 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : availableCourses.length === 0 ? (
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">
@@ -884,7 +884,7 @@ export function CoursesTab(): React.ReactElement {
             {availableCourses.map((course: CourseListItem) => (
               <div
                 key={course.id}
-                className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 hover:border-earth-400 dark:hover:border-lsc-orange transition-colors"
+                className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 hover:border-earth-400 dark:hover:border-lsc-rose transition-colors"
               >
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{course.title}</h3>
                 <p
@@ -900,7 +900,7 @@ export function CoursesTab(): React.ReactElement {
                 <button
                   onClick={() => enrollMutation.mutate(course.id)}
                   disabled={enrollMutation.isPending}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl font-medium text-sm transition-colors"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose text-white rounded-xl font-medium text-sm transition-colors"
                 >
                   <Plus aria-hidden="true" className="w-4 h-4" />
                   Enroll Now

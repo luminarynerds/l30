@@ -17,7 +17,7 @@ import { t } from '@/i18n'
 export default function StaffCatalogingPage(): React.ReactElement {
   const cataloging = useStaffCataloging()
 
-  if (cataloging.authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (cataloging.authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
   if (!cataloging.user || cataloging.user.role === "patron") return <></>
 
   return (
@@ -28,7 +28,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
               token={cataloging.token}
               onImportComplete={() => cataloging.handleSearch(1)}
             />
-            <button onClick={cataloging.openAddForm} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
+            <button onClick={cataloging.openAddForm} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors">
               <Plus aria-hidden="true" className="w-4 h-4" />Add Item
             </button>
           </div>
@@ -45,9 +45,9 @@ export default function StaffCatalogingPage(): React.ReactElement {
               <input type="text" value={cataloging.searchQuery} onChange={(e) => cataloging.setSearchQuery(e.target.value)}
                 placeholder={t('placeholder.staffCataloging.searchByTitleAuthor')}
                 aria-label={t('aria.staffCataloging.searchByTitleAuthorIsbn')}
-                className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:outline-none" />
+                className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:outline-none" />
               <button type="submit" disabled={cataloging.isSearching}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">
+                className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">
                 {cataloging.isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
                 Search
               </button>

@@ -19,7 +19,7 @@ export function RecentlyViewed({ courses }: RecentlyViewedProps) {
       </h2>
       <div className="flex gap-3 overflow-x-auto pb-2">
         {courses.map(course => (
-          <Link key={course.id} to={`/learn/course/${course.id}`} className="flex-shrink-0 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors">
+          <Link key={course.id} to={`/learn/course/${course.id}`} className="flex-shrink-0 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors">
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream whitespace-nowrap">{course.title}</span>
           </Link>
         ))}

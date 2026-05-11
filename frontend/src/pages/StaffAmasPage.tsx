@@ -73,7 +73,7 @@ function SessionRow({ session, onDelete, onTransition, onEdit }: {
           {session.status === 'upcoming' && (
             <button
               onClick={() => onEdit(session)}
-              className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               title="Edit"
               aria-label="Edit session"
             >
@@ -171,7 +171,7 @@ export default function StaffAmasPage(): React.ReactElement {
         </div>
         <button
           onClick={() => setShowCreate(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
           aria-label={t('aria.staffAmas.createNewAmaSession')}
         >
           <Plus className="w-4 h-4" />
@@ -189,10 +189,10 @@ export default function StaffAmasPage(): React.ReactElement {
           <button
             key={opt.label}
             onClick={() => setStatusFilter(opt.value)}
-            className={`px-3 py-1 text-xs rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+            className={`px-3 py-1 text-xs rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
               statusFilter === opt.value
-                ? 'bg-lsc-orange text-white border-lsc-orange'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                ? 'bg-lsc-rose text-white border-lsc-rose'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
             }`}
           >
             {opt.label}
@@ -202,7 +202,7 @@ export default function StaffAmasPage(): React.ReactElement {
 
       {isLoading ? (
         <div className="flex justify-center py-16" role="status" aria-label={t('aria.staffAmas.loadingSessions')}>
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : sessions.length === 0 ? (
         <div className="text-center py-16 text-earth-600 dark:text-earth-400">

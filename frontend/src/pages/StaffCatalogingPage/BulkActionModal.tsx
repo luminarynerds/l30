@@ -47,7 +47,7 @@ const BulkActionModal: React.FC<BulkActionModalProps> = ({
               id="bulk-status"
               value={value}
               onChange={(e) => onChange(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               autoFocus
             >
               <option value="">Select a status...</option>
@@ -67,7 +67,7 @@ const BulkActionModal: React.FC<BulkActionModalProps> = ({
               value={value}
               onChange={(e) => onChange(e.target.value)}
               placeholder={t('placeholder.bulkActionModal.egMainLibraryChildrens')}
-              className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               maxLength={100}
               autoFocus
             />
@@ -84,7 +84,7 @@ const BulkActionModal: React.FC<BulkActionModalProps> = ({
           <button
             onClick={onSubmit}
             disabled={!value.trim() || isUpdating}
-            className="px-4 py-2 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white font-medium flex items-center gap-2 transition-colors"
+            className="px-4 py-2 rounded-xl bg-lsc-rose hover:bg-lsc-rose/90 disabled:opacity-50 text-white font-medium flex items-center gap-2 transition-colors"
           >
             {isUpdating ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />}
             Apply

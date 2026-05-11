@@ -81,10 +81,10 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
       <div>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl"><Library className="w-6 h-6 text-lsc-orange" /></div>
+            <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl"><Library className="w-6 h-6 text-lsc-rose" /></div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Comic Cataloging</h1>
           </div>
-          <button onClick={() => { setSeriesForm({ title: '', publisher: '', comic_format: 'single_issue', is_ongoing: true, genres: [], characters: [] }); setGenresInput(''); setCharsInput(''); setShowAddSeries(true) }} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm">
+          <button onClick={() => { setSeriesForm({ title: '', publisher: '', comic_format: 'single_issue', is_ongoing: true, genres: [], characters: [] }); setGenresInput(''); setCharsInput(''); setShowAddSeries(true) }} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm">
             <Plus className="w-4 h-4" /> Add Series
           </button>
         </div>
@@ -94,7 +94,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
           <div className="lg:col-span-1">
             <h2 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-wider mb-3">Series ({seriesList?.length || 0})</h2>
             {isLoading ? (
-              <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
+              <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" /></div>
             ) : !seriesList?.length ? (
               <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/60 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                 <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-50" /><p className="text-sm">No series yet</p>
@@ -102,7 +102,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
             ) : (
               <div className="space-y-2">
                 {seriesList.map(s => (
-                  <button key={s.id} onClick={() => setSelectedSeriesId(s.id)} className={`w-full text-left p-3 rounded-xl border transition-colors ${selectedSeriesId === s.id ? 'bg-lsc-orange/10 border-lsc-orange dark:bg-lsc-orange/20' : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'}`}>
+                  <button key={s.id} onClick={() => setSelectedSeriesId(s.id)} className={`w-full text-left p-3 rounded-xl border transition-colors ${selectedSeriesId === s.id ? 'bg-lsc-rose/10 border-lsc-rose dark:bg-lsc-rose/20' : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'}`}>
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{s.title}</h3>
@@ -144,7 +144,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
 
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Issues ({issues?.length || 0})</h3>
-                  <button onClick={() => { setIssueForm({ issue_number: '', catalog_item_id: '', issue_title: '', page_count: '' }); setShowAddIssue(true) }} className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90">
+                  <button onClick={() => { setIssueForm({ issue_number: '', catalog_item_id: '', issue_title: '', page_count: '' }); setShowAddIssue(true) }} className="flex items-center gap-2 px-3 py-1.5 bg-lsc-rose text-white rounded-lg text-sm hover:bg-lsc-rose/90">
                     <Plus className="w-3.5 h-3.5" /> Quick Add Issue
                   </button>
                 </div>
@@ -196,7 +196,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                 <div><label className={labelCls}>Description</label><textarea value={seriesForm.description || ''} onChange={e => setSeriesForm({...seriesForm, description: e.target.value})} rows={2} className={inputCls} /></div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowAddSeries(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
-                  <button type="submit" disabled={createSeriesMut.isPending} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50">{createSeriesMut.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create'}</button>
+                  <button type="submit" disabled={createSeriesMut.isPending} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">{createSeriesMut.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create'}</button>
                 </div>
               </form>
             </div>
@@ -220,7 +220,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                 <div><label className={labelCls}>Page Count</label><input type="number" value={issueForm.page_count} onChange={e => setIssueForm({...issueForm, page_count: e.target.value})} className={inputCls} /></div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowAddIssue(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
-                  <button type="submit" disabled={addIssueMut.isPending} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50">{addIssueMut.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add'}</button>
+                  <button type="submit" disabled={addIssueMut.isPending} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">{addIssueMut.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add'}</button>
                 </div>
               </form>
             </div>

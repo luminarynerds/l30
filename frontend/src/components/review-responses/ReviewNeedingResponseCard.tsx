@@ -25,7 +25,7 @@ export function ReviewNeedingResponseCard({
                 {REVIEW_TYPE_LABELS[review.review_type]}
               </span>
               {review.response_count > 0 && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light">
                   {review.response_count} response{review.response_count !== 1 ? 's' : ''}
                 </span>
               )}
@@ -60,7 +60,7 @@ export function ReviewNeedingResponseCard({
           <div className="flex-1" />
           <button
             onClick={onCompose}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
           >
             <Send className="w-4 h-4" />
             Compose Response

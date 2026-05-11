@@ -77,13 +77,13 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
     <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Tag className="w-5 h-5 text-lsc-orange" />
+          <Tag className="w-5 h-5 text-lsc-rose" />
           Tags
         </h3>
         <div className="relative">
           <button
             onClick={() => setShowDropdown(!showDropdown)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-rose hover:bg-lsc-rose/10 rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add Tag
@@ -98,7 +98,7 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   autoFocus
-                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                  className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/50"
                 />
               </div>
               <div className="max-h-48 overflow-y-auto">
@@ -135,7 +135,7 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
 
       {isLoadingCurrent ? (
         <div className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : currentTags.length === 0 ? (
         <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">

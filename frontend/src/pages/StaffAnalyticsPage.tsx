@@ -207,7 +207,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
               showFilters
-                ? "bg-lsc-orange text-white"
+                ? "bg-lsc-rose text-white"
                 : "text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
             }`}
           >
@@ -265,7 +265,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
                 <button
                   key={preset.days}
                   onClick={() => applyPreset(preset.days)}
-                  className="px-3 py-1 text-sm font-medium rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange hover:text-white transition-colors"
+                  className="px-3 py-1 text-sm font-medium rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose hover:text-white transition-colors"
                 >
                   {preset.label}
                 </button>
@@ -286,7 +286,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-3 font-medium whitespace-nowrap transition-colors border-b-2 ${
                   activeTab === tab.id
-                    ? "border-lsc-orange text-lsc-orange"
+                    ? "border-lsc-rose text-lsc-rose"
                     : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 }`}
               >

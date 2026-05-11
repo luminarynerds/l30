@@ -117,7 +117,7 @@ export default function StreamingReportsPage() {
               <button
                 onClick={fetchReport}
                 disabled={loading}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange-dark disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose-dark disabled:opacity-50 flex items-center gap-2"
               >
                 {loading ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -144,7 +144,7 @@ export default function StreamingReportsPage() {
       <div className="max-w-7xl mx-auto px-4 py-6">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : report ? (
           <div className="space-y-6">

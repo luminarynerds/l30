@@ -16,7 +16,7 @@ export function StatCard({ label, value, icon: Icon, sublabel, color }: {
           {sublabel && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{sublabel}</p>}
         </div>
         <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <Icon className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         </div>
       </div>
     </div>
@@ -25,7 +25,7 @@ export function StatCard({ label, value, icon: Icon, sublabel, color }: {
 
 export function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
   const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0
-  const color = pct >= 100 ? 'bg-green-500' : pct >= 50 ? 'bg-lsc-orange' : 'bg-amber-500'
+  const color = pct >= 100 ? 'bg-green-500' : pct >= 50 ? 'bg-lsc-rose' : 'bg-amber-500'
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-sm">

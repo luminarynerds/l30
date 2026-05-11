@@ -49,7 +49,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   const variantStyles = {
     default: 'bg-cream dark:bg-earth-800',
     calm: 'bg-sage/10 dark:bg-sage/5',
-    encouraging: 'bg-gradient-to-br from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10',
+    encouraging: 'bg-gradient-to-br from-lsc-rose/5 to-sage/5 dark:from-lsc-rose/10 dark:to-sage/10',
   }
 
   return (
@@ -80,7 +80,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       {(actionLabel && actionHref) && (
         <a
           href={actionHref}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
         >
           {actionLabel}
           <ArrowRight className="w-4 h-4" />
@@ -89,7 +89,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       {(actionLabel && onAction) && (
         <button
           onClick={onAction}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
         >
           {actionLabel}
           <ArrowRight className="w-4 h-4" />

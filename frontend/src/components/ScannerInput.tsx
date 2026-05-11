@@ -131,13 +131,13 @@ export function ScannerInput({
             autoFocus={autoFocus}
             autoComplete="off"
             disabled={disabled}
-            className={`w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange disabled:opacity-50 transition-all min-h-[44px] ${flashClass}`}
+            className={`w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose disabled:opacity-50 transition-all min-h-[44px] ${flashClass}`}
           />
         </div>
         <button
           type="submit"
           disabled={disabled || !value.trim()}
-          className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px]"
+          className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px]"
         >
           <ScanLine className="w-4 h-4" aria-hidden="true" />
           Scan

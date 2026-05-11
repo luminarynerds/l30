@@ -100,21 +100,21 @@ function LeaderboardCard({
       onClick={onSelect}
       className={`w-full text-left p-4 rounded-xl border transition-colors min-h-[44px] ${
         isSelected
-          ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 border-lsc-orange'
-          : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+          ? 'bg-lsc-rose/10 dark:bg-lsc-rose/20 border-lsc-rose'
+          : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
       }`}
     >
       <div className="flex items-start gap-3">
         <Trophy
           className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
-            isSelected ? 'text-lsc-orange' : 'text-earth-400 dark:text-earth-500'
+            isSelected ? 'text-lsc-rose' : 'text-earth-400 dark:text-earth-500'
           }`}
           aria-hidden="true"
         />
         <div className="flex-1 min-w-0">
           <h3 className={`font-medium truncate ${
             isSelected
-              ? 'text-lsc-orange dark:text-lsc-orange-light'
+              ? 'text-lsc-rose dark:text-lsc-rose-light'
               : 'text-lsc-dark dark:text-lsc-cream'
           }`}>
             {leaderboard.name}
@@ -151,7 +151,7 @@ function EntriesTable({ data }: { data: LeaderboardWithEntries }) {
           key={entry.id}
           className={`flex items-center gap-4 p-4 min-h-[44px] ${
             entry.rank <= 3
-              ? 'bg-lsc-orange/5 dark:bg-lsc-orange/10'
+              ? 'bg-lsc-rose/5 dark:bg-lsc-rose/10'
               : ''
           }`}
         >
@@ -167,7 +167,7 @@ function EntriesTable({ data }: { data: LeaderboardWithEntries }) {
           <div className="text-right flex items-center gap-3">
             <RankChange change={null} />
             <div>
-              <p className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-lg font-bold text-lsc-rose dark:text-lsc-rose-light">
                 {entry.score.toLocaleString()}
               </p>
               <p className="text-xs text-earth-500 dark:text-earth-400">
@@ -291,7 +291,7 @@ export default function ReadingLeaderboardsPage(): React.ReactElement {
                 </p>
                 <button
                   onClick={() => refetchEntries()}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 border border-lsc-orange/30 rounded-lg transition-colors min-h-[44px]"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 border border-lsc-rose/30 rounded-lg transition-colors min-h-[44px]"
                 >
                   <RefreshCw className="w-4 h-4" aria-hidden="true" />
                   Retry
@@ -299,7 +299,7 @@ export default function ReadingLeaderboardsPage(): React.ReactElement {
               </div>
             ) : loadingEntries ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : entriesData ? (
               <EntriesTable data={entriesData} />

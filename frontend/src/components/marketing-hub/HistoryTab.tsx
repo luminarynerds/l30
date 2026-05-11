@@ -268,14 +268,14 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Search title, prompt, or text…"
           aria-label="Search saved drafts by title, prompt, or generated text"
-          className="w-full pl-9 pr-10 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/60 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full pl-9 pr-10 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/60 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         />
         {searchInput && (
           <button
             type="button"
             onClick={() => setSearchInput('')}
             aria-label="Clear search"
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
           >
             <X aria-hidden="true" className="w-4 h-4" />
           </button>
@@ -289,7 +289,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             aria-label="Filter by content type"
-            className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           >
             <option value="all">All Types</option>
             {CONTENT_TYPE_OPTIONS.map((opt) => (
@@ -302,7 +302,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
             type="button"
             onClick={() => setFavoritesOnly(!favoritesOnly)}
             aria-pressed={favoritesOnly}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg border motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg border motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
               favoritesOnly
                 ? 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-800 dark:text-yellow-300'
                 : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
@@ -332,7 +332,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
             <button
               type="button"
               onClick={handleBulkFavorite}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
             >
               <Star
                 aria-hidden="true"
@@ -343,7 +343,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
             <button
               type="button"
               onClick={handleBulkCopy}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
             >
               <Copy aria-hidden="true" className="w-4 h-4" />
               Copy all
@@ -351,7 +351,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
             <button
               type="button"
               onClick={handleBulkExport}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
             >
               <Download aria-hidden="true" className="w-4 h-4" />
               Export as text
@@ -367,7 +367,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
             <button
               type="button"
               onClick={clearSelection}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors"
             >
               Clear selection
             </button>
@@ -378,7 +378,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
       {/* Content List */}
       {isLoading ? (
         <div className="flex justify-center py-12" role="status" aria-live="polite">
-          <Loader2 aria-hidden="true" className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 aria-hidden="true" className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
           <span className="sr-only">Loading saved content…</span>
         </div>
       ) : visibleItems.length === 0 ? (
@@ -397,7 +397,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
               ref={selectAllRef}
               id="marketing-history-select-all"
               type="checkbox"
-              className="w-4 h-4 accent-lsc-orange focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded"
+              className="w-4 h-4 accent-lsc-rose focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
               checked={allSelected}
               aria-checked={someSelected ? 'mixed' : allSelected}
               onChange={toggleSelectAll}
@@ -422,7 +422,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
                   key={item.id}
                   className={`bg-lsc-white dark:bg-earth-800 rounded-xl border overflow-hidden motion-safe:transition-colors ${
                     isSelected
-                      ? 'border-lsc-orange border-l-4'
+                      ? 'border-lsc-rose border-l-4'
                       : 'border-lsc-border dark:border-earth-700'
                   }`}
                 >
@@ -433,9 +433,9 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
                         checked={isSelected}
                         onChange={() => toggleSelectOne(item.id)}
                         aria-label={`Select ${itemLabel}`}
-                        className="w-4 h-4 accent-lsc-orange focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded"
+                        className="w-4 h-4 accent-lsc-rose focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
                       />
-                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-lsc-orange/10 text-lsc-orange">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-lsc-rose/10 text-lsc-rose">
                         {getContentTypeLabel(item.content_type)}
                       </span>
                       {item.title && (
@@ -458,7 +458,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
                         onClick={() => favoriteMutation.mutate(item.id)}
                         aria-pressed={item.is_favorite}
                         aria-label={item.is_favorite ? 'Remove from favorites' : 'Add to favorites'}
-                        className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                        className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                       >
                         <Star
                           aria-hidden="true"
@@ -474,7 +474,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
                         onClick={() => setSendAsCampaign(item)}
                         aria-label="Send as campaign"
                         title="Send as campaign"
-                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                       >
                         <Mail aria-hidden="true" className="w-4 h-4" />
                       </button>
@@ -483,7 +483,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
                         onClick={() => handleCopy(item.generated_text)}
                         aria-label="Copy content to clipboard"
                         title="Copy to clipboard"
-                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                       >
                         <Copy aria-hidden="true" className="w-4 h-4" />
                       </button>
@@ -523,13 +523,13 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
                 onClick={() => setLimit((l) => l + PAGE_SIZE)}
                 disabled={isFetching}
                 aria-label={`Load ${PAGE_SIZE} more saved drafts`}
-                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange motion-safe:transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose motion-safe:transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isFetching ? (
                   <>
                     <Loader2
                       aria-hidden="true"
-                      className="w-4 h-4 motion-safe:animate-spin text-lsc-orange"
+                      className="w-4 h-4 motion-safe:animate-spin text-lsc-rose"
                     />
                     <span className="sr-only">Loading more saved drafts…</span>
                     <span aria-hidden="true">Loading…</span>

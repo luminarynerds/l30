@@ -29,7 +29,7 @@ function Toggle({ checked, onChange, disabled }: { checked: boolean; onChange: (
   return (
     <button type="button" role="switch" aria-checked={checked} disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${checked ? 'bg-lsc-orange' : 'bg-earth-200 dark:bg-earth-700'}`}>
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${checked ? 'bg-lsc-rose' : 'bg-earth-200 dark:bg-earth-700'}`}>
       <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white dark:bg-earth-800 transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
   )
@@ -149,7 +149,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                   <input type="text" value={newResourceCategory} onChange={(e) => setNewResourceCategory(e.target.value)}
                     placeholder="Category" className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm" />
                   <button onClick={handleAddResource} disabled={!newResourceName.trim() || createMutation.isPending}
-                    className="flex items-center justify-center gap-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
+                    className="flex items-center justify-center gap-1 px-3 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 text-sm font-medium">
                     <Plus className="w-4 h-4" /> Add
                   </button>
                 </div>
@@ -190,7 +190,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                                       updateMutation.mutate({ id: resource.id, data: { page_contexts: updated } })
                                     }}
                                     className={`px-2 py-0.5 text-xs rounded-full border ${(resource.page_contexts || []).includes(ctx.value)
-                                      ? 'bg-lsc-orange/10 border-lsc-orange text-lsc-orange'
+                                      ? 'bg-lsc-rose/10 border-lsc-rose text-lsc-rose'
                                       : 'border-lsc-border dark:border-earth-600 text-earth-500 dark:text-earth-400'}`}>
                                     {ctx.label}
                                   </button>
@@ -221,7 +221,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                     placeholder="e.g., mental health services, food banks, job training..."
                     className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm" />
                   <button onClick={handleDiscover} disabled={discovering || !discoverQuery.trim()}
-                    className="flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
+                    className="flex items-center gap-1 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 text-sm font-medium">
                     {discovering ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Sparkles className="w-4 h-4" />}
                     Discover
                   </button>
@@ -233,7 +233,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Suggestions ({suggestions.length})</h4>
                     <button onClick={handleSaveDiscovered} disabled={selectedSuggestions.size === 0}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
+                      className="flex items-center gap-1 px-3 py-1.5 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 text-sm font-medium">
                       <FolderPlus className="w-4 h-4" /> Save Selected ({selectedSuggestions.size})
                     </button>
                   </div>

@@ -81,7 +81,7 @@ describe('Button Component', () => {
     it('renders primary variant correctly', () => {
       render(<Button variant="primary">Primary</Button>)
       const button = screen.getByRole('button')
-      expect(button).toHaveClass('bg-lsc-orange')
+      expect(button).toHaveClass('bg-lsc-rose')
       expect(button).toHaveClass('text-white')
     })
 
@@ -108,7 +108,7 @@ describe('Button Component', () => {
     it('defaults to primary variant when not specified', () => {
       render(<Button>Default</Button>)
       const button = screen.getByRole('button')
-      expect(button).toHaveClass('bg-lsc-orange')
+      expect(button).toHaveClass('bg-lsc-rose')
     })
   })
 
@@ -298,7 +298,7 @@ describe('Button Component', () => {
       render(<Button>Focus Ring</Button>)
       const button = screen.getByRole('button')
       expect(button).toHaveClass('focus:ring-2')
-      expect(button).toHaveClass('focus:ring-lsc-orange')
+      expect(button).toHaveClass('focus:ring-lsc-rose')
     })
 
     it('has focus outline removed in favor of ring', () => {

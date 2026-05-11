@@ -65,7 +65,7 @@ export default function SemanticSearchPage() {
       description: 'AI + keyword. Best for most searches.',
       icon: Zap,
       color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-      activeColor: 'bg-lsc-orange text-white',
+      activeColor: 'bg-lsc-rose text-white',
     },
     {
       id: 'semantic',
@@ -409,7 +409,7 @@ export default function SemanticSearchPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-gradient-to-br from-lsc-orange to-purple-600 rounded-xl">
+          <div className="p-2 bg-gradient-to-br from-lsc-rose to-purple-600 rounded-xl">
             <Brain className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -478,7 +478,7 @@ export default function SemanticSearchPage() {
           <div className="relative flex-1">
             <div className="absolute left-3 top-1/2 -translate-y-1/2">
               {loading ? (
-                <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
+                <Loader2 className="w-5 h-5 text-lsc-rose motion-safe:animate-spin" />
               ) : (
                 <Search className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               )}
@@ -497,7 +497,7 @@ export default function SemanticSearchPage() {
                     ? 'Search all collections — local catalog and Gutenberg'
                     : 'Search by title, author, topic, or concept...'
                 }
-                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange bg-lsc-white dark:bg-earth-800 dark:text-earth-100 text-sm"
+                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose bg-lsc-white dark:bg-earth-800 dark:text-earth-100 text-sm"
                 aria-label={t('aria.federated-search.searchQuery')}
                 aria-autocomplete="list"
                 aria-controls="autocomplete-list"
@@ -536,7 +536,7 @@ export default function SemanticSearchPage() {
             aria-busy={loading}
             className={clsx(
               'px-5 py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-50 transition-all shadow-sm hover:shadow-md active:shadow-sm',
-              mode === 'hybrid' ? 'bg-lsc-orange hover:bg-lsc-orange/90'
+              mode === 'hybrid' ? 'bg-lsc-rose hover:bg-lsc-rose/90'
               : mode === 'semantic' ? 'bg-purple-600 hover:bg-purple-700'
               : mode === 'cross-collection' ? 'bg-emerald-600 hover:bg-emerald-700'
               : mode === 'hidden-gems' ? 'bg-amber-600 hover:bg-amber-700'
@@ -561,7 +561,7 @@ export default function SemanticSearchPage() {
             <Settings className="w-4 h-4" />
             {hasNonDefaultOptions && (
               <span
-                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-lsc-orange ring-2 ring-white dark:ring-earth-800"
+                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-lsc-rose ring-2 ring-white dark:ring-earth-800"
                 aria-hidden="true"
               />
             )}
@@ -651,7 +651,7 @@ export default function SemanticSearchPage() {
               <button
                 key={ex}
                 onClick={() => handleExampleQuery(ex)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/30 dark:hover:border-lsc-orange/30 rounded-full text-xs text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose/30 dark:hover:border-lsc-rose/30 rounded-full text-xs text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
               >
                 <ArrowRight className="w-3 h-3 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 {ex}
@@ -762,7 +762,7 @@ export default function SemanticSearchPage() {
             <div className="flex items-center justify-center gap-3">
               <button
                 onClick={() => handleModeChange('hybrid')}
-                className="px-4 py-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-sm hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/30 transition-colors"
+                className="px-4 py-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-lg text-sm hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/30 transition-colors"
               >
                 Try Hybrid Search
               </button>

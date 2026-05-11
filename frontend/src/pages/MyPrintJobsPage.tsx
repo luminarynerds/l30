@@ -73,7 +73,7 @@ export default function MyPrintJobsPage() {
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <Printer className="w-8 h-8 text-lsc-orange" />
+        <Printer className="w-8 h-8 text-lsc-rose" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Printing</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">View your print jobs and printing information</p>
@@ -88,7 +88,7 @@ export default function MyPrintJobsPage() {
             onClick={() => setTab(key)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               tab === key
-                ? 'border-lsc-orange text-lsc-orange'
+                ? 'border-lsc-rose text-lsc-rose'
                 : 'border-transparent text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
             }`}
           >
@@ -207,7 +207,7 @@ export default function MyPrintJobsPage() {
               <p>Follow our wireless printing guide for step-by-step instructions on printing from your phone, tablet, or laptop.</p>
               <a
                 href="/guides/wireless-printing"
-                className="inline-flex items-center gap-1 mt-2 text-lsc-orange hover:underline font-medium"
+                className="inline-flex items-center gap-1 mt-2 text-lsc-rose hover:underline font-medium"
               >
                 <ExternalLink className="w-4 h-4" />
                 Wireless Printing Guide

@@ -150,7 +150,7 @@ export default function SerialIssuesPage(): React.ReactElement {
     <AdminShell
       title="Serial Issues"
       subtitle={`${total} issue${total === 1 ? '' : 's'}`}
-      icon={<CalendarClock className="w-7 h-7 text-lsc-orange" />}
+      icon={<CalendarClock className="w-7 h-7 text-lsc-rose" />}
       error={error}
     >
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -161,7 +161,7 @@ export default function SerialIssuesPage(): React.ReactElement {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by title, designation, or barcode"
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
           />
         </div>
         <select
@@ -189,7 +189,7 @@ export default function SerialIssuesPage(): React.ReactElement {
       </div>
 
       {selected.size > 0 && (
-        <div className="mb-4 p-3 rounded-lg border border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10 flex items-center justify-between flex-wrap gap-3">
+        <div className="mb-4 p-3 rounded-lg border border-lsc-rose/30 bg-lsc-rose/5 dark:bg-lsc-rose/10 flex items-center justify-between flex-wrap gap-3">
           <span className="text-sm text-lsc-dark dark:text-lsc-cream">
             <strong>{selected.size}</strong> issue{selected.size === 1 ? '' : 's'} selected
           </span>
@@ -263,7 +263,7 @@ export default function SerialIssuesPage(): React.ReactElement {
                   <tr
                     key={issue.id}
                     className={`border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/20 dark:hover:bg-earth-700/20 ${
-                      selected.has(issue.id) ? 'bg-lsc-orange/5 dark:bg-lsc-orange/10' : ''
+                      selected.has(issue.id) ? 'bg-lsc-rose/5 dark:bg-lsc-rose/10' : ''
                     }`}
                   >
                     <td className="px-3 py-3">

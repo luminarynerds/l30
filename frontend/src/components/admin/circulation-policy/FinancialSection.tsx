@@ -203,7 +203,7 @@ export function FinancialSection({ onBack }: FinancialSectionProps) {
             </SettingsCard>
 
             <button onClick={handleSave} disabled={saving || !dirty}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 font-semibold">
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 font-semibold">
               {saving ? 'Saving...' : dirty ? 'Save Financial Configuration' : 'No Changes to Save'}
             </button>
           </div>

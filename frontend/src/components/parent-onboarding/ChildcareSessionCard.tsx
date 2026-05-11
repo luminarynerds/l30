@@ -61,15 +61,15 @@ export default function ChildcareSessionCard({ session, onRegister }: ChildcareS
         {/* Meta info */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-earth-600 dark:text-earth-400">
           <span className="flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+            <Calendar className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
             {formatDate(session.date)}
           </span>
           <span className="flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+            <Clock className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
             {formatTime(session.start_time)} – {formatTime(session.end_time)}
           </span>
           <span className="flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+            <MapPin className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
             {session.location}
           </span>
         </div>
@@ -91,7 +91,7 @@ export default function ChildcareSessionCard({ session, onRegister }: ChildcareS
 
           {ageRange && (
             <span className="flex items-center gap-1.5 text-earth-600 dark:text-earth-400">
-              <Baby className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <Baby className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               {ageRange}
             </span>
           )}
@@ -104,7 +104,7 @@ export default function ChildcareSessionCard({ session, onRegister }: ChildcareS
           onClick={() => onRegister(session.id)}
           className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${
             isAvailable
-              ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+              ? 'bg-lsc-rose text-white hover:bg-lsc-rose/90'
               : 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-600 cursor-not-allowed'
           }`}
         >

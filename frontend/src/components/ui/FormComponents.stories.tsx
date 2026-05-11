@@ -444,7 +444,7 @@ export const CompleteFormExample: StoryObj = {
 
         <button
           type="submit"
-          className="w-full px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="w-full px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-semibold shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
         >
           Sign Up
         </button>

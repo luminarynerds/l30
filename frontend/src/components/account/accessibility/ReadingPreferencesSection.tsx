@@ -45,7 +45,7 @@ export function ReadingPreferencesSection() {
               className={`
                 px-4 py-2 rounded-xl font-medium transition-colors
                 ${preferredFormats.includes(format)
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
                 }
               `}

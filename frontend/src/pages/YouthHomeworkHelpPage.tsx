@@ -46,7 +46,7 @@ function getDifficultyColor(difficulty: string): string {
     case 'beginner':
       return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
     case 'intermediate':
-      return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
+      return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light'
     case 'advanced':
       return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
     default:
@@ -187,7 +187,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -205,10 +205,10 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
         {/* Info Banner */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
-            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-1">Need Live Help?</h3>
-              <p className="text-earth-800 dark:text-lsc-orange-light text-sm">
+              <p className="text-earth-800 dark:text-lsc-rose-light text-sm">
                 Join our weekly homework help sessions with certified tutors every Tuesday and Thursday from 4-6 PM
               </p>
             </div>
@@ -226,7 +226,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                 aria-label={t('aria.youthHomeworkHelp.searchHomeworkResources')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
             </div>
             <div className="w-48">
@@ -234,7 +234,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                 aria-label="Difficulty level"
-                className="w-full py-2.5 px-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full py-2.5 px-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               >
                 <option value="">All Levels</option>
                 <option value="beginner">Beginner</option>
@@ -254,12 +254,12 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
               onClick={() => setSelectedSubject(selectedSubject === subject.id ? null : subject.id)}
               className={`text-left p-6 rounded-xl border-2 transition-colors ${
                 selectedSubject === subject.id
-                  ? 'bg-lsc-orange text-white border-earth-600'
+                  ? 'bg-lsc-rose text-white border-earth-600'
                   : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-earth-400 text-lsc-dark dark:text-earth-50'
               }`}
             >
               <div className="flex items-start justify-between mb-3">
-                <div className={selectedSubject === subject.id ? 'text-white' : 'text-lsc-orange dark:text-lsc-orange-light'}>
+                <div className={selectedSubject === subject.id ? 'text-white' : 'text-lsc-rose dark:text-lsc-rose-light'}>
                   {subject.icon}
                 </div>
                 {isLoading ? (
@@ -330,7 +330,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-start gap-3 mb-3">
-                      <div className="p-2 bg-lsc-cream dark:bg-earth-800/50 rounded-lg text-lsc-orange dark:text-lsc-orange-light">
+                      <div className="p-2 bg-lsc-cream dark:bg-earth-800/50 rounded-lg text-lsc-rose dark:text-lsc-rose-light">
                         {getResourceTypeIcon(resource.resource_type)}
                       </div>
                       <div className="flex-1">
@@ -373,7 +373,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
 
                   <button
                     onClick={() => handleResourceClick(resource)}
-                    className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap bg-lsc-orange hover:bg-lsc-orange/90 text-white"
+                    className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap bg-lsc-rose hover:bg-lsc-rose/90 text-white"
                   >
                     <ExternalLink aria-hidden="true" className="w-4 h-4" />
                     <span className="text-sm">Open</span>
@@ -390,7 +390,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
             {(searchQuery || selectedSubject || sortBy) && (
               <button
                 onClick={() => { setSearchQuery(''); setSelectedSubject(null); setSortBy(''); }}
-                className="px-4 py-2 rounded-xl text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
+                className="px-4 py-2 rounded-xl text-sm font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white transition-colors"
               >
                 Clear all filters
               </button>

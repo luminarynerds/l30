@@ -134,10 +134,10 @@ export default function PlanDetailsTab({ planForm, setPlanForm, newValue, setNew
           {planForm.values.map((value, i) => (
             <span
               key={i}
-              className="px-3 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-orange-light/50 rounded-full flex items-center gap-2"
+              className="px-3 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-rose-light/50 rounded-full flex items-center gap-2"
             >
               {value}
-              <button onClick={() => removeValue(i)} className="text-lsc-orange hover:text-lsc-orange800">
+              <button onClick={() => removeValue(i)} className="text-lsc-rose hover:text-lsc-rose-800">
                 <X className="h-4 w-4" />
               </button>
             </span>
@@ -202,7 +202,7 @@ export default function PlanDetailsTab({ planForm, setPlanForm, newValue, setNew
         <button
           onClick={onSave}
           disabled={saving || !planForm.title || !planForm.period_start || !planForm.period_end}
-          className="flex items-center gap-2 px-6 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose disabled:opacity-50"
         >
           <Save className="h-5 w-5" />
           {saving ? "Saving..." : "Save Plan"}

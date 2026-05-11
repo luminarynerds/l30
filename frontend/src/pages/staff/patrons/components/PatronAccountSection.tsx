@@ -141,13 +141,13 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
     return (
       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Wallet className="w-5 h-5 text-lsc-orange" />
+          <Wallet className="w-5 h-5 text-lsc-rose" />
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Prepaid Account
           </h3>
         </div>
         <div className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
         </div>
       </div>
     )
@@ -157,7 +157,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
     return (
       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Wallet className="w-5 h-5 text-lsc-orange" />
+          <Wallet className="w-5 h-5 text-lsc-rose" />
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Prepaid Account
           </h3>
@@ -173,12 +173,12 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
     <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Wallet className="w-5 h-5 text-lsc-orange" />
+          <Wallet className="w-5 h-5 text-lsc-rose" />
           Prepaid Account
         </h3>
         <button
           onClick={() => setShowDeposit(!showDeposit)}
-          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-lsc-orange border border-lsc-orange/30 rounded-lg hover:bg-lsc-orange/5"
+          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-lsc-rose border border-lsc-rose/30 rounded-lg hover:bg-lsc-rose/5"
         >
           <Plus className="w-3 h-3" /> Deposit
         </button>
@@ -208,7 +208,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
 
       {/* Deposit form */}
       {showDeposit && (
-        <div className="p-3 bg-lsc-orange/5 border border-lsc-orange/20 rounded-lg space-y-2 mb-4">
+        <div className="p-3 bg-lsc-rose/5 border border-lsc-rose/20 rounded-lg space-y-2 mb-4">
           <div className="grid grid-cols-2 gap-2">
             <input
               type="number"
@@ -241,7 +241,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
           <button
             onClick={handleDeposit}
             disabled={depositMutation.isPending || !depositAmount}
-            className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+            className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-rose rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
           >
             {depositMutation.isPending ? <Loader2 className="w-3 h-3 inline motion-safe:animate-spin mr-1" /> : null}
             Record Deposit
@@ -256,7 +256,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
         </h4>
         {isLoadingTx ? (
           <div className="flex items-center justify-center py-3">
-            <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : transactions && transactions.items.length > 0 ? (
           <div className="space-y-1">

@@ -89,7 +89,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
         <div className="p-4">
           {success ? (
             <div className="text-center py-6">
-              <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange mx-auto mb-4" />
+              <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-rose dark:text-lsc-rose mx-auto mb-4" />
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 {registrationStatus === 'waitlisted' ? 'Added to Waitlist' : "You're Registered!"}
               </h3>
@@ -100,7 +100,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
               </p>
               <button
                 onClick={onClose}
-                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl transition-colors"
+                className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose text-white rounded-xl transition-colors"
               >
                 Done
               </button>
@@ -121,7 +121,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                   })}
                 </p>
                 {event.spots_remaining !== null && (
-                  <p className="text-sm text-lsc-orange dark:text-lsc-orange mt-1">
+                  <p className="text-sm text-lsc-rose dark:text-lsc-rose mt-1">
                     {event.spots_remaining > 0
                       ? `${event.spots_remaining} spots remaining`
                       : 'Event is full - join waitlist'}
@@ -144,7 +144,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     required
                     value={formData.patron_name}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                     placeholder={t('placeholder.registrationModal.johnSmith')}
                   />
                 </div>
@@ -163,7 +163,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     required
                     value={formData.patron_email}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                     placeholder={t('placeholder.registrationModal.johnexamplecom')}
                   />
                 </div>
@@ -181,7 +181,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     name="patron_phone"
                     value={formData.patron_phone}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                     placeholder={t('placeholder.guestPassForm.5551234567')}
                   />
                 </div>
@@ -203,7 +203,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                   <button
                     type="submit"
                     disabled={mutation.isPending}
-                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose disabled:bg-lsc-rose text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                   >
                     {mutation.isPending ? (
                       <>

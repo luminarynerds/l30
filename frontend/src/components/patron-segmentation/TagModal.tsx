@@ -51,7 +51,7 @@ export function TagModal({ form, onChange, isEditing, isSaving, onSave, onClose 
               value={form.name}
               onChange={(e) => onChange({ ...form, name: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.egVipPatron')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <div>
@@ -64,7 +64,7 @@ export function TagModal({ form, onChange, isEditing, isSaving, onSave, onClose 
                   key={color.value}
                   onClick={() => onChange({ ...form, color: color.value })}
                   className={`w-8 h-8 rounded-full ${color.classes} ${
-                    form.color === color.value ? "ring-2 ring-offset-2 ring-lsc-orange" : ""
+                    form.color === color.value ? "ring-2 ring-offset-2 ring-lsc-rose" : ""
                   }`}
                   title={color.label}
                 />
@@ -80,7 +80,7 @@ export function TagModal({ form, onChange, isEditing, isSaving, onSave, onClose 
               onChange={(e) => onChange({ ...form, description: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
               rows={2}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           {isEditing && (
@@ -90,7 +90,7 @@ export function TagModal({ form, onChange, isEditing, isSaving, onSave, onClose 
                 id="tag-active"
                 checked={form.is_active}
                 onChange={(e) => onChange({ ...form, is_active: e.target.checked })}
-                className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
               />
               <label htmlFor="tag-active" className="text-sm text-lsc-dark dark:text-lsc-cream">
                 Active
@@ -108,7 +108,7 @@ export function TagModal({ form, onChange, isEditing, isSaving, onSave, onClose 
           <button
             onClick={onSave}
             disabled={isSaving || !form.name.trim()}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <Save className="w-4 h-4" />

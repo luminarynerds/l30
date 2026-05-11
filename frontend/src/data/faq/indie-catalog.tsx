@@ -32,7 +32,7 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
             <li>Author profiles</li>
           </ul>
           <p className="text-sm mt-3">
-            Browse the <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog</Link> to discover new authors!
+            Browse the <Link to="/indie" className="text-lsc-rose hover:underline">Indie Catalog</Link> to discover new authors!
           </p>
         </div>
       ),
@@ -44,7 +44,7 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
         <div className="space-y-3">
           <p className="font-medium">To read indie eBooks:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog</Link></li>
+            <li>Visit our <Link to="/indie" className="text-lsc-rose hover:underline">Indie Catalog</Link></li>
             <li>Browse or search for books</li>
             <li>Click to read - no app needed!</li>
           </ol>
@@ -73,7 +73,7 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
             <li>If approved, your book is added to the catalog</li>
           </ol>
           <p className="mt-4 text-sm">
-            <Link to="/contact" className="text-lsc-orange hover:underline">Contact us</Link> for author submission information.
+            <Link to="/contact" className="text-lsc-rose hover:underline">Contact us</Link> for author submission information.
           </p>
         </div>
       ),
@@ -95,8 +95,8 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
               <strong>PDF</strong> – accepted but may not reflow well on small screens
             </div>
           </div>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
-            <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href={`mailto:${branding.indie_email}`} className="text-lsc-orange hover:underline">{branding.indie_email}</a> to express interest.
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
+            <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href={`mailto:${branding.indie_email}`} className="text-lsc-rose hover:underline">{branding.indie_email}</a> to express interest.
           </p>
         </div>
       ),
@@ -117,7 +117,7 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
             <strong>If changes are needed:</strong> You'll receive clear feedback on exactly what to revise before resubmitting.
           </p>
           <p className="mt-4 text-sm">
-            Questions? Email <a href={`mailto:${branding.indie_email}`} className="text-lsc-orange hover:underline">{branding.indie_email}</a> or visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog page</Link>.
+            Questions? Email <a href={`mailto:${branding.indie_email}`} className="text-lsc-rose hover:underline">{branding.indie_email}</a> or visit our <Link to="/indie" className="text-lsc-rose hover:underline">Indie Catalog page</Link>.
           </p>
         </div>
       ),
@@ -140,7 +140,7 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
             <li>Appropriate for public library audiences</li>
             <li>Accurate metadata (title, description, genre)</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
             <strong>What we don't do:</strong> We don't reject books based on viewpoint, genre, or literary style. Our criteria focus on quality and authenticity, not personal taste. We follow ALA intellectual freedom principles.
           </p>
         </div>
@@ -168,7 +168,7 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
             <strong>Note:</strong> Many indie eBooks are still free with your library card. Vault cards are for patrons who want expanded access and want to directly support indie authors.
           </p>
           <p className="mt-3 text-sm">
-            <Link to="/indie/vault/subscribe" className="text-lsc-orange hover:underline">View Vault Access Cards</Link>
+            <Link to="/indie/vault/subscribe" className="text-lsc-rose hover:underline">View Vault Access Cards</Link>
           </p>
         </div>
       ),
@@ -201,7 +201,7 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
             <li><strong>Library operations</strong> – Supports the staff and infrastructure that make it all work</li>
           </ul>
           <p className="mt-3 text-sm">
-            We publish financial breakdowns on our <Link to="/transparency/material-costs" className="text-lsc-orange hover:underline">transparency page</Link>.
+            We publish financial breakdowns on our <Link to="/transparency/material-costs" className="text-lsc-rose hover:underline">transparency page</Link>.
           </p>
         </div>
       ),

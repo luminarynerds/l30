@@ -48,7 +48,7 @@ export const notificationConfig: Record<string, { icon: React.ElementType; color
   },
   progress: {
     icon: TrendingUp,
-    colorClass: 'text-lsc-orange dark:text-lsc-orange-light',
+    colorClass: 'text-lsc-rose dark:text-lsc-rose-light',
     bgClass: 'bg-earth-100 dark:bg-earth-800/30',
     label: 'Progress',
   },
