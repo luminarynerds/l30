@@ -150,7 +150,7 @@ export default function StrategicAdminPage() {
       try {
         const [planRes, milestonesRes] = await Promise.all([
           api.get(`/api/v1/strategic/plans/${selectedPlanId}`) as Promise<Plan>,
-          api.get(`/api/v1/strategic/plans/${selectedPlanId}/milestones?include_private=true`) as Promise<Milestone[]>,
+          api.get(`/api/v1/strategic/plans/${selectedPlanId}/milestones?include_private=true`) as Promise<{ items: Milestone[] }>,
         ])
         if (!cancelled) {
           setPlan(planRes)
@@ -162,7 +162,7 @@ export default function StrategicAdminPage() {
             history_timeline: planRes.history_timeline || [],
           })
           setGoals(planRes.goals || [])
-          setMilestones(milestonesRes || [])
+          setMilestones(milestonesRes?.items || [])
         }
       } catch (_err) {
         if (!cancelled) {
@@ -197,7 +197,7 @@ export default function StrategicAdminPage() {
     try {
       const [planRes, milestonesRes] = await Promise.all([
         api.get(`/api/v1/strategic/plans/${planId}`) as Promise<Plan>,
-        api.get(`/api/v1/strategic/plans/${planId}/milestones?include_private=true`) as Promise<Milestone[]>,
+        api.get(`/api/v1/strategic/plans/${planId}/milestones?include_private=true`) as Promise<{ items: Milestone[] }>,
       ]);
       setPlan(planRes);
       setPlanForm({
@@ -208,7 +208,7 @@ export default function StrategicAdminPage() {
         history_timeline: planRes.history_timeline || [],
       });
       setGoals(planRes.goals || []);
-      setMilestones(milestonesRes || []);
+      setMilestones(milestonesRes?.items || []);
     } catch (_err) {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     }
