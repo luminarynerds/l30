@@ -39,7 +39,7 @@ router = APIRouter(prefix="/rubrics", tags=["rubrics"])
 
 def _ensure_admin_or_staff(current_user: User) -> None:
     """Ensure user has admin or staff role."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin or staff access required",
@@ -149,7 +149,7 @@ async def get_rubric(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Rubric not found"
             )
-    elif current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    elif current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         if not rubric.is_published or rubric.access_level != "patron":
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -455,7 +455,7 @@ async def create_assessment(
             detail="Rubric not found"
         )
 
-    if not rubric.is_published and current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    if not rubric.is_published and current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Rubric not found"

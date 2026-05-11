@@ -151,7 +151,7 @@ async def get_pending_submissions(
     db: AsyncSession = Depends(get_db)
 ):
     """Get paper submissions waiting for synchronization"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     submissions = await PaperBackupService.get_pending_paper_submissions(
@@ -191,7 +191,7 @@ async def get_pending_sync_items(
     db: AsyncSession = Depends(get_db)
 ):
     """Get pending items for synchronization"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     items = await DataSyncService.get_pending_sync_items(
@@ -209,7 +209,7 @@ async def mark_sync_complete(
     db: AsyncSession = Depends(get_db)
 ):
     """Mark synchronization item as complete"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     sync_item = await DataSyncService.mark_sync_complete(
@@ -226,7 +226,7 @@ async def get_sync_statistics(
     db: AsyncSession = Depends(get_db)
 ):
     """Get synchronization statistics"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     return await DataSyncService.get_sync_statistics(db=db)
@@ -345,7 +345,7 @@ async def notify_about_closure(
     db: AsyncSession = Depends(get_db)
 ):
     """Send patron notification about closure"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     closure = await BuildingClosureService.notify_patrons(
