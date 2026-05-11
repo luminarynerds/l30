@@ -1310,8 +1310,8 @@
     "strategySubjectDesc": "Match by subject tags only",
     "strategyType": "By Type",
     "strategyTypeDesc": "Match by item type only",
-      "allCheckedOut": "Similar titles (all currently checked out)",
-      "availableHighlighted": "Available items are highlighted",
+    "allCheckedOut": "Similar titles (all currently checked out)",
+    "availableHighlighted": "Available items are highlighted",
     "subjects": "Subjects",
     "viewImage": "View image {number}",
     "year": "Year",
@@ -5650,6 +5650,11 @@
     "crossLinkAiToolsLink": "Explore our AI Tools",
     "faqHeading": "Common Questions",
     "faqSubheading": "Honest answers about our digital services",
+    "faqSearchPlaceholder": "Search questions...",
+    "faqNoResults": "No matching questions found. Try a different search term.",
+    "faqGroupGettingStarted": "Getting Started",
+    "faqGroupPrivacyData": "Privacy & Data",
+    "faqGroupAboutServices": "About Our Services",
     "learnMore": "Learn more",
     "stopRentingStartBuilding": "Stop Renting. Start Building.",
     "stopRentingDesc": "Why pay monthly for tools you could own? Our hands-on workshops teach you to build custom AI assistants, automate your workflow, and solve real problems with code. No experience needed.",
@@ -5695,7 +5700,11 @@
       "guideStep2": "Search or browse for a book",
       "guideStep3": "Download in your preferred format. It is yours to keep.",
       "dataRemoval": "No account is created. Nothing to remove."
-    }
+    },
+    "tryItNow": "Try It Now",
+    "closePreview": "Close Preview",
+    "loadingPreview": "Loading preview...",
+    "inLibraryOnlyNote": "This resource is only available on library computers. Visit us to try it."
   },
   "ebookDetail": {
     "yourDownloadIsReady": "Your download is ready",
