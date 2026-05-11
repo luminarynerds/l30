@@ -4,7 +4,7 @@
  */
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Baby, BookOpen, Calendar, Code2, Cpu, MapPin, Users, Archive, Trophy, Clock, UserPlus } from 'lucide-react'
+import { ArrowRight, Baby, BookOpen, Calendar, Code2, Cpu, MapPin, Users, Archive, Trophy, Clock, UserPlus, ShieldCheck, Mail, CreditCard, GraduationCap } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
@@ -222,6 +222,86 @@ function UpcomingEvents({ events }: { events: UpcomingYouthEvent[] }) {
   )
 }
 
+
+interface ParentLink {
+  title: string
+  description: string
+  href: string
+  icon: React.ReactNode
+}
+
+const PARENT_LINKS: ParentLink[] = [
+  {
+    title: 'Get a Library Card',
+    description: 'Free for all residents. Apply online or visit any branch.',
+    href: '/card-application',
+    icon: <CreditCard aria-hidden="true" className="h-5 w-5" />,
+  },
+  {
+    title: 'Child Account Setup',
+    description: 'Create a managed account for children under 13 with parental consent.',
+    href: '/account',
+    icon: <UserPlus aria-hidden="true" className="h-5 w-5" />,
+  },
+  {
+    title: 'Homework Help Schedule',
+    description: 'Free tutoring every Tuesday and Thursday, 4\u20136\u202fPM. Drop in at the main branch.',
+    href: '/youth/homework-help',
+    icon: <GraduationCap aria-hidden="true" className="h-5 w-5" />,
+  },
+  {
+    title: 'Reading Programs',
+    description: 'Join a reading challenge! Track progress and earn prizes.',
+    href: '/programs',
+    icon: <BookOpen aria-hidden="true" className="h-5 w-5" />,
+  },
+  {
+    title: 'Contact a Youth Librarian',
+    description: 'Questions about our youth programs? We\u2019re here to help.',
+    href: '/ask-librarian',
+    icon: <Mail aria-hidden="true" className="h-5 w-5" />,
+  },
+]
+
+function ParentQuickLinks() {
+  return (
+    <section className="mt-12">
+      <div className="flex items-center gap-3 mb-2">
+        <ShieldCheck aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+        <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
+          For Parents & Guardians
+        </h2>
+      </div>
+      <p className="mt-1 mb-6 text-lsc-dark/70 dark:text-lsc-cream/70">
+        Quick links to help you get the most out of youth services.
+      </p>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {PARENT_LINKS.map((link) => (
+          <Link
+            key={link.href}
+            to={link.href}
+            className="group rounded-xl border border-lsc-border bg-lsc-white p-5 transition hover:border-earth-400 hover:shadow-sm dark:border-earth-700 dark:bg-earth-800"
+          >
+            <span className="inline-flex rounded-lg bg-lsc-cream p-2 text-lsc-orange dark:bg-lsc-brown/40 dark:text-lsc-orange-light">
+              {link.icon}
+            </span>
+            <h3 className="mt-4 font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
+              {link.title}
+            </h3>
+            <p className="mt-2 text-sm text-lsc-dark/75 dark:text-lsc-cream/75">
+              {link.description}
+            </p>
+            <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+              Learn more
+              <ArrowRight aria-hidden="true" className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export default function YouthPage(): React.ReactElement {
   const { t } = useTranslation()
 
@@ -325,6 +405,8 @@ export default function YouthPage(): React.ReactElement {
           ))}
         </div>
       </section>
+
+      <ParentQuickLinks />
     </StandardPageLayout>
   )
 }
