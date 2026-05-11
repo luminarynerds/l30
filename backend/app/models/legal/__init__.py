@@ -54,6 +54,7 @@ from .resources import (
     ExpungementEligibility,
     ComplianceRequirement
 )
+from .eligibility import LegalEligibilityThreshold  # noqa: F401
 
 __all__ = [
     'FormDifficulty' ,
@@ -97,5 +98,6 @@ __all__ = [
     'LegalGlossaryTerm' ,
     'EmergencyResource' ,
     'ExpungementEligibility' ,
-    'ComplianceRequirement'
+    'ComplianceRequirement' ,
+    'LegalEligibilityThreshold'
 ]
