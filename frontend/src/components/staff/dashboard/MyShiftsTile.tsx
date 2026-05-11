@@ -8,7 +8,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Clock, ArrowLeftRight, PhoneOff, Loader2 } from 'lucide-react'
+import { Clock, ArrowLeftRight, PhoneOff, BookOpen } from 'lucide-react'
 import { fairSchedulingApi, type MyShift } from '@/api/fair-scheduling-api'
 
 const TILE_LIMIT = 4
@@ -84,7 +84,7 @@ const MyShiftsTile: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm py-2">
-        <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
+        <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-breathe" />
         Loading your schedule…
       </div>
     )

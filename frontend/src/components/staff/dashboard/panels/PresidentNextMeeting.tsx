@@ -41,7 +41,7 @@ export default function PresidentNextMeetingPanel() {
               {meeting.checklist.map(item => (
                 <div key={item.label} className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {item.done
-                    ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
+                    ? <CheckCircle2 className="w-3.5 h-3.5 text-status-success-500" aria-hidden="true" />
                     : <Circle className="w-3.5 h-3.5 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
                   }
                   <span className={item.done ? 'line-through text-lsc-dark/40 dark:text-lsc-cream/40' : ''}>{item.label}</span>

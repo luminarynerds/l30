@@ -171,7 +171,7 @@ const EmotionalSupportPanel: React.FC = () => {
   };
 
   return (
-    <section className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
+    <section className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-soft-lg overflow-hidden">
       <div className="border-b border-lsc-border dark:border-earth-700 px-6 py-4">
         <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <HeartHandshake className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" />
@@ -311,7 +311,7 @@ const EmotionalSupportPanel: React.FC = () => {
 
             <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-3 space-y-2 bg-earth-50 dark:bg-earth-900">
               <p className="text-sm font-medium text-earth-800 dark:text-earth-200 flex items-center gap-1.5">
-                <Trophy className="h-4 w-4 text-emerald-500" /> Celebration sharing
+                <Trophy className="h-4 w-4 text-status-success-500" /> Celebration sharing
               </p>
               <input
                 value={celebrationNote}
@@ -322,12 +322,12 @@ const EmotionalSupportPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCelebrationShare}
-                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium"
+                className="px-3 py-1.5 rounded-lg bg-status-success-600 hover:bg-status-success-700 text-white text-xs font-medium"
               >
                 Share celebration
               </button>
               {celebrationShared && (
-                <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                <p className="text-xs text-status-success-700 dark:text-status-success-300">
                   Celebration posted 🎉 Team encouragement helps everyone keep going.
                 </p>
               )}
@@ -479,7 +479,7 @@ const EmotionalSupportPanel: React.FC = () => {
 
           <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
             <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream font-semibold">
-              <BookHeart className="h-4 w-4 text-emerald-500" /> De-escalation Script Library
+              <BookHeart className="h-4 w-4 text-status-success-500" /> De-escalation Script Library
             </div>
             <ul className="space-y-2">
               {deEscalationScripts.map((script) => (
@@ -563,7 +563,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 Based on flagged interactions, stress tags, and support submissions.
               </p>
               {emotionalLaborScore >= 6 && (
-                <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                <p className="mt-2 text-xs text-status-success-700 dark:text-status-success-300 font-medium">
                   <Sparkles className="inline h-3.5 w-3.5 mr-1" />
                   Hard day recognized. Thank you for showing up with care today.
                 </p>

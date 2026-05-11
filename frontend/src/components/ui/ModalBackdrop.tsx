@@ -70,7 +70,7 @@ export function ModalBackdrop({
     >
       <div
         ref={backdropRef}
-        className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 ${className}`}
+        className={`fixed inset-0 z-50 flex items-center justify-center motion-safe:backdrop-blur-md bg-black/50 p-4 ${className}`}
         role={dialogRole}
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}

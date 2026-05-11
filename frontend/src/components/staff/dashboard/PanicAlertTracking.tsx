@@ -5,7 +5,7 @@
 import * as Sentry from '@sentry/browser'
 import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { Shield, AlertTriangle, CheckCircle2, Clock, Loader2, RefreshCw } from 'lucide-react'
+import { Shield, AlertTriangle, CheckCircle2, Clock, BookOpen, RefreshCw } from 'lucide-react'
 import { getPanicAlertStats, type PanicAlertStats } from '@/api/domains/services/panic-alert-api'
 
 const formatResponseTime = (minutes: number | null): string => {
@@ -48,7 +48,7 @@ export default function PanicAlertTracking(): React.ReactElement {
   if (isLoading && !stats) {
     return (
       <div className="flex items-center justify-center py-8">
-        <Loader2 aria-hidden="true" className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
+        <BookOpen aria-hidden="true" className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-breathe" />
       </div>
     )
   }

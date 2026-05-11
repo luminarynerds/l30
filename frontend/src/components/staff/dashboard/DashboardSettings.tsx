@@ -76,7 +76,7 @@ export default function DashboardSettings({ currentFunctions, currentTone, onSav
       </button>
 
       {open && (
-        <div className="absolute right-0 top-8 z-50 w-72 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-4 space-y-4">
+        <div className="absolute right-0 top-8 z-50 w-72 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-lg border border-lsc-border dark:border-earth-700 p-4 space-y-4">
           <div>
             <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">My dashboards</p>
             <div className="space-y-1">

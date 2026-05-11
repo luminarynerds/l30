@@ -42,7 +42,7 @@ export default function MarketingNeedsPromo({ programs }: Props) {
             </div>
             <div className="flex-shrink-0">
               {p.has_marketing_campaign ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-status-success-600 dark:text-status-success-400">
                   <Check className="w-3 h-3" aria-hidden="true" />
                   Promoted
                 </span>

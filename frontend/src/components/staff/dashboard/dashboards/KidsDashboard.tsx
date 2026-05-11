@@ -9,8 +9,6 @@ import KidsNextProgram from '../panels/KidsNextProgram'
 import KidsReadingStats from '../panels/KidsReadingStats'
 import KidsUpcomingPrograms from '../panels/KidsUpcomingPrograms'
 import KidsQuickActions from '../panels/KidsQuickActions'
-import StaffMessages from '../panels/StaffMessages'
-import MyCourses from '../panels/MyCourses'
 
 export default function KidsDashboard() {
   const { token } = useAuth()
@@ -25,12 +23,18 @@ export default function KidsDashboard() {
 
   return (
     <div className="space-y-6">
-      <KidsNextProgram program={data.next_program} />
-      <KidsReadingStats stats={data.reading_stats} />
-      <KidsQuickActions />
-      <KidsUpcomingPrograms programs={data.upcoming_programs} />
-      <StaffMessages />
-      <MyCourses />
+      <div className="motion-safe:animate-dashboard-enter-0">
+        <KidsNextProgram program={data.next_program} />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-1">
+        <KidsReadingStats stats={data.reading_stats} />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-2">
+        <KidsQuickActions />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-3">
+        <KidsUpcomingPrograms programs={data.upcoming_programs} />
+      </div>
     </div>
   )
 }

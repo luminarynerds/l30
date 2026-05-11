@@ -6,18 +6,22 @@ import BoardAttentionItems from '../panels/BoardAttentionItems'
 import BoardQuickActions from '../panels/BoardQuickActions'
 import BoardStatusByArea from '../panels/BoardStatusByArea'
 import BoardActivity from '../panels/BoardActivity'
-import StaffMessages from '../panels/StaffMessages'
-import MyCourses from '../panels/MyCourses'
 
 export default function BoardOpsDashboard() {
   return (
     <div className="space-y-6">
-      <BoardAttentionItems />
-      <BoardQuickActions />
-      <BoardStatusByArea />
-      <BoardActivity />
-      <StaffMessages />
-      <MyCourses />
+      <div className="motion-safe:animate-dashboard-enter-0">
+        <BoardAttentionItems />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-1">
+        <BoardQuickActions />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-2">
+        <BoardStatusByArea />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-3">
+        <BoardActivity />
+      </div>
     </div>
   )
 }

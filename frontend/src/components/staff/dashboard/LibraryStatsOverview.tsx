@@ -16,7 +16,6 @@ import {
   BookOpen,
   Zap,
   RefreshCw,
-  Loader2,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
@@ -111,7 +110,7 @@ const LibraryStatsOverview: React.FC = () => {
   if (isLoading && !comparison) {
     return (
       <div className="flex items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
+        <BookOpen className="h-8 w-8 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-breathe" />
       </div>
     );
   }

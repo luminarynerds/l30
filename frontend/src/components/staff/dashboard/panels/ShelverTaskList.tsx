@@ -30,7 +30,7 @@ export default function ShelverTaskList({ tasks }: Props) {
   const statusIcon = (s: TaskStatus) => {
     switch (s) {
       case 'done':
-        return <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" aria-hidden="true" />
+        return <CheckCircle2 className="w-5 h-5 text-status-success-500 flex-shrink-0" aria-hidden="true" />
       case 'in_progress':
         return <CircleDot className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" aria-hidden="true" />
       default:

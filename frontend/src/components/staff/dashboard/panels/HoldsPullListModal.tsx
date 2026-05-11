@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect } from 'react'
-import { Printer, Loader2, AlertCircle } from 'lucide-react'
+import { Printer, BookOpen, AlertCircle } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
 import { useAuth } from '@/contexts/AuthContext'
 import { getHoldsPullList, PullListItem } from '@/api/staff-api/circulation'
@@ -47,7 +47,7 @@ export default function HoldsPullListModal({ isOpen, onClose }: Props) {
         <div className="pull-list-print">
           {loading && (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <BookOpen className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-breathe" />
             </div>
           )}
 
@@ -71,7 +71,7 @@ export default function HoldsPullListModal({ isOpen, onClose }: Props) {
                 </p>
                 <button
                   onClick={() => window.print()}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.98] transition-all"
                 >
                   <Printer className="w-4 h-4" />
                   Print
