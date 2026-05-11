@@ -276,7 +276,7 @@ export function QuickAccessibilityWidget({
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-lg transition-all"
+          className={`p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-lg ${settings.reduceMotion ? '' : 'transition-all'}`}
           aria-label={t('aria.accessibility.openAccessibilityQuickSettings')}
           aria-expanded={isOpen}
         >
