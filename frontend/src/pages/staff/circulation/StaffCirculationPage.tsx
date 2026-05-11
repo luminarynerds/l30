@@ -7,12 +7,11 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { AdminShell } from "@/components/shells/AdminShell"
 import { getPatronCheckouts } from "@/api/api"
-import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark, BarChart3 } from "lucide-react"
+import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react"
 import toast from "react-hot-toast"
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
 import { usePatronKeyboardShortcuts } from "@/hooks/usePatronKeyboardShortcuts"
-import { useKeyboardPreferences } from "@/hooks/useKeyboardPreferences"
-import KeyboardShortcutsPanel from "@/components/staff/KeyboardShortcutsPanel"
+import KeyboardShortcutsHelpModal from "@/components/staff/KeyboardShortcutsHelpModal"
 import ProblemResolutionModal from "@/components/staff/ProblemResolutionModal"
 import { useTranslation } from "@/i18n"
 import { useJourneyTracker } from "@/hooks/useJourneyTracker"
@@ -25,10 +24,7 @@ import { useRenewal } from "./hooks/useRenewal"
 import { PatronSearchSection } from "./components/PatronSearchSection"
 import { QuickCheckoutSection } from "./components/QuickCheckoutSection"
 import { QuickCheckinSection } from "./components/QuickCheckinSection"
-import { BatchCheckinSection } from "./components/BatchCheckinSection"
 import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
-import { CirculationAnalyticsTab } from "./components/CirculationAnalyticsTab"
-import { QuickMessagePanel } from "./components/QuickMessagePanel"
 
 export default function StaffCirculationPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -39,12 +35,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   const setActiveTab = (tab: string) => {
     if (tab === "all") { setSearchParams({}) } else { setSearchParams({ tab }) }
   }
-  const [showShortcutsPanel, setShowShortcutsPanel] = useState(false)
-
-  // Keyboard shortcut preferences
-  const { bindings, updateBinding, resetToDefaults, findConflict, isDefault } = useKeyboardPreferences(user?.id)
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
-  const [checkinMode, setCheckinMode] = useState<"single" | "batch">("single")
 
   // Refs for keyboard navigation
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -156,7 +147,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.selectedPatron])
 
-  // Integrate keyboard shortcuts with preference-based bindings
+  // Integrate keyboard shortcuts
   usePatronKeyboardShortcuts({
     onFocusSearch: handleFocusSearch,
     onEscape: search.handleEscape,
@@ -166,13 +157,12 @@ export default function StaffCirculationPage(): React.ReactElement {
     onEdit: () => {},
     onBlockToggle: () => {},
     onAddNote: () => {},
-    onShowHelp: () => setShowShortcutsPanel(true),
+    onShowHelp: () => setShowShortcutsHelp(true),
     onQuickCheckout: handleQuickCheckout,
     onQuickCheckin: handleQuickCheckin,
     onRenewAll: handleRenewAllShortcut,
     onPrintReceipt: handlePrintReceipt,
-    enabled: !showShortcutsPanel,
-    bindings,
+    enabled: !showShortcutsHelp,
   })
 
   return (
@@ -180,13 +170,13 @@ export default function StaffCirculationPage(): React.ReactElement {
       title="Circulation Desk"
       actions={
         <button
-          onClick={() => setShowShortcutsPanel(true)}
+          onClick={() => setShowShortcutsHelp(true)}
           className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
           aria-label={t('aria.staffCirculation.showKeyboardShortcuts')}
         >
           <Keyboard className="w-4 h-4" aria-hidden="true" />
           <span>Shortcuts</span>
-          <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">{bindings.showHelp.label}</kbd>
+          <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
         </button>
       }
     >
@@ -199,7 +189,6 @@ export default function StaffCirculationPage(): React.ReactElement {
               { id: "checkin", label: t('staffCirculation.tabCheckIn'), icon: LogIn },
               { id: "renew", label: t('staffCirculation.tabRenew'), icon: RefreshCw },
               { id: "holds", label: t('staffCirculation.tabHolds'), icon: Bookmark },
-              { id: "analytics", label: "Analytics", icon: BarChart3 },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -219,9 +208,6 @@ export default function StaffCirculationPage(): React.ReactElement {
             ))}
           </div>
 
-          {activeTab === "analytics" ? (
-            <CirculationAnalyticsTab />
-          ) : (
           <div className={`grid gap-4 md:gap-6 ${activeTab === "all" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 max-w-2xl"}`}>
             {(activeTab === "all" || activeTab === "checkout" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
               <PatronSearchSection
@@ -230,7 +216,6 @@ export default function StaffCirculationPage(): React.ReactElement {
                 searchResults={search.searchResults}
                 selectedResultIndex={search.selectedResultIndex}
                 isSearching={search.isSearching}
-                recentPatrons={search.recentPatrons}
                 handlePatronSearch={search.handlePatronSearch}
                 selectPatron={handleSelectPatron}
                 searchInputRef={searchInputRef}
@@ -246,62 +231,19 @@ export default function StaffCirculationPage(): React.ReactElement {
                   handleCheckout={(e) => checkout.handleCheckout(e, search.selectedPatron!.id, handleCheckoutRefresh)}
                   clearPatron={handleClearPatron}
                   checkoutInputRef={checkoutInputRef}
-                  checkoutError={checkout.checkoutError}
-                  onDismissError={checkout.clearCheckoutError}
-                  onShowErrorDetails={checkout.openProblemModal}
-                />
-              )}
-
-              {search.selectedPatron && token && (
-                <QuickMessagePanel
-                  patron={search.selectedPatron}
-                  token={token}
                 />
               )}
             </div>}
 
             {(activeTab === "all" || activeTab === "checkin" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
-              {/* Single / Batch mode toggle */}
-              <div className="flex gap-1 bg-lsc-cream/50 dark:bg-earth-800/50 p-0.5 rounded-lg w-fit">
-                <button
-                  type="button"
-                  onClick={() => setCheckinMode("single")}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                    checkinMode === "single"
-                      ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
-                      : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
-                  }`}
-                >
-                  Single
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCheckinMode("batch")}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                    checkinMode === "batch"
-                      ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
-                      : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
-                  }`}
-                >
-                  Batch
-                </button>
-              </div>
-
-              {checkinMode === "single" ? (
-                <QuickCheckinSection
-                  checkinBarcode={checkin.checkinBarcode}
-                  setCheckinBarcode={checkin.setCheckinBarcode}
-                  isCheckingIn={checkin.isCheckingIn}
-                  checkinSuccess={checkin.checkinSuccess}
-                  handleCheckin={(e) => checkin.handleCheckin(e, handleCheckinComplete)}
-                  checkinInputRef={checkinInputRef}
-                />
-              ) : (
-                <BatchCheckinSection
-                  token={token}
-                  onBatchComplete={handleCheckinComplete}
-                />
-              )}
+              <QuickCheckinSection
+                checkinBarcode={checkin.checkinBarcode}
+                setCheckinBarcode={checkin.setCheckinBarcode}
+                isCheckingIn={checkin.isCheckingIn}
+                checkinSuccess={checkin.checkinSuccess}
+                handleCheckin={(e) => checkin.handleCheckin(e, handleCheckinComplete)}
+                checkinInputRef={checkinInputRef}
+              />
 
               {search.selectedPatron && (
                 <CurrentCheckoutsList
@@ -310,22 +252,17 @@ export default function StaffCirculationPage(): React.ReactElement {
                   loadingCheckouts={renewal.loadingCheckouts}
                   isRenewingAll={renewal.isRenewingAll}
                   onRenewAllClick={() => renewal.setShowRenewConfirm(true)}
-                  renewKeyLabel={bindings.renewAll.label}
                 />
               )}
             </div>}
           </div>
-      {/* Keyboard Shortcuts Panel */}
-      <KeyboardShortcutsPanel
-        isOpen={showShortcutsPanel}
-        onClose={() => setShowShortcutsPanel(false)}
-        bindings={bindings}
-        onUpdateBinding={updateBinding}
-        onResetToDefaults={resetToDefaults}
-        findConflict={findConflict}
-        isDefault={isDefault}
+      {/* Keyboard Shortcuts Help Modal */}
+      <KeyboardShortcutsHelpModal
+        isOpen={showShortcutsHelp}
+        onClose={() => setShowShortcutsHelp(false)}
       />
 
+      {/* Problem Resolution Modal */}
       {/* Renew All Confirmation */}
       <DestructiveActionDialog
         isOpen={renewal.showRenewConfirm}
@@ -338,7 +275,7 @@ export default function StaffCirculationPage(): React.ReactElement {
         onCancel={() => renewal.setShowRenewConfirm(false)}
       />
 
-      {checkout.showProblemModal && checkout.problemModal && search.selectedPatron && (
+      {checkout.problemModal && search.selectedPatron && (
         <ProblemResolutionModal
           problem={checkout.problemModal}
           patronId={search.selectedPatron.id}

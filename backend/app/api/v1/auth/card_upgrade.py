@@ -46,7 +46,7 @@ async def upgrade_patron_card(
     if current_user.role not in allowed_roles:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only staff can upgrade patron cards.",
+            detail="Card upgrades require a staff account. Please ask a librarian for help.",
         )
 
     # Load patron
@@ -56,7 +56,7 @@ async def upgrade_patron_card(
     if not patron:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Patron not found.",
+            detail="We couldn't find a patron with that information. Please check and try again.",
         )
 
     if patron.card_type == "full":

@@ -179,7 +179,7 @@ async def place_hold(
     )
     if checkout_existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have this item checked out. No need to place a hold!"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have this item checked out. No need to place a hold."
         )
 
     # Lock all existing holds for this item to prevent race condition on position assignment

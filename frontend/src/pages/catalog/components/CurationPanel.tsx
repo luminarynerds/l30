@@ -56,7 +56,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
       toast.success(messages[variables.action])
     },
     onError: () => {
-      toast.error("Action failed. Please try again.")
+      toast.error("That didn't work. Please try again, or ask a librarian for help.")
     },
   })
 
@@ -71,7 +71,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
       toast.success("Order updated")
     },
     onError: () => {
-      toast.error("Reorder failed")
+      toast.error("Couldn't save the new order. Please try again.")
     },
   })
 

@@ -161,7 +161,7 @@ def _build_filter_query(fltr: BatchUpdateFilter):
 def _validate_updates(updates: dict[str, str]) -> None:
     """Validate that all update fields are allowed and values are valid."""
     if not updates:
-        raise HTTPException(status_code=400, detail="No updates provided")
+        raise HTTPException(status_code=400, detail="Please specify at least one field to update.")
 
     invalid_fields = set(updates.keys()) - ALLOWED_UPDATE_FIELDS
     if invalid_fields:

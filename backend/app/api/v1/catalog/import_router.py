@@ -47,7 +47,7 @@ async def upload_catalog_file(
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="File exceeds 500MB limit",
+            detail="This file is too large (max 500 MB). Try a smaller file or split it into parts.",
         )
 
     filename = file.filename or "upload.mrc"
@@ -90,12 +90,12 @@ async def get_csv_headers(
 
     path = _find_upload_file(upload_id)
     if not path:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Upload not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That upload couldn't be found. It may have expired -- please try uploading again.")
 
     if path.suffix.lower() != ".csv":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Header inspection is only available for CSV uploads",
+            detail="Column headers can only be viewed for CSV files.",
         )
 
     content = path.read_bytes()
@@ -114,7 +114,7 @@ async def run_catalog_import(
 ):
     path = _find_upload_file(req.upload_id)
     if not path:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Upload not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That upload couldn't be found. It may have expired -- please try uploading again.")
 
     try:
         fmt = detect_format(path.name)
