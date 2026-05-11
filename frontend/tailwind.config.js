@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import typography from "@tailwindcss/typography";
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -232,6 +233,10 @@ export default {
           '0%': { transform: 'translateX(100%)', opacity: '0' },
           '100%': { transform: 'translateX(0)', opacity: '1' },
         },
+        'slide-up-fade': {
+          '0%': { opacity: '0', transform: 'translateY(12px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
       },
       animation: {
         'slide-up': 'slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -246,10 +251,29 @@ export default {
         'hero-fade-up-2': 'hero-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both',
         'hero-fade-up-3': 'hero-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both',
         'slide-in-right': 'slide-in-right 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-up-fade': 'slide-up-fade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+      },
+      typography: {
+        DEFAULT: {
+          css: {
+            "--tw-prose-body": "rgb(30 26 36)",
+            "--tw-prose-headings": "rgb(30 26 36)",
+            "--tw-prose-links": "rgb(var(--accent-rose-rgb))",
+            "--tw-prose-bold": "rgb(30 26 36)",
+            "--tw-prose-quotes": "rgb(30 26 36 / 0.8)",
+            "--tw-prose-quote-borders": "rgb(var(--accent-rose-rgb))",
+            "--tw-prose-counters": "rgb(30 26 36 / 0.6)",
+            "--tw-prose-bullets": "rgb(var(--accent-rose-rgb) / 0.6)",
+            "--tw-prose-hr": "rgb(30 26 36 / 0.1)",
+            "--tw-prose-th-borders": "rgb(30 26 36 / 0.2)",
+            "--tw-prose-td-borders": "rgb(30 26 36 / 0.1)",
+          },
+        },
       },
     },
   },
   plugins: [
+    typography,
     function ({ addUtilities }) {
       const focusUtilities = {
         '.focus-ring': {

@@ -5,8 +5,8 @@
 // frontend/src/pages/BlogListPage.tsx
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useSearchParams } from "react-router-dom"
-import { Search, Tag as TagIcon, ChevronLeft, ChevronRight } from "lucide-react"
+import { Link, useSearchParams } from "react-router-dom"
+import { Search, Tag as TagIcon, ChevronLeft, ChevronRight, Newspaper, User, Clock } from "lucide-react"
 import { getBlogPosts, getBlogTags } from "@/services/blog-api"
 import BlogCard from "@/components/BlogCard"
 import { usePageMeta } from "@/hooks/usePageMeta"
@@ -95,6 +95,10 @@ export default function BlogListPage(): React.ReactElement {
   }
 
   const totalPages = postsData ? Math.ceil(postsData.total / postsData.per_page) : 0
+  const showFeatured = page === 1 && !activeTag && !searchQuery
+  const posts = postsData?.items ?? []
+  const featuredPost = showFeatured ? posts[0] : null
+  const gridPosts = showFeatured ? posts.slice(1) : posts
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
@@ -157,12 +161,64 @@ export default function BlogListPage(): React.ReactElement {
         </div>
       )}
 
-      {/* Posts */}
-      {postsData && postsData.items.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {postsData.items.map((post) => (
-            <BlogCard key={post.id} post={post} />
-          ))}
+      {/* Posts -- asymmetric editorial layout */}
+      {posts.length > 0 && (
+        <div className="space-y-8">
+          {/* Featured post -- only on first page with no filters */}
+          {featuredPost && (
+            <article className="group">
+              <Link to={`/blog/${featuredPost.slug}`} className="block no-underline">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-0 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow">
+                  <div className={`${featuredPost.featured_image ? 'md:col-span-3' : 'hidden md:flex md:col-span-3'} aspect-[16/9] md:aspect-auto overflow-hidden bg-lsc-cream dark:bg-earth-700`}>
+                    {featuredPost.featured_image ? (
+                      <img src={featuredPost.featured_image} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100 dark:from-earth-700 dark:via-earth-700 dark:to-earth-800">
+                        <Newspaper className="w-12 h-12 text-lsc-rose/40 dark:text-lsc-rose/30" aria-hidden="true" />
+                      </div>
+                    )}
+                  </div>
+                  <div className={`${featuredPost.featured_image ? 'md:col-span-2' : 'md:col-span-5'} p-6 flex flex-col justify-center`}>
+                    <span className="text-xs font-medium text-lsc-rose uppercase tracking-wider mb-2">Featured</span>
+                    <h2 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-3 group-hover:text-lsc-rose transition-colors">
+                      {featuredPost.title}
+                    </h2>
+                    {featuredPost.tldr && (
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm line-clamp-3 mb-4">{featuredPost.tldr}</p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <span className="flex items-center gap-1">
+                        <User className="w-3.5 h-3.5" aria-hidden="true" />
+                        {featuredPost.author_name}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        {featuredPost.read_time_minutes} min read
+                      </span>
+                    </div>
+                    {featuredPost.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-3">
+                        {featuredPost.tags.map((tag) => (
+                          <span key={tag.id} className="px-2 py-0.5 text-xs rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                            {tag.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            </article>
+          )}
+
+          {/* Remaining posts in 2-column grid */}
+          {gridPosts.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {gridPosts.map((post) => (
+                <BlogCard key={post.id} post={post} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 
