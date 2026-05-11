@@ -2,14 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Monitor, Newspaper, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
   Sparkles, Clock, Zap, ExternalLink, Shield, Search,
   ClipboardCheck,
-  ArrowRight, Library, BookOpen, Headphones,
+  ArrowRight, Library, BookOpen, Headphones, Star,
   Smartphone, Download,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
@@ -18,6 +18,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
+import { useAuth } from '@/contexts/AuthContext'
 import DigitalActivityPanel from '@/components/DigitalActivityPanel'
 
 // Enhanced Resource interface with new fields for better user guidance
@@ -63,6 +64,51 @@ interface ServiceStatusEntry {
 
 // useCaseGuide and faqs moved inside DigitalResourcesPage component for i18n
 
+// localStorage-backed favorites for digital resources
+function useFavorites(): {
+  favorites: Set<string>
+  toggle: (name: string) => void
+} {
+  const { user } = useAuth()
+  const storageKey = user?.id ? `l30-digital-favs-${user.id}` : 'l30-digital-favs'
+
+  const [favorites, setFavorites] = useState<Set<string>>(() => {
+    try {
+      const stored = localStorage.getItem(storageKey)
+      return stored ? new Set(JSON.parse(stored)) : new Set()
+    } catch {
+      return new Set()
+    }
+  })
+
+  const toggle = useCallback((name: string) => {
+    setFavorites(prev => {
+      const next = new Set(prev)
+      if (next.has(name)) {
+        next.delete(name)
+      } else {
+        next.add(name)
+      }
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...next]))
+      } catch { /* quota exceeded */ }
+      return next
+    })
+  }, [storageKey])
+
+  return { favorites, toggle }
+}
+
+// Sort resources so favorites float to the top (stable order otherwise)
+function sortByFavorites(resources: Resource[], favorites: Set<string>): Resource[] {
+  if (favorites.size === 0) return resources
+  return [...resources].sort((a, b) => {
+    const aFav = favorites.has(a.name) ? 0 : 1
+    const bFav = favorites.has(b.name) ? 0 : 1
+    return aFav - bFav
+  })
+}
+
 function formatTimeAgo(isoDate: string): string {
   const diff = Date.now() - new Date(isoDate).getTime()
   const mins = Math.round(diff / 60000)
@@ -80,10 +126,12 @@ function sanitizeId(text: string): string {
 }
 
 // ResourceCard component - Enhanced with metadata, features, and exit strategy
-function ResourceCard({ resource, expanded, onToggle, serviceStatus }: {
+function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavorite, serviceStatus }: {
   resource: Resource
   expanded: boolean
   onToggle: () => void
+  isFavorite?: boolean
+  onToggleFavorite?: () => void
   serviceStatus?: ServiceStatusEntry
 }): React.ReactElement {
   const { t } = useTranslation()
@@ -185,8 +233,28 @@ function ResourceCard({ resource, expanded, onToggle, serviceStatus }: {
             </div>
           )}
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70">
-          {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
+        <div className="flex items-center gap-1 flex-shrink-0">
+          {onToggleFavorite && (
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={(e) => { e.stopPropagation(); onToggleFavorite() }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggleFavorite() } }}
+              className={clsx(
+                'p-1.5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange',
+                isFavorite
+                  ? 'text-lsc-orange dark:text-lsc-orange-light'
+                  : 'text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-orange/70 dark:hover:text-lsc-orange-light/70'
+              )}
+              aria-label={isFavorite ? `Remove ${resource.name} from favorites` : `Add ${resource.name} to favorites`}
+              aria-pressed={isFavorite}
+            >
+              <Star className="w-4 h-4" fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
+            </span>
+          )}
+          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
+          </span>
         </div>
       </button>
 
@@ -348,6 +416,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
   usePageTitle('Digital Resources', `Access free digital resources including ebooks, databases, and online learning tools at ${branding.library_short_name}.`)
   const { t } = useTranslation()
+  const { favorites, toggle: toggleFavorite } = useFavorites()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
   const [faqSearch, setFaqSearch] = useState('')
   const useCaseGuide = useMemo(() => [
@@ -706,12 +775,14 @@ export default function DigitalResourcesPage(): React.ReactElement {
           {t('digitalResources.theEssentialsDesc')}
         </p>
         <div className="space-y-3">
-          {startHereResources.map(resource => (
+          {sortByFavorites(startHereResources, favorites).map(resource => (
             <ResourceCard
               key={resource.name}
               resource={resource}
               expanded={expandedItems.has(resource.name)}
               onToggle={() => toggleItem(resource.name)}
+              isFavorite={favorites.has(resource.name)}
+              onToggleFavorite={() => toggleFavorite(resource.name)}
               serviceStatus={serviceStatuses.get(resource.name)}
             />
           ))}
@@ -730,12 +801,14 @@ export default function DigitalResourcesPage(): React.ReactElement {
           {t('digitalResources.goDeeperGrant')}
         </p>
         <div className="space-y-3">
-          {otherResources.map(resource => (
+          {sortByFavorites(otherResources, favorites).map(resource => (
             <ResourceCard
               key={resource.name}
               resource={resource}
               expanded={expandedItems.has(resource.name)}
               onToggle={() => toggleItem(resource.name)}
+              isFavorite={favorites.has(resource.name)}
+              onToggleFavorite={() => toggleFavorite(resource.name)}
               serviceStatus={serviceStatuses.get(resource.name)}
             />
           ))}
