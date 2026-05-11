@@ -55,6 +55,7 @@ import {
   getFollowStatus,
   getMyReadingLists,
   addToReadingList,
+  getReadingProgress,
 } from '@/api/indie-engagement-api'
 import { useTranslation} from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
@@ -296,6 +297,13 @@ export default function IndieBookDetailPage(): React.ReactElement {
     enabled: !!user && showListDropdown,
   })
 
+
+  const { data: readingProgress } = useQuery({
+    queryKey: ['indie-reading-progress', book?.id],
+    queryFn: () => getReadingProgress(book!.id),
+    enabled: !!book && !!user,
+    staleTime: 60_000,
+  })
   const favMutation = useMutation({
     mutationFn: () =>
       favStatus?.favorited ? unfavoriteEbook(book!.id) : favoriteEbook(book!.id),
@@ -433,7 +441,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
             </div>
 
             {/* Action Panel */}
-            <EbookActionPanel book={book} />
+            <EbookActionPanel book={book} readingPercent={readingProgress?.percent} />
 
             {/* Share & Embed */}
             <div className="flex gap-2">

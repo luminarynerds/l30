@@ -254,3 +254,45 @@ export async function getHappeningNow(): Promise<HappeningNowResponse> {
     active_readers: 0,
   }
 }
+
+// ==================== Reading Progress ====================
+
+export interface ReadingProgressResponse {
+  ebook_id: number
+  percent: number
+  current_position: string | null
+  updated_at: string
+}
+
+export async function getReadingProgress(ebookId: number): Promise<ReadingProgressResponse | null> {
+  const token = getAccessToken()
+  if (!token) return null
+  try {
+    return await fetchApi<ReadingProgressResponse>(`/indie/reading-progress/${ebookId}`, { token })
+  } catch {
+    return null
+  }
+}
+
+export async function updateReadingProgress(
+  ebookId: number,
+  percent: number,
+  currentPosition?: string,
+): Promise<ReadingProgressResponse> {
+  const token = getAccessToken()
+  return fetchApi<ReadingProgressResponse>(`/indie/reading-progress/${ebookId}`, {
+    method: "PUT",
+    token: token!,
+    body: { percent, current_position: currentPosition ?? null },
+  })
+}
+
+export async function getActiveReadingProgress(): Promise<ReadingProgressResponse[]> {
+  const token = getAccessToken()
+  if (!token) return []
+  try {
+    return await fetchApi<ReadingProgressResponse[]>("/indie/reading-progress/active", { token })
+  } catch {
+    return []
+  }
+}

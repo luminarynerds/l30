@@ -1466,6 +1466,7 @@ from .indie_bookmark import IndieBookmark  # noqa: F401
 from .indie_author import IndieAuthor  # noqa: F401
 
 from .indie_ebook_borrow import IndieEbook, IndieEbookBorrow, IndieEbookWaitlist, BorrowStatus  # noqa: F401
+from .indie_reading_progress import IndieReadingProgress  # noqa: F401
 from .royalty_transaction import RoyaltyTransaction, RoyaltyTransactionStatus  # noqa: F401
 
 from .support_agent import DocChunk, AgentSupportTicket, AgentSupportTicketReply  # noqa: F401
