@@ -36,10 +36,11 @@ import BookPreviewModal from './BookPreviewModal'
 
 interface EbookActionPanelProps {
   book: IndieEbookPublic
+  readingPercent?: number
 }
 
 // eslint-disable-next-line complexity
-export default function EbookActionPanel({ book }: EbookActionPanelProps) {
+export default function EbookActionPanel({ book, readingPercent }: EbookActionPanelProps) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
@@ -327,7 +328,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
         className="w-full mt-3 py-2.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-earth-700 flex items-center justify-center gap-2"
       >
         <BookOpen className="w-4 h-4" />
-        {t('indieBookDetail.readSample')}
+        {readingPercent && readingPercent > 0 ? `Continue Reading (${readingPercent}%)` : t('indieBookDetail.readSample')}
       </button>
 
       {showPreview && (

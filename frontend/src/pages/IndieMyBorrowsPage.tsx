@@ -11,6 +11,8 @@ import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { generateSlug, getBorrowHistory } from '@/api/indie-catalog-api'
 import type { HistoryBorrow } from '@/api/indie-catalog-api'
+import { getActiveReadingProgress } from '@/api/indie-engagement-api'
+import ReadingProgressBar from '@/components/indie/ReadingProgressBar'
 import { useTranslation} from '@/i18n'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useBranding } from '@/contexts/BrandingContext'
@@ -51,6 +53,13 @@ export default function IndieMyBorrowsPage() {
     queryFn: () => api.get(`${API_BASE}/indie/lending/borrows/active`),
     staleTime: 30_000,
   })
+
+  const { data: progressData } = useQuery({
+    queryKey: ['indie-reading-progress-active'],
+    queryFn: getActiveReadingProgress,
+    staleTime: 60_000,
+  })
+  const progressMap = new Map(progressData?.map(p => [p.ebook_id, p]) ?? [])
 
   const { data: history, isLoading: historyLoading } = useQuery({
     queryKey: ['indie-borrow-history', historyPage],
@@ -201,6 +210,7 @@ export default function IndieMyBorrowsPage() {
                           {b.download_count}/{b.max_downloads} downloads
                         </span>
                       </div>
+                      {progressMap.get(b.ebook_id)?.percent ? <ReadingProgressBar percent={progressMap.get(b.ebook_id)!.percent} className="mt-2" /> : null}
                     </div>
 
                     <div className="flex flex-col gap-2 shrink-0">
