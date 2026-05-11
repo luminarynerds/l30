@@ -10,6 +10,7 @@ import {
   Sparkles, Clock, Zap, ExternalLink, Shield,
   ClipboardCheck,
   ArrowRight, Library, BookOpen, Headphones,
+  Smartphone, Download,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -124,6 +125,30 @@ function ResourceCard({ resource, expanded, onToggle }: {
               {resource.noSignupRequired && (
                 <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-lsc-cream dark:bg-lsc-brown/40 text-lsc-dark/80 dark:text-lsc-cream/80">
                   {t('digitalResources.chipNoSignup')}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Compact decision-making metadata */}
+          {(resource.deviceSupport || resource.downloadLimits || (!resource.noSignupRequired && resource.accountRequirements)) && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              {resource.deviceSupport && (
+                <span className="inline-flex items-center gap-1">
+                  <Smartphone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                  {resource.deviceSupport}
+                </span>
+              )}
+              {resource.downloadLimits && (
+                <span className="inline-flex items-center gap-1">
+                  <Download className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                  {resource.downloadLimits}
+                </span>
+              )}
+              {!resource.noSignupRequired && resource.accountRequirements && (
+                <span className="inline-flex items-center gap-1">
+                  <ClipboardCheck className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                  {resource.accountRequirements}
                 </span>
               )}
             </div>
