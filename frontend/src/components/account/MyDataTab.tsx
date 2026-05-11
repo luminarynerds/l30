@@ -122,8 +122,8 @@ export function MyDataTab(): React.ReactElement {
     setLoading(true)
     setError(null)
     Promise.all([
-      fetchApi<DataExport>('/privacy/export', { token }),
-      fetchApi<PrivacySettings>('/privacy/settings', { token }),
+      fetchApi<DataExport>('/privacy/export'),
+      fetchApi<PrivacySettings>('/privacy/settings'),
     ])
       .then(([exportData, privacyData]) => {
         setData(exportData)
@@ -137,7 +137,7 @@ export function MyDataTab(): React.ReactElement {
     if (!token) return
     setDownloading(true)
     try {
-      const full = await fetchApi<Record<string, unknown>>('/privacy/export/complete', { token })
+      const full = await fetchApi<Record<string, unknown>>('/privacy/export/complete')
       const blob = new Blob([JSON.stringify(full, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
