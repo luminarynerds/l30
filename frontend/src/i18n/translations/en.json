@@ -1111,6 +1111,8 @@
       "availableNow": "Available now",
       "withdrawnMessage": "This item is no longer on our shelves, but here are similar titles you might enjoy",
       "restrictedMessage": "This item requires staff access. You can also try these similar titles",
+      "allCheckedOut": "Similar titles (all currently checked out)",
+      "availableHighlighted": "Available items are highlighted",
       "under2Hours": "Under 2 hours",
       "2to4Hours": "2–4 hours",
       "over4Hours": "4+ hours",
@@ -1224,7 +1226,9 @@
       "strategyAuthor": "By Author",
       "strategyAuthorDesc": "Match by same author only",
       "strategyType": "By Type",
-      "strategyTypeDesc": "Match by item type only"
+      "strategyTypeDesc": "Match by item type only",
+      "allCheckedOut": "Similar titles (all currently checked out)",
+      "availableHighlighted": "Available items are highlighted"
     },
     "surprise": {
       "button": "Surprise me",
@@ -1242,7 +1246,9 @@
       "title": "Similar available now",
       "availableNow": "Available now",
       "withdrawnMessage": "This item is no longer on our shelves, but here are similar titles you might enjoy",
-      "restrictedMessage": "This item requires staff access. You can also try these similar titles"
+      "restrictedMessage": "This item requires staff access. You can also try these similar titles",
+      "allCheckedOut": "Similar titles (all currently checked out)",
+      "availableHighlighted": "Available items are highlighted"
     },
     "emptyState": {
       "queryWithFilters": "No items matched '{query}' with current filters.",
@@ -1304,6 +1310,8 @@
     "strategySubjectDesc": "Match by subject tags only",
     "strategyType": "By Type",
     "strategyTypeDesc": "Match by item type only",
+      "allCheckedOut": "Similar titles (all currently checked out)",
+      "availableHighlighted": "Available items are highlighted",
     "subjects": "Subjects",
     "viewImage": "View image {number}",
     "year": "Year",
