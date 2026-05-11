@@ -254,3 +254,38 @@ export async function getHappeningNow(): Promise<HappeningNowResponse> {
     active_readers: 0,
   }
 }
+
+
+// ==================== Content Preferences ====================
+
+export interface ContentPreferences {
+  hidden_warnings: string[]
+  flagged_warnings: string[]
+}
+
+export async function getContentPreferences(): Promise<ContentPreferences> {
+  const token = getAccessToken()
+  if (!token) return { hidden_warnings: [], flagged_warnings: [] }
+  try {
+    return await fetchApi<ContentPreferences>('/indie/content-preferences', { token })
+  } catch {
+    return { hidden_warnings: [], flagged_warnings: [] }
+  }
+}
+
+export async function updateContentPreferences(prefs: ContentPreferences): Promise<ContentPreferences> {
+  const token = getAccessToken()
+  return fetchApi<ContentPreferences>('/indie/content-preferences', {
+    method: 'PUT',
+    token: token!,
+    body: prefs,
+  })
+}
+
+export async function getWarningCategories(): Promise<string[]> {
+  try {
+    return await fetchApi<string[]>('/indie/content-preferences/categories')
+  } catch {
+    return []
+  }
+}
