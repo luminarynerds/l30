@@ -199,15 +199,117 @@ export async function getFavoriteCount(_ebookId: number): Promise<{ count: numbe
   return { count: 0 }
 }
 
-// ==================== Reading Lists (stubbed) ====================
 
-// STUBBED: returns empty list (indie backend removed)
-export async function getMyReadingLists(): Promise<ReadingListResponse[]> {
-  return []
+// ==================== Reading List Types ====================
+
+export interface IndieReadingListSummary {
+  id: number
+  name: string
+  description: string | null
+  is_public: boolean
+  share_token: string | null
+  item_count: number
+  created_at: string
+  updated_at: string
 }
 
-// STUBBED: no-op (indie backend removed)
-export async function addToReadingList(_listId: number, _ebookId: number): Promise<void> {}
+export interface IndieReadingListItem {
+  ebook_id: number
+  note: string | null
+  added_at: string
+}
+
+export interface IndieReadingListDetail {
+  id: number
+  name: string
+  description: string | null
+  is_public: boolean
+  share_token: string | null
+  creator_name: string
+  items: IndieReadingListItem[]
+  created_at: string
+  updated_at: string
+}
+
+// ==================== Reading Lists (real implementation) ====================
+
+export async function getMyIndieReadingLists(): Promise<IndieReadingListSummary[]> {
+  const token = getAccessToken()
+  if (!token) return []
+  return fetchApi<IndieReadingListSummary[]>('/indie/reading-lists', { token })
+}
+
+export async function createIndieReadingList(name: string, description?: string): Promise<IndieReadingListSummary> {
+  const token = getAccessToken()
+  return fetchApi<IndieReadingListSummary>('/indie/reading-lists', {
+    method: 'POST',
+    token: token!,
+    body: { name, description: description ?? null },
+  })
+}
+
+export async function getIndieReadingList(listId: number): Promise<IndieReadingListDetail> {
+  const token = getAccessToken()
+  return fetchApi<IndieReadingListDetail>(`/indie/reading-lists/${listId}`, {
+    ...(token ? { token } : {}),
+  })
+}
+
+export async function updateIndieReadingList(listId: number, updates: { name?: string; description?: string; is_public?: boolean }): Promise<IndieReadingListSummary> {
+  const token = getAccessToken()
+  return fetchApi<IndieReadingListSummary>(`/indie/reading-lists/${listId}`, {
+    method: 'PUT',
+    token: token!,
+    body: updates,
+  })
+}
+
+export async function deleteIndieReadingList(listId: number): Promise<void> {
+  const token = getAccessToken()
+  await fetchApi(`/indie/reading-lists/${listId}`, {
+    method: 'DELETE',
+    token: token!,
+  })
+}
+
+export async function addToIndieReadingList(listId: number, ebookId: number, note?: string): Promise<void> {
+  const token = getAccessToken()
+  await fetchApi(`/indie/reading-lists/${listId}/items`, {
+    method: 'POST',
+    token: token!,
+    body: { ebook_id: ebookId, note: note ?? null },
+  })
+}
+
+export async function removeFromIndieReadingList(listId: number, ebookId: number): Promise<void> {
+  const token = getAccessToken()
+  await fetchApi(`/indie/reading-lists/${listId}/items/${ebookId}`, {
+    method: 'DELETE',
+    token: token!,
+  })
+}
+
+export async function getSharedIndieReadingList(shareToken: string): Promise<IndieReadingListDetail> {
+  return fetchApi<IndieReadingListDetail>(`/indie/reading-lists/shared/${shareToken}`)
+}
+
+export async function getPublicIndieReadingLists(sort = 'newest', limit = 20): Promise<IndieReadingListSummary[]> {
+  return fetchApi<IndieReadingListSummary[]>(`/indie/reading-lists/public?sort=${sort}&limit=${limit}`)
+}
+
+// Backward-compat wrappers for old stub callers
+export async function getMyReadingLists(): Promise<ReadingListResponse[]> {
+  const lists = await getMyIndieReadingLists()
+  return lists.map(l => ({
+    id: l.id, name: l.name, description: l.description,
+    is_public: l.is_public, share_token: l.share_token,
+    item_count: l.item_count, created_at: l.created_at, updated_at: l.updated_at,
+  }))
+}
+
+export async function addToReadingList(listId: number, ebookId: number): Promise<void> {
+  await addToIndieReadingList(listId, ebookId)
+}
 
 // ==================== Author Updates (stubbed) ====================
 
