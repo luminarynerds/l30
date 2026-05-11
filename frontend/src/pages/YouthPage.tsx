@@ -4,11 +4,11 @@
  */
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Baby, BookOpen, Code2, Cpu, Users, Archive, Trophy, Clock, UserPlus } from 'lucide-react'
+import { ArrowRight, Baby, BookOpen, Calendar, Code2, Cpu, MapPin, Users, Archive, Trophy, Clock, UserPlus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
-import { getActiveReadingPrograms, type ActiveReadingProgram } from '@/api/domains/reading/youth-reading-api'
+import { getActiveReadingPrograms, getUpcomingYouthEvents, type ActiveReadingProgram, type UpcomingYouthEvent } from '@/api/domains/reading/youth-reading-api'
 
 interface YouthProgram {
   title: string
@@ -135,12 +135,105 @@ function ReadingProgramBanner({ programs }: { programs: ActiveReadingProgram[] }
   )
 }
 
+function formatEventDate(dateStr: string): string {
+  const d = new Date(dateStr + 'T00:00:00')
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+}
+
+function formatTimeRange(start: string, end: string | null): string {
+  const fmt = (t: string) => {
+    const parts = t.split(':').map(Number)
+    const h = parts[0] ?? 0
+    const m = parts[1] ?? 0
+    const suffix = h >= 12 ? 'pm' : 'am'
+    const hour = h % 12 || 12
+    return m === 0 ? `${hour}${suffix}` : `${hour}:${String(m).padStart(2, '0')}${suffix}`
+  }
+  if (!end) return fmt(start)
+  return `${fmt(start)} - ${fmt(end)}`
+}
+
+const AUDIENCE_LABELS: Record<string, string> = {
+  children: 'Kids',
+  teen: 'Teens',
+  family: 'Family',
+  all_ages: 'All Ages',
+}
+
+function UpcomingEvents({ events }: { events: UpcomingYouthEvent[] }) {
+  if (events.length === 0) return null
+
+  return (
+    <section className="mb-10">
+      <div className="flex items-center gap-3 mb-4">
+        <Calendar aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+        <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
+          Upcoming Events
+        </h2>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        {events.map((event) => (
+          <div
+            key={event.id}
+            className="rounded-xl border border-lsc-border bg-lsc-white p-5 dark:border-earth-700 dark:bg-earth-800"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 line-clamp-1">
+                {event.title}
+              </h3>
+              <span className="shrink-0 rounded-full bg-lsc-cream px-2.5 py-1 text-xs font-medium text-lsc-dark dark:bg-lsc-brown/50 dark:text-lsc-cream">
+                {AUDIENCE_LABELS[event.audience] || event.audience}
+              </span>
+            </div>
+
+            <div className="mt-3 space-y-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-2">
+                <Calendar aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span>{formatEventDate(event.program_date)}</span>
+                <span className="text-lsc-dark/40 dark:text-lsc-cream/40">|</span>
+                <span>{formatTimeRange(event.start_time, event.end_time)}</span>
+              </div>
+              {event.location_name && (
+                <div className="flex items-center gap-2">
+                  <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <span>{event.location_name}</span>
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <UserPlus aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span>
+                  {event.registration_count} registered{event.capacity ? ` / ${event.capacity} spots` : ''}
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 text-center">
+        <Link
+          to="/events"
+          className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange-light/80"
+        >
+          View all events
+          <ArrowRight aria-hidden="true" className="h-4 w-4" />
+        </Link>
+      </div>
+    </section>
+  )
+}
+
 export default function YouthPage(): React.ReactElement {
   const { t } = useTranslation()
 
   const { data: activePrograms } = useQuery({
     queryKey: ['youth', 'active-reading-programs'],
     queryFn: getActiveReadingPrograms,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { data: upcomingEvents } = useQuery({
+    queryKey: ['youth', 'upcoming-events'],
+    queryFn: () => getUpcomingYouthEvents(4),
     staleTime: 5 * 60 * 1000,
   })
 
@@ -193,6 +286,10 @@ export default function YouthPage(): React.ReactElement {
     >
       {activePrograms && activePrograms.length > 0 && (
         <ReadingProgramBanner programs={activePrograms} />
+      )}
+
+      {upcomingEvents && upcomingEvents.length > 0 && (
+        <UpcomingEvents events={upcomingEvents} />
       )}
 
       <section className="mb-12">

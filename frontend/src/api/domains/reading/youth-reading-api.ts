@@ -20,3 +20,21 @@ export interface ActiveReadingProgram {
 export function getActiveReadingPrograms(): Promise<ActiveReadingProgram[]> {
   return apiClient<ActiveReadingProgram[]>('/youth/active-reading-programs')
 }
+
+export interface UpcomingYouthEvent {
+  id: number
+  title: string
+  program_date: string
+  start_time: string
+  end_time: string | null
+  location_name: string | null
+  audience: string
+  registration_count: number
+  capacity: number | null
+}
+
+export function getUpcomingYouthEvents(limit = 4): Promise<UpcomingYouthEvent[]> {
+  return apiClient<UpcomingYouthEvent[]>('/youth/upcoming-events', {
+    params: { limit },
+  })
+}
