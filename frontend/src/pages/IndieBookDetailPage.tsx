@@ -36,12 +36,10 @@ import { useAuth } from '@/contexts/AuthContext'
 import {
   getPublicBookDetail,
   getPublicBookReviews,
-  getPublicBookRecommendations,
   getBookEmbedUrl,
   generateSlug,
   getUserBorrowForEbook,
   submitReview,
-  type BookCard,
   type PublicReview,
 } from '@/api/indie-catalog-api'
 import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
@@ -60,6 +58,7 @@ import { useTranslation} from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { clean } from '@/lib/utils'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
+import ReadersAlsoEnjoyed from '@/components/indie/ReadersAlsoEnjoyed'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 import { getRatingInfo } from '@/utils/content-ratings'
@@ -89,45 +88,6 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
         />
       ))}
     </div>
-  )
-}
-
-function RecommendationCard({ book }: { book: BookCard }): React.ReactElement {
-  const ratingInfo = getRatingInfo(book.content_rating)
-  return (
-    <Link
-      to={`/indie/book/${book.slug}`}
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 hover:shadow-md transition-shadow block"
-    >
-      <div className="flex gap-3">
-        <div className="w-12 h-16 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
-          {book.cover_url ? (
-            <img src={book.cover_url} alt={`Cover of ${book.title}`} className="w-full h-full object-cover" />
-          ) : (
-            <BookOpen className="w-5 h-5 text-lsc-orange/50" />
-          )}
-        </div>
-        <div className="flex-1 min-w-0">
-          <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
-            {book.title}
-          </h4>
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${book.author_pen_name}`}>
-            by {book.author_pen_name}
-          </p>
-          <div className="flex items-center gap-2 mt-1">
-            {book.average_rating && (
-              <span className="flex items-center gap-0.5 text-xs">
-                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                {book.average_rating.toFixed(1)}
-              </span>
-            )}
-            <span className={clsx('text-xs px-1.5 py-0.5 rounded', ratingInfo.color)}>
-              {ratingInfo.label}
-            </span>
-          </div>
-        </div>
-      </div>
-    </Link>
   )
 }
 
@@ -320,12 +280,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
       setShowListDropdown(false)
     },
     onError: (err: Error) => toast.error(friendlyErrorMessage(err)),
-  })
-
-  const { data: recommendations } = useQuery({
-    queryKey: ['indie-book-recommendations', slug],
-    queryFn: () => getPublicBookRecommendations(slug!),
-    enabled: !!slug,
   })
 
 
@@ -721,20 +675,8 @@ export default function IndieBookDetailPage(): React.ReactElement {
             </p>
           )}
         </section>
-
-        {/* Recommendations */}
-        {recommendations && recommendations.length > 0 && (
-          <section>
-            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-              You Might Also Like
-            </h2>
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {recommendations.map((rec) => (
-                <RecommendationCard key={rec.id} book={rec} />
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Readers Also Enjoyed */}
+        {book && <ReadersAlsoEnjoyed ebookId={book.id} />}
 
         {/* Embed Modal */}
         {showEmbedModal && book && (
