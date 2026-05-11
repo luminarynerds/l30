@@ -1,0 +1,66 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+import { useState, useEffect } from 'react'
+import { Activity } from 'lucide-react'
+import { dashboardApi } from '@/services/dashboardApi'
+
+interface PulseData {
+  checkouts: number
+  returns: number
+  holds: number
+  activePatrons: number
+}
+
+export default function LibraryHeartbeat() {
+  const [data, setData] = useState<PulseData | null>(null)
+
+  useEffect(() => {
+    const fetchPulse = () => {
+      Promise.all([
+        dashboardApi.getComparisonStats(),
+        dashboardApi.getActivePatrons(),
+        dashboardApi.getCirculationSnapshot(),
+      ]).then(([comp, patrons, circ]) => {
+        setData({
+          checkouts: comp.checkouts_today,
+          returns: comp.returns_today,
+          holds: circ.active_holds,
+          activePatrons: patrons.active_today,
+        })
+      }).catch(() => {})
+    }
+    fetchPulse()
+    const id = setInterval(fetchPulse, 30_000)
+    return () => clearInterval(id)
+  }, [])
+
+  if (!data) return null
+
+  const stats = [
+    { value: data.checkouts, label: 'Checked out' },
+    { value: data.returns, label: 'Returned' },
+    { value: data.holds, label: 'Active holds' },
+    { value: data.activePatrons, label: 'Patrons today' },
+  ]
+
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm">
+      <div className="flex items-center gap-2 mb-3">
+        <Activity className="w-4 h-4 text-lsc-rose" />
+        <h4 className="text-xs font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider">
+          Library Pulse
+        </h4>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {stats.map((s) => (
+          <div key={s.label}>
+            <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{s.value}</div>
+            <div className="text-xs text-earth-500">{s.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

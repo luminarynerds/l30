@@ -5,6 +5,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { getShelverDashboard, ShelverDashboardData } from '@/api/staff-api/shelver-dashboard'
+import DutyHero from '../panels/DutyHero'
 import ShelverShiftInfo from '../panels/ShelverShiftInfo'
 import ShelverTaskList from '../panels/ShelverTaskList'
 import ShelverActions from '../panels/ShelverActions'
@@ -24,15 +25,18 @@ export default function ShelverDashboard() {
   return (
     <div className="space-y-4">
       <div className="motion-safe:animate-dashboard-enter-0">
-        <ShelverShiftInfo firstName={firstName} shift={data?.shift ?? null} />
+        <DutyHero role="page_shelver" />
       </div>
       <div className="motion-safe:animate-dashboard-enter-1">
-        {data && <ShelverTaskList tasks={data.tasks} />}
+        <ShelverShiftInfo firstName={firstName} shift={data?.shift ?? null} />
       </div>
       <div className="motion-safe:animate-dashboard-enter-2">
-        <ShelverActions />
+        {data && <ShelverTaskList tasks={data.tasks} />}
       </div>
       <div className="motion-safe:animate-dashboard-enter-3">
+        <ShelverActions />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-4">
         <MyHoursPanel />
       </div>
     </div>
