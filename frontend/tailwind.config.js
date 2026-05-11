@@ -14,8 +14,6 @@ export default {
         'lsc-cream': 'rgb(240 236 240 / <alpha-value>)',   // Warm white (light mode base / dark text)
         'lsc-dark': 'rgb(30 26 36 / <alpha-value>)',     // Deep plum (dark base)
         'lsc-brown': 'rgb(42 37 48 / <alpha-value>)',    // Surface plum
-        'lsc-orange': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',       // Legacy alias -- use lsc-rose in new code
-        'lsc-orange-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)', // Legacy alias
         'lsc-rose': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',         // Dusty rose brand accent (WCAG AA)
         'lsc-rose-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)', // Lighter dusty rose (WCAG AA)
         'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
@@ -27,9 +25,6 @@ export default {
         'lsc-gold': '#B8860B',                             // Dark goldenrod (staff message board)
         'lsc-primary': 'rgb(var(--accent-rose-rgb) / <alpha-value>)', // Theme-aware primary action
         'lsc-accent': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',  // Theme-aware accent
-        'lsc-orange-dark': 'rgb(var(--accent-700-rgb) / <alpha-value>)',  // Darker rose (hover states) -- legacy name
-        'lsc-orange300': 'rgb(var(--accent-300-rgb) / <alpha-value>)', // Light rose (dark mode hover text) -- legacy name
-        'lsc-orange800': 'rgb(var(--accent-700-rgb) / <alpha-value>)', // Deep rose (hover/dark variants) -- legacy name
         'lsc-600': 'rgb(var(--accent-600-rgb) / <alpha-value>)',       // Mid-dark rose
         'lsc-cream0': 'rgb(240 236 240 / 0)',              // Transparent cream (ring-lsc-cream0)
         'lsc-foundation-green': '#7BA098',  // Muted sage
@@ -42,13 +37,39 @@ export default {
         'brand-white': 'var(--card-white)',
         'brand-border': 'var(--border-light)',
         'brand-green': '#7BA098',
+        // Semantic status colors (use instead of raw red/green/amber/blue/purple/orange/yellow)
+        "status-success": {
+          50: "#f0fdf4", 100: "#dcfce7", 200: "#bbf7d0", 300: "#86efac",
+          400: "#4ade80", 500: "#22c55e", 600: "#16a34a", 700: "#15803d",
+          800: "#166534", 900: "#14532d",
+        },
+        "status-danger": {
+          50: "#fef2f2", 100: "#fee2e2", 200: "#fecaca", 300: "#fca5a5",
+          400: "#f87171", 500: "#ef4444", 600: "#dc2626", 700: "#b91c1c",
+          800: "#991b1b", 900: "#7f1d1d",
+        },
+        "status-warning": {
+          50: "#fffbeb", 100: "#fef3c7", 200: "#fde68a", 300: "#fcd34d",
+          400: "#fbbf24", 500: "#f59e0b", 600: "#d97706", 700: "#b45309",
+          800: "#92400e", 900: "#78350f",
+        },
+        "status-info": {
+          50: "#eff6ff", 100: "#dbeafe", 200: "#bfdbfe", 300: "#93c5fd",
+          400: "#60a5fa", 500: "#3b82f6", 600: "#2563eb", 700: "#1d4ed8",
+          800: "#1e40af", 900: "#1e3a5f",
+        },
+        category: {
+          50: "#faf5ff", 100: "#f3e8ff", 200: "#e9d5ff", 300: "#d8b4fe",
+          400: "#c084fc", 500: "#a855f7", 600: "#9333ea", 700: "#7e22ce",
+          800: "#6b21a8", 900: "#581c87",
+        },
         brand: {
-          DEFAULT: 'rgb(var(--accent-orange-rgb) / <alpha-value>)',
+          DEFAULT: 'rgb(var(--accent-rose-rgb) / <alpha-value>)',
           50: 'rgb(var(--accent-50-rgb) / <alpha-value>)',
           200: 'rgb(var(--accent-200-rgb) / <alpha-value>)',
           300: 'rgb(var(--accent-300-rgb) / <alpha-value>)',
           400: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
-          500: 'rgb(var(--accent-orange-rgb) / <alpha-value>)',
+          500: 'rgb(var(--accent-rose-rgb) / <alpha-value>)',
           600: 'rgb(var(--accent-600-rgb) / <alpha-value>)',
           700: 'rgb(var(--accent-700-rgb) / <alpha-value>)',
           800: 'rgb(var(--accent-800-rgb) / <alpha-value>)',
