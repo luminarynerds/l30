@@ -15,6 +15,9 @@ const IndieGenrePage = lazy(() => import('../pages/IndieGenrePage'))
 const IndieCollectionPage = lazy(() => import('../pages/IndieCollectionPage'))
 const IndieMyBorrowsPage = lazy(() => import('../pages/IndieMyBorrowsPage'))
 const IndieSavedBooksPage = lazy(() => import('../pages/IndieSavedBooksPage'))
+const IndieReadingListsPage = lazy(() => import('../pages/IndieReadingListsPage'))
+const IndieReadingListDetailPage = lazy(() => import('../pages/IndieReadingListDetailPage'))
+const IndiePublicListPage = lazy(() => import('../pages/IndiePublicListPage'))
 
 function MetisLibRedirect({ path }: { path: string }) {
   window.location.href = `https://metislib.org${path}`
@@ -44,6 +47,11 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="book/new" element={<MetisLibRedirect path="/author/books/new" />} />
       <Route path="book/edit/:id" element={<MetisLibRedirect path="/author/books" />} />
       <Route path="author/edit" element={<MetisLibRedirect path="/author/profile" />} />
+
+      {/* Reading lists */}
+      <Route path="lists" element={<RequireAuth><IndieReadingListsPage /></RequireAuth>} />
+      <Route path="lists/shared/:token" element={<IndiePublicListPage />} />
+      <Route path="lists/:id" element={<RequireAuth><IndieReadingListDetailPage /></RequireAuth>} />
 
       {/* Catch-all for removed pages */}
       <Route path="*" element={<Navigate to="/indie" replace />} />

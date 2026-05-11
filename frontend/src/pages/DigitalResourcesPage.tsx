@@ -329,8 +329,25 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
       {/* Expanded content with all details */}
       <div id={`resource-details-${resourceId}`} className="px-5 pb-5 pt-0" hidden={!expanded}>
         {expanded && (
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-5 space-y-5">
+          <div className="border-t border-lsc-border dark:border-earth-700 pt-5">
 
+            {/* Mobile tab bar */}
+            {isMobile && (
+              <nav className="flex gap-1 mb-4 -mx-1" aria-label="Resource details tabs">
+                {([
+                  { id: 'overview' as MobileTab, label: 'Overview' },
+                  { id: 'features' as MobileTab, label: 'Features' },
+                  { id: 'getting-started' as MobileTab, label: 'Getting Started' },
+                ] as const).map(tab => (
+                  <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} className={clsx('flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold rounded-lg transition-colors', activeTab === tab.id ? 'bg-lsc-orange text-white' : 'bg-lsc-cream/50 dark:bg-lsc-brown/30 text-lsc-dark/70 dark:text-lsc-cream/70')}>
+                    {tab.label}
+                  </button>
+                ))}
+              </nav>
+            )}
+
+            {(!isMobile || activeTab === 'overview') && (
+              <div className="space-y-5">
             {/* Main description */}
             {resource.details && (
               <div>
@@ -452,9 +469,11 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
               </div>
             )}
 
-            {/* Features list */}
-            {resource.features && resource.features.length > 0 && (
-              <div>
+              </div>
+            )}
+
+            {(!isMobile || activeTab === 'features') && resource.features && resource.features.length > 0 && (
+              <div className={clsx(!isMobile && 'mt-5')}>
                 <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-2">
                   {t('digitalResources.keyFeatures')}
                 </p>
@@ -469,6 +488,8 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
               </div>
             )}
 
+            {(!isMobile || activeTab === 'getting-started') && (
+              <div className={clsx(!isMobile && 'mt-5', 'space-y-5')}>
             {/* Privacy & Transparency section */}
             {resource.privacyPolicyUrl && (() => {
               const isExternal = resource.privacyPolicyUrl.startsWith('http')
@@ -516,6 +537,8 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                 {...(resource.usageGuide.alternativePromo ? { alternativePromo: resource.usageGuide.alternativePromo } : {})}
                 defaultExpanded={false}
               />
+            )}
+              </div>
             )}
           </div>
         )}
