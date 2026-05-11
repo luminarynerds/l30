@@ -7,8 +7,9 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Baby, BookOpen, Calendar, Code2, Cpu, MapPin, Users, Archive, Trophy, Clock, UserPlus, ShieldCheck, Mail, CreditCard, GraduationCap } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
+import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/i18n'
-import { getActiveReadingPrograms, getUpcomingYouthEvents, type ActiveReadingProgram, type UpcomingYouthEvent } from '@/api/domains/reading/youth-reading-api'
+import { getActiveReadingPrograms, getUpcomingYouthEvents, getMyReadingProgress, type ActiveReadingProgram, type UpcomingYouthEvent } from '@/api/domains/reading/youth-reading-api'
 
 interface YouthProgram {
   title: string
@@ -223,6 +224,98 @@ function UpcomingEvents({ events }: { events: UpcomingYouthEvent[] }) {
 }
 
 
+function MyReadingProgress() {
+  const { user } = useAuth()
+
+  const { data } = useQuery({
+    queryKey: ['youth', 'my-reading-progress'],
+    queryFn: getMyReadingProgress,
+    staleTime: 2 * 60 * 1000,
+    enabled: !!user,
+  })
+
+  if (!user || !data) return null
+  if (data.enrolled_programs.length === 0 && data.books_read_count === 0) return null
+
+  return (
+    <section className="mb-10">
+      <div className="flex items-center gap-3 mb-4">
+        <BookOpen aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+        <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
+          My Reading
+        </h2>
+      </div>
+
+      <div className="rounded-xl border border-lsc-orange/30 bg-gradient-to-br from-lsc-cream to-lsc-white p-5 dark:border-lsc-orange/20 dark:from-earth-800 dark:to-earth-900">
+        {/* Stats row */}
+        <div className="flex flex-wrap gap-6 mb-5">
+          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <BookOpen aria-hidden="true" className="h-4 w-4 text-lsc-orange" />
+            <span className="font-semibold text-lsc-dark dark:text-earth-50">{data.books_read_count}</span>
+            <span>{data.books_read_count === 1 ? 'book logged' : 'books logged'}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <Clock aria-hidden="true" className="h-4 w-4 text-lsc-orange" />
+            <span className="font-semibold text-lsc-dark dark:text-earth-50">{data.total_reading_minutes}</span>
+            <span>minutes read</span>
+          </div>
+        </div>
+
+        {/* Enrolled programs */}
+        {data.enrolled_programs.length > 0 && (
+          <div className="space-y-4">
+            {data.enrolled_programs.map((prog, i) => {
+              const end = new Date(prog.end_date)
+              const today = new Date()
+              const remaining = Math.max(0, Math.ceil((end.getTime() - today.getTime()) / 86_400_000))
+              const goalTarget = prog.goal_target || 0
+              const progressValue = prog.goal_type === 'minutes' ? prog.progress_minutes : prog.log_count
+              const progressPct = goalTarget > 0 ? Math.min(100, Math.round((progressValue / goalTarget) * 100)) : 0
+              const goalLabel = prog.goal_type === 'minutes' ? 'min' : 'books'
+
+              return (
+                <div key={i} className="rounded-lg border border-lsc-border bg-lsc-white/60 p-4 dark:border-earth-700 dark:bg-earth-800/60">
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 truncate">
+                      {prog.program_name}
+                    </h3>
+                    <span className="shrink-0 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      {remaining} {remaining === 1 ? 'day' : 'days'} left
+                    </span>
+                  </div>
+                  {goalTarget > 0 && (
+                    <>
+                      <div className="flex justify-between text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-1">
+                        <span>{progressValue} / {goalTarget} {goalLabel}</span>
+                        <span>{progressPct}%</span>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full bg-earth-200 dark:bg-earth-700">
+                        <div
+                          className="h-2.5 rounded-full bg-lsc-orange transition-all"
+                          style={{ width: `${progressPct}%` }}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Log more reading link */}
+        <Link
+          to="/reading-logs"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange-light/80"
+        >
+          Log more reading
+          <ArrowRight aria-hidden="true" className="h-4 w-4" />
+        </Link>
+      </div>
+    </section>
+  )
+}
+
 interface ParentLink {
   title: string
   description: string
@@ -371,6 +464,8 @@ export default function YouthPage(): React.ReactElement {
       {upcomingEvents && upcomingEvents.length > 0 && (
         <UpcomingEvents events={upcomingEvents} />
       )}
+
+      <MyReadingProgress />
 
       <section className="mb-12">
         <div className="flex items-center gap-3 mb-2">

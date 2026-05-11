@@ -38,3 +38,22 @@ export function getUpcomingYouthEvents(limit = 4): Promise<UpcomingYouthEvent[]>
     params: { limit },
   })
 }
+
+
+export interface MyReadingProgressData {
+  enrolled_programs: {
+    program_name: string
+    goal_type: string | null
+    goal_target: number | null
+    start_date: string
+    end_date: string
+    progress_minutes: number
+    log_count: number
+  }[]
+  books_read_count: number
+  total_reading_minutes: number
+}
+
+export function getMyReadingProgress(): Promise<MyReadingProgressData> {
+  return apiClient<MyReadingProgressData>('/youth/my-reading-progress')
+}
