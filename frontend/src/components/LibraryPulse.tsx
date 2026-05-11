@@ -109,7 +109,7 @@ export default function LibraryPulse({
           <Link
             key={announcement.id}
             to="/announcements"
-            className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 motion-safe:transition-colors text-lsc-dark dark:text-lsc-cream no-underline"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 motion-safe:transition-all duration-300 hover:translate-x-1 text-lsc-dark dark:text-lsc-cream no-underline"
           >
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
             <div className="min-w-0 flex-1">
@@ -117,7 +117,7 @@ export default function LibraryPulse({
             </div>
             <button
               onClick={(e) => dismissAnnouncement(announcement.id, e)}
-              className="flex-shrink-0 p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10"
+              className="flex-shrink-0 p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               aria-label={`Dismiss ${announcement.title}`}
             >
               <X className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
@@ -126,7 +126,7 @@ export default function LibraryPulse({
         ))}
 
         {/* Main Status Hub */}
-        <div className="bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 overflow-hidden hover:scale-[1.01] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
           <div className="p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div className="flex items-center gap-3">
@@ -163,7 +163,7 @@ export default function LibraryPulse({
                     <Link to="/announcements" className="text-sm text-earth-700 dark:text-earth-300 hover:text-lsc-orange transition-colors line-clamp-1">
                       {announcement.title}
                     </Link>
-                    <button onClick={(e) => dismissAnnouncement(announcement.id, e)} className="opacity-0 group-hover:opacity-100 p-1">
+                    <button onClick={(e) => dismissAnnouncement(announcement.id, e)} className="opacity-0 group-hover:opacity-100 p-1 transition-opacity">
                       <X className="w-3 h-3 text-earth-400" />
                     </button>
                   </div>
@@ -175,7 +175,7 @@ export default function LibraryPulse({
             {event && countdown && (
               <Link 
                 to={`/events/detail/${event.id}`} 
-                className="mt-6 flex items-center justify-between p-3 rounded-xl bg-earth-50 dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 group hover:border-sage-400 transition-colors"
+                className="mt-6 flex items-center justify-between p-3 rounded-xl bg-earth-50 dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 group hover:border-sage-400 transition-all duration-300"
               >
                 <div className="flex items-center gap-3">
                   <Calendar className="w-4 h-4 text-sage-600" />
@@ -183,7 +183,7 @@ export default function LibraryPulse({
                     {event.title} <span className="text-earth-500 font-normal ml-1">{countdown}</span>
                   </span>
                 </div>
-                <ArrowRight className="w-4 h-4 text-earth-400 group-hover:text-sage-600 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="w-4 h-4 text-earth-400 group-hover:text-sage-600 group-hover:translate-x-1 transition-all duration-300" />
               </Link>
             )}
           </div>
@@ -192,7 +192,7 @@ export default function LibraryPulse({
 
       {/* 2. Visit Us Card (Distilled) */}
       <div className="lg:col-span-1">
-        <div className="h-full bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 p-6 flex flex-col">
+        <div className="h-full bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 p-6 flex flex-col hover:scale-[1.01] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
           <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-6">
             {t('home.visitUs.title')}
           </h2>

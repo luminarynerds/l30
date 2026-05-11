@@ -134,7 +134,7 @@ export default function HomePage(): React.ReactElement {
     <div className="space-y-24 md:space-y-32">
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
 
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
         <LibraryPulse 
           openStatus={openStatus ?? null}
           mainBranch={mainBranch}
@@ -144,14 +144,14 @@ export default function HomePage(): React.ReactElement {
         />
       </div>
 
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
           <ActionGrid />
         </Suspense>
       </div>
 
       {isFeatureEnabled('community_features_enabled') && (
-        <section className="max-w-6xl mx-auto px-6 space-y-12">
+        <section className="max-w-6xl mx-auto px-6 space-y-12 motion-safe:animate-hero-fade-up-3">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-xl space-y-4">
               <h2 className="font-serif text-3xl md:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight">
@@ -171,14 +171,14 @@ export default function HomePage(): React.ReactElement {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
               {/* Featured Post - Large */}
               {blogPostsData?.items?.[0] && (
-                <div className="md:col-span-8">
+                <div className="md:col-span-8 hover:scale-[1.01] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
                   <BlogCard post={blogPostsData.items[0]} />
                 </div>
               )}
               {/* Secondary Posts - Stacked */}
               <div className="md:col-span-4 space-y-8">
                 {blogPostsData?.items?.slice(1, 3).map(post => (
-                  <div key={post.id} className="h-full">
+                  <div key={post.id} className="h-full hover:scale-[1.02] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
                     <BlogCard post={post} />
                   </div>
                 ))}
@@ -192,7 +192,7 @@ export default function HomePage(): React.ReactElement {
         <SectionDivider />
       </div>
 
-      <section className="py-24 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-16">
+      <section className="py-24 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-16 motion-safe:animate-hero-fade-up-3">
         <blockquote className="space-y-6">
           <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-tight italic tracking-tight">
             "{LIBRARY_QUOTES[quoteIndex]?.text}"
