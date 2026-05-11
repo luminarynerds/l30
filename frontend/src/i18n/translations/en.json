@@ -2079,11 +2079,21 @@
       },
       "tagline": "Free for everyone. Open to all.",
       "title": "The Best Things in <br/>The Creek are <em>Free</em>",
-      "tryLabel": "Quick Links:"
+      "tryLabel": "Quick Links:",
+      "readingProgram": {
+        "title": "Summer Reading Challenge",
+        "subtitle": "Sign up for our summer reading program and earn prizes all season long.",
+        "cta": "Sign Up"
+      }
     },
     "hours": {
       "closed": "Closed",
       "friSat": "Friday - Saturday",
+      "readingProgram": {
+        "title": "Summer Reading Challenge",
+        "subtitle": "Sign up for our summer reading program and earn prizes all season long.",
+        "cta": "Sign Up"
+      },
       "monThur": "Monday - Thursday",
       "openNow": "Open Now",
       "openUntil": "Open until {time}",
