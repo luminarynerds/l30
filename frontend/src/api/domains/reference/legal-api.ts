@@ -1560,6 +1560,16 @@ export async function getLegalFormPacket(packetId: number): Promise<LegalFormPac
   return fetchApi<LegalFormPacket>(`/legal/packets/${packetId}`)
 }
 
+
+/**
+ * Download a form packet as a PDF blob
+ */
+export async function downloadPacketPdf(packetId: number): Promise<Blob> {
+  const resp = await fetch(`/api/v1/legal/packets/${packetId}/pdf`)
+  if (!resp.ok) throw new Error('Failed to download packet PDF')
+  return resp.blob()
+}
+
 // ==================== Reviews / Audit ====================
 
 export interface LegalReviewCycle {
