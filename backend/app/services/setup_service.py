@@ -18,7 +18,7 @@ async def is_setup_required(db: AsyncSession) -> bool:
 
 async def is_demo_mode(db: AsyncSession) -> bool:
     result = await db.execute(
-        select(SystemSettings.setup_complete).limit(1)
+        select(SystemSettings.setup_complete).order_by(SystemSettings.id.desc()).limit(1)
     )
     row = result.scalar_one_or_none()
     return row is False

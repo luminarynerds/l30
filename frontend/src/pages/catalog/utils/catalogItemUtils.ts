@@ -215,14 +215,14 @@ export function getMoodTags(itemId: number, subjects: string | null): string[] {
   const s = subjects.toLowerCase()
   const moods: string[] = []
 
-  if (s.includes('thriller') || s.includes('suspense')) moods.push('Intense')
-  if (s.includes('poetry') || s.includes('nature')) moods.push('Calm')
-  if (s.includes('humor') || s.includes('comedy')) moods.push('Funny')
-  if (s.includes('coming-of-age')) moods.push('Hopeful')
-  if (s.includes('dystopian')) moods.push('Dark')
-  if (s.includes('science fiction') || s.includes('time travel')) moods.push('Mind-bending')
-  if (s.includes('cooking') || s.includes('self-help')) moods.push('Gentle')
-  if (s.includes('memoir')) moods.push('Personal')
+  if (s.includes('thriller') || s.includes('suspense') || s.includes('mystery') || s.includes('noir') || s.includes('psychological') || s.includes('crime') || s.includes('police') || s.includes('courtroom') || s.includes('cyberattack') || s.includes('domestic suspense')) moods.push('Intense')
+  if (s.includes('poetry') || s.includes('nature') || s.includes('gardening') || s.includes('watercolor') || s.includes('birds') || s.includes('relaxation') || s.includes('literary fiction') || s.includes('art')) moods.push('Calm')
+  if (s.includes('humor') || s.includes('comedy') || s.includes('funny') || s.includes('cozy mystery')) moods.push('Funny')
+  if (s.includes('coming-of-age') || s.includes('romance') || s.includes('community') || s.includes('friendship') || s.includes('family') || s.includes('recovery') || s.includes('hopeful')) moods.push('Hopeful')
+  if (s.includes('dystopian') || s.includes('horror') || s.includes('post-apocalyptic') || s.includes('dark')) moods.push('Dark')
+  if (s.includes('science fiction') || s.includes('time travel') || s.includes('cyberpunk') || s.includes('solarpunk') || s.includes('space') || s.includes('genetics') || s.includes('climate fiction') || s.includes('fantasy')) moods.push('Mind-bending')
+  if (s.includes('cooking') || s.includes('self-help') || s.includes('crafts') || s.includes('sewing') || s.includes('herbs') || s.includes('wellness') || s.includes('mindfulness') || s.includes('baking')) moods.push('Gentle')
+  if (s.includes('memoir') || s.includes('identity') || s.includes('immigration') || s.includes('mental health') || s.includes('neurodivergence') || s.includes('autism') || s.includes('adhd') || s.includes('disability') || s.includes('introversion')) moods.push('Personal')
   if (s.includes('history') || s.includes('maritime')) moods.push('Fast-paced')
 
   return moods

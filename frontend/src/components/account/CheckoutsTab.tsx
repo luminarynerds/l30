@@ -8,10 +8,12 @@ import {
 import { useTranslation } from '@/i18n'
 import type { Checkout } from '../../services/api'
 import type { EbookBorrow } from '@/api/indie-catalog-api'
+import type { MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 
 type UnifiedCheckoutItem =
   | { type: 'library'; data: Checkout }
   | { type: 'indie'; data: EbookBorrow }
+  | { type: 'metislib'; data: MetisLibCheckout }
 
 interface CheckoutsTabProps {
   unifiedCheckouts: UnifiedCheckoutItem[]
@@ -68,12 +70,13 @@ export function CheckoutsTab({
         <div className="space-y-4">
           {unifiedCheckouts.map(item => {
             const isLibrary = item.type === 'library'
-            const key = isLibrary ? `lib-${item.data.id}` : `indie-${item.data.id}`
-            const title = isLibrary ? item.data.item_title : item.data.ebook_title
-            const author = isLibrary ? item.data.item_author : item.data.author_pen_name
-            const checkedOutDate = isLibrary ? item.data.checked_out_at : item.data.borrowed_at
-            const dueDate = isLibrary ? item.data.due_date : item.data.due_at
-            const overdue = isOverdue(dueDate)
+            const isMetislib = item.type === 'metislib'
+            const key = isLibrary ? `lib-${item.data.id}` : isMetislib ? `ml-${item.data.access_id}` : `indie-${item.data.id}`
+            const title = isLibrary ? item.data.item_title : isMetislib ? item.data.title : item.data.ebook_title
+            const author = isLibrary ? item.data.item_author : isMetislib ? item.data.author_name : item.data.author_pen_name
+            const checkedOutDate = isLibrary ? item.data.checked_out_at : isMetislib ? null : item.data.borrowed_at
+            const dueDate = isLibrary ? item.data.due_date : isMetislib ? item.data.expires_at : item.data.due_at
+            const overdue = dueDate ? isOverdue(dueDate) : false
 
             return (
               <div
@@ -100,13 +103,13 @@ export function CheckoutsTab({
                     <div className="flex items-center gap-4 mt-3 text-sm">
                       <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                         <Calendar className="w-4 h-4" />
-                        <span>{isLibrary ? t('account.checkedOut', { date: formatDate(checkedOutDate) }) : t('account.borrowed', { date: formatDate(checkedOutDate) })}</span>
+                        <span>{checkedOutDate ? (isLibrary ? t('account.checkedOut', { date: formatDate(checkedOutDate) }) : t('account.borrowed', { date: formatDate(checkedOutDate) })) : t('account.ebook')}</span>
                       </div>
                       <div className={`flex items-center gap-1 ${
                         overdue ? 'text-red-600 font-semibold' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}>
                         <Clock className="w-4 h-4" />
-                        <span>{t('account.dueDate', { date: formatDate(dueDate) })}</span>
+                        <span>{dueDate ? t('account.dueDate', { date: formatDate(dueDate) }) : t('account.noExpiry')}</span>
                         {overdue && <AlertCircle className="w-4 h-4 ml-1" />}
                       </div>
                     </div>
@@ -124,6 +127,18 @@ export function CheckoutsTab({
                       )}
                       {t('account.renew')}
                     </button>
+                  ) : isMetislib ? (
+                    item.data.download_url && (
+                      <a
+                        href={item.data.download_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors flex items-center gap-2"
+                      >
+                        <Book className="w-4 h-4" />
+                        {t('account.read')}
+                      </a>
+                    )
                   ) : (
                     <button
                       onClick={() => onReturnBorrow(item.data.id)}
