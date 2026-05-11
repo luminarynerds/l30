@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Monitor, Newspaper, Languages,
@@ -55,7 +55,24 @@ interface Resource {
 
 // startHereResources and otherResources moved inside DigitalResourcesPage component
 
+interface ServiceStatusEntry {
+  name: string
+  status: 'operational' | 'degraded' | 'down'
+  last_checked: string
+}
+
 // useCaseGuide and faqs moved inside DigitalResourcesPage component for i18n
+
+function formatTimeAgo(isoDate: string): string {
+  const diff = Date.now() - new Date(isoDate).getTime()
+  const mins = Math.round(diff / 60000)
+  if (mins < 1) return 'just now'
+  if (mins === 1) return '1 minute ago'
+  if (mins < 60) return `${mins} minutes ago`
+  const hrs = Math.round(mins / 60)
+  if (hrs === 1) return '1 hour ago'
+  return `${hrs} hours ago`
+}
 
 // Helper to sanitize IDs by removing spaces and special characters
 function sanitizeId(text: string): string {
@@ -63,10 +80,11 @@ function sanitizeId(text: string): string {
 }
 
 // ResourceCard component - Enhanced with metadata, features, and exit strategy
-function ResourceCard({ resource, expanded, onToggle }: {
+function ResourceCard({ resource, expanded, onToggle, serviceStatus }: {
   resource: Resource
   expanded: boolean
   onToggle: () => void
+  serviceStatus?: ServiceStatusEntry
 }): React.ReactElement {
   const { t } = useTranslation()
   const resourceId = sanitizeId(resource.name)
@@ -86,6 +104,18 @@ function ResourceCard({ resource, expanded, onToggle }: {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {resource.name}
             </h3>
+            {serviceStatus && (
+              <span
+                title={`${serviceStatus.status === 'operational' ? 'Service operational' : serviceStatus.status === 'degraded' ? 'Service degraded' : 'Service down'} \u2014 Last checked ${formatTimeAgo(serviceStatus.last_checked)}`}
+                className={clsx(
+                  'inline-block w-2.5 h-2.5 rounded-full flex-shrink-0',
+                  serviceStatus.status === 'operational' && 'bg-lsc-green',
+                  serviceStatus.status === 'degraded' && 'bg-yellow-500',
+                  serviceStatus.status === 'down' && 'bg-red-600',
+                )}
+                aria-label={`${resource.name} service ${serviceStatus.status}`}
+              />
+            )}
             {resource.badge && (
               <span className={clsx('text-xs font-medium', resource.badgeColor)}>
                 {resource.badge}
@@ -298,6 +328,24 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
 export default function DigitalResourcesPage(): React.ReactElement {
   const branding = useBranding()
+  const [serviceStatuses, setServiceStatuses] = useState<Map<string, ServiceStatusEntry>>(new Map())
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/v1/digital-resources/status')
+      .then(r => { if (!r.ok) throw new Error('status fetch failed'); return r.json() })
+      .then((data: { services: ServiceStatusEntry[] }) => {
+        if (cancelled) return
+        const map = new Map<string, ServiceStatusEntry>()
+        for (const svc of data.services) map.set(svc.name, svc)
+        setServiceStatuses(map)
+      })
+      .catch(() => {
+        // Silently ignore - indicators just won't show
+      })
+    return () => { cancelled = true }
+  }, [])
+
   usePageTitle('Digital Resources', `Access free digital resources including ebooks, databases, and online learning tools at ${branding.library_short_name}.`)
   const { t } = useTranslation()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
@@ -664,6 +712,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               resource={resource}
               expanded={expandedItems.has(resource.name)}
               onToggle={() => toggleItem(resource.name)}
+              serviceStatus={serviceStatuses.get(resource.name)}
             />
           ))}
         </div>
@@ -687,6 +736,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               resource={resource}
               expanded={expandedItems.has(resource.name)}
               onToggle={() => toggleItem(resource.name)}
+              serviceStatus={serviceStatuses.get(resource.name)}
             />
           ))}
         </div>
