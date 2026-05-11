@@ -76,7 +76,7 @@ function formatTimeAgo(isoDate: string): string {
 
 // Helper to sanitize IDs by removing spaces and special characters
 function sanitizeId(text: string): string {
-  return text.replace(/\s+/g, '-').toLowerCase()
+  return text.replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '-').toLowerCase()
 }
 
 // ResourceCard component - Enhanced with metadata, features, and exit strategy
