@@ -344,6 +344,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(database_subscriptions.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
     stanza_import = _lazy_import('app.api.v1.stanza_import')
     app.include_router(stanza_import.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
+    digital_resource_status = _lazy_import("app.api.v1.digital_resource_status")
+    app.include_router(digital_resource_status.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
 
     # --- Home delivery ---
     delivery_requests = _lazy_import('app.api.v1.delivery_requests')
