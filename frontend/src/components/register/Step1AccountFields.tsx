@@ -73,7 +73,7 @@ export function Step1AccountFields({
 }: Props): React.ReactElement {
   const { t } = useTranslation()
   const passwordStrength = getPasswordStrength(formData.password)
-  const inputBase = 'w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream'
+  const inputBase = 'w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream'
 
   return (
     <>
@@ -187,7 +187,7 @@ export function Step1AccountFields({
               </div>
             </div>
           ) : duplicateChecking ? (
-            <p className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1">
+            <p className="mt-2 text-sm text-lsc-rose dark:text-lsc-rose-light flex items-center gap-1">
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
               Checking availability...
             </p>
@@ -233,7 +233,7 @@ export function Step1AccountFields({
               value={formData.password}
               onChange={(e) => onChange('password', e.target.value)}
               onBlur={() => onBlur('password')}
-              className={`w-full px-4 py-3 pr-12 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${fieldClass('password', fieldErrors, touchedFields, validFields)}`}
+              className={`w-full px-4 py-3 pr-12 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${fieldClass('password', fieldErrors, touchedFields, validFields)}`}
               placeholder={t('auth.passwordPlaceholder')}
               minLength={8}
             />
@@ -296,7 +296,7 @@ export function Step1AccountFields({
       <button
         type="button"
         onClick={onContinue}
-        className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+        className="w-full py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
       >
         Continue
       </button>
@@ -304,7 +304,7 @@ export function Step1AccountFields({
       <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
         <p className="text-lsc-dark/70 dark:text-earth-300">
           {t('auth.alreadyHaveAccount')}{' '}
-          <a href="/login" className="text-[#9B4B4B] dark:text-lsc-orange-light font-medium hover:underline">
+          <a href="/login" className="text-[#9B4B4B] dark:text-lsc-rose-light font-medium hover:underline">
             {t('auth.login')}
           </a>
         </p>

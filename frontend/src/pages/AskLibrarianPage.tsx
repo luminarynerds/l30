@@ -45,7 +45,7 @@ function ExpandableBio({ text, name }: { text: string; name: string }) {
             e.stopPropagation();
             setExpanded((v) => !v);
           }}
-          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light font-medium mt-1 underline underline-offset-2"
+          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light font-medium mt-1 underline underline-offset-2"
           aria-label={expanded ? `Show less about ${name}` : `Read more about ${name}`}
         >
           {expanded ? "Show less" : "Read more"}
@@ -154,7 +154,7 @@ export default function AskLibrarianPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="relative bg-gradient-to-br from-earth-900/80 via-lsc-orange to-amber-700 p-8 rounded-xl text-center overflow-hidden">
+      <div className="relative bg-gradient-to-br from-earth-900/80 via-lsc-rose to-amber-700 p-8 rounded-xl text-center overflow-hidden">
         {/* Dark overlay for contrast */}
         <div className="absolute inset-0 bg-earth-900/20" aria-hidden="true" />
         <div className="relative">
@@ -177,7 +177,7 @@ export default function AskLibrarianPage() {
           <div className="max-w-2xl mx-auto">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
               {/* Chat Header */}
-              <div className="bg-lsc-orange dark:bg-lsc-orange-dark text-white p-6 flex items-center justify-between">
+              <div className="bg-lsc-rose dark:bg-lsc-rose-dark text-white p-6 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => {
@@ -216,7 +216,7 @@ export default function AskLibrarianPage() {
                     <div
                       className={`max-w-[80%] sm:max-w-xs px-4 py-2 rounded-lg ${
                         message.sender === "user"
-                          ? "bg-lsc-orange text-white rounded-br-none"
+                          ? "bg-lsc-rose text-white rounded-br-none"
                           : "bg-lsc-border dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-bl-none"
                       }`}
                     >
@@ -248,13 +248,13 @@ export default function AskLibrarianPage() {
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage()}
                   placeholder={t('placeholder.askLibrarian.typeYourMessage')}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:border-lsc-orange"
+                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:border-lsc-rose"
                   disabled={isTyping}
                 />
                 <button
                   onClick={sendMessage}
                   disabled={isTyping || !inputMessage.trim()}
-                  className="bg-lsc-orange hover:bg-lsc-orange-dark disabled:opacity-50 text-white p-2 rounded-lg transition"
+                  className="bg-lsc-rose hover:bg-lsc-rose-dark disabled:opacity-50 text-white p-2 rounded-lg transition"
                 >
                   <Send className="h-6 w-6" />
                 </button>
@@ -265,7 +265,7 @@ export default function AskLibrarianPage() {
           // Agent Selection View
           <div>
             <div className="flex items-center gap-2 mb-8">
-              <Users className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <Users className="h-6 w-6 text-lsc-rose dark:text-lsc-rose-light" />
               <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 Choose a Librarian to Chat With
               </h2>
@@ -291,7 +291,7 @@ export default function AskLibrarianPage() {
                 <div className="flex flex-wrap gap-3">
                   <button
                     onClick={fetchAgentsData}
-                    className="bg-lsc-orange hover:bg-lsc-orange-dark text-white px-4 py-2 rounded-lg transition"
+                    className="bg-lsc-rose hover:bg-lsc-rose-dark text-white px-4 py-2 rounded-lg transition"
                   >
                     Retry
                   </button>
@@ -342,7 +342,7 @@ export default function AskLibrarianPage() {
                           AI Assistant
                         </span>
                         {agent.specialties?.length > 0 && (
-                          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-2">
+                          <p className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium mb-2">
                             Best for: {agent.specialties.join(', ')}
                           </p>
                         )}
@@ -352,7 +352,7 @@ export default function AskLibrarianPage() {
                         <button
                           onClick={() => startChat(agent)}
                           aria-label={`Chat with ${agent.name}, ${agent.role}`}
-                          className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange-dark dark:hover:text-amber-300 text-sm font-semibold"
+                          className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose-dark dark:hover:text-amber-300 text-sm font-semibold"
                         >
                           Start Chat &rarr;
                         </button>

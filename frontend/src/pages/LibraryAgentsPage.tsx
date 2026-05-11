@@ -80,14 +80,14 @@ export default function LibraryAgentsPage(): React.ReactElement {
           />
 
           <div className="relative max-w-3xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lsc-orange/20 text-lsc-orange-light text-xs font-semibold mb-6 motion-safe:animate-fade-in">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lsc-rose/20 text-lsc-rose-light text-xs font-semibold mb-6 motion-safe:animate-fade-in">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               AI-Powered Library Assistants
             </div>
 
             <h1 className="font-serif text-3xl md:text-5xl font-bold text-lsc-cream mb-4 leading-tight motion-safe:animate-fade-in">
               Your Library Team,{' '}
-              <span className="text-lsc-orange-light">Always Here</span>
+              <span className="text-lsc-rose-light">Always Here</span>
             </h1>
 
             <p className="text-lg text-earth-300 dark:text-earth-400 mb-8 max-w-2xl mx-auto leading-relaxed motion-safe:animate-fade-in">
@@ -126,7 +126,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
         {spotlightAgent && !isLoading && (
           <section className="motion-safe:animate-fade-in">
             <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <Sparkles className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               <h2 className="font-bold text-earth-700 dark:text-lsc-cream text-sm uppercase tracking-wider">
                 Meet a Team Member
               </h2>
@@ -140,7 +140,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                     <h3 className="font-serif text-xl font-bold text-earth-700 dark:text-lsc-cream">
                       {spotlightAgent.name}
                     </h3>
-                    <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    <p className="text-sm text-lsc-rose dark:text-lsc-rose-light font-medium">
                       {spotlightAgent.role}
                     </p>
                   </div>
@@ -151,7 +151,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                     <h3 className="font-serif text-xl font-bold text-earth-700 dark:text-lsc-cream">
                       {spotlightAgent.name}
                     </h3>
-                    <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    <p className="text-sm text-lsc-rose dark:text-lsc-rose-light font-medium">
                       {spotlightAgent.role}
                     </p>
                   </div>
@@ -173,7 +173,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
 
                   <button
                     onClick={() => handleStartChat(spotlightAgent)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-xl font-semibold hover:bg-lsc-orange/90 active:scale-[0.98] transition-all"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white rounded-xl font-semibold hover:bg-lsc-rose/90 active:scale-[0.98] transition-all"
                   >
                     Chat with {spotlightAgent.name}
                   </button>
@@ -187,7 +187,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                       className={clsx(
                         'w-2.5 h-2.5 rounded-full transition-all',
                         i === spotlightIndex
-                          ? 'bg-lsc-orange scale-125'
+                          ? 'bg-lsc-rose scale-125'
                           : 'bg-earth-200 dark:bg-earth-600 hover:bg-earth-300'
                       )}
                       aria-label={`Show ${a.name}`}
@@ -201,7 +201,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
 
         <section>
           <div className="flex items-center gap-2 mb-2">
-            <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <Users className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             <h2 className="text-2xl font-serif font-bold text-earth-700 dark:text-lsc-cream">
               Explore the Library
             </h2>
@@ -283,8 +283,8 @@ export default function LibraryAgentsPage(): React.ReactElement {
               },
             ].map(item => (
               <div key={item.step} className="flex gap-4">
-                <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
-                  <span className="font-bold text-lsc-orange text-lg">{item.step}</span>
+                <div className="w-10 h-10 rounded-xl bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center flex-shrink-0">
+                  <span className="font-bold text-lsc-rose text-lg">{item.step}</span>
                 </div>
                 <div>
                   <h3 className="font-serif font-bold text-earth-700 dark:text-lsc-cream mb-1">{item.title}</h3>

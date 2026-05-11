@@ -29,7 +29,7 @@ interface PathTheme {
 const PATH_KEYWORDS: [string[], PathTheme][] = [
   [['digital', 'tech', 'computer'], { icon: Code, from: 'from-sky-400', to: 'to-blue-600' }],
   [['security', 'safety', 'privacy'], { icon: Shield, from: 'from-red-400', to: 'to-rose-600' }],
-  [['leadership', 'management', 'staff'], { icon: Target, from: 'from-lsc-orange', to: 'to-violet-600' }],
+  [['leadership', 'management', 'staff'], { icon: Target, from: 'from-lsc-rose', to: 'to-violet-600' }],
   [['beginner', 'intro', 'getting started', 'essentials'], { icon: Compass, from: 'from-emerald-400', to: 'to-green-600' }],
   [['advanced', 'expert', 'mastery'], { icon: Rocket, from: 'from-orange-400', to: 'to-red-500' }],
   [['creative', 'maker', 'design'], { icon: Lightbulb, from: 'from-amber-400', to: 'to-yellow-600' }],
@@ -130,11 +130,11 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
           <div>
             <div className="flex items-center justify-between text-sm mb-1">
               <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Progress</span>
-              <span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{progress}%</span>
+              <span className="font-semibold text-lsc-rose dark:text-lsc-rose-light">{progress}%</span>
             </div>
             <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
               <div
-                className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
+                className="bg-lsc-rose h-2 rounded-full transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>

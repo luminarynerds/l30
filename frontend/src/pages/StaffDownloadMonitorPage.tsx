@@ -237,7 +237,7 @@ function WatermarkTraceTab() {
         onDrop={onDrop}
         className={`border-2 border-dashed rounded-lg p-10 text-center transition-colors ${
           dragOver
-            ? 'border-lsc-orange bg-orange-50 dark:bg-orange-900/10'
+            ? 'border-lsc-rose bg-orange-50 dark:bg-orange-900/10'
             : 'border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800'
         }`}
       >
@@ -245,7 +245,7 @@ function WatermarkTraceTab() {
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
           {t('monitoring.dropFile', 'Drag & drop a file here, or click to browse')}
         </p>
-        <label className="inline-block cursor-pointer text-sm px-4 py-2 rounded bg-lsc-orange text-white hover:bg-orange-600">
+        <label className="inline-block cursor-pointer text-sm px-4 py-2 rounded bg-lsc-rose text-white hover:bg-orange-600">
           {t('monitoring.browseFiles', 'Browse Files')}
           <input type="file" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]) }} />
         </label>
@@ -385,7 +385,7 @@ function AccessibilityTab() {
                 <button
                   onClick={() => recheckMutation.mutate()}
                   disabled={recheckMutation.isPending}
-                  className="text-xs px-3 py-1.5 rounded bg-lsc-orange text-white hover:bg-orange-600 disabled:opacity-50"
+                  className="text-xs px-3 py-1.5 rounded bg-lsc-rose text-white hover:bg-orange-600 disabled:opacity-50"
                 >
                   {recheckMutation.isPending ? t('monitoring.rechecking', 'Rechecking...') : t('monitoring.recheck', 'Recheck')}
                 </button>
@@ -498,7 +498,7 @@ export default function StaffDownloadMonitorPage() {
               onClick={() => setActiveTab(key)}
               className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium transition-colors ${
                 activeTab === key
-                  ? 'text-lsc-orange border-b-2 border-lsc-orange'
+                  ? 'text-lsc-rose border-b-2 border-lsc-rose'
                   : 'text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
               }`}
             >

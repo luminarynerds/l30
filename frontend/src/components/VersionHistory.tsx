@@ -216,7 +216,7 @@ export function VersionHistory({
                 {onRestore && entry.version_number > 1 && (
                   <button
                     onClick={() => onRestore(entry.version_number)}
-                    className="w-full mt-3 px-3 py-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light bg-earth-50 dark:bg-earth-800/20 hover:bg-earth-100 rounded flex items-center justify-center gap-2"
+                    className="w-full mt-3 px-3 py-2 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light bg-earth-50 dark:bg-earth-800/20 hover:bg-earth-100 rounded flex items-center justify-center gap-2"
                   >
                     <Undo2 size={16} />
                     Restore to this version

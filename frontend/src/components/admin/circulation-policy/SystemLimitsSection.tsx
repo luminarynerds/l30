@@ -98,7 +98,7 @@ export function SystemLimitsSection({ onBack }: SystemLimitsSectionProps) {
     await save()
   }
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-rose" /></div>
 
   const renderLimit = (config: LimitConfig) => {
     const value = limits[config.key] as number
@@ -129,10 +129,10 @@ export function SystemLimitsSection({ onBack }: SystemLimitsSectionProps) {
           </div>
           <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
             <div className="flex items-start gap-2">
-              <Info className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <Info className="w-5 h-5 text-lsc-rose flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 text-sm mb-1">Impact</p>
-                <p className="text-earth-800 dark:text-lsc-orange-light text-sm">{config.impact}</p>
+                <p className="font-semibold text-earth-900 dark:text-lsc-rose-light/80 text-sm mb-1">Impact</p>
+                <p className="text-earth-800 dark:text-lsc-rose-light text-sm">{config.impact}</p>
               </div>
             </div>
           </div>
@@ -165,7 +165,7 @@ export function SystemLimitsSection({ onBack }: SystemLimitsSectionProps) {
 
             <div className="flex gap-3">
               <button onClick={handleSave} disabled={saving || Object.keys(errors).length > 0}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 font-semibold">
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 font-semibold">
                 <Save className="h-4 w-4" /> {saving ? 'Saving...' : 'Save Changes'}
               </button>
               <button onClick={() => void refresh()} disabled={saving}

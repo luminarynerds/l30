@@ -94,7 +94,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
         onKeyDown={(e) => handleKeyDown(e, day)}
         className={clsx(
           'w-7 h-7 text-xs rounded-full flex items-center justify-center relative transition-colors',
-          'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1',
+          'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1',
           isSelected
             ? 'bg-forest-800 text-white font-semibold'
             : isToday
@@ -127,7 +127,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
       <div className="flex items-center justify-between mb-2">
         <button
           onClick={handlePrevMonth}
-          className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           aria-label={t('aria.eventCalendarView.previousMonth')}
         >
           <ChevronLeft className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />
@@ -137,7 +137,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
         </span>
         <button
           onClick={handleNextMonth}
-          className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           aria-label={t('aria.eventCalendarView.nextMonth')}
         >
           <ChevronRight className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />

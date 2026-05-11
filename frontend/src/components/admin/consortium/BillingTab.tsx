@@ -110,7 +110,7 @@ function BillingTab({
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -128,7 +128,7 @@ function BillingTab({
         </div>
         <button
           onClick={() => setShowGenerateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
         >
           <Plus className="w-5 h-5" />
           Generate Billing
@@ -293,7 +293,7 @@ function BillingTab({
                 <button
                   onClick={handleGenerateBilling}
                   disabled={isGenerating || !generateDates.start || !generateDates.end}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
                 >
                   {isGenerating ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

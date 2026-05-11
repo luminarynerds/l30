@@ -16,7 +16,7 @@ export interface StatCardProps {
 
 const COLOR_CLASSES: Record<StatCardColor, string> = {
   green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
-  blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
+  blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
   amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
   purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
   red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400',

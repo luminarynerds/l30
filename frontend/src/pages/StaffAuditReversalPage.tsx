@@ -203,7 +203,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       case "create":
         return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
       case "update":
-        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
+        return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
       case "delete":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
@@ -224,7 +224,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -250,7 +250,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                 if (viewMode === "entries") fetchAuditEntries()
                 else fetchReversalRequests()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -302,7 +302,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 {isLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                   </div>
                 ) : auditEntries.length === 0 ? (
                   <div className="p-8 text-center">
@@ -346,7 +346,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                                 setSelectedEntry(entry)
                                 setShowReversalModal(true)
                               }}
-                              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
                             >
                               <RotateCcw className="w-4 h-4" />
                               Request Reversal
@@ -499,7 +499,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
               </button>
               <button
                 onClick={handleRequestReversal}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
               >
                 <RotateCcw className="w-4 h-4" />
                 Submit Request

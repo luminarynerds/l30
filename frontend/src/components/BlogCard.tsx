@@ -20,7 +20,7 @@ export default function BlogCard({ post }: BlogCardProps): React.ReactElement {
     : null
 
   return (
-    <article className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:border-lsc-orange/40 transition-colors">
+    <article className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:border-lsc-rose/40 transition-colors">
       <Link to={`/blog/${post.slug}`} className="block">
         <div className="aspect-video overflow-hidden bg-lsc-cream dark:bg-earth-700">
           {post.featured_image ? (
@@ -32,7 +32,7 @@ export default function BlogCard({ post }: BlogCardProps): React.ReactElement {
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100 dark:from-earth-700 dark:via-earth-700 dark:to-earth-800">
-              <Newspaper className="w-10 h-10 text-lsc-orange/40 dark:text-lsc-orange/30" aria-hidden="true" />
+              <Newspaper className="w-10 h-10 text-lsc-rose/40 dark:text-lsc-rose/30" aria-hidden="true" />
               {post.tags?.[0] && (
                 <span className="text-xs font-medium text-lsc-dark/40 dark:text-lsc-cream/30 uppercase tracking-wider">
                   {post.tags[0].name}

@@ -29,7 +29,7 @@ export default function ResourcesTab({
     <div className="space-y-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
         <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <Users className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           Staff with Medical Training
         </h3>
 
@@ -46,7 +46,7 @@ export default function ResourcesTab({
                     <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{staff.name}</p>
                     <div className="flex gap-2 flex-wrap mt-1">
                       {staff.qualifications.map((q: string) => (
-                        <span key={q} className="bg-earth-200 text-earth-800 dark:text-lsc-orange-light text-xs px-2 py-1 rounded">
+                        <span key={q} className="bg-earth-200 text-earth-800 dark:text-lsc-rose-light text-xs px-2 py-1 rounded">
                           {q}
                         </span>
                       ))}

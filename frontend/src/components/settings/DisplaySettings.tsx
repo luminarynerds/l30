@@ -50,7 +50,7 @@ export function DisplaySettings() {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             setDraft({ ...draft, theme: e.target.value as any })
           }
-          className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+          className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light"
         >
           <option value="light">Light</option>
           <option value="dark">Dark</option>
@@ -69,7 +69,7 @@ export function DisplaySettings() {
               }
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 draft.font_size === size
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'bg-earth-200 dark:bg-earth-700 text-earth-800 dark:text-earth-200 hover:bg-earth-300 dark:hover:bg-earth-600'
               }`}
             >

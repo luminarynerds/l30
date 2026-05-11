@@ -46,7 +46,7 @@ export default function CollapsibleSection({
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <span className="font-medium text-lsc-dark dark:text-earth-50 truncate" title={title}>{title}</span>
           {badge && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0">
               {badge}
             </span>
           )}

@@ -23,23 +23,23 @@ export default function SeriesEventGroup({
   const displayedEvents = isExpanded ? group.events : group.events.slice(0, 2)
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border-2 border-dashed border-lsc-orange/30 dark:border-lsc-orange/40 overflow-hidden">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border-2 border-dashed border-lsc-rose/30 dark:border-lsc-rose/40 overflow-hidden">
       {/* Series Header */}
-      <div className="bg-gradient-to-r from-lsc-orange/5 to-amber-50/50 dark:from-lsc-orange/10 dark:to-earth-700/50 px-5 py-3 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-gradient-to-r from-lsc-rose/5 to-amber-50/50 dark:from-lsc-rose/10 dark:to-earth-700/50 px-5 py-3 border-b border-lsc-border dark:border-earth-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Repeat className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <Repeat className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {group.series_name}
             </h3>
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-orange/20 text-lsc-orange dark:bg-lsc-orange/30 dark:text-lsc-orange-light">
+            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-rose/20 text-lsc-rose dark:bg-lsc-rose/30 dark:text-lsc-rose-light">
               {t('events.eventsInSeries', { count: group.events.length })}
             </span>
           </div>
           {group.events.length > 2 && (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
             >
               {isExpanded ? t('events.showLess') : t('events.showAll', { count: group.events.length })}
             </button>
@@ -59,7 +59,7 @@ export default function SeriesEventGroup({
             role="article"
           >
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-cream dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
-              <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+              <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
                 {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
               </span>
               <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
@@ -89,7 +89,7 @@ export default function SeriesEventGroup({
                   e.stopPropagation()
                   onRegister(event)
                 }}
-                className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90"
               >
                 {event.spots_remaining === 0 ? t('events.waitlist') : t('events.register')}
               </button>

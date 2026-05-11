@@ -234,12 +234,12 @@ const EmotionalSupportPanel: React.FC = () => {
             <button
               type="button"
               onClick={() => setBreakRequested(true)}
-              className="w-full px-4 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium"
+              className="w-full px-4 py-2 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm font-medium"
             >
               Automatic coverage request for break
             </button>
             {breakRequested && (
-              <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-xs text-lsc-rose dark:text-lsc-rose-light">
                 Coverage ping sent to desk queue. You can take a short recovery break now.
               </p>
             )}
@@ -547,7 +547,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="flex items-center justify-between text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="flex items-center justify-between text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
                 >
                   {link.label}
                   <ExternalLink className="h-3.5 w-3.5" />

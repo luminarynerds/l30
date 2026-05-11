@@ -90,7 +90,7 @@ export function SourceAttribution({
               href={primaryAttribution.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline flex items-center gap-1 mt-1 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange rounded px-1"
+              className="text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline flex items-center gap-1 mt-1 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose rounded px-1"
               aria-label={`View on ${formatSourceName(primaryAttribution.source)} (opens in new tab)`}
             >
               View original <ExternalLink className="w-3 h-3" aria-hidden="true" />

@@ -49,12 +49,12 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border-2 border-lsc-orange/20 dark:border-lsc-orange/30 shadow-sm hover:shadow-md transition-shadow">
-      <div className="h-2 bg-gradient-to-r from-lsc-orange to-amber-500 rounded-t-[10px]" />
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border-2 border-lsc-rose/20 dark:border-lsc-rose/30 shadow-sm hover:shadow-md transition-shadow">
+      <div className="h-2 bg-gradient-to-r from-lsc-rose to-amber-500 rounded-t-[10px]" />
       <div className="p-5">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
-            <Award className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <div className="w-12 h-12 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center flex-shrink-0">
+            <Award className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">

@@ -24,7 +24,7 @@ export default function RepLevelSection({
   return (
     <div className="mb-8">
       <div className="flex items-center gap-2 mb-4">
-        <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <Users className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
           {getLevelLabel(level)}
         </h3>

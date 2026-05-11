@@ -50,11 +50,11 @@ function NewBookCard({
               }}
             />
           ) : (
-            <BookOpen className="w-10 h-10 text-lsc-orange/40" aria-hidden="true" />
+            <BookOpen className="w-10 h-10 text-lsc-rose/40" aria-hidden="true" />
           )}
 
           {/* "New" badge */}
-          <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-lsc-orange px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
+          <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-lsc-rose px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             New
           </span>
@@ -117,7 +117,7 @@ export default function NewThisWeekSection({
     <section role="region" aria-label={t('aria.indie.newThisWeek')}>
       {/* Section header */}
       <div className="flex items-center gap-2 mb-4">
-        <Sparkles className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <Sparkles className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           New This Week
         </h2>

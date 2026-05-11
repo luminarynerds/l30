@@ -65,7 +65,7 @@ export default function LoadingSpinner({
   size = 'md',
   className,
   label,
-  color = 'text-lsc-orange',
+  color = 'text-lsc-rose',
   showLabel = false,
 }: LoadingSpinnerProps): React.ReactElement {
   const { t } = useTranslation()

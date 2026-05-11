@@ -55,7 +55,7 @@ export function MyLoans() {
                         {loan.status}
                       </span>
                       {loan.status === 'active' && (
-                        <button onClick={() => returnEquipment(loan.id)} className="px-2 py-1 border border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light text-xs rounded hover:bg-earth-50 dark:hover:bg-earth-800/20">
+                        <button onClick={() => returnEquipment(loan.id)} className="px-2 py-1 border border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light text-xs rounded hover:bg-earth-50 dark:hover:bg-earth-800/20">
                           Return
                         </button>
                       )}

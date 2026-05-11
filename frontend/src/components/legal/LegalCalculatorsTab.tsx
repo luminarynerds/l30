@@ -36,7 +36,7 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
             description: t('admin.adminLegal.calculateLegalDeadlinesAccountingFor'),
             endpoint: '/legal/deadlines/calculate',
             icon: <Clock className="w-6 h-6" />,
-            color: 'text-lsc-orange dark:text-lsc-orange-light',
+            color: 'text-lsc-rose dark:text-lsc-rose-light',
           },
           {
             title: 'Fee Waiver Eligibility',
@@ -66,7 +66,7 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
         <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50 mb-3">Deadline Rules ({deadlineRules?.length ?? 0})</h3>
         {rulesLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : deadlineRules && deadlineRules.length > 0 ? (
           <div className="overflow-x-auto">

@@ -26,7 +26,7 @@ export function PendingResponseCard({
     <div className={clsx(
       'bg-lsc-white dark:bg-earth-800 rounded-xl border overflow-hidden transition-colors',
       isSelected
-        ? 'border-lsc-orange dark:border-lsc-orange'
+        ? 'border-lsc-rose dark:border-lsc-rose'
         : 'border-lsc-border dark:border-earth-700'
     )}>
       <div className="p-4">
@@ -47,7 +47,7 @@ export function PendingResponseCard({
                 {response.moderation_status}
               </span>
               {response.is_staff_response && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light">
                   Staff Response
                 </span>
               )}
@@ -75,7 +75,7 @@ export function PendingResponseCard({
 
         <div className="mb-3">
           <div className="flex items-center gap-2 mb-1">
-            <MessageSquare className="w-4 h-4 text-lsc-orange" />
+            <MessageSquare className="w-4 h-4 text-lsc-rose" />
             <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
               Response by {response.author_name || response.author_email || 'Unknown'}
             </span>

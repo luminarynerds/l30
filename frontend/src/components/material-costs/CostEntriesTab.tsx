@@ -224,7 +224,7 @@ export function CostEntriesTab({
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setEditingEntry(cost)}
-                          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
+                          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose"
                           title="Edit"
                         >
                           <Edit className="h-4 w-4" />

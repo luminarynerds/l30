@@ -131,7 +131,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     );
   }
@@ -153,7 +153,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <BarChart3 className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <BarChart3 className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -174,7 +174,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
 
         {!summaryLoading && summary && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <StatCard label="Active Patrons" value={summary.active_enrolled_patrons} icon={<Users className="w-5 h-5 text-lsc-orange" />} />
+            <StatCard label="Active Patrons" value={summary.active_enrolled_patrons} icon={<Users className="w-5 h-5 text-lsc-rose" />} />
             <StatCard label="Deliveries This Month" value={summary.total_deliveries_this_month} icon={<Truck className="w-5 h-5 text-green-500" />} />
             <StatCard label="Volunteer Hours (MTD)" value={`${summary.total_volunteer_hours_this_month}h`} icon={<Clock className="w-5 h-5 text-earth-600" />} />
             <StatCard
@@ -194,7 +194,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
-                    ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >

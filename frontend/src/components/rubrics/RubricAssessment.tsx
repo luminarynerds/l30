@@ -220,7 +220,7 @@ export const RubricAssessment: React.FC<Props> = ({
               value={targetIdentifier}
               onChange={(e) => setTargetIdentifier(e.target.value)}
               placeholder={t('placeholder.rubrics.egChatgptCopilotMy')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:ring-lsc-rose dark:focus:ring-lsc-rose-light focus:border-lsc-rose dark:focus:border-lsc-rose-light dark:bg-earth-800 dark:text-lsc-cream"
             />
           </div>
           <div>
@@ -236,7 +236,7 @@ export const RubricAssessment: React.FC<Props> = ({
               onChange={(e) => setTargetDescription(e.target.value)}
               rows={2}
               placeholder={t('components.rubrics.rubricAssessment.briefDescriptionOfWhatYou')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:ring-lsc-rose dark:focus:ring-lsc-rose-light focus:border-lsc-rose dark:focus:border-lsc-rose-light dark:bg-earth-800 dark:text-lsc-cream"
             />
           </div>
         </div>
@@ -307,7 +307,7 @@ export const RubricAssessment: React.FC<Props> = ({
           onChange={(e) => setOverallNotes(e.target.value)}
           rows={4}
           placeholder={t('components.rubrics.rubricAssessment.addAnyOverallObservationsRecommendations')}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:ring-lsc-rose dark:focus:ring-lsc-rose-light focus:border-lsc-rose dark:focus:border-lsc-rose-light dark:bg-earth-800 dark:text-lsc-cream"
         />
       </div>
 
@@ -324,7 +324,7 @@ export const RubricAssessment: React.FC<Props> = ({
         <button
           onClick={handleSave}
           disabled={saving || completing}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -336,7 +336,7 @@ export const RubricAssessment: React.FC<Props> = ({
         <button
           onClick={handleComplete}
           disabled={saving || completing || !allScored}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-lsc-orange hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {completing ? (
             <Loader2 className="h-4 w-4 motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -356,7 +356,7 @@ export const RubricAssessment: React.FC<Props> = ({
               href={rubric.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light mt-1"
+              className="inline-flex items-center gap-1 text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light mt-1"
             >
               View source <ExternalLink className="h-3 w-3" />
             </a>
@@ -406,7 +406,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
             {criterion.name}
           </span>
           {criterion.weight > 1 && (
-            <span className="ml-2 text-xs bg-earth-100 dark:bg-earth-800 text-lsc-orange dark:text-lsc-orange-light px-2 py-0.5 rounded">
+            <span className="ml-2 text-xs bg-earth-100 dark:bg-earth-800 text-lsc-rose dark:text-lsc-rose-light px-2 py-0.5 rounded">
               {criterion.weight}x weight
             </span>
           )}
@@ -442,7 +442,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
                   p-3 rounded-lg border-2 text-left transition-all
                   ${
                     isSelected
-                      ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/30'
+                      ? 'border-lsc-rose/50 bg-earth-50 dark:bg-earth-800/30'
                       : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-500'
                   }
                 `}
@@ -450,14 +450,14 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
                 <div className="flex items-center justify-between mb-2">
                   <span
                     className={`font-semibold ${
-                      isSelected ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark dark:text-lsc-cream'
+                      isSelected ? 'text-lsc-rose dark:text-lsc-rose-light' : 'text-lsc-dark dark:text-lsc-cream'
                     }`}
                   >
                     {levelLabels[level] || `Level ${level}`}
                   </span>
                   <span
                     className={`text-lg font-bold ${
-                      isSelected ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                      isSelected ? 'text-lsc-rose dark:text-lsc-rose-light' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}
                   >
                     {level}
@@ -487,7 +487,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
             onChange={(e) => onNoteChange(e.target.value)}
             rows={2}
             placeholder={t('components.rubrics.rubricAssessment.addNotesForThisCriterion')}
-            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
+            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:ring-lsc-rose dark:focus:ring-lsc-rose-light focus:border-lsc-rose dark:focus:border-lsc-rose-light dark:bg-earth-800 dark:text-lsc-cream"
           />
         </div>
       )}

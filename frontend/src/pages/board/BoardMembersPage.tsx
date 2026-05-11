@@ -212,7 +212,7 @@ export default function BoardMembersPage() {
                       <span className="font-medium">Email:</span>{" "}
                       <a
                         href={`mailto:${member.public_email}`}
-                        className="text-lsc-orange hover:underline"
+                        className="text-lsc-rose hover:underline"
                       >
                         {member.public_email}
                       </a>
@@ -230,7 +230,7 @@ export default function BoardMembersPage() {
                         <a
                           key={c.id}
                           href={`/board/committees/${c.id}`}
-                          className="text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80 px-2 py-0.5 rounded hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
+                          className="text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80 px-2 py-0.5 rounded hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/30 transition-colors"
                         >
                           {c.name}
                         </a>
@@ -250,7 +250,7 @@ export default function BoardMembersPage() {
         <p className="text-earth-600 dark:text-earth-200 mb-4">
           Board meetings are open to the public and typically held on the second
           Tuesday of each month. Check our{" "}
-          <a href="/board/meetings" className="text-lsc-orange hover:underline">
+          <a href="/board/meetings" className="text-lsc-rose hover:underline">
             meeting schedule
           </a>{" "}
           for upcoming dates and agendas.
@@ -259,7 +259,7 @@ export default function BoardMembersPage() {
           If you have questions or would like to contact the board, please email{" "}
           <a
             href={`mailto:${branding.contact_email}`}
-            className="text-lsc-orange hover:underline"
+            className="text-lsc-rose hover:underline"
           >
             {branding.contact_email}
           </a>

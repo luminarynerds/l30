@@ -27,7 +27,7 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
             description: t('admin.adminLegal.trackWhichLegalFormsAre'),
             metric: `${formsTotal} forms available`,
             icon: <FileText className="w-5 h-5" />,
-            color: 'text-lsc-orange dark:text-lsc-orange-light',
+            color: 'text-lsc-rose dark:text-lsc-rose-light',
           },
           {
             title: 'Clinic Registrations',
@@ -48,14 +48,14 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
             description: t('admin.adminLegal.trackHelpfulNotHelpfulRatings'),
             metric: `${guidesTotal} guides published`,
             icon: <BookOpen className="w-5 h-5" />,
-            color: 'text-lsc-orange',
+            color: 'text-lsc-rose',
           },
           {
             title: 'Calculator Usage',
             description: t('admin.adminLegal.monitorUseOfDeadlineFee'),
             metric: '3 calculators active',
             icon: <Calculator className="w-5 h-5" />,
-            color: 'text-lsc-orange',
+            color: 'text-lsc-rose',
           },
           {
             title: 'Court Directory Views',
@@ -70,7 +70,7 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-1">{report.title}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{report.description}</p>
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-lsc-orange">{report.metric}</span>
+              <span className="text-sm font-medium text-lsc-rose">{report.metric}</span>
               <button
                 disabled
                 title="Coming soon"

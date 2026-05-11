@@ -77,7 +77,7 @@ function StaffPickCard({
               }}
             />
           ) : (
-            <BookOpen className="w-10 h-10 text-lsc-orange/40" aria-hidden="true" />
+            <BookOpen className="w-10 h-10 text-lsc-rose/40" aria-hidden="true" />
           )}
         </div>
 
@@ -144,7 +144,7 @@ export default function StaffPicksSection({
     <section role="region" aria-label={t('aria.indie.staffPicks')}>
       {/* Section header */}
       <div className="flex items-center gap-2 mb-4">
-        <Heart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <Heart className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Staff Picks
         </h2>

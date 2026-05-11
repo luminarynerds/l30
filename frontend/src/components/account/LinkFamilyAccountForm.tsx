@@ -97,7 +97,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           placeholder={t('placeholder.account.parentexamplecom')}
           required
           disabled={loading}
-          className="mt-1 w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
+          className="mt-1 w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:outline-none focus:ring-lsc-rose dark:focus:ring-lsc-rose-light focus:border-lsc-rose dark:focus:border-lsc-rose-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           Enter the email address of the parent account you want to link to.
@@ -116,7 +116,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           disabled={loading}
           maxLength={500}
           rows={3}
-          className="mt-1 w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
+          className="mt-1 w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg shadow-sm focus:outline-none focus:ring-lsc-rose dark:focus:ring-lsc-rose-light focus:border-lsc-rose dark:focus:border-lsc-rose-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           {message.length}/500 characters
@@ -144,7 +144,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
         <button
           type="submit"
           disabled={loading || !parentEmail}
-          className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:bg-earth-400 flex items-center gap-2"
+          className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:bg-earth-400 flex items-center gap-2"
         >
           {loading && <Loader className="w-4 h-4 motion-safe:animate-spin" />}
           {loading ? 'Sending...' : 'Send Link Request'}

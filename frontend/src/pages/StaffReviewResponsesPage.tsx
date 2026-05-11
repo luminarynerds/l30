@@ -51,7 +51,7 @@ function StatsCard({ icon, label, value, subtext, color }: {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-2 mb-2">
-        <span className={color || 'text-lsc-orange'}>{icon}</span>
+        <span className={color || 'text-lsc-rose'}>{icon}</span>
         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
       </div>
       <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -217,7 +217,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Please sign in to access this page.
         </p>
-        <Link to="/login" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+        <Link to="/login" className="inline-block px-6 py-3 bg-lsc-rose text-white rounded-lg">
           Sign In
         </Link>
       </div>
@@ -234,7 +234,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This page is only accessible to library staff.
         </p>
-        <Link to="/" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+        <Link to="/" className="inline-block px-6 py-3 bg-lsc-rose text-white rounded-lg">
           Go Home
         </Link>
       </div>
@@ -246,7 +246,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-            <MessageSquare className="w-8 h-8 text-lsc-orange" />
+            <MessageSquare className="w-8 h-8 text-lsc-rose" />
             Review Responses
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -295,7 +295,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           className={clsx(
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'pending'
-              ? 'text-lsc-orange'
+              ? 'text-lsc-rose'
               : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           )}
         >
@@ -309,7 +309,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             )}
           </div>
           {activeTab === 'pending' && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-rose" />
           )}
         </button>
         <button
@@ -317,7 +317,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           className={clsx(
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'needing-response'
-              ? 'text-lsc-orange'
+              ? 'text-lsc-rose'
               : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           )}
         >
@@ -326,7 +326,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             Reviews Needing Response
           </div>
           {activeTab === 'needing-response' && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-rose" />
           )}
         </button>
       </div>
@@ -371,7 +371,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
 
           {pendingLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : pendingData && pendingData.items.length > 0 ? (
             <div className="space-y-4">
@@ -454,7 +454,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
 
           {needingResponseLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : needingResponseData && needingResponseData.items.length > 0 ? (
             <div className="space-y-4">

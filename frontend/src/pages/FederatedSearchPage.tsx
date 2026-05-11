@@ -79,7 +79,7 @@ export default function FederatedSearchPage() {
       {/* Header */}
       <div className="text-center mb-8">
         <div className="flex items-center justify-center gap-3 mb-3">
-          <Library className="w-8 h-8 text-lsc-orange" />
+          <Library className="w-8 h-8 text-lsc-rose" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('catalog.federatedSearch.title', 'Search Partner Libraries')}
           </h1>
@@ -164,7 +164,7 @@ export default function FederatedSearchPage() {
                       e.stopPropagation()
                       handleRequestILL(result)
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
                   >
                     <Search className="w-4 h-4" />
                     {t('catalog.federatedSearch.requestILL', 'Request via Interlibrary Loan')}
@@ -248,7 +248,7 @@ export default function FederatedSearchPage() {
                   handleRequestILL(selectedResult)
                   setSelectedResult(null)
                 }}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                className="px-4 py-2 text-sm font-medium rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90"
               >
                 Request Interlibrary Loan
               </button>

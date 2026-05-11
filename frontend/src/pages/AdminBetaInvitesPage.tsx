@@ -130,7 +130,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
           className="rounded-xl border border-lsc-border bg-lsc-white p-5 dark:border-earth-700 dark:bg-earth-800"
         >
           <h2 className="mb-4 flex items-center gap-2 font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            <Sparkles className="h-5 w-5 text-lsc-orange" />
+            <Sparkles className="h-5 w-5 text-lsc-rose" />
             Generate Invite{mode === 'batch' ? 's' : ''}
           </h2>
 
@@ -138,12 +138,12 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
             <button
               type="button"
               onClick={() => setMode('single')}
-              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${mode === 'single' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${mode === 'single' ? 'bg-lsc-rose text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
             >Single</button>
             <button
               type="button"
               onClick={() => setMode('batch')}
-              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${mode === 'batch' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${mode === 'batch' ? 'bg-lsc-rose text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
             >Batch</button>
           </div>
 
@@ -199,7 +199,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-lsc-rose px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-lsc-rose/90 disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />
               {submitting ? 'Generating…' : `Generate ${mode === 'batch' ? `${batchCount} codes` : 'code'}`}
@@ -274,14 +274,14 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
                       <button
                         onClick={() => copy(inv.code, 'Code')}
                         title="Copy code"
-                        className="rounded p-1.5 text-lsc-dark/70 hover:bg-lsc-cream hover:text-lsc-orange dark:text-lsc-cream/60 dark:hover:bg-earth-700"
+                        className="rounded p-1.5 text-lsc-dark/70 hover:bg-lsc-cream hover:text-lsc-rose dark:text-lsc-cream/60 dark:hover:bg-earth-700"
                       >
                         <Copy className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => copy(inviteUrlFor(inv.code), 'Invite URL')}
                         title="Copy invite URL"
-                        className="rounded p-1.5 text-lsc-dark/70 hover:bg-lsc-cream hover:text-lsc-orange dark:text-lsc-cream/60 dark:hover:bg-earth-700"
+                        className="rounded p-1.5 text-lsc-dark/70 hover:bg-lsc-cream hover:text-lsc-rose dark:text-lsc-cream/60 dark:hover:bg-earth-700"
                       >
                         <Link2 className="h-4 w-4" />
                       </button>

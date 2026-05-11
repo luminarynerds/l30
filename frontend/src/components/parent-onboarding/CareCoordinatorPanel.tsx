@@ -156,7 +156,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
                 key={i}
                 className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
               >
-                <CheckCircle2 className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" />
                 {goal}
               </li>
             ))}
@@ -186,7 +186,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
                 return (
                   <li key={ci.id} className="relative pl-10">
                     {/* dot */}
-                    <div className="absolute left-2.5 top-1.5 w-3 h-3 rounded-full border-2 border-white dark:border-earth-800 bg-lsc-orange" />
+                    <div className="absolute left-2.5 top-1.5 w-3 h-3 rounded-full border-2 border-white dark:border-earth-800 bg-lsc-rose" />
 
                     <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">

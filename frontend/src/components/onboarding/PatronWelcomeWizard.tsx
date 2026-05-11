@@ -224,7 +224,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
         {/* Progress bar */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-lsc-cream dark:bg-lsc-brown">
           <div
-            className="h-full bg-lsc-orange transition-all duration-300"
+            className="h-full bg-lsc-rose transition-all duration-300"
             style={{ width: `${((currentStep + 1) / totalSteps) * 100}%` }}
             role="progressbar"
             aria-valuenow={currentStep + 1}
@@ -242,7 +242,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
               'p-4 rounded-full',
               isLastStep
                 ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
-                : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light'
+                : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-rose dark:text-lsc-rose-light'
             )}>
               {step.icon}
             </div>
@@ -263,7 +263,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
           <ul className="space-y-3 mb-8 max-w-md mx-auto">
             {step.features.map((feature, index) => (
               <li key={index} className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+                <CheckCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
                 <span className="text-lsc-dark dark:text-lsc-cream">{feature}</span>
               </li>
             ))}
@@ -274,7 +274,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
             <div className="flex justify-center mb-6">
               <button
                 onClick={handleAction}
-                className="px-6 py-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-full font-medium hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
+                className="px-6 py-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full font-medium hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/30 transition-colors"
               >
                 {step.action.label}
               </button>
@@ -290,9 +290,9 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
                 className={clsx(
                   'w-2.5 h-2.5 rounded-full transition-all',
                   index === currentStep
-                    ? 'bg-lsc-orange w-8'
+                    ? 'bg-lsc-rose w-8'
                     : index < currentStep
-                    ? 'bg-lsc-orange/50'
+                    ? 'bg-lsc-rose/50'
                     : 'bg-lsc-border dark:bg-earth-600'
                 )}
                 role="tab"
@@ -325,7 +325,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
 
             <button
               onClick={handleNext}
-              className="flex items-center gap-2 px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
             >
               {isLastStep ? 'Get Started' : 'Next'}
               {!isLastStep && <ChevronRight className="w-5 h-5" />}

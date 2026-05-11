@@ -314,7 +314,7 @@ export default function StaffPatronsPage(): React.ReactElement {
               )}
               <button
                 onClick={() => setIsCardScanOpen(true)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
               >
                 <Barcode className="w-5 h-5" />
                 {t('staffPatrons.scanCard')}
@@ -520,7 +520,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                           onClick={() => setActiveTab(tab.id as typeof activeTab)}
                           className={`px-4 py-2 font-medium transition-colors ${
                             activeTab === tab.id
-                              ? "text-lsc-orange dark:text-lsc-orange-light border-b-2 border-lsc-orange dark:border-lsc-orange-light"
+                              ? "text-lsc-rose dark:text-lsc-rose-light border-b-2 border-lsc-rose dark:border-lsc-rose-light"
                               : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                           }`}
                         >

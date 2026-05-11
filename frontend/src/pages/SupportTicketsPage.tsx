@@ -69,7 +69,7 @@ export default function SupportTicketsPage() {
       actions={
         <Link
           to="/staff/support"
-          className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition text-sm font-medium"
+          className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition text-sm font-medium"
         >
           Open Support Agent
         </Link>

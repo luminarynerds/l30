@@ -154,7 +154,7 @@ LIMIT 10`)
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -177,7 +177,7 @@ LIMIT 10`)
             </div>
             <button
               onClick={() => setShowExamples(!showExamples)}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <BookOpen className="w-4 h-4" />
               Examples
@@ -227,7 +227,7 @@ LIMIT 10`)
                 <button
                   onClick={executeQuery}
                   disabled={isExecuting}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
                 >
                   {isExecuting ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -270,7 +270,7 @@ LIMIT 10`)
                 </h3>
                 <button
                   onClick={handleDownloadResults}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
                 >
                   <Download className="w-4 h-4" />
                   Download JSON
@@ -310,7 +310,7 @@ LIMIT 10`)
                                     href={binding[variable].value}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-lsc-orange hover:underline break-all"
+                                    className="text-lsc-rose hover:underline break-all"
                                   >
                                     {binding[variable].value}
                                   </a>
@@ -341,7 +341,7 @@ LIMIT 10`)
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs font-mono">
                 {Object.entries(prefixes).map(([prefix, uri]) => (
                   <div key={prefix} className="text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${prefix}: <${uri}>`}>
-                    <span className="text-lsc-orange">{prefix}:</span>{" "}
+                    <span className="text-lsc-rose">{prefix}:</span>{" "}
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70">&lt;{uri}&gt;</span>
                   </div>
                 ))}

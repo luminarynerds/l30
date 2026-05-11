@@ -46,7 +46,7 @@ export default function AutoSaveIndicator({
       {status === 'saving' && (
         <>
           <Loader2 className="w-4 h-4 motion-safe:animate-spin text-earth-600" aria-hidden="true" />
-          <span className="text-lsc-orange dark:text-lsc-orange-light">Saving...</span>
+          <span className="text-lsc-rose dark:text-lsc-rose-light">Saving...</span>
         </>
       )}
 

@@ -77,7 +77,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
     await onSave(form)
   }
 
-  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-orange"
+  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-rose"
   const labelClass = "block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
 
   return (
@@ -206,7 +206,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
                 className={inputClass}
                 placeholder={t('placeholder.adminLibraryAgents.addASpecialty')}
               />
-              <button type="button" onClick={addSpecialty} className="px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors whitespace-nowrap">
+              <button type="button" onClick={addSpecialty} className="px-3 py-2 bg-lsc-rose text-white rounded-lg text-sm hover:bg-lsc-rose/90 transition-colors whitespace-nowrap">
                 Add
               </button>
             </div>
@@ -233,7 +233,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
                 className={inputClass}
                 placeholder={t('admin.adminLibraryAgents.addAHelpTopic')}
               />
-              <button type="button" onClick={addHelp} className="px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors whitespace-nowrap">
+              <button type="button" onClick={addHelp} className="px-3 py-2 bg-lsc-rose text-white rounded-lg text-sm hover:bg-lsc-rose/90 transition-colors whitespace-nowrap">
                 Add
               </button>
             </div>
@@ -260,7 +260,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
             <button
               type="submit"
               disabled={isSaving}
-              className="px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              className="px-4 py-2 rounded-lg bg-lsc-rose text-white text-sm font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
             >
               {isSaving && <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
               {agent ? 'Save Changes' : 'Create Agent'}

@@ -22,7 +22,7 @@ export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
           </h3>
           <button
             onClick={onEditConfig}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
           >
             <Settings className="w-4 h-4" />
             Edit Config

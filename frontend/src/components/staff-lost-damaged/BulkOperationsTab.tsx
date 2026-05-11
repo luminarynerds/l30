@@ -64,7 +64,7 @@ export function BulkOperationsTab({
           </p>
           <button
             onClick={() => setShowAutoConvertModal(true)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg"
           >
             <Clock className="w-4 h-4" /> Configure Auto-Convert
           </button>

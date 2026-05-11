@@ -36,7 +36,7 @@ export function DeliveryDetailModal({ delivery, onClose }: DeliveryDetailModalPr
 
             <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg space-y-2 text-sm">
               <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 mt-0.5 text-lsc-orange flex-shrink-0" />
+                <MapPin className="w-4 h-4 mt-0.5 text-lsc-rose flex-shrink-0" />
                 <span className="text-lsc-dark dark:text-lsc-cream">{delivery.delivery_address}</span>
               </div>
               {delivery.delivery_instructions && (

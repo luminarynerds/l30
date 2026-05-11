@@ -28,7 +28,7 @@ export default function FeaturedCollections({
   return (
     <div className="mb-8">
       <div className="flex items-center gap-2 mb-6">
-        <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
           Guided Legal Journeys
         </h2>
@@ -38,7 +38,7 @@ export default function FeaturedCollections({
       </p>
       {isLoading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : (
         <div className="grid md:grid-cols-2 gap-6">

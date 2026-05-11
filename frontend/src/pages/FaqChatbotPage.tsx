@@ -205,7 +205,7 @@ export default function FaqChatbotPage(): React.ReactElement {
               <div
                 className={`max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
                   msg.role === "user"
-                    ? "bg-lsc-orange text-white dark:bg-lsc-orange"
+                    ? "bg-lsc-rose text-white dark:bg-lsc-rose"
                     : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                 }`}
               >
@@ -266,7 +266,7 @@ export default function FaqChatbotPage(): React.ReactElement {
               type="button"
               onClick={() => sendQuestion(q)}
               disabled={isLoading}
-              className="min-h-[44px] px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors disabled:opacity-50"
+              className="min-h-[44px] px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose dark:hover:border-lsc-rose hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors disabled:opacity-50"
             >
               {q}
             </button>
@@ -279,7 +279,7 @@ export default function FaqChatbotPage(): React.ReactElement {
             <button
               type="button"
               onClick={() => setShowHistory((p) => !p)}
-              className="flex items-center gap-1.5 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+              className="flex items-center gap-1.5 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
               aria-expanded={showHistory}
             >
               <Clock className="w-4 h-4" aria-hidden="true" />
@@ -309,7 +309,7 @@ export default function FaqChatbotPage(): React.ReactElement {
           <button
             type="button"
             onClick={() => setShowHandoff(true)}
-            className="mt-4 flex items-center gap-2 text-sm text-lsc-orange hover:underline"
+            className="mt-4 flex items-center gap-2 text-sm text-lsc-rose hover:underline"
           >
             <UserCircle className="w-4 h-4" aria-hidden="true" />
             Not finding what you need? Talk to a librarian
@@ -325,7 +325,7 @@ export default function FaqChatbotPage(): React.ReactElement {
               placeholder="Briefly describe what you need help with..."
               rows={3}
               maxLength={1000}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             />
             <div className="flex items-center gap-4">
               <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Preferred contact:</label>
@@ -344,7 +344,7 @@ export default function FaqChatbotPage(): React.ReactElement {
                 type="button"
                 onClick={handleHandoff}
                 disabled={handoffSubmitting || !handoffMessage.trim()}
-                className="px-4 py-2 text-sm rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                className="px-4 py-2 text-sm rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
               >
                 {handoffSubmitting ? "Sending..." : "Send to librarian"}
               </button>
@@ -373,12 +373,12 @@ export default function FaqChatbotPage(): React.ReactElement {
             placeholder="Type your question..."
             disabled={isLoading}
             maxLength={500}
-            className="flex-1 min-h-[44px] px-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+            className="flex-1 min-h-[44px] px-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
             aria-label="Send question"
           >
             <Send className="w-5 h-5" aria-hidden="true" />

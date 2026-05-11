@@ -91,7 +91,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
         <AgentAvatar agent={agent} size="md" />
         <div>
           <p className="font-bold text-earth-700 dark:text-lsc-cream">{agent.name}</p>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{agent.role}</p>
+          <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">{agent.role}</p>
         </div>
         <div className="ml-auto flex items-center gap-1.5 mr-8">
           <span className="w-2 h-2 rounded-full bg-green-500" aria-hidden="true" />
@@ -119,7 +119,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
               <div className={clsx(
                 'px-4 py-3 rounded-xl text-sm leading-relaxed',
                 msg.role === 'user'
-                  ? 'bg-lsc-orange text-white rounded-br-sm'
+                  ? 'bg-lsc-rose text-white rounded-br-sm'
                   : 'bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-lsc-cream rounded-bl-sm shadow-soft-sm'
               )}>
                 {msg.content}
@@ -163,7 +163,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                     <button
                       key={i}
                       onClick={() => void sendMessage(fu)}
-                      className="text-xs px-3 py-1.5 rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange transition-colors bg-lsc-white dark:bg-earth-800"
+                      className="text-xs px-3 py-1.5 rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose hover:text-lsc-rose transition-colors bg-lsc-white dark:bg-earth-800"
                     >
                       {fu}
                     </button>
@@ -183,7 +183,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
               {agent.emoji || agent.initials || safeInitial(agent.name)}
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
-              <Loader className="w-4 h-4 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+              <Loader className="w-4 h-4 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
               <span className="text-sm text-earth-600 dark:text-earth-400">
                 {agent.name} is typing...
               </span>
@@ -213,13 +213,13 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
           disabled={isLoading}
           placeholder={`Ask ${agent.name} something...`}
           aria-label={`Message to ${agent.name}`}
-          className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-earth-700 dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:border-lsc-orange disabled:opacity-50 text-sm"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-earth-700 dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:border-lsc-rose disabled:opacity-50 text-sm"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
           aria-label={t('aria.bookClubDiscussion.sendMessage')}
-          className="px-4 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-4 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isLoading ? (
             <Loader className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />

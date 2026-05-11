@@ -213,13 +213,13 @@ function TabContent({
               icon={MapPin}
               label="States Affected"
               value={String(stats.states_affected)}
-              color="text-lsc-orange dark:text-lsc-orange-light"
+              color="text-lsc-rose dark:text-lsc-rose-light"
             />
             <StatCard
               icon={BookOpen}
               label="Catalog Matches"
               value={String(stats.catalog_matches)}
-              color="text-lsc-orange"
+              color="text-lsc-rose"
             />
             <StatCard
               icon={AlertTriangle}
@@ -320,7 +320,7 @@ function TabContent({
                     </span>
                   )}
                   {syncStatus.status === 'running' && (
-                    <span className="ml-2 text-lsc-orange">Running...</span>
+                    <span className="ml-2 text-lsc-rose">Running...</span>
                   )}
                 </p>
               )}
@@ -328,7 +328,7 @@ function TabContent({
             <button
               onClick={handleSync}
               disabled={syncing}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
             >
               {syncing ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

@@ -179,7 +179,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm font-medium transition-colors"
         >
           <Plus className="h-4 w-4" />
           New Call-Out
@@ -238,7 +238,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
                       {(c.status === 'open' || c.status === 'searching') && (
                         <button
                           onClick={() => handleFindCoverage(c.id)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+                          className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors"
                         >
                           <Users className="h-3.5 w-3.5" />
                           Find Coverage
@@ -278,7 +278,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
                   type="number"
                   value={form.branch_id || ''}
                   onChange={(e) => setForm({ ...form, branch_id: parseInt(e.target.value, 10) || 0 })}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   placeholder="1"
                 />
               </div>
@@ -291,7 +291,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
                   type="number"
                   value={form.original_shift_id || ''}
                   onChange={(e) => setForm({ ...form, original_shift_id: parseInt(e.target.value, 10) || 0 })}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   placeholder="Shift to cover"
                 />
               </div>
@@ -304,7 +304,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
                   type="number"
                   value={form.callout_staff_id || ''}
                   onChange={(e) => setForm({ ...form, callout_staff_id: parseInt(e.target.value, 10) || 0 })}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   placeholder="Staff member calling out"
                 />
               </div>
@@ -317,7 +317,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
                   type="text"
                   value={form.callout_reason}
                   onChange={(e) => setForm({ ...form, callout_reason: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   placeholder="Optional reason"
                 />
               </div>
@@ -329,7 +329,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
                 <select
                   value={form.urgency}
                   onChange={(e) => setForm({ ...form, urgency: e.target.value as CreateCalloutForm['urgency'] })}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -349,7 +349,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
               <button
                 onClick={handleCreate}
                 disabled={submitting}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50"
               >
                 {submitting && <Loader2 className="h-4 w-4 motion-safe:animate-spin" />}
                 Create Call-Out
@@ -414,7 +414,7 @@ export default function FairSchedulingCallOutsPage(): React.ReactElement {
                     <button
                       onClick={() => handleAssign(c.staff_id)}
                       disabled={assigningId === c.staff_id}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50"
                     >
                       {assigningId === c.staff_id ? (
                         <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" />

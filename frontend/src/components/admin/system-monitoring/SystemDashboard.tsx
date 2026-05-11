@@ -225,7 +225,7 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
   }[] = [
     {
       id: 'system-health',
-      icon: <Activity className="w-5 h-5 text-lsc-orange" />,
+      icon: <Activity className="w-5 h-5 text-lsc-rose" />,
       title: 'System Health',
       description: 'Server health and dependency checks. Shows whether the database, cache, scheduler, and websockets are all responding.',
       status: data.healthStatus,
@@ -236,7 +236,7 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
     },
     {
       id: 'monitoring',
-      icon: <BarChart3 className="w-5 h-5 text-lsc-orange" />,
+      icon: <BarChart3 className="w-5 h-5 text-lsc-rose" />,
       title: 'Performance Monitoring',
       description: 'Performance metrics, error rates, and alert tracking. Shows how the system is performing right now.',
       status: data.monitoringStatus,
@@ -248,7 +248,7 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
     },
     {
       id: 'api-status',
-      icon: <Server className="w-5 h-5 text-lsc-orange" />,
+      icon: <Server className="w-5 h-5 text-lsc-rose" />,
       title: 'API Status',
       description: 'API endpoint health checks. Shows which endpoints are responding and how fast.',
       status: data.apiStatus,
@@ -258,7 +258,7 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
     },
     {
       id: 'cache',
-      icon: <Database className="w-5 h-5 text-lsc-orange" />,
+      icon: <Database className="w-5 h-5 text-lsc-rose" />,
       title: 'Cache Metrics',
       description: 'Redis cache performance. Shows whether the cache is saving the database from extra work.',
       status: data.cacheStatus,
@@ -270,7 +270,7 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
     },
     {
       id: 'storage',
-      icon: <HardDrive className="w-5 h-5 text-lsc-orange" />,
+      icon: <HardDrive className="w-5 h-5 text-lsc-rose" />,
       title: 'Storage',
       description: 'Where uploaded files are stored. Choose between local disk or cloud storage (S3).',
       status: 'configured' as SystemStatus,
@@ -281,7 +281,7 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
     },
     {
       id: 'security',
-      icon: <Shield className="w-5 h-5 text-lsc-orange" />,
+      icon: <Shield className="w-5 h-5 text-lsc-rose" />,
       title: 'Security',
       description: 'Authentication and password rules. Controls how long sessions last and when accounts get locked.',
       status: 'configured' as SystemStatus,
@@ -293,7 +293,7 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
     },
     {
       id: 'scheduler',
-      icon: <Clock className="w-5 h-5 text-lsc-orange" />,
+      icon: <Clock className="w-5 h-5 text-lsc-rose" />,
       title: 'Scheduler',
       description: 'Background jobs that run automatically -- overdue notices, hold expiration, data cleanup. Controls when and how often they run.',
       status: data.schedulerEnabled ? 'healthy' : 'down',
@@ -305,7 +305,7 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
     },
     {
       id: 'virus-scan',
-      icon: <ShieldCheck className="w-5 h-5 text-lsc-orange" />,
+      icon: <ShieldCheck className="w-5 h-5 text-lsc-rose" />,
       title: 'Virus Scanning',
       description: 'Scans uploaded files for malware using ClamAV before accepting them into the system.',
       status: data.virusScanEnabled ? (data.virusScanFailOnError ? 'healthy' : 'degraded') : 'down',

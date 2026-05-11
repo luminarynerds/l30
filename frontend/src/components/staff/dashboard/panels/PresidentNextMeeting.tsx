@@ -50,7 +50,7 @@ export default function PresidentNextMeetingPanel() {
             </div>
           </div>
         )}
-        <Link to="/board/meetings" className="px-3 py-1.5 text-xs font-medium rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark dark:text-lsc-cream hover:ring-2 hover:ring-lsc-orange/50 transition-all inline-block">
+        <Link to="/board/meetings" className="px-3 py-1.5 text-xs font-medium rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark dark:text-lsc-cream hover:ring-2 hover:ring-lsc-rose/50 transition-all inline-block">
           Open meeting packet
         </Link>
       </div>

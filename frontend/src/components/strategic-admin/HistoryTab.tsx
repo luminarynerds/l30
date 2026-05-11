@@ -37,7 +37,7 @@ export default function HistoryTab({
         <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Library History Timeline</h2>
         <button
           onClick={() => { setEditingEvent({ year: new Date().getFullYear(), title: "", description: "", image_url: "" }); setEditingEventIndex(null); }}
-          className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
+          className="flex items-center gap-2 px-3 py-1.5 bg-lsc-rose text-white rounded-xl text-sm hover:bg-lsc-rose"
         >
           <Plus className="h-4 w-4" /> Add Event
         </button>
@@ -90,7 +90,7 @@ export default function HistoryTab({
           <div className="flex gap-2">
             <button
               onClick={onSaveEvent}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+              className="px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose"
             >
               Save Event
             </button>
@@ -112,14 +112,14 @@ export default function HistoryTab({
         ) : (
           planForm.history_timeline.map((event, i) => (
             <div key={i} className="p-4 flex items-start gap-4">
-              <div className="text-2xl font-bold text-lsc-orange w-16">{event.year}</div>
+              <div className="text-2xl font-bold text-lsc-rose w-16">{event.year}</div>
               <div className="flex-1">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{event.title}</h3>
                 {event.description && (
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{event.description}</p>
                 )}
                 {event.image_url && (
-                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1 flex items-center gap-1">
+                  <span className="text-xs text-lsc-rose dark:text-lsc-rose-light mt-1 flex items-center gap-1">
                     <Image className="h-3 w-3" /> {event.image_url}
                   </span>
                 )}
@@ -148,7 +148,7 @@ export default function HistoryTab({
           <button
             onClick={onSave}
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose"
           >
             <Save className="h-4 w-4" /> Save Timeline Changes
           </button>

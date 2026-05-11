@@ -23,10 +23,10 @@ const ITEM_TYPE_FILTERS = [
 ]
 
 const SLIDE_COLORS = [
-  'bg-lsc-orange',
+  'bg-lsc-rose',
   'bg-[#4A6E66]',
   'bg-[#7d5aaf]',
-  'bg-lsc-orange-dark',
+  'bg-lsc-rose-dark',
   'bg-[#7BA098]',
 ]
 
@@ -47,7 +47,7 @@ function StarRating({ rating }: { rating: number }) {
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
-          className={`w-3.5 h-3.5 ${n <= rating ? 'fill-lsc-orange text-lsc-orange' : 'text-earth-300 dark:text-earth-700'}`}
+          className={`w-3.5 h-3.5 ${n <= rating ? 'fill-lsc-rose text-lsc-rose' : 'text-earth-300 dark:text-earth-700'}`}
           aria-hidden="true"
         />
       ))}
@@ -117,7 +117,7 @@ function BookCard({ item }: { item: CatalogItem }) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <BookOpen className="w-12 h-12 text-lsc-orange/30" aria-hidden="true" />
+            <BookOpen className="w-12 h-12 text-lsc-rose/30" aria-hidden="true" />
           </div>
         )}
         {item.status === 'available' && (
@@ -128,7 +128,7 @@ function BookCard({ item }: { item: CatalogItem }) {
       </div>
 
       <div className="p-4 flex flex-col flex-1">
-        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-tight truncate group-hover:text-lsc-orange transition-colors">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-tight truncate group-hover:text-lsc-rose transition-colors">
           {item.title}
         </h3>
         {item.author && (
@@ -163,12 +163,12 @@ function SidebarItem({ item, note }: { item: { id: number; title: string; author
           <img src={item.cover_url} alt="" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-lsc-orange/30" aria-hidden="true" />
+            <BookOpen className="w-5 h-5 text-lsc-rose/30" aria-hidden="true" />
           </div>
         )}
       </div>
       <div className="min-w-0">
-        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange transition-colors">
+        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-rose transition-colors">
           {item.title}
         </p>
         {item.author && (
@@ -247,7 +247,7 @@ export default function DiscoverPage(): React.ReactElement {
       <section aria-label="New arrivals">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <Sparkles className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             New Arrivals
           </h2>
           <div className="flex gap-2">
@@ -312,7 +312,7 @@ export default function DiscoverPage(): React.ReactElement {
                   onClick={() => setActiveFilter(filter.value)}
                   className={`text-sm px-3 py-1.5 rounded-full whitespace-nowrap transition-colors focus-ring ${
                     activeFilter === filter.value
-                      ? 'bg-lsc-orange text-white font-medium'
+                      ? 'bg-lsc-rose text-white font-medium'
                       : 'text-earth-600 dark:text-cream-400 hover:bg-lsc-cream dark:hover:bg-earth-800'
                   }`}
                 >
@@ -343,7 +343,7 @@ export default function DiscoverPage(): React.ReactElement {
             <div className="mt-8 text-center">
               <Link
                 to="/catalog"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors focus-ring"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors focus-ring"
               >
                 View Full Catalog
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -356,7 +356,7 @@ export default function DiscoverPage(): React.ReactElement {
         <aside className="hidden lg:block w-72 shrink-0 space-y-8">
           <section aria-label="Staff picks">
             <h3 className="text-sm font-bold uppercase tracking-wider text-earth-500 dark:text-cream-400 mb-4 flex items-center gap-2">
-              <Star className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <Star className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               {staffPicksDetail?.title || 'Staff Picks'}
             </h3>
             <div className="space-y-1">

@@ -266,7 +266,7 @@ export default function CatalogPage(): React.ReactElement {
                 value={currentSortValue}
                 onChange={(e) => handleSortChange(e.target.value)}
                 aria-label={t('aria.catalogContent.sortResultsBy')}
-                className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose cursor-pointer"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -290,7 +290,7 @@ export default function CatalogPage(): React.ReactElement {
               ))}
               <button
                 onClick={handleClearFilters}
-                className="text-sm text-lsc-orange hover:underline"
+                className="text-sm text-lsc-rose hover:underline"
               >
                 {t('catalog.clearAll')}
               </button>

@@ -93,7 +93,7 @@ export default function LegalTriageWizard({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
             What kind of help do you need?
           </h2>
@@ -127,14 +127,14 @@ export default function LegalTriageWizard({
             <button
               key={topic.id}
               onClick={() => handleTopicSelect(topic.id)}
-              className="p-3 text-left rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="p-3 text-left rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors bg-lsc-cream/50 dark:bg-earth-900/30"
             >
               <span className="text-sm font-medium text-lsc-dark dark:text-earth-50">{topic.name}</span>
             </button>
           ))}
           <button
             onClick={() => handleTopicSelect(null)}
-            className="p-3 text-left rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors bg-lsc-cream/50 dark:bg-earth-900/30"
+            className="p-3 text-left rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors bg-lsc-cream/50 dark:bg-earth-900/30"
           >
             <span className="text-sm font-medium text-lsc-dark dark:text-earth-50">I'm not sure</span>
           </button>
@@ -151,7 +151,7 @@ export default function LegalTriageWizard({
             <button
               key={option.value}
               onClick={() => handleUrgencySelect(option.value)}
-              className="p-4 text-left rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="p-4 text-left rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors bg-lsc-cream/50 dark:bg-earth-900/30"
             >
               <span className="text-sm font-medium text-lsc-dark dark:text-earth-50 block">{option.label}</span>
               <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{option.sublabel}</span>
@@ -195,19 +195,19 @@ export default function LegalTriageWizard({
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={handleGoToResources}
-                  className="px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+                  className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors"
                 >
                   {selectedTopicId ? 'Browse guides & resources' : 'Browse all resources'}
                 </button>
                 <button
                   onClick={handleGoToClinics}
-                  className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl text-sm font-medium text-lsc-dark dark:text-earth-50 hover:border-lsc-orange transition-colors"
+                  className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl text-sm font-medium text-lsc-dark dark:text-earth-50 hover:border-lsc-rose transition-colors"
                 >
                   Find a free legal clinic
                 </button>
                 <a
                   href="/ask-librarian"
-                  className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl text-sm font-medium text-lsc-dark dark:text-earth-50 hover:border-lsc-orange transition-colors inline-flex items-center gap-1"
+                  className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl text-sm font-medium text-lsc-dark dark:text-earth-50 hover:border-lsc-rose transition-colors inline-flex items-center gap-1"
                 >
                   <MessageCircle aria-hidden="true" className="w-4 h-4" />
                   Ask a Librarian
@@ -232,7 +232,7 @@ export function RestartTriageLink({ onRestart }: { onRestart: () => void }): Rea
   return (
     <button
       onClick={onRestart}
-      className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline transition-colors"
+      className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline transition-colors"
     >
       Need help finding the right resource? Restart guided help
     </button>

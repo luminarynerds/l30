@@ -94,7 +94,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
             </div>
             <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
               <div
-                className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
+                className="bg-lsc-rose h-2 rounded-full transition-all duration-300"
                 style={{
                   width: `${mandatoryCount > 0 ? (acknowledgedCount / mandatoryCount) * 100 : 0}%`,
                 }}

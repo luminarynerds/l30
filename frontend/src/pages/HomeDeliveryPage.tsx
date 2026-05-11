@@ -207,7 +207,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     );
   }
@@ -225,7 +225,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-            <Truck className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+            <Truck className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -245,7 +245,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
           </button>
           <button
             onClick={() => setShowCreateDeliveryModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm font-medium"
           >
             <Plus className="w-4 h-4" /> Schedule Delivery
           </button>
@@ -260,7 +260,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                  ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
                   : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >

@@ -155,11 +155,11 @@ export default function AISaidWhatLab() {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
-            <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
+            <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-rose mb-4" />
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Nice Work!
             </h1>
-            <p className="text-5xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-4">
+            <p className="text-5xl font-bold text-lsc-rose dark:text-lsc-rose-light mb-4">
               {score.correct} / {score.total}
             </p>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
@@ -169,7 +169,7 @@ export default function AISaidWhatLab() {
             </p>
             <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6 text-left">
               <p className="font-medium text-lsc-dark dark:text-earth-300 mb-2">What you learned:</p>
-              <ul className="text-sm text-lsc-orange dark:text-lsc-cream/70 space-y-1">
+              <ul className="text-sm text-lsc-rose dark:text-lsc-cream/70 space-y-1">
                 <li>• AI confidently makes up "facts" - always verify important info</li>
                 <li>• Specific details (dates, names) are often fabricated</li>
                 <li>• Even true-sounding claims need checking</li>
@@ -179,14 +179,14 @@ export default function AISaidWhatLab() {
               <button
                 type="button"
                 onClick={handleRestart}
-                className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+                className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
               >
                 <RotateCcw aria-hidden="true" className="w-5 h-5" />
                 Play Again
               </button>
               <Link
                 to="/learn/labs"
-                className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+                className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
               >
                 More Labs
                 <ArrowRight aria-hidden="true" className="w-5 h-5" />
@@ -206,7 +206,7 @@ export default function AISaidWhatLab() {
         {/* Header */}
         <Link
           to="/learn/labs"
-          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange mb-6 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose mb-6 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Labs
@@ -214,7 +214,7 @@ export default function AISaidWhatLab() {
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           {/* Progress */}
-          <div className="bg-gradient-to-r from-lsc-orange to-orange-500 px-6 py-4">
+          <div className="bg-gradient-to-r from-lsc-rose to-orange-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="font-serif text-xl font-bold">AI Said What?</h1>
               <span className="text-amber-100">
@@ -279,12 +279,12 @@ export default function AISaidWhatLab() {
                             onKeyDown={(e) => handleKeyDown(e, i, optionIndex)}
                             className={clsx(
                               'flex-1 py-2 px-3 rounded-xl text-sm font-medium transition-colors',
-                              'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
+                              'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
                               isSelected
                                 ? option === 'real' ? 'bg-green-500 text-white' :
                                   option === 'fake' ? 'bg-red-500 text-white' :
-                                  'bg-lsc-orange text-white'
-                                : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-orange'
+                                  'bg-lsc-rose text-white'
+                                : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-rose'
                             )}
                           >
                             {label}
@@ -325,9 +325,9 @@ export default function AISaidWhatLab() {
                   disabled={!allAnswered}
                   aria-disabled={!allAnswered}
                   className={clsx(
-                    'px-8 py-3 rounded-xl font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
+                    'px-8 py-3 rounded-xl font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
                     allAnswered
-                      ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+                      ? 'bg-lsc-rose text-white hover:bg-lsc-rose/90'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   )}
                 >
@@ -337,7 +337,7 @@ export default function AISaidWhatLab() {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="flex items-center gap-2 px-8 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+                  className="flex items-center gap-2 px-8 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
                 >
                   {currentRound < ROUNDS.length - 1 ? 'Next Round' : 'See Results'}
                   <ArrowRight aria-hidden="true" className="w-5 h-5" />

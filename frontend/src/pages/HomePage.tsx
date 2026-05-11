@@ -161,7 +161,7 @@ export default function HomePage(): React.ReactElement {
                 Voices from the stacks—stories, updates, and community highlights.
               </p>
             </div>
-            <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-orange hover:text-sage-700 transition-colors">
+            <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors">
               {t('home.blog.viewAll')} 
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
@@ -203,10 +203,10 @@ export default function HomePage(): React.ReactElement {
         </blockquote>
         
         <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
-          <Link to="/donate" className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-4 rounded-full bg-lsc-orange text-white font-bold hover:scale-105 transition-transform shadow-lg shadow-lsc-orange/20">
+          <Link to="/donate" className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-4 rounded-full bg-lsc-rose text-white font-bold hover:scale-105 transition-transform shadow-lg shadow-lsc-rose/20">
             <Heart className="w-5 h-5" /> {t('home.support.donateButton')}
           </Link>
-          <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-orange transition-colors">
+          <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-rose transition-colors">
             {t('home.about.learnMore')} 
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>

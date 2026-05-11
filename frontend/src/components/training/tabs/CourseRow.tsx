@@ -53,7 +53,7 @@ export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): R
   let dueCell: React.ReactNode;
   if (isCompleted) {
     dueCell = (
-      <span className="flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light">
+      <span className="flex items-center gap-1 text-lsc-rose dark:text-lsc-rose-light">
         <CheckCircle2 aria-hidden="true" className="w-4 h-4" />
         Done
       </span>
@@ -107,7 +107,7 @@ export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): R
             />
           ) : (
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
           )}
           <div>
@@ -154,7 +154,7 @@ export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): R
             <div
               className={clsx(
                 'h-full rounded-full transition-all',
-                isCompleted ? 'bg-lsc-orange dark:bg-sage-400' : 'bg-lsc-orange dark:bg-lsc-orange-light',
+                isCompleted ? 'bg-lsc-rose dark:bg-sage-400' : 'bg-lsc-rose dark:bg-lsc-rose-light',
               )}
               style={{ width: `${course.progress_percentage}%` }}
             />

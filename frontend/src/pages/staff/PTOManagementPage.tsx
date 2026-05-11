@@ -157,7 +157,7 @@ export const PTOManagementPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-            <Calendar className="w-8 h-8 text-lsc-orange" />
+            <Calendar className="w-8 h-8 text-lsc-rose" />
             PTO & Time Off
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -166,7 +166,7 @@ export const PTOManagementPage: React.FC = () => {
         </div>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white font-medium rounded-lg hover:bg-lsc-orange/90"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white font-medium rounded-lg hover:bg-lsc-rose/90"
         >
           <Plus className="w-5 h-5" />
           Request Time Off

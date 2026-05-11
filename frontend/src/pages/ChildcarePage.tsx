@@ -124,7 +124,7 @@ export default function ChildcarePage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -218,7 +218,7 @@ export default function ChildcarePage() {
                   {session.status === 'available' && !isFull ? (
                     <button
                       onClick={() => openRegister(session.id)}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
                     >
                       <CheckCircle className="w-4 h-4" />
                       {t('Register')}
@@ -332,7 +332,7 @@ export default function ChildcarePage() {
               <button
                 onClick={handleRegister}
                 disabled={registerMutation.isPending}
-                className="flex items-center gap-1.5 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 px-4 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 {registerMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 {t('Register')}

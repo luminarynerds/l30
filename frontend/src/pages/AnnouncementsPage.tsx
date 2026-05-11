@@ -165,7 +165,7 @@ export default function AnnouncementsPage(): React.ReactElement {
 
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
-      normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       important: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     }
@@ -179,7 +179,7 @@ export default function AnnouncementsPage(): React.ReactElement {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-              <Megaphone className="w-8 h-8 text-lsc-orange" />
+              <Megaphone className="w-8 h-8 text-lsc-rose" />
               {t('announcements.title')}
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('announcements.libraryNewsAndUpdates')}</p>
@@ -187,7 +187,7 @@ export default function AnnouncementsPage(): React.ReactElement {
           {isAdmin && (
             <button
               onClick={() => { resetForm(); setEditingAnnouncement(null); setShowModal(true) }}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90"
             >
               <Plus className="w-4 h-4" />
               {t('announcements.newAnnouncement')}
@@ -210,7 +210,7 @@ export default function AnnouncementsPage(): React.ReactElement {
               <button
                 onClick={() => setPriorityFilter('')}
                 className={`px-3 py-1 rounded-full text-sm ${
-                  !priorityFilter ? 'bg-lsc-orange text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
+                  !priorityFilter ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
                 }`}
               >
                 {t('common.all')}
@@ -221,7 +221,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                   onClick={() => setPriorityFilter(value)}
                   className={`px-3 py-1 rounded-full text-sm ${
                     priorityFilter === value
-                      ? 'bg-lsc-orange text-white'
+                      ? 'bg-lsc-rose text-white'
                       : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
                   }`}
                 >
@@ -235,7 +235,7 @@ export default function AnnouncementsPage(): React.ReactElement {
         {/* Announcements List */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : (
           <div className="space-y-4">
@@ -262,7 +262,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     </div>
                     {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
                     <h2
-                      className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange"
+                      className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-rose"
                       onClick={() => setSelectedAnnouncement(announcement)}
                     >
                       {announcement.title}
@@ -411,7 +411,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                 <button
                   onClick={handleSubmit}
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />

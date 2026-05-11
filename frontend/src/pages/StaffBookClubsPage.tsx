@@ -71,7 +71,7 @@ function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) =>
       <td className="px-4 py-3">
         <button
           onClick={() => onEdit(club)}
-          className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           title="Edit"
           aria-label="Edit book club"
         >
@@ -114,7 +114,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
           </div>
           <button
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
             aria-label="Create new book club"
           >
             <Plus className="w-4 h-4" />

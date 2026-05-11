@@ -239,7 +239,7 @@ export function EquipmentFormModal({
             <button
               type="submit"
               disabled={isPending}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium flex items-center gap-2"
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium flex items-center gap-2"
             >
               {isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {editingEquipment ? "Update Equipment" : "Create Equipment"}

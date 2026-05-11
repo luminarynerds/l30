@@ -179,7 +179,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-4">
-          <Loader className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+          <Loader className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
           <p className="text-lsc-dark dark:text-lsc-cream">Loading feature flags...</p>
         </div>
       </div>
@@ -270,9 +270,9 @@ export const StaffFeatureFlagsPage: React.FC = () => {
                         aria-label={`Toggle ${label}`}
                         aria-checked={isEnabled}
                         role="switch"
-                        className={`relative ml-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-900 ${
+                        className={`relative ml-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-900 ${
                           isEnabled
-                            ? 'bg-lsc-orange/15 text-lsc-orange hover:bg-lsc-orange/25'
+                            ? 'bg-lsc-rose/15 text-lsc-rose hover:bg-lsc-rose/25'
                             : 'bg-lsc-dark/10 text-lsc-dark/70 dark:bg-lsc-cream/10 dark:text-lsc-cream/70 hover:bg-lsc-dark/15 dark:hover:bg-lsc-cream/15'
                         } ${isUpdating ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
                       >

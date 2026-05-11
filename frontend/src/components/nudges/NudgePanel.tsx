@@ -23,7 +23,7 @@ export function NudgePanel({ nudge }: Props) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-40 w-10 h-10 bg-lsc-orange text-white rounded-full shadow-lg flex items-center justify-center hover:bg-lsc-orange/90 transition-colors"
+        className="fixed bottom-6 right-6 z-40 w-10 h-10 bg-lsc-rose text-white rounded-full shadow-lg flex items-center justify-center hover:bg-lsc-rose/90 transition-colors"
         aria-label="View tip"
       >
         <Lightbulb className="w-5 h-5" />
@@ -52,7 +52,7 @@ export function NudgePanel({ nudge }: Props) {
             actOnNudge(nudge.id)
             if (nudge.content.cta_route) navigate(nudge.content.cta_route)
           }}
-          className="mt-4 inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white text-sm font-medium rounded-lg hover:bg-lsc-orange/90 transition-colors"
+          className="mt-4 inline-flex items-center gap-1 px-4 py-2 bg-lsc-rose text-white text-sm font-medium rounded-lg hover:bg-lsc-rose/90 transition-colors"
         >
           {nudge.content.cta_label}
           <ArrowRight className="w-3.5 h-3.5" />

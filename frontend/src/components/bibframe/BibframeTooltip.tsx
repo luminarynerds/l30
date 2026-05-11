@@ -26,7 +26,7 @@ export function BibframeTooltip({ term, definition }: { term: string; definition
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light focus:outline-none focus:ring-1 focus:ring-lsc-orange rounded"
+        className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light focus:outline-none focus:ring-1 focus:ring-lsc-rose rounded"
         aria-label={`What is a ${term}?`}
         aria-expanded={open}
       >

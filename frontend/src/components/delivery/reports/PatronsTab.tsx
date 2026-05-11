@@ -38,7 +38,7 @@ export function PatronsTab({ patronReports, patronReportsLoading }: Props) {
         </div>
         {patronReportsLoading ? (
           <div className="flex items-center justify-center py-6">
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : patronReports && patronReports.length > 0 ? (
           <div className="overflow-x-auto">

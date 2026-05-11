@@ -337,7 +337,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -350,7 +350,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-                <AlertTriangle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                <AlertTriangle className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
               </div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Lost & Damaged Items
@@ -373,7 +373,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
+                      ? "border-lsc-rose text-lsc-rose dark:text-lsc-rose-light"
                       : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   }`}
                 >
@@ -677,7 +677,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       type="checkbox"
                       checked={autoConvertDryRun}
                       onChange={(e) => setAutoConvertDryRun(e.target.checked)}
-                      className="rounded text-lsc-orange"
+                      className="rounded text-lsc-rose"
                     />
                     <span className="text-sm text-lsc-dark dark:text-lsc-cream">{t('staffLostDamaged.previewOnlyDryRun')}</span>
                   </label>
@@ -702,7 +702,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       dry_run: autoConvertDryRun,
                     })}
                     disabled={autoConvertMutation.isPending}
-                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg disabled:opacity-50"
                   >
                     {autoConvertMutation.isPending ? "Processing..." : autoConvertDryRun ? "Preview" : "Convert"}
                   </button>
@@ -741,7 +741,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                               }
                               setLastSelectedLostIndex(index)
                             }}
-                            className="rounded text-lsc-orange"
+                            className="rounded text-lsc-rose"
                             title={t('staffLostDamaged.holdShiftToSelectRange')}
                           />
                           <div className="flex-1 min-w-0">
@@ -817,7 +817,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                               }
                               setLastSelectedMendingIndex(index)
                             }}
-                            className="rounded text-lsc-orange"
+                            className="rounded text-lsc-rose"
                             title={t('staffLostDamaged.holdShiftToSelectRange2')}
                           />
                           <div className="flex-1 min-w-0">

@@ -101,7 +101,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -177,10 +177,10 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
               className="p-4 bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-100 transition-colors text-left"
             >
               <div className="flex items-center gap-3 mb-2">
-                <RefreshCw className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                <span className="font-bold text-earth-900 dark:text-lsc-orange-light/80">Monitor Data Sync</span>
+                <RefreshCw className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
+                <span className="font-bold text-earth-900 dark:text-lsc-rose-light/80">Monitor Data Sync</span>
               </div>
-              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{stats.pending_sync_items} items pending</p>
+              <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">{stats.pending_sync_items} items pending</p>
             </button>
           )}
 
@@ -237,7 +237,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
             icon={Users}
             title="Active Contact Cascades"
             value={stats.active_cascades}
-            color="bg-lsc-orange/10 dark:bg-lsc-orange/20 border-lsc-orange/30 dark:border-lsc-orange/30"
+            color="bg-lsc-rose/10 dark:bg-lsc-rose/20 border-lsc-rose/30 dark:border-lsc-rose/30"
             onClick={() => navigate("/emergency-operations/cascades")}
           />
 
@@ -294,7 +294,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           {/* Recovery & Assessment */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <h2 className="font-serif text-xl font-bold mb-4 flex items-center gap-2">
-              <RefreshCw className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <RefreshCw className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               Recovery & Assessment
             </h2>
             <div className="space-y-3">
@@ -314,10 +314,10 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => navigate("/emergency-operations/insurance")}
-                className="w-full p-3 text-left bg-lsc-orange/10 dark:bg-lsc-orange/20 hover:bg-lsc-orange/10 border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-lg transition-colors"
+                className="w-full p-3 text-left bg-lsc-rose/10 dark:bg-lsc-rose/20 hover:bg-lsc-rose/10 border border-lsc-rose/30 dark:border-lsc-rose/30 rounded-lg transition-colors"
               >
-                <div className="font-semibold text-lsc-orange dark:text-lsc-orange-light">Insurance Documentation</div>
-                <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">{t('emergencyOperationsDashboard.manageClaimsAndRecovery')}</div>
+                <div className="font-semibold text-lsc-rose dark:text-lsc-rose-light">Insurance Documentation</div>
+                <div className="text-sm text-lsc-rose dark:text-lsc-rose-light">{t('emergencyOperationsDashboard.manageClaimsAndRecovery')}</div>
               </button>
             </div>
           </div>
@@ -325,11 +325,11 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
 
         {/* Service Continuity Info */}
         <div className="mt-6 bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg p-6">
-          <h3 className="font-serif font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3 flex items-center gap-2">
+          <h3 className="font-serif font-bold text-earth-900 dark:text-lsc-rose-light/80 mb-3 flex items-center gap-2">
             <Activity className="w-5 h-5" />
             Service Continuity Status
           </h3>
-          <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+          <p className="text-sm text-earth-800 dark:text-lsc-rose-light">
             All critical services have continuity plans in place. Recovery Time Objectives (RTO) have been
             established for each service. Paper backup procedures are available for offline operations.
           </p>

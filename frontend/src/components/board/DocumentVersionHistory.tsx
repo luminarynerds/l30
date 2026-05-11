@@ -101,7 +101,7 @@ export default function DocumentVersionHistory({
         {/* Header */}
         <div className="border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
-            <History className="w-5 h-5 text-lsc-orange" />
+            <History className="w-5 h-5 text-lsc-rose" />
             <div>
               <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                 Version History
@@ -125,7 +125,7 @@ export default function DocumentVersionHistory({
           {canCreate && (
             <button
               onClick={() => setShowNewVersionForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors text-sm"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors text-sm"
             >
               <Plus className="w-4 h-4" />
               Add New Version
@@ -149,7 +149,7 @@ export default function DocumentVersionHistory({
 
           {loading ? (
             <div className="flex items-center justify-center py-10">
-              <Loader2 className="w-6 h-6 text-lsc-orange motion-safe:animate-spin" />
+              <Loader2 className="w-6 h-6 text-lsc-rose motion-safe:animate-spin" />
             </div>
           ) : versions.length === 0 ? (
             <div className="text-center py-10">
@@ -196,7 +196,7 @@ export default function DocumentVersionHistory({
                     className="flex-shrink-0 p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                     aria-label={`Download version ${version.version_number}`}
                   >
-                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                    <Download className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
                   </button>
                 </div>
               ))}
@@ -345,7 +345,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
           >
             {loading && <Loader2 className="w-3 h-3 motion-safe:animate-spin" />}
             Save Version

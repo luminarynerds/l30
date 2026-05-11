@@ -36,7 +36,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -84,7 +84,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
           </h2>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-orange transition-colors"
+            className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-rose transition-colors"
             aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={sidebarOpen}
             aria-controls="mobile-staff-sidebar"
@@ -128,7 +128,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
 
           {loading ? (
             <div className="flex items-center justify-center min-h-[400px]">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
             </div>
           ) : (
             children

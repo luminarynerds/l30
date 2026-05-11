@@ -36,7 +36,7 @@ export function ListsView({
         </p>
         <button
           onClick={onCreateList}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
           Create List
@@ -57,7 +57,7 @@ export function ListsView({
               <div className="flex items-center gap-3 mb-2">
                 {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
                 <h3
-                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
                   onClick={() => onLoadDetail(list.id)}
                 >
                   {list.title}
@@ -103,14 +103,14 @@ export function ListsView({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onLoadDetail(list.id)}
-                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                 title="View details"
               >
                 <FileText className="w-5 h-5" />
               </button>
               <button
                 onClick={() => onToggleActive(list)}
-                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                 title={list.is_active ? "Unpublish" : "Publish"}
               >
                 {list.is_active ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}

@@ -222,14 +222,14 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                     placeholder={t('placeholder.strategicComments.editYourComment')}
                   />
                   <div className="flex gap-2 mt-2">
                     <button
                       onClick={() => handleUpdateComment(comment.id)}
                       disabled={submitting || !editContent.trim()}
-                      className="px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                      className="px-3 py-1.5 bg-lsc-rose text-white rounded-lg text-sm hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
                     >
                       Save
                     </button>
@@ -256,7 +256,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                   {canComment && !isReply && (
                     <button
                       onClick={() => startReply(comment.id)}
-                      className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                      className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
                     >
                       <Reply className="h-3.5 w-3.5" />
                       Reply
@@ -266,7 +266,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                     <>
                       <button
                         onClick={() => startEdit(comment)}
-                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                         Edit
@@ -315,7 +315,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
                 rows={2}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 placeholder={t('placeholder.strategicComments.writeAReply')}
                 autoFocus
               />
@@ -323,7 +323,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                 <button
                   onClick={() => handleSubmitReply(comment.id)}
                   disabled={submitting || !replyContent.trim()}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 bg-lsc-rose text-white rounded-lg text-sm hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
                 >
                   <Send className="h-3.5 w-3.5" />
                   Reply
@@ -379,7 +379,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream">
-        <MessageCircle className="h-5 w-5 text-lsc-orange" />
+        <MessageCircle className="h-5 w-5 text-lsc-rose" />
         <span className="font-medium">
           Comments {comments.length > 0 && `(${comments.length})`}
         </span>
@@ -410,14 +410,14 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             rows={3}
-            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             placeholder={t('placeholder.strategicComments.addAComment')}
           />
           <div className="flex justify-end mt-2">
             <button
               type="submit"
               disabled={submitting || !newComment.trim()}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
             >
               <Send className="h-4 w-4" />
               {submitting ? "Posting..." : "Post Comment"}

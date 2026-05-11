@@ -65,7 +65,7 @@ function ResourceForm({
     }
   }
 
-  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
   const labelClass = "block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
 
   return (
@@ -124,7 +124,7 @@ function ResourceForm({
         <button type="button" onClick={onCancel} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700">
           Cancel
         </button>
-        <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
+        <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2">
           {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
           {resource ? "Save Changes" : "Add Resource"}
         </button>
@@ -218,7 +218,7 @@ export default function AdminExternalResourcesPage() {
         !showForm && !editingResource ? (
           <button
             onClick={() => setShowForm(true)}
-            className="bg-lsc-orange text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-orange/90"
+            className="bg-lsc-rose text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-rose/90"
           >
             <Plus className="w-5 h-5" />
             Add Resource
@@ -235,7 +235,7 @@ export default function AdminExternalResourcesPage() {
 
       {loading ? (
         <div className="text-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-rose" />
         </div>
       ) : resources.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">No external resources yet. Add one to get started.</div>
@@ -289,7 +289,7 @@ export default function AdminExternalResourcesPage() {
                         href={resource.source_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange"
+                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-rose"
                         title="Open URL"
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -303,7 +303,7 @@ export default function AdminExternalResourcesPage() {
                       </button>
                       <button
                         onClick={() => { setEditingResource(resource); setShowForm(false) }}
-                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange"
+                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-rose"
                         title="Edit"
                       >
                         <Edit className="w-4 h-4" />

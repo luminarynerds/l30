@@ -23,7 +23,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
   if (!isAuthenticated) {
     return (
       <div className="py-12 text-center">
-        <BookOpen className="w-12 h-12 text-lsc-orange/30 mx-auto mb-4" />
+        <BookOpen className="w-12 h-12 text-lsc-rose/30 mx-auto mb-4" />
         <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('myReadingInsights.signInToViewYour')}</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('myReadingInsights.trackYourReadingJourneyWith')}</p>
       </div>
@@ -51,7 +51,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
         </div>
         <Link
           to="/reading-challenge"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/10 hover:bg-lsc-orange/20 text-lsc-orange rounded-xl text-sm font-medium transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose/10 hover:bg-lsc-rose/20 text-lsc-rose rounded-xl text-sm font-medium transition-colors"
         >
           <Award className="w-4 h-4" />
           Reading Challenge
@@ -70,7 +70,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
@@ -88,8 +88,8 @@ export default function MyReadingInsightsPage(): React.ReactElement {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-lsc-orange" />
+                <div className="w-10 h-10 rounded-xl bg-lsc-rose/10 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-lsc-rose" />
                 </div>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books This Year</span>
               </div>
@@ -157,29 +157,29 @@ export default function MyReadingInsightsPage(): React.ReactElement {
           <div className="grid sm:grid-cols-2 gap-4">
             <Link
               to="/reading-challenge"
-              className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+              className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors group"
             >
-              <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
-                <Award className="w-5 h-5 text-lsc-orange" />
+              <div className="w-10 h-10 rounded-xl bg-lsc-rose/10 flex items-center justify-center">
+                <Award className="w-5 h-5 text-lsc-rose" />
               </div>
               <div className="flex-1">
-                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Reading Challenge</h4>
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">Reading Challenge</h4>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('myReadingInsights.trackAchievementsAndEarnBadges')}</p>
               </div>
-              <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
+              <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />
             </Link>
             <Link
               to="/account"
-              className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+              className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors group"
             >
-              <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-lsc-orange" />
+              <div className="w-10 h-10 rounded-xl bg-lsc-rose/10 flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-lsc-rose" />
               </div>
               <div className="flex-1">
-                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Checkout History</h4>
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">Checkout History</h4>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('myReadingInsights.viewYourFullBorrowingHistory')}</p>
               </div>
-              <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
+              <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />
             </Link>
           </div>
         </div>
@@ -220,8 +220,8 @@ export default function MyReadingInsightsPage(): React.ReactElement {
       {/* Year in Review Tab */}
       {activeTab === 'year-in-review' && (
         <div className="space-y-6">
-          <div className="bg-gradient-to-br from-lsc-orange/10 via-purple-50 to-lsc-cream dark:from-lsc-orange/20 dark:via-purple-900/20 dark:to-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Award className="w-16 h-16 text-lsc-orange mx-auto mb-4" />
+          <div className="bg-gradient-to-br from-lsc-rose/10 via-purple-50 to-lsc-cream dark:from-lsc-rose/20 dark:via-purple-900/20 dark:to-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+            <Award className="w-16 h-16 text-lsc-rose mx-auto mb-4" />
             <h3 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-2">
               {selectedYear - 1} Year in Review
             </h3>
@@ -231,7 +231,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
             <div className="flex items-center justify-center gap-3">
               <Link
                 to="/catalog"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 transition-colors"
               >
                 <BookOpen className="w-5 h-5" />
                 Start Reading

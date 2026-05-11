@@ -23,7 +23,7 @@ const TABS: { slug: TabSlug; label: string }[] = [
 function LoadingSpinner() {
   return (
     <div className="flex justify-center py-16">
-      <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-2 border-lsc-rose border-t-transparent rounded-full animate-spin" />
     </div>
   );
 }
@@ -61,7 +61,7 @@ export default function AboutPage(): React.ReactElement {
                 onClick={() => handleTabChange(slug)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeTab === slug
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-lsc-rose text-white'
                     : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700'
                 }`}
               >

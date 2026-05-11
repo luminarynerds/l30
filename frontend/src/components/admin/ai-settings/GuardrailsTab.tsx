@@ -46,7 +46,7 @@ export function GuardrailsTab({
       </div>
 
       {editingGuardrail && (
-        <SectionCard className="border-2 border-lsc-orange">
+        <SectionCard className="border-2 border-lsc-rose">
           <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {editingGuardrail.id ? "Edit Guardrail" : "New Guardrail"}
           </h4>
@@ -187,7 +187,7 @@ export function GuardrailsTab({
                   <select
                     value={editingGuardrail.audience_minor || "all"}
                     onChange={(e) => setEditingGuardrail({ ...editingGuardrail, audience_minor: e.target.value as "all" | "minors_only" | "adults_only" })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   >
                     <option value="all">All users</option>
                     <option value="minors_only">Minors only (under 13)</option>

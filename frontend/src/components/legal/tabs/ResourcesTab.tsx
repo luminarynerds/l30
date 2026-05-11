@@ -76,7 +76,7 @@ export default function ResourcesTab({
               aria-label={t('aria.legalResources.searchLegalResources')}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 text-base border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-3 text-base border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function ResourcesTab({
 
       {topicsLoading ? (
         <div className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : topics.length > 0 && (
         <div role="group" aria-label={t('aria.legalResources.filterByTopic')} className="flex flex-wrap gap-2 sm:gap-3 mb-8">
@@ -93,7 +93,7 @@ export default function ResourcesTab({
             aria-pressed={activeCategory === null}
             className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
               activeCategory === null
-                ? 'bg-lsc-orange text-white border-earth-600'
+                ? 'bg-lsc-rose text-white border-earth-600'
                 : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
             }`}
           >
@@ -107,7 +107,7 @@ export default function ResourcesTab({
               aria-pressed={activeCategory === topic.id}
               className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
                 activeCategory === topic.id
-                  ? 'bg-lsc-orange text-white border-earth-600'
+                  ? 'bg-lsc-rose text-white border-earth-600'
                   : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
               }`}
             >
@@ -120,18 +120,18 @@ export default function ResourcesTab({
 
       <Link
         to="/legal/bankruptcy"
-        className="block bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 dark:hover:border-lsc-orange/30 transition-colors mb-6"
+        className="block bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose/40 dark:hover:border-lsc-rose/30 transition-colors mb-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
-              <Landmark aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Landmark aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h3 className="font-medium text-lsc-dark dark:text-earth-50">Bankruptcy Filing Search</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
               Search recent federal bankruptcy filings from all U.S. courts. Free access via CourtListener.
             </p>
-            <span className="inline-flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+            <span className="inline-flex items-center gap-1 text-sm text-lsc-rose dark:text-lsc-rose-light font-medium">
               Search Filings
               <ArrowRight aria-hidden="true" className="w-4 h-4" />
             </span>
@@ -141,7 +141,7 @@ export default function ResourcesTab({
 
       {guidesLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : filteredGuides.length > 0 ? (
         <>
@@ -157,7 +157,7 @@ export default function ResourcesTab({
           {filteredGuides.length > guidesLimit && (
             <button
               onClick={onShowMore}
-              className="mt-6 w-full py-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light bg-lsc-cream/50 dark:bg-earth-800/50 hover:bg-lsc-cream dark:hover:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"
+              className="mt-6 w-full py-3 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light bg-lsc-cream/50 dark:bg-earth-800/50 hover:bg-lsc-cream dark:hover:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"
             >
               Show more ({filteredGuides.length - guidesLimit} remaining)
             </button>

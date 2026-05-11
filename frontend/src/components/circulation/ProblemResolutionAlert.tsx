@@ -81,7 +81,7 @@ const severityStyles = {
   info: {
     bg: 'bg-earth-50 dark:bg-earth-800/20',
     border: 'border-lsc-border dark:border-earth-700',
-    header: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
+    header: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light',
     icon: Info,
   },
   warning: {
@@ -332,7 +332,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                             e.target.value ? parseFloat(e.target.value) : null
                           )
                         }
-                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
+                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-800 dark:text-lsc-cream"
                       />
                     </div>
                   )}
@@ -346,7 +346,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder={t('placeholder.circulation.egLibraryErrorHardship')}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
+                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-800 dark:text-lsc-cream"
                       />
                     </div>
                   )}
@@ -360,7 +360,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder={t('placeholder.circulation.egStaffDiscretionException')}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
+                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-800 dark:text-lsc-cream"
                       />
                     </div>
                   )}
@@ -374,7 +374,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder={t('placeholder.circulation.egIdVerifiedRenewal')}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-lsc-cream"
+                        className="w-full px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-800 dark:text-lsc-cream"
                       />
                     </div>
                   )}
@@ -397,7 +397,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                   transition-colors duration-200
                   ${
                     action.action_type === 'override'
-                      ? 'bg-earth-500 hover:bg-lsc-orange text-white disabled:bg-earth-300'
+                      ? 'bg-earth-500 hover:bg-lsc-rose text-white disabled:bg-earth-300'
                       : action.action_type === 'waive'
                         ? 'bg-green-500 hover:bg-green-600 text-white disabled:bg-green-300'
                         : action.action_type === 'pay'

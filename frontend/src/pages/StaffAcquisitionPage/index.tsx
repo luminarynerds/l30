@@ -126,16 +126,16 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     setShowSaveAsTemplate(true)
   }
 
-  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
   if (!user || user.role === "patron") return <></>
 
   return (
     <AdminShell title="Acquisitions" subtitle={t('staffAcquisition.manageFundsVendorsAndPurchase')}>
           <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700 overflow-x-auto">
-            {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " + (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon aria-hidden="true" className="w-4 h-4" />{tab.label}</button>))}
+            {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " + (activeTab === tab.id ? "border-earth-600 text-lsc-rose" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon aria-hidden="true" className="w-4 h-4" />{tab.label}</button>))}
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-            {isLoading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div> : activeTab === "dashboard" ? (
+            {isLoading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div> : activeTab === "dashboard" ? (
               <DashboardTab token={token || ""} onNavigateTab={(tab: string) => setActiveTab(tab)} />
             ) : activeTab === "funds" ? (
               <FundsTab token={token || ""} funds={funds} loadData={loadData} />

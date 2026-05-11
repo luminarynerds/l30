@@ -16,7 +16,7 @@ interface SettingToggleProps {
 
 export function SettingToggle({ label, description, checked, onChange, icon, disabled }: SettingToggleProps) {
   return (
-    <label className="flex items-start gap-4 p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-orange/30 transition-colors cursor-pointer group">
+    <label className="flex items-start gap-4 p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-rose/30 transition-colors cursor-pointer group">
       <div className="flex-shrink-0 mt-0.5">
         <div
           role="switch"
@@ -30,7 +30,7 @@ export function SettingToggle({ label, description, checked, onChange, icon, dis
           }}
           onClick={() => !disabled && onChange(!checked)}
           className={`
-            relative w-12 h-7 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+            relative w-12 h-7 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
             ${checked ? 'bg-green-500' : 'bg-earth-300 dark:bg-earth-600'}
             ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
           `}
@@ -79,7 +79,7 @@ export function CollapsibleSection({ title, description, icon, children, default
         className="w-full flex items-center gap-4 p-4 bg-cream dark:bg-earth-800 hover:bg-sage/10 dark:hover:bg-earth-700 transition-colors text-left"
         aria-expanded={isOpen}
       >
-        <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center text-lsc-orange">
+        <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-lsc-rose/10 flex items-center justify-center text-lsc-rose">
           {icon}
         </div>
         <div className="flex-1 min-w-0">
@@ -138,7 +138,7 @@ export function SegmentedControl<T extends string>({
             className={`
               flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors whitespace-nowrap
               ${value === option
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-lsc-rose text-white'
                 : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
               }
               ${disabled ? 'opacity-50 cursor-not-allowed' : ''}

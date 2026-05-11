@@ -132,7 +132,7 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
         <button
           onClick={autoEnrichAll}
           disabled={bulkEnriching || items.length === 0}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium text-sm hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium text-sm hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {bulkEnriching ? (
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

@@ -440,7 +440,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
         {/* Header */}
         <button
           onClick={() => window.history.back()}
-          className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-6"
+          className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"
         >
           <ChevronLeft className="w-4 h-4" />
           Back
@@ -449,7 +449,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
         <div className="mb-8">
           <div className="flex items-center gap-4 mb-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Wifi className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <Wifi className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -476,20 +476,20 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
 
           <div className="space-y-3">
             {[
-              { key: 'no-network' as const, icon: <WifiOff aria-hidden="true" className="w-6 h-6 text-lsc-orange" />, label: "I can't see the WiFi network at all" },
-              { key: 'connection-fails' as const, icon: <Lock aria-hidden="true" className="w-6 h-6 text-lsc-orange" />, label: "WiFi asks for password or won't connect" },
-              { key: 'keeps-disconnecting' as const, icon: <Signal aria-hidden="true" className="w-6 h-6 text-lsc-orange" />, label: t('wiFiTroubleshootingGuide.wifiKeepsDisconnectingOrDropping') },
-              { key: 'slow-speed' as const, icon: <Gauge aria-hidden="true" className="w-6 h-6 text-lsc-orange" />, label: t('wiFiTroubleshootingGuide.wifiIsConnectedButVery') },
+              { key: 'no-network' as const, icon: <WifiOff aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: "I can't see the WiFi network at all" },
+              { key: 'connection-fails' as const, icon: <Lock aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: "WiFi asks for password or won't connect" },
+              { key: 'keeps-disconnecting' as const, icon: <Signal aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: t('wiFiTroubleshootingGuide.wifiKeepsDisconnectingOrDropping') },
+              { key: 'slow-speed' as const, icon: <Gauge aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: t('wiFiTroubleshootingGuide.wifiIsConnectedButVery') },
             ].map((problem) => (
               <button
                 key={problem.key}
                 onClick={() => setSelectedPath(problem.key)}
-                className="w-full text-left p-4 rounded-xl border-2 border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700/50 motion-safe:transition-all group"
+                className="w-full text-left p-4 rounded-xl border-2 border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-earth-700/50 motion-safe:transition-all group"
               >
                 <div className="flex items-center gap-3">
                   {problem.icon}
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-earth-50 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light">
+                    <p className="font-medium text-lsc-dark dark:text-earth-50 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light">
                       {problem.label}
                     </p>
                   </div>
@@ -505,7 +505,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
             <AlertCircle className="w-5 h-5" />
             Quick Fixes to Try First
           </h3>
-          <ul className="space-y-2 text-sm text-earth-800 dark:text-lsc-orange-light/80">
+          <ul className="space-y-2 text-sm text-earth-800 dark:text-lsc-rose-light/80">
             <li>✓ Turn WiFi OFF and back ON (wait 10 seconds)</li>
             <li>✓ Restart your device completely</li>
             <li>✓ Move closer to the library's main area</li>

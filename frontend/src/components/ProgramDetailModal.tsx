@@ -70,16 +70,16 @@ export default function ProgramDetailModal({
           )}
 
           {isRegistered && registration && (
-            <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-brown/50 dark:to-earth-700 rounded-xl p-4 space-y-3">
+            <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-brown/50 dark:to-earth-700 rounded-xl p-4 space-y-3">
               <div className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                <TrendingUp className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <TrendingUp className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                 Your Progress
               </div>
               <div className="flex items-center gap-4">
                 <div className="flex-1">
                   <div className="h-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-lsc-orange to-lsc-orange-light rounded-full transition-all duration-500"
+                      className="h-full bg-gradient-to-r from-lsc-rose to-lsc-rose-light rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(registration.progress_percentage, 100)}%` }}
                     />
                   </div>
@@ -146,13 +146,13 @@ export default function ProgramDetailModal({
 
           <div className="flex items-center gap-6 py-3 px-4 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Users className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                 <strong>{program.registration_count}</strong> participants
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <BookOpen className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                 <strong>{program.total_books_read}</strong> books read
               </span>
@@ -173,7 +173,7 @@ export default function ProgramDetailModal({
               return hasStarted ? (
                 <button
                   onClick={() => onRegister(program)}
-                  className="flex-1 px-4 py-3 min-h-[48px] bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl shadow-md hover:shadow-lg active:shadow-sm transition-all font-semibold touch-manipulation"
+                  className="flex-1 px-4 py-3 min-h-[48px] bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl shadow-md hover:shadow-lg active:shadow-sm transition-all font-semibold touch-manipulation"
                 >
                   Join Program
                 </button>

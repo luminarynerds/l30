@@ -50,7 +50,7 @@ export default function ImportExportTab({ plan, importJson, setImportJson, onExp
         <button
           onClick={onImport}
           disabled={!importJson.trim()}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 disabled:opacity-50"
         >
           <Upload className="h-4 w-4" /> Import Plan
         </button>

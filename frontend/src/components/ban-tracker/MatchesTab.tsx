@@ -58,10 +58,10 @@ export function MatchesTab({
       {matches.length === 0 ? (
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
           <BookOpen className="w-8 h-8 text-earth-600 mx-auto mb-2" />
-          <p className="text-earth-800 dark:text-lsc-orange-light font-medium">
+          <p className="text-earth-800 dark:text-lsc-rose-light font-medium">
             No books in your catalog have been challenged elsewhere
           </p>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
+          <p className="text-sm text-lsc-rose dark:text-lsc-rose-light mt-1">
             This is good news! We will alert you if any matches are found.
           </p>
         </div>

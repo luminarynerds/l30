@@ -44,17 +44,17 @@ export default function FirstBootLanding() {
           <button
             onClick={handleLoadDemo}
             disabled={loadingDemo}
-            className="rounded-lg border-2 border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-6 text-left shadow-sm transition hover:border-lsc-orange hover:shadow-md disabled:opacity-50"
+            className="rounded-lg border-2 border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-6 text-left shadow-sm transition hover:border-lsc-rose hover:shadow-md disabled:opacity-50"
           >
             <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Explore Demo</h2>
             <p className="mt-2 text-sm text-earth-600 dark:text-earth-400">
               Load sample data and explore L30 without commitment.
             </p>
-            {loadingDemo && <p className="mt-2 text-sm text-lsc-orange">Loading demo data...</p>}
+            {loadingDemo && <p className="mt-2 text-sm text-lsc-rose">Loading demo data...</p>}
           </button>
           <button
             onClick={() => navigate('/setup')}
-            className="rounded-lg border-2 border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10 p-6 text-left shadow-sm transition hover:border-lsc-orange hover:shadow-md"
+            className="rounded-lg border-2 border-lsc-rose/30 bg-lsc-rose/5 dark:bg-lsc-rose/10 p-6 text-left shadow-sm transition hover:border-lsc-rose hover:shadow-md"
           >
             <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Set Up My Library</h2>
             <p className="mt-2 text-sm text-earth-600 dark:text-earth-400">

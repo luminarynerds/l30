@@ -90,7 +90,7 @@ export const EventMarketingDashboard: React.FC = () => {
           </h1>
           <a
             href="/staff/admin/events/new?marketing=true"
-            className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange px-4 py-2 text-sm font-medium text-white hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 transition-colors focus-ring"
+            className="inline-flex items-center gap-2 rounded-lg bg-lsc-rose px-4 py-2 text-sm font-medium text-white hover:bg-lsc-rose/90 dark:bg-lsc-rose-light dark:text-earth-900 dark:hover:bg-lsc-rose-light/90 transition-colors focus-ring"
           >
             <Plus className="w-4 h-4" />
             Create Campaign
@@ -105,7 +105,7 @@ export const EventMarketingDashboard: React.FC = () => {
               onClick={() => setTabValue(idx)}
               className={`px-4 py-2.5 text-sm font-medium transition-colors focus-ring rounded-t-lg ${
                 tabValue === idx
-                  ? 'border-b-2 border-lsc-orange text-lsc-orange dark:border-lsc-orange-light dark:text-lsc-orange-light'
+                  ? 'border-b-2 border-lsc-rose text-lsc-rose dark:border-lsc-rose-light dark:text-lsc-rose-light'
                   : 'text-earth-600 dark:text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >
@@ -157,14 +157,14 @@ const CampaignList: React.FC<CampaignListProps> = ({
   if (loading) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded motion-safe:animate-pulse" />
+        <div className="h-full w-1/3 bg-lsc-rose dark:bg-lsc-rose-light rounded motion-safe:animate-pulse" />
       </div>
     );
   }
 
   if (campaigns.length === 0) {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20 px-4 py-3 text-sm text-earth-800 dark:text-lsc-orange-light">
+      <div className="flex items-center gap-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20 px-4 py-3 text-sm text-earth-800 dark:text-lsc-rose-light">
         <AlertCircle className="w-5 h-5 shrink-0" />
         No campaigns found. Create a new campaign to get started.
       </div>
@@ -201,7 +201,7 @@ const CampaignList: React.FC<CampaignListProps> = ({
                 className="hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
               >
                 <td
-                  className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
                   onClick={() => onSelectCampaign(campaign)}
                 >
                   {campaign.campaign_name}
@@ -225,7 +225,7 @@ const CampaignList: React.FC<CampaignListProps> = ({
                   <button
                     title="View Details"
                     onClick={() => onSelectCampaign(campaign)}
-                    className="inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange-light/10 transition-colors focus-ring"
+                    className="inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 transition-colors focus-ring"
                   >
                     Details
                   </button>
@@ -348,7 +348,7 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
         <div className="flex flex-wrap gap-3">
           <button
             onClick={handleDistribute}
-            className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange px-4 py-2 text-sm font-medium text-white hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 transition-colors focus-ring"
+            className="inline-flex items-center gap-2 rounded-lg bg-lsc-rose px-4 py-2 text-sm font-medium text-white hover:bg-lsc-rose/90 dark:bg-lsc-rose-light dark:text-earth-900 dark:hover:bg-lsc-rose-light/90 transition-colors focus-ring"
           >
             <Share2 className="w-4 h-4" />
             Distribute Now
@@ -377,7 +377,7 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
               onClick={() => setTabValue(idx)}
               className={`px-4 py-2.5 text-sm font-medium transition-colors focus-ring rounded-t-lg ${
                 tabValue === idx
-                  ? 'border-b-2 border-lsc-orange text-lsc-orange dark:border-lsc-orange-light dark:text-lsc-orange-light'
+                  ? 'border-b-2 border-lsc-rose text-lsc-rose dark:border-lsc-rose-light dark:text-lsc-rose-light'
                   : 'text-earth-600 dark:text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >
@@ -416,7 +416,7 @@ const DistributionStatus: React.FC<DistributionStatusProps> = ({
   if (loading) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded motion-safe:animate-pulse" />
+        <div className="h-full w-1/3 bg-lsc-rose dark:bg-lsc-rose-light rounded motion-safe:animate-pulse" />
       </div>
     );
   }
@@ -500,7 +500,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
   if (loading || !analytics) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded motion-safe:animate-pulse" />
+        <div className="h-full w-1/3 bg-lsc-rose dark:bg-lsc-rose-light rounded motion-safe:animate-pulse" />
       </div>
     );
   }
@@ -606,7 +606,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
   if (loading || !summary) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded motion-safe:animate-pulse" />
+        <div className="h-full w-1/3 bg-lsc-rose dark:bg-lsc-rose-light rounded motion-safe:animate-pulse" />
       </div>
     );
   }

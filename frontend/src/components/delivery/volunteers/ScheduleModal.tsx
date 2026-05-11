@@ -83,7 +83,7 @@ export function ScheduleModal({
                     type="checkbox"
                     checked={scheduleIsAvailable}
                     onChange={(e) => onScheduleIsAvailableChange(e.target.checked)}
-                    className="rounded border-lsc-border text-lsc-orange"
+                    className="rounded border-lsc-border text-lsc-rose"
                   />
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream">Available</span>
                 </label>
@@ -128,7 +128,7 @@ export function ScheduleModal({
                 createScheduleMutation.mutate();
               }}
               disabled={createScheduleMutation.isPending}
-              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded text-sm font-medium"
+              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded text-sm font-medium"
             >
               {createScheduleMutation.isPending && <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />}
               <Plus className="w-3.5 h-3.5" />

@@ -142,7 +142,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
         </div>
 
         {/* Title */}
-        <h3 className="font-serif text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors line-clamp-2 mb-2" title={session.title}>
+        <h3 className="font-serif text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors line-clamp-2 mb-2" title={session.title}>
           {session.title}
         </h3>
 
@@ -157,10 +157,10 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
             />
           ) : (
             <div
-              className="w-9 h-9 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0"
+              className="w-9 h-9 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center flex-shrink-0"
               aria-hidden="true"
             >
-              <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+              <Users className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
           )}
           <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={authorName}>
@@ -201,7 +201,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
         {/* Live / grace-period CTA */}
         {(isLive || isGrace) && (
           <div className="mt-3 text-center">
-            <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light group-hover:bg-lsc-orange/20 dark:group-hover:bg-lsc-orange/30 transition-colors">
+            <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light group-hover:bg-lsc-rose/20 dark:group-hover:bg-lsc-rose/30 transition-colors">
               {isLive ? 'Join the conversation' : 'View answers'}
             </span>
           </div>
@@ -296,9 +296,9 @@ function AmasPageContent() {
               onClick={() => setFilter(value)}
               role="radio"
               aria-checked={isActive}
-              className={`inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation ${
+              className={`inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation ${
                 isActive
-                  ? 'bg-lsc-orange text-white shadow-sm'
+                  ? 'bg-lsc-rose text-white shadow-sm'
                   : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-700 border border-lsc-border dark:border-earth-700'
               }`}
             >
@@ -386,7 +386,7 @@ function AmasPageContent() {
           {filter !== 'all' && (
             <button
               onClick={() => setFilter('all')}
-              className="mt-4 text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline"
+              className="mt-4 text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline"
             >
               View all sessions
             </button>

@@ -51,7 +51,7 @@ export function QuietModeToggle({
           ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-300 dark:border-green-700'
           : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700',
         getTransitionClass(),
-        'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+        'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
         className
       )}
       aria-label={quietMode ? 'Disable quiet mode' : 'Enable quiet mode'}

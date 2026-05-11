@@ -6,7 +6,7 @@ import type { DeliveryStatus } from '../../api/homeDeliveryApi';
 
 export const STATUS_COLORS: Record<string, string> = {
   scheduled: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  items_selected: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  items_selected: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   packed: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
   out_for_delivery: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   delivered: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
@@ -15,7 +15,7 @@ export const STATUS_COLORS: Record<string, string> = {
   cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   draft: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   planned: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  in_progress: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  in_progress: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
 };
 

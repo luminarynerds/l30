@@ -108,7 +108,7 @@ export function CreatePOModal({
             <button
               onClick={onSubmit}
               disabled={isSubmitting || !selectedVendor || !selectedFund}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 disabled:opacity-50"
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

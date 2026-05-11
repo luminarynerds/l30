@@ -113,7 +113,7 @@ export function CirculationPolicyDashboard({ onSelectSection }: CirculationPolic
   }[] = [
     {
       id: 'circulation-rules',
-      icon: <RefreshCcw className="w-5 h-5 text-lsc-orange" />,
+      icon: <RefreshCcw className="w-5 h-5 text-lsc-rose" />,
       title: 'Circulation Rules',
       description: 'How long patrons can borrow each type of material, and how many times they can renew.',
       statusItems: [
@@ -123,7 +123,7 @@ export function CirculationPolicyDashboard({ onSelectSection }: CirculationPolic
     },
     {
       id: 'financial',
-      icon: <DollarSign className="w-5 h-5 text-lsc-orange" />,
+      icon: <DollarSign className="w-5 h-5 text-lsc-rose" />,
       title: 'Fine Policies',
       description: 'Fines for overdue items, damage charges, lost item fees, and patron claim limits.',
       statusItems: [
@@ -134,7 +134,7 @@ export function CirculationPolicyDashboard({ onSelectSection }: CirculationPolic
     },
     {
       id: 'patron-settings',
-      icon: <Users className="w-5 h-5 text-lsc-orange" />,
+      icon: <Users className="w-5 h-5 text-lsc-rose" />,
       title: 'Patron Types & Policies',
       description: 'Registration rules, library card policies, privacy settings, and communication defaults.',
       statusItems: [
@@ -145,7 +145,7 @@ export function CirculationPolicyDashboard({ onSelectSection }: CirculationPolic
     },
     {
       id: 'staff-settings',
-      icon: <UserCog className="w-5 h-5 text-lsc-orange" />,
+      icon: <UserCog className="w-5 h-5 text-lsc-rose" />,
       title: 'Staff Roles & Policies',
       description: 'Staff roles, permissions, departments, security policies, scheduling, and training.',
       statusItems: [
@@ -156,7 +156,7 @@ export function CirculationPolicyDashboard({ onSelectSection }: CirculationPolic
     },
     {
       id: 'system-limits',
-      icon: <Gauge className="w-5 h-5 text-lsc-orange" />,
+      icon: <Gauge className="w-5 h-5 text-lsc-rose" />,
       title: 'System Limits',
       description: 'Age thresholds, quiz scores, card expiration grace periods, and inactive account cleanup.',
       statusItems: [
@@ -167,7 +167,7 @@ export function CirculationPolicyDashboard({ onSelectSection }: CirculationPolic
     },
     {
       id: 'material-costs',
-      icon: <Package className="w-5 h-5 text-lsc-orange" />,
+      icon: <Package className="w-5 h-5 text-lsc-rose" />,
       title: 'Material Costs',
       description: 'Replacement costs and processing fees for the public transparency tool.',
       statusItems: [

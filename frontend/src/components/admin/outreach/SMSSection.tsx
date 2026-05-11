@@ -164,7 +164,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
             <button
               type="button"
               onClick={refreshAll}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               Refresh
@@ -175,7 +175,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
             <>
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
                 </div>
               ) : (
                 <div className="space-y-6">
@@ -226,7 +226,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                           <button
                             type="button"
                             onClick={handleTestSMS}
-                            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
                           >
                             <TestTube2 className="w-4 h-4" aria-hidden="true" />
                             Test
@@ -297,7 +297,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                         type="button"
                         onClick={handleSaveConfig}
                         disabled={isSaving}
-                        className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
                       >
                         {isSaving ? (
                           <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />

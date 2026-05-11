@@ -97,7 +97,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
                       key={day}
                       className={`px-2 py-1 rounded text-xs font-medium ${
                         volunteer.available_days.includes(day)
-                          ? 'bg-lsc-orange text-white'
+                          ? 'bg-lsc-rose text-white'
                           : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                     >

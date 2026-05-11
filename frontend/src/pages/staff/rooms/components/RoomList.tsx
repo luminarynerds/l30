@@ -56,7 +56,7 @@ export function RoomList({
               type="checkbox"
               checked={includeInactive}
               onChange={(e) => onIncludeInactiveChange(e.target.checked)}
-              className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+              className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
             />
             Show Inactive
           </label>
@@ -64,7 +64,7 @@ export function RoomList({
 
         <button
           onClick={onAddRoom}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm"
         >
           <Plus className="w-4 h-4" /> Add Room
         </button>
@@ -73,7 +73,7 @@ export function RoomList({
       {/* Content */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : !rooms || rooms.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -81,7 +81,7 @@ export function RoomList({
           <p>No rooms found</p>
           <button
             onClick={onAddRoom}
-            className="mt-3 text-lsc-orange hover:underline"
+            className="mt-3 text-lsc-rose hover:underline"
           >
             Add your first room
           </button>

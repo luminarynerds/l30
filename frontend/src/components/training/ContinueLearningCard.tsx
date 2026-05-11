@@ -39,7 +39,7 @@ export function ContinueLearningCard() {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('components.training.continueLearningCard.startLearningSomethingNew')}</p>
           <Link
             to="/learn/catalog"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose"
           >
             Browse Courses <ChevronRight aria-hidden="true" className="w-4 h-4" />
           </Link>
@@ -81,7 +81,7 @@ export function ContinueLearningCard() {
                   </div>
                   <div className="mt-2 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-lsc-orange rounded-full transition-all"
+                      className="h-full bg-lsc-rose rounded-full transition-all"
                       style={{ width: `${cp.progress_percentage}%` }}
                     />
                   </div>
@@ -96,7 +96,7 @@ export function ContinueLearningCard() {
       {completed.length > 0 && (
         <div>
           <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 flex items-center gap-2">
-            <CheckCircle aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
+            <CheckCircle aria-hidden="true" className="w-4 h-4 text-lsc-rose" />
             Completed ({completed.length})
           </h3>
           <div className="space-y-2">
@@ -104,7 +104,7 @@ export function ContinueLearningCard() {
               <Link
                 key={cp.course.id}
                 to={`/learn/course/${cp.course.id}`}
-                className="block p-3 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl text-lsc-orange dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30"
+                className="block p-3 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl text-lsc-rose dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30"
               >
                 {cp.course.title}
               </Link>

@@ -164,7 +164,7 @@ function TemplateDetailModal({
                 <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-2">Equipment Needed</h3>
                 <div className="flex flex-wrap gap-1">
                   {template.equipment_needed.map(e => (
-                    <span key={e} className="px-2 py-0.5 rounded-full text-xs bg-earth-100 dark:bg-earth-800 text-lsc-orange dark:text-lsc-orange-light/80">
+                    <span key={e} className="px-2 py-0.5 rounded-full text-xs bg-earth-100 dark:bg-earth-800 text-lsc-rose dark:text-lsc-rose-light/80">
                       {e}
                     </span>
                   ))}

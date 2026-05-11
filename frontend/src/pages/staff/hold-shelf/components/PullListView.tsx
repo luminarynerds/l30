@@ -60,7 +60,7 @@ function InlineSlotEditor({
             {currentSlot}
           </span>
         ) : (
-          <span className="text-earth-400 dark:text-earth-600 text-sm hover:text-lsc-orange transition-colors">
+          <span className="text-earth-400 dark:text-earth-600 text-sm hover:text-lsc-rose transition-colors">
             + slot
           </span>
         )}
@@ -90,7 +90,7 @@ function InlineSlotEditor({
         }}
         placeholder="A-03"
         autoFocus
-        className="w-16 px-1.5 py-0.5 text-sm font-mono border border-lsc-border dark:border-earth-600 rounded bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:outline-none"
+        className="w-16 px-1.5 py-0.5 text-sm font-mono border border-lsc-border dark:border-earth-600 rounded bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:outline-none"
       />
       <button onClick={handleSave} className="text-green-600 hover:text-green-700" title="Save">
         <Check className="h-3.5 w-3.5" />
@@ -134,7 +134,7 @@ export function PullListView({
             </div>
             <button
               onClick={() => onPrintLabels(locationGroup.items)}
-              className="flex items-center gap-2 px-4 py-2 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-100 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light rounded-lg hover:bg-earth-100 transition-colors"
             >
               <PrinterIcon className="h-4 w-4" />
               Print Labels
@@ -186,7 +186,7 @@ export function PullListView({
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
                         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-earth-100 dark:bg-earth-800/30">
-                          <span className="text-sm font-bold text-lsc-orange dark:text-lsc-orange-light">
+                          <span className="text-sm font-bold text-lsc-rose dark:text-lsc-rose-light">
                             {item.patron_initials}
                           </span>
                         </div>
@@ -266,7 +266,7 @@ export function PullListView({
                         </button>
                         <button
                           onClick={() => onPrintSlip(item.hold_id)}
-                          className="flex items-center gap-1 px-2 py-1 text-xs bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded hover:bg-earth-100 transition-colors"
+                          className="flex items-center gap-1 px-2 py-1 text-xs bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light rounded hover:bg-earth-100 transition-colors"
                           title={t('staffHoldShelf.printShelfSlipWithQr')}
                         >
                           <ScanLine className="h-3 w-3" />

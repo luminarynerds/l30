@@ -128,7 +128,7 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
 
   const renderToggle = (value: boolean, onToggle: () => void, label?: string) => (
     <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={onToggle}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${value ? 'bg-lsc-orange' : 'bg-earth-200 dark:bg-earth-700'}`}>
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${value ? 'bg-lsc-rose' : 'bg-earth-200 dark:bg-earth-700'}`}>
       <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white dark:bg-earth-800 transition-transform ${value ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
   )
@@ -302,7 +302,7 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
           )}
 
           <button onClick={() => save()} disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 font-semibold">
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 font-semibold">
             {saving ? 'Saving...' : 'Save Settings'}
           </button>
         </div>

@@ -63,7 +63,7 @@ const STATUS_STYLES: Record<EDIInvoiceStatus, string> = {
   matched:
     "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
   partial_match:
-    "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+    "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
   disputed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
   approved:
     "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
@@ -289,7 +289,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
         <button
           onClick={handleAutoApprove}
           disabled={autoApproving}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium disabled:opacity-50"
         >
           {autoApproving ? (
             <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
@@ -303,7 +303,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
       {/* Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : invoices.length === 0 ? (
         <div className="text-center py-12">
@@ -400,7 +400,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                             onClick={() => handleReconcile(invoice.id)}
                             disabled={actionLoadingId === invoice.id}
                             title="Reconcile"
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange disabled:opacity-50"
+                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose disabled:opacity-50"
                           >
                             {actionLoadingId === invoice.id ? (
                               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -427,7 +427,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                             onClick={() => handleViewDetail(invoice.id)}
                             disabled={isLoadingDetail}
                             title="View Detail"
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange disabled:opacity-50"
+                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose disabled:opacity-50"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -547,9 +547,9 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                       -{formatMoney(detailInvoice.discount_amount)}
                     </p>
                   </div>
-                  <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-3">
-                    <p className="text-xs text-lsc-orange">Total</p>
-                    <p className="text-sm font-bold text-lsc-orange mt-0.5">
+                  <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-xl p-3">
+                    <p className="text-xs text-lsc-rose">Total</p>
+                    <p className="text-sm font-bold text-lsc-rose mt-0.5">
                       {formatMoney(detailInvoice.total_amount)}
                     </p>
                   </div>
@@ -708,7 +708,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                     handleApprove(detailInvoice.id)
                     setDetailInvoice(null)
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium"
                 >
                   <Check className="w-4 h-4" />
                   Approve

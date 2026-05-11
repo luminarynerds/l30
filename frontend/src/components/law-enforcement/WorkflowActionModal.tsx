@@ -190,7 +190,7 @@ export function WorkflowActionModal({
           </button>
           <button
             onClick={onConfirm}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
           >
             <Send className="w-4 h-4" />
             Confirm

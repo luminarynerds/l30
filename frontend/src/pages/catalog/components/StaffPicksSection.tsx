@@ -75,7 +75,7 @@ export default function StaffPicksSection({ showImages }: StaffPicksSectionProps
             to={catalogItemLink(pick.catalog_item.id, pick.catalog_item.title)}
             state={{ fromCatalog: true }}
             role="listitem"
-            className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           >
             {showImages && (
               <div className="w-[60px] h-[85px] rounded-lg overflow-hidden bg-lsc-border dark:bg-earth-700 flex-shrink-0">

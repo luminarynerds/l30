@@ -138,7 +138,7 @@ function RatingDialog({
         <div className="flex gap-3">
           <button
             onClick={() => onConfirm(rating > 0 ? rating : null)}
-            className="flex-1 py-2.5 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="flex-1 py-2.5 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 transition-colors"
           >
             {rating > 0 ? 'Return & Rate' : 'Return Without Rating'}
           </button>
@@ -190,13 +190,13 @@ function BookCard({
             onError={() => setCoverFailed(true)}
           />
         ) : (
-          <BookOpen className="w-6 h-6 text-lsc-orange/30" aria-hidden="true" />
+          <BookOpen className="w-6 h-6 text-lsc-rose/30" aria-hidden="true" />
         )}
       </div>
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <Link to={detailLink} className="hover:text-lsc-orange transition-colors">
+        <Link to={detailLink} className="hover:text-lsc-rose transition-colors">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={title}>
             {title}
           </h3>
@@ -207,7 +207,7 @@ function BookCard({
           <span className={clsx(
             'text-xs px-2 py-0.5 rounded font-medium',
             book.source === 'indie'
-              ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20'
+              ? 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20'
               : 'bg-sage-100 text-sage-700 dark:bg-sage-900/30 dark:text-sage-300'
           )}>
             {book.source === 'indie' ? 'Indie' : 'Library'}
@@ -247,7 +247,7 @@ function BookCard({
         {book.source === 'metislib' && book.data.download_url && (
           <a
             href={book.data.download_url}
-            className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90 transition-colors"
           >
             <Download className="w-4 h-4" /> Read
           </a>
@@ -255,7 +255,7 @@ function BookCard({
         {book.source === 'indie' && book.data.download_count < book.data.max_downloads && (
           <a
             href={`${API_BASE}/indie/lending/download/${book.data.access_token}`}
-            className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90 transition-colors"
           >
             <Download className="w-4 h-4" /> Read
           </a>
@@ -277,11 +277,11 @@ function BookCard({
 function VaultCardRow({ card }: { card: VaultCard }) {
   return (
     <div className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4">
-      <div className="w-10 h-14 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg flex items-center justify-center flex-shrink-0">
-        <CreditCard className="w-5 h-5 text-lsc-orange" />
+      <div className="w-10 h-14 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-lg flex items-center justify-center flex-shrink-0">
+        <CreditCard className="w-5 h-5 text-lsc-rose" />
       </div>
       <div className="flex-1 min-w-0">
-        <Link to={`/indie/book/${card.ebook_id}`} className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block" title={card.ebook_title}>
+        <Link to={`/indie/book/${card.ebook_id}`} className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose truncate block" title={card.ebook_title}>
           {card.ebook_title}
         </Link>
         <p className="text-xs text-earth-600 dark:text-earth-400">
@@ -292,7 +292,7 @@ function VaultCardRow({ card }: { card: VaultCard }) {
       <StatusBadge variant="success">Owned</StatusBadge>
       <a
         href={`${API_BASE}/indie/vault/cards/${card.id}/download`}
-        className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+        className="flex items-center gap-1.5 px-3 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90 transition-colors"
       >
         <Download className="w-4 h-4" /> Read
       </a>
@@ -377,7 +377,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
         <p className="text-earth-600 dark:text-earth-400 mb-4">
           Sign in to view your borrowed eBooks.
         </p>
-        <Link to="/login" className="text-lsc-orange hover:underline">Sign in</Link>
+        <Link to="/login" className="text-lsc-rose hover:underline">Sign in</Link>
       </div>
     )
   }
@@ -430,7 +430,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
       {!embedded && (<>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Library className="w-7 h-7 text-lsc-orange" />
+          <Library className="w-7 h-7 text-lsc-rose" />
           <div>
             <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               My Books
@@ -444,9 +444,9 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
           </div>
         </div>
         <div className="flex gap-2">
-          <Link to="/ebooks" className="text-sm text-lsc-orange hover:underline">Browse eBooks</Link>
+          <Link to="/ebooks" className="text-sm text-lsc-rose hover:underline">Browse eBooks</Link>
           <span className="text-earth-300 dark:text-earth-600">|</span>
-          <Link to="/indie" className="text-sm text-lsc-orange hover:underline">Browse indie</Link>
+          <Link to="/indie" className="text-sm text-lsc-rose hover:underline">Browse indie</Link>
         </div>
       </div>
       </>)}
@@ -465,7 +465,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
               className={clsx(
                 'px-3 py-1.5 text-sm rounded-lg transition-colors',
                 filter === key
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 hover:bg-earth-200 dark:hover:bg-earth-650'
               )}
             >
@@ -478,7 +478,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-20" role="status" aria-live="polite">
-          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+          <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
           <span className="sr-only">Loading your books…</span>
         </div>
       )}
@@ -495,7 +495,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
           </p>
           <button
             onClick={handleRetry}
-            className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 text-sm text-lsc-orange border border-lsc-orange/40 rounded-lg hover:bg-lsc-orange/5 transition-colors"
+            className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 text-sm text-lsc-rose border border-lsc-rose/40 rounded-lg hover:bg-lsc-rose/5 transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Retry
           </button>
@@ -529,13 +529,13 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
           <div className="flex items-center justify-center gap-4">
             <Link
               to="/ebooks"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
             >
               <Library className="w-4 h-4" /> Library eBooks
             </Link>
             <Link
               to="/indie"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-lsc-orange text-lsc-orange rounded-lg hover:bg-lsc-orange/5 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-lsc-rose text-lsc-rose rounded-lg hover:bg-lsc-rose/5 transition-colors"
             >
               <Sparkles className="w-4 h-4" /> Indie Catalog
             </Link>
@@ -547,7 +547,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
       {vaultCards.length > 0 && (
         <div className="mt-8">
           <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-lsc-orange" />
+            <CreditCard className="w-5 h-5 text-lsc-rose" />
             Purchased Books
           </h2>
           <div className="space-y-3">

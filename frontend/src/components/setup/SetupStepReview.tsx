@@ -210,7 +210,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
           type="button"
           onClick={handleLaunch}
           disabled={submitting}
-          className="flex-1 sm:flex-none px-8 py-3 rounded-xl font-medium text-white bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-70 transition-colors flex items-center justify-center gap-2"
+          className="flex-1 sm:flex-none px-8 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 disabled:opacity-70 transition-colors flex items-center justify-center gap-2"
         >
           {submitting ? (
             <>

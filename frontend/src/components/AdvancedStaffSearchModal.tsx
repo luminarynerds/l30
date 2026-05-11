@@ -347,7 +347,7 @@ export function AdvancedStaffSearchModal({
               {/* Pagination */}
               {filteredResults.has_more && (
                 <div className="p-4 text-center border-t border-lsc-border dark:border-earth-700">
-                  <button className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm font-medium">
+                  <button className="text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light text-sm font-medium">
                     Load more results
                   </button>
                 </div>

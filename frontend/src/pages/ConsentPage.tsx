@@ -61,7 +61,7 @@ export default function ConsentPage(): React.ReactElement {
       <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
         {phase === 'loading' && (
           <div className="text-center">
-            <div className="w-16 h-16 border-4 border-lsc-border dark:border-earth-700 border-t-lsc-orange rounded-full motion-safe:animate-spin mx-auto mb-4" />
+            <div className="w-16 h-16 border-4 border-lsc-border dark:border-earth-700 border-t-lsc-rose rounded-full motion-safe:animate-spin mx-auto mb-4" />
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Loading consent request...
             </h2>
@@ -97,7 +97,7 @@ export default function ConsentPage(): React.ReactElement {
               <button
                 type="button"
                 onClick={() => decide(true)}
-                className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               >
                 Grant Consent
               </button>
@@ -114,7 +114,7 @@ export default function ConsentPage(): React.ReactElement {
 
         {phase === 'submitting' && (
           <div className="text-center">
-            <div className="w-16 h-16 border-4 border-lsc-border dark:border-earth-700 border-t-lsc-orange rounded-full motion-safe:animate-spin mx-auto mb-4" />
+            <div className="w-16 h-16 border-4 border-lsc-border dark:border-earth-700 border-t-lsc-rose rounded-full motion-safe:animate-spin mx-auto mb-4" />
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Recording your decision...
             </h2>
@@ -137,7 +137,7 @@ export default function ConsentPage(): React.ReactElement {
             </p>
             <Link
               to="/login"
-              className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+              className="inline-block px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors"
             >
               Go to Login
             </Link>
@@ -159,7 +159,7 @@ export default function ConsentPage(): React.ReactElement {
             </p>
             <Link
               to="/"
-              className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+              className="inline-block px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors"
             >
               Return Home
             </Link>
@@ -184,7 +184,7 @@ export default function ConsentPage(): React.ReactElement {
             </p>
             <Link
               to="/"
-              className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+              className="inline-block px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors"
             >
               Return Home
             </Link>

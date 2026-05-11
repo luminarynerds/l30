@@ -275,7 +275,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -291,7 +291,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
           {selectedTimeline && (
             <button
               onClick={() => setShowAddEventModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add Event
@@ -301,8 +301,8 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
               showFilters
-                ? "bg-lsc-orange text-white"
-                : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
+                ? "bg-lsc-rose text-white"
+                : "text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
             }`}
           >
             <Filter className="w-4 h-4" />
@@ -343,7 +343,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
       {isLoading ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-12 shadow-sm">
           <div className="flex items-center justify-center">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
           </div>
         </div>
       ) : viewMode === "search" || !selectedTimeline ? (

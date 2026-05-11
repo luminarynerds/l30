@@ -50,7 +50,7 @@ export default function GoalsTab({
         <div className="flex gap-2">
           <button
             onClick={onAdd}
-            className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
+            className="flex items-center gap-2 px-3 py-1.5 bg-lsc-rose text-white rounded-xl text-sm hover:bg-lsc-rose"
           >
             <Plus className="h-4 w-4" /> Add Goal
           </button>
@@ -74,7 +74,7 @@ export default function GoalsTab({
               className={`p-4 flex items-start gap-3 transition-colors ${
                 draggedGoalId === goal.id ? "opacity-50 bg-lsc-cream/50 dark:bg-earth-700/50" : ""
               } ${
-                dragOverGoalId === goal.id ? "bg-lsc-orange/10 border-l-4 border-lsc-orange" : ""
+                dragOverGoalId === goal.id ? "bg-lsc-rose/10 border-l-4 border-lsc-rose" : ""
               }`}
             >
               <div className="flex-shrink-0 pt-1 cursor-grab active:cursor-grabbing">
@@ -89,7 +89,7 @@ export default function GoalsTab({
                     <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" /></span>
                   )}
                   {goal.staff_can_update && (
-                    <span title="Staff can update"><Users className="h-4 w-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" /></span>
+                    <span title="Staff can update"><Users className="h-4 w-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" /></span>
                   )}
                   <CommentCountBadge count={goal.comment_count || 0} />
                 </div>
@@ -105,11 +105,11 @@ export default function GoalsTab({
                     </span>
                   )}
                   {goal.department && (
-                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded">
                       {goal.department}
                     </span>
                   )}
-                  <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                  <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light rounded">
                     {goal.progress}%
                   </span>
                 </div>
@@ -117,7 +117,7 @@ export default function GoalsTab({
               <div className="flex gap-1 flex-shrink-0">
                 <button
                   onClick={() => onToggleComments(goal.id!)}
-                  className={`p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded ${viewingGoalId === goal.id ? "text-lsc-orange bg-lsc-cream dark:bg-lsc-brown" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`}
+                  className={`p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded ${viewingGoalId === goal.id ? "text-lsc-rose bg-lsc-cream dark:bg-lsc-brown" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`}
                   aria-label={`${viewingGoalId === goal.id ? "Hide" : "View"} comments for ${goal.title}`}
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />

@@ -31,10 +31,10 @@ const getStatusBadge = (status: string) => {
   const label = f?.label || status
   const group = f?.group || "Available"
   const c = group === "Available" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-    : group === "Circulation" ? "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
+    : group === "Circulation" ? "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light"
     : group === "Acquisitions" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
     : group === "Lost" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-    : group === "Collection" ? "bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light"
+    : group === "Collection" ? "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light"
     : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
   return <span className={`px-2 py-0.5 text-xs font-medium rounded ${c}`}>{label}</span>
 }
@@ -81,7 +81,7 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
           </thead>
           <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
             {isSearching ? (
-              <tr><td colSpan={7} className="px-4 py-12 text-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange mx-auto" /></td></tr>
+              <tr><td colSpan={7} className="px-4 py-12 text-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose mx-auto" /></td></tr>
             ) : !searchResults ? (
               <tr><td colSpan={7} className="px-4 py-16 text-center">
                 <Search aria-hidden="true" className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
@@ -91,7 +91,7 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
             ) : searchResults.items.length === 0 ? (
               <tr><td colSpan={7} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/70">No items found</td></tr>
             ) : searchResults.items.map((item) => (
-              <tr key={item.id} className={`hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 ${isSelected(item.id) ? 'bg-lsc-orange/5 dark:bg-lsc-orange/10' : ''}`}>
+              <tr key={item.id} className={`hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 ${isSelected(item.id) ? 'bg-lsc-rose/5 dark:bg-lsc-rose/10' : ''}`}>
                 <td className="px-4 py-3">
                   <input type="checkbox" aria-label={`Select ${item.title}`} checked={isSelected(item.id)} onChange={() => toggleSelection(item.id)}
                     className="rounded border-lsc-border dark:border-earth-700" />
@@ -118,7 +118,7 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
                 <td className="px-4 py-3 font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.isbn || item.barcode || "-"}</td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    <button onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`} className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-lsc-orange dark:text-lsc-cream/70 dark:hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl">
+                    <button onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`} className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-lsc-rose dark:text-lsc-cream/70 dark:hover:text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl">
                       <Edit aria-hidden="true" className="w-4 h-4" />
                     </button>
                     <button onClick={() => onDelete(item)} aria-label={`Delete ${item.title}`} className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-xl">

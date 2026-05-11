@@ -59,25 +59,25 @@ export const CARD_STYLES = {
   browse: {
     padding: 'p-5',
     shadow: 'shadow-sm hover:shadow-md',
-    border: 'border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange',
-    iconContainer: 'w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0',
-    iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+    border: 'border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose',
+    iconContainer: 'w-10 h-10 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center flex-shrink-0',
+    iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
     transition: 'motion-safe:transition-all duration-200',
   },
   specialty: {
     padding: 'p-4',
     shadow: 'shadow-sm',
     border: 'border-0',
-    iconContainer: 'w-8 h-8 rounded-lg bg-lsc-orange/20 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0',
-    iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+    iconContainer: 'w-8 h-8 rounded-lg bg-lsc-rose/20 dark:bg-lsc-rose/10 flex items-center justify-center flex-shrink-0',
+    iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
     transition: 'motion-safe:transition-colors duration-200',
   },
   hero: {
     padding: 'p-6',
     shadow: 'shadow-md hover:shadow-lg',
-    border: 'border-2 border-lsc-orange dark:border-lsc-orange',
-    iconContainer: 'w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0',
-    iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+    border: 'border-2 border-lsc-rose dark:border-lsc-rose',
+    iconContainer: 'w-12 h-12 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/10 flex items-center justify-center flex-shrink-0',
+    iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
     transition: 'motion-safe:transition-all duration-300',
   },
   minimal: {
@@ -85,7 +85,7 @@ export const CARD_STYLES = {
     shadow: 'shadow-sm',
     border: 'border-0',
     iconContainer: 'w-6 h-6 rounded-lg bg-transparent flex items-center justify-center flex-shrink-0',
-    iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+    iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
     transition: 'motion-safe:transition-colors duration-200',
   },
 } as const
@@ -97,7 +97,7 @@ export const CARD_STYLES = {
 export const TYPOGRAPHY = {
   sectionHeading: 'font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream',
   sectionSubtitle: 'text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6',
-  cardTitle: 'font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors',
+  cardTitle: 'font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose motion-safe:transition-colors',
   cardBody: 'text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2',
   cardLabel: 'text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide',
 } as const

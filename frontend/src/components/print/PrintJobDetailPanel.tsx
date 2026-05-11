@@ -123,11 +123,11 @@ export default function PrintJobDetailPanel({
 
         {/* Release Code */}
         <div className="mb-6 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
-          <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mb-1">Release Code</p>
+          <p className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light mb-1">Release Code</p>
           <p className="font-mono text-2xl font-bold text-earth-900 dark:text-earth-200 text-center">
             {job.release_code}
           </p>
-          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light text-center mt-2">
+          <p className="text-xs text-lsc-rose dark:text-lsc-rose-light text-center mt-2">
             Use this code to release your prints
           </p>
         </div>
@@ -190,7 +190,7 @@ export default function PrintJobDetailPanel({
         )}
 
         {isAlreadyReleased && (
-          <div className="w-full px-6 py-4 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-center font-semibold">
+          <div className="w-full px-6 py-4 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light rounded-lg text-center font-semibold">
             Job already released
           </div>
         )}

@@ -49,8 +49,8 @@ export function PatronStatisticsDashboard({
         className="w-full flex items-center justify-between p-4 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
-            <TrendingUp className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-lg">
+            <TrendingUp className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div className="text-left">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -72,7 +72,7 @@ export function PatronStatisticsDashboard({
         <div className="border-t border-lsc-border dark:border-earth-700">
           {isLoading ? (
             <div className="p-8 flex items-center justify-center">
-              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
             </div>
           ) : statistics ? (
             <div className="p-4 space-y-6">
@@ -82,7 +82,7 @@ export function PatronStatisticsDashboard({
                 <div className="bg-gradient-to-br from-lsc-cream to-white dark:from-earth-700 dark:to-earth-800 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">
                     <Users className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">Total</span>
+                    <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">Total</span>
                   </div>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {statistics.total_patrons.toLocaleString()}

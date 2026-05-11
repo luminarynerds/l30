@@ -107,7 +107,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Code2 aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <Code2 aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -125,10 +125,10 @@ export default function YouthCodingTracksPage(): React.ReactElement {
         {/* Coming Soon Banner */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
-            <Info aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+            <Info aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-1">Coming Soon</h3>
-              <p className="text-earth-800 dark:text-lsc-orange-light text-sm">
+              <p className="text-earth-800 dark:text-lsc-rose-light text-sm">
                 Coding tracks are being developed. Browse our learning paths in the meantime.
               </p>
             </div>
@@ -145,7 +145,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                 onClick={() => setDifficultyFilter(level)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                   difficultyFilter === level
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-lsc-rose text-white'
                     : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-earth-400'
                 }`}
               >
@@ -167,7 +167,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
             </p>
             <button
               onClick={() => setDifficultyFilter('all')}
-              className="px-4 py-2 rounded-xl text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
+              className="px-4 py-2 rounded-xl text-sm font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white transition-colors"
             >
               Show all tracks
             </button>
@@ -181,7 +181,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
             >
               <div className="p-6">
                 <div className="flex items-start justify-between mb-4">
-                  <div className="p-3 rounded-lg bg-lsc-cream dark:bg-earth-800/50 text-lsc-orange dark:text-lsc-orange-light">
+                  <div className="p-3 rounded-lg bg-lsc-cream dark:bg-earth-800/50 text-lsc-rose dark:text-lsc-rose-light">
                     {track.icon}
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${getDifficultyColor(track.difficulty)}`}>
@@ -209,7 +209,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
 
                 <a
                   href="/learning-paths"
-                  className="w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                  className="w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 bg-lsc-rose text-white hover:bg-lsc-rose/90"
                 >
                   <span>Browse Learning Paths</span>
                 </a>

@@ -49,11 +49,11 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
   if (variant === 'compact') {
     return (
       <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/50 transition-colors">
-        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
+        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center">
           {lesson.isCompleted ? (
             <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
           ) : (
-            <Zap className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <Zap className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           )}
         </div>
         <div className="flex-1 min-w-0">
@@ -64,7 +64,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
             <Clock className="w-3 h-3" aria-hidden="true" />
             <span>{lesson.estimatedMinutes} min</span>
             {isMicroLesson && (
-              <span className="px-1.5 py-0.5 bg-lsc-orange/20 text-lsc-orange rounded text-xs font-medium">
+              <span className="px-1.5 py-0.5 bg-lsc-rose/20 text-lsc-rose rounded text-xs font-medium">
                 Quick
               </span>
             )}
@@ -73,7 +73,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
         {lesson.lessonId && lesson.courseId ? (
           <Link
             to={`/learn/course/${lesson.courseId}/lesson/${lesson.lessonId}`}
-            className="flex-shrink-0 p-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+            className="flex-shrink-0 p-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
             aria-label={`Start ${lesson.title}`}
           >
             <Play className="w-4 h-4" aria-hidden="true" />
@@ -81,7 +81,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
         ) : (
           <button
             onClick={() => onStart?.(lesson)}
-            className="flex-shrink-0 p-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+            className="flex-shrink-0 p-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
             aria-label={`Start ${lesson.title}`}
           >
             <Play className="w-4 h-4" aria-hidden="true" />
@@ -95,7 +95,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
     <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-4 mb-3">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center">
             {CategoryIcon}
           </div>
           <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">
@@ -127,7 +127,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
             {lesson.estimatedMinutes} min
           </span>
           {isMicroLesson && (
-            <span className="flex items-center gap-1 px-2 py-0.5 bg-lsc-orange/10 text-lsc-orange rounded-full text-xs font-medium">
+            <span className="flex items-center gap-1 px-2 py-0.5 bg-lsc-rose/10 text-lsc-rose rounded-full text-xs font-medium">
               <Zap className="w-3 h-3" aria-hidden="true" />
               Quick Win
             </span>
@@ -137,7 +137,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
         {lesson.lessonId && lesson.courseId ? (
           <Link
             to={`/learn/course/${lesson.courseId}/lesson/${lesson.lessonId}`}
-            className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+            className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors text-sm font-medium"
           >
             {lesson.isCompleted ? 'Review' : 'Start'}
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -145,7 +145,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
         ) : (
           <button
             onClick={() => onStart?.(lesson)}
-            className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+            className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors text-sm font-medium"
           >
             {lesson.isCompleted ? 'Review' : 'Start'}
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -185,7 +185,7 @@ export function MicroLessonList({
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <div className="text-center py-8">
-          <Zap className="w-12 h-12 mx-auto text-lsc-orange/50 mb-3" aria-hidden="true" />
+          <Zap className="w-12 h-12 mx-auto text-lsc-rose/50 mb-3" aria-hidden="true" />
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             No micro-lessons available
           </h3>
@@ -201,12 +201,12 @@ export function MicroLessonList({
     <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Zap className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <Zap className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {title}
           </h2>
           {microLessons.length > 0 && (
-            <span className="px-2 py-0.5 bg-lsc-orange/10 text-lsc-orange rounded-full text-xs font-medium">
+            <span className="px-2 py-0.5 bg-lsc-rose/10 text-lsc-rose rounded-full text-xs font-medium">
               {microLessons.length} quick
             </span>
           )}
@@ -214,7 +214,7 @@ export function MicroLessonList({
         {showViewAll && (
           <Link
             to={viewAllLink}
-            className="text-sm text-lsc-orange hover:text-lsc-orange/80 flex items-center gap-1"
+            className="text-sm text-lsc-rose hover:text-lsc-rose/80 flex items-center gap-1"
           >
             View All
             <ChevronRight className="w-4 h-4" aria-hidden="true" />

@@ -30,7 +30,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
   const [tagInput, setTagInput] = useState('')
   const [error, setError] = useState<string | null>(null)
 
-  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-orange"
+  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-rose"
   const labelClass = "block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
 
   const addTag = () => {
@@ -109,7 +109,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
             <label className={labelClass}>Tags</label>
             <div className="flex gap-2 mb-2">
               <input type="text" value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addTag())} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.addATag')} />
-              <button type="button" onClick={addTag} className="px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors">Add</button>
+              <button type="button" onClick={addTag} className="px-3 py-2 bg-lsc-rose text-white rounded-lg text-sm hover:bg-lsc-rose/90 transition-colors">Add</button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {form.tags?.map(t => (
@@ -127,7 +127,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors">
               Cancel
             </button>
-            <button type="submit" disabled={isSaving} className="px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2 transition-colors">
+            <button type="submit" disabled={isSaving} className="px-4 py-2 rounded-lg bg-lsc-rose text-white text-sm font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2 transition-colors">
               {isSaving && <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
               Add Entry
             </button>

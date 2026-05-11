@@ -408,7 +408,7 @@ export default function AdminCourseFormPage() {
       subtitle={isEdit
         ? 'Update course details, modules, and lessons.'
         : 'Fill in the details below to create a new course.'}
-      icon={<BookOpen className="w-7 h-7 text-lsc-orange" />}
+      icon={<BookOpen className="w-7 h-7 text-lsc-rose" />}
       actions={
         <button
           type="button"
@@ -458,12 +458,12 @@ export default function AdminCourseFormPage() {
             type="submit"
             disabled={saving}
             className="
-              flex-1 bg-lsc-orange text-white
+              flex-1 bg-lsc-rose text-white
               px-6 py-4 rounded-xl font-semibold
-              hover:bg-lsc-orange/90 motion-safe:transition-colors
+              hover:bg-lsc-rose/90 motion-safe:transition-colors
               disabled:opacity-50 disabled:cursor-not-allowed
               flex items-center justify-center gap-2
-              focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+              focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
               dark:focus:ring-offset-earth-800
               min-h-[52px]
             "
@@ -491,7 +491,7 @@ export default function AdminCourseFormPage() {
               hover:bg-lsc-cream dark:hover:bg-earth-700
               motion-safe:transition-colors
               disabled:opacity-50 disabled:cursor-not-allowed
-              focus:outline-none focus:ring-2 focus:ring-lsc-orange
+              focus:outline-none focus:ring-2 focus:ring-lsc-rose
               min-h-[52px]
             "
           >

@@ -95,7 +95,7 @@ export function TreeVisualization({
                         </span>
                       )}
                       {node.children.length > 0 && (
-                        <span className="text-[9px] px-1 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded">
                           {node.children.length}C
                         </span>
                       )}
@@ -130,7 +130,7 @@ export function TreeVisualization({
 export function RelationshipBadge({ type }: { type: string }) {
   const colors: Record<string, string> = {
     parent: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
-    child: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+    child: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light',
     spouse: 'bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300',
     sibling: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
     partner: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',

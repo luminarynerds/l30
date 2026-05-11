@@ -65,7 +65,7 @@ export function Step2PreferencesFields({
   onBack,
 }: Props): React.ReactElement {
   const { t } = useTranslation()
-  const inputBase = 'w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream'
+  const inputBase = 'w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream'
 
   return (
     <>
@@ -81,7 +81,7 @@ export function Step2PreferencesFields({
               value="print"
               checked={cardDelivery === 'print'}
               onChange={() => setCardDelivery('print')}
-              className="w-4 h-4 text-lsc-orange"
+              className="w-4 h-4 text-lsc-rose"
             />
             <span className="ml-3 text-lsc-dark dark:text-lsc-cream">{t('register.printPhysicalCardReadyToday')}</span>
           </label>
@@ -92,7 +92,7 @@ export function Step2PreferencesFields({
               value="text"
               checked={cardDelivery === 'text'}
               onChange={() => setCardDelivery('text')}
-              className="w-4 h-4 text-lsc-orange"
+              className="w-4 h-4 text-lsc-rose"
             />
             <span className="ml-3 text-lsc-dark dark:text-lsc-cream">{t('register.textDigitalCardInstant')}</span>
           </label>
@@ -100,7 +100,7 @@ export function Step2PreferencesFields({
       </div>
 
       <details className="group">
-        <summary className="cursor-pointer text-[#9B4B4B] dark:text-lsc-orange-light font-medium hover:underline list-none">
+        <summary className="cursor-pointer text-[#9B4B4B] dark:text-lsc-rose-light font-medium hover:underline list-none">
           <span className="group-open:hidden">+ Add optional information (complete later)</span>
           <span className="hidden group-open:inline">- Hide optional information</span>
         </summary>
@@ -144,7 +144,7 @@ export function Step2PreferencesFields({
               value={formData.address}
               onChange={(e) => onChange('address', e.target.value)}
               onFocus={() => formData.address.length >= 3 && setShowAddressSuggestions(true)}
-              className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
               placeholder={t('auth.addressPlaceholder')}
             />
             {showAddressSuggestions && addressSuggestions.length > 0 && (
@@ -210,7 +210,7 @@ export function Step2PreferencesFields({
         <button
           type="submit"
           disabled={isLoading}
-          className="flex-1 py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/70 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+          className="flex-1 py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/70 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
         >
           {isLoading ? (
             <>

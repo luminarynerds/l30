@@ -25,7 +25,7 @@ export default function PanelHeader({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Eye
-            className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+            className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light"
             aria-hidden="true"
           />
           <h3 className="font-serif font-bold text-earth-900 dark:text-dark-text dark:text-earth-100">
@@ -36,7 +36,7 @@ export default function PanelHeader({
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className="p-1.5 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-dark-bg-tertiary rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-orange/50"
+          className="p-1.5 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-dark-bg-tertiary rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-rose/50"
         >
           <X
             className="w-5 h-5 text-earth-600 dark:text-earth-800 dark:text-earth-200"

@@ -15,7 +15,7 @@ export default function AiPolicyPage(): React.ReactElement {
     >
       <Link
         to="/digital"
-        className="inline-flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+        className="inline-flex items-center gap-2 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         Back to Digital Resources
@@ -58,7 +58,7 @@ export default function AiPolicyPage(): React.ReactElement {
           </div>
           <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl">
             <div className="flex items-start gap-3">
-              <Bot className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <Bot className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">AI tools we do offer</p>
                 <ul className="list-disc list-inside space-y-1 ml-1">

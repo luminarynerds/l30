@@ -44,7 +44,7 @@ export function NudgeToast({ nudge }: Props) {
             actOnNudge(nudge.id)
             if (nudge.content.cta_route) navigate(nudge.content.cta_route)
           }}
-          className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80"
+          className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80"
         >
           {nudge.content.cta_label}
           <ArrowRight className="w-3.5 h-3.5" />

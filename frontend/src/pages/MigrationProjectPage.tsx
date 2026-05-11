@@ -65,7 +65,7 @@ function phaseStatusIcon(status: string) {
     case 'uploading':
     case 'validating':
     case 'executing':
-      return <RefreshCw className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
+      return <RefreshCw className="w-5 h-5 text-lsc-rose motion-safe:animate-spin" />
     case 'validated':
     case 'dry_run':
       return <CheckCircle className="w-5 h-5 text-yellow-500" />
@@ -260,7 +260,7 @@ export default function MigrationProjectPage() {
     return (
       <AdminShell title="Library Migration">
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+          <RefreshCw className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
         </div>
         <ConfirmDialog isOpen={confirmOpen} title="Rollback phase?" message={`Are you sure you want to rollback the ${activePhase} phase? This will delete all records created in this phase and re-lock subsequent phases.`} confirmText="Rollback" confirmVariant="danger" onConfirm={() => { executeRollback(); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
     </AdminShell>
@@ -291,7 +291,7 @@ export default function MigrationProjectPage() {
               <div></div>
               <button
                 onClick={() => setShowCreate(true)}
-                className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 flex items-center gap-2"
+                className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600 flex items-center gap-2"
               >
                 <Plus className="w-5 h-5" />
                 New Migration
@@ -365,7 +365,7 @@ export default function MigrationProjectPage() {
                   </div>
                 </div>
                 <div className="flex gap-3 pt-2">
-                  <button onClick={handleCreate} className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600">
+                  <button onClick={handleCreate} className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600">
                     Create Project
                   </button>
                   <button onClick={() => setShowCreate(false)} className="px-6 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700">
@@ -419,7 +419,7 @@ export default function MigrationProjectPage() {
               <div>
                 <button
                   onClick={() => { setProject(null); loadProjects() }}
-                  className="text-sm text-lsc-orange hover:underline mb-1"
+                  className="text-sm text-lsc-rose hover:underline mb-1"
                 >
                   &larr; All Projects
                 </button>
@@ -448,7 +448,7 @@ export default function MigrationProjectPage() {
                       {i > 0 && (
                         <div className={`flex-1 h-0.5 mx-2 ${
                           status === 'completed' ? 'bg-green-500' :
-                          status !== 'locked' ? 'bg-lsc-orange' :
+                          status !== 'locked' ? 'bg-lsc-rose' :
                           'bg-earth-200 dark:bg-earth-700'
                         }`} />
                       )}
@@ -460,7 +460,7 @@ export default function MigrationProjectPage() {
                         } ${isActive ? 'scale-110' : ''}`}
                       >
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                          isActive ? 'ring-2 ring-lsc-orange ring-offset-2 dark:ring-offset-gray-800' : ''
+                          isActive ? 'ring-2 ring-lsc-rose ring-offset-2 dark:ring-offset-gray-800' : ''
                         } ${
                           status === 'completed' ? 'bg-green-100 dark:bg-green-900' :
                           status === 'failed' ? 'bg-red-100 dark:bg-red-900' :
@@ -470,7 +470,7 @@ export default function MigrationProjectPage() {
                           {phaseStatusIcon(status)}
                         </div>
                         <span className={`text-xs mt-1.5 font-medium ${
-                          isActive ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                          isActive ? 'text-lsc-rose' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                         }`}>
                           {phase.label}
                         </span>
@@ -511,7 +511,7 @@ export default function MigrationProjectPage() {
                       tabIndex={0}
                       onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
                       className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition ${
-                        file ? 'border-green-400 bg-green-50 dark:bg-green-950' : 'border-lsc-border dark:border-earth-600 hover:border-lsc-orange'
+                        file ? 'border-green-400 bg-green-50 dark:bg-green-950' : 'border-lsc-border dark:border-earth-600 hover:border-lsc-rose'
                       }`}
                     >
                       <input
@@ -545,7 +545,7 @@ export default function MigrationProjectPage() {
                     <button
                       onClick={handleUpload}
                       disabled={!file || uploading}
-                      className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                      className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
                       {uploading ? <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> : <Upload className="w-4 h-4" />}
                       {uploading ? 'Uploading & Validating...' : 'Upload & Validate'}
@@ -587,7 +587,7 @@ export default function MigrationProjectPage() {
                       <button
                         onClick={handleExecute}
                         disabled={executing}
-                        className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 flex items-center gap-2"
+                        className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 flex items-center gap-2"
                       >
                         {executing ? <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> : null}
                         Execute Import
@@ -608,7 +608,7 @@ export default function MigrationProjectPage() {
                       </div>
                       <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-3 overflow-hidden">
                         <div
-                          className="bg-lsc-orange h-full transition-all duration-500"
+                          className="bg-lsc-rose h-full transition-all duration-500"
                           style={{ width: `${currentPhase.progress_percent}%` }}
                         />
                       </div>
@@ -690,7 +690,7 @@ export default function MigrationProjectPage() {
                    
                   <div
                     key={p.phase}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4 cursor-pointer hover:ring-2 hover:ring-lsc-orange transition"
+                    className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4 cursor-pointer hover:ring-2 hover:ring-lsc-rose transition"
                     onClick={() => setActivePhase(p.phase)}
                     role="button"
                     tabIndex={0}

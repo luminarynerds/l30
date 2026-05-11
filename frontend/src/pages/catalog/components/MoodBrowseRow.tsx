@@ -15,11 +15,11 @@ function MoodCard({ mood }: { mood: (typeof MOOD_CONFIG)[number] }) {
   return (
     <Link
       to={`/catalog/mood/${mood.slug}`}
-      className="flex-shrink-0 w-[65vw] sm:w-[180px] group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-xl"
+      className="flex-shrink-0 w-[65vw] sm:w-[180px] group focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded-xl"
       aria-label={mood.label}
     >
-      <div className="w-full rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-5 hover:border-lsc-orange/50 hover:shadow-sm transition-all flex flex-col items-center text-center gap-3 min-h-[120px] justify-center">
-        <MoodIcon name={mood.icon} className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" />
+      <div className="w-full rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-5 hover:border-lsc-rose/50 hover:shadow-sm transition-all flex flex-col items-center text-center gap-3 min-h-[120px] justify-center">
+        <MoodIcon name={mood.icon} className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" />
         <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream leading-snug">
           {mood.label}
         </span>
@@ -70,7 +70,7 @@ export default function MoodBrowseRow({ quietMode }: MoodBrowseRowProps) {
         }}
         role="region"
         aria-label="Browse by mood"
-        className="flex overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+        className="flex overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
       >
         <div role="list" className="flex gap-3">
           {MOOD_CONFIG.map((mood) => (

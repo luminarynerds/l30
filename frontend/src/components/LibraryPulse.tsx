@@ -159,8 +159,8 @@ export default function LibraryPulse({
               <div className="mt-4 pt-4 border-t border-earth-100 dark:border-earth-700/50 space-y-3">
                 {activeAnnouncements.filter(a => a.priority === 'normal').map(announcement => (
                   <div key={announcement.id} className="flex items-start gap-3 group">
-                    <Info className="w-4 h-4 mt-0.5 text-sage-600 dark:text-lsc-orange" />
-                    <Link to="/announcements" className="text-sm text-earth-700 dark:text-earth-300 hover:text-lsc-orange transition-colors line-clamp-1">
+                    <Info className="w-4 h-4 mt-0.5 text-sage-600 dark:text-lsc-rose" />
+                    <Link to="/announcements" className="text-sm text-earth-700 dark:text-earth-300 hover:text-lsc-rose transition-colors line-clamp-1">
                       {announcement.title}
                     </Link>
                     <button onClick={(e) => dismissAnnouncement(announcement.id, e)} className="opacity-0 group-hover:opacity-100 p-1 transition-opacity">

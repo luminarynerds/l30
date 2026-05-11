@@ -84,7 +84,7 @@ export default function FeaturedEventHero({
         <div className="flex flex-wrap items-center gap-3">
           {/* Featured badge (hidden in quiet mode) */}
           {!settings.quietMode && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-lsc-orange px-3 py-1 text-xs font-bold text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-lsc-rose px-3 py-1 text-xs font-bold text-white">
               <Star className="h-3.5 w-3.5" aria-hidden="true" />
               {t('events.featured')}
             </span>
@@ -160,8 +160,8 @@ export default function FeaturedEventHero({
               aria-label={isFull ? t('events.waitlistFor', { title: event.title }) : t('events.registerFor', { title: event.title })}
               className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-earth-800 ${
                 isFull
-                  ? 'bg-cream-50/10 hover:bg-cream-50/20 text-cream-100 border-2 border-lsc-orange focus:ring-lsc-orange'
-                  : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white focus:ring-lsc-orange'
+                  ? 'bg-cream-50/10 hover:bg-cream-50/20 text-cream-100 border-2 border-lsc-rose focus:ring-lsc-rose'
+                  : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white focus:ring-lsc-rose'
               }`}
             >
               <UserPlus className="h-4 w-4" aria-hidden="true" />

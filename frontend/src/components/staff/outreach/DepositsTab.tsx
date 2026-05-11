@@ -30,7 +30,7 @@ export function DepositsTab({
           <select
             value={depositStatusFilter}
             onChange={(e) => setDepositStatusFilter(e.target.value as DepositStatus | "")}
-            className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
+            className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Statuses</option>
             <option value="held">Held</option>

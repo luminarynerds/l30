@@ -71,14 +71,14 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
                     href={alert.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-lsc-orange hover:underline truncate block mt-1"
+                    className="text-xs text-lsc-rose hover:underline truncate block mt-1"
                   >
                     {alert.url}
                   </a>
                 </div>
                 <button
                   onClick={() => onManageAlert(alert)}
-                  className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                  className="px-3 py-1.5 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
                 >
                   Manage
                 </button>

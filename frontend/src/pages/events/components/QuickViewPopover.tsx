@@ -62,7 +62,7 @@ export default function QuickViewPopover({ event, isVisible }: { event: Event; i
         </p>
       )}
 
-      <p className="mt-3 text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+      <p className="mt-3 text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
         {t('events.clickToViewDetails')}
       </p>
     </div>

@@ -31,7 +31,7 @@ export default function ExportButton() {
         value={format}
         onChange={(e) => setFormat(e.target.value as 'json' | 'csv')}
         aria-label={t('aria.shelf.exportFormat')}
-        className="text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
       >
         <option value="csv">CSV</option>
         <option value="json">JSON</option>

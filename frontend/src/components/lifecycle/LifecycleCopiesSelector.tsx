@@ -23,7 +23,7 @@ export function LifecycleCopiesSelector({ timelines, selectedTimeline, onSelect 
             onClick={() => onSelect(timeline)}
             className={`px-3 py-1.5 rounded-xl text-sm transition-colors ${
               selectedTimeline?.item_copy_id === timeline.item_copy_id
-                ? "bg-lsc-orange text-white"
+                ? "bg-lsc-rose text-white"
                 : "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/50"
             }`}
           >

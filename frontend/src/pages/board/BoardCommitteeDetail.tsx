@@ -284,7 +284,7 @@ export default function BoardCommitteeDetail() {
           onClick={() => setActiveTab("overview")}
           className={"px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap " +
             (activeTab === "overview"
-              ? "border-lsc-orange text-lsc-orange"
+              ? "border-lsc-rose text-lsc-rose"
               : "border-transparent text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream")}
         >
           Overview
@@ -293,7 +293,7 @@ export default function BoardCommitteeDetail() {
           onClick={() => setActiveTab("members")}
           className={"px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap " +
             (activeTab === "members"
-              ? "border-lsc-orange text-lsc-orange"
+              ? "border-lsc-rose text-lsc-rose"
               : "border-transparent text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream")}
         >
           Members ({members.filter((m) => m.is_active).length})
@@ -302,7 +302,7 @@ export default function BoardCommitteeDetail() {
           onClick={() => setActiveTab("meetings")}
           className={"px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap " +
             (activeTab === "meetings"
-              ? "border-lsc-orange text-lsc-orange"
+              ? "border-lsc-rose text-lsc-rose"
               : "border-transparent text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream")}
         >
           Meetings ({meetings.length})
@@ -311,7 +311,7 @@ export default function BoardCommitteeDetail() {
           onClick={() => setActiveTab("documents")}
           className={"px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap " +
             (activeTab === "documents"
-              ? "border-lsc-orange text-lsc-orange"
+              ? "border-lsc-rose text-lsc-rose"
               : "border-transparent text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream")}
         >
           Documents ({documents.length})
@@ -350,7 +350,7 @@ export default function BoardCommitteeDetail() {
                 {upcomingMeetings.length > 3 && (
                   <button
                     onClick={() => setActiveTab("meetings")}
-                    className="mt-4 text-sm text-lsc-orange hover:underline"
+                    className="mt-4 text-sm text-lsc-rose hover:underline"
                   >
                     View all {upcomingMeetings.length} upcoming meetings
                   </button>
@@ -402,25 +402,25 @@ export default function BoardCommitteeDetail() {
               <div className="space-y-2">
                 <Link
                   to="/board/members"
-                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
                 >
                   Board Members
                 </Link>
                 <Link
                   to="/board/meetings"
-                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
                 >
                   All Board Meetings
                 </Link>
                 <Link
                   to="/board/documents"
-                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
                 >
                   Board Documents
                 </Link>
                 <Link
                   to="/board/minutes"
-                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
                 >
                   Meeting Minutes
                 </Link>
@@ -433,7 +433,7 @@ export default function BoardCommitteeDetail() {
       {activeTab === "members" && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
           <div className="flex items-center gap-2 mb-6">
-            <Users className="h-5 w-5 text-lsc-orange" />
+            <Users className="h-5 w-5 text-lsc-rose" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Committee Members
             </h2>
@@ -455,10 +455,10 @@ export default function BoardCommitteeDetail() {
                     key={member.id}
                     className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-xl"
                   >
-                    <Link to={`/board/members#member-${member.board_member_id}`} className="font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline">
+                    <Link to={`/board/members#member-${member.board_member_id}`} className="font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline">
                       {member.board_member_name || `Board Member #${member.board_member_id}`}
                     </Link>
-                    <div className="text-sm text-lsc-orange font-medium">
+                    <div className="text-sm text-lsc-rose font-medium">
                       {roleLabels[member.role] || member.role}
                     </div>
                     {member.board_member_position && (
@@ -484,7 +484,7 @@ export default function BoardCommitteeDetail() {
           {/* Upcoming Meetings */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-2 mb-6">
-              <Calendar className="h-5 w-5 text-lsc-orange" />
+              <Calendar className="h-5 w-5 text-lsc-rose" />
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 Upcoming Meetings
               </h2>
@@ -522,7 +522,7 @@ export default function BoardCommitteeDetail() {
       {activeTab === "documents" && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
           <div className="flex items-center gap-2 mb-6">
-            <FileText className="h-5 w-5 text-lsc-orange" />
+            <FileText className="h-5 w-5 text-lsc-rose" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Committee Documents
             </h2>
@@ -542,7 +542,7 @@ export default function BoardCommitteeDetail() {
                   key={doc.id}
                   className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-xl flex items-start gap-4"
                 >
-                  <FileText className="h-8 w-8 text-lsc-orange shrink-0" />
+                  <FileText className="h-8 w-8 text-lsc-rose shrink-0" />
                   <div className="flex-1 min-w-0">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
                       {doc.title}
@@ -564,7 +564,7 @@ export default function BoardCommitteeDetail() {
                       href={doc.file_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                      className="px-3 py-1.5 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
                     >
                       View
                     </a>
@@ -620,7 +620,7 @@ function MeetingCard({
           </div>
         )}
         {meeting.is_virtual && meeting.virtual_meeting_url && (
-          <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light">
+          <div className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light">
             <Video className="h-4 w-4" />
             <a
               href={meeting.virtual_meeting_url}
@@ -640,7 +640,7 @@ function MeetingCard({
       )}
       <Link
         to={`/board/meetings/${meeting.id}`}
-        className="inline-block mt-2 text-sm text-lsc-orange hover:underline"
+        className="inline-block mt-2 text-sm text-lsc-rose hover:underline"
       >
         View Details
       </Link>

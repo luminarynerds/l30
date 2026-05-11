@@ -172,7 +172,7 @@ const StaffFoundItemsPage: React.FC = () => {
     <AdminShell
       title="Lost & Found"
       subtitle={`${total} item${total !== 1 ? "s" : ""} tracked`}
-      icon={<Package className="w-8 h-8 text-lsc-orange" />}
+      icon={<Package className="w-8 h-8 text-lsc-rose" />}
       loading={loading && items.length === 0}
       error={error}
     >
@@ -185,13 +185,13 @@ const StaffFoundItemsPage: React.FC = () => {
             placeholder="Search items..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="w-full pl-9 pr-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+          className="px-4 py-2 min-h-[44px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
           aria-label="Filter by status"
         >
           {STATUS_OPTIONS.map((opt) => (

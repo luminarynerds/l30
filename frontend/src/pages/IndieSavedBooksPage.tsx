@@ -50,7 +50,7 @@ export default function IndieSavedBooksPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="flex items-center gap-3 mb-6">
-        <Bookmark className="w-6 h-6 text-lsc-orange" />
+        <Bookmark className="w-6 h-6 text-lsc-rose" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           My Saved Books
         </h1>
@@ -58,7 +58,7 @@ export default function IndieSavedBooksPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : books.length === 0 ? (
         <div className="text-center py-12">
@@ -71,7 +71,7 @@ export default function IndieSavedBooksPage() {
           </p>
           <Link
             to="/indie"
-            className="mt-4 inline-block text-lsc-orange underline hover:text-lsc-orange/80"
+            className="mt-4 inline-block text-lsc-rose underline hover:text-lsc-rose/80"
           >
             Browse catalog
           </Link>
@@ -92,13 +92,13 @@ export default function IndieSavedBooksPage() {
                     loading="lazy"
                   />
                 ) : (
-                  <BookOpen className="w-6 h-6 text-lsc-orange/50" aria-hidden="true" />
+                  <BookOpen className="w-6 h-6 text-lsc-rose/50" aria-hidden="true" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
                 <Link
                   to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
-                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block"
+                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose truncate block"
                 >
                   {ebook.title}
                 </Link>

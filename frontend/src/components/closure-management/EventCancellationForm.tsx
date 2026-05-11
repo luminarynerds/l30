@@ -124,7 +124,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
             </h4>
             <button
               onClick={handleSelectAll}
-              className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light font-medium"
+              className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light font-medium"
             >
               {selectedEvents.length === remainingEvents.length
                 ? 'Deselect All'
@@ -143,7 +143,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
                     type="checkbox"
                     checked={selectedEvents.includes(event.event_id)}
                     onChange={() => handleToggleEvent(event.event_id)}
-                    className="w-5 h-5 rounded border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light cursor-pointer mt-0.5"
+                    className="w-5 h-5 rounded border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light cursor-pointer mt-0.5"
                   />
                   <div className="flex-1">
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -195,7 +195,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
               onChange={(e) => setCancellationMessage(e.target.value)}
               rows={4}
               placeholder={t('components.closureManagement.eventCancellationForm.messageToSendToEvent')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light font-sm dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light font-sm dark:bg-earth-800 dark:text-earth-50"
             />
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               This message will be sent to all registered attendees via email.

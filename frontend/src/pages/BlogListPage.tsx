@@ -133,8 +133,8 @@ export default function BlogListPage(): React.ReactElement {
               onClick={() => handleTagClick(tag.slug)}
               className={`flex items-center gap-1 px-3 py-1.5 text-sm rounded-full border transition-colors ${
                 activeTag === tag.slug
-                  ? "bg-lsc-orange text-white border-lsc-orange"
-                  : "border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/40"
+                  ? "bg-lsc-rose text-white border-lsc-rose"
+                  : "border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose/40"
               }`}
               aria-pressed={activeTag === tag.slug}
             >
@@ -179,7 +179,7 @@ export default function BlogListPage(): React.ReactElement {
           <button
             onClick={() => handlePageChange(page - 1)}
             disabled={page <= 1}
-            className="flex items-center gap-1 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-40 hover:border-lsc-orange/40 transition-colors"
+            className="flex items-center gap-1 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-40 hover:border-lsc-rose/40 transition-colors"
             aria-label="Previous page"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -191,7 +191,7 @@ export default function BlogListPage(): React.ReactElement {
           <button
             onClick={() => handlePageChange(page + 1)}
             disabled={page >= totalPages}
-            className="flex items-center gap-1 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-40 hover:border-lsc-orange/40 transition-colors"
+            className="flex items-center gap-1 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-40 hover:border-lsc-rose/40 transition-colors"
             aria-label="Next page"
           >
             {t('blog.next')}

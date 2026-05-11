@@ -167,13 +167,13 @@ export default function GetStartedPage(): React.ReactElement {
               <div className="flex flex-wrap gap-3">
                 <Link
                   to="/catalog"
-                  className="inline-flex items-center px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+                  className="inline-flex items-center px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm font-medium rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
                 >
                   Browse the catalog
                 </Link>
                 <Link
                   to="/events"
-                  className="inline-flex items-center px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream text-sm font-medium border border-lsc-border dark:border-lsc-brown rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+                  className="inline-flex items-center px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream text-sm font-medium border border-lsc-border dark:border-lsc-brown rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
                 >
                   Find events near you
                 </Link>
@@ -187,9 +187,9 @@ export default function GetStartedPage(): React.ReactElement {
       <section className="mt-10 grid sm:grid-cols-2 gap-4">
         <Link
           to="/ask-librarian"
-          className="flex items-center gap-3 p-4 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-colors"
+          className="flex items-center gap-3 p-4 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-colors"
         >
-          <HelpCircle className="w-5 h-5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+          <HelpCircle className="w-5 h-5 text-lsc-rose flex-shrink-0" aria-hidden="true" />
           <div>
             <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
               {t('getStarted.needHelp')}
@@ -202,9 +202,9 @@ export default function GetStartedPage(): React.ReactElement {
 
         <Link
           to="/guides/library-card"
-          className="flex items-center gap-3 p-4 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-colors"
+          className="flex items-center gap-3 p-4 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-colors"
         >
-          <BookOpen className="w-5 h-5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+          <BookOpen className="w-5 h-5 text-lsc-rose flex-shrink-0" aria-hidden="true" />
           <div>
             <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
               {t('getStarted.detailedGuide')}

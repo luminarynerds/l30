@@ -42,7 +42,7 @@ export function AuditTrailAccordion({
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex items-center gap-2 text-lg font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+        className="flex items-center gap-2 text-lg font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
       >
         {open ? (
           <ChevronDown className="w-5 h-5" aria-hidden="true" />

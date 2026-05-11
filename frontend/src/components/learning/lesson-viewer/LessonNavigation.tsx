@@ -27,13 +27,13 @@ export function LessonNavigation({
         {prevLesson ? (
           <Link
             to={`/learn/course/${courseId}/lesson/${prevLesson.id}`}
-            className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+            className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors group"
           >
-            <ChevronLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange" />
+            <ChevronLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-rose" />
             <div className="flex-1 min-w-0">
               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Previous</span>
               <p
-                className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange"
+                className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-rose"
                 title={prevLesson.title}
               >
                 {prevLesson.title}
@@ -43,12 +43,12 @@ export function LessonNavigation({
         ) : (
           <Link
             to={`/learn/course/${courseId}`}
-            className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+            className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors group"
           >
-            <ArrowLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange" />
+            <ArrowLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-rose" />
             <div className="flex-1 min-w-0">
               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Back to</span>
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-rose">
                 Course Overview
               </p>
             </div>
@@ -58,7 +58,7 @@ export function LessonNavigation({
         {nextLesson ? (
           <Link
             to={`/learn/course/${courseId}/lesson/${nextLesson.id}`}
-            className="flex-1 flex items-center gap-3 p-4 bg-lsc-orange text-white rounded-xl hover:brightness-90 transition-all group"
+            className="flex-1 flex items-center gap-3 p-4 bg-lsc-rose text-white rounded-xl hover:brightness-90 transition-all group"
           >
             <div className="flex-1 min-w-0 text-right">
               <span className="text-xs text-white/70">Next</span>

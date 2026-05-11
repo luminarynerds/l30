@@ -78,15 +78,15 @@ export function KnowledgeTab({
             onChange={e => setQuery(e.target.value)}
             placeholder={t('placeholder.adminLibraryAgents.searchKnowledgeBase')}
             aria-label={t('aria.adminLibraryAgents.searchKnowledgeBase')}
-            className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-orange"
+            className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-rose"
           />
-          <button type="submit" disabled={isSearching || query.length < 2} className="px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors">
+          <button type="submit" disabled={isSearching || query.length < 2} className="px-3 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors">
             {isSearching ? <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : <Search className="w-4 h-4" aria-hidden="true" />}
           </button>
         </form>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors flex items-center gap-2 whitespace-nowrap"
+          className="px-4 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90 transition-colors flex items-center gap-2 whitespace-nowrap"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Add Entry
@@ -117,7 +117,7 @@ export function KnowledgeTab({
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   {entry.is_frequently_asked && (
-                    <Star className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0" aria-label={t('aria.adminLibraryAgents.frequentlyAsked')} />
+                    <Star className="w-3.5 h-3.5 text-lsc-rose flex-shrink-0" aria-label={t('aria.adminLibraryAgents.frequentlyAsked')} />
                   )}
                   <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {entry.category}

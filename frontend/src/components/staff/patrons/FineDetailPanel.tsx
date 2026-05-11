@@ -53,7 +53,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
       {/* Summary row — always visible */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-start gap-3 p-4 text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-800/50 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-orange"
+        className="w-full flex items-start gap-3 p-4 text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-800/50 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-rose"
         aria-expanded={expanded}
         aria-label={`Fine: ${fine.explanation}`}
       >
@@ -182,7 +182,7 @@ export default function FineDetailPanel({ patronId }: FineDetailPanelProps) {
   if (isLoading) {
     return (
       <div className="flex justify-center py-8">
-        <div className="motion-safe:animate-spin w-6 h-6 border-2 border-lsc-orange border-t-transparent rounded-full" />
+        <div className="motion-safe:animate-spin w-6 h-6 border-2 border-lsc-rose border-t-transparent rounded-full" />
       </div>
     )
   }

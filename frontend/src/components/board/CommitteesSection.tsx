@@ -184,13 +184,13 @@ export default function CommitteesSection({
   const getTypeColor = (type: Committee['committee_type']) => {
     switch (type) {
       case 'standing':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'ad_hoc':
         return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
       case 'advisory':
         return 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300'
       case 'subcommittee':
-        return 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light'
+        return 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light'
       default:
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     }
@@ -201,7 +201,7 @@ export default function CommitteesSection({
       case 'chair':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
       case 'vice_chair':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'secretary':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
       default:
@@ -218,7 +218,7 @@ export default function CommitteesSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -242,7 +242,7 @@ export default function CommitteesSection({
               setEditingCommittee(null)
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Committee
@@ -260,7 +260,7 @@ export default function CommitteesSection({
               onClick={() => setFilterStatus(status)}
               className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 filterStatus === status
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
               }`}
             >
@@ -276,7 +276,7 @@ export default function CommitteesSection({
               onClick={() => setFilterType(type)}
               className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 filterType === type
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
               }`}
             >
@@ -369,7 +369,7 @@ export default function CommitteesSection({
                           className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                           aria-label={`Edit committee ${committee.name}`}
                         >
-                          <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                          <Edit2 className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                         </button>
                         {committee.status === 'active' && (
                           <button

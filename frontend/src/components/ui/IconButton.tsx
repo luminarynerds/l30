@@ -41,7 +41,7 @@ const variantStyles = {
   default: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream',
   danger: 'text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300',
   success: 'text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300',
-  info: 'text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange',
+  info: 'text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-lsc-rose',
 }
 
 const backgroundStyles = {
@@ -71,7 +71,7 @@ export function IconButton({
   return (
     <button
       className={clsx(
-        'inline-flex items-center justify-center rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation',
+        'inline-flex items-center justify-center rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation',
         sizeStyles[size],
         variantStyles[variant],
         showBackground && backgroundStyles[variant],

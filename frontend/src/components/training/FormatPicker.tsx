@@ -97,7 +97,7 @@ export function FormatPicker({
               className={clsx(
                 'flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light border-2 border-earth-500'
+                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light border-2 border-earth-500'
                   : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 border-2 border-transparent hover:border-lsc-border dark:hover:border-earth-500'
               )}
             >
@@ -135,26 +135,26 @@ export function FormatPicker({
               )}
             >
               {isPreferred && (
-                <span className="absolute -top-2 -right-2 text-xs bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-cream/70 px-2 py-0.5 rounded-full">
+                <span className="absolute -top-2 -right-2 text-xs bg-lsc-cream dark:bg-lsc-dark text-lsc-rose dark:text-lsc-cream/70 px-2 py-0.5 rounded-full">
                   your fave
                 </span>
               )}
 
               <Icon className={clsx(
                 'w-6 h-6',
-                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                isActive ? 'text-lsc-rose dark:text-lsc-rose-light' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
               )} />
 
               <span className={clsx(
                 'font-medium text-sm',
-                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark dark:text-lsc-cream'
+                isActive ? 'text-lsc-rose dark:text-lsc-rose-light' : 'text-lsc-dark dark:text-lsc-cream'
               )}>
                 {config.label}
               </span>
 
               <span className={clsx(
                 'text-xs text-center',
-                isActive ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                isActive ? 'text-lsc-rose dark:text-lsc-rose-light' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
               )}>
                 {config.description}
               </span>

@@ -89,7 +89,7 @@ export default function ReadingLogEntryForm({
   if (success) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 text-center space-y-4" role="status" aria-live="polite">
-        <CheckCircle className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto" aria-hidden="true" />
+        <CheckCircle className="w-16 h-16 text-lsc-rose dark:text-lsc-rose-light mx-auto" aria-hidden="true" />
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
           Reading logged!
         </h3>
@@ -157,13 +157,13 @@ export default function ReadingLogEntryForm({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Your Progress</span>
-          <span className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+          <span className="text-sm text-lsc-rose dark:text-lsc-rose-light font-medium">
             {registration.progress_percentage?.toFixed(1) || '0'}%
           </span>
         </div>
         <div className="w-full bg-lsc-cream dark:bg-lsc-brown/30 rounded-full h-3 overflow-hidden">
           <div
-            className="bg-lsc-orange h-full transition-all duration-300 rounded-full"
+            className="bg-lsc-rose h-full transition-all duration-300 rounded-full"
             style={{ width: `${Math.min(registration.progress_percentage || 0, 100)}%` }}
             role="progressbar"
             aria-valuenow={Math.min(registration.progress_percentage || 0, 100)}
@@ -228,7 +228,7 @@ export default function ReadingLogEntryForm({
                 min="1"
                 max="1440"
                 required
-                className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 placeholder={t('placeholder.readingLogEntryForm.30')}
               />
               <div className="flex items-center px-4 py-3 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
@@ -259,7 +259,7 @@ export default function ReadingLogEntryForm({
             <button
               type="submit"
               disabled={mutation.isPending || !minutesRead}
-              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
+              className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
             >
               {mutation.isPending ? (
                 <>
@@ -291,7 +291,7 @@ export default function ReadingLogEntryForm({
                 onChange={(e) => setMinutesRead(e.target.value)}
                 min="0"
                 max="1440"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.0')}
               />
             </div>
@@ -308,7 +308,7 @@ export default function ReadingLogEntryForm({
                 onChange={(e) => setBooksRead(e.target.value)}
                 min="0"
                 max="100"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.0')}
               />
             </div>
@@ -325,7 +325,7 @@ export default function ReadingLogEntryForm({
                 onChange={(e) => setPagesRead(e.target.value)}
                 min="0"
                 max="10000"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.0')}
               />
             </div>
@@ -344,7 +344,7 @@ export default function ReadingLogEntryForm({
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.egTheGreatGatsby')}
               />
             </div>
@@ -358,7 +358,7 @@ export default function ReadingLogEntryForm({
                 id="author"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent text-sm"
                 placeholder={t('placeholder.readingLogEntryForm.egFScottFitzgerald')}
               />
             </div>
@@ -371,7 +371,7 @@ export default function ReadingLogEntryForm({
                 id="rating"
                 value={rating}
                 onChange={(e) => setRating(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent text-sm"
               >
                 <option value="">No rating</option>
                 <option value="1">1 star - Not my thing</option>
@@ -390,7 +390,7 @@ export default function ReadingLogEntryForm({
                 id="notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm resize-none"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent text-sm resize-none"
                 placeholder={t('components.readingLogEntryForm.whatDidYouThinkAny')}
                 rows={2}
               />
@@ -419,7 +419,7 @@ export default function ReadingLogEntryForm({
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
+              className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
             >
               {mutation.isPending ? (
                 <>

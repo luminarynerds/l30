@@ -47,13 +47,13 @@ export default function ProgressiveDisclosure({
   const [isExpanded, setIsExpanded] = useState(defaultExpanded)
 
   const priorityStyles = {
-    primary: 'bg-lsc-orange/10 dark:bg-lsc-orange-light/20 border-lsc-orange dark:border-lsc-orange',
+    primary: 'bg-lsc-rose/10 dark:bg-lsc-rose-light/20 border-lsc-rose dark:border-lsc-rose',
     secondary: 'bg-lsc-cream dark:bg-lsc-brown/30 border-lsc-border dark:border-earth-700',
     tertiary: 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700'
   }
 
   const textStyles = {
-    primary: 'text-lsc-orange dark:text-lsc-orange-light',
+    primary: 'text-lsc-rose dark:text-lsc-rose-light',
     secondary: 'text-lsc-dark dark:text-lsc-cream',
     tertiary: 'text-lsc-dark/70 dark:text-lsc-cream/70'
   }
@@ -63,7 +63,7 @@ export default function ProgressiveDisclosure({
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-5 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-lsc-white dark:bg-earth-800/5 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-inset"
+        className="w-full px-5 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-lsc-white dark:bg-earth-800/5 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-inset"
         aria-expanded={isExpanded}
       >
         <div className="flex items-center gap-3 flex-1">

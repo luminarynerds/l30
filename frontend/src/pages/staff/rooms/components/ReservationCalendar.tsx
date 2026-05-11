@@ -83,7 +83,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
         {/* Calendar Header */}
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
-            <CalendarDays className="w-5 h-5 text-lsc-orange" />
+            <CalendarDays className="w-5 h-5 text-lsc-rose" />
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {MONTH_NAMES[currentMonth]} {currentYear}
             </h3>
@@ -91,7 +91,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
           <div className="flex items-center gap-2">
             <button
               onClick={goToToday}
-              className="px-3 py-1 text-sm text-lsc-orange hover:bg-lsc-orange/10 rounded-lg"
+              className="px-3 py-1 text-sm text-lsc-rose hover:bg-lsc-rose/10 rounded-lg"
             >
               Today
             </button>
@@ -148,16 +148,16 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
                   onClick={() => setSelectedDate(dateStr)}
                   className={`h-20 rounded-lg p-1.5 text-left transition-colors border ${
                     isSelected
-                      ? "border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10"
+                      ? "border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10"
                       : isToday
-                        ? "border-lsc-orange/30 bg-lsc-cream/50 dark:bg-earth-700/30"
+                        ? "border-lsc-rose/30 bg-lsc-cream/50 dark:bg-earth-700/30"
                         : "border-transparent hover:bg-lsc-cream/50 dark:hover:bg-earth-700/30"
                   }`}
                 >
                   <span
                     className={`text-sm font-medium ${
                       isToday
-                        ? "text-lsc-orange"
+                        ? "text-lsc-rose"
                         : "text-lsc-dark dark:text-lsc-cream"
                     }`}
                   >

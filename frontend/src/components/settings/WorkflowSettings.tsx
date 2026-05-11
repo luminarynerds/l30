@@ -78,7 +78,7 @@ export function WorkflowSettings() {
               }
               className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all border-2 ${
                 draft.default_list_view === view
-                  ? 'border-lsc-orange bg-lsc-white dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light/80'
+                  ? 'border-lsc-rose bg-lsc-white dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light/80'
                   : 'border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-700/30 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-border dark:hover:border-earth-500'
               }`}
             >
@@ -114,7 +114,7 @@ export function WorkflowSettings() {
               focus_mode: e.target.value as any,
             })
           }
-          className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+          className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light"
         >
           <option value="balanced">
             Balanced - Show all features (recommended)

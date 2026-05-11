@@ -87,7 +87,7 @@ export default function CampaignViewModal({
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Open Rate</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                     {campaign.stats.click_rate.toFixed(1)}%
                   </p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Click Rate</p>

@@ -111,13 +111,13 @@ export default function CollectionAnalyticsPage() {
     <AdminShell
       title="Collection Analytics"
       subtitle="Usage metrics, condition trends, and cost efficiency"
-      icon={<Library className="w-6 h-6 text-lsc-orange" />}
+      icon={<Library className="w-6 h-6 text-lsc-rose" />}
       loading={isLoading && !usage && !details}
       error={error ? 'Failed to load collection analytics' : null}
       actions={
         <button
           onClick={handleRefresh}
-          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-lsc-orange/10 text-lsc-orange hover:bg-lsc-orange/20 transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg bg-lsc-rose/10 text-lsc-rose hover:bg-lsc-rose/20 transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -132,8 +132,8 @@ export default function CollectionAnalyticsPage() {
             onClick={() => setPreset(p.key)}
             className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
               preset === p.key
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                ? 'bg-lsc-rose text-white'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
             }`}
           >
             {p.label}
@@ -198,7 +198,7 @@ export default function CollectionAnalyticsPage() {
 
       {/* Cost Efficiency */}
       {details && details.costEfficiency.copiesWithCost > 0 && (
-        <Section title="Cost Efficiency" icon={<DollarSign className="w-5 h-5 text-lsc-orange" />}>
+        <Section title="Cost Efficiency" icon={<DollarSign className="w-5 h-5 text-lsc-rose" />}>
           <CostEfficiencyPanel cost={details.costEfficiency} />
         </Section>
       )}
@@ -212,7 +212,7 @@ function StatCard({ label, value, icon, accent }: { label: string; value: string
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-lsc-orange">{icon}</span>
+        <span className="text-lsc-rose">{icon}</span>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
       </div>
       <p className={`text-2xl font-bold ${accent ? 'text-orange-500' : 'text-lsc-dark dark:text-lsc-cream'}`}>
@@ -245,7 +245,7 @@ function FormatBars({ categories }: { categories: CollectionUsageData['byCategor
           </span>
           <div className="flex-1 h-6 bg-earth-100 dark:bg-earth-700 rounded overflow-hidden">
             <div
-              className="h-full bg-lsc-orange rounded transition-all"
+              className="h-full bg-lsc-rose rounded transition-all"
               style={{ width: `${(cat.titles / max) * 100}%` }}
             />
           </div>
@@ -332,7 +332,7 @@ function CirculationTable({ items }: { items: CollectionDetailsData['topCirculat
               <td className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[150px] truncate">
                 {item.author ?? '--'}
               </td>
-              <td className="p-2 text-right font-medium text-lsc-orange">
+              <td className="p-2 text-right font-medium text-lsc-rose">
                 {formatNumber(item.checkoutCount)}
               </td>
               <td className="p-2 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -371,7 +371,7 @@ function CostEfficiencyPanel({ cost }: { cost: CollectionDetailsData['costEffici
       </div>
       <div>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Avg Cost / Circulation</p>
-        <p className="text-xl font-bold text-lsc-orange">
+        <p className="text-xl font-bold text-lsc-rose">
           {cost.avgCostPerCirculation !== null ? formatCurrency(cost.avgCostPerCirculation) : 'N/A'}
         </p>
       </div>

@@ -63,7 +63,7 @@ export default function ClinicMapView({ clinics }: ClinicMapViewProps): React.Re
                     : 'Full'}
                 </p>
                 {clinic.topic_name && (
-                  <p className="text-lsc-orange text-xs mt-1">{clinic.topic_name}</p>
+                  <p className="text-lsc-rose text-xs mt-1">{clinic.topic_name}</p>
                 )}
               </div>
             </Popup>

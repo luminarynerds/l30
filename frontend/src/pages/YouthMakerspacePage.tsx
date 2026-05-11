@@ -102,7 +102,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Hammer aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <Hammer aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -120,10 +120,10 @@ export default function YouthMakerspacePage(): React.ReactElement {
         {/* Info Banner */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
-            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-1">Youth Makerspace Hours</h3>
-              <p className="text-earth-800 dark:text-lsc-orange-light text-sm">
+              <p className="text-earth-800 dark:text-lsc-rose-light text-sm">
                 Open Monday-Friday: 3 PM - 7 PM | Saturday: 10 AM - 4 PM | Closed Sundays. Most equipment requires certification. Sessions are free for library members!
               </p>
             </div>
@@ -142,7 +142,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id as 'equipment' | 'certifications')}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-earth-600 text-lsc-rose dark:text-lsc-rose-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -162,7 +162,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
               >
                 <div className="flex items-start justify-between mb-4">
-                  <div className="p-3 bg-lsc-cream dark:bg-earth-800/50 rounded-lg text-lsc-orange dark:text-lsc-orange-light">
+                  <div className="p-3 bg-lsc-cream dark:bg-earth-800/50 rounded-lg text-lsc-rose dark:text-lsc-rose-light">
                     {item.icon}
                   </div>
                   {item.certificationRequired && (
@@ -178,7 +178,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
 
                 <div className="space-y-3 mb-4">
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="text-xs font-medium bg-lsc-cream dark:bg-earth-800/50 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded">
+                    <span className="text-xs font-medium bg-lsc-cream dark:bg-earth-800/50 text-lsc-rose dark:text-lsc-rose-light px-2 py-1 rounded">
                       {item.category}
                     </span>
                   </div>
@@ -191,7 +191,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                     </div>
                     <div className="w-24 bg-lsc-cream dark:bg-earth-800/50 rounded-full h-2">
                       <div
-                        className="bg-lsc-orange rounded-full h-2 transition-all"
+                        className="bg-lsc-rose rounded-full h-2 transition-all"
                         style={{ width: `${(item.available / item.total) * 100}%` }}
                       />
                     </div>
@@ -200,7 +200,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
 
                 <a
                   href="/makerspace"
-                  className="w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white"
+                  className="w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white"
                 >
                   <ArrowRight aria-hidden="true" className="w-4 h-4" />
                   <span>Reserve on Makerspace Page</span>
@@ -213,7 +213,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
         {/* Certifications Tab */}
         {activeTab === 'certifications' && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-12 border border-lsc-border dark:border-earth-700 text-center max-w-2xl mx-auto">
-            <Info aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-4" />
+            <Info aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-rose dark:text-lsc-rose-light mb-4" />
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
               Certification Tracking -- Coming Soon
             </h2>

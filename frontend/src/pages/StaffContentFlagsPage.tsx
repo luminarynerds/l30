@@ -162,7 +162,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -187,8 +187,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
                   showFilters
-                    ? "bg-lsc-orange text-white"
-                    : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
+                    ? "bg-lsc-rose text-white"
+                    : "text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
                 }`}
               >
                 <Filter className="w-4 h-4" />
@@ -196,7 +196,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => { fetchFlags(); fetchStats(); }}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? "motion-safe:animate-spin" : ""}`} />
                 Refresh
@@ -235,7 +235,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <TrendingDown className="w-4 h-4" />
                   <span className="text-xs uppercase">False Positives</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.false_positives}</p>
+                <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{stats.false_positives}</p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{stats.false_positive_rate}% rate</p>
               </div>
 
@@ -244,7 +244,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <TrendingUp className="w-4 h-4" />
                   <span className="text-xs uppercase">High Confidence</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.high_confidence_flags}</p>
+                <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{stats.high_confidence_flags}</p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Score above 70%</p>
               </div>
             </div>
@@ -258,7 +258,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <select
                     value={statusFilter}
                     onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -270,7 +270,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <select
                     value={reviewTypeFilter}
                     onChange={(e) => { setReviewTypeFilter(e.target.value); setCurrentPage(1); }}
-                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   >
                     {REVIEW_TYPE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -287,7 +287,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                     max="100"
                     value={minScoreFilter}
                     onChange={(e) => { setMinScoreFilter(Number(e.target.value)); setCurrentPage(1); }}
-                    className="w-full accent-lsc-orange"
+                    className="w-full accent-lsc-rose"
                   />
                 </div>
               </div>
@@ -297,7 +297,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : flags.length === 0 ? (
               <div className="p-8 text-center">
@@ -371,7 +371,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                             <td className="px-6 py-4 text-right">
                               <button
                                 onClick={() => handleViewDetails(flag.id)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
                               >
                                 <Eye className="w-4 h-4" />
                                 View
@@ -420,7 +420,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                           </span>
                           <button
                             onClick={() => handleViewDetails(flag.id)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-rose hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
                           >
                             <Eye className="w-4 h-4" />
                             View

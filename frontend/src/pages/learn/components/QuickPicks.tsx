@@ -22,7 +22,7 @@ export function QuickPicks({ quickPicks }: QuickPicksProps) {
   return (
     <div className="mb-6">
       <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-        <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+        <Clock aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
         Got a few minutes?
       </h2>
       <div className="flex flex-wrap gap-2">

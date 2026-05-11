@@ -65,7 +65,7 @@ export default function RecommendedEventsSection({
           </div>
           <button
             onClick={onOpenPreferences}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors whitespace-nowrap"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors whitespace-nowrap"
           >
             <Settings aria-hidden="true" className="w-4 h-4" />
             Set Preferences
@@ -114,7 +114,7 @@ export default function RecommendedEventsSection({
           </div>
           <button
             onClick={onOpenPreferences}
-            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
+            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
             aria-label={t('aria.events.editPreferences')}
           >
             <Settings aria-hidden="true" className="w-5 h-5" />
@@ -129,7 +129,7 @@ export default function RecommendedEventsSection({
           </p>
           <button
             onClick={onOpenPreferences}
-            className="mt-4 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+            className="mt-4 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
           >
             Update preferences
           </button>
@@ -171,7 +171,7 @@ export default function RecommendedEventsSection({
         </div>
         <button
           onClick={onOpenPreferences}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
+          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
           aria-label={t('aria.events.editPreferences')}
         >
           <Settings aria-hidden="true" className="w-5 h-5" />

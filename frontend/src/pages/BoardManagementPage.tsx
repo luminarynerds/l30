@@ -111,7 +111,7 @@ export default function BoardManagementPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 isActive
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
@@ -126,7 +126,7 @@ export default function BoardManagementPage(): React.ReactElement {
       <div>
         {isLoading && (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
           </div>
         )}
 
@@ -148,13 +148,13 @@ export default function BoardManagementPage(): React.ReactElement {
         {!isLoading && activeTab === 'prep' && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-3 mb-4">
-              <ClipboardList className="w-6 h-6 text-lsc-orange" />
+              <ClipboardList className="w-6 h-6 text-lsc-rose" />
               <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Meeting Prep Packets</h2>
             </div>
 
             {prepLoading && (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 text-lsc-orange motion-safe:animate-spin" />
+                <Loader2 className="w-6 h-6 text-lsc-rose motion-safe:animate-spin" />
               </div>
             )}
 
@@ -194,7 +194,7 @@ export default function BoardManagementPage(): React.ReactElement {
                           )}
                         </p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-orange shrink-0 ml-3 transition-colors" />
+                      <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-rose shrink-0 ml-3 transition-colors" />
                     </Link>
                   </li>
                 ))}

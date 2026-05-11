@@ -29,27 +29,27 @@ export const borrowingCategory: FAQCategory = {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <span className="font-medium">Books & Audiobooks</span>
-              <span className="block text-lsc-orange font-bold">3 weeks</span>
+              <span className="block text-lsc-rose font-bold">3 weeks</span>
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <span className="font-medium">DVDs & Blu-rays</span>
-              <span className="block text-lsc-orange font-bold">1 week</span>
+              <span className="block text-lsc-rose font-bold">1 week</span>
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <span className="font-medium">Magazines</span>
-              <span className="block text-lsc-orange font-bold">2 weeks</span>
+              <span className="block text-lsc-rose font-bold">2 weeks</span>
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <span className="font-medium">New Releases</span>
-              <span className="block text-lsc-orange font-bold">2 weeks (no renewal)</span>
+              <span className="block text-lsc-rose font-bold">2 weeks (no renewal)</span>
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <span className="font-medium">Digital Items</span>
-              <span className="block text-lsc-orange font-bold">2-3 weeks</span>
+              <span className="block text-lsc-rose font-bold">2-3 weeks</span>
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <span className="font-medium">Museum Passes</span>
-              <span className="block text-lsc-orange font-bold">1 week</span>
+              <span className="block text-lsc-rose font-bold">1 week</span>
             </div>
           </div>
         </div>
@@ -63,7 +63,7 @@ export const borrowingCategory: FAQCategory = {
           <p className="font-medium">4 ways to renew:</p>
           <ol className="list-decimal list-inside space-y-1 ml-2">
             <li>Online through your account</li>
-            <li>Call <a href="tel:5555550130" className="text-lsc-orange hover:underline">(555) 555-0130</a></li>
+            <li>Call <a href="tel:5555550130" className="text-lsc-rose hover:underline">(555) 555-0130</a></li>
             <li>Use our mobile app</li>
             <li>Visit us in person</li>
           </ol>
@@ -126,7 +126,7 @@ export const borrowingCategory: FAQCategory = {
         <div className="space-y-3">
           <p className="font-medium">3 steps:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Search our <Link to="/catalog" className="text-lsc-orange hover:underline">catalog</Link> (website or app)</li>
+            <li>Search our <Link to="/catalog" className="text-lsc-rose hover:underline">catalog</Link> (website or app)</li>
             <li>Click <strong>"Place Hold"</strong></li>
             <li>We'll email or text you when it's ready</li>
           </ol>

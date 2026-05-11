@@ -106,7 +106,7 @@ export default function ResetPasswordPage(): React.ReactElement {
           </p>
           <Link
             to="/login"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+            className="inline-block px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors"
           >
             {t('auth.signInNow')}
           </Link>
@@ -151,7 +151,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               autoComplete="new-password"
               value={password}
               onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError(false) }}
-              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               placeholder={t('auth.newPasswordPlaceholder')}
               required
               minLength={8}
@@ -173,7 +173,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => { setConfirmPassword(e.target.value); if (confirmError) setConfirmError(false) }}
-              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               placeholder={t('auth.confirmPasswordPlaceholder')}
               required
               aria-invalid={confirmError}
@@ -185,14 +185,14 @@ export default function ResetPasswordPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting || !token}
-            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/70 dark:text-lsc-cream/60 font-medium rounded-lg transition-colors"
+            className="w-full py-2 px-4 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/70 dark:text-lsc-cream/60 font-medium rounded-lg transition-colors"
           >
             {isSubmitting ? t('auth.resetting') : t('auth.resetPasswordButton')}
           </button>
         </form>
 
         <p className="mt-6 text-center text-lsc-dark/70 dark:text-earth-300">
-          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange-light underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
+          <Link to="/login" className="text-lsc-rose hover:text-lsc-rose dark:text-lsc-rose-light underline decoration-lsc-rose/30 hover:decoration-lsc-rose transition-colors">
             {t('auth.backToLogin')}
           </Link>
         </p>

@@ -52,7 +52,7 @@ function ImpactStats({ banStats }: { banStats: BanStats }): React.ReactElement {
         />
         <StatCard
           icon={<Library className="w-5 h-5" aria-hidden="true" />}
-          iconClass="bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light"
+          iconClass="bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light"
           value={String(banStats.total_has_in_cataloges)}
           label="In Our Catalog"
         />
@@ -95,7 +95,7 @@ function MostTargetedBooks({ mostBanned }: { mostBanned: MostBannedBook[] }): Re
         </div>
         <Link
           to="/ban-tracker"
-          className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium flex items-center gap-1"
+          className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium flex items-center gap-1"
         >
           View full tracker
           <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -137,7 +137,7 @@ function StateBansBreakdown({ banStats }: { banStats: BanStats }): React.ReactEl
     <section aria-labelledby="state-bans-heading" className="mb-8">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <BarChart3 className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           <h2 id="state-bans-heading" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
             Where to Focus Your Letters
           </h2>
@@ -157,7 +157,7 @@ function StateBansBreakdown({ banStats }: { banStats: BanStats }): React.ReactEl
                 </span>
                 <div className="flex-1 h-5 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-lsc-orange to-red-500 rounded-full transition-all"
+                    className="h-full bg-gradient-to-r from-lsc-rose to-red-500 rounded-full transition-all"
                     style={{ width: `${Math.max(pct, 8)}%` }}
                   />
                 </div>

@@ -18,7 +18,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -39,7 +39,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
           onClick={() => onSelectStaff(member)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => onSelectStaff(member))(); } }}
           className={`p-4 rounded-lg cursor-pointer transition-colors ${
             selectedId === member.id
-              ? 'bg-lsc-orange/20 dark:bg-lsc-orange/30 border border-lsc-orange/50'
+              ? 'bg-lsc-rose/20 dark:bg-lsc-rose/30 border border-lsc-rose/50'
               : 'bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/60'
           }`}
         >

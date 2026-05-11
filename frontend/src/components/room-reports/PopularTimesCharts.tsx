@@ -39,12 +39,12 @@ export function PopularTimesCharts({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <Clock className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             Popular Hours
           </h2>
           <button
             onClick={onExport}
-            className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+            className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose flex items-center gap-1"
             aria-label={t("roomReservationReports.exportPopularTimesReport")}
           >
             <Download aria-hidden="true" className="w-4 h-4" />
@@ -66,7 +66,7 @@ export function PopularTimesCharts({
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-          <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <TrendingUp className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           Popular Days
         </h2>
         <div className="h-[300px]">

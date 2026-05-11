@@ -119,7 +119,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
   })
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" /></div>
   }
 
   const items = queue?.items ?? []
@@ -244,8 +244,8 @@ export function RequestsPanel({ token }: { token: string | null }) {
                     onClick={() => setDeclineReason(t.message)}
                     className={`rounded-full px-3 py-1 text-xs border transition-colors ${
                       declineReason === t.message
-                        ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-orange'
-                        : 'border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange'
+                        ? 'border-lsc-rose bg-lsc-rose/10 text-lsc-rose'
+                        : 'border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose'
                     }`}
                   >
                     {t.label}
@@ -260,7 +260,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
               value={declineReason}
               onChange={e => setDeclineReason(e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               placeholder={t('selectorDashboard.enterTheReasonForDeclining')}
             />
           </div>

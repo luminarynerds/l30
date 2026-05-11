@@ -62,7 +62,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
 
         {resourcesLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange mr-3" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose mr-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading equipment...</p>
           </div>
         ) : availableResources.length === 0 ? (
@@ -82,7 +82,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
               <select
                 value={selectedEquipment}
                 onChange={(e) => setSelectedEquipment(e.target.value ? Number(e.target.value) : '')}
-                className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               >
                 <option value="">Choose equipment...</option>
                 {availableResources.map((resource) => (
@@ -110,7 +110,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
               min={new Date().toISOString().split('T')[0]}
-              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
 
@@ -145,9 +145,9 @@ const BookingTab: React.FC<BookingTabProps> = ({
                       if (prevSlot) setSelectedTime(prevSlot)
                     }
                   }}
-                  className={`px-3 py-2 rounded-xl text-sm font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 ${
+                  className={`px-3 py-2 rounded-xl text-sm font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 ${
                     selectedTime === slot
-                      ? 'bg-lsc-orange text-white border-earth-600'
+                      ? 'bg-lsc-rose text-white border-earth-600'
                       : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
                   }`}
                 >
@@ -174,7 +174,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
               disabled={!selectedEquipment || !selectedDate || !selectedTime || createReservationMutation.isPending}
               className={`w-full px-6 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
                 selectedEquipment && selectedDate && selectedTime && !createReservationMutation.isPending
-                  ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                  ? 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
                   : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
               }`}
             >
@@ -198,7 +198,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
         </h3>
         {reservationsLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-rose mb-2" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading reservations...</p>
           </div>
         ) : myReservationsData?.items && myReservationsData.items.length > 0 ? (

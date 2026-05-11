@@ -73,7 +73,7 @@ export default function MeetingDetailModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <Calendar className="w-5 h-5 text-lsc-orange" />
+                <Calendar className="w-5 h-5 text-lsc-rose" />
                 <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Date
                 </span>
@@ -90,7 +90,7 @@ export default function MeetingDetailModal({
 
             <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <Clock className="w-5 h-5 text-lsc-orange" />
+                <Clock className="w-5 h-5 text-lsc-rose" />
                 <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Time
                 </span>
@@ -106,7 +106,7 @@ export default function MeetingDetailModal({
           {meeting.location && (
             <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <MapPin className="w-5 h-5 text-lsc-orange" />
+                <MapPin className="w-5 h-5 text-lsc-rose" />
                 <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Location
                 </span>
@@ -119,7 +119,7 @@ export default function MeetingDetailModal({
           {meeting.agenda && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <FileText className="w-5 h-5 text-lsc-orange" />
+                <FileText className="w-5 h-5 text-lsc-rose" />
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Agenda</span>
               </div>
               <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
@@ -165,7 +165,7 @@ export default function MeetingDetailModal({
             {isAdmin && onEdit && (
               <button
                 onClick={onEdit}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
               >
                 <Edit2 className="w-4 h-4" />
                 Edit
@@ -184,7 +184,7 @@ function getStatusColor(status: string) {
     case 'COMPLETED':
       return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
     case 'IN_PROGRESS':
-      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
     case 'SCHEDULED':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
     case 'cancelled':

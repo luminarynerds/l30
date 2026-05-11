@@ -81,7 +81,7 @@ export default function AnalyticsSection() {
                 </span>
                 <div className="flex-1 h-4 bg-earth-100 dark:bg-earth-800/30 rounded overflow-hidden">
                   <div
-                    className="h-full bg-lsc-orange/70 rounded"
+                    className="h-full bg-lsc-rose/70 rounded"
                     style={{ width: `${(count / maxCount) * 100}%` }}
                   />
                 </div>

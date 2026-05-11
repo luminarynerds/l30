@@ -158,7 +158,7 @@ export function ComplianceDashboard({ onSelectSection }: ComplianceDashboardProp
   }[] = [
     {
       id: 'audit',
-      icon: <Shield className="w-5 h-5 text-lsc-orange" />,
+      icon: <Shield className="w-5 h-5 text-lsc-rose" />,
       title: 'Compliance Overview',
       description: 'Cross-regulation compliance overview. Shows where your library stands across all requirements.',
       status: auditStatus(),
@@ -169,7 +169,7 @@ export function ComplianceDashboard({ onSelectSection }: ComplianceDashboardProp
     },
     {
       id: 'cipa',
-      icon: <Monitor className="w-5 h-5 text-lsc-orange" />,
+      icon: <Monitor className="w-5 h-5 text-lsc-rose" />,
       title: 'Internet Filtering (CIPA)',
       description: "Internet filtering for children's safety. Required for E-Rate funding.",
       status: cipaStatus(),
@@ -180,7 +180,7 @@ export function ComplianceDashboard({ onSelectSection }: ComplianceDashboardProp
     },
     {
       id: 'state',
-      icon: <MapPin className="w-5 h-5 text-lsc-orange" />,
+      icon: <MapPin className="w-5 h-5 text-lsc-rose" />,
       title: 'State Reporting',
       description: 'State library reporting requirements. Tracks deadlines and submissions so nothing slips through.',
       status: stateStatus(),
@@ -191,7 +191,7 @@ export function ComplianceDashboard({ onSelectSection }: ComplianceDashboardProp
     },
     {
       id: 'law-enforcement',
-      icon: <Scale className="w-5 h-5 text-lsc-orange" />,
+      icon: <Scale className="w-5 h-5 text-lsc-rose" />,
       title: 'Law Enforcement Requests',
       description: 'Track and respond to law enforcement requests for patron records. Every request is logged.',
       status: leStatus(),
@@ -202,7 +202,7 @@ export function ComplianceDashboard({ onSelectSection }: ComplianceDashboardProp
     },
     {
       id: 'ban-tracker',
-      icon: <ShieldAlert className="w-5 h-5 text-lsc-orange" />,
+      icon: <ShieldAlert className="w-5 h-5 text-lsc-rose" />,
       title: 'Book Challenge Tracker',
       description: "Track book challenges, bans, and your library's response. Public transparency page included.",
       status: banStatus(),
@@ -213,7 +213,7 @@ export function ComplianceDashboard({ onSelectSection }: ComplianceDashboardProp
     },
     {
       id: 'public-records',
-      icon: <FileText className="w-5 h-5 text-lsc-orange" />,
+      icon: <FileText className="w-5 h-5 text-lsc-rose" />,
       title: 'Public Records Requests',
       description: 'Manage public records requests. Track deadlines and maintain response documentation.',
       status: prStatus(),
@@ -224,7 +224,7 @@ export function ComplianceDashboard({ onSelectSection }: ComplianceDashboardProp
     },
     {
       id: 'ops-audit',
-      icon: <ClipboardCheck className="w-5 h-5 text-lsc-orange" />,
+      icon: <ClipboardCheck className="w-5 h-5 text-lsc-rose" />,
       title: 'Operations Audit',
       description: 'Who did what and when. Searchable activity trail for board questions and internal review.',
       status: 'info' as ComplianceStatus,

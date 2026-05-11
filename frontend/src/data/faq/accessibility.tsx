@@ -61,7 +61,7 @@ export const accessibilityCategory: FAQCategory = {
             <li>Help you find your next great read</li>
             <li>Assist with any library service</li>
           </ul>
-          <p className="text-sm mt-3">Just ask at the desk, or call ahead: <a href="tel:5555550130" className="text-lsc-orange hover:underline">(555) 555-0130</a></p>
+          <p className="text-sm mt-3">Just ask at the desk, or call ahead: <a href="tel:5555550130" className="text-lsc-rose hover:underline">(555) 555-0130</a></p>
         </div>
       ),
     },
@@ -78,7 +78,7 @@ export const accessibilityCategory: FAQCategory = {
             <li>Seniors who have difficulty traveling</li>
           </ul>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>To register:</strong> Sign up online at your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> page under the Home Delivery tab, or call <a href="tel:5555550130" className="text-lsc-orange hover:underline">(555) 555-0130</a>.
+            <strong>To register:</strong> Sign up online at your <Link to="/account" className="text-lsc-rose hover:underline">Account</Link> page under the Home Delivery tab, or call <a href="tel:5555550130" className="text-lsc-rose hover:underline">(555) 555-0130</a>.
           </p>
         </div>
       ),
@@ -105,7 +105,7 @@ export const accessibilityCategory: FAQCategory = {
       quickAnswer: 'Yes! Quiet Reading Room always available. Sensory-friendly hours: Tues/Thurs 9-11 AM.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
+          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80">
             <strong>We understand that libraries can be overwhelming.</strong> We have options for those who need a calmer environment.
           </p>
           <p className="font-medium mt-4">Quiet spaces:</p>

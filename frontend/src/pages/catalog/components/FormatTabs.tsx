@@ -135,7 +135,7 @@ export function FormatTabs({
               className={clsx(
                 'px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors -mb-px',
                 activeTab === idx
-                  ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                  ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
                   : 'border-transparent text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600'
               )}
             >
@@ -168,7 +168,7 @@ export function FormatTabs({
             {badge.label}
           </span>
           {activeFormat.is_large_print && (
-            <span className="text-sm px-3 py-1 bg-earth-50 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded-full font-medium">
+            <span className="text-sm px-3 py-1 bg-earth-50 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80 rounded-full font-medium">
               Large Print
             </span>
           )}
@@ -250,8 +250,8 @@ export function FormatTabs({
                           className={clsx(
                             'font-medium',
                             format.isCurrent
-                              ? 'text-lsc-orange dark:text-lsc-orange-light cursor-default'
-                              : 'text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light'
+                              ? 'text-lsc-rose dark:text-lsc-rose-light cursor-default'
+                              : 'text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light'
                           )}
                         >
                           {format.label}

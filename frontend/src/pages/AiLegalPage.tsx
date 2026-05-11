@@ -15,14 +15,14 @@ export default function AiLegalPage(): React.ReactElement {
     >
       <Link
         to="/ai"
-        className="inline-flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+        className="inline-flex items-center gap-2 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         Back to AI Tools
       </Link>
 
       <section className="space-y-6">
-        <div className="border-l-4 border-lsc-orange pl-6">
+        <div className="border-l-4 border-lsc-rose pl-6">
           <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             Liability Limits
           </h2>
@@ -31,7 +31,7 @@ export default function AiLegalPage(): React.ReactElement {
           </p>
         </div>
 
-        <div className="border-l-4 border-lsc-orange pl-6">
+        <div className="border-l-4 border-lsc-rose pl-6">
           <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             Copyright Status of AI-Generated Content
           </h2>
@@ -40,7 +40,7 @@ export default function AiLegalPage(): React.ReactElement {
           </p>
         </div>
 
-        <div className="border-l-4 border-lsc-orange pl-6">
+        <div className="border-l-4 border-lsc-rose pl-6">
           <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             Vendor Compliance & Terms of Service
           </h2>

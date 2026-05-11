@@ -76,7 +76,7 @@ export function AddReaderModal({ form, onChange, onSubmit, onClose }: Props) {
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
             <button type="button" onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream rounded-xl font-medium">Cancel</button>
-            <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Check className="w-4 h-4" />Register</button>
+            <button type="submit" className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium flex items-center gap-2"><Check className="w-4 h-4" />Register</button>
           </div>
         </form>
       </div>

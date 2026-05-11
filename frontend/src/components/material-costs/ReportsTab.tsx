@@ -71,7 +71,7 @@ export function ReportsTab(): React.ReactElement {
           </button>
           <button
             onClick={() => handleExport('xlsx')}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg flex items-center gap-2"
           >
             <Download className="h-4 w-4" />
             Export Excel

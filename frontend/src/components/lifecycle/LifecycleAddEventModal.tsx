@@ -29,7 +29,7 @@ export function LifecycleAddEventModal({ timeline, draft, isLoading, onChange, o
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <PlusCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <PlusCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             Add Lifecycle Event
           </h3>
           <button
@@ -56,7 +56,7 @@ export function LifecycleAddEventModal({ timeline, draft, isLoading, onChange, o
             <select
               value={draft.event_type || ""}
               onChange={(e) => onChange({ ...draft, event_type: e.target.value as LifecycleEventType })}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               required
             >
               <option value="">Select event type...</option>
@@ -81,7 +81,7 @@ export function LifecycleAddEventModal({ timeline, draft, isLoading, onChange, o
               onChange={(e) => onChange({ ...draft, description: e.target.value })}
               placeholder={t('staffLifecycleManagement.optionalDescriptionOrNotes')}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
             />
           </div>
         </div>
@@ -95,7 +95,7 @@ export function LifecycleAddEventModal({ timeline, draft, isLoading, onChange, o
           <button
             onClick={onSubmit}
             disabled={!draft.event_type || isLoading}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

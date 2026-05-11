@@ -113,7 +113,7 @@ export default function StaffLCSHPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -151,7 +151,7 @@ export default function StaffLCSHPage(): React.ReactElement {
             <button
               type="submit"
               disabled={isSearching}
-              className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 disabled:opacity-50"
             >
               {isSearching ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Search className="w-5 h-5" />}
               Search
@@ -210,7 +210,7 @@ export default function StaffLCSHPage(): React.ReactElement {
               </div>
               {isLoadingDetails ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                 </div>
               ) : !selectedSubject ? (
                 <div className="p-8 text-center">
@@ -249,7 +249,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                       href={selectedSubject.uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-lsc-orange hover:underline truncate flex-1"
+                      className="text-sm text-lsc-rose hover:underline truncate flex-1"
                     >
                       {selectedSubject.uri}
                     </a>
@@ -317,7 +317,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                             <button
                               key={index}
                               onClick={() => handleSelectSubject(term as LCSHSubject)}
-                              className="block text-sm text-lsc-orange hover:underline"
+                              className="block text-sm text-lsc-rose hover:underline"
                             >
                               {term.label}
                             </button>
@@ -344,7 +344,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                             <button
                               key={index}
                               onClick={() => handleSelectSubject(term as LCSHSubject)}
-                              className="block text-sm text-lsc-orange hover:underline"
+                              className="block text-sm text-lsc-rose hover:underline"
                             >
                               {term.label}
                             </button>
@@ -371,7 +371,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                             <button
                               key={index}
                               onClick={() => handleSelectSubject(term as LCSHSubject)}
-                              className="block text-sm text-lsc-orange hover:underline"
+                              className="block text-sm text-lsc-rose hover:underline"
                             >
                               {term.label}
                             </button>

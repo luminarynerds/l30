@@ -21,7 +21,7 @@ export function QuickActionCard({
   description,
   icon: Icon,
   to,
-  iconBgColor = 'bg-lsc-orange',
+  iconBgColor = 'bg-lsc-rose',
   badge,
   className = '',
 }: QuickActionCardProps) {

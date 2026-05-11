@@ -75,7 +75,7 @@ export function ResultCard({
       className={clsx(
         'p-5 rounded-xl border border-lsc-border dark:border-earth-700 transition-all',
         'bg-lsc-white dark:bg-earth-800 hover:shadow-md hover:border-lsc-border dark:border-earth-700 dark:hover:border-earth-600',
-        'focus-within:ring-2 focus-within:ring-lsc-orange',
+        'focus-within:ring-2 focus-within:ring-lsc-rose',
         onClick && 'cursor-pointer',
         className
       )}
@@ -112,7 +112,7 @@ export function ResultCard({
 
           {/* Item Type Badge */}
           <div className="flex items-center gap-2 mt-2">
-            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light">
               <BookOpen className="w-3 h-3" aria-hidden="true" />
               {result.itemType}
             </span>
@@ -143,7 +143,7 @@ export function ResultCard({
           {/* Relevance Score */}
           <div className="text-sm">
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Match</div>
-            <div className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">
+            <div className="text-lg font-bold text-lsc-rose dark:text-lsc-rose-light">
               {result.relevanceScore}%
             </div>
           </div>

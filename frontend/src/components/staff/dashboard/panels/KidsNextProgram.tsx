@@ -57,7 +57,7 @@ export default function KidsNextProgram({ program }: Props) {
       <div className="flex items-start justify-between mb-2">
         <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Next program</p>
         {tone !== 'calm' && (
-          <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
+          <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
             {formatCountdown(program.program_date)}
           </span>
         )}

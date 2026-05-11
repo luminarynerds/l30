@@ -265,7 +265,7 @@ const StaffShelfReadingPage: React.FC = () => {
       <AdminShell
         title="Shelf Reading"
         subtitle={activeSession.name}
-        icon={<BookOpen className="w-8 h-8 text-lsc-orange" />}
+        icon={<BookOpen className="w-8 h-8 text-lsc-rose" />}
         actions={
           <button
             onClick={backToList}
@@ -328,13 +328,13 @@ const StaffShelfReadingPage: React.FC = () => {
                   placeholder="Scan barcode..."
                   autoFocus
                   autoComplete="off"
-                  className="w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange min-h-[44px]"
+                  className="w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose min-h-[44px]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={scanLoading || !barcode.trim()}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors min-h-[44px]"
               >
                 {scanLoading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <ScanLine className="w-4 h-4" />}
                 Scan
@@ -393,13 +393,13 @@ const StaffShelfReadingPage: React.FC = () => {
     <AdminShell
       title="Shelf Reading"
       subtitle="Verify items are in correct call number order"
-      icon={<BookOpen className="w-8 h-8 text-lsc-orange" />}
+      icon={<BookOpen className="w-8 h-8 text-lsc-rose" />}
       loading={sessionsLoading && sessions.length === 0}
       error={error}
       actions={
         <button
           onClick={() => setShowNewForm(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors min-h-[44px]"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors min-h-[44px]"
         >
           <Plus className="w-4 h-4" /> New Session
         </button>
@@ -448,7 +448,7 @@ const StaffShelfReadingPage: React.FC = () => {
               <button type="button" onClick={() => setShowNewForm(false)} className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors min-h-[44px]">
                 Cancel
               </button>
-              <button type="submit" className="px-4 py-2 text-sm font-medium rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors min-h-[44px]">
+              <button type="submit" className="px-4 py-2 text-sm font-medium rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors min-h-[44px]">
                 Start Session
               </button>
             </div>

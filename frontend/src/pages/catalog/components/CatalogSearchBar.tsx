@@ -37,7 +37,7 @@ function KeyboardShortcutHelp() {
         type="button"
         onClick={() => setOpen(prev => !prev)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className="flex items-center justify-center w-7 h-7 rounded-full text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors"
+        className="flex items-center justify-center w-7 h-7 rounded-full text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-rose hover:bg-lsc-rose/10 transition-colors"
         aria-label={t('catalog.keyboardShortcuts', 'Keyboard shortcuts')}
         aria-expanded={open}
       >
@@ -163,7 +163,7 @@ export default function CatalogSearchBar({
             aria-autocomplete="list"
             aria-controls="catalog-suggestions"
             aria-expanded={showSuggestions && suggestions.length > 0}
-            className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
           {searchQuery && (
             <button
@@ -191,7 +191,7 @@ export default function CatalogSearchBar({
           onClick={handleSurprise}
           disabled={surpriseLoading}
           className={clsx(
-            'px-4 py-3 min-h-[48px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium hover:border-lsc-orange/50 hover:text-lsc-orange transition-colors disabled:opacity-50 touch-manipulation flex items-center gap-2',
+            'px-4 py-3 min-h-[48px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium hover:border-lsc-rose/50 hover:text-lsc-rose transition-colors disabled:opacity-50 touch-manipulation flex items-center gap-2',
             reduceMotion && 'transition-none',
           )}
           aria-label={t('catalog.surprise.buttonAriaLabel')}

@@ -112,7 +112,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
       case 'online': case 'operational': return 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30'
       case 'degraded': return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
       case 'offline': case 'error': case 'outage': return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
-      case 'maintenance': return 'text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30'
+      case 'maintenance': return 'text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30'
       default: return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
   }
@@ -153,7 +153,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
           <div className="flex justify-end">
             <button
               onClick={() => { fetchEndpoints(); fetchSummary() }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -196,7 +196,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
             </div>
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : endpoints.length === 0 ? (
               <div className="p-8 text-center">

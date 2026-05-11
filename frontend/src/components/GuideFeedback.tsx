@@ -143,7 +143,7 @@ export default function GuideFeedback({
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder={t('components.guideFeedback.letUsKnowWhatWe')}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
             rows={3}
           />
         </div>
@@ -153,7 +153,7 @@ export default function GuideFeedback({
         <button
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
+          className="w-full px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
         >
           {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
         </button>

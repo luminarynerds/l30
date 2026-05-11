@@ -27,12 +27,12 @@ export function LearnSidebar({ isAuthenticated, hideGamification, hasEnrolledCou
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Start Learning Today</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Create a free account to enroll in courses, track your progress, and earn certificates.</p>
-          <Link to="/account" className="block w-full text-center bg-lsc-orange hover:bg-lsc-orange/90 text-white px-4 py-2.5 rounded-xl font-medium">Sign Up Free</Link>
+          <Link to="/account" className="block w-full text-center bg-lsc-rose hover:bg-lsc-rose/90 text-white px-4 py-2.5 rounded-xl font-medium">Sign Up Free</Link>
         </div>
       )}
 
       {isAuthenticated && hasEnrolledCourses && (
-        <div className="bg-gradient-to-br from-lsc-orange/5 to-lsc-brown/10 dark:from-lsc-orange/10 dark:to-lsc-brown/20 rounded-xl p-4 border border-lsc-orange/20 dark:border-lsc-orange/30">
+        <div className="bg-gradient-to-br from-lsc-rose/5 to-lsc-brown/10 dark:from-lsc-rose/10 dark:to-lsc-brown/20 rounded-xl p-4 border border-lsc-rose/20 dark:border-lsc-rose/30">
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{motivationalMessage}</p>
         </div>
       )}

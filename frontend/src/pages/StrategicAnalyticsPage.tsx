@@ -88,7 +88,7 @@ const statusColors: Record<string, { bg: string; text: string; ring: string }> =
   on_track: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-300", ring: "ring-green-300" },
   at_risk: { bg: "bg-yellow-100 dark:bg-yellow-900/30", text: "text-yellow-700 dark:text-yellow-300", ring: "ring-yellow-300" },
   delayed: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-300", ring: "ring-red-300" },
-  completed: { bg: "bg-earth-100 dark:bg-earth-800/30", text: "text-lsc-orange dark:text-lsc-orange-light", ring: "ring-lsc-orange/60" },
+  completed: { bg: "bg-earth-100 dark:bg-earth-800/30", text: "text-lsc-rose dark:text-lsc-rose-light", ring: "ring-lsc-rose/60" },
 };
 
 const statusLabels: Record<string, string> = {
@@ -135,7 +135,7 @@ function CircularProgress({ value, size = 120, strokeWidth = 10 }: { value: numb
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          className="text-lsc-orange transition-all duration-500"
+          className="text-lsc-rose transition-all duration-500"
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
@@ -160,11 +160,11 @@ function SummaryCard({
   subtitle?: string;
 }) {
   const colorClasses = {
-    orange: "bg-lsc-orange/10 text-lsc-orange",
+    orange: "bg-lsc-rose/10 text-lsc-rose",
     green: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
     yellow: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400",
     red: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
-    blue: "bg-earth-100 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light",
+    blue: "bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light",
     purple: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
   };
 
@@ -189,14 +189,14 @@ function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; 
   const entries = Object.entries(data).sort((a, b) => b[1] - a[1]);
   const max = maxValue || Math.max(...Object.values(data), 1);
   const colors = [
-    "bg-lsc-orange",
+    "bg-lsc-rose",
     "bg-earth-500",
     "bg-green-500",
     "bg-purple-500",
     "bg-pink-500",
     "bg-cyan-500",
     "bg-amber-500",
-    "bg-lsc-orange",
+    "bg-lsc-rose",
   ];
 
   return (
@@ -335,12 +335,12 @@ function ProgressLineChart({ data }: { data: { date: string; progress: number }[
             strokeWidth="1"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-lsc-orange"
+            className="text-lsc-rose"
           />
           {/* Area fill */}
           <polygon
             points={`0,${height} ${points.join(" ")} ${width},${height}`}
-            className="fill-lsc-orange/20"
+            className="fill-lsc-rose/20"
           />
           {/* Data points */}
           {data.map((d, i) => {
@@ -352,7 +352,7 @@ function ProgressLineChart({ data }: { data: { date: string; progress: number }[
                 cx={x}
                 cy={y}
                 r="1.5"
-                className="fill-lsc-orange"
+                className="fill-lsc-rose"
               />
             );
           })}
@@ -411,7 +411,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-16 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-lsc-orange rounded-full"
+                        className="h-full bg-lsc-rose rounded-full"
                         style={{ width: `${goal.progress}%` }}
                       />
                     </div>
@@ -436,7 +436,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
                 <td className="py-3 px-4 text-right">
                   <Link
                     to={`/admin/strategic?goal=${goal.id}`}
-                    className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+                    className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:underline"
                   >
                     <Edit2 className="w-4 h-4" />
                     Edit
@@ -492,7 +492,7 @@ function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-16 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${goal.progress >= 75 ? "bg-green-500" : goal.progress >= 50 ? "bg-lsc-orange" : "bg-yellow-500"}`}
+                        className={`h-full rounded-full ${goal.progress >= 75 ? "bg-green-500" : goal.progress >= 50 ? "bg-lsc-rose" : "bg-yellow-500"}`}
                         style={{ width: `${goal.progress}%` }}
                       />
                     </div>
@@ -532,8 +532,8 @@ function RecentActivityFeed({ updates }: { updates: ProgressUpdate[] }) {
           key={update.id}
           className="flex items-start gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/50"
         >
-          <div className="w-10 h-10 rounded-full bg-lsc-orange/10 flex items-center justify-center shrink-0">
-            <TrendingUp className="w-5 h-5 text-lsc-orange" />
+          <div className="w-10 h-10 rounded-full bg-lsc-rose/10 flex items-center justify-center shrink-0">
+            <TrendingUp className="w-5 h-5 text-lsc-rose" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -647,7 +647,7 @@ export default function StrategicAnalyticsPage() {
             </p>
             <Link
               to="/staff"
-              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
+              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90"
             >
               <ChevronRight className="w-5 h-5" />
               Go to Staff Dashboard
@@ -694,7 +694,7 @@ export default function StrategicAnalyticsPage() {
             <div className="flex justify-center gap-4 mt-6">
               <button
                 onClick={handleRefresh}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90"
               >
                 <RefreshCw className="w-5 h-5" />
                 Retry
@@ -745,7 +745,7 @@ export default function StrategicAnalyticsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-              <BarChart3 className="w-8 h-8 text-lsc-orange" />
+              <BarChart3 className="w-8 h-8 text-lsc-rose" />
               Strategic Analytics
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -818,7 +818,7 @@ export default function StrategicAnalyticsPage() {
           {/* Progress Over Time */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-lsc-orange" />
+              <TrendingUp className="w-5 h-5 text-lsc-rose" />
               Progress Over Time
             </h2>
             <ProgressLineChart data={[]} />
@@ -827,7 +827,7 @@ export default function StrategicAnalyticsPage() {
           {/* Goals by Status */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <Target className="w-5 h-5 text-lsc-orange" />
+              <Target className="w-5 h-5 text-lsc-rose" />
               Goals by Status
             </h2>
             <StatusDonutChart data={analytics.goals_by_status} />
@@ -836,7 +836,7 @@ export default function StrategicAnalyticsPage() {
           {/* Goals by Department */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-lsc-orange" />
+              <Building2 className="w-5 h-5 text-lsc-rose" />
               Goals by Department
             </h2>
             <HorizontalBarChart data={analytics.goals_by_department} />
@@ -845,7 +845,7 @@ export default function StrategicAnalyticsPage() {
           {/* Goals by Category */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <Users className="w-5 h-5 text-lsc-orange" />
+              <Users className="w-5 h-5 text-lsc-rose" />
               Goals by Category
             </h2>
             <HorizontalBarChart data={analytics.goals_by_category} />
@@ -878,7 +878,7 @@ export default function StrategicAnalyticsPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <Activity className="w-5 h-5 text-lsc-orange" />
+              <Activity className="w-5 h-5 text-lsc-rose" />
               Recent Activity
             </h2>
           </div>

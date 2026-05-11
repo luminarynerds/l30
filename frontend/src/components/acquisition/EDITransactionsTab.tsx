@@ -80,7 +80,7 @@ function getStatusBadgeClasses(status: EDITransactionStatus): string {
     case "failed":
       return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
     case "acknowledged":
-      return "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
+      return "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light"
     default:
       return "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-200"
   }
@@ -313,7 +313,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
         <button
           onClick={handleProcessInbound}
           disabled={processingInbound}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {processingInbound ? (
             <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
@@ -327,7 +327,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
       {/* Transactions Table */}
       {tableLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : transactions.length === 0 ? (
         <div className="text-center py-12">
@@ -422,7 +422,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                           <button
                             onClick={() => handleRetry(tx.id)}
                             disabled={retryingId === tx.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-lsc-orange border border-lsc-orange/30 rounded-xl hover:bg-lsc-orange/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-lsc-rose border border-lsc-rose/30 rounded-xl hover:bg-lsc-rose/10 disabled:opacity-50 disabled:cursor-not-allowed"
                             aria-label={`Retry transaction ${tx.id}`}
                           >
                             {retryingId === tx.id ? (
@@ -488,7 +488,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg">
             {detailLoading && !detailTransaction ? (
               <div className="flex justify-center py-16">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : detailTransaction ? (
               <>
@@ -625,7 +625,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                           onClick={() => setDetailView("parsed")}
                           className={`px-3 py-1.5 text-sm font-medium rounded-xl ${
                             detailView === "parsed"
-                              ? "bg-lsc-orange text-white"
+                              ? "bg-lsc-rose text-white"
                               : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
                           }`}
                         >
@@ -635,7 +635,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                           onClick={() => setDetailView("raw")}
                           className={`px-3 py-1.5 text-sm font-medium rounded-xl ${
                             detailView === "raw"
-                              ? "bg-lsc-orange text-white"
+                              ? "bg-lsc-rose text-white"
                               : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
                           }`}
                         >
@@ -669,7 +669,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                           handleRetry(detailTransaction.id)
                           closeDetail()
                         }}
-                        className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium"
+                        className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium"
                       >
                         <RotateCcw aria-hidden="true" className="w-4 h-4" />
                         Retry Transaction

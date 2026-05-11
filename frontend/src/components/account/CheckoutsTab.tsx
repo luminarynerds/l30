@@ -115,7 +115,7 @@ export function CheckoutsTab({
                     <button
                       onClick={() => onRenew(item.data.id)}
                       disabled={renewingId === item.data.id}
-                      className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                      className="ml-4 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                     >
                       {renewingId === item.data.id ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

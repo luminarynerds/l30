@@ -201,7 +201,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -228,7 +228,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 if (viewMode === "works") fetchWorks()
                 else if (viewMode === "instances") fetchInstances()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -328,7 +328,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                     onClick={() => setViewMode("works")}
                     className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-left"
                   >
-                    <Book className="w-8 h-8 text-lsc-orange mb-2" />
+                    <Book className="w-8 h-8 text-lsc-rose mb-2" />
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">Browse Works</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Search and manage BIBFRAME works
@@ -338,7 +338,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                     onClick={() => setViewMode("import")}
                     className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-left"
                   >
-                    <Upload className="w-8 h-8 text-lsc-orange mb-2" />
+                    <Upload className="w-8 h-8 text-lsc-rose mb-2" />
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">Import Records</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Import from Library of Congress
@@ -348,7 +348,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                     onClick={() => navigate("/staff/sparql")}
                     className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-left"
                   >
-                    <Code className="w-8 h-8 text-lsc-orange mb-2" />
+                    <Code className="w-8 h-8 text-lsc-rose mb-2" />
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">SPARQL Query</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Query linked data with SPARQL
@@ -376,7 +376,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                  className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
                 >
                   Search
                 </button>
@@ -386,7 +386,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 {isLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                   </div>
                 ) : works.length === 0 ? (
                   <div className="p-8 text-center">
@@ -446,14 +446,14 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleExportRdf("jsonld")}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
                       >
                         <Download className="w-4 h-4" />
                         JSON-LD
                       </button>
                       <button
                         onClick={() => handleExportRdf("turtle")}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
                       >
                         <Download className="w-4 h-4" />
                         Turtle
@@ -519,7 +519,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 </p>
                 <button
                   onClick={() => navigate("/staff/cataloging")}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
                 >
                   <ExternalLink className="w-4 h-4" />
                   Go to Cataloging

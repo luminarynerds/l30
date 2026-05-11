@@ -53,7 +53,7 @@ function getTransactionIcon(type: TransactionType) {
     case "charge":
       return <ArrowUpRight className="w-4 h-4 text-red-600 dark:text-red-400" />
     case "refund":
-      return <Undo2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+      return <Undo2 className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
     case "adjustment":
       return <RefreshCcw className="w-4 h-4 text-amber-600 dark:text-amber-400" />
   }
@@ -63,7 +63,7 @@ function getTransactionBadge(type: TransactionType) {
   const classes: Record<TransactionType, string> = {
     deposit: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
     charge: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-    refund: "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light",
+    refund: "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light",
     adjustment: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
   }
   return classes[type]
@@ -190,7 +190,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -206,7 +206,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-xl p-4 border border-lsc-border dark:border-earth-600">
           <div className="flex items-center gap-2 mb-1">
-            <Wallet className="w-4 h-4 text-lsc-orange" />
+            <Wallet className="w-4 h-4 text-lsc-rose" />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Current Balance</span>
           </div>
           <p className={`text-2xl font-bold ${balance > 0 ? "text-green-700 dark:text-green-400" : balance < 0 ? "text-red-700 dark:text-red-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
@@ -249,7 +249,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
         </button>
         <button
           onClick={() => setShowRefundModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
         >
           <Undo2 className="w-4 h-4" />
           Issue Refund
@@ -429,7 +429,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                       onClick={() => setDepositMethod(method.value)}
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm transition-colors ${
                         depositMethod === method.value
-                          ? "border-lsc-orange bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light"
+                          ? "border-lsc-rose bg-lsc-rose/10 text-lsc-rose dark:text-lsc-rose-light"
                           : "border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
                       }`}
                     >
@@ -481,7 +481,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
             <div className="p-6 border-b border-lsc-border dark:border-earth-700">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <Undo2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <Undo2 className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                 Issue Refund
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
@@ -548,7 +548,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                 <button
                   type="submit"
                   disabled={isRefunding}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg disabled:opacity-50"
                 >
                   {isRefunding && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Refund

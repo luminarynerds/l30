@@ -58,7 +58,7 @@ export function SettingsTab() {
     setTimeout(() => setActionMsg(''), 3000)
   }
 
-  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" /></div>
 
   return (
     <div className="space-y-6">
@@ -114,7 +114,7 @@ export function SettingsTab() {
               className="text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 w-48" />
           </div>
           <button onClick={handleBatchProcess}
-            className="px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2">
+            className="px-4 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 flex items-center gap-2">
             <Zap className="w-4 h-4" /> Process Batch
           </button>
         </div>

@@ -94,7 +94,7 @@ function GenreCard({ genre, expanded, onToggle }: {
         aria-controls={`genre-details-${genre.id}`}
       >
         <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <Icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <Icon className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -118,7 +118,7 @@ function GenreCard({ genre, expanded, onToggle }: {
             <ul className="space-y-2">
               {genre.sampleTitles.map((title, idx) => (
                 <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <BookOpen className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{title}</span>
                 </li>
               ))}
@@ -127,7 +127,7 @@ function GenreCard({ genre, expanded, onToggle }: {
               href={`https://www.gutenberg.org/ebooks/bookshelf/${genre.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-4 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="inline-flex items-center gap-2 mt-4 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
             >
               Browse {genre.name} on Gutenberg
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -221,7 +221,7 @@ export default function GutenbergPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-start gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Library className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Library className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             </div>
             <div className="flex-1">
               <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -242,7 +242,7 @@ export default function GutenbergPage(): React.ReactElement {
                   key={stat.label}
                   className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4 text-center"
                 >
-                  <Icon className="w-6 h-6 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-2" aria-hidden="true" />
+                  <Icon className="w-6 h-6 mx-auto text-lsc-rose dark:text-lsc-rose-light mb-2" aria-hidden="true" />
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stat.value}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
                 </div>
@@ -323,7 +323,7 @@ export default function GutenbergPage(): React.ReactElement {
             {isFeatureEnabled('makerspace_enabled') && (
               <Link
                 to="/makerspace"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
               >
                 <Hammer className="w-4 h-4" aria-hidden="true" />
                 Explore MakerSpace 3.0
@@ -332,7 +332,7 @@ export default function GutenbergPage(): React.ReactElement {
             )}
             <Link
               to="/digital"
-              className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
             >
               View all digital resources
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -358,12 +358,12 @@ export default function GutenbergPage(): React.ReactElement {
                   aria-label={t('aria.gutenberg.searchProjectGutenberg')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               <button
                 type="submit"
-                className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+                className="px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose dark:focus:ring-offset-earth-800"
               >
                 Search
               </button>
@@ -382,7 +382,7 @@ export default function GutenbergPage(): React.ReactElement {
             </h2>
             <div className="grid md:grid-cols-3 gap-6">
               <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-lsc-orange text-white flex items-center justify-center flex-shrink-0 font-bold">
+                <div className="w-8 h-8 rounded-full bg-lsc-rose text-white flex items-center justify-center flex-shrink-0 font-bold">
                   1
                 </div>
                 <div>
@@ -393,7 +393,7 @@ export default function GutenbergPage(): React.ReactElement {
                 </div>
               </div>
               <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-lsc-orange text-white flex items-center justify-center flex-shrink-0 font-bold">
+                <div className="w-8 h-8 rounded-full bg-lsc-rose text-white flex items-center justify-center flex-shrink-0 font-bold">
                   2
                 </div>
                 <div>
@@ -404,7 +404,7 @@ export default function GutenbergPage(): React.ReactElement {
                 </div>
               </div>
               <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-lsc-orange text-white flex items-center justify-center flex-shrink-0 font-bold">
+                <div className="w-8 h-8 rounded-full bg-lsc-rose text-white flex items-center justify-center flex-shrink-0 font-bold">
                   3
                 </div>
                 <div>
@@ -421,7 +421,7 @@ export default function GutenbergPage(): React.ReactElement {
         {/* Browse by Genre */}
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <Filter className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Filter className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Browse by Genre
             </h2>
@@ -453,7 +453,7 @@ export default function GutenbergPage(): React.ReactElement {
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
-              <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Sparkles className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Top 100</p>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Most downloaded books</p>
@@ -465,7 +465,7 @@ export default function GutenbergPage(): React.ReactElement {
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
-              <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Clock className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">New Arrivals</p>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Recently added books</p>
@@ -477,7 +477,7 @@ export default function GutenbergPage(): React.ReactElement {
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
-              <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Users className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">By Author</p>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.browseAZByAuthor')}</p>
@@ -489,7 +489,7 @@ export default function GutenbergPage(): React.ReactElement {
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
-              <Globe className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Globe className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">By Language</p>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books in 60+ languages</p>
@@ -522,11 +522,11 @@ export default function GutenbergPage(): React.ReactElement {
                 rel="noopener noreferrer"
                 className="group p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
               >
-                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">
                   {book.title}
                 </h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{book.author}</p>
-                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-2 italic">{book.why}</p>
+                <p className="text-xs text-lsc-rose dark:text-lsc-rose-light mt-2 italic">{book.why}</p>
               </a>
             ))}
           </div>
@@ -536,8 +536,8 @@ export default function GutenbergPage(): React.ReactElement {
         <section>
           <div className="bg-gradient-to-br from-lsc-cream to-lsc-white dark:from-earth-800 dark:to-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-3 mb-2">
-              <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg flex-shrink-0">
-                <PenLine className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <div className="p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-lg flex-shrink-0">
+                <PenLine className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               </div>
               <div>
                 <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -566,21 +566,21 @@ export default function GutenbergPage(): React.ReactElement {
               </div>
               <div className="space-y-3">
                 <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                  <PenLine className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <PenLine className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Staff-Vetted Titles</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.everyIndieBookIsReviewed')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                  <Heart className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <Heart className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Support Real Authors</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.yourReadsDirectlySupportIndependent')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                  <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <Sparkles className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Fresh Voices</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.discoverGenresPerspectivesAndStories')}</p>
@@ -593,7 +593,7 @@ export default function GutenbergPage(): React.ReactElement {
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
                 <Link
                   to="/indie/discover"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
                 >
                   <PenLine className="w-4 h-4" aria-hidden="true" />
                   Browse Indie Authors
@@ -601,7 +601,7 @@ export default function GutenbergPage(): React.ReactElement {
                 </Link>
                 <Link
                   to="/indie"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
                 >
                   View full indie catalog
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -623,49 +623,49 @@ export default function GutenbergPage(): React.ReactElement {
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
-                  <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                  <Library className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Project Gutenberg</h3>
                 </div>
                 <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">FREE FOREVER</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
-                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Download className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>70,000+ classic eBooks you own forever</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Download className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.noWaitlistsNoDueDates')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Download className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.perfectForClassicsAndSchool')}</span>
                   </li>
                 </ul>
               </div>
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
-                  <PenLine className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                  <PenLine className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Indie Authors</h3>
                 </div>
                 <p className="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-2">STAFF-VETTED</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
-                    <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <PenLine className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.freshTitlesFromIndependentWriters')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <PenLine className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.everyBookReviewedByLibrary')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <PenLine className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.supportAuthorsDirectlyNotMiddlemen')}</span>
                   </li>
                 </ul>
                 {isFeatureEnabled('indie_platform_enabled') && (
                   <Link
                     to="/indie/discover"
-                    className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                    className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
                   >
                     Browse indie catalog
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -674,49 +674,49 @@ export default function GutenbergPage(): React.ReactElement {
               </div>
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
-                  <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                  <BookOpen className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Palace Project</h3>
                 </div>
                 <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">{t('gutenberg.freeAmpOpenSource')}</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
-                    <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <BookOpen className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>eBooks and audiobooks, built by libraries</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <BookOpen className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.noWaitlistsInstantBorrowing')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <BookOpen className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.noCorporateMiddlemenOrTracking')}</span>
                   </li>
                 </ul>
               </div>
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
-                  <Hammer className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                  <Hammer className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">MakerSpace 3.0</h3>
                 </div>
-                <p className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light mb-2">{t('gutenberg.whereTheMoneyGoes')}</p>
+                <p className="text-xs font-semibold text-lsc-rose dark:text-lsc-rose-light mb-2">{t('gutenberg.whereTheMoneyGoes')}</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
-                    <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Hammer className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>3D printing, laser cutting, electronics</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Hammer className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.mediaStudioAndRecording')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Hammer className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>Workshops and training</span>
                   </li>
                 </ul>
                 {isFeatureEnabled('makerspace_enabled') && (
                   <Link
                     to="/makerspace"
-                    className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                    className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
                   >
                     Explore MakerSpace 3.0
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -755,7 +755,7 @@ export default function GutenbergPage(): React.ReactElement {
             href="https://www.gutenberg.org/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-lsc-dark"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose dark:focus:ring-offset-lsc-dark"
           >
             <Library className="w-5 h-5" aria-hidden="true" />
             Visit Project Gutenberg

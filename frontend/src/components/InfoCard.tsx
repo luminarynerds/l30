@@ -83,7 +83,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, close
           <p>
             {branding.phone && <a
               href={`tel:${branding.phone.replace(/\D/g, '')}`}
-              className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
+              className="text-lsc-rose dark:text-lsc-rose-light font-bold hover:underline decoration-2"
             >
               {t('home.location.phone')}
             </a>}
@@ -91,7 +91,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, close
           <p>
             <a
               href={`mailto:${branding.contact_email}`}
-              className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
+              className="text-lsc-rose dark:text-lsc-rose-light font-bold hover:underline decoration-2"
             >
               {t('home.location.email')}
             </a>

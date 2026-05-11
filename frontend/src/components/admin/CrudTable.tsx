@@ -42,8 +42,8 @@ const ALIGN_CLASSES: Record<NonNullable<CrudTableColumn<unknown>['align']>, stri
 }
 
 const ACTION_TONE: Record<NonNullable<CrudTableAction<unknown>['tone']>, string> = {
-  default: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange',
-  primary: 'text-lsc-orange hover:text-lsc-orange/80',
+  default: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose',
+  primary: 'text-lsc-rose hover:text-lsc-rose/80',
   danger: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600',
 }
 
@@ -61,7 +61,7 @@ export function CrudTable<T>({
     return (
       <div className="flex justify-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
         <RefreshCw
-          className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
+          className="h-8 w-8 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-spin"
           aria-hidden="true"
         />
       </div>

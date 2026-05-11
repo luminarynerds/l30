@@ -105,7 +105,7 @@ export default function AdminAudiobooksPage() {
     <AdminShell
       title="Audiobook Management"
       subtitle="Monitor performance, manage content, and review statistics"
-      icon={<Music className="w-7 h-7 text-lsc-orange" />}
+      icon={<Music className="w-7 h-7 text-lsc-rose" />}
       loading={isLoading}
     >
       <div className="space-y-8">
@@ -118,25 +118,25 @@ export default function AdminAudiobooksPage() {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <StatCard
-                icon={<Music className="w-5 h-5 text-lsc-orange" />}
+                icon={<Music className="w-5 h-5 text-lsc-rose" />}
                 label="Total Audiobooks"
                 value={stats.total_audiobooks}
                 subtext={`${stats.published_audiobooks} published`}
               />
               <StatCard
-                icon={<Clock className="w-5 h-5 text-lsc-orange" />}
+                icon={<Clock className="w-5 h-5 text-lsc-rose" />}
                 label="Pending Review"
                 value={stats.pending_review}
                 subtext="Awaiting approval"
               />
               <StatCard
-                icon={<Users className="w-5 h-5 text-lsc-orange" />}
+                icon={<Users className="w-5 h-5 text-lsc-rose" />}
                 label="Total Borrows"
                 value={stats.total_borrows}
                 subtext={`${stats.active_borrows} active now`}
               />
               <StatCard
-                icon={<Award className="w-5 h-5 text-lsc-orange" />}
+                icon={<Award className="w-5 h-5 text-lsc-rose" />}
                 label="Avg Rating"
                 value={stats.avg_rating?.toFixed(1) || '-'}
                 subtext="Community feedback"
@@ -150,19 +150,19 @@ export default function AdminAudiobooksPage() {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <StatCard
-                icon={<TrendingUp className="w-5 h-5 text-lsc-orange" />}
+                icon={<TrendingUp className="w-5 h-5 text-lsc-rose" />}
                 label="Total Listeners"
                 value={stats.total_listeners}
                 trend={{ value: 12, isPositive: true }}
               />
               <StatCard
-                icon={<Heart className="w-5 h-5 text-lsc-orange" />}
+                icon={<Heart className="w-5 h-5 text-lsc-rose" />}
                 label="Hours Listened"
                 value={(stats.total_hours_listened / 1000).toFixed(1) + 'k'}
                 subtext="Total across platform"
               />
               <StatCard
-                icon={<Download className="w-5 h-5 text-lsc-orange" />}
+                icon={<Download className="w-5 h-5 text-lsc-rose" />}
                 label="Revenue Generated"
                 value={`$${stats.revenue_generated.toFixed(2)}`}
                 subtext="Author earnings paid"
@@ -242,7 +242,7 @@ export default function AdminAudiobooksPage() {
                       {audiobook.average_rating ? audiobook.average_rating.toFixed(1) : '-'} ({audiobook.rating_count})
                     </td>
                     <td className="py-4 px-4">
-                      <a href={`/admin/audiobooks/${audiobook.id}`} className="text-lsc-orange hover:underline text-sm font-medium">
+                      <a href={`/admin/audiobooks/${audiobook.id}`} className="text-lsc-rose hover:underline text-sm font-medium">
                         View
                       </a>
                     </td>

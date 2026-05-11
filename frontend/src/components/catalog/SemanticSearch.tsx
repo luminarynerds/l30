@@ -65,8 +65,8 @@ function ConfidenceBadge({ confidence }: { confidence: string }) {
 function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
     semantic: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-    keyword: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
-    both: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
+    keyword: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
+    both: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
   }
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bgMap[matchType] || 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
@@ -221,7 +221,7 @@ function SimilarAuthorCard({ author }: { author: SimilarAuthor }) {
           {author.shared_subjects.length > 0 && (
             <div className="mt-2">
               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Shared topics: </span>
-              <span className="text-xs text-lsc-orange">
+              <span className="text-xs text-lsc-rose">
                 {author.shared_subjects.slice(0, 4).join(', ')}
               </span>
             </div>
@@ -506,7 +506,7 @@ export function SemanticSearch() {
                   : 'Search by title, author, or topic...'
               }
               aria-label={mode === 'semantic' ? 'AI semantic search' : 'Hybrid search'}
-              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
             />
           )}
           {mode === 'similar-authors' && (
@@ -517,7 +517,7 @@ export function SemanticSearch() {
               onKeyDown={handleKeyDown}
               placeholder='Author name, e.g. "Isaac Asimov"'
               aria-label={t('aria.catalog.authorNameSearch')}
-              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
             />
           )}
           {mode === 'hidden-gems' && (
@@ -528,7 +528,7 @@ export function SemanticSearch() {
               onKeyDown={handleKeyDown}
               placeholder='Filter by subject, e.g. "science fiction" (or leave blank for all)'
               aria-label={t('aria.catalog.hiddenGemsSubjectFilter')}
-              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose bg-lsc-white dark:bg-earth-800 dark:border-earth-700 dark:text-lsc-cream text-sm"
             />
           )}
           <Button variant="primary"

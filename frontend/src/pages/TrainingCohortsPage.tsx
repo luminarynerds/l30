@@ -174,7 +174,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
     const colors: Record<string, string> = {
       planned: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     }
     return colors[status] || colors.planned
@@ -188,14 +188,14 @@ export default function TrainingCohortsPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-              <Users className="w-8 h-8 text-lsc-orange" />
+              <Users className="w-8 h-8 text-lsc-rose" />
               Training Cohorts
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('trainingCohorts.manageStaffTrainingGroupsAnd')}</p>
           </div>
           <button
             onClick={() => { resetForm(); setEditingCohort(null); setShowModal(true) }}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90"
           >
             <Plus className="w-4 h-4" />
             New Cohort
@@ -222,7 +222,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
           <div className="lg:col-span-1">
             {isLoading ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : (
               <div className="space-y-3">
@@ -232,8 +232,8 @@ export default function TrainingCohortsPage(): React.ReactElement {
                     onClick={() => setSelectedCohort(cohort)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedCohort(cohort))(); } }}
                     className={`bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border p-4 cursor-pointer transition-all ${
                       selectedCohort?.id === cohort.id
-                        ? 'border-lsc-orange ring-2 ring-lsc-orange/20'
-                        : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                        ? 'border-lsc-rose ring-2 ring-lsc-rose/20'
+                        : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
                     }`}
                   >
                     <div className="flex items-start justify-between">
@@ -273,7 +273,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700">
                 {loadingDetail ? (
                   <div className="flex items-center justify-center h-64">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                   </div>
                 ) : cohortDetail ? (
                   <>
@@ -316,7 +316,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                     <div className="p-6 border-b border-lsc-border dark:border-earth-700">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                          <Users className="w-5 h-5 text-lsc-orange" />
+                          <Users className="w-5 h-5 text-lsc-rose" />
                           Members ({cohortDetail.members.length})
                         </h3>
                         <button
@@ -345,7 +345,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                                 </span>
                                 <div className="w-16 bg-earth-200 dark:bg-earth-600 rounded-full h-2">
                                   <div
-                                    className="bg-lsc-orange h-2 rounded-full"
+                                    className="bg-lsc-rose h-2 rounded-full"
                                     style={{ width: `${member.progress_percentage}%` }}
                                   />
                                 </div>
@@ -369,7 +369,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                     <div className="p-6">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                          <GraduationCap className="w-5 h-5 text-lsc-orange" />
+                          <GraduationCap className="w-5 h-5 text-lsc-rose" />
                           Assigned Training ({cohortDetail.trainings.length})
                         </h3>
                       </div>
@@ -493,7 +493,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                 <button
                   onClick={handleSubmit}
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -546,7 +546,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                     data: { user_id: parseInt(newMemberUserId), role: newMemberRole }
                   })}
                   disabled={addMemberMutation.isPending || !newMemberUserId}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
                 >
                   {addMemberMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add'}
                 </button>

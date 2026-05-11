@@ -111,14 +111,14 @@ const stepTypeIcons: Record<string, typeof Zap> = {
 }
 
 const stepTypeColors: Record<string, string> = {
-  action: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  action: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
   condition: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   delay: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
   notification: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
 }
 
 const statusColors: Record<string, string> = {
-  running: 'text-lsc-orange dark:text-lsc-orange-light',
+  running: 'text-lsc-rose dark:text-lsc-rose-light',
   completed: 'text-green-600 dark:text-green-400',
   failed: 'text-red-600 dark:text-red-400',
   cancelled: 'text-lsc-dark/70 dark:text-lsc-cream/70',
@@ -156,7 +156,7 @@ function StatusBadge({ status }: { status: string }) {
 function TriggerBadge({ trigger }: { trigger: string }) {
   const colors: Record<string, string> = {
     event: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
-    schedule: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
+    schedule: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
     manual: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300',
   }
   return (
@@ -258,7 +258,7 @@ function WorkflowDetail({
           </button>
           <button
             onClick={onRun}
-            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
           >
             <Play className="w-3.5 h-3.5 inline mr-1" />
             Run Now
@@ -270,10 +270,10 @@ function WorkflowDetail({
       {previewData && previewData.estimated_affected_items > 0 && (
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
           <div className="flex items-center gap-2">
-            <Eye className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">Live Preview</span>
+            <Eye className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
+            <span className="text-sm font-medium text-earth-800 dark:text-lsc-rose-light/80">Live Preview</span>
           </div>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
+          <p className="text-sm text-lsc-rose dark:text-lsc-rose-light mt-1">
             If this workflow ran today, it would affect{' '}
             <strong>{previewData.estimated_affected_items} items</strong>.{' '}
             {previewData.description}

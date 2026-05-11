@@ -65,7 +65,7 @@ function getStatusColor(status: Submission['status']): string {
     case 'pending':
       return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
     case 'archived':
-      return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
+      return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light'
     default:
       return 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-300'
   }
@@ -169,7 +169,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Archive aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <Archive aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -187,13 +187,13 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
         {/* Info Banner */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
-            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-1">{t('youthCommunityArchives.helpPreserveOurHistory')}</h3>
-              <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
+              <p className="text-earth-800 dark:text-lsc-rose-light text-sm mb-3">
                 Do you have photographs, documents, or recordings that tell the story of our community? We'd love to include them in our digital archives!
               </p>
-              <p className="text-earth-800 dark:text-lsc-orange-light text-sm">
+              <p className="text-earth-800 dark:text-lsc-rose-light text-sm">
                 All submissions are reviewed by our archivists and made available to the public with proper attribution.
               </p>
             </div>
@@ -232,7 +232,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                     placeholder={t('placeholder.youthCommunityArchives.searchArchives')} aria-label={t('aria.youthCommunityArchives.searchArchives')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
               </div>
@@ -247,7 +247,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                     className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="p-3 bg-lsc-cream dark:bg-earth-800/50 rounded-lg text-lsc-orange dark:text-lsc-orange-light flex-shrink-0">
+                      <div className="p-3 bg-lsc-cream dark:bg-earth-800/50 rounded-lg text-lsc-rose dark:text-lsc-rose-light flex-shrink-0">
                         {getTypeIcon(submission.type)}
                       </div>
 
@@ -310,7 +310,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 max-w-2xl w-full">
               <div className="text-center mb-6">
                 <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/50 rounded-xl mb-4">
-                  <Archive aria-hidden="true" className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" />
+                  <Archive aria-hidden="true" className="w-10 h-10 text-lsc-rose dark:text-lsc-rose-light" />
                 </div>
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
                   Contribute to Our Archives
@@ -327,17 +327,17 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
               <div className="space-y-3 mb-6 pl-1">
                 <div className="flex items-center gap-3">
-                  <Mail aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
-                  <a href="mailto:localhistory@littleschittcreeklibrary.org" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">
+                  <Mail aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
+                  <a href="mailto:localhistory@littleschittcreeklibrary.org" className="text-lsc-rose dark:text-lsc-rose-light hover:underline">
                     localhistory@littleschittcreeklibrary.org
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+                  <Phone aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">(555) 123-4567</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Archive aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+                  <Archive aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Main Branch, Local History Room (2nd floor)</span>
                 </div>
               </div>
@@ -346,19 +346,19 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2">What we accept:</h3>
                 <ul className="space-y-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                   <li className="flex items-start gap-2">
-                    <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">&#8226;</span>
+                    <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&#8226;</span>
                     Photographs and postcards (originals or high-quality scans)
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">&#8226;</span>
+                    <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&#8226;</span>
                     Letters, diaries, and documents
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">&#8226;</span>
+                    <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&#8226;</span>
                     Audio and video recordings
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">&#8226;</span>
+                    <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&#8226;</span>
                     Maps, blueprints, and newspapers
                   </li>
                 </ul>
@@ -388,7 +388,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{resource.title}</h3>
-                      <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light bg-lsc-cream dark:bg-earth-800/50 px-2 py-1 rounded inline-block mt-2">
+                      <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light bg-lsc-cream dark:bg-earth-800/50 px-2 py-1 rounded inline-block mt-2">
                         {resource.type}
                       </span>
                     </div>
@@ -398,7 +398,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
                   <a
                     href={resource.link}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
                   >
                     <span>Access</span>
                     <ExternalLink aria-hidden="true" className="w-4 h-4" />
@@ -412,19 +412,19 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">{t('youthCommunityArchives.gettingStartedWithGenealogy')}</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
-                  <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">1.</span>
+                  <span className="text-lsc-rose dark:text-lsc-rose-light font-bold flex-shrink-0">1.</span>
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthCommunityArchives.startWithWhatYouKnow')}</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">2.</span>
+                  <span className="text-lsc-rose dark:text-lsc-rose-light font-bold flex-shrink-0">2.</span>
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthCommunityArchives.organizeYourFindingsInA')}</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">3.</span>
+                  <span className="text-lsc-rose dark:text-lsc-rose-light font-bold flex-shrink-0">3.</span>
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthCommunityArchives.searchPrimarySourcesLikeCensus')}</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">4.</span>
+                  <span className="text-lsc-rose dark:text-lsc-rose-light font-bold flex-shrink-0">4.</span>
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthCommunityArchives.connectWithOtherResearchersAnd')}</span>
                 </li>
               </ul>

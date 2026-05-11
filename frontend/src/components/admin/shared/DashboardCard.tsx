@@ -23,7 +23,7 @@ export function DashboardCard({ id, icon, title, description, statusItems, onCli
   return (
     <button
       onClick={() => onClick(id)}
-      className="w-full text-left bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 hover:border-lsc-orange/50 dark:hover:border-lsc-orange/50 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 focus:ring-offset-2 dark:focus:ring-offset-earth-900 group"
+      className="w-full text-left bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 hover:border-lsc-rose/50 dark:hover:border-lsc-rose/50 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose/50 focus:ring-offset-2 dark:focus:ring-offset-earth-900 group"
       aria-label={`${title}. ${description}. Click to configure.`}
     >
       <div className="flex items-start justify-between mb-3">
@@ -34,7 +34,7 @@ export function DashboardCard({ id, icon, title, description, statusItems, onCli
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
         </div>
         <ChevronRight
-          className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors flex-shrink-0 mt-1"
+          className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-rose transition-colors flex-shrink-0 mt-1"
           aria-hidden="true"
         />
       </div>

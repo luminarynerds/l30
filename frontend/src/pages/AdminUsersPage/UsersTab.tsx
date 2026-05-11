@@ -70,7 +70,7 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
             aria-label={t('admin.adminUsers.searchByEmailOrName2')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-12 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
 
@@ -98,7 +98,7 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
         {/* Add User Button */}
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap"
+          className="flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap"
         >
           <Plus className="w-5 h-5" />
           <span className="hidden sm:inline">Add User</span>

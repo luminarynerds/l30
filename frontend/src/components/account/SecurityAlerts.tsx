@@ -78,7 +78,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
             onClick={() => handleToggle('new_login', !newLogin)}
             disabled={saving}
             className={`relative w-11 h-6 rounded-full transition-colors ${
-              newLogin ? 'bg-lsc-orange' : 'bg-earth-300 dark:bg-earth-600'
+              newLogin ? 'bg-lsc-rose' : 'bg-earth-300 dark:bg-earth-600'
             }`}
           >
             <span
@@ -108,7 +108,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
             onClick={() => handleToggle('changes', !changes)}
             disabled={saving}
             className={`relative w-11 h-6 rounded-full transition-colors ${
-              changes ? 'bg-lsc-orange' : 'bg-earth-300 dark:bg-earth-600'
+              changes ? 'bg-lsc-rose' : 'bg-earth-300 dark:bg-earth-600'
             }`}
           >
             <span

@@ -330,7 +330,7 @@ export default function PrintableCalendar({
           {/* Modal header */}
           <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between z-10 no-print">
             <div className="flex items-center gap-3">
-              <Calendar className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Calendar className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               <h2 id="print-dialog-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Print Monthly Calendar
               </h2>
@@ -338,14 +338,14 @@ export default function PrintableCalendar({
             <div className="flex items-center gap-2">
               <button
                 onClick={handlePrint}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
                 Print
               </button>
               <button
                 onClick={onClose}
-                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 aria-label={t('aria.printableCalendar.closePrintPreview')}
               >
                 <X className="w-5 h-5" />
@@ -386,7 +386,7 @@ export default function PrintableCalendar({
 
             {/* Detailed event list */}
             <div className="print-list-section mt-8">
-              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream border-b-2 border-lsc-orange pb-2 mb-4 print:text-black print:border-black">
+              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream border-b-2 border-lsc-rose pb-2 mb-4 print:text-black print:border-black">
                 Event Details
               </h2>
               {sortedEvents.length === 0 ? (
@@ -400,7 +400,7 @@ export default function PrintableCalendar({
                       key={event.id}
                       className="print-list-item border-b border-lsc-border dark:border-earth-700 pb-4 last:border-b-0 print:border-lsc-border"
                     >
-                      <div className="print-list-date text-sm text-lsc-orange dark:text-lsc-orange-light font-semibold print:text-earth-700">
+                      <div className="print-list-date text-sm text-lsc-rose dark:text-lsc-rose-light font-semibold print:text-earth-700">
                         {formatDate(event.start_time)}
                       </div>
                       <div className="print-list-title text-lg font-semibold text-lsc-dark dark:text-lsc-cream print:text-black">
@@ -433,7 +433,7 @@ export default function PrintableCalendar({
                         </p>
                       )}
                       {event.registration_required && (
-                        <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-2 font-medium print:text-earth-800">
+                        <p className="text-sm text-lsc-rose dark:text-lsc-rose-light mt-2 font-medium print:text-earth-800">
                           Registration required
                           {event.max_attendees && ` (${event.max_attendees} spots)`}
                         </p>

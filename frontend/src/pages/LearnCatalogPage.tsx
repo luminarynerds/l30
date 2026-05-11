@@ -31,8 +31,8 @@ type TimeFilter = 'all' | 'short' | 'medium' | 'long';
 type ContentTypeFilter = 'all' | 'article' | 'video' | 'quiz' | 'mixed';
 
 const ACCESS_BADGES = {
-  patron: { label: 'Public', icon: Users, color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light' },
-  staff: { label: 'Staff Only', icon: Briefcase, color: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light' },
+  patron: { label: 'Public', icon: Users, color: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light' },
+  staff: { label: 'Staff Only', icon: Briefcase, color: 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light' },
   admin: { label: 'Admin Only', icon: Shield, color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
 };
 
@@ -127,9 +127,9 @@ export default function LearnCatalogPage() {
 
         {/* Registration prompt for unauthenticated users */}
         {!isAuthenticated && (
-          <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 border border-lsc-rose/30 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
+              <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-rose flex-shrink-0" />
               <p className="text-lsc-dark dark:text-lsc-cream">
                 <span className="font-medium">Ready to start learning?</span>{' '}
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Register for free to enroll in courses and track your progress.</span>
@@ -137,7 +137,7 @@ export default function LearnCatalogPage() {
             </div>
             <Link
               to="/account"
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
             >
               Sign Up Free
             </Link>
@@ -154,7 +154,7 @@ export default function LearnCatalogPage() {
               onClick={() => setShowFilters(!showFilters)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium transition-colors ${
                 showFilters || activeFilterCount > 0
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
               }`}
               aria-expanded={showFilters}
@@ -163,7 +163,7 @@ export default function LearnCatalogPage() {
               <Filter className="w-5 h-5" />
               <span className="hidden sm:inline">Filters</span>
               {activeFilterCount > 0 && (
-                <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-lsc-white dark:bg-earth-800 text-lsc-orange rounded-full">
+                <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-lsc-white dark:bg-earth-800 text-lsc-rose rounded-full">
                   {activeFilterCount}
                 </span>
               )}
@@ -179,7 +179,7 @@ export default function LearnCatalogPage() {
               {activeFilterCount > 0 && (
                 <button
                   onClick={clearFilters}
-                  className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80"
+                  className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose/80"
                 >
                   <X className="w-4 h-4" />
                   Clear all
@@ -200,7 +200,7 @@ export default function LearnCatalogPage() {
                       onClick={() => setDifficultyFilter(option.value)}
                       className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         difficultyFilter === option.value
-                          ? 'bg-lsc-orange text-white'
+                          ? 'bg-lsc-rose text-white'
                           : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
                       }`}
                     >
@@ -223,7 +223,7 @@ export default function LearnCatalogPage() {
                       onClick={() => setTimeFilter(option.value)}
                       className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         timeFilter === option.value
-                          ? 'bg-lsc-orange text-white'
+                          ? 'bg-lsc-rose text-white'
                           : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
                       }`}
                     >
@@ -246,7 +246,7 @@ export default function LearnCatalogPage() {
                       onClick={() => setContentTypeFilter(option.value)}
                       className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         contentTypeFilter === option.value
-                          ? 'bg-lsc-orange text-white'
+                          ? 'bg-lsc-rose text-white'
                           : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
                       }`}
                     >
@@ -265,19 +265,19 @@ export default function LearnCatalogPage() {
           <div className="flex flex-wrap items-center gap-2 mb-4">
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active filters:</span>
             {difficultyFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-rose/10 text-lsc-rose rounded-full text-sm">
                 {DIFFICULTY_OPTIONS.find(o => o.value === difficultyFilter)?.label}
                 <button onClick={() => setDifficultyFilter('all')} aria-label={t('aria.learnCatalog.removeDifficultyFilter')}><X className="w-3 h-3" /></button>
               </span>
             )}
             {timeFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-rose/10 text-lsc-rose rounded-full text-sm">
                 {TIME_OPTIONS.find(o => o.value === timeFilter)?.label}
                 <button onClick={() => setTimeFilter('all')} aria-label={t('aria.learnCatalog.removeTimeFilter')}><X className="w-3 h-3" /></button>
               </span>
             )}
             {contentTypeFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-rose/10 text-lsc-rose rounded-full text-sm">
                 {CONTENT_TYPE_OPTIONS.find(o => o.value === contentTypeFilter)?.label}
                 <button onClick={() => setContentTypeFilter('all')} aria-label={t('aria.learnCatalog.removeContentTypeFilter')}><X className="w-3 h-3" /></button>
               </span>
@@ -303,7 +303,7 @@ export default function LearnCatalogPage() {
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">No courses found</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Try adjusting your filters or search term.</p>
             {activeFilterCount > 0 && (
-              <button onClick={clearFilters} className="text-lsc-orange hover:underline">
+              <button onClick={clearFilters} className="text-lsc-rose hover:underline">
                 Clear all filters
               </button>
             )}
@@ -329,7 +329,7 @@ export default function LearnCatalogPage() {
                     )}
                   </div>
                   <div className="p-5">
-                    <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:text-lsc-orange-light">{course.title}</h3>
+                    <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:text-lsc-rose-light">{course.title}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={course.description}>{course.description}</p>
                     <div className="mt-4 flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.lesson_count} lessons</span>

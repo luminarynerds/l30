@@ -70,10 +70,10 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
 
         {/* Date badge overlay */}
         <div className="absolute top-2 left-2 w-12 h-12 bg-lsc-white dark:bg-earth-800 rounded-lg flex flex-col items-center justify-center shadow-sm">
-          <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
+          <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium leading-none">
             {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
           </span>
-          <span className="text-base font-bold text-lsc-orange dark:text-lsc-cream leading-none mt-0.5">
+          <span className="text-base font-bold text-lsc-rose dark:text-lsc-cream leading-none mt-0.5">
             {new Date(event.start_time).getDate()}
           </span>
         </div>
@@ -85,10 +85,10 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
               e.stopPropagation()
               onToggleBookmark(event.id)
             }}
-            className={`p-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+            className={`p-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
               bookmarked
-                ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-                : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange opacity-0 group-hover:opacity-100 focus:opacity-100'
+                ? 'bg-lsc-rose/20 text-lsc-rose hover:bg-lsc-rose/30'
+                : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose opacity-0 group-hover:opacity-100 focus:opacity-100'
             }`}
             aria-label={bookmarked ? `Remove ${event.title} from saved events` : `Save ${event.title} for later`}
             aria-pressed={bookmarked}

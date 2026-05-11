@@ -64,14 +64,14 @@ function ShelfToastContent({
         visible ? 'animate-enter' : 'animate-leave'
       } max-w-sm w-full bg-lsc-white dark:bg-earth-800 shadow-lg rounded-xl pointer-events-auto flex items-center gap-3 px-4 py-3 border border-lsc-border dark:border-earth-700`}
     >
-      <Bookmark className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+      <Bookmark className="w-4 h-4 text-lsc-rose flex-shrink-0" aria-hidden="true" />
       <span className="flex-1 text-sm text-lsc-dark dark:text-lsc-cream">
         Added to {STATUS_LABELS[status]}
       </span>
       <div className="flex items-center gap-2 flex-shrink-0 relative">
         <button
           onClick={() => setShowPicker(true)}
-          className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          className="text-xs font-semibold text-lsc-rose dark:text-lsc-rose-light hover:underline"
         >
           Change
         </button>

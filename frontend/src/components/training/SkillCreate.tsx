@@ -134,7 +134,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             onBlur={() => handleFieldBlur('name')}
             placeholder={t('placeholder.training.egReferenceInterviewTechniques')}
-            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
+            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 ${
               touched.name && errors.name
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
                 : 'border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-lsc-brown'
@@ -161,7 +161,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             placeholder={t('components.training.skillCreate.describeWhatThisSkillEncompasses')}
             rows={4}
-            className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
           />
         </div>
 
@@ -178,7 +178,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             onBlur={() => handleFieldBlur('category')}
             placeholder={t('placeholder.training.egCirculationReferenceTechnical')}
-            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
+            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 ${
               touched.category && errors.category
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
                 : 'border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-lsc-brown'
@@ -217,7 +217,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
                     handleProficiencyChange(level);
                     handleFieldBlur('proficiency_levels');
                   }}
-                  className="h-4 w-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                  className="h-4 w-4 rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
                 />
                 <span className="capitalize text-lsc-dark dark:text-lsc-cream font-medium">
                   {level}
@@ -244,7 +244,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange disabled:opacity-50 dark:bg-lsc-orange-light dark:hover:bg-lsc-orange transition-colors"
+            className="flex-1 rounded-xl bg-lsc-rose px-4 py-2.5 font-medium text-white hover:bg-lsc-rose disabled:opacity-50 dark:bg-lsc-rose-light dark:hover:bg-lsc-rose transition-colors"
           >
             {loading ? 'Creating...' : 'Create Skill'}
           </button>

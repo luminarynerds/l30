@@ -25,7 +25,7 @@ export function AlgorithmsTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="h-8 w-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -113,7 +113,7 @@ export function AlgorithmsTab({
                 <button
                   onClick={() => onSave(algorithm)}
                   disabled={isSaving}
-                  className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isSaving ? (
                     <Loader2 className="h-4 w-4 motion-safe:animate-spin" />

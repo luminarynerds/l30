@@ -108,7 +108,7 @@ export function EnrollmentTab({
         </div>
 
         {enrollment.status === "paused" && enrollment.pause_reason && (
-          <div className="mb-4 rounded-lg bg-earth-50 dark:bg-earth-800/20 p-3 text-sm text-earth-800 dark:text-lsc-orange-light">
+          <div className="mb-4 rounded-lg bg-earth-50 dark:bg-earth-800/20 p-3 text-sm text-earth-800 dark:text-lsc-rose-light">
             Paused: {enrollment.pause_reason}
             {enrollment.pause_until && ` (until ${formatDate(enrollment.pause_until)})`}
           </div>
@@ -244,7 +244,7 @@ export function EnrollmentTab({
                 <button
                   onClick={handlePause}
                   disabled={saving}
-                  className="bg-lsc-orange text-white px-4 py-2 rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 min-h-[44px] flex items-center gap-2"
+                  className="bg-lsc-rose text-white px-4 py-2 rounded-lg font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 min-h-[44px] flex items-center gap-2"
                   aria-label={t('aria.enrollmentManagement.confirmPauseDeliveries')}
                 >
                   {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Pause className="w-4 h-4" />}
@@ -257,7 +257,7 @@ export function EnrollmentTab({
             ) : (
               <button
                 onClick={() => setShowPauseForm(true)}
-                className="bg-lsc-orange text-white px-4 py-2 rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors min-h-[44px] flex items-center gap-2"
+                className="bg-lsc-rose text-white px-4 py-2 rounded-lg font-medium hover:bg-lsc-rose/90 transition-colors min-h-[44px] flex items-center gap-2"
                 aria-label={t('aria.enrollmentManagement.pauseDeliveries')}
               >
                 <Pause className="w-4 h-4" /> Pause Deliveries

@@ -125,7 +125,7 @@ export default function ProgramRegistrationModal({
             </h2>
             <button
               onClick={onClose}
-              className="p-2 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-2 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               aria-label={translate('aria.addRoleModal.closeModal')}
             >
               <X aria-hidden="true" className="w-5 h-5" />
@@ -135,7 +135,7 @@ export default function ProgramRegistrationModal({
           <div className="p-6">
             {success ? (
               <div className="text-center py-6">
-                <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
+                <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-rose dark:text-lsc-rose-light mx-auto mb-4" />
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   You're all set!
                 </h3>
@@ -148,7 +148,7 @@ export default function ProgramRegistrationModal({
                 </p>
                 <button
                   onClick={onClose}
-                  className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+                  className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl transition-colors"
                 >
                   Done
                 </button>
@@ -195,7 +195,7 @@ export default function ProgramRegistrationModal({
                         name="goal_target"
                         value={goalTarget}
                         onChange={(e) => setGoalTarget(e.target.value)}
-                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                         placeholder={program.reading_goal_value?.toString() || '100'}
                         min="1"
                       />
@@ -340,7 +340,7 @@ export default function ProgramRegistrationModal({
                     <button
                       type="submit"
                       disabled={mutation.isPending}
-                      className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+                      className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                     >
                       {mutation.isPending ? (
                         <>

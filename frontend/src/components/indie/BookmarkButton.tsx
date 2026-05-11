@@ -68,8 +68,8 @@ export default function BookmarkButton({ ebookId, title, className }: BookmarkBu
       className={clsx(
         'p-1.5 rounded-lg transition-colors',
         isBookmarked
-          ? 'text-lsc-orange bg-lsc-orange/10 hover:bg-lsc-orange/20'
-          : 'text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange hover:bg-lsc-orange/5',
+          ? 'text-lsc-rose bg-lsc-rose/10 hover:bg-lsc-rose/20'
+          : 'text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-rose hover:bg-lsc-rose/5',
         className,
       )}
       title={isBookmarked ? 'Remove from saved' : 'Save for later'}

@@ -19,7 +19,7 @@ import { useBranding } from '@/contexts/BrandingContext'
 function StatCard({ value, label, icon }: { value: number; label: string; icon: React.ReactNode }) {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 text-center">
-      <div className="flex justify-center mb-2 text-lsc-orange dark:text-lsc-orange-light">
+      <div className="flex justify-center mb-2 text-lsc-rose dark:text-lsc-rose-light">
         {icon}
       </div>
       <p className="text-3xl font-bold font-serif text-lsc-dark dark:text-lsc-cream">
@@ -74,7 +74,7 @@ function ServiceCard({ title, description, icon, href, cta, highlights, color }:
         </ul>
         <a
           href={href}
-          className="flex items-center justify-between w-full px-4 py-3 bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-lg font-medium text-lsc-dark dark:text-lsc-cream transition-colors group-hover:bg-lsc-orange group-hover:text-white dark:group-hover:bg-lsc-orange"
+          className="flex items-center justify-between w-full px-4 py-3 bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-lg font-medium text-lsc-dark dark:text-lsc-cream transition-colors group-hover:bg-lsc-rose group-hover:text-white dark:group-hover:bg-lsc-rose"
         >
           <span>{cta}</span>
           <ArrowRight className="w-4 h-4" />
@@ -101,7 +101,7 @@ function LatestCoursesWidget({ courses }: { courses: GenealogyDashboard['latest_
     <div className="space-y-3">
       {courses.map(course => (
         <div key={course.id} className="flex items-start gap-3 p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-          <Book className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+          <Book className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={course.title}>{course.title}</p>
             <div className="flex items-center gap-2 mt-1">
@@ -131,7 +131,7 @@ function LatestArchivesWidget({ submissions }: { submissions: GenealogyDashboard
     <div className="space-y-3">
       {submissions.map(sub => (
         <div key={sub.id} className="flex items-start gap-3 p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-          <Upload className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+          <Upload className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={sub.title}>{sub.title}</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
@@ -177,7 +177,7 @@ export default function GenealogyPage(): React.ReactElement {
       icon: <MessageCircle className="w-6 h-6 text-white" aria-hidden="true" />,
       href: '/genealogy/inquiry',
       cta: 'Submit an Inquiry',
-      color: 'bg-lsc-orange dark:bg-lsc-orange/90',
+      color: 'bg-lsc-rose dark:bg-lsc-rose/90',
       highlights: [
         'Get expert answers to your research questions',
         'Track your inquiry status with progress updates',
@@ -219,7 +219,7 @@ export default function GenealogyPage(): React.ReactElement {
       icon: <Search className="w-6 h-6 text-white" aria-hidden="true" />,
       href: '/genealogy/research',
       cta: 'Start a Research Project',
-      color: 'bg-lsc-orange/90 dark:bg-earth-800',
+      color: 'bg-lsc-rose/90 dark:bg-earth-800',
       highlights: [
         'Collaborative family tree builder',
         'Document management and OCR',
@@ -234,8 +234,8 @@ export default function GenealogyPage(): React.ReactElement {
       {/* Hero */}
       <div className="text-center space-y-4 py-4">
         <div className="flex justify-center mb-4">
-          <div className="w-20 h-20 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
-            <BookOpen className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <div className="w-20 h-20 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center">
+            <BookOpen className="w-10 h-10 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           </div>
         </div>
         <h1 className="text-3xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -250,7 +250,7 @@ export default function GenealogyPage(): React.ReactElement {
       {/* Stats */}
       {isLoading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+          <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</span>
         </div>
       ) : dashboard && (
@@ -287,12 +287,12 @@ export default function GenealogyPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <Book className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                  <Book className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                   Upcoming Courses
                 </h3>
                 <a
                   href="/genealogy/training"
-                  className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline flex items-center gap-1"
+                  className="text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline flex items-center gap-1"
                 >
                   View all
                   <ChevronRight className="w-3 h-3" />
@@ -306,12 +306,12 @@ export default function GenealogyPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <Upload className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                  <Upload className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                   Recently Added Archives
                 </h3>
                 <a
                   href="/genealogy/archives"
-                  className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline flex items-center gap-1"
+                  className="text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline flex items-center gap-1"
                 >
                   View all
                   <ChevronRight className="w-3 h-3" />
@@ -340,7 +340,7 @@ export default function GenealogyPage(): React.ReactElement {
             { step: '5', text: t('genealogy.shareWhatYouFindBy') },
           ].map(item => (
             <li key={item.step} className="flex items-start gap-3">
-              <span className="w-6 h-6 rounded-full bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+              <span className="w-6 h-6 rounded-full bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
                 {item.step}
               </span>
               <span className="text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">{item.text}</span>
@@ -351,14 +351,14 @@ export default function GenealogyPage(): React.ReactElement {
         <div className="mt-6 flex flex-col sm:flex-row gap-3">
           <a
             href="/genealogy/inquiry"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-700"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-700"
           >
             <MessageCircle className="w-4 h-4" />
             Ask a Genealogist
           </a>
           <a
             href="/genealogy/training"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-lsc-white dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium border border-lsc-border dark:border-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-700"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-lsc-white dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium border border-lsc-border dark:border-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-700"
           >
             <Book className="w-4 h-4" />
             Browse Free Courses
@@ -368,7 +368,7 @@ export default function GenealogyPage(): React.ReactElement {
 
       {/* Local History & Genealogy Desk */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 flex items-start gap-5">
-        <div className="w-16 h-16 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light">
+        <div className="w-16 h-16 rounded-full bg-lsc-rose/20 dark:bg-lsc-rose/30 flex items-center justify-center flex-shrink-0 text-lsc-rose dark:text-lsc-rose-light">
           <Users className="w-8 h-8" />
         </div>
         <div>
@@ -382,14 +382,14 @@ export default function GenealogyPage(): React.ReactElement {
           </p>
           <div className="flex flex-wrap gap-2 mt-3">
             {['Vital Records', 'Census Research', 'Immigration Records', 'DNA Genealogy', 'Local Archives'].map(tag => (
-              <span key={tag} className="text-xs px-2.5 py-1 bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light rounded-full">
+              <span key={tag} className="text-xs px-2.5 py-1 bg-lsc-rose/10 text-lsc-rose dark:text-lsc-rose-light rounded-full">
                 {tag}
               </span>
             ))}
           </div>
           <a
             href="/genealogy/inquiry"
-            className="inline-flex items-center gap-2 mt-4 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+            className="inline-flex items-center gap-2 mt-4 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
           >
             Ask a Question
             <ChevronRight className="w-4 h-4" />
@@ -408,9 +408,9 @@ export default function GenealogyPage(): React.ReactElement {
           <a
             key={link.href}
             href={link.href}
-            className="flex flex-col items-center gap-2 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md transition-all text-center group"
+            className="flex flex-col items-center gap-2 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose hover:shadow-md transition-all text-center group"
           >
-            <div className="text-lsc-orange dark:text-lsc-orange-light group-hover:scale-110 transition-transform">
+            <div className="text-lsc-rose dark:text-lsc-rose-light group-hover:scale-110 transition-transform">
               {link.icon}
             </div>
             <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{link.label}</span>

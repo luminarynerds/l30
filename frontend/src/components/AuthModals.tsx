@@ -240,7 +240,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                     Your Library Card Number:
                   </p>
-                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono tracking-wider">
+                  <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light font-mono tracking-wider">
                     {libraryCard}
                   </p>
                 </div>
@@ -323,7 +323,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoFocus
                         value={loginData.email}
                         onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.authModals.youremailexamplecom')}
                         maxLength={254}
                       />
@@ -341,13 +341,13 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           required
                           value={loginData.password}
                           onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                           placeholder={t('placeholder.authModals.enterYourPassword')}
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
                           {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -371,7 +371,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoFocus
                         value={loginData.card}
                         onChange={(e) => setLoginData({ ...loginData, card: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
                         placeholder={t('placeholder.authModals.lsc123456', { cardPrefix: cardConfig.PREFIX })}
                       />
                       <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -390,13 +390,13 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           required
                           value={loginData.pin}
                           onChange={(e) => setLoginData({ ...loginData, pin: e.target.value })}
-                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                           placeholder={t('placeholder.authModals.enterYourPin')}
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
                           aria-label={showPassword ? 'Hide PIN' : 'Show PIN'}
                         >
                           {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -417,7 +417,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>
@@ -439,7 +439,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         setMode('register')
                         setError('')
                       }}
-                      className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus:underline"
+                      className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline focus:underline"
                     >
                       Create one now
                     </button>
@@ -448,7 +448,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Forgot Password Link */}
                 <div className="text-center">
-                  <a href="/forgot-password" className="text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
+                  <a href="/forgot-password" className="text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
                     Forgot your password?
                   </a>
                 </div>
@@ -473,7 +473,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoFocus
                         value={registerData.first_name}
                         onChange={(e) => setRegisterData({ ...registerData, first_name: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.authModals.jane')}
                         maxLength={100}
                       />
@@ -490,7 +490,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         required
                         value={registerData.last_name}
                         onChange={(e) => setRegisterData({ ...registerData, last_name: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.addUserModal.doe')}
                         maxLength={100}
                       />
@@ -509,7 +509,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     required
                     value={registerData.email}
                     onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
-                    className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                     placeholder={t('placeholder.authModals.youremailexamplecom')}
                     maxLength={254}
                   />
@@ -530,14 +530,14 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                       required
                       value={registerData.password}
                       onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                       placeholder={t('placeholder.addUserModal.atLeast8Characters')}
                       minLength={8}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -550,7 +550,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Optional Fields */}
                 <details className="group">
-                  <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline list-none">
+                  <summary className="cursor-pointer text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline list-none">
                     <span className="group-open:hidden">+ Add phone & address (optional)</span>
                     <span className="hidden group-open:inline">- Hide optional fields</span>
                   </summary>
@@ -565,7 +565,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoComplete="tel"
                         value={registerData.phone}
                         onChange={(e) => setRegisterData({ ...registerData, phone: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.authModals.1234567890')}
                       />
                     </div>
@@ -580,7 +580,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoComplete="street-address"
                         value={registerData.address}
                         onChange={(e) => setRegisterData({ ...registerData, address: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                         placeholder={t('placeholder.authModals.123MainSt')}
                       />
                     </div>
@@ -598,7 +598,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>
@@ -620,7 +620,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         setMode('login')
                         setError('')
                       }}
-                      className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus:underline"
+                      className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline focus:underline"
                     >
                       Sign in
                     </button>

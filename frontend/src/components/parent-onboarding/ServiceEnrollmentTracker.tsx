@@ -161,7 +161,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                       isCompleted
                         ? 'bg-green-500 text-white'
                         : isCurrent
-                          ? 'bg-lsc-orange text-white ring-2 ring-lsc-orange/30'
+                          ? 'bg-lsc-rose text-white ring-2 ring-lsc-rose/30'
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-600'
                     }`}
                   >
@@ -174,7 +174,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                   <span
                     className={`text-xs mt-1 text-center ${
                       isCurrent
-                        ? 'text-lsc-orange font-semibold'
+                        ? 'text-lsc-rose font-semibold'
                         : 'text-earth-600 dark:text-earth-400'
                     }`}
                   >

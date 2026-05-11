@@ -56,7 +56,7 @@ export default function BookPreviewModal({ ebookId, onClose }: BookPreviewModalP
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 flex-shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <BookOpen className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+              <BookOpen className="w-5 h-5 text-lsc-rose flex-shrink-0" />
               <div className="min-w-0">
                 <h2 id="preview-modal-title" className="font-serif font-bold text-lsc-dark dark:text-lsc-cream truncate">
                   {data?.title ?? 'Book Preview'}
@@ -81,7 +81,7 @@ export default function BookPreviewModal({ ebookId, onClose }: BookPreviewModalP
           <div className="flex-1 overflow-y-auto p-6">
             {isLoading && (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             )}
             {error && (

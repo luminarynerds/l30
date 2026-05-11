@@ -263,7 +263,7 @@ export default function StaffComputersPage() {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Monitor className="w-6 h-6 text-lsc-orange" />
+              <Monitor className="w-6 h-6 text-lsc-rose" />
             </div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Public Computers</h1>
@@ -275,7 +275,7 @@ export default function StaffComputersPage() {
             </div>
           </div>
           {tab === 'floor' && (
-            <button onClick={fetchFloor} className="flex items-center gap-2 px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange">
+            <button onClick={fetchFloor} className="flex items-center gap-2 px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose">
               <RefreshCw className="w-4 h-4" /> Refresh
             </button>
           )}
@@ -289,7 +289,7 @@ export default function StaffComputersPage() {
               onClick={() => setTab(key)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 tab === key
-                  ? 'border-lsc-orange text-lsc-orange'
+                  ? 'border-lsc-rose text-lsc-rose'
                   : 'border-transparent text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
               }`}
             >
@@ -306,7 +306,7 @@ export default function StaffComputersPage() {
 
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : (
           <>
@@ -449,7 +449,7 @@ export default function StaffComputersPage() {
                     <option value="cancelled">Cancelled</option>
                     <option value="no_show">No Show</option>
                   </select>
-                  <button onClick={fetchReservations} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange">
+                  <button onClick={fetchReservations} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose">
                     <RefreshCw className="w-4 h-4" />
                   </button>
                 </div>
@@ -517,7 +517,7 @@ export default function StaffComputersPage() {
                 <div className="flex justify-end">
                   <button
                     onClick={() => setShowGuestModal(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm"
+                    className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm"
                   >
                     <UserPlus className="w-4 h-4" /> Issue Guest Pass
                   </button>
@@ -648,7 +648,7 @@ export default function StaffComputersPage() {
                     Cancel
                   </button>
                   <button type="submit" disabled={savingGuest}
-                    className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50">
+                    className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">
                     {savingGuest ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Issue Pass'}
                   </button>
                 </div>

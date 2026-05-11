@@ -119,13 +119,13 @@ export default function AuthorUpdateCard({
                     onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-sm font-bold text-lsc-orange">
+                  <div className="w-full h-full flex items-center justify-center text-sm font-bold text-lsc-rose">
                     {update.author.pen_name?.charAt(0) || '?'}
                   </div>
                 )}
               </div>
               <div>
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                <span className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
                   {update.author.pen_name}
                 </span>
                 <span className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
@@ -185,7 +185,7 @@ export default function AuthorUpdateCard({
                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
               />
             ) : (
-              <BookOpen className="w-5 h-5 text-lsc-orange/40" />
+              <BookOpen className="w-5 h-5 text-lsc-rose/40" />
             )}
           </div>
           <div className="min-w-0">
@@ -202,7 +202,7 @@ export default function AuthorUpdateCard({
       {/* Linked event */}
       {update.linked_event && (
         <div className="flex items-center gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-          <Calendar className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+          <Calendar className="w-5 h-5 text-lsc-rose flex-shrink-0" />
           <div className="min-w-0">
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate block" title={update.linked_event.title}>
               {update.linked_event.title}

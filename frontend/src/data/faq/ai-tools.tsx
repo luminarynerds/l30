@@ -54,7 +54,7 @@ export const aiToolsCategory: FAQCategory = {
               <strong>Writing Assistant</strong> - Help with writing projects
             </div>
           </div>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
             <strong>Note:</strong> AI tools are free with your library card. Your conversations are private and not stored.
           </p>
         </div>
@@ -73,7 +73,7 @@ export const aiToolsCategory: FAQCategory = {
             <li><strong>Staff Picks</strong> - Browse curated recommendations</li>
           </ul>
           <p className="mt-4 text-sm">
-            Visit our <Link to="/help" className="text-lsc-orange hover:underline">Knowledge Base</Link> for Read-Alikes and more.
+            Visit our <Link to="/help" className="text-lsc-rose hover:underline">Knowledge Base</Link> for Read-Alikes and more.
           </p>
         </div>
       ),

@@ -123,7 +123,7 @@ export default function AddPatronModal({
             <button
               type="button"
               onClick={handleClose}
-              className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+              className="w-full px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
             >
               Done
             </button>
@@ -150,7 +150,7 @@ export default function AddPatronModal({
               onChange={form.handleChange}
               autoFocus
               maxLength={100}
-              className={`w-full px-3 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+              className={`w-full px-3 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
                 form.errors.first_name ? "border-red-500" : "border-lsc-border dark:border-earth-700"
               }`}
             />
@@ -169,7 +169,7 @@ export default function AddPatronModal({
               value={form.formData.last_name}
               onChange={form.handleChange}
               maxLength={100}
-              className={`w-full px-3 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+              className={`w-full px-3 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
                 form.errors.last_name ? "border-red-500" : "border-lsc-border dark:border-earth-700"
               }`}
             />
@@ -190,7 +190,7 @@ export default function AddPatronModal({
             value={form.formData.email}
             onChange={form.handleChange}
             placeholder="Optional"
-            className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors"
           />
         </div>
 
@@ -205,7 +205,7 @@ export default function AddPatronModal({
             value={form.formData.phone}
             onChange={form.handleChange}
             placeholder="Optional"
-            className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors"
           />
         </div>
 
@@ -220,7 +220,7 @@ export default function AddPatronModal({
             value={form.formData.address}
             onChange={form.handleChange}
             placeholder="Optional"
-            className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors"
           />
         </div>
 
@@ -242,7 +242,7 @@ export default function AddPatronModal({
           <button
             type="submit"
             disabled={form.loading}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
           >
             {form.loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             {form.loading ? "Creating..." : "Register Patron"}

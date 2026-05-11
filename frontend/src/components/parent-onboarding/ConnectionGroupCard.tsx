@@ -69,13 +69,13 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-earth-600 dark:text-earth-400">
           {group.meeting_schedule && (
             <span className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <Calendar className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               {group.meeting_schedule}
             </span>
           )}
           {group.meeting_location && (
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <MapPin className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               {group.meeting_location}
             </span>
           )}
@@ -104,7 +104,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
         {/* Topics / languages */}
         {group.topics && group.topics.length > 0 && (
           <div className="flex items-center gap-1.5 text-sm text-earth-600 dark:text-earth-400">
-            <Globe className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+            <Globe className="w-4 h-4 text-lsc-rose flex-shrink-0" aria-hidden="true" />
             <span className="line-clamp-1" title={group.topics.join(', ')}>{group.topics.join(', ')}</span>
           </div>
         )}
@@ -129,7 +129,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
           className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${
             isFull || !group.is_active
               ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-600 cursor-not-allowed'
-              : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+              : 'bg-lsc-rose text-white hover:bg-lsc-rose/90'
           }`}
         >
           {!group.is_active ? 'Inactive' : isFull ? 'Group Full' : 'Join Group'}

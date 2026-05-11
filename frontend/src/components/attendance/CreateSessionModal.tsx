@@ -155,7 +155,7 @@ export function CreateSessionModal({
             <button
               type="submit"
               disabled={!name.trim() || createMutation.isPending}
-              className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1"
+              className="flex-1 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1"
             >
               {createMutation.isPending ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <Plus size={14} />}
               Create Session

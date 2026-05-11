@@ -68,7 +68,7 @@ export default function AdminDataExportPage(): React.ReactElement {
     <AdminShell
       title="Data Export"
       subtitle="Download a portable copy of your library system's data"
-      icon={<Download className="w-7 h-7 text-lsc-orange" />}
+      icon={<Download className="w-7 h-7 text-lsc-rose" />}
     >
       {/* Wipe-after-export notice — required for sysadmin awareness */}
       <div
@@ -107,7 +107,7 @@ export default function AdminDataExportPage(): React.ReactElement {
         </div>
         {loadingManifest ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : manifest ? (
           <div className="p-4 space-y-4">
@@ -172,7 +172,7 @@ export default function AdminDataExportPage(): React.ReactElement {
             type="button"
             onClick={handleExport}
             disabled={!ackWipe || exporting}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange-light disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose-light disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {exporting ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

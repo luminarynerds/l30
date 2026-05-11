@@ -219,7 +219,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
           <div className="flex justify-end">
             <button
               onClick={() => { fetchSystemHealth(); fetchPrivacyAlerts(); fetchModerationStatus() }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -230,7 +230,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
             <>
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                 </div>
               ) : systemHealth ? (
                 <>
@@ -350,7 +350,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                       {!alert.is_acknowledged && (
                         <button
                           onClick={() => handleAcknowledgePrivacyAlert(alert.id)}
-                          className="px-3 py-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors whitespace-nowrap"
+                          className="px-3 py-1.5 text-sm text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors whitespace-nowrap"
                         >
                           Acknowledge
                         </button>

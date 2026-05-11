@@ -142,19 +142,19 @@ export default function ReadingProgramsPage(): React.ReactElement {
       {isAuthenticated && userStats.totalPrograms > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalPrograms}</div>
+            <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{userStats.totalPrograms}</div>
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Programs</div>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalBooks}</div>
+            <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{userStats.totalBooks}</div>
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Books Read</div>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalMinutes}</div>
+            <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{userStats.totalMinutes}</div>
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes</div>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.avgProgress}%</div>
+            <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{userStats.avgProgress}%</div>
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Avg Progress</div>
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
       {/* Info banner - Dismissable for repeat visitors */}
       {!infoBannerDismissed && (
         <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-xl p-4 flex gap-3">
-          <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <Info className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
             <ul className="space-y-1 text-xs list-disc list-inside">
@@ -190,7 +190,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
       {featuredProgram && !joinedPrograms.some((p) => p.id === featuredProgram.id) && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <Flame className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Flame className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Featured Program
             </h2>
@@ -218,7 +218,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
           <Filter className="w-4 h-4" aria-hidden="true" />
           Filters & Search
           {(filters.program_type || searchQuery || selectedAgeGroup) && (
-            <span className="ml-1 px-1.5 py-0.5 bg-lsc-orange text-white text-xs rounded-full">
+            <span className="ml-1 px-1.5 py-0.5 bg-lsc-rose text-white text-xs rounded-full">
               {[filters.program_type, searchQuery, selectedAgeGroup].filter(Boolean).length}
             </span>
           )}
@@ -248,7 +248,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
             {joinedPrograms.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <Trophy className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                  <Trophy className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Your Programs ({joinedPrograms.length})
                   </h2>
@@ -273,7 +273,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
             <div>
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                  <BookOpen className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Available Programs {activePrograms.length > 0 && `(${activePrograms.length})`}
                   </h2>
@@ -299,7 +299,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                     onClick={() => setSelectedAgeGroup(chip.value)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                       selectedAgeGroup === chip.value
-                        ? 'bg-lsc-orange text-white'
+                        ? 'bg-lsc-rose text-white'
                         : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
                     }`}
                   >
@@ -350,7 +350,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                       setSearchQuery('')
                       setSelectedAgeGroup(null)
                     }}
-                    className="mt-4 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 font-medium"
+                    className="mt-4 text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose/80 dark:hover:text-lsc-rose/80 font-medium"
                   >
                     Reset filters
                   </button>
@@ -395,7 +395,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
               />
               <button
                 onClick={() => setShowMobileFilters(false)}
-                className="w-full mt-6 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
+                className="w-full mt-6 px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-semibold transition-colors"
               >
                 Apply Filters
               </button>

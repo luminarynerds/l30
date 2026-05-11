@@ -59,7 +59,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
-        <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-orange mb-6 motion-safe:animate-hero-fade-up-0">
+        <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
           {t('home.hero.tagline')}
         </p>
 
@@ -70,7 +70,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
                 const emMatch = /^<em>(.*?<\/em>)$/.exec(segment)
                 if (emMatch?.[1]) {
                   return (
-                    <span key={j} className="text-sage-600 dark:text-lsc-orange italic">
+                    <span key={j} className="text-sage-600 dark:text-lsc-rose italic">
                       {emMatch[1].replace(/<\/em>$/, '')}
                     </span>
                   )
@@ -102,11 +102,11 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           <Link
             key={item.label}
             to={item.link}
-            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-lsc-white/80 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-lsc-white dark:hover:bg-earth-800 motion-safe:transition-colors duration-300 no-underline"
+            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-lsc-white/80 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-rose/40 hover:bg-lsc-white dark:hover:bg-earth-800 motion-safe:transition-colors duration-300 no-underline"
           >
-            <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+            <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-rose" aria-hidden="true" />
             <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream">{item.label}</span>
-            <ArrowRight className="w-3 h-3 text-earth-600 dark:text-earth-600 group-hover:text-sage-600 dark:group-hover:text-lsc-orange motion-safe:group-hover:translate-x-0.5 motion-safe:transition-all duration-300" aria-hidden="true" />
+            <ArrowRight className="w-3 h-3 text-earth-600 dark:text-earth-600 group-hover:text-sage-600 dark:group-hover:text-lsc-rose motion-safe:group-hover:translate-x-0.5 motion-safe:transition-all duration-300" aria-hidden="true" />
           </Link>
         ))}
       </div>
@@ -127,7 +127,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <input
               type="search"
               id="search"
-              className="block w-full pl-14 pr-32 py-5 rounded-xl border border-lsc-border dark:border-earth-700/50 bg-lsc-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-orange focus:border-sage-400 dark:focus:border-lsc-orange/50 focus:outline-none motion-safe:transition-colors duration-300"
+              className="block w-full pl-14 pr-32 py-5 rounded-xl border border-lsc-border dark:border-earth-700/50 bg-lsc-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-rose focus:border-sage-400 dark:focus:border-lsc-rose/50 focus:outline-none motion-safe:transition-colors duration-300"
               placeholder={t('home.hero.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

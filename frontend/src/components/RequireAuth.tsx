@@ -45,7 +45,7 @@ export default function RequireAuth({ children, requiredRoles }: RequireAuthProp
     return (
       <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark">
         <div className="text-center">
-          <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange mx-auto mb-4" />
+          <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-rose mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p>
         </div>
       </div>

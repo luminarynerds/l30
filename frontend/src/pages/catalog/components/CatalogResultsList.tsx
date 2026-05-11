@@ -291,7 +291,7 @@ export default function CatalogResultsList({
             <div className="pt-3 border-t border-dashed border-lsc-border dark:border-earth-700">
               <a
                 href="#results-top"
-                className="inline-block text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                className="inline-block text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
               >
                 &uarr; {t('catalog.results.backToTop')}
               </a>
@@ -333,7 +333,7 @@ export default function CatalogResultsList({
 
           <button
             onClick={onClearFilters}
-            className="mb-6 px-5 py-2.5 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="mb-6 px-5 py-2.5 bg-lsc-rose text-white font-semibold rounded-lg hover:bg-lsc-rose/90 transition-colors"
           >
             {hasActiveFilters ? t('catalog.clearAllFilters', 'Clear all filters') : t('catalog.clearSearch', 'Clear search')}
           </button>

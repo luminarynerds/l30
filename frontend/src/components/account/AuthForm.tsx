@@ -57,7 +57,7 @@ export function AuthForm(): React.ReactElement {
                   placeholder={t('account.yourFirstName')}
                   value={formData.first_name}
                   onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                  className="w-full px-4 py-2 bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   required
                 />
               </div>
@@ -70,7 +70,7 @@ export function AuthForm(): React.ReactElement {
                 placeholder={t('account.yourEmail')}
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-4 py-2 bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 required
               />
             </div>
@@ -83,7 +83,7 @@ export function AuthForm(): React.ReactElement {
                   placeholder={t('placeholder.account.input')}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="w-full px-4 py-2 bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   required
                 />
                 <button
@@ -100,7 +100,7 @@ export function AuthForm(): React.ReactElement {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full bg-lsc-rose text-white py-2 rounded-xl hover:bg-lsc-rose transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />

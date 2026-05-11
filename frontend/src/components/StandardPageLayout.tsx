@@ -86,9 +86,9 @@ export default function StandardPageLayout({
       <header className="mb-10">
         <div className="flex items-center gap-3">
           {Icon && (
-            <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center flex-shrink-0">
               <Icon
-                className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+                className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light"
                 aria-hidden="true"
               />
             </div>
@@ -118,7 +118,7 @@ export default function StandardPageLayout({
           {emptyAction && (
             <Link
               to={emptyAction.href}
-              className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline mt-2 inline-block"
+              className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline mt-2 inline-block"
             >
               {emptyAction.label}
             </Link>

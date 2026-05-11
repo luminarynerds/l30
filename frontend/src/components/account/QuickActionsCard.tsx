@@ -72,7 +72,7 @@ function QuickAction({
   }
 
   const variantStyles = {
-    default: 'border-sage/20 dark:border-earth-700 hover:border-lsc-orange/50',
+    default: 'border-sage/20 dark:border-earth-700 hover:border-lsc-rose/50',
     warning: 'border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10',
     success: 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/10',
   }
@@ -93,7 +93,7 @@ function QuickAction({
     >
       {/* Badge */}
       {badge !== undefined && (
-        <div className="absolute -top-2 -right-2 min-w-[24px] h-6 px-2 rounded-full bg-lsc-orange text-white text-sm font-bold flex items-center justify-center">
+        <div className="absolute -top-2 -right-2 min-w-[24px] h-6 px-2 rounded-full bg-lsc-rose text-white text-sm font-bold flex items-center justify-center">
           {badge}
         </div>
       )}
@@ -131,9 +131,9 @@ function QuickAction({
                 ? 'bg-green-500 text-white'
                 : status === 'error'
                 ? 'bg-red-500 text-white'
-                : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+                : 'bg-lsc-rose text-white hover:bg-lsc-rose/90'
               }
-              focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+              focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
             `}
             aria-busy={isLoading}
           >

@@ -200,7 +200,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               autoComplete="current-password"
               value={disablePassword}
               onChange={e => setDisablePassword(e.target.value)}
-              className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               required
             />
           </div>
@@ -216,7 +216,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               maxLength={6}
               value={disableCode}
               onChange={e => setDisableCode(e.target.value.replace(/\D/g, ''))}
-              className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono tracking-widest text-center text-lg"
+              className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono tracking-widest text-center text-lg"
               required
             />
           </div>
@@ -284,7 +284,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
         <button
           type="button"
           onClick={() => { setStep('idle'); setRecoveryCodes([]) }}
-          className="mt-4 w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange/90 transition-colors"
+          className="mt-4 w-full bg-lsc-rose text-white py-2 rounded-xl hover:bg-lsc-rose/90 transition-colors"
         >
           {t('accountSecurity.twoFactor.savedCodes')}
         </button>
@@ -337,7 +337,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               maxLength={6}
               value={code}
               onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
-              className="w-full px-4 py-3 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono tracking-widest text-center text-xl"
+              className="w-full px-4 py-3 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono tracking-widest text-center text-xl"
               autoFocus
               required
             />
@@ -349,7 +349,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             <button
               type="submit"
               disabled={loading || code.length !== 6}
-              className="flex-1 bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex-1 bg-lsc-rose text-white py-2 rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {t('accountSecurity.twoFactor.verifyEnable')}
@@ -401,7 +401,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             type="button"
             onClick={handleBeginSetup}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="w-5 h-5 motion-safe:animate-spin" />

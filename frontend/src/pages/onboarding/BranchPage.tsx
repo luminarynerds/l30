@@ -102,22 +102,22 @@ export default function BranchPage(): React.ReactElement {
                   onClick={() => setSelectedBranchId(branch.id)}
                   className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
                     selected
-                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50'
                   }`}
                   aria-pressed={selected}
                 >
                   <div className="flex items-start gap-3">
                     <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                      selected ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-lsc-brown'
+                      selected ? 'bg-lsc-rose text-white' : 'bg-lsc-cream dark:bg-lsc-brown'
                     }`}>
                       {selected
                         ? <Check className="w-5 h-5" aria-hidden="true" />
-                        : <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                        : <MapPin className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                       }
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className={`font-serif font-semibold ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                      <h3 className={`font-serif font-semibold ${selected ? 'text-lsc-rose' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                         {branch.name}
                       </h3>
                       {branch.address_line1 && (
@@ -155,7 +155,7 @@ export default function BranchPage(): React.ReactElement {
         {selectedBranchId && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
-              <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <Calendar className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream">
                 Upcoming at this branch
               </h3>
@@ -170,7 +170,7 @@ export default function BranchPage(): React.ReactElement {
         <div className="flex items-center justify-between pt-4">
           <button
             onClick={() => navigate('/onboarding/preferences')}
-            className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+            className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back
@@ -178,14 +178,14 @@ export default function BranchPage(): React.ReactElement {
           <div className="flex items-center gap-3">
             <button
               onClick={handleSkip}
-              className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors underline"
+              className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors underline"
             >
               Skip to homepage
             </button>
             <button
               onClick={handleContinue}
               disabled={!selectedBranchId || saving}
-              className="flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-5 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+              className="flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-5 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
             >
               {saving ? 'Saving...' : 'Continue'}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -195,9 +195,9 @@ export default function BranchPage(): React.ReactElement {
 
         {/* Progress dots */}
         <div className="flex items-center justify-center gap-2" aria-label={t('aria.branch.step3Of5')}>
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />
+          <div className="w-2 h-2 rounded-full bg-lsc-rose/40" />
+          <div className="w-2 h-2 rounded-full bg-lsc-rose/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-lsc-rose" />
           <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
           <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
         </div>

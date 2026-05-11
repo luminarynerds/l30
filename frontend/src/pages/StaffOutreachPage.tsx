@@ -334,7 +334,7 @@ export default function StaffOutreachPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -346,7 +346,7 @@ export default function StaffOutreachPage(): React.ReactElement {
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-            <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+            <Users className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -376,7 +376,7 @@ export default function StaffOutreachPage(): React.ReactElement {
       {!overdueLoading && !depositSummaryLoading && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: <Building2 className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />, value: engagementAudit?.total_partners || 0, label: 'Active Partners' },
+            { icon: <Building2 className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />, value: engagementAudit?.total_partners || 0, label: 'Active Partners' },
             { icon: <AlertTriangle className="w-8 h-8 text-red-500" />, value: overdueSummary?.total_overdue_checkouts || 0, label: 'Overdue Checkouts' },
             { icon: <DollarSign className="w-8 h-8 text-green-500" />, value: formatCurrency(depositSummary?.total_amount_held || 0), label: 'Deposits Held' },
             { icon: <Clock className="w-8 h-8 text-yellow-500" />, value: (depositSummary?.expiring_within_30_days?.length || 0) + (depositSummary?.expired_deposits?.length || 0), label: 'Deposits Expiring' },
@@ -402,7 +402,7 @@ export default function StaffOutreachPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
+                  ? "border-lsc-rose text-lsc-rose dark:text-lsc-rose-light"
                   : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               }`}
             >

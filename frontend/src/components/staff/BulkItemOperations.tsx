@@ -503,7 +503,7 @@ export default function BulkItemOperations({
                   <select
                     value={lostType}
                     onChange={(e) => setLostType(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   >
                     {availableClassifications.map((classification) => (
                       <option key={classification.value} value={classification.value}>
@@ -515,7 +515,7 @@ export default function BulkItemOperations({
                   <select
                     value={lostType}
                     onChange={(e) => setLostType(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   >
                     <option value="lost_by_patron">Lost by Patron</option>
                     <option value="lost_in_transit">Lost in Transit</option>
@@ -539,7 +539,7 @@ export default function BulkItemOperations({
                   onChange={(e) => setLostNotes(e.target.value)}
                   placeholder={t('placeholder.staff.additionalNotes')}
                   rows={3}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
                 />
               </div>
 
@@ -549,7 +549,7 @@ export default function BulkItemOperations({
                   type="checkbox"
                   checked={sendNotifications}
                   onChange={(e) => setSendNotifications(e.target.checked)}
-                  className="w-5 h-5 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                  className="w-5 h-5 rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
                 />
                 <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                   Send notifications to patrons
@@ -602,7 +602,7 @@ export default function BulkItemOperations({
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-earth-100 dark:bg-earth-800/30">
-                <Wrench className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <Wrench className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               </div>
               <div>
                 <h3
@@ -630,7 +630,7 @@ export default function BulkItemOperations({
                   id="assign-staff"
                   value={assignToStaffId}
                   onChange={(e) => setAssignToStaffId(e.target.value ? Number(e.target.value) : '')}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 >
                   <option value="">{t('components.staff.bulkItemOperations.selectAStaffMember')}</option>
                   {staffMembers.map((staff) => (
@@ -660,7 +660,7 @@ export default function BulkItemOperations({
                 />
                 <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   <span>1 - Urgent</span>
-                  <span className="font-medium text-lsc-orange">{mendingPriority}</span>
+                  <span className="font-medium text-lsc-rose">{mendingPriority}</span>
                   <span>5 - Low</span>
                 </div>
               </div>
@@ -681,7 +681,7 @@ export default function BulkItemOperations({
                 <button
                   onClick={() => handleBulkAssignMending(selectedIds)}
                   disabled={!assignToStaffId}
-                  className="flex-1 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                  className="flex-1 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
                 >
                   Assign
                 </button>
@@ -782,7 +782,7 @@ export default function BulkItemOperations({
                 </button>
                 <button
                   onClick={() => handleBulkUpdatePriority(selectedIds)}
-                  className="flex-1 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
                 >
                   Update Priority
                 </button>

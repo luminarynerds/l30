@@ -82,7 +82,7 @@ export function UrlCheckModal({ urlToCheck, checkResult, isRunningCheck, onUrlCh
           <button
             onClick={onCheck}
             disabled={!urlToCheck || isRunningCheck}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
           >
             {isRunningCheck ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

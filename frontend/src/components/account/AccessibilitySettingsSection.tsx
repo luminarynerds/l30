@@ -74,7 +74,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-12 gap-4">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading your settings...</p>
       </div>
     )

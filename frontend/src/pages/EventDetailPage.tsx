@@ -78,7 +78,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
     return (
       <section aria-label={t('events.detail.loadingRelatedEvents')}>
         <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Star className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <Star className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           {t('events.detail.youMayAlsoLike')}
         </h2>
         <div className="space-y-3" aria-hidden="true">
@@ -101,7 +101,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
   return (
     <section aria-label={t('aria.eventDetailModal.relatedEvents')}>
       <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <Star className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <Star className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         {t('events.detail.youMayAlsoLike')}
       </h2>
       <div className="space-y-3">
@@ -113,7 +113,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
             aria-label={t('events.detail.relatedEventLabel', { title: relatedEvent.title })}
           >
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
-              <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
+              <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium leading-none">
                 {new Date(relatedEvent.start_time).toLocaleDateString(language, { month: 'short' })}
               </span>
               <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream leading-none">
@@ -121,7 +121,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
               </span>
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+              <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">
                 {relatedEvent.title}
               </h3>
               <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -136,7 +136,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
                 )}
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors" aria-hidden="true" />
           </Link>
         ))}
       </div>
@@ -204,7 +204,7 @@ export default function EventDetailPage() {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{t('events.detail.eventNotFoundHint')}</p>
           <Link
             to="/events"
-            className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+            className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
           >
             {t('events.detail.backToEvents')}
           </Link>
@@ -262,7 +262,7 @@ export default function EventDetailPage() {
         {/* Back link */}
         <Link
           to="/events"
-          className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors mb-6"
+          className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors mb-6"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           {t('events.detail.backToEvents')}
@@ -424,7 +424,7 @@ export default function EventDetailPage() {
             {/* Date & time card */}
             <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-5 space-y-4">
               <div className="flex items-start gap-3">
-                <Calendar className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" aria-hidden="true" />
+                <Calendar className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5 flex-shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                     {formatDate(event.start_time, language)}
@@ -439,11 +439,11 @@ export default function EventDetailPage() {
               {/* Location */}
               {event.location && (
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" aria-hidden="true" />
+                  <MapPin className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{event.location}</p>
                     {event.is_virtual && (
-                      <span className="inline-block mt-1 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                      <span className="inline-block mt-1 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded">
                         {t('events.detail.virtualEvent')}
                       </span>
                     )}
@@ -451,7 +451,7 @@ export default function EventDetailPage() {
                       href={buildGoogleMapsUrl(event.location)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block mt-1 text-sm text-lsc-orange hover:underline dark:text-lsc-orange-light"
+                      className="block mt-1 text-sm text-lsc-rose hover:underline dark:text-lsc-rose-light"
                     >
                       {t('events.detail.viewOnMap')}
                     </a>
@@ -462,7 +462,7 @@ export default function EventDetailPage() {
               {/* Capacity */}
               {event.max_attendees !== null && (
                 <div className="flex items-start gap-3">
-                  <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" aria-hidden="true" />
+                  <Users className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.capacity')}</p>
@@ -490,7 +490,7 @@ export default function EventDetailPage() {
               {/* Series info */}
               {event.series_name && (
                 <div className="flex items-start gap-3">
-                  <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" aria-hidden="true" />
+                  <Sparkles className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.partOfSeries')}</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{event.series_name}</p>
@@ -513,8 +513,8 @@ export default function EventDetailPage() {
                   aria-label={isFull ? t('events.detail.joinEventWaitlist') : t('events.detail.registerForThisEvent')}
                   className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
                     isFull
-                      ? 'bg-lsc-cream hover:bg-lsc-cream/90 dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
-                      : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                      ? 'bg-lsc-cream hover:bg-lsc-cream/90 dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-rose dark:text-lsc-rose-light border-2 border-lsc-rose'
+                      : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
                   }`}
                 >
                   <UserPlus className="w-5 h-5" aria-hidden="true" />
@@ -550,7 +550,7 @@ export default function EventDetailPage() {
                       >
                         <button
                           onClick={() => handleAddToCalendar('google')}
-                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-rose/10"
                           role="menuitem"
                           tabIndex={-1}
                           aria-label={t('events.detail.addToGoogleCalendar')}
@@ -560,7 +560,7 @@ export default function EventDetailPage() {
                         </button>
                         <button
                           onClick={() => handleAddToCalendar('outlook')}
-                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-rose/10"
                           role="menuitem"
                           tabIndex={-1}
                           aria-label={t('events.detail.addToOutlookCalendar')}
@@ -570,7 +570,7 @@ export default function EventDetailPage() {
                         </button>
                         <button
                           onClick={() => handleAddToCalendar('ical')}
-                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-rose/10"
                           role="menuitem"
                           tabIndex={-1}
                           aria-label={t('events.detail.downloadICalFile')}
@@ -588,7 +588,7 @@ export default function EventDetailPage() {
               {isPastEvent && (
                 <button
                   onClick={() => setShowReviewForm(true)}
-                  className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
+                  className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white transition-colors"
                   aria-label={t('events.detail.leaveReviewForEvent')}
                 >
                   <MessageSquare className="w-5 h-5" aria-hidden="true" />

@@ -46,11 +46,11 @@ export default function ProgressBar({ percent, currentPage, totalPages, onPageSu
           onChange={(e) => setPageInput(e.target.value)}
           placeholder={currentPage ? `After pg ${currentPage}...` : 'Page #'}
           autoFocus
-          className="w-24 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+          className="w-24 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
         />
         <button
           type="submit"
-          className="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+          className="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
         >
           Save
         </button>
@@ -79,7 +79,7 @@ export default function ProgressBar({ percent, currentPage, totalPages, onPageSu
         />
       </div>
       {/* Label */}
-      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1 block group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1 block group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">
         {label}
       </span>
     </button>

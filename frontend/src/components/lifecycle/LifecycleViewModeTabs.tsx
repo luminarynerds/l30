@@ -28,7 +28,7 @@ export function LifecycleViewModeTabs({ viewMode, onChange }: Props): React.Reac
           onClick={() => onChange(mode)}
           className={`flex items-center gap-2 px-4 py-2 rounded-t-xl font-medium text-sm transition-colors ${
             viewMode === mode
-              ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light border-b-2 border-lsc-orange"
+              ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-rose dark:text-lsc-rose-light border-b-2 border-lsc-rose"
               : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20"
           }`}
         >

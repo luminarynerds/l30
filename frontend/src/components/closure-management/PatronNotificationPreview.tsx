@@ -91,12 +91,12 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
       {/* Summary */}
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
         <div className="flex items-start gap-3">
-          <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+          <Users className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-medium text-earth-900 dark:text-lsc-orange-light/80">
+            <h3 className="font-medium text-earth-900 dark:text-lsc-rose-light/80">
               {affectedPatrons.length} patron(s) with holds
             </h3>
-            <p className="text-sm text-earth-800 dark:text-lsc-orange-light mt-1">
+            <p className="text-sm text-earth-800 dark:text-lsc-rose-light mt-1">
               These patrons will be notified about the closure and their holds.
             </p>
           </div>
@@ -155,7 +155,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
             onClick={() => setNotificationType('email')}
             className={`flex items-center gap-2 px-4 py-2 rounded font-medium transition ${
               notificationType === 'email'
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-lsc-rose text-white'
                 : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >
@@ -166,7 +166,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
             onClick={() => setNotificationType('sms')}
             className={`flex items-center gap-2 px-4 py-2 rounded font-medium transition ${
               notificationType === 'sms'
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-lsc-rose text-white'
                 : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >

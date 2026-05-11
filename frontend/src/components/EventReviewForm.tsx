@@ -40,7 +40,7 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
             </h2>
             <button
               onClick={onClose}
-              className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               aria-label={t('common.close')}
             >
               <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -73,14 +73,14 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
               </p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 {t('events.review.feedbackPrefix')}{' '}
-                <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">
+                <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline">
                   {branding.contact_email}
                 </a>{' '}
                 {t('events.review.feedbackSuffix')}
               </p>
               <button
                 onClick={onClose}
-                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+                className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl transition-colors"
               >
                 {t('common.close')}
               </button>

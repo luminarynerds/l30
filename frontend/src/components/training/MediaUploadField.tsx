@@ -92,7 +92,7 @@ export default function MediaUploadField({
             flex-1 border border-lsc-border dark:border-earth-700 rounded-lg
             px-4 py-2 bg-lsc-white dark:bg-earth-700
             text-lsc-dark dark:text-lsc-cream
-            focus:ring-2 focus:ring-lsc-orange focus:border-transparent
+            focus:ring-2 focus:ring-lsc-rose focus:border-transparent
           "
         />
         {value && (
@@ -128,7 +128,7 @@ export default function MediaUploadField({
             px-3 py-1.5 rounded-lg text-sm font-medium
             border border-lsc-border dark:border-earth-700
             ${canUpload && !uploading
-              ? 'text-lsc-orange hover:bg-lsc-orange/10 cursor-pointer'
+              ? 'text-lsc-rose hover:bg-lsc-rose/10 cursor-pointer'
               : 'text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed opacity-60'}
             motion-safe:transition-colors
           `}

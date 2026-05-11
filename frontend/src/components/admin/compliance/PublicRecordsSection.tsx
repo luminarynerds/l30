@@ -198,7 +198,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
       case "received":
         return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
       case "in_progress":
-        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
+        return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
       case "denied":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
@@ -239,14 +239,14 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                   fetchRequests()
                   fetchStats()
                 }}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
               </button>
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 New Request
@@ -280,7 +280,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                   <Search className="w-4 h-4" />
                   <span className="text-xs font-semibold">In progress</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                   {stats.in_progress}
                 </p>
               </div>
@@ -337,7 +337,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : requests.length === 0 ? (
               <div className="p-8 text-center">
@@ -393,7 +393,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                         {request.status === "pending" && (
                           <button
                             onClick={() => handleUpdateStatus(request.id, "in_progress")}
-                            className="px-3 py-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded-lg"
+                            className="px-3 py-1.5 text-sm text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded-lg"
                           >
                             Start
                           </button>
@@ -554,7 +554,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                   </button>
                   <button
                     onClick={handleCreateRequest}
-                    className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                    className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
                   >
                     <Save className="w-4 h-4" />
                     Create Request

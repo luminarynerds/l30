@@ -146,7 +146,7 @@ export default function ReportAuditLogPage() {
       actions={
         <Link
           to="/staff/reports/unified"
-          className="text-sm text-lsc-orange hover:text-lsc-orange/80 underline"
+          className="text-sm text-lsc-rose hover:text-lsc-rose/80 underline"
         >
           Back to Reports
         </Link>
@@ -197,7 +197,7 @@ export default function ReportAuditLogPage() {
         {(typeFilter || startDate || endDate) && (
           <button
             onClick={clearFilters}
-            className="text-sm text-earth-500 dark:text-earth-400 hover:text-lsc-orange underline min-h-[44px]"
+            className="text-sm text-earth-500 dark:text-earth-400 hover:text-lsc-rose underline min-h-[44px]"
           >
             Clear filters
           </button>

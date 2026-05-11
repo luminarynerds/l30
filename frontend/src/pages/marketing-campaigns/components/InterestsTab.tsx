@@ -62,7 +62,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
         </p>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
+          className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors"
         >
           <Plus className="w-5 h-5" />
           Add Category
@@ -90,7 +90,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                       slug: generateSlug(e.target.value),
                     }))
                   }}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   placeholder={t('placeholder.marketingCampaigns.fiction')}
                 />
               </div>
@@ -103,7 +103,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                   required
                   value={formData.slug}
                   onChange={(e) => setFormData((prev) => ({ ...prev, slug: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   placeholder={t('placeholder.marketingCampaigns.fiction1')}
                 />
               </div>
@@ -116,7 +116,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                 type="text"
                 value={formData.description}
                 onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 placeholder={t('interestsTab.novelsShortStoriesAndLiterary')}
               />
             </div>
@@ -129,7 +129,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                   type="text"
                   value={formData.icon}
                   onChange={(e) => setFormData((prev) => ({ ...prev, icon: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   placeholder={t('placeholder.marketingCampaigns.book')}
                 />
               </div>
@@ -141,7 +141,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                   type="text"
                   value={formData.color}
                   onChange={(e) => setFormData((prev) => ({ ...prev, color: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   placeholder={t('placeholder.marketingCampaigns.3b82f6')}
                 />
               </div>
@@ -157,7 +157,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
               <button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl transition-colors flex items-center gap-2"
               >
                 {createMutation.isPending ? (
                   <>
@@ -176,7 +176,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
       {/* Categories Grid */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : interests.length === 0 ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">

@@ -73,7 +73,7 @@ function StepRow({
   return (
     <div className="grid grid-cols-12 gap-2 items-start bg-lsc-cream/40 dark:bg-earth-900/40 rounded-lg p-3">
       <select
-        className="col-span-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+        className="col-span-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         value={step.op}
         onChange={(e) => onChange({ ...step, op: e.target.value as MarcMacroOp })}
       >
@@ -84,7 +84,7 @@ function StepRow({
         ))}
       </select>
       <select
-        className="col-span-4 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+        className="col-span-4 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         value={knownTargets.includes(target) ? target : ""}
         onChange={(e) => {
           const [tag, subfield] = e.target.value.split("$")
@@ -101,13 +101,13 @@ function StepRow({
       {step.op === "find_replace" ? (
         <>
           <input
-            className="col-span-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="col-span-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             placeholder="find"
             value={step.find ?? ""}
             onChange={(e) => onChange({ ...step, find: e.target.value })}
           />
           <input
-            className="col-span-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="col-span-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             placeholder="replace"
             value={step.replace ?? ""}
             onChange={(e) => onChange({ ...step, replace: e.target.value })}
@@ -119,7 +119,7 @@ function StepRow({
         </div>
       ) : (
         <input
-          className="col-span-4 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="col-span-4 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           placeholder="value"
           value={step.value ?? ""}
           onChange={(e) => onChange({ ...step, value: e.target.value })}
@@ -230,7 +230,7 @@ function MacroEditor({
                 Name
               </span>
               <input
-                className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               />
@@ -240,7 +240,7 @@ function MacroEditor({
                 Visibility
               </span>
               <select
-                className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 value={draft.visibility}
                 onChange={(e) =>
                   setDraft({
@@ -259,7 +259,7 @@ function MacroEditor({
               Description
             </span>
             <textarea
-              className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               rows={2}
               value={draft.description}
               onChange={(e) =>
@@ -276,7 +276,7 @@ function MacroEditor({
               <button
                 type="button"
                 onClick={addStep}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 text-sm"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 text-sm"
               >
                 <Plus className="w-4 h-4" /> Add step
               </button>
@@ -313,7 +313,7 @@ function MacroEditor({
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+            className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save"}
           </button>
@@ -384,13 +384,13 @@ export default function StaffMarcMacrosPage(): React.ReactElement {
     <AdminShell
       title="MARC Macros"
       subtitle="Saved field-edit task lists for cataloging."
-      icon={<Wand2 className="w-7 h-7 text-lsc-orange" />}
+      icon={<Wand2 className="w-7 h-7 text-lsc-rose" />}
       loading={loading}
       error={error}
       actions={
         <button
           onClick={onCreate}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90"
         >
           <Plus className="w-4 h-4" /> New macro
         </button>
@@ -398,7 +398,7 @@ export default function StaffMarcMacrosPage(): React.ReactElement {
     >
       {macros.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-          <Wand2 className="w-12 h-12 opacity-50 text-lsc-orange" />
+          <Wand2 className="w-12 h-12 opacity-50 text-lsc-rose" />
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             No macros yet
           </h3>

@@ -310,7 +310,7 @@ function ProgramPlansTab() {
                       {r.value ? (
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                           r.value === 'excellent' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
-                          r.value === 'good' ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80' :
+                          r.value === 'good' ? 'bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80' :
                           r.value === 'fair' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200' :
                           'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
                         }`}>{r.value}</span>

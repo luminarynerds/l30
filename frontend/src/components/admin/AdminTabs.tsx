@@ -48,7 +48,7 @@ export function AdminTabs<TId extends string = string>({
             className={clsx(
               'flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors border-b-2 -mb-px',
               isActive
-                ? 'text-lsc-orange border-lsc-orange dark:text-lsc-orange-light dark:border-lsc-orange-light'
+                ? 'text-lsc-rose border-lsc-rose dark:text-lsc-rose-light dark:border-lsc-rose-light'
                 : 'text-lsc-dark/70 border-transparent hover:text-lsc-dark hover:border-lsc-border dark:text-lsc-cream/60 dark:hover:text-lsc-cream',
               tab.disabled && 'opacity-50 cursor-not-allowed',
             )}
@@ -60,7 +60,7 @@ export function AdminTabs<TId extends string = string>({
                 className={clsx(
                   'inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full',
                   isActive
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange-light/20 dark:text-lsc-orange-light'
+                    ? 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose-light/20 dark:text-lsc-rose-light'
                     : 'bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-200',
                 )}
               >

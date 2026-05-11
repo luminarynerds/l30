@@ -115,7 +115,7 @@ export function FinePaymentModal({
             </h2>
             <button
               onClick={onClose}
-              className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               aria-label={t('aria.staff.closePaymentModal')}
             >
               <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -126,7 +126,7 @@ export function FinePaymentModal({
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Outstanding Balance</p>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                   ${Number(balance).toFixed(2)}
                 </p>
               </div>
@@ -147,7 +147,7 @@ export function FinePaymentModal({
                       min="0"
                       value={paymentAmount}
                       onChange={(e) => setPaymentAmount(e.target.value)}
-                      className="w-full pl-8 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full pl-8 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                       placeholder={t('placeholder.staff.000')}
                       required
                       aria-required="true"
@@ -156,7 +156,7 @@ export function FinePaymentModal({
                   <button
                     type="button"
                     onClick={handlePayFull}
-                    className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl transition-colors whitespace-nowrap"
+                    className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm font-medium rounded-xl transition-colors whitespace-nowrap"
                   >
                     Full Amount
                   </button>
@@ -171,7 +171,7 @@ export function FinePaymentModal({
                   id="payment-method"
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   required
                   aria-required="true"
                 >
@@ -191,7 +191,7 @@ export function FinePaymentModal({
                   id="notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
                   rows={2}
                   placeholder={t('components.staff.finePayment.paymentReferenceCheckNumberEtc')}
                 />
@@ -209,7 +209,7 @@ export function FinePaymentModal({
                 <button
                   type="submit"
                   disabled={isProcessing}
-                  className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                 >
                   {isProcessing ? (
                     <>

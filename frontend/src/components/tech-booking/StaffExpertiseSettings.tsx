@@ -151,19 +151,19 @@ export function StaffExpertiseSettings() {
             {expertise.bio && (
               <div>
                 <Label className="text-sm font-semibold text-earth-900 dark:text-earth-200">Bio</Label>
-                <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80 mt-1">{expertise.bio}</p>
+                <p className="text-sm text-earth-800 dark:text-lsc-rose-light/80 mt-1">{expertise.bio}</p>
               </div>
             )}
 
             {/* Other Info */}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-lsc-orange dark:text-lsc-orange-light font-semibold">Max Concurrent:</span>
+                <span className="text-lsc-rose dark:text-lsc-rose-light font-semibold">Max Concurrent:</span>
                 <span className="ml-2">{expertise.max_concurrent_sessions}</span>
               </div>
               {expertise.languages && expertise.languages.length > 0 && (
                 <div>
-                  <span className="text-lsc-orange dark:text-lsc-orange-light font-semibold">Languages:</span>
+                  <span className="text-lsc-rose dark:text-lsc-rose-light font-semibold">Languages:</span>
                   <span className="ml-2">{expertise.languages.join(', ')}</span>
                 </div>
               )}
@@ -198,7 +198,7 @@ export function StaffExpertiseSettings() {
                     onClick={() => toggleTopic(topic.value)}
                     className={`p-3 rounded border-2 text-left transition-all ${
                       selectedTopics.includes(topic.value)
-                        ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20'
+                        ? 'border-lsc-rose/50 bg-earth-50 dark:bg-earth-800/20'
                         : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
                     }`}
                   >
@@ -305,7 +305,7 @@ export function StaffExpertiseSettings() {
               <Button
                 onClick={handleSave}
                 disabled={updateMutation.isPending}
-                className="flex-1 bg-lsc-orange hover:bg-lsc-orange/90"
+                className="flex-1 bg-lsc-rose hover:bg-lsc-rose/90"
               >
                 <Save className="w-4 h-4 mr-2" />
                 {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
@@ -327,7 +327,7 @@ export function StaffExpertiseSettings() {
         <div className="grid grid-cols-3 gap-3">
           <Card>
             <CardContent className="pt-4">
-              <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                 {selectedTopics.length}
               </div>
               <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Topics</div>

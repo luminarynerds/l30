@@ -43,8 +43,8 @@ export default function BetaInvitePage() {
       <div className="max-w-2xl mx-auto px-4 py-16">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="w-16 h-16 bg-lsc-orange/10 rounded-xl flex items-center justify-center mx-auto mb-6">
-            <Sparkles className="w-8 h-8 text-lsc-orange" />
+          <div className="w-16 h-16 bg-lsc-rose/10 rounded-xl flex items-center justify-center mx-auto mb-6">
+            <Sparkles className="w-8 h-8 text-lsc-rose" />
           </div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             You're Invited to the Beta
@@ -57,7 +57,7 @@ export default function BetaInvitePage() {
         {/* Status */}
         {status === 'loading' && (
           <div className="text-center py-8">
-            <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
+            <div className="w-8 h-8 border-2 border-lsc-rose border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Verifying your invite...</p>
           </div>
         )}
@@ -84,7 +84,7 @@ export default function BetaInvitePage() {
                 const Icon = f.icon
                 return (
                   <div key={f.title} className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                    <Icon className="w-6 h-6 text-lsc-orange mb-2" />
+                    <Icon className="w-6 h-6 text-lsc-rose mb-2" />
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{f.title}</h3>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{f.desc}</p>
                   </div>
@@ -96,13 +96,13 @@ export default function BetaInvitePage() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 to={`/register?invite=${code}`}
-                className="flex-1 text-center px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium"
+                className="flex-1 text-center px-6 py-3 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
               >
                 Create Account
               </Link>
               <Link
                 to={`/login?invite=${code}`}
-                className="flex-1 text-center px-6 py-3 border-2 border-lsc-orange text-lsc-orange rounded-lg hover:bg-lsc-orange/5 transition-colors font-medium"
+                className="flex-1 text-center px-6 py-3 border-2 border-lsc-rose text-lsc-rose rounded-lg hover:bg-lsc-rose/5 transition-colors font-medium"
               >
                 Already Have an Account
               </Link>

@@ -113,7 +113,7 @@ export default function EditRoleModal({
                   aria-required="true"
                   aria-invalid={!!form.errors.name}
                   aria-describedby={form.errors.name ? 'edit-role-name-error' : undefined}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream ${
+                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream ${
                     form.errors.name
                       ? 'border-red-500 dark:border-red-500'
                       : 'border-lsc-border dark:border-earth-700'
@@ -139,7 +139,7 @@ export default function EditRoleModal({
                   rows={4}
                   aria-invalid={!!form.errors.description}
                   aria-describedby={form.errors.description ? 'edit-role-desc-error' : 'edit-role-desc-count'}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream resize-none ${
+                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream resize-none ${
                     form.errors.description
                       ? 'border-red-500 dark:border-red-500'
                       : 'border-lsc-border dark:border-earth-700'
@@ -159,8 +159,8 @@ export default function EditRoleModal({
 
               {/* Info Box */}
               <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg flex gap-2">
-                <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">
+                <AlertCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-lsc-rose dark:text-lsc-rose-light">
                   {role.permissions.length} permission{role.permissions.length !== 1 ? 's' : ''} assigned to this role
                 </p>
               </div>
@@ -179,7 +179,7 @@ export default function EditRoleModal({
                   <button
                     type="submit"
                     disabled={!isModified || form.loading || deleting}
-                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
                   >
                     {form.loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                     Save Changes

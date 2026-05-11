@@ -42,7 +42,7 @@ export default function BoardAttentionItems() {
               )}
               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{item.title}</p>
               <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">{item.description}</p>
-              <Link to={item.action_url} className="inline-flex items-center gap-1 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to={item.action_url} className="inline-flex items-center gap-1 text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline">
                 {item.action_label} <ChevronRight className="w-3 h-3" aria-hidden="true" />
               </Link>
             </div>

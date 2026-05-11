@@ -19,7 +19,7 @@ export default function MilestonesTab({ milestones, onAdd, onEdit, onDelete }: P
         <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Milestones & Achievements</h2>
         <button
           onClick={onAdd}
-          className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
+          className="flex items-center gap-2 px-3 py-1.5 bg-lsc-rose text-white rounded-xl text-sm hover:bg-lsc-rose"
         >
           <Plus className="h-4 w-4" /> Add Milestone
         </button>
@@ -34,9 +34,9 @@ export default function MilestonesTab({ milestones, onAdd, onEdit, onDelete }: P
             <div key={milestone.id} className="p-4 flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <Award className={`h-5 w-5 ${milestone.is_featured ? "text-lsc-orange" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
+                  <Award className={`h-5 w-5 ${milestone.is_featured ? "text-lsc-rose" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{milestone.title}</h3>
-                  {milestone.is_featured && <Star className="h-4 w-4 text-lsc-orange" aria-hidden="true" />}
+                  {milestone.is_featured && <Star className="h-4 w-4 text-lsc-rose" aria-hidden="true" />}
                   {milestone.is_public ? (
                     <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
                   ) : (

@@ -49,7 +49,7 @@ function ProgressRing({ percent }: { percent: number }) {
         strokeLinecap="round"
         strokeDasharray={circumference}
         strokeDashoffset={offset}
-        className="text-lsc-orange transition-[stroke-dashoffset] duration-500 motion-reduce:transition-none"
+        className="text-lsc-rose transition-[stroke-dashoffset] duration-500 motion-reduce:transition-none"
       />
     </svg>
   )
@@ -90,7 +90,7 @@ export default function StatsBar({ stats }: StatsBarProps) {
               </p>
               <button
                 onClick={() => setShowGoalModal(true)}
-                className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Edit goal
               </button>
@@ -98,7 +98,7 @@ export default function StatsBar({ stats }: StatsBarProps) {
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-sm text-lsc-orange dark:text-lsc-orange-light">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-sm text-lsc-rose dark:text-lsc-rose-light">
               <CheckCircle className="w-4 h-4" aria-hidden="true" />
               {finishedThisYear} finished this year
             </span>
@@ -107,7 +107,7 @@ export default function StatsBar({ stats }: StatsBarProps) {
                 <span className="text-lsc-border dark:text-earth-600" aria-hidden="true">·</span>
                 <button
                   onClick={() => setShowGoalModal(true)}
-                  className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light"
+                  className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose dark:hover:text-lsc-rose-light"
                 >
                   <Target className="w-3.5 h-3.5" aria-hidden="true" />
                   Set a reading goal

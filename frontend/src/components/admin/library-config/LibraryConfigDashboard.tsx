@@ -76,14 +76,14 @@ export function LibraryConfigDashboard({ onSelectSection }: LibraryConfigDashboa
   }[] = [
     {
       id: 'site-settings',
-      icon: <Settings className="w-5 h-5 text-lsc-orange" />,
+      icon: <Settings className="w-5 h-5 text-lsc-rose" />,
       title: 'Site Settings',
       description: 'General library configuration -- circulation defaults, fine defaults, hold policies, transit rules, and feature flags.',
       statusItems: [],
     },
     {
       id: 'features',
-      icon: <ToggleLeft className="w-5 h-5 text-lsc-orange" />,
+      icon: <ToggleLeft className="w-5 h-5 text-lsc-rose" />,
       title: 'Organization Features',
       description: 'Turn library features on or off. Gamification, reading programs, board tools, training, community features, and self-checkout.',
       statusItems: [
@@ -92,7 +92,7 @@ export function LibraryConfigDashboard({ onSelectSection }: LibraryConfigDashboa
     },
     {
       id: 'community-resources',
-      icon: <Globe className="w-5 h-5 text-lsc-orange" />,
+      icon: <Globe className="w-5 h-5 text-lsc-rose" />,
       title: 'Community Resources',
       description: 'Links to local organizations, services, and agencies shown on public pages. Curated by staff or discovered by AI.',
       statusItems: [],

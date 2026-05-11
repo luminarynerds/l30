@@ -42,9 +42,9 @@ function PriorityBadge({
   }
 
   return (
-    <div className="flex items-center gap-1 px-3 py-1 bg-lsc-orange/20 dark:bg-lsc-orange/30 rounded-full">
-      <Star className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light fill-current" aria-hidden="true" />
-      <span className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light uppercase tracking-wide">
+    <div className="flex items-center gap-1 px-3 py-1 bg-lsc-rose/20 dark:bg-lsc-rose/30 rounded-full">
+      <Star className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light fill-current" aria-hidden="true" />
+      <span className="text-xs font-semibold text-lsc-rose dark:text-lsc-rose-light uppercase tracking-wide">
         Start Here
       </span>
     </div>
@@ -75,9 +75,9 @@ function WorkflowHeader({
     <button
       onClick={onToggle}
       className={clsx(
-        'w-full px-6 py-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange rounded-t-2xl hover:bg-lsc-brown/5 dark:hover:bg-lsc-brown/50',
+        'w-full px-6 py-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose rounded-t-2xl hover:bg-lsc-brown/5 dark:hover:bg-lsc-brown/50',
         isEssential
-          ? 'border-b-4 border-lsc-orange bg-lsc-cream dark:bg-lsc-brown/40'
+          ? 'border-b-4 border-lsc-rose bg-lsc-cream dark:bg-lsc-brown/40'
           : 'border-b border-lsc-border dark:border-lsc-brown/50'
       )}
       aria-expanded={isExpanded}
@@ -99,7 +99,7 @@ function WorkflowHeader({
 
           {/* Time estimate */}
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+            <Clock className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" aria-hidden="true" />
             <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">
               {estimatedTime}
             </span>

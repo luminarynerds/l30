@@ -156,7 +156,7 @@ export function KeyboardShortcutsSettings() {
                   setRecordingKey(e.target.value || null);
                   setCapturedKeys([]);
                 }}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light"
               >
                 <option value="">Select an action</option>
                 {CUSTOM_SHORTCUT_ACTIONS.map((action) => (
@@ -182,7 +182,7 @@ export function KeyboardShortcutsSettings() {
                 className={`w-full px-4 py-3 rounded-lg font-medium transition-colors ${
                   !recordingKey || capturedKeys.length === 0
                     ? 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
-                    : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                    : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
                 }`}
               >
                 Save Captured Shortcut
@@ -198,11 +198,11 @@ export function KeyboardShortcutsSettings() {
                     <div className="flex items-center justify-center gap-2">
                       {capturedKeys.map((key, idx) => (
                         <span key={idx}>
-                          <kbd className="px-3 py-2 bg-lsc-orange text-white font-semibold rounded border-2 border-earth-600">
+                          <kbd className="px-3 py-2 bg-lsc-rose text-white font-semibold rounded border-2 border-earth-600">
                             {key}
                           </kbd>
                           {idx < capturedKeys.length - 1 && (
-                            <span className="mx-2 text-lsc-orange dark:text-lsc-orange-light">+</span>
+                            <span className="mx-2 text-lsc-rose dark:text-lsc-rose-light">+</span>
                           )}
                         </span>
                       ))}

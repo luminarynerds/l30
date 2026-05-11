@@ -58,7 +58,7 @@ export default function HappeningNowSection({
   return (
     <section role="region" aria-label={t('aria.indie.happeningNow')} aria-live="polite">
       <div className="flex items-center gap-2 mb-4">
-        <Radio className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <Radio className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Happening Now
         </h2>
@@ -82,7 +82,7 @@ export default function HappeningNowSection({
               <Link
                 key={ama.id}
                 to={`/events/${ama.event_id}`}
-                className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange transition-colors"
+                className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose transition-colors"
               >
                 Join the live AMA session
               </Link>
@@ -94,7 +94,7 @@ export default function HappeningNowSection({
         {data.events.length > 0 && (
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <Calendar className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                 Upcoming Events
               </h3>
@@ -104,9 +104,9 @@ export default function HappeningNowSection({
                 <li key={event.id}>
                   <Link
                     to={`/events/${event.id}`}
-                    className="flex items-start gap-2 text-sm hover:text-lsc-orange transition-colors"
+                    className="flex items-start gap-2 text-sm hover:text-lsc-rose transition-colors"
                   >
-                    <span className="text-xs font-mono text-lsc-orange whitespace-nowrap mt-0.5">
+                    <span className="text-xs font-mono text-lsc-rose whitespace-nowrap mt-0.5">
                       {formatEventDate(event.start_time)}
                     </span>
                     <span className="text-lsc-dark dark:text-lsc-cream line-clamp-1" title={event.title}>
@@ -122,7 +122,7 @@ export default function HappeningNowSection({
         {/* Active readers count */}
         {data.active_readers > 0 && (
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 flex flex-col items-center justify-center text-center">
-            <Users className="w-6 h-6 text-lsc-orange mb-2" aria-hidden="true" />
+            <Users className="w-6 h-6 text-lsc-rose mb-2" aria-hidden="true" />
             <span
               className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
               aria-label={`${data.active_readers} books being read right now`}
@@ -139,7 +139,7 @@ export default function HappeningNowSection({
         {data.recent_updates.length > 0 && (
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Megaphone className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <Megaphone className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                 Author Updates
               </h3>
@@ -155,8 +155,8 @@ export default function HappeningNowSection({
                       onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-lsc-orange/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <BookOpen className="w-3 h-3 text-lsc-orange" aria-hidden="true" />
+                    <div className="w-6 h-6 rounded-full bg-lsc-rose/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <BookOpen className="w-3 h-3 text-lsc-rose" aria-hidden="true" />
                     </div>
                   )}
                   <div className="min-w-0">
@@ -182,7 +182,7 @@ export default function HappeningNowSection({
         {data.new_releases.length > 0 && data.live_amas.length === 0 && (
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
             <div className="flex items-center gap-2 mb-3">
-              <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                 New This Week
               </h3>
@@ -192,7 +192,7 @@ export default function HappeningNowSection({
                 <li key={book.id}>
                   <Link
                     to={`/indie/book/${book.slug || generateSlug(book.title, book.id)}`}
-                    className="flex items-center gap-2 text-sm hover:text-lsc-orange transition-colors"
+                    className="flex items-center gap-2 text-sm hover:text-lsc-rose transition-colors"
                   >
                     {book.cover_image_url ? (
                       <img
@@ -202,8 +202,8 @@ export default function HappeningNowSection({
                         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                       />
                     ) : (
-                      <div className="w-8 h-11 rounded bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-                        <BookOpen className="w-4 h-4 text-lsc-orange/40" aria-hidden="true" />
+                      <div className="w-8 h-11 rounded bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+                        <BookOpen className="w-4 h-4 text-lsc-rose/40" aria-hidden="true" />
                       </div>
                     )}
                     <div className="min-w-0">

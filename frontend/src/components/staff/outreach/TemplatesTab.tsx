@@ -32,7 +32,7 @@ export function TemplatesTab({
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Notification Templates</h3>
         <button
           onClick={onNew}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm"
         >
           <Plus className="w-4 h-4" /> New Template
         </button>
@@ -58,7 +58,7 @@ export function TemplatesTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         {templatesLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : templatesData?.templates && templatesData.templates.length > 0 ? (
           <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -69,7 +69,7 @@ export function TemplatesTab({
                     <div className="flex items-center gap-2">
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">{template.name}</p>
                       {template.is_default && (
-                        <span className="px-2 py-0.5 text-xs bg-lsc-orange text-white rounded-full">Default</span>
+                        <span className="px-2 py-0.5 text-xs bg-lsc-rose text-white rounded-full">Default</span>
                       )}
                       {!template.is_active && (
                         <span className="px-2 py-0.5 text-xs bg-earth-400 text-white rounded-full">Inactive</span>
@@ -88,14 +88,14 @@ export function TemplatesTab({
                     {!template.is_default && (
                       <button
                         onClick={() => onSetDefault(template.id)}
-                        className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
+                        className="px-2 py-1 text-xs bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded"
                       >
                         Set Default
                       </button>
                     )}
                     <button
                       onClick={() => onEdit(template)}
-                      className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
+                      className="px-2 py-1 text-xs bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded"
                     >
                       Edit
                     </button>

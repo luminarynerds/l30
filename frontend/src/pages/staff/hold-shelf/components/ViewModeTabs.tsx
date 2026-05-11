@@ -18,7 +18,7 @@ export function ViewModeTabs({ viewMode, onViewModeChange, expiredCount }: ViewM
         onClick={() => onViewModeChange("pull-list")}
         className={`px-4 py-2 -mb-px font-medium transition-colors ${
           viewMode === "pull-list"
-            ? "border-b-2 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
+            ? "border-b-2 border-lsc-rose text-lsc-rose dark:text-lsc-rose-light"
             : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900"
         }`}
       >

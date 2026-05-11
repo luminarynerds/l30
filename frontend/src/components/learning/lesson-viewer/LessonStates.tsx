@@ -16,7 +16,7 @@ export function UnauthenticatedState() {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('lessonViewer.pleaseSignInToView')}
         </p>
-        <Link to="/account" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">
+        <Link to="/account" className="text-lsc-rose dark:text-lsc-rose-light hover:underline">
           Sign In
         </Link>
       </div>
@@ -61,7 +61,7 @@ export function NotFoundState({ courseId }: { courseId?: string }) {
           )}
           <Link
             to="/learn/catalog"
-            className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-4 py-2 rounded-lg font-medium"
+            className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-4 py-2 rounded-lg font-medium"
           >
             <BookOpen aria-hidden="true" className="w-4 h-4" />
             Browse courses
@@ -81,7 +81,7 @@ export function ErrorState({ message }: { message: string }) {
         </div>
         <Link
           to="/learn/catalog"
-          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline"
         >
           <BookOpen aria-hidden="true" className="w-4 h-4" />
           Browse courses

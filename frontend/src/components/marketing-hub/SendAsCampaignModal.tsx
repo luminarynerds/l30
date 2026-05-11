@@ -31,7 +31,7 @@ const CAMPAIGN_TYPE_OPTIONS: { value: CampaignType; label: string }[] = [
 ]
 
 const inputBaseClasses =
-  'w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent motion-safe:transition-colors'
+  'w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent motion-safe:transition-colors'
 
 const labelBaseClasses =
   'block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1'
@@ -319,7 +319,7 @@ export function SendAsCampaignModal({
             aria-expanded={moreOptionsExpanded}
             aria-controls={ids.moreOptions}
             disabled={isPending}
-            className="inline-flex items-center gap-1 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-lg px-1 py-0.5"
+            className="inline-flex items-center gap-1 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded-lg px-1 py-0.5"
           >
             {moreOptionsExpanded ? (
               <ChevronDown aria-hidden="true" className="h-4 w-4" />
@@ -362,7 +362,7 @@ export function SendAsCampaignModal({
             type="button"
             onClick={handleClose}
             disabled={isPending}
-            className="px-4 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50"
           >
             Cancel
           </button>
@@ -370,7 +370,7 @@ export function SendAsCampaignModal({
             type="submit"
             disabled={isPending}
             aria-busy={isPending ? 'true' : undefined}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 disabled:opacity-50 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800"
           >
             {isPending ? (
               <>

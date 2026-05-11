@@ -231,8 +231,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
               className={clsx(
                 'flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors border',
                 selectedResourceTypes.length > 0
-                  ? 'bg-lsc-orange/10 border-lsc-orange text-lsc-orange'
-                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange'
+                  ? 'bg-lsc-rose/10 border-lsc-rose text-lsc-rose'
+                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose'
               )}
             >
               <Filter className="w-4 h-4" />
@@ -244,7 +244,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
             {/* CSV Export */}
             <button
               onClick={exportCSV}
-              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors border bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange"
+              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors border bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose hover:text-lsc-rose"
               title="Export as CSV"
             >
               <Download className="w-4 h-4" />
@@ -266,8 +266,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 className={clsx(
                   'px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors',
                   selectedResourceTypes.includes(type)
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10'
+                    ? 'bg-lsc-rose text-white'
+                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-rose/10'
                 )}
               >
                 {RESOURCE_TYPE_LABELS[type]}
@@ -567,7 +567,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
                     <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
                       {resource.author || '\u2014'}
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    <td className="py-3 px-4 text-right font-bold text-lsc-rose dark:text-lsc-rose-light">
                       {resource.share_count}
                     </td>
                   </tr>
@@ -625,14 +625,14 @@ const SharingAnalyticsDashboard: React.FC = () => {
                     </td>
                     <td className="py-3 px-4">
                       {sharer.favorite_platform ? (
-                        <span className="px-2 py-1 rounded-full text-xs font-semibold bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20">
+                        <span className="px-2 py-1 rounded-full text-xs font-semibold bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20">
                           {getPlatformDisplayName(sharer.favorite_platform)}
                         </span>
                       ) : (
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{'\u2014'}</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    <td className="py-3 px-4 text-right font-bold text-lsc-rose dark:text-lsc-rose-light">
                       {sharer.total_shares}
                     </td>
                   </tr>
@@ -727,8 +727,8 @@ const MetricCard: React.FC<MetricCardProps> = ({
           )}
         </div>
         {Icon && (
-          <div className="p-2 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 ml-3">
-            <Icon className="w-5 h-5 text-lsc-orange" />
+          <div className="p-2 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/20 ml-3">
+            <Icon className="w-5 h-5 text-lsc-rose" />
           </div>
         )}
       </div>

@@ -217,7 +217,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             {!isEditingProfile ? (
               <button
                 onClick={() => setIsEditingProfile(true)}
-                className="flex items-center gap-1 px-3 py-1 text-sm text-lsc-orange hover:text-lsc-orange/80 transition-colors"
+                className="flex items-center gap-1 px-3 py-1 text-sm text-lsc-rose hover:text-lsc-rose/80 transition-colors"
               >
                 <Edit2 className="w-4 h-4" />
                 Edit
@@ -235,7 +235,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 <button
                   onClick={handleSaveProfile}
                   disabled={isSavingProfile}
-                  className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                  className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
                 >
                   {isSavingProfile ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -263,7 +263,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   disabled={!isEditingProfile}
                   className={`w-full px-4 py-2 border border-sage/30 rounded-xl ${
                     isEditingProfile
-                      ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+                      ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent'
                       : 'bg-lsc-white/50 dark:bg-earth-700'
                   }`}
                 />
@@ -279,7 +279,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   disabled={!isEditingProfile}
                   className={`w-full px-4 py-2 border border-sage/30 rounded-xl ${
                     isEditingProfile
-                      ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+                      ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent'
                       : 'bg-lsc-white/50 dark:bg-earth-700'
                   }`}
                 />
@@ -311,7 +311,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 placeholder={isEditingProfile ? 'Enter phone number' : 'Not provided'}
                 className={`w-full px-4 py-2 border border-sage/30 rounded-xl ${
                   isEditingProfile
-                    ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+                    ? 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent'
                     : 'bg-lsc-white/50 dark:bg-earth-700'
                 }`}
               />
@@ -337,7 +337,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   toast.error(t('components.account.settingsSection.failedToUpdatePrivacySettings'))
                 }
               }}
-              className="mt-0.5 w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-0.5 w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-amber-400"
             />
             <div>
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -362,7 +362,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
           <button
             onClick={handleExportData}
             disabled={isExporting}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {isExporting ? (
               <>
@@ -510,7 +510,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                     <button
                       onClick={handleExportData}
                       disabled={isExporting}
-                      className="text-lsc-orange hover:underline"
+                      className="text-lsc-rose hover:underline"
                     >
                       exporting your data
                     </button>{' '}

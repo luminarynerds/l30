@@ -306,8 +306,8 @@ describe("Layout Component", () => {
       const exploreButton = within(desktopNav).getByRole("button", { name: /explore/i })
 
       // Explore button should have active styling — NavDropdown uses
-      // `bg-lsc-orange/10 ... border-b-2 border-lsc-orange` for active state.
-      expect(exploreButton.className).toMatch(/border-lsc-orange|bg-lsc-orange/)
+      // `bg-lsc-rose/10 ... border-b-2 border-lsc-rose` for active state.
+      expect(exploreButton.className).toMatch(/border-lsc-rose|bg-lsc-rose/)
     })
 
     it("should mark Catalog link as current when on catalog page", () => {

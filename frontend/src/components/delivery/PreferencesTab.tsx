@@ -180,13 +180,13 @@ export function PreferencesTab({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {readingPrefs.prefers_large_print && (
-                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light rounded text-xs">Large Print</span>
+                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light rounded text-xs">Large Print</span>
                   )}
                   {readingPrefs.prefers_audiobooks && (
-                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light rounded text-xs">Audiobooks</span>
+                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light rounded text-xs">Audiobooks</span>
                   )}
                   {readingPrefs.prefers_short_books && (
-                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light rounded text-xs">Short Books</span>
+                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light rounded text-xs">Short Books</span>
                   )}
                 </div>
                 {readingPrefs.current_series.length > 0 && (

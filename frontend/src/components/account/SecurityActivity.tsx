@@ -85,7 +85,7 @@ export const SecurityActivity: React.FC = () => {
       ) : error ? (
         <div className="text-center py-6" role="alert">
           <p className="text-sm text-red-600 dark:text-red-400">Unable to load activity.</p>
-          <button type="button" onClick={() => { setLoading(true); fetchActivity(1).finally(() => setLoading(false)) }} className="text-sm text-lsc-orange hover:underline mt-2">Retry</button>
+          <button type="button" onClick={() => { setLoading(true); fetchActivity(1).finally(() => setLoading(false)) }} className="text-sm text-lsc-rose hover:underline mt-2">Retry</button>
         </div>
       ) : items.length === 0 ? (
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-6">

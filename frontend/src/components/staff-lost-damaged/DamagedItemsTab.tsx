@@ -54,7 +54,7 @@ export function DamagedItemsTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         {damagedLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : damagedItemsData?.items && damagedItemsData.items.length > 0 ? (
           <div className="overflow-x-auto">

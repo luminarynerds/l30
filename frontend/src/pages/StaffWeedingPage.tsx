@@ -50,7 +50,7 @@ const REASON_LABELS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   candidate: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
-  under_review: "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light",
+  under_review: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
   approved: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   rejected: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
   disposed: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
@@ -66,8 +66,8 @@ const DISPOSITION_LABELS: Record<string, { label: string; icon: typeof Gift }> =
 
 const CONDITION_COLORS: Record<string, string> = {
   new: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
-  good: "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light",
-  fair: "bg-lsc-cream text-lsc-orange",
+  good: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
+  fair: "bg-lsc-cream text-lsc-rose",
   poor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
   damaged: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
   withdrawn: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
@@ -181,7 +181,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg"><Copy className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" /></div>
+            <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg"><Copy className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" /></div>
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Excess Duplicates</span>
           </div>
           <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{summary.total_duplicates_excess}</p>
@@ -568,7 +568,7 @@ function CandidateRow({
                 <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Analysis</p>
                 {c.crew_category && <p className="text-lsc-dark/70 dark:text-lsc-cream/70">CREW Category: {c.crew_category}</p>}
                 {c.is_outdated_content && <p className="text-amber-600 dark:text-amber-400">Outdated content flagged</p>}
-                {c.is_duplicate && <p className="text-lsc-orange dark:text-lsc-orange-light">Duplicate ({c.duplicate_count} copies)</p>}
+                {c.is_duplicate && <p className="text-lsc-rose dark:text-lsc-rose-light">Duplicate ({c.duplicate_count} copies)</p>}
                 {c.is_superseded && <p className="text-purple-600 dark:text-purple-400">Newer edition available</p>}
                 {c.disposition_rationale && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs mt-1">{c.disposition_rationale}</p>}
               </div>

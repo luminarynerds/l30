@@ -15,7 +15,7 @@ export function SummaryStatsCards({ summary }: SummaryStatsCardsProps): React.Re
       <StatCard
         label="Total Reservations"
         value={summary.total_reservations}
-        icon={<Calendar aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />}
+        icon={<Calendar aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />}
         iconBg="bg-lsc-cream dark:bg-lsc-brown/30"
         valueClassName="text-lsc-dark dark:text-lsc-cream"
       />
@@ -36,9 +36,9 @@ export function SummaryStatsCards({ summary }: SummaryStatsCardsProps): React.Re
       <StatCard
         label="Hours Booked"
         value={summary.total_hours_booked.toFixed(1)}
-        icon={<Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />}
+        icon={<Clock aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />}
         iconBg="bg-earth-100 dark:bg-earth-800/30"
-        valueClassName="text-lsc-orange dark:text-lsc-orange-light"
+        valueClassName="text-lsc-rose dark:text-lsc-rose-light"
       />
     </div>
   )

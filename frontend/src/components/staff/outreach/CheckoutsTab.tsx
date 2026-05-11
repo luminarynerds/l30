@@ -29,7 +29,7 @@ export function CheckoutsTab({
           <select
             value={checkoutStatusFilter}
             onChange={(e) => setCheckoutStatusFilter(e.target.value as BulkCheckoutStatus | "")}
-            className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
+            className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Statuses</option>
             <option value="pending">Pending</option>
@@ -43,7 +43,7 @@ export function CheckoutsTab({
         <button
           onClick={onExtendDue}
           disabled={selectedCheckouts.length === 0}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white rounded-lg text-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 text-white rounded-lg text-sm"
         >
           Extend Due Dates
         </button>
@@ -52,7 +52,7 @@ export function CheckoutsTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         {overdueLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : overdueSummary?.checkouts && overdueSummary.checkouts.length > 0 ? (
           <div className="overflow-x-auto">

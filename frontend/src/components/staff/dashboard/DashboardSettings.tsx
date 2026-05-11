@@ -111,7 +111,7 @@ export default function DashboardSettings({ currentFunctions, currentTone, onSav
                   onClick={() => setTone(opt.id)}
                   className={`flex-1 text-xs font-medium py-1.5 rounded-lg transition-colors ${
                     tone === opt.id
-                      ? 'bg-lsc-orange text-white'
+                      ? 'bg-lsc-rose text-white'
                       : 'bg-lsc-cream/50 dark:bg-lsc-brown/20 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30'
                   }`}
                 >
@@ -124,7 +124,7 @@ export default function DashboardSettings({ currentFunctions, currentTone, onSav
           {hasChanges && (
             <button
               onClick={handleSave}
-              className="w-full text-xs font-medium py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+              className="w-full text-xs font-medium py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
             >
               Save changes
             </button>

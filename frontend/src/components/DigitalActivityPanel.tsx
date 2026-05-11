@@ -48,7 +48,7 @@ export default function DigitalActivityPanel(): React.ReactElement | null {
         aria-controls="digital-activity-details"
       >
         <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <Activity className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <Activity className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -86,7 +86,7 @@ export default function DigitalActivityPanel(): React.ReactElement | null {
                     const urgent = days <= 2
                     return (
                       <li key={`${co.service}-${co.title}`} className="flex items-start gap-3">
-                        <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                        <BookOpen className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
                             {co.title}
@@ -121,7 +121,7 @@ export default function DigitalActivityPanel(): React.ReactElement | null {
                   return (
                     <div key={q.service} className="space-y-1.5">
                       <div className="flex items-center gap-2">
-                        <Music className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+                        <Music className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" aria-hidden="true" />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream flex-1">
                           {q.service}
                         </span>
@@ -140,7 +140,7 @@ export default function DigitalActivityPanel(): React.ReactElement | null {
                         <div
                           className={clsx(
                             'h-full rounded-full transition-all',
-                            pct >= 80 ? 'bg-red-500' : pct >= 60 ? 'bg-lsc-orange' : 'bg-lsc-green',
+                            pct >= 80 ? 'bg-red-500' : pct >= 60 ? 'bg-lsc-rose' : 'bg-lsc-green',
                           )}
                           style={{ width: `${pct}%` }}
                         />

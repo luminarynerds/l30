@@ -75,14 +75,14 @@ const GENERATION_STATUS_COLORS: Record<string, string> = {
 
 const URGENCY_COLORS: Record<string, string> = {
   emergency: 'bg-red-600 text-white',
-  high: 'bg-lsc-orange text-white',
+  high: 'bg-lsc-rose text-white',
   medium: 'bg-yellow-500 text-white',
   low: 'bg-gray-400 dark:bg-gray-500 text-white',
 }
 
 const FATIGUE_COLORS: Record<string, string> = {
   critical: 'bg-red-600 text-white',
-  high: 'bg-lsc-orange text-white',
+  high: 'bg-lsc-rose text-white',
   moderate: 'bg-yellow-500 text-white',
   low: 'bg-lsc-green text-white',
 }
@@ -243,7 +243,7 @@ export default function FairSchedulingDashboardPage(): React.ReactElement {
             </h2>
             <button
               onClick={() => navigate('/staff/fair-scheduling/generate')}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 flex items-center gap-1"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 flex items-center gap-1"
             >
               Manage <ArrowRight className="h-4 w-4" />
             </button>
@@ -316,7 +316,7 @@ export default function FairSchedulingDashboardPage(): React.ReactElement {
               <p>No schedule generated yet</p>
               <button
                 onClick={() => navigate('/staff/fair-scheduling/generate')}
-                className="mt-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 text-sm font-medium"
+                className="mt-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 text-sm font-medium"
               >
                 Generate Schedule
               </button>
@@ -336,7 +336,7 @@ export default function FairSchedulingDashboardPage(): React.ReactElement {
             </h2>
             <button
               onClick={() => navigate('/staff/fair-scheduling/fatigue')}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 flex items-center gap-1"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 flex items-center gap-1"
             >
               Details <ArrowRight className="h-4 w-4" />
             </button>
@@ -373,7 +373,7 @@ export default function FairSchedulingDashboardPage(): React.ReactElement {
             </h2>
             <button
               onClick={() => navigate('/staff/fair-scheduling/call-outs')}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 flex items-center gap-1"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 flex items-center gap-1"
             >
               View All <ArrowRight className="h-4 w-4" />
             </button>
@@ -429,7 +429,7 @@ export default function FairSchedulingDashboardPage(): React.ReactElement {
             </h2>
             <button
               onClick={() => navigate('/staff/fair-scheduling/payroll')}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 flex items-center gap-1"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 flex items-center gap-1"
             >
               Details <ArrowRight className="h-4 w-4" />
             </button>

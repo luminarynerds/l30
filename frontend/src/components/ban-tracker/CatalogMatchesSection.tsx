@@ -105,7 +105,7 @@ export function CatalogMatchesSection({
                 {book.catalog_item_id && (
                   <Link
                     to={`/catalog/${book.catalog_item_id}`}
-                    className="inline-flex items-center gap-1 text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline mt-2 font-medium"
+                    className="inline-flex items-center gap-1 text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline mt-2 font-medium"
                   >
                     View in catalog
                     <ChevronRight className="w-3 h-3" aria-hidden="true" />

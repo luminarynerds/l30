@@ -119,7 +119,7 @@ export function PanicAlertSoundSettings() {
         <button
           type="button"
           onClick={() => setSoundEnabled((v: boolean) => !v)}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           aria-pressed={soundEnabled}
         >
           {soundEnabled ? (
@@ -150,7 +150,7 @@ export function PanicAlertSoundSettings() {
                 key={opt.id}
                 className={`flex items-center justify-between gap-4 p-3 rounded-lg border ${
                   isSelected
-                    ? 'border-lsc-orange bg-lsc-orange/5'
+                    ? 'border-lsc-rose bg-lsc-rose/5'
                     : 'border-lsc-border dark:border-earth-700'
                 }`}
               >
@@ -161,7 +161,7 @@ export function PanicAlertSoundSettings() {
                     value={opt.id}
                     checked={isSelected}
                     onChange={() => setDraft(opt.id)}
-                    className="mt-1 text-lsc-orange focus:ring-lsc-orange"
+                    className="mt-1 text-lsc-rose focus:ring-lsc-rose"
                   />
                   <div>
                     <div className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -181,7 +181,7 @@ export function PanicAlertSoundSettings() {
                 <button
                   type="button"
                   onClick={() => handlePreview(opt.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   aria-label={isPlaying ? `Stop preview of ${opt.label}` : `Preview ${opt.label}`}
                 >
                   {isPlaying ? (
@@ -207,7 +207,7 @@ export function PanicAlertSoundSettings() {
           type="button"
           onClick={handleSave}
           disabled={!isDirty || saving}
-          className="px-4 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="px-4 py-2 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
         >
           {saving ? (
             <span className="inline-flex items-center gap-2">

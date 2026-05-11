@@ -67,7 +67,7 @@ export function CourseSkillChips({
                 type="button"
                 onClick={() => onSkillClick(skill)}
                 aria-label={`Skill: ${skill.name}, taught at level ${skill.level_taught} of 5`}
-                className={`${chipBase} hover:bg-lsc-orange/10 dark:hover:bg-earth-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2`}
+                className={`${chipBase} hover:bg-lsc-rose/10 dark:hover:bg-earth-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2`}
               >
                 <span>{skill.name}</span>
                 <span

@@ -39,7 +39,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
       {showProgress && (
         <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2 mb-4">
           <div
-            className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
+            className="bg-lsc-rose h-2 rounded-full transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -59,12 +59,12 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
               aria-label={task.completed ? 'Completed' : 'Mark as complete'}
             >
               {task.completed ? (
-                <CheckCircle2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <CheckCircle2 className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               ) : (
-                <Circle aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors" />
+                <Circle aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors" />
               )}
             </button>
-            <span className={`flex-1 ${task.completed ? 'text-lsc-orange dark:text-lsc-cream/70 line-through' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+            <span className={`flex-1 ${task.completed ? 'text-lsc-rose dark:text-lsc-cream/70 line-through' : 'text-lsc-dark dark:text-lsc-cream'}`}>
               {task.label}
             </span>
           </li>

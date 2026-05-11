@@ -50,7 +50,7 @@ export function SectionShell({
     <section aria-label={title}>
       <button
         onClick={onBack}
-        className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange mb-4 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 rounded-lg px-2 py-1 -ml-2"
+        className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose mb-4 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50 rounded-lg px-2 py-1 -ml-2"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         {backLabel}
@@ -80,7 +80,7 @@ export function SectionShell({
                 onKeyDown={(e) => handleKeyDown(e, index)}
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'border-lsc-orange text-lsc-orange'
+                    ? 'border-lsc-rose text-lsc-rose'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border'
                 }`}
               >

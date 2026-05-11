@@ -108,7 +108,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -263,7 +263,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
       {data.fy_comparison && data.fy_comparison.length > 0 && (
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-lsc-orange" />
+            <BarChart3 className="w-4 h-4 text-lsc-rose" />
             FY2025 vs FY2026 Comparison
           </h4>
           <div className="overflow-x-auto">

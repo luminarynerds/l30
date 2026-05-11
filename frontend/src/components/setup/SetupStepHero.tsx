@@ -40,7 +40,7 @@ export default function SetupStepHero({ config, onChange, onBack, onNext }: Prop
   }, [])
 
   const inputClass =
-    'w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors'
+    'w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent transition-colors'
   const labelClass = 'block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1'
 
   return (
@@ -55,7 +55,7 @@ export default function SetupStepHero({ config, onChange, onBack, onNext }: Prop
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-6">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-700 flex items-center justify-center">
-            <Type aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+            <Type aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           </div>
           <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">Hero Section</h2>
         </div>
@@ -144,7 +144,7 @@ export default function SetupStepHero({ config, onChange, onBack, onNext }: Prop
         <button
           type="button"
           onClick={onNext}
-          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-orange hover:bg-lsc-orange/90 transition-colors"
+          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
         >
           Next
         </button>

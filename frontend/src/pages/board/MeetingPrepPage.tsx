@@ -76,7 +76,7 @@ function CollapsibleSection({ title, icon: Icon, count, children, defaultOpen = 
         className="w-full flex items-center gap-3 px-6 py-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
         aria-expanded={isOpen}
       >
-        <Icon className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+        <Icon className="w-5 h-5 text-lsc-rose flex-shrink-0" />
         <span className="flex-1 text-left font-semibold text-lsc-dark dark:text-lsc-cream">{title}</span>
         {count !== undefined && (
           <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -153,13 +153,13 @@ export default function MeetingPrepPage(): React.ReactElement {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Link
             to="/staff/admin/board"
-            className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-rose transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Board Management
           </Link>
           <div className="flex items-center justify-center py-24">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
             <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/80">Loading prep packet...</span>
           </div>
         </div>
@@ -173,7 +173,7 @@ export default function MeetingPrepPage(): React.ReactElement {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Link
             to="/staff/admin/board"
-            className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-rose transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Board Management
@@ -184,7 +184,7 @@ export default function MeetingPrepPage(): React.ReactElement {
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+              className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
             >
               Try Again
             </button>
@@ -203,7 +203,7 @@ export default function MeetingPrepPage(): React.ReactElement {
         {/* Back Link */}
         <Link
           to="/staff/admin/board"
-          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors mb-6"
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-rose transition-colors mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Board Management
@@ -236,7 +236,7 @@ export default function MeetingPrepPage(): React.ReactElement {
           </div>
           <button
             disabled
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium opacity-50 cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl font-medium opacity-50 cursor-not-allowed"
           >
             <Download className="w-5 h-5" />
             Download PDF

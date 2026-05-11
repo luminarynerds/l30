@@ -88,13 +88,13 @@ const statusLabels: Record<string, string> = {
 const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-  seconded: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+  seconded: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
   called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
   failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
   tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
-  referred: "bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light",
+  referred: "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light",
   withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
 };
 
@@ -348,7 +348,7 @@ export default function BoardMotionDetailPage() {
             {meeting && (
               <Link
                 to={`/board/meetings/${meeting.id}`}
-                className="inline-flex items-center gap-2 text-sm text-lsc-orange hover:underline mb-4"
+                className="inline-flex items-center gap-2 text-sm text-lsc-rose hover:underline mb-4"
               >
                 <Calendar className="h-4 w-4" />
                 {meeting.title} - {formatDate(meeting.scheduled_date)}
@@ -358,7 +358,7 @@ export default function BoardMotionDetailPage() {
 
           {/* Plain Language Summary */}
           {motion.plain_language_summary && (
-            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4 border-l-4 border-lsc-orange">
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4 border-l-4 border-lsc-rose">
               <h2 className="text-sm font-medium uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/60 mb-2">What This Means</h2>
               <p className="text-base text-lsc-dark/90 dark:text-lsc-cream/90">
                 {motion.plain_language_summary}
@@ -441,18 +441,18 @@ export default function BoardMotionDetailPage() {
           )}
 
           {motion.status === "referred" && (
-            <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-6">
-              <h2 className="font-serif text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light mb-4 flex items-center gap-2">
+            <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-xl p-6">
+              <h2 className="font-serif text-lg font-semibold text-lsc-rose dark:text-lsc-rose-light mb-4 flex items-center gap-2">
                 <Building2 className="h-5 w-5" />
                 Referred to Committee
               </h2>
               {motion.referred_to_committee_name && (
-                <p className="text-lsc-orange dark:text-lsc-orange-light mb-2">
+                <p className="text-lsc-rose dark:text-lsc-rose-light mb-2">
                   <strong>Committee:</strong> {motion.referred_to_committee_name}
                 </p>
               )}
               {motion.referred_notes && (
-                <p className="text-lsc-orange dark:text-lsc-orange-light">
+                <p className="text-lsc-rose dark:text-lsc-rose-light">
                   <strong>Notes:</strong> {motion.referred_notes}
                 </p>
               )}
@@ -481,8 +481,8 @@ export default function BoardMotionDetailPage() {
             <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Participants</h2>
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-lsc-orange/20 flex items-center justify-center">
-                  <User className="h-5 w-5 text-lsc-orange" />
+                <div className="h-10 w-10 rounded-full bg-lsc-rose/20 flex items-center justify-center">
+                  <User className="h-5 w-5 text-lsc-rose" />
                 </div>
                 <div>
                   <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -494,7 +494,7 @@ export default function BoardMotionDetailPage() {
               {motion.seconded_by_id && (
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center">
-                    <User className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+                    <User className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" />
                   </div>
                   <div>
                     <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -521,7 +521,7 @@ export default function BoardMotionDetailPage() {
                       className={`h-8 w-8 rounded-full flex items-center justify-center ${
                         step.completed
                           ? step.active
-                            ? "bg-lsc-orange text-white"
+                            ? "bg-lsc-rose text-white"
                             : "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
                           : "bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300"
                       }`}
@@ -559,18 +559,18 @@ export default function BoardMotionDetailPage() {
               {meeting && (
                 <Link
                   to={`/board/meetings/${meeting.id}`}
-                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
                 >
                   View Meeting Details
                 </Link>
               )}
-              <Link to="/board/motions" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/board/motions" className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline">
                 All Board Motions
               </Link>
-              <Link to="/board/minutes" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/board/minutes" className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline">
                 Meeting Minutes
               </Link>
-              <Link to="/board/documents" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/board/documents" className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline">
                 Board Documents
               </Link>
             </div>

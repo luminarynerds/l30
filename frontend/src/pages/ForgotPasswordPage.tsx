@@ -55,7 +55,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
           </p>
           <Link
             to="/login"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors font-medium" style={{ color: "white" }}
+            className="inline-block px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors font-medium" style={{ color: "white" }}
           >
             {t('auth.returnToLogin')}
           </Link>
@@ -98,7 +98,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               placeholder={t('auth.emailPlaceholder')}
               required
               aria-required="true"
@@ -111,7 +111,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border disabled:text-lsc-dark/70 !text-white font-medium rounded-lg transition-colors"
+            className="w-full py-2 px-4 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border disabled:text-lsc-dark/70 !text-white font-medium rounded-lg transition-colors"
           >
             {isSubmitting ? t('auth.sending') : t('auth.sendResetLink')}
           </button>
@@ -119,7 +119,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
 
         <p className="mt-6 text-center text-lsc-dark/70 dark:text-earth-300">
           {t('auth.rememberPassword')}{' '}
-          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/90 dark:text-lsc-orange-light font-medium underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
+          <Link to="/login" className="text-lsc-rose hover:text-lsc-rose/90 dark:text-lsc-rose-light font-medium underline decoration-lsc-rose/30 hover:decoration-lsc-rose transition-colors">
             {t('auth.login')}
           </Link>
         </p>

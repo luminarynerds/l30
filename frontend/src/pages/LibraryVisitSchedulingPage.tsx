@@ -251,7 +251,7 @@ export default function LibraryVisitSchedulingPage() {
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
                           visit.status === 'scheduled'
-                            ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80'
+                            ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                             : visit.status === 'completed'
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                               : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'
@@ -369,7 +369,7 @@ export default function LibraryVisitSchedulingPage() {
                               request.status === 'approved'
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                                 : request.status === 'scheduled'
-                                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80'
+                                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                                   : request.status === 'pending'
                                     ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                                     : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'

@@ -128,7 +128,7 @@ export default function AdminCuratedShelvesPage() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-lsc-orange" />
+              <BookOpen className="w-6 h-6 text-lsc-rose" />
               Curated Shelves
             </h1>
             <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
@@ -137,7 +137,7 @@ export default function AdminCuratedShelvesPage() {
           </div>
           <button
             onClick={() => setShowCreate(!showCreate)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm font-medium"
           >
             <Plus className="w-4 h-4" /> New Shelf
           </button>
@@ -153,7 +153,7 @@ export default function AdminCuratedShelvesPage() {
               autoFocus
               onKeyDown={(e) => e.key === 'Enter' && newTitle.trim() && createMutation.mutate(newTitle.trim())}
             />
-            <button onClick={() => newTitle.trim() && createMutation.mutate(newTitle.trim())} className="px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90">Create</button>
+            <button onClick={() => newTitle.trim() && createMutation.mutate(newTitle.trim())} className="px-4 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90">Create</button>
             <button onClick={() => setShowCreate(false)} className="px-3 py-2 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300"><X className="w-4 h-4" /></button>
           </div>
         )}
@@ -260,7 +260,7 @@ export default function AdminCuratedShelvesPage() {
                             className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
                           />
                         </div>
-                        <button onClick={searchCatalog} disabled={searching} className="px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50">
+                        <button onClick={searchCatalog} disabled={searching} className="px-3 py-1.5 bg-lsc-rose text-white text-sm rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50">
                           {searching ? '...' : 'Search'}
                         </button>
                       </div>
@@ -274,7 +274,7 @@ export default function AdminCuratedShelvesPage() {
                               </div>
                               <button
                                 onClick={() => addItemMutation.mutate({ shelfId: shelf.id, catalogItemId: item.id })}
-                                className="px-2 py-1 text-xs bg-lsc-orange text-white rounded hover:bg-lsc-orange/90"
+                                className="px-2 py-1 text-xs bg-lsc-rose text-white rounded hover:bg-lsc-rose/90"
                               >
                                 Add
                               </button>

@@ -74,7 +74,7 @@ export default function BookClubDetailPage(): React.ReactElement {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -84,7 +84,7 @@ export default function BookClubDetailPage(): React.ReactElement {
       <div className="space-y-6">
         <Link
           to="/book-clubs"
-          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Book Clubs
@@ -105,7 +105,7 @@ export default function BookClubDetailPage(): React.ReactElement {
       {/* Back Link */}
       <Link
         to="/book-clubs"
-        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Book Clubs
@@ -166,7 +166,7 @@ export default function BookClubDetailPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
@@ -195,7 +195,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                         key={member.id}
                         className="flex items-center gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50"
                       >
-                        <div className="w-9 h-9 rounded-full bg-lsc-orange/20 flex items-center justify-center text-lsc-orange font-bold text-sm">
+                        <div className="w-9 h-9 rounded-full bg-lsc-rose/20 flex items-center justify-center text-lsc-rose font-bold text-sm">
                           {name.charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -259,7 +259,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                     key={mtg.id}
                     className="flex items-start gap-4 p-4 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 flex flex-col items-center justify-center text-lsc-orange shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-lsc-rose/10 flex flex-col items-center justify-center text-lsc-rose shrink-0">
                       <span className="text-xs font-medium">
                         {new Date(mtg.date).toLocaleDateString('en-US', { month: 'short' })}
                       </span>

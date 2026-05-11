@@ -59,7 +59,7 @@ function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'n
             onError={() => setCoverFailed(true)}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-orange/20 to-purple-500/20">
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-rose/20 to-purple-500/20">
             <BookOpen className="w-10 h-10 text-white/30" />
           </div>
         )}
@@ -97,8 +97,8 @@ function HorizontalScroll({ children, title, icon: Icon, subtitle, viewAllHref }
     <section className="mb-10">
       <div className="flex items-center justify-between mb-4 px-1">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-lsc-orange/20 to-lsc-orange/5 dark:from-lsc-orange/30 dark:to-lsc-orange/10">
-            <Icon className="w-5 h-5 text-lsc-orange" />
+          <div className="p-2 rounded-xl bg-gradient-to-br from-lsc-rose/20 to-lsc-rose/5 dark:from-lsc-rose/30 dark:to-lsc-rose/10">
+            <Icon className="w-5 h-5 text-lsc-rose" />
           </div>
           <div>
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
@@ -106,7 +106,7 @@ function HorizontalScroll({ children, title, icon: Icon, subtitle, viewAllHref }
           </div>
         </div>
         {viewAllHref && (
-          <Link to={viewAllHref} className="flex items-center gap-1 text-sm text-lsc-orange hover:underline">
+          <Link to={viewAllHref} className="flex items-center gap-1 text-sm text-lsc-rose hover:underline">
             View all <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         )}
@@ -196,7 +196,7 @@ export default function EbooksPage(): React.ReactElement {
               'bg-lsc-white/80 dark:bg-lsc-white/5 backdrop-blur-sm',
               'border border-lsc-border dark:border-lsc-white/10',
               'text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-white/30',
-              'focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange outline-none',
+              'focus:ring-2 focus:ring-lsc-rose/50 focus:border-lsc-rose outline-none',
               'transition-all duration-200'
             )}
           />
@@ -218,7 +218,7 @@ export default function EbooksPage(): React.ReactElement {
               className={clsx(
                 'px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                 sourceType === opt.value
-                  ? 'bg-lsc-orange/20 border border-lsc-orange text-lsc-orange'
+                  ? 'bg-lsc-rose/20 border border-lsc-rose text-lsc-rose'
                   : 'bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/50 hover:bg-lsc-white/10 hover:border-white/20'
               )}
             >
@@ -233,7 +233,7 @@ export default function EbooksPage(): React.ReactElement {
             'px-3 py-1.5 rounded-xl text-sm',
             'bg-lsc-white/5 border border-lsc-white/10',
             'text-earth-600 dark:text-lsc-cream/60',
-            'focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange outline-none',
+            'focus:ring-2 focus:ring-lsc-rose/50 focus:border-lsc-rose outline-none',
             'transition-all duration-200 cursor-pointer'
           )}
         >
@@ -264,8 +264,8 @@ export default function EbooksPage(): React.ReactElement {
       {/* Browse / Search Results */}
       <section>
         <div className="flex items-center gap-3 mb-4 px-1">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-lsc-orange/20 to-lsc-orange/5 dark:from-lsc-orange/30 dark:to-lsc-orange/10">
-            <Sparkles className="w-5 h-5 text-lsc-orange" />
+          <div className="p-2 rounded-xl bg-gradient-to-br from-lsc-rose/20 to-lsc-rose/5 dark:from-lsc-rose/30 dark:to-lsc-rose/10">
+            <Sparkles className="w-5 h-5 text-lsc-rose" />
           </div>
           <div>
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -281,7 +281,7 @@ export default function EbooksPage(): React.ReactElement {
 
         {isLoading && (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
           </div>
         )}
 

@@ -71,8 +71,8 @@ const eventTypeLabels: Record<LifecycleEventType, string> = {
 }
 
 const eventTypeColors: Record<LifecycleEventType, string> = {
-  ordered: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
-  received: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
+  ordered: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light',
+  received: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light',
   cataloging_started: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
   cataloged: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
   copy_created: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
@@ -84,8 +84,8 @@ const eventTypeColors: Record<LifecycleEventType, string> = {
   hold_filled: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',
   condition_changed: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
   damaged: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
-  repaired: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
-  inventoried: 'bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light',
+  repaired: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light',
+  inventoried: 'bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light',
   missing: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
   found: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
   marked_for_weeding: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',
@@ -227,7 +227,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
                   {hasMetadata && (
                     <button
                       onClick={() => toggleEvent(event.id)}
-                      className="ml-4 text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light dark:hover:text-lsc-orange"
+                      className="ml-4 text-sm text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light dark:hover:text-lsc-rose"
                     >
                       {isExpanded ? 'Hide details' : 'Show details'}
                     </button>

@@ -115,7 +115,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
             setStep('message')
             setIsCompleted(false)
           }}
-          className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded font-medium transition"
+          className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded font-medium transition"
         >
           Schedule Another
         </button>
@@ -134,7 +134,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 onClick={() => setStep(s.id)}
                 className={`flex flex-col items-center gap-2 transition ${
                   step === s.id
-                    ? 'text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'text-lsc-rose dark:text-lsc-rose-light'
                     : s.id === 'confirm'
                     ? 'text-lsc-dark/70 dark:text-lsc-cream/70'
                     : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900 dark:hover:text-earth-100'
@@ -143,7 +143,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
                     step === s.id
-                      ? 'bg-lsc-orange text-white'
+                      ? 'bg-lsc-rose text-white'
                       : 'bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70'
                   }`}
                 >
@@ -206,7 +206,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 value={announcement}
                 onChange={(e) => setAnnouncement(e.target.value)}
                 rows={6}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-800 dark:text-earth-50"
                 placeholder={'Write your reopening announcement here...'}
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
@@ -228,7 +228,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
             </div>
 
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
-              <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
+              <p className="text-sm text-earth-900 dark:text-lsc-rose-light/80">
                 <strong>Closure ends:</strong> {endDateObj.toLocaleDateString()}
               </p>
             </div>
@@ -249,7 +249,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                   type="time"
                   value={scheduledTime}
                   onChange={(e) => setScheduledTime(e.target.value)}
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-800 dark:text-earth-50"
                 />
               </div>
             </div>

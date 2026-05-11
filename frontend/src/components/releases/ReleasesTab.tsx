@@ -43,7 +43,7 @@ function getLibraryStatusBadge(status: string) {
       )
     case 'owned':
       return (
-        <span className="px-2 py-1 text-xs rounded-full bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light">
+        <span className="px-2 py-1 text-xs rounded-full bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light">
           Owned
         </span>
       )
@@ -68,7 +68,7 @@ function getAgeRatingBadge(rating: string) {
       )
     case 'teen':
       return (
-        <span className="px-2 py-1 text-xs rounded-full bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light">
+        <span className="px-2 py-1 text-xs rounded-full bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light">
           Teen
         </span>
       )
@@ -116,7 +116,7 @@ export function ReleasesTab({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -190,7 +190,7 @@ export function ReleasesTab({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
-              <BookOpen className="w-5 h-5 text-lsc-orange" />
+              <BookOpen className="w-5 h-5 text-lsc-rose" />
             </div>
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Releases</p>
@@ -212,7 +212,7 @@ export function ReleasesTab({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg">
-              <ShoppingCart className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <ShoppingCart className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Selected</p>
@@ -340,7 +340,7 @@ export function ReleasesTab({
                         <span
                           className={`font-medium ${
                             release.demand_score >= 5
-                              ? 'text-lsc-orange'
+                              ? 'text-lsc-rose'
                               : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                           }`}
                         >

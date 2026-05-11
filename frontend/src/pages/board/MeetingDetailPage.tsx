@@ -230,7 +230,7 @@ export default function MeetingDetailPage() {
                 </div>
               )}
               {meeting.is_virtual && meeting.virtual_meeting_url && (
-                <div className="flex items-center gap-3 text-lsc-orange dark:text-lsc-orange-light print:hidden">
+                <div className="flex items-center gap-3 text-lsc-rose dark:text-lsc-rose-light print:hidden">
                   <Video className="h-5 w-5" />
                   <a href={meeting.virtual_meeting_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
                     Join Virtual Meeting
@@ -258,7 +258,7 @@ export default function MeetingDetailPage() {
           {isAuthenticated && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 print:shadow-none print:p-0 print:rounded-none print:border-t print:border-lsc-border print:pt-4 print:mt-4 print:break-before-page">
               <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="h-5 w-5 text-lsc-orange" />
+                <Sparkles className="h-5 w-5 text-lsc-rose" />
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">AI Meeting Brief</h2>
               </div>
 
@@ -271,7 +271,7 @@ export default function MeetingDetailPage() {
                   <button
                     onClick={generateBrief}
                     disabled={generatingBrief}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {generatingBrief ? (
                       <>
@@ -289,7 +289,7 @@ export default function MeetingDetailPage() {
                 </div>
               ) : brief.status === "generating" ? (
                 <div className="text-center py-8 print:hidden">
-                  <Loader2 className="h-12 w-12 text-lsc-orange motion-safe:animate-spin mx-auto mb-4" />
+                  <Loader2 className="h-12 w-12 text-lsc-rose motion-safe:animate-spin mx-auto mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/90">Generating AI brief...</p>
                 </div>
               ) : brief.status === "failed" ? (
@@ -384,18 +384,18 @@ export default function MeetingDetailPage() {
                 href={`${API_BASE}/board/meetings/${meetingId}/packet/pdf`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange text-white rounded-xl text-sm font-semibold hover:bg-lsc-orange/90 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 bg-lsc-rose text-white rounded-xl text-sm font-semibold hover:bg-lsc-rose/90 transition-colors"
               >
                 <Download className="w-4 h-4" />
                 Download Board Packet
               </a>
-              <Link to="/board/documents" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/board/documents" className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline">
                 View Meeting Documents
               </Link>
-              <Link to="/board/minutes" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/board/minutes" className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline">
                 Past Meeting Minutes
               </Link>
-              <Link to="/board/members" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/board/members" className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline">
                 Board Members
               </Link>
             </div>

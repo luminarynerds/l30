@@ -132,14 +132,14 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
       <AdminShell
         title="Manage Reading Programs"
         subtitle={t('admin.adminReadingPrograms.createEditAndManageLibrary')}
-        icon={<BookOpen className="w-7 h-7 text-lsc-orange" />}
+        icon={<BookOpen className="w-7 h-7 text-lsc-rose" />}
         actions={
           <button
             onClick={() => {
               setEditingProgram(null)
               setShowForm(true)
             }}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors font-medium"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors font-medium"
           >
             <Plus className="w-5 h-5" />
             Create Program
@@ -149,7 +149,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         {/* Loading state */}
         {isLoading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : error ? (
           <div className="p-4 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-xl flex gap-3">
@@ -162,7 +162,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">No programs found</p>
             <button
               onClick={() => setShowForm(true)}
-              className="text-lsc-orange hover:text-lsc-orange/80 font-medium"
+              className="text-lsc-rose hover:text-lsc-rose/80 font-medium"
             >
               Create the first program →
             </button>
@@ -173,7 +173,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             {activePrograms.length > 0 && (
               <div>
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <div className="w-2 h-2 bg-lsc-orange rounded-full" />
+                  <div className="w-2 h-2 bg-lsc-rose rounded-full" />
                   Active Programs ({activePrograms.length})
                 </h2>
                 <ProgramsTable
@@ -250,7 +250,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   return (
     <AdminShell
       title={editingProgram ? 'Edit Program' : 'Create Program'}
-      icon={<BookOpen className="w-7 h-7 text-lsc-orange" />}
+      icon={<BookOpen className="w-7 h-7 text-lsc-rose" />}
       actions={
         <button
           onClick={() => {
@@ -335,7 +335,7 @@ function ProgramsTable({
                 </td>
                 <td className="px-6 py-4 text-center text-sm text-lsc-dark dark:text-lsc-cream">
                   {program.total_minutes_read + program.total_books_read > 0 ? (
-                    <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    <span className="text-lsc-rose dark:text-lsc-rose-light font-medium">
                       {program.total_minutes_read} min, {program.total_books_read} books
                     </span>
                   ) : (

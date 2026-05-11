@@ -58,7 +58,7 @@ export function CollectionTab({ token, dateRange }: Props) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -89,7 +89,7 @@ export function CollectionTab({ token, dateRange }: Props) {
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Turnover Rate</p>
-          <p className="text-2xl font-bold text-lsc-orange">
+          <p className="text-2xl font-bold text-lsc-rose">
             {data.turnoverRate.toFixed(2)}
           </p>
         </div>
@@ -105,7 +105,7 @@ export function CollectionTab({ token, dateRange }: Props) {
         {/* Usage by Category */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <PieChart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <PieChart className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             Usage by Category
           </h3>
           {(() => {
@@ -155,7 +155,7 @@ export function CollectionTab({ token, dateRange }: Props) {
         {/* Turnover by Category */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <BarChart3 className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             Turnover Rate by Category
           </h3>
           <ResponsiveContainer width="100%" height={300}>
@@ -173,7 +173,7 @@ export function CollectionTab({ token, dateRange }: Props) {
       {/* Category Details Table */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           Collection Details by Category
         </h3>
         <div className="overflow-x-auto">
@@ -218,7 +218,7 @@ export function CollectionTab({ token, dateRange }: Props) {
                   <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
                     {formatNumber(category.checkouts)}
                   </td>
-                  <td className="p-3 text-right font-medium text-lsc-orange">
+                  <td className="p-3 text-right font-medium text-lsc-rose">
                     {category.turnoverRate.toFixed(2)}
                   </td>
                   <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">

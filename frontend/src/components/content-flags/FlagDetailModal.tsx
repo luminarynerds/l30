@@ -109,8 +109,8 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl flex items-center justify-center">
-              <Flag className="w-5 h-5 text-lsc-orange" />
+            <div className="w-10 h-10 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-xl flex items-center justify-center">
+              <Flag className="w-5 h-5 text-lsc-rose" />
             </div>
             <div>
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Flag Details</h2>
@@ -232,7 +232,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                 <button
                   type="button"
                   onClick={() => setIsEditing((prev) => !prev)}
-                  className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline"
                 >
                   {isEditing ? "Cancel edit" : "Edit comment"}
                 </button>
@@ -244,7 +244,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     value={editedComment}
                     onChange={(e) => setEditedComment(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   />
                 </div>
               )}
@@ -257,7 +257,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   value={actionReason}
                   onChange={(e) => setActionReason(e.target.value)}
                   placeholder={t('staffContentFlags.provideContextForYourAction')}
-                  className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -284,7 +284,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     type="button"
                     onClick={handleEditSubmit}
                     disabled={isActionSubmitting || editedComment.trim().length === 0}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-rose text-white text-sm font-medium hover:bg-lsc-rose/90 disabled:opacity-50"
                   >
                     <Check className="w-4 h-4" />
                     Save Edit
@@ -296,11 +296,11 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
 
           {flag.resolved_by && (
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-              <h3 className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80 mb-2 flex items-center gap-2">
+              <h3 className="text-sm font-medium text-earth-800 dark:text-lsc-rose-light/80 mb-2 flex items-center gap-2">
                 <Info className="w-4 h-4" />
                 Previous Resolution
               </h3>
-              <div className="space-y-1 text-sm text-lsc-orange dark:text-lsc-orange-light">
+              <div className="space-y-1 text-sm text-lsc-rose dark:text-lsc-rose-light">
                 <p><strong>Resolved by:</strong> {flag.resolved_by}</p>
                 {flag.resolved_at && (
                   <p><strong>Resolved at:</strong> {new Date(flag.resolved_at).toLocaleString()}</p>
@@ -326,7 +326,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     className={`p-3 rounded-xl border-2 transition-colors text-left ${
                       resolution === "resolved"
                         ? "border-green-500 bg-green-50 dark:bg-green-900/20"
-                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
+                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-rose"
                     }`}
                   >
                     <CheckCircle className={`w-5 h-5 mb-1 ${resolution === "resolved" ? "text-green-600 dark:text-green-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
@@ -338,12 +338,12 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     onClick={() => { setResolution("false_positive"); setIsCorrectFlag(false); }}
                     className={`p-3 rounded-xl border-2 transition-colors text-left ${
                       resolution === "false_positive"
-                        ? "border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20"
-                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
+                        ? "border-lsc-rose/50 bg-earth-50 dark:bg-earth-800/20"
+                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-rose"
                     }`}
                   >
-                    <XCircle className={`w-5 h-5 mb-1 ${resolution === "false_positive" ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
-                    <p className={`text-sm font-medium ${resolution === "false_positive" ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream"}`}>False Positive</p>
+                    <XCircle className={`w-5 h-5 mb-1 ${resolution === "false_positive" ? "text-lsc-rose dark:text-lsc-rose-light" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "false_positive" ? "text-lsc-rose dark:text-lsc-rose-light" : "text-lsc-dark dark:text-lsc-cream"}`}>False Positive</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Incorrect flag</p>
                   </button>
                   <button
@@ -352,7 +352,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     className={`p-3 rounded-xl border-2 transition-colors text-left ${
                       resolution === "false_negative"
                         ? "border-red-500 bg-red-50 dark:bg-red-900/20"
-                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
+                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-rose"
                     }`}
                   >
                     <AlertOctagon className={`w-5 h-5 mb-1 ${resolution === "false_negative" ? "text-red-600 dark:text-red-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
@@ -371,7 +371,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   onChange={(e) => setResolutionNotes(e.target.value)}
                   placeholder={t('staffContentFlags.addNotesAboutHowThis')}
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
 
@@ -384,7 +384,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   onChange={(e) => setStaffFeedback(e.target.value)}
                   placeholder={t('staffContentFlags.provideFeedbackToImproveThe')}
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
 
@@ -399,7 +399,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex items-center gap-2 px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

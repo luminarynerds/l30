@@ -28,7 +28,7 @@ function QuickStats() {
   const overdueCount = reminders?.filter(r => new Date(r.due_date) <= new Date()).length ?? 0
 
   const stats = [
-    { label: 'Templates', value: templates?.length ?? 0, icon: BookOpen, color: 'text-lsc-orange dark:text-lsc-orange-light' },
+    { label: 'Templates', value: templates?.length ?? 0, icon: BookOpen, color: 'text-lsc-rose dark:text-lsc-rose-light' },
     { label: 'Upcoming Reminders', value: reminders?.length ?? 0, icon: Bell, color: 'text-amber-600' },
     { label: 'Overdue Tasks', value: overdueCount, icon: Clock, color: 'text-red-500' },
     { label: 'Programs Tracked', value: metrics?.programs?.length ?? 0, icon: Target, color: 'text-green-600' },

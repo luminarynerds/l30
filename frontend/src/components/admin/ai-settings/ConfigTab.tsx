@@ -25,7 +25,7 @@ export function ConfigTab({
     <div className="space-y-6">
       <SectionCard>
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-lsc-orange" /> Meeting Brief Configuration
+          <Sparkles className="h-5 w-5 text-lsc-rose" /> Meeting Brief Configuration
         </h3>
         <div className="space-y-4">
           <div className="grid md:grid-cols-3 gap-4">

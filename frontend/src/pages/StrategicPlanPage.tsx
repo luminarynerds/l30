@@ -87,7 +87,7 @@ const statusColors: Record<string, string> = {
   on_track: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
   at_risk: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300",
   delayed: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-  completed: "bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light",
+  completed: "bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light",
 };
 
 const statusLabels: Record<string, string> = {
@@ -248,7 +248,7 @@ export default function StrategicPlanPage() {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-          <Target className="h-8 w-8 text-lsc-orange" />
+          <Target className="h-8 w-8 text-lsc-rose" />
           {plan.title}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -289,7 +289,7 @@ export default function StrategicPlanPage() {
           </div>
           <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-lsc-orange to-amber-600 transition-all duration-500"
+              className="h-full bg-gradient-to-r from-lsc-rose to-amber-600 transition-all duration-500"
               style={{ width: `${progress.overall}%` }}
             />
           </div>
@@ -302,8 +302,8 @@ export default function StrategicPlanPage() {
             <p className="text-sm text-green-800 dark:text-green-400">On Track</p>
           </div>
           <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{progress.completed}</p>
-            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">Completed</p>
+            <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{progress.completed}</p>
+            <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">Completed</p>
           </div>
           <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{progress.at_risk}</p>
@@ -327,7 +327,7 @@ export default function StrategicPlanPage() {
           {isStaff && (
             <button
               onClick={() => setShowNewGoal(true)}
-              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
+              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-rose text-white rounded-xl text-sm hover:bg-lsc-rose"
             >
               <Plus className="h-4 w-4" /> Add Goal
             </button>
@@ -363,7 +363,7 @@ export default function StrategicPlanPage() {
                       <div className="flex items-center gap-3">
                         <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                           <div
-                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-earth-500" : goal.progress >= 50 ? "bg-green-500" : "bg-lsc-orange/30"}`}
+                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-earth-500" : goal.progress >= 50 ? "bg-green-500" : "bg-lsc-rose/30"}`}
                             style={{ width: `${goal.progress}%` }}
                           />
                         </div>
@@ -412,7 +412,7 @@ export default function StrategicPlanPage() {
                                 </div>
                                 <div className="h-1.5 bg-lsc-cream dark:bg-lsc-brown rounded-full mt-1">
                                   <div
-                                    className="h-full bg-lsc-orange/30 rounded-full"
+                                    className="h-full bg-lsc-rose/30 rounded-full"
                                     style={{ width: `${Math.min(100, (metric.current / metric.target) * 100)}%` }}
                                   />
                                 </div>
@@ -486,7 +486,7 @@ export default function StrategicPlanPage() {
             {plan.values.map((value, i) => (
               <span
                 key={i}
-                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-dark dark:text-lsc-orange-light/50 rounded-full"
+                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-dark dark:text-lsc-rose-light/50 rounded-full"
               >
                 {value}
               </span>
@@ -535,7 +535,7 @@ export default function StrategicPlanPage() {
               </button>
               <button
                 onClick={submitProgressUpdate}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+                className="px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose"
               >
                 Save Update
               </button>
@@ -627,7 +627,7 @@ export default function StrategicPlanPage() {
               <button
                 onClick={createGoal}
                 disabled={!newGoal.title}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange disabled:opacity-50"
+                className="px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose disabled:opacity-50"
               >
                 Create Goal
               </button>

@@ -120,7 +120,7 @@ export function CommentsListTab({
                   )}
 
                   {comment.staff_response && (
-                    <div className="mt-2 p-2 bg-earth-50 dark:bg-earth-800/20 rounded text-xs text-lsc-orange dark:text-lsc-orange-light">
+                    <div className="mt-2 p-2 bg-earth-50 dark:bg-earth-800/20 rounded text-xs text-lsc-rose dark:text-lsc-rose-light">
                       <strong>Staff response:</strong> {comment.staff_response}
                     </div>
                   )}
@@ -160,7 +160,7 @@ export function CommentsListTab({
                     <>
                       <button
                         onClick={() => onModerateAction('read', comment)}
-                        className="flex items-center gap-1 px-3 py-1 text-sm bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg transition-colors"
+                        className="flex items-center gap-1 px-3 py-1 text-sm bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg transition-colors"
                       >
                         <FileText className="w-4 h-4" />
                         Mark Read

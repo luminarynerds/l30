@@ -119,7 +119,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
       <div className="text-center py-4">
         <button
           onClick={() => handlePreferenceChange({ enabled: true })}
-          className="text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors underline underline-offset-2"
+          className="text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors underline underline-offset-2"
         >
           {t("catalog.similarItems.showSimilarItems")}
         </button>
@@ -130,7 +130,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-label={t("catalogItem.loadingSimilarItems")} />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-label={t("catalogItem.loadingSimilarItems")} />
       </div>
     )
   }
@@ -221,7 +221,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
             key={recItem.id}
             to={`/catalog/${recItem.id}`}
             className={clsx(
-              "block p-4 rounded-xl transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange relative border-l-4",
+              "block p-4 rounded-xl transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-rose relative border-l-4",
               recItem.available
                 ? "bg-lsc-cream dark:bg-lsc-dark border-l-green-500 dark:border-l-green-400 hover:shadow-md"
                 : "bg-lsc-cream/60 dark:bg-lsc-dark/60 border-l-transparent opacity-75 hover:opacity-100 hover:shadow-md"
@@ -243,7 +243,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
                 {recItem.cover_image ? (
                   <img src={recItem.cover_image} alt="" className="w-10 h-10 rounded object-cover" />
                 ) : (
-                  <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                  <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
@@ -259,7 +259,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
                   "inline-block mt-1 text-sm px-2 py-0.5 rounded",
                   recItem.available
                     ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
-                    : "bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light"
+                    : "bg-lsc-cream text-lsc-rose dark:bg-lsc-brown dark:text-lsc-rose-light"
                 )}>
                   {recItem.available ? t("catalog.available") : "Checked out"}
                 </span>

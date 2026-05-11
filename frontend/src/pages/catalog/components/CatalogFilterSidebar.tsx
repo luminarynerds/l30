@@ -74,16 +74,16 @@ function CollapsibleSection({
           'flex items-center justify-between cursor-pointer list-none',
           'font-serif text-[12px] font-bold uppercase tracking-[0.06em]',
           'pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700',
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded-sm',
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm',
           hasActive
-            ? 'text-lsc-orange'
+            ? 'text-lsc-rose'
             : 'text-lsc-dark/70 dark:text-lsc-cream/60',
         )}
       >
         <span className="flex items-center gap-1.5">
           {title}
           {hasActive && (
-            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-lsc-orange" />
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-lsc-rose" />
           )}
         </span>
         <ChevronDown
@@ -125,7 +125,7 @@ function FilterGroup({
             className={clsx(
               'flex items-center gap-[10px] py-[7px] px-2 -mx-2 rounded-lg text-sm cursor-pointer transition-colors',
               isActive
-                ? 'text-lsc-orange font-semibold bg-lsc-orange/8 dark:bg-lsc-orange/10'
+                ? 'text-lsc-rose font-semibold bg-lsc-rose/8 dark:bg-lsc-rose/10'
                 : 'text-lsc-dark dark:text-lsc-cream hover:text-lsc-dark dark:hover:text-lsc-cream',
             )}
           >
@@ -133,7 +133,7 @@ function FilterGroup({
               type="checkbox"
               checked={isActive}
               onChange={() => onSelect(isActive ? '' : facet.value)}
-              className="w-[18px] h-[18px] accent-lsc-orange cursor-pointer flex-shrink-0"
+              className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
             />
             <span>{formatLabel(facet.value)}</span>
           </label>
@@ -172,7 +172,7 @@ function CheckboxGroup({
             className={clsx(
               'flex items-center gap-[10px] py-[7px] px-2 -mx-2 rounded-lg text-sm cursor-pointer transition-colors',
               isActive
-                ? 'text-lsc-orange font-semibold bg-lsc-orange/8 dark:bg-lsc-orange/10'
+                ? 'text-lsc-rose font-semibold bg-lsc-rose/8 dark:bg-lsc-rose/10'
                 : 'text-lsc-dark dark:text-lsc-cream hover:text-lsc-dark dark:hover:text-lsc-cream',
             )}
           >
@@ -180,7 +180,7 @@ function CheckboxGroup({
               type="checkbox"
               checked={isActive}
               onChange={() => onFilterChange(filterKey, isActive ? '' : opt.value)}
-              className="w-[18px] h-[18px] accent-lsc-orange cursor-pointer flex-shrink-0"
+              className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
             />
             <span>{opt.label}</span>
           </label>
@@ -243,7 +243,7 @@ function FilterContent({
             name="availability"
             checked={!availableNowOnly}
             onChange={() => { if (availableNowOnly) onToggleAvailableNow() }}
-            className="w-[18px] h-[18px] accent-lsc-orange cursor-pointer flex-shrink-0"
+            className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
           />
           <span>{t('catalog.filterOptions.allItems')}</span>
         </label>
@@ -253,7 +253,7 @@ function FilterContent({
             name="availability"
             checked={availableNowOnly}
             onChange={() => { if (!availableNowOnly) onToggleAvailableNow() }}
-            className="w-[18px] h-[18px] accent-lsc-orange cursor-pointer flex-shrink-0"
+            className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
           />
           <span>{t('catalog.filterOptions.availableNow')}</span>
         </label>
@@ -311,7 +311,7 @@ function FilterContent({
             value={filters.year_min || ''}
             onChange={(e) => onFilterChange('year_min', e.target.value)}
             aria-label={t('catalog.filterOptions.yearFrom', 'From year')}
-            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/40"
           />
           <span className="text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0">&ndash;</span>
           <input
@@ -322,7 +322,7 @@ function FilterContent({
             value={filters.year_max || ''}
             onChange={(e) => onFilterChange('year_max', e.target.value)}
             aria-label={t('catalog.filterOptions.yearTo', 'To year')}
-            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/40"
           />
         </div>
       </CollapsibleSection>
@@ -352,7 +352,7 @@ export function MobileFilterButton({
       <Filter className="w-[18px] h-[18px]" />
       {t('catalog.filters')}
       {activeCount > 0 && (
-        <span className="bg-lsc-orange text-white text-xs px-2 py-0.5 rounded-full min-w-[1.25rem] text-center">
+        <span className="bg-lsc-rose text-white text-xs px-2 py-0.5 rounded-full min-w-[1.25rem] text-center">
           {activeCount}
         </span>
       )}
@@ -430,7 +430,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
             {t('catalog.filters')}
           </h2>
           <button
-            className="flex items-center justify-center w-10 h-10 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-orange/10"
+            className="flex items-center justify-center w-10 h-10 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-rose/10"
             onClick={onDrawerClose}
             aria-label={t('catalog.closeFilters')}
           >
@@ -441,7 +441,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
         <div className="sticky bottom-0 pt-3 pb-1 bg-lsc-cream dark:bg-lsc-dark border-t border-lsc-border dark:border-earth-700 mt-4 -mx-5 px-5">
           <button
             onClick={onDrawerClose}
-            className="w-full py-3 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors"
+            className="w-full py-3 bg-lsc-rose text-white font-semibold rounded-xl hover:bg-lsc-rose/90 transition-colors"
           >
             {t('catalog.showResults', 'Show Results')}
           </button>

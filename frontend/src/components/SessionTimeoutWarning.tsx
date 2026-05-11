@@ -109,7 +109,7 @@ export default function SessionTimeoutWarning({
               <p className="text-earth-900 dark:text-earth-200 font-medium mb-1">
                 Don't worry - your work is safe
               </p>
-              <p className="text-earth-800 dark:text-lsc-orange-light/80 text-xs">
+              <p className="text-earth-800 dark:text-lsc-rose-light/80 text-xs">
                 Any changes you've made have been automatically saved. You can sign back in anytime to continue.
               </p>
             </div>
@@ -119,7 +119,7 @@ export default function SessionTimeoutWarning({
           <div className="mt-5 flex flex-col gap-2">
             <button
               onClick={onExtend}
-              className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange flex items-center justify-center gap-2"
+              className="w-full px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose flex items-center justify-center gap-2"
               autoFocus
             >
               <Clock className="w-5 h-5" aria-hidden="true" />

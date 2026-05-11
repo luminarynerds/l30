@@ -106,11 +106,11 @@ export default function AnnualReportsPage(): React.ReactElement {
     <AdminShell
       title="State Annual Reports"
       subtitle="Automated state annual report generation with pre-populated statistical data"
-      icon={<FileText className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />}
+      icon={<FileText className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />}
       actions={
         <button
           onClick={() => setShowGenerateModal(true)}
-          className="flex items-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition"
+          className="flex items-center gap-2 bg-lsc-rose text-white px-4 py-2 rounded-lg hover:bg-lsc-rose/90 transition"
         >
           <Plus className="w-5 h-5" />
           Generate Report
@@ -126,7 +126,7 @@ export default function AnnualReportsPage(): React.ReactElement {
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Reports</p>
                 <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{reports.length}</p>
               </div>
-              <FileText className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <FileText className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
@@ -165,7 +165,7 @@ export default function AnnualReportsPage(): React.ReactElement {
                 onChange={(e) => {
                   setFilterFiscalYear(e.target.value ? parseInt(e.target.value) : undefined)
                 }}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="">All Years</option>
                 {FISCAL_YEARS.map((year) => (
@@ -180,7 +180,7 @@ export default function AnnualReportsPage(): React.ReactElement {
               <select
                 value={filterStateCode || ''}
                 onChange={(e) => setFilterStateCode(e.target.value || undefined)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="">All States</option>
                 {STATES.map((state) => (
@@ -205,7 +205,7 @@ export default function AnnualReportsPage(): React.ReactElement {
         {/* Reports List */}
         {isLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
-            <Loader2 className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin mx-auto mb-4" />
+            <Loader2 className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-spin mx-auto mb-4" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading reports...</p>
           </div>
         ) : reports.length > 0 ? (
@@ -216,7 +216,7 @@ export default function AnnualReportsPage(): React.ReactElement {
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('annualReports.noAnnualReportsFound')}</p>
             <button
               onClick={() => setShowGenerateModal(true)}
-              className="inline-flex items-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition"
+              className="inline-flex items-center gap-2 bg-lsc-rose text-white px-4 py-2 rounded-lg hover:bg-lsc-rose/90 transition"
             >
               <Plus className="w-4 h-4" />
               Create First Report

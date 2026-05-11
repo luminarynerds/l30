@@ -53,7 +53,7 @@ export function EditItemModal({ item, notes, onNotesChange, onSave, onClose, isS
               onChange={(e) => onNotesChange(e.target.value)}
               placeholder={t('staffPicks.whyYouRecommendThisBook2')}
               rows={4}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
         </div>
@@ -67,7 +67,7 @@ export function EditItemModal({ item, notes, onNotesChange, onSave, onClose, isS
           <button
             onClick={onSave}
             disabled={isSaving}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <Save className="w-4 h-4" />

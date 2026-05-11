@@ -44,7 +44,7 @@ export function ProgressBar({ current, total }: { current: number; total: number
   return (
     <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-1.5">
       <div
-        className="bg-lsc-orange h-1.5 rounded-full transition-all duration-500"
+        className="bg-lsc-rose h-1.5 rounded-full transition-all duration-500"
         style={{ width: `${pct}%` }}
       />
     </div>

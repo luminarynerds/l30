@@ -60,7 +60,7 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
       {engagementAudit && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-lsc-orange" />
+            <TrendingUp className="w-5 h-5 text-lsc-rose" />
             Partner Engagement (Last 12 Months)
           </h3>
           <div className="grid grid-cols-4 gap-4 mb-4">
@@ -71,10 +71,10 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
               <p className="text-sm text-green-800 dark:text-green-300">High</p>
             </div>
             <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                 {engagementAudit.engagement_breakdown.medium}
               </p>
-              <p className="text-sm text-earth-800 dark:text-lsc-orange-light">Medium</p>
+              <p className="text-sm text-earth-800 dark:text-lsc-rose-light">Medium</p>
             </div>
             <div className="text-center p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
               <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
@@ -99,7 +99,7 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-medium text-lsc-orange">{partner.engagement_score} pts</p>
+                  <p className="font-medium text-lsc-rose">{partner.engagement_score} pts</p>
                   {partner.last_activity && (
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       Last: {formatDate(partner.last_activity)}

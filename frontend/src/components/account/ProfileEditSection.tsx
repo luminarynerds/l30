@@ -123,7 +123,7 @@ export function ProfileEditSection() {
               />
               <button
                 onClick={() => setShowEmailChange(!showEmailChange)}
-                className="px-3 py-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 border border-lsc-orange/30 rounded-xl hover:bg-lsc-orange/5 transition-colors"
+                className="px-3 py-2 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 border border-lsc-rose/30 rounded-xl hover:bg-lsc-rose/5 transition-colors"
               >
                 <Mail className="w-4 h-4 inline mr-1" />
                 Change
@@ -132,7 +132,7 @@ export function ProfileEditSection() {
           </div>
 
           {showEmailChange && (
-            <fieldset className="p-3 bg-lsc-orange/5 border border-lsc-orange/20 rounded-xl space-y-2">
+            <fieldset className="p-3 bg-lsc-rose/5 border border-lsc-rose/20 rounded-xl space-y-2">
               <legend className="sr-only">Change email address</legend>
               <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
                 Enter your new email and current password to request a change.
@@ -178,7 +178,7 @@ export function ProfileEditSection() {
               <button
                 onClick={handleEmailChange}
                 disabled={isChangingEmail || !newEmail || !currentPassword}
-                className="px-4 py-2 text-sm font-medium text-white bg-lsc-orange rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                className="px-4 py-2 text-sm font-medium text-white bg-lsc-rose rounded-xl hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
               >
                 {isChangingEmail ? (
                   <Loader2 className="w-4 h-4 inline motion-safe:animate-spin mr-1" />
@@ -200,7 +200,7 @@ export function ProfileEditSection() {
               onChange={(e) => setPhone(e.target.value)}
               placeholder={t('placeholder.account.5555555555')}
               maxLength={50}
-              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange"
+              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/50 focus:border-lsc-rose"
             />
           </div>
 
@@ -216,7 +216,7 @@ export function ProfileEditSection() {
               placeholder={t('components.account.profileEditSection.streetAddressCityStateZip')}
               maxLength={500}
               rows={2}
-              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange resize-none"
+              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/50 focus:border-lsc-rose resize-none"
             />
           </div>
 

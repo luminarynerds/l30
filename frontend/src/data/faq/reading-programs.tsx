@@ -36,7 +36,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li>Available year-round</li>
           </ul>
           <p className="mt-4 text-sm">
-            Visit your <Link to="/account" className="text-lsc-orange hover:underline">Account page</Link> to start logging reading time.
+            Visit your <Link to="/account" className="text-lsc-rose hover:underline">Account page</Link> to start logging reading time.
           </p>
         </div>
       ),
@@ -48,7 +48,7 @@ export const readingProgramsCategory: FAQCategory = {
         <div className="space-y-3">
           <p className="font-medium">3 ways to log reading:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Log in to your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> and go to Reading Log</li>
+            <li>Log in to your <Link to="/account" className="text-lsc-rose hover:underline">Account</Link> and go to Reading Log</li>
             <li>Use our mobile app</li>
             <li>Ask staff at the circulation desk</li>
           </ol>
@@ -85,7 +85,7 @@ export const readingProgramsCategory: FAQCategory = {
               <strong>Genre Explorer</strong> - Read from 5 genres
             </div>
           </div>
-          <p className="text-sm mt-3">View your badges in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> dashboard.</p>
+          <p className="text-sm mt-3">View your badges in your <Link to="/account" className="text-lsc-rose hover:underline">Account</Link> dashboard.</p>
         </div>
       ),
     },
@@ -101,7 +101,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li><strong>7-day streak</strong> - One week strong!</li>
             <li><strong>30-day streak</strong> - Reading Champion badge</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
             <strong>Keep your streak alive!</strong> Log at least a few minutes of reading each day to maintain your streak.
           </p>
         </div>
@@ -126,7 +126,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li>Teens (ages 13-17)</li>
             <li>Adults</li>
           </ul>
-          <p className="text-sm mt-3">Check our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link> for registration dates.</p>
+          <p className="text-sm mt-3">Check our <Link to="/events" className="text-lsc-rose hover:underline">Events page</Link> for registration dates.</p>
         </div>
       ),
     },
@@ -143,7 +143,7 @@ export const readingProgramsCategory: FAQCategory = {
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Magazines and newspapers</strong></div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Books from home</strong> or any source</div>
           </div>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
             <strong>Honor system:</strong> We trust you to log your reading honestly. Even a few minutes a day adds up!
           </p>
         </div>
@@ -169,7 +169,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li>Number of books completed</li>
             <li>Overall progress percentage</li>
           </ul>
-          <p className="text-sm mt-3">Check the <Link to="/programs" className="text-lsc-orange hover:underline">Programs page</Link> for active challenges and school partnerships.</p>
+          <p className="text-sm mt-3">Check the <Link to="/programs" className="text-lsc-rose hover:underline">Programs page</Link> for active challenges and school partnerships.</p>
         </div>
       ),
     },

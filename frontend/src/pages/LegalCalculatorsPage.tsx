@@ -104,10 +104,10 @@ function DeadlineCalculator() {
     <div className="space-y-6">
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
         <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-earth-800 dark:text-lsc-orange-light/80 text-sm">How this works</p>
-            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
+            <p className="font-semibold text-earth-800 dark:text-lsc-rose-light/80 text-sm">How this works</p>
+            <p className="text-sm text-lsc-rose dark:text-lsc-rose-light mt-1">
               Select a deadline rule and enter your start date (e.g., the date you were served, the incident date, or the date of a court order).
               The calculator accounts for weekends, court holidays, and jurisdiction-specific rules.
             </p>
@@ -193,7 +193,7 @@ function DeadlineCalculator() {
               type="checkbox"
               checked={form.enable_reminders}
               onChange={e => setForm(f => ({ ...f, enable_reminders: e.target.checked }))}
-              className="w-4 h-4 accent-lsc-orange"
+              className="w-4 h-4 accent-lsc-rose"
             />
             <span className="text-sm text-lsc-dark dark:text-earth-50">{t('legalCalculators.emailMeRemindersBeforeThe')}</span>
           </label>
@@ -217,7 +217,7 @@ function DeadlineCalculator() {
         <button
           onClick={() => calcMutation.mutate()}
           disabled={!form.rule_id || !form.start_date || calcMutation.isPending}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium disabled:opacity-50"
         >
           {calcMutation.isPending ? (
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -238,7 +238,7 @@ function DeadlineCalculator() {
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Start Date</p>
               <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.start_date)}</p>
             </div>
-            <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-4 text-center">
+            <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-xl p-4 text-center">
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Deadline</p>
               <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.deadline_date)}</p>
             </div>
@@ -410,7 +410,7 @@ function FeeWaiverCalculator() {
                   type="checkbox"
                   checked={form.receives_public_benefits.includes(option.value)}
                   onChange={() => toggleBenefit(option.value)}
-                  className="w-4 h-4 accent-lsc-orange"
+                  className="w-4 h-4 accent-lsc-rose"
                 />
                 <span className="text-sm text-lsc-dark dark:text-earth-50">{option.label}</span>
               </label>
@@ -421,7 +421,7 @@ function FeeWaiverCalculator() {
         <button
           onClick={() => checkMutation.mutate()}
           disabled={!form.jurisdiction || checkMutation.isPending}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium disabled:opacity-50"
         >
           {checkMutation.isPending ? (
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -459,7 +459,7 @@ function FeeWaiverCalculator() {
 
           {result.partial_waiver_available && (
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-3 mb-4">
-              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">
                 A partial fee waiver may be available even if you don't qualify for a full waiver.
               </p>
             </div>
@@ -471,7 +471,7 @@ function FeeWaiverCalculator() {
               <ul className="space-y-1">
                 {result.required_documentation.map((doc, idx) => (
                   <li key={idx} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <ChevronRight className="w-4 h-4 text-lsc-orange flex-shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-lsc-rose flex-shrink-0" />
                     {doc}
                   </li>
                 ))}
@@ -485,7 +485,7 @@ function FeeWaiverCalculator() {
               <ul className="space-y-1">
                 {result.next_steps.map((step, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <span className="w-5 h-5 bg-lsc-orange text-white rounded-full flex items-center justify-center text-xs flex-shrink-0 mt-0.5">{idx + 1}</span>
+                    <span className="w-5 h-5 bg-lsc-rose text-white rounded-full flex items-center justify-center text-xs flex-shrink-0 mt-0.5">{idx + 1}</span>
                     {step}
                   </li>
                 ))}
@@ -496,7 +496,7 @@ function FeeWaiverCalculator() {
           {result.form_title && (
             <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-lsc-orange" />
+                <FileText className="w-4 h-4 text-lsc-rose" />
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Applicable form: <span className="font-medium text-lsc-dark dark:text-earth-50">{result.form_title}</span>
                 </span>
@@ -641,7 +641,7 @@ function ExpungementCalculator() {
         <button
           onClick={() => checkMutation.mutate()}
           disabled={!form.jurisdiction || !form.offense_category || !form.conviction_date || checkMutation.isPending}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium disabled:opacity-50"
         >
           {checkMutation.isPending ? (
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -726,7 +726,7 @@ function ExpungementCalculator() {
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
             <a
               href="/legal"
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 text-sm font-medium"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 text-sm font-medium"
             >
               <Scale className="w-4 h-4" />
               Find Legal Aid
@@ -772,7 +772,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
         <div className="max-w-4xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Calculator className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" />
+              <Calculator className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -810,14 +810,14 @@ export default function LegalCalculatorsPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`text-left p-4 rounded-xl border-2 transition-all ${
                 activeTab === tab.id
-                  ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                  : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                  ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
+                  : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50'
               }`}
             >
-              <div className={`mb-2 ${activeTab === tab.id ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
+              <div className={`mb-2 ${activeTab === tab.id ? 'text-lsc-rose' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                 {tab.icon}
               </div>
-              <p className={`font-semibold text-sm mb-1 ${activeTab === tab.id ? 'text-lsc-orange' : 'text-lsc-dark dark:text-earth-50'}`}>
+              <p className={`font-semibold text-sm mb-1 ${activeTab === tab.id ? 'text-lsc-rose' : 'text-lsc-dark dark:text-earth-50'}`}>
                 {tab.label}
               </p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{tab.description}</p>
@@ -833,7 +833,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap flex-shrink-0 border ${
                 activeTab === tab.id
-                  ? 'bg-lsc-orange text-white border-lsc-orange'
+                  ? 'bg-lsc-rose text-white border-lsc-rose'
                   : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700'
               }`}
             >
@@ -850,15 +850,15 @@ export default function LegalCalculatorsPage(): React.ReactElement {
         <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
           <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-3">More Legal Resources</p>
           <div className="flex flex-wrap gap-3">
-            <a href="/legal" className="flex items-center gap-1.5 text-sm text-lsc-orange hover:underline">
+            <a href="/legal" className="flex items-center gap-1.5 text-sm text-lsc-rose hover:underline">
               <Scale className="w-4 h-4" />
               Legal Resource Center
             </a>
-            <a href="/legal/wizard" className="flex items-center gap-1.5 text-sm text-lsc-orange hover:underline">
+            <a href="/legal/wizard" className="flex items-center gap-1.5 text-sm text-lsc-rose hover:underline">
               <FileText className="w-4 h-4" />
               Document Wizard
             </a>
-            <a href="/legal?tab=clinics" className="flex items-center gap-1.5 text-sm text-lsc-orange hover:underline">
+            <a href="/legal?tab=clinics" className="flex items-center gap-1.5 text-sm text-lsc-rose hover:underline">
               <Calendar className="w-4 h-4" />
               Free Legal Clinics
             </a>

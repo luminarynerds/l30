@@ -166,7 +166,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
       <div className="space-y-4">
         <div className="flex justify-between items-center">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Order Templates</h2>
-          <button onClick={openCreateTemplate} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />Create Template</button>
+          <button onClick={openCreateTemplate} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />Create Template</button>
         </div>
         <AcquisitionErrorBoundary fallbackMessage="Failed to load template suggestions">
           <TemplateSuggestions token={token || ""} onTemplateCreated={loadData} />
@@ -201,7 +201,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                     <td className="px-4 py-3">{tmpl.is_shared ? <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 rounded font-medium">Yes</span> : <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded font-medium">No</span>}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <button onClick={() => openCreatePOFromTemplate(tmpl)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Create PO from Template" aria-label={`Create PO from template ${tmpl.name}`}><Copy aria-hidden="true" className="w-4 h-4" /></button>
+                        <button onClick={() => openCreatePOFromTemplate(tmpl)} className="p-1.5 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Create PO from Template" aria-label={`Create PO from template ${tmpl.name}`}><Copy aria-hidden="true" className="w-4 h-4" /></button>
                         <button onClick={() => openEditTemplate(tmpl)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Edit" aria-label={`Edit template ${tmpl.name}`}><Edit2 aria-hidden="true" className="w-4 h-4" /></button>
                         <button onClick={() => handleDeleteTemplate(tmpl.id)} className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Delete" aria-label={`Delete template ${tmpl.name}`}><Trash2 aria-hidden="true" className="w-4 h-4" /></button>
                       </div>
@@ -247,14 +247,14 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <input type="checkbox" id="template-shared" checked={templateForm.is_shared} onChange={(e) => setTemplateForm({ ...templateForm, is_shared: e.target.checked })} className="w-4 h-4 rounded border-lsc-border text-lsc-orange" />
+                <input type="checkbox" id="template-shared" checked={templateForm.is_shared} onChange={(e) => setTemplateForm({ ...templateForm, is_shared: e.target.checked })} className="w-4 h-4 rounded border-lsc-border text-lsc-rose" />
                 <label htmlFor="template-shared" className="text-sm font-medium text-lsc-dark dark:text-earth-300">Shared with all staff</label>
               </div>
 
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300">Line Items</label>
-                  <button type="button" onClick={addTemplateItem} className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-3 h-3" />Add Row</button>
+                  <button type="button" onClick={addTemplateItem} className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-3 h-3" />Add Row</button>
                 </div>
                 {templateForm.template_items.length === 0 ? (
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 py-2">No line items yet. Click "Add Row" to start.</p>
@@ -290,7 +290,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
 
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <button type="button" onClick={() => setShowTemplateForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Check aria-hidden="true" className="w-4 h-4" />Save</button>
+                <button type="submit" className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium flex items-center gap-2"><Check aria-hidden="true" className="w-4 h-4" />Save</button>
               </div>
             </form>
           </div>
@@ -324,7 +324,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <button type="button" onClick={() => setShowCreatePOFromTemplate(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
-                <button onClick={handleConfirmCreatePOFromTemplate} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Copy aria-hidden="true" className="w-4 h-4" />Create PO</button>
+                <button onClick={handleConfirmCreatePOFromTemplate} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium flex items-center gap-2"><Copy aria-hidden="true" className="w-4 h-4" />Create PO</button>
               </div>
             </div>
           </div>
@@ -348,12 +348,12 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                 <input type="text" value={saveTemplateForm.description} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, description: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
               </div>
               <div className="flex items-center gap-2">
-                <input type="checkbox" id="save-template-shared" checked={saveTemplateForm.is_shared} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, is_shared: e.target.checked })} className="w-4 h-4 rounded border-lsc-border text-lsc-orange" />
+                <input type="checkbox" id="save-template-shared" checked={saveTemplateForm.is_shared} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, is_shared: e.target.checked })} className="w-4 h-4 rounded border-lsc-border text-lsc-rose" />
                 <label htmlFor="save-template-shared" className="text-sm font-medium text-lsc-dark dark:text-earth-300">Shared with all staff</label>
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <button type="button" onClick={() => setShowSaveAsTemplate(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Save aria-hidden="true" className="w-4 h-4" />Save Template</button>
+                <button type="submit" className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium flex items-center gap-2"><Save aria-hidden="true" className="w-4 h-4" />Save Template</button>
               </div>
             </form>
           </div>

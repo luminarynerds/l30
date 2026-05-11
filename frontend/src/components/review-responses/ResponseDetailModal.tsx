@@ -50,7 +50,7 @@ export function ResponseDetailModal({
               {response.moderation_status}
             </span>
             {response.is_staff_response && (
-              <span className="text-xs px-2 py-1 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
+              <span className="text-xs px-2 py-1 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light">
                 Staff Response
               </span>
             )}
@@ -145,7 +145,7 @@ export function ResponseDetailModal({
           {response.moderation_status !== 'pending' && (
             <button
               onClick={onClose}
-              className="px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+              className="px-4 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
             >
               Close
             </button>

@@ -154,10 +154,10 @@ export function AccessibleToggle({
         className={`
           relative w-12 h-7 rounded-full motion-safe:transition-colors
           min-w-[48px] min-h-[44px] flex items-center
-          focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+          focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
           dark:focus:ring-offset-earth-800
           disabled:opacity-50 disabled:cursor-not-allowed
-          ${checked ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-600'}
+          ${checked ? 'bg-lsc-rose' : 'bg-lsc-border dark:bg-earth-600'}
         `}
       >
         <span
@@ -179,7 +179,7 @@ export function AccessibleToggle({
 export const inputClasses = `
   w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3
   bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream
-  focus:ring-2 focus:ring-lsc-orange focus:border-transparent focus:outline-none
+  focus:ring-2 focus:ring-lsc-rose focus:border-transparent focus:outline-none
   disabled:opacity-50 disabled:cursor-not-allowed
   min-h-[44px]
 `.trim().replace(/\s+/g, ' ');
@@ -190,7 +190,7 @@ export const inputClasses = `
 export const selectClasses = `
   w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3
   bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream
-  focus:ring-2 focus:ring-lsc-orange focus:border-transparent focus:outline-none
+  focus:ring-2 focus:ring-lsc-rose focus:border-transparent focus:outline-none
   disabled:opacity-50 disabled:cursor-not-allowed
   min-h-[44px] cursor-pointer
 `.trim().replace(/\s+/g, ' ');
@@ -201,7 +201,7 @@ export const selectClasses = `
 export const textareaClasses = `
   w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3
   bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream
-  focus:ring-2 focus:ring-lsc-orange focus:border-transparent focus:outline-none
+  focus:ring-2 focus:ring-lsc-rose focus:border-transparent focus:outline-none
   disabled:opacity-50 disabled:cursor-not-allowed
   resize-y min-h-[100px]
 `.trim().replace(/\s+/g, ' ');

@@ -36,7 +36,7 @@ export function AgentsTab({
         >
           <div className={clsx(
             'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-lg',
-            'bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light'
+            'bg-lsc-cream dark:bg-lsc-brown text-lsc-rose dark:text-lsc-rose-light'
           )}>
             {agent.emoji || agent.initials || agent.name?.charAt(0) || '?'}
           </div>
@@ -60,7 +60,7 @@ export function AgentsTab({
                 {agent.is_active ? 'Active' : 'Disabled'}
               </span>
             </div>
-            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{agent.role}</p>
+            <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">{agent.role}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={agent.bio}>{agent.bio}</p>
             <div className="flex flex-wrap gap-1.5 mt-2">
               <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">

@@ -50,7 +50,7 @@ const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: Rea
   },
   invoiced: {
     bg: 'bg-earth-100 dark:bg-earth-800/30',
-    text: 'text-lsc-orange dark:text-lsc-orange-light',
+    text: 'text-lsc-rose dark:text-lsc-rose-light',
     icon: <FileText className="w-4 h-4" />,
   },
   paid: {
@@ -324,7 +324,7 @@ export default function TreasurerDashboardPage() {
             <button
               onClick={handleBulkExportCSV}
               disabled={loading || downloadingId !== null}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {downloadingId === -1 ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -341,7 +341,7 @@ export default function TreasurerDashboardPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Total Invoiced</p>
-              <DollarSign className="w-5 h-5 text-lsc-orange" />
+              <DollarSign className="w-5 h-5 text-lsc-rose" />
             </div>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               ${stats.totalAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
@@ -395,7 +395,7 @@ export default function TreasurerDashboardPage() {
                 aria-label={t('aria.treasurerDashboard.searchInvoicesMembers')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full pl-12 pr-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
 
@@ -408,7 +408,7 @@ export default function TreasurerDashboardPage() {
                 <select
                   value={filters.status}
                   onChange={(e) => setFilters({ ...filters, status: e.target.value as StatusFilter })}
-                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 >
                   <option value="all">All Statuses</option>
                   <option value="pending">Pending</option>
@@ -427,7 +427,7 @@ export default function TreasurerDashboardPage() {
                   type="date"
                   value={filters.dateFrom}
                   onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
-                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
 
@@ -439,7 +439,7 @@ export default function TreasurerDashboardPage() {
                   type="date"
                   value={filters.dateTo}
                   onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
-                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
 
@@ -466,7 +466,7 @@ export default function TreasurerDashboardPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           {loading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+              <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
             </div>
           ) : filteredRecords.length === 0 ? (
             <div className="p-12 text-center">
@@ -563,7 +563,7 @@ export default function TreasurerDashboardPage() {
                                   title="Download PDF"
                                 >
                                   {downloadingId === record.id ? (
-                                    <Loader2 className="w-4 h-4 text-lsc-orange motion-safe:animate-spin" />
+                                    <Loader2 className="w-4 h-4 text-lsc-rose motion-safe:animate-spin" />
                                   ) : (
                                     <Download className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />
                                   )}
@@ -667,7 +667,7 @@ export default function TreasurerDashboardPage() {
               <div className="p-6 space-y-4">
                 {paymentModal.billingId && (
                   <div className="bg-earth-100 dark:bg-earth-800/30 border border-lsc-border dark:border-earth-600 rounded-lg p-4">
-                    <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+                    <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">
                       Invoice #{billingRecords.find((r) => r.id === paymentModal.billingId)?.invoice_number || paymentModal.billingId}
                     </p>
                     <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-2">
@@ -685,7 +685,7 @@ export default function TreasurerDashboardPage() {
                     placeholder={t('placeholder.treasurerDashboard.egCheck12345Wire')}
                     value={paymentModal.paymentReference}
                     onChange={(e) => setPaymentModal((prev) => ({ ...prev, paymentReference: e.target.value }))}
-                    className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   />
                 </div>
 

@@ -179,7 +179,7 @@ export default function AdminSettingsHubPage() {
     <AdminShell
       title="Settings Hub"
       subtitle={`${totalItems} settings across ${SETTINGS_CATEGORIES.length} categories`}
-      icon={<Settings className="w-7 h-7 text-lsc-orange" />}
+      icon={<Settings className="w-7 h-7 text-lsc-rose" />}
     >
       {/* Search */}
       <div className="mb-6 relative max-w-md">
@@ -189,7 +189,7 @@ export default function AdminSettingsHubPage() {
           placeholder={t('placeholder.adminSettingsHub.searchSettings')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
         />
         {isSearching && (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
@@ -207,7 +207,7 @@ export default function AdminSettingsHubPage() {
             </p>
             <button
               onClick={() => setSearchQuery("")}
-              className="mt-2 text-lsc-orange hover:underline text-sm"
+              className="mt-2 text-lsc-rose hover:underline text-sm"
             >
               Clear search
             </button>
@@ -228,8 +228,8 @@ export default function AdminSettingsHubPage() {
                     className="w-full px-5 py-4 flex items-center gap-3 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors text-left"
                     aria-expanded={isOpen}
                   >
-                    <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 p-2 rounded-lg flex-shrink-0">
-                      <Icon className="w-5 h-5 text-lsc-orange" />
+                    <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 p-2 rounded-lg flex-shrink-0">
+                      <Icon className="w-5 h-5 text-lsc-rose" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -254,14 +254,14 @@ export default function AdminSettingsHubPage() {
                             className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
                           >
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
                                 {item.label}
                               </p>
                               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">
                                 {item.description}
                               </p>
                             </div>
-                            <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange flex-shrink-0 ml-2 transition-colors" />
+                            <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose flex-shrink-0 ml-2 transition-colors" />
                           </Link>
                         </li>
                       ))}

@@ -36,7 +36,7 @@ const notificationConfig: Record<string, { icon: React.ElementType; colorClass: 
   },
   progress: {
     icon: TrendingUp,
-    colorClass: 'text-lsc-orange dark:text-lsc-orange-light',
+    colorClass: 'text-lsc-rose dark:text-lsc-rose-light',
     bgClass: 'bg-earth-100 dark:bg-earth-800/30',
   },
   comment: {
@@ -265,7 +265,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
       <button
         ref={buttonRef}
         onClick={toggleDropdown}
-        className="relative p-2 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+        className="relative p-2 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label={unreadCount > 0 ? t('notificationsDropdown.ariaLabelWithCount', { count: unreadCount }) : t('notificationsDropdown.ariaLabel')}
@@ -275,11 +275,11 @@ export default function NotificationsDropdown({ className, variant }: Notificati
           <>
             {/* Ping animation for new notifications */}
             <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
-              <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-lsc-orange opacity-75" />
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-lsc-orange" />
+              <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-lsc-rose opacity-75" />
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-lsc-rose" />
             </span>
             {/* Badge with count */}
-            <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold bg-lsc-orange text-white rounded-full shadow-sm">
+            <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold bg-lsc-rose text-white rounded-full shadow-sm">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           </>
@@ -299,7 +299,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
               <button
                 onClick={handleMarkAllRead}
                 disabled={markingAllRead}
-                className="flex items-center gap-1.5 text-sm text-lsc-orange hover:text-lsc-orange/80 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 text-sm text-lsc-rose hover:text-lsc-rose/80 transition-colors disabled:opacity-50"
               >
                 {markingAllRead ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -336,7 +336,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
                         tabIndex={-1}
                         onClick={() => handleNotificationClick(notification)}
                         className={clsx(
-                          'w-full text-left px-4 py-3 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+                          'w-full text-left px-4 py-3 transition-colors focus-visible:outline-none focus-visible:bg-lsc-rose/10',
                           notification.is_read
                             ? 'bg-lsc-white dark:bg-earth-900 hover:bg-lsc-cream/50 dark:hover:bg-earth-800'
                             : 'bg-lsc-cream/30 dark:bg-earth-800/50 hover:bg-lsc-cream/60 dark:hover:bg-earth-800'
@@ -365,7 +365,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
                                 {notification.title}
                               </p>
                               {!notification.is_read && (
-                                <span className="w-2 h-2 rounded-full bg-lsc-orange flex-shrink-0 mt-1.5" />
+                                <span className="w-2 h-2 rounded-full bg-lsc-rose flex-shrink-0 mt-1.5" />
                               )}
                             </div>
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-0.5" title={notification.message}>
@@ -389,7 +389,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
             <Link
               to="/notifications"
               onClick={() => setIsOpen(false)}
-              className="flex items-center justify-center gap-2 w-full py-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 transition-colors rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-earth-700"
+              className="flex items-center justify-center gap-2 w-full py-2 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 transition-colors rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-earth-700"
             >
               {t('notificationsDropdown.viewAllNotifications')}
               <ExternalLink className="w-4 h-4" />

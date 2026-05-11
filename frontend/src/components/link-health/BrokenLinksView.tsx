@@ -55,7 +55,7 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block"
+                      className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose truncate block"
                     >
                       {link.url}
                       <ExternalLink className="w-3 h-3 inline ml-1" />

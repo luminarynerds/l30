@@ -60,7 +60,7 @@ export function FocusModeView({
                   'p-6 rounded-xl border-2 transition-colors',
                   notification.is_read
                     ? 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
-                    : 'border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                    : 'border-lsc-rose/30 bg-lsc-rose/5 dark:bg-lsc-rose/10'
                 )}
               >
                 <div className="flex items-start gap-4 mb-4">
@@ -73,7 +73,7 @@ export function FocusModeView({
                         {label}
                       </span>
                       {!notification.is_read && (
-                        <span className="px-2 py-0.5 rounded text-xs font-medium bg-lsc-orange/20 text-lsc-orange">
+                        <span className="px-2 py-0.5 rounded text-xs font-medium bg-lsc-rose/20 text-lsc-rose">
                           Unread
                         </span>
                       )}

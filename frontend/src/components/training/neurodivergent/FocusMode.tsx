@@ -67,7 +67,7 @@ function ReadingRuler({ enabled, onToggle }: ReadingRulerProps) {
       />
       {/* Reading window */}
       <div
-        className="fixed inset-x-0 pointer-events-none transition-all z-[9998] border-y-2 border-lsc-orange/50"
+        className="fixed inset-x-0 pointer-events-none transition-all z-[9998] border-y-2 border-lsc-rose/50"
         style={{ top: position - rulerHeight / 2, height: rulerHeight }}
       />
       {/* Bottom overlay */}
@@ -79,21 +79,21 @@ function ReadingRuler({ enabled, onToggle }: ReadingRulerProps) {
       <div className="fixed top-4 left-4 z-[10001] flex flex-col gap-2 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-2">
         <button
           onClick={() => onToggle(false)}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded"
+          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose rounded"
           title="Disable reading ruler"
         >
           <Minus className="w-4 h-4" />
         </button>
         <button
           onClick={() => setRulerHeight(prev => Math.min(200, prev + 10))}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded"
+          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose rounded"
           title="Increase reading window (])"
         >
           <ChevronUp className="w-4 h-4" />
         </button>
         <button
           onClick={() => setRulerHeight(prev => Math.max(40, prev - 10))}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded"
+          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose rounded"
           title="Decrease reading window ([)"
         >
           <ChevronDown className="w-4 h-4" />
@@ -176,7 +176,7 @@ function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
     <div className="fixed bottom-4 left-4 z-[10001] flex items-center gap-3 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg px-4 py-2">
       <button
         onClick={() => setIsPlaying(!isPlaying)}
-        className={`p-2 rounded-full ${isPlaying ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'}`}
+        className={`p-2 rounded-full ${isPlaying ? 'bg-lsc-rose text-white' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'}`}
         title={isPlaying ? 'Pause auto-scroll' : 'Start auto-scroll'}
       >
         {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -195,7 +195,7 @@ function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
       </div>
       <button
         onClick={() => onToggle(false)}
-        className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
+        className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose"
         title="Disable auto-scroll"
       >
         <X className="w-4 h-4" />
@@ -238,7 +238,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
       <>
         <button
           onClick={() => onToggle(true)}
-          className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl shadow-lg hover:bg-lsc-orange transition-colors"
+          className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl shadow-lg hover:bg-lsc-rose transition-colors"
           aria-label={t('aria.training.enableFocusMode')}
         >
           <FocusIcon aria-hidden="true" className="w-4 h-4" />
@@ -290,7 +290,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
           onClick={() => setReadingRulerEnabled(!readingRulerEnabled)}
           className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
             readingRulerEnabled
-              ? 'bg-lsc-orange text-white'
+              ? 'bg-lsc-rose text-white'
               : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
           }`}
           title={t('components.training.focusMode.readingRulerHelpsYouFocus')}
@@ -301,7 +301,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
           onClick={() => setAutoScrollEnabled(!autoScrollEnabled)}
           className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
             autoScrollEnabled
-              ? 'bg-lsc-orange text-white'
+              ? 'bg-lsc-rose text-white'
               : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
           }`}
           title={t('components.training.focusMode.autoScrollReadsAtYour')}

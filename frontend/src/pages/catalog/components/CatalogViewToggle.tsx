@@ -25,7 +25,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
       <span className="text-xs font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-wide select-none" aria-hidden="true">View</span>
       <button
         className={clsx(
-          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-orange',
+          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-rose',
           viewMode === 'list'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
             : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
@@ -40,7 +40,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
       </button>
       <button
         className={clsx(
-          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-orange',
+          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-rose',
           viewMode === 'grid'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
             : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'

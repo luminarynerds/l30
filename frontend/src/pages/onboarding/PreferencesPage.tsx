@@ -118,22 +118,22 @@ export default function PreferencesPage(): React.ReactElement {
                   onClick={() => toggleGenre(genre.id)}
                   className={`relative flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${
                     selected
-                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50'
                   }`}
                   aria-pressed={selected}
                 >
                   {selected && (
-                    <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-lsc-orange flex items-center justify-center">
+                    <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-lsc-rose flex items-center justify-center">
                       <Check className="w-3 h-3 text-white" aria-hidden="true" />
                     </div>
                   )}
                   <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                    selected ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20' : 'bg-lsc-cream dark:bg-lsc-brown'
+                    selected ? 'bg-lsc-rose/10 dark:bg-lsc-rose/20' : 'bg-lsc-cream dark:bg-lsc-brown'
                   }`}>
-                    <genre.icon className={`w-4 h-4 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`} aria-hidden="true" />
+                    <genre.icon className={`w-4 h-4 ${selected ? 'text-lsc-rose' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`} aria-hidden="true" />
                   </div>
-                  <span className={`text-sm font-medium ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                  <span className={`text-sm font-medium ${selected ? 'text-lsc-rose' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                     {genre.label}
                   </span>
                 </button>
@@ -156,13 +156,13 @@ export default function PreferencesPage(): React.ReactElement {
                   onClick={() => toggleFormat(fmt.id)}
                   className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
                     selected
-                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50'
                   }`}
                   aria-pressed={selected}
                 >
-                  <fmt.icon className={`w-6 h-6 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`} aria-hidden="true" />
-                  <span className={`text-sm font-medium ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                  <fmt.icon className={`w-6 h-6 ${selected ? 'text-lsc-rose' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`} aria-hidden="true" />
+                  <span className={`text-sm font-medium ${selected ? 'text-lsc-rose' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                     {fmt.label}
                   </span>
                 </button>
@@ -185,12 +185,12 @@ export default function PreferencesPage(): React.ReactElement {
                   onClick={() => setReadingGoal(goal.id)}
                   className={`flex flex-col items-center gap-1 p-4 rounded-xl border-2 transition-all ${
                     selected
-                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
+                      : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50'
                   }`}
                   aria-pressed={selected}
                 >
-                  <span className={`text-base font-semibold ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                  <span className={`text-base font-semibold ${selected ? 'text-lsc-rose' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                     {goal.label}
                   </span>
                   <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{goal.desc}</span>
@@ -204,7 +204,7 @@ export default function PreferencesPage(): React.ReactElement {
         <div className="flex items-center justify-between pt-4">
           <button
             onClick={() => navigate('/onboarding/welcome')}
-            className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+            className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back
@@ -212,14 +212,14 @@ export default function PreferencesPage(): React.ReactElement {
           <div className="flex items-center gap-3">
             <button
               onClick={handleSkip}
-              className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors underline"
+              className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors underline"
             >
               Skip to homepage
             </button>
             <button
               onClick={handleContinue}
               disabled={!canContinue || saving}
-              className="flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-5 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+              className="flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-5 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
             >
               {saving ? 'Saving...' : 'Continue'}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -229,8 +229,8 @@ export default function PreferencesPage(): React.ReactElement {
 
         {/* Progress dots */}
         <div className="flex items-center justify-center gap-2" aria-label={t('aria.preferences.step2Of5')}>
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />
+          <div className="w-2 h-2 rounded-full bg-lsc-rose/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-lsc-rose" />
           <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
           <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
           <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />

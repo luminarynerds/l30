@@ -130,7 +130,7 @@ function WhiteLabelTab({
         <>
           {loading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+              <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2">
@@ -247,7 +247,7 @@ function WhiteLabelTab({
                         href={whiteLabel.logo_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-lsc-orange hover:underline flex items-center gap-1"
+                        className="text-lsc-rose hover:underline flex items-center gap-1"
                       >
                         View Logo <ExternalLink className="w-3 h-3" />
                       </a>
@@ -274,7 +274,7 @@ function WhiteLabelTab({
                         href={whiteLabel.banner_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-lsc-orange hover:underline flex items-center gap-1"
+                        className="text-lsc-rose hover:underline flex items-center gap-1"
                       >
                         View Banner <ExternalLink className="w-3 h-3" />
                       </a>
@@ -312,7 +312,7 @@ function WhiteLabelTab({
                             }
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-rose rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-rose"></div>
                         </label>
                       ) : (
                         <span
@@ -347,7 +347,7 @@ function WhiteLabelTab({
                 <button
                   onClick={handleSave}
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -360,7 +360,7 @@ function WhiteLabelTab({
             ) : (
               <button
                 onClick={() => setIsEditing(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
               >
                 <Edit2 className="w-4 h-4" />
                 Edit Settings

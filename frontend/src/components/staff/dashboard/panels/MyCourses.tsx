@@ -26,7 +26,7 @@ export default function MyCourses() {
           <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
           My courses
         </p>
-        <Link to="/staff/training" className="text-[11px] text-lsc-orange hover:underline">
+        <Link to="/staff/training" className="text-[11px] text-lsc-rose hover:underline">
           View all
         </Link>
       </div>
@@ -40,7 +40,7 @@ export default function MyCourses() {
                 <div className="flex items-center gap-2 mt-1">
                   <div className="flex-1 h-1.5 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-lsc-orange rounded-full transition-all"
+                      className="h-full bg-lsc-rose rounded-full transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

@@ -13,7 +13,7 @@ export function NarrativePromptsPanel({ data }: { data: ReportStats }) {
   if (!prompts) return null;
 
   const categories = [
-    { key: "circulation" as const, label: "Circulation", icon: BookOpen, color: "text-lsc-orange dark:text-lsc-orange-light" },
+    { key: "circulation" as const, label: "Circulation", icon: BookOpen, color: "text-lsc-rose dark:text-lsc-rose-light" },
     { key: "financial" as const, label: "Financial", icon: DollarSign, color: "text-green-600 dark:text-green-400" },
     { key: "patrons" as const, label: "Patrons", icon: Users, color: "text-amber-600 dark:text-amber-400" },
     { key: "general" as const, label: "General", icon: MessageSquare, color: "text-purple-600 dark:text-purple-400" },

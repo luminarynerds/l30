@@ -99,7 +99,7 @@ export function FormModal({
                 type="button"
                 onClick={() => void onSave()}
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-semibold hover:bg-lsc-orange/90 disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg text-sm font-semibold hover:bg-lsc-rose/90 disabled:opacity-50"
               >
                 {saving ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />

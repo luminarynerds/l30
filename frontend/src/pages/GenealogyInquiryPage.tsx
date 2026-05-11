@@ -28,7 +28,7 @@ import { t } from '@/i18n'
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ReactNode; description: string }> = {
   new: {
     label: 'Submitted',
-    color: 'bg-earth-50 text-lsc-orange border-lsc-border dark:bg-earth-800/20 dark:text-lsc-orange-light dark:border-earth-700',
+    color: 'bg-earth-50 text-lsc-rose border-lsc-border dark:bg-earth-800/20 dark:text-lsc-rose-light dark:border-earth-700',
     icon: <Send className="w-3.5 h-3.5" />,
     description: 'Your inquiry has been received and is waiting for a genealogist.',
   },
@@ -86,7 +86,7 @@ function InquiryProgressBar({ status }: { status: string }) {
                 isPast
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                   : isCurrent
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light'
+                    ? 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light'
                     : 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300'
               )}
             >
@@ -127,8 +127,8 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
         className="w-full p-5 flex items-start gap-4 text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
         aria-expanded={expanded}
       >
-        <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-          <MessageCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <div className="w-10 h-10 rounded-lg bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+          <MessageCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2 flex-wrap">
@@ -204,7 +204,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
 
           {inquiry.status === 'new' && (
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-3 flex gap-2">
-              <Clock className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+              <Clock className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
               <p className="text-xs text-earth-900 dark:text-earth-200">
                 Our staff typically responds within <strong>2 business days</strong> using your preferred contact method ({inquiry.preferred_contact}).
               </p>
@@ -280,14 +280,14 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
     }
   }
 
-  const inputClass = 'w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
+  const inputClass = 'w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose'
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Personal Information */}
       <div>
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <User className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <User className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           Your Information
         </h3>
         <div className="space-y-4">
@@ -381,7 +381,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       {/* Research Question */}
       <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <FileText className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           Your Research Question
         </h3>
         <div className="space-y-4">
@@ -440,7 +440,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
 
       {/* Accessibility Note */}
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex gap-3">
-        <HelpCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+        <HelpCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
         <div className="text-sm text-earth-900 dark:text-earth-200">
           <strong>{'Need help with the form?'}</strong> Call the library at (555) LIBRARY and ask for the genealogy desk. We're happy to take your inquiry by phone.
         </div>
@@ -452,10 +452,10 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
           type="submit"
           disabled={isSubmitting}
           className={clsx(
-            'flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800',
+            'flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800',
             isSubmitting
-              ? 'bg-lsc-orange/50 cursor-not-allowed'
-              : 'bg-lsc-orange hover:bg-lsc-orange/90'
+              ? 'bg-lsc-rose/50 cursor-not-allowed'
+              : 'bg-lsc-rose hover:bg-lsc-rose/90'
           )}
           aria-busy={isSubmitting}
         >
@@ -514,8 +514,8 @@ export default function GenealogyInquiryPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
-            <MessageCircle className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <div className="w-16 h-16 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center">
+            <MessageCircle className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           </div>
         </div>
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -528,7 +528,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
 
       {/* About the Desk */}
       <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-5 border border-lsc-border dark:border-earth-700 flex items-start gap-4">
-        <div className="w-12 h-12 rounded-full bg-lsc-orange/20 flex items-center justify-center flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light">
+        <div className="w-12 h-12 rounded-full bg-lsc-rose/20 flex items-center justify-center flex-shrink-0 text-lsc-rose dark:text-lsc-rose-light">
           <MessageCircle className="w-6 h-6" />
         </div>
         <div>
@@ -584,14 +584,14 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 className={clsx(
                   'flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-colors -mb-px',
                   activeTab === tab.id
-                    ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 )}
               >
                 {tab.icon}
                 {tab.label}
                 {tab.id === 'track' && myInquiries.length > 0 && (
-                  <span className="ml-1 text-xs bg-lsc-orange text-white px-1.5 py-0.5 rounded-full">
+                  <span className="ml-1 text-xs bg-lsc-rose text-white px-1.5 py-0.5 rounded-full">
                     {myInquiries.length}
                   </span>
                 )}
@@ -621,14 +621,14 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 </p>
                 <a
                   href="/login"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
                 >
                   Sign In
                 </a>
               </div>
             ) : isLoadingHistory ? (
               <div className="flex items-center justify-center py-12">
-                <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
                 <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading your history...</span>
               </div>
             ) : (
@@ -665,7 +665,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                           'text-xs px-2.5 py-1 rounded-full font-medium',
                           enrollment.status === 'completed'
                             ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300'
-                            : 'bg-earth-50 text-lsc-orange dark:bg-earth-800/20 dark:text-lsc-orange-light'
+                            : 'bg-earth-50 text-lsc-rose dark:bg-earth-800/20 dark:text-lsc-rose-light'
                         )}>
                           {enrollment.status.charAt(0).toUpperCase() + enrollment.status.slice(1)}
                         </span>
@@ -685,7 +685,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                     </p>
                     <button
                       onClick={() => setActiveTab('submit')}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
                     >
                       <Send className="w-4 h-4" />
                       Submit an Inquiry
@@ -702,29 +702,29 @@ export default function GenealogyInquiryPage(): React.ReactElement {
       <div className="grid md:grid-cols-2 gap-4">
         <a
           href="/genealogy/training"
-          className="flex items-center gap-4 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md transition-all group"
+          className="flex items-center gap-4 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose hover:shadow-md transition-all group"
         >
-          <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0 group-hover:bg-lsc-orange/20 transition-colors">
-            <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="w-10 h-10 rounded-lg bg-lsc-rose/10 flex items-center justify-center flex-shrink-0 group-hover:bg-lsc-rose/20 transition-colors">
+            <FileText className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Genealogy Training Courses</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyInquiry.learnResearchSkillsWithFree')}</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-rose transition-colors" />
         </a>
         <a
           href="/genealogy/archives"
-          className="flex items-center gap-4 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md transition-all group"
+          className="flex items-center gap-4 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose hover:shadow-md transition-all group"
         >
-          <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0 group-hover:bg-lsc-orange/20 transition-colors">
-            <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="w-10 h-10 rounded-lg bg-lsc-rose/10 flex items-center justify-center flex-shrink-0 group-hover:bg-lsc-rose/20 transition-colors">
+            <Search className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Community Archives</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyInquiry.browseHistoricalRecordsContributedBy')}</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-rose transition-colors" />
         </a>
       </div>
     </div>
