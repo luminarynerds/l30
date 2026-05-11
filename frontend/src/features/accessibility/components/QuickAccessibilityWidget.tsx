@@ -501,7 +501,7 @@ export function QuickAccessibilityWidget({
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className={`p-3 bg-status-warning-500 hover:bg-status-warning-600 text-white rounded-full shadow-lg hover:shadow-lg ${settings.reduceMotion ? '' : 'transition-all'}`}
+          className={`p-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-full shadow-lg hover:shadow-lg ${settings.reduceMotion ? '' : 'transition-all'}`}
           aria-label={t('aria.accessibility.openAccessibilityQuickSettings')}
           aria-expanded={isOpen}
         >
@@ -746,7 +746,7 @@ export function QuickAccessibilityWidget({
                 {/* Done button */}
                 <button
                   onClick={() => setIsCustomizing(false)}
-                  className="flex items-center justify-center w-full p-2.5 rounded-lg text-sm font-medium bg-status-warning-500 hover:bg-status-warning-600 text-white transition-colors mt-2"
+                  className="flex items-center justify-center w-full p-2.5 rounded-lg text-sm font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white transition-colors mt-2"
                 >
                   Done
                 </button>
