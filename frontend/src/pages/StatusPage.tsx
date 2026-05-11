@@ -164,6 +164,7 @@ export default function StatusPage(): React.ReactElement {
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [countdown, setCountdown] = useState(60)
 
   // Fetch real status from API
   const fetchStatus = useCallback(async () => {
@@ -271,6 +272,20 @@ export default function StatusPage(): React.ReactElement {
     return () => clearInterval(interval)
   }, [fetchStatus])
 
+  // Countdown to next refresh
+  useEffect(() => {
+    setCountdown(60)
+    const timer = setInterval(() => {
+      setCountdown(prev => {
+        if (prev <= 1) {
+          return 60
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [lastUpdated])
+
   return (
     <div className="space-y-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
@@ -312,7 +327,7 @@ export default function StatusPage(): React.ReactElement {
                   : getStatusLabel(overallStatus)}
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Last updated: {formatTime(lastUpdated)}
+                Last updated: {formatTime(lastUpdated)} · <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Refreshing in {countdown}s</span>
               </p>
             </div>
           </div>
@@ -420,7 +435,10 @@ export default function StatusPage(): React.ReactElement {
           </h2>
         </div>
         <div className="space-y-4">
-          {services.map((service) => {
+          {[...services].sort((a, b) => {
+  const priority: Record<ServiceStatus, number> = { outage: 0, maintenance: 1, degraded: 2, operational: 3 }
+  return (priority[a.status] ?? 4) - (priority[b.status] ?? 4)
+}).map((service) => {
             const StatusIcon = getStatusIcon(service.status)
             const ServiceIcon = service.icon
             return (
