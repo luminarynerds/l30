@@ -71,8 +71,8 @@ export function DeliveriesTab({
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{deliveryAnalytics.total_deliveries}</p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Total</p>
             </div>
-            <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-              <p className="text-2xl font-bold text-green-700 dark:text-green-400">{deliveryAnalytics.success_rate?.toFixed(0)}%</p>
+            <div className="text-center p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
+              <p className="text-2xl font-bold text-status-success-700 dark:text-status-success-400">{deliveryAnalytics.success_rate?.toFixed(0)}%</p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Success Rate</p>
             </div>
             <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
@@ -136,7 +136,7 @@ export function DeliveriesTab({
                   <tr key={report.period} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
                     <td className="px-4 py-2 font-medium text-lsc-dark dark:text-lsc-cream">{report.period}</td>
                     <td className="px-4 py-2 text-lsc-dark/80 dark:text-lsc-cream/80">{report.total_deliveries}</td>
-                    <td className="px-4 py-2 text-green-600 dark:text-green-400">{report.completed_deliveries}</td>
+                    <td className="px-4 py-2 text-status-success-600 dark:text-status-success-400">{report.completed_deliveries}</td>
                     <td className="px-4 py-2 text-status-danger-600 dark:text-status-danger-400">{report.failed_deliveries}</td>
                     <td className="px-4 py-2 text-lsc-dark/80 dark:text-lsc-cream/80">{report.total_items_delivered}</td>
                     <td className="px-4 py-2">
@@ -148,7 +148,7 @@ export function DeliveriesTab({
                       ) : '—'}
                     </td>
                     <td className="px-4 py-2">
-                      <ProgressBar value={report.completed_deliveries} max={report.total_deliveries} color="bg-green-500" />
+                      <ProgressBar value={report.completed_deliveries} max={report.total_deliveries} color="bg-status-success-500" />
                     </td>
                   </tr>
                 ))}

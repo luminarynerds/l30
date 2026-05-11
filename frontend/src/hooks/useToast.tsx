@@ -161,9 +161,9 @@ const ICONS: Record<ToastType, typeof CheckCircle2> = {
 };
 
 const TYPE_STYLES: Record<ToastType, string> = {
-  success: "border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-950/50 text-green-800 dark:text-green-200",
+  success: "border-status-success-300 dark:border-status-success-700 bg-status-success-50 dark:bg-status-success-900/50 text-status-success-800 dark:text-status-success-200",
   error: "border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/50 text-status-danger-800 dark:text-status-danger-200",
-  warning: "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200",
+  warning: "border-status-warning-300 dark:border-status-warning-700 bg-status-warning-50 dark:bg-status-warning-900/50 text-status-warning-800 dark:text-status-warning-200",
   info: "border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream",
 };
 

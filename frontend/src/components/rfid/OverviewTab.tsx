@@ -39,7 +39,7 @@ export function OverviewTab({
         </div>
         <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-500/10 rounded-lg"><Play className="w-5 h-5 text-green-500" /></div>
+            <div className="p-2 bg-status-success-500/10 rounded-lg"><Play className="w-5 h-5 text-status-success-500" /></div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{sessions.length}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Sessions</p>

@@ -97,7 +97,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
   if (isCompleted) {
     return (
       <div className="text-center py-12">
-        <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-4" />
+        <CheckCircle className="w-16 h-16 text-status-success-600 mx-auto mb-4" />
         <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Reopening Scheduled!</h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
           Your reopening announcement is scheduled for{' '}
@@ -254,10 +254,10 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
               </div>
             </div>
 
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4">
               <div className="flex gap-2">
-                <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                <div className="text-sm text-amber-800 dark:text-amber-300">
+                <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0 mt-0.5" />
+                <div className="text-sm text-status-warning-800 dark:text-status-warning-300">
                   <p className="font-medium">Scheduled for:</p>
                   <p className="mt-1">
                     {reopeningDateTime.toLocaleDateString()} at{' '}
@@ -373,7 +373,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
           <button
             onClick={handleSchedule}
             disabled={isLoading}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium transition disabled:opacity-50"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-status-success-600 hover:bg-status-success-700 text-white rounded font-medium transition disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             {isLoading ? 'Scheduling...' : 'Schedule Reopening'}

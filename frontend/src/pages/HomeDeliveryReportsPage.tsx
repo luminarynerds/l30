@@ -175,7 +175,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
         {!summaryLoading && summary && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <StatCard label="Active Patrons" value={summary.active_enrolled_patrons} icon={<Users className="w-5 h-5 text-lsc-rose" />} />
-            <StatCard label="Deliveries This Month" value={summary.total_deliveries_this_month} icon={<Truck className="w-5 h-5 text-green-500" />} />
+            <StatCard label="Deliveries This Month" value={summary.total_deliveries_this_month} icon={<Truck className="w-5 h-5 text-status-success-500" />} />
             <StatCard label="Volunteer Hours (MTD)" value={`${summary.total_volunteer_hours_this_month}h`} icon={<Clock className="w-5 h-5 text-earth-600" />} />
             <StatCard
               label="Avg Rating"

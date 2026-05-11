@@ -59,7 +59,7 @@ export default function DNATab({ projectId }: { projectId: number }) {
           {profiles.map((profile) => (
             <div key={profile.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
               <div className="flex items-center gap-3 mb-2">
-                <Dna className="w-5 h-5 text-purple-500" />
+                <Dna className="w-5 h-5 text-category-500" />
                 <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                   {profile.test_type.replace(/_/g, ' ').toUpperCase()}
                 </span>

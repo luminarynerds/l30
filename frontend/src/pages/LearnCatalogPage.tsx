@@ -314,7 +314,7 @@ export default function LearnCatalogPage() {
               const badge = ACCESS_BADGES[course.access_level];
               const BadgeIcon = badge.icon;
               const difficultyColors = {
-                beginner: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
+                beginner: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300',
                 intermediate: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300',
                 advanced: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300',
               };

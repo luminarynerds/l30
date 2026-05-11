@@ -218,10 +218,10 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{s.title}</h3>
                   {s.is_ongoing && (
-                    <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Ongoing</span>
+                    <span className="text-xs px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded-full">Ongoing</span>
                   )}
                   {s.is_crossover_series && (
-                    <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>
+                    <span className="text-xs px-2 py-0.5 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300 rounded-full">Crossover</span>
                   )}
                 </div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

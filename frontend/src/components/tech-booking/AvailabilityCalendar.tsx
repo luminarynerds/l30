@@ -144,8 +144,8 @@ export function AvailabilityCalendar({
                         slot.available
                           ? selectedSlot?.date.toDateString() === date.toDateString() &&
                             selectedSlot?.time === slot.time
-                            ? 'bg-green-500 text-white border border-green-600'
-                            : 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/40 cursor-pointer'
+                            ? 'bg-status-success-500 text-white border border-status-success-600'
+                            : 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300 border border-status-success-200 dark:border-status-success-800 hover:bg-status-success-100 dark:hover:bg-status-success-900/40 cursor-pointer'
                           : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 cursor-not-allowed'
                       }`}
                     >
@@ -167,7 +167,7 @@ export function AvailabilityCalendar({
           {/* Legend */}
           <div className="flex justify-center gap-4 text-xs mt-6 pt-4 border-t">
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" />
+              <div className="w-4 h-4 rounded bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800" />
               <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
@@ -182,9 +182,9 @@ export function AvailabilityCalendar({
 
           {/* Selected Slot Display */}
           {selectedSlot && (
-            <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800 text-sm">
-              <div className="font-semibold text-green-900 dark:text-green-100">Selected Time:</div>
-              <div className="text-green-800 dark:text-green-200">
+            <div className="p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded border border-status-success-200 dark:border-status-success-800 text-sm">
+              <div className="font-semibold text-status-success-900 dark:text-status-success-100">Selected Time:</div>
+              <div className="text-status-success-800 dark:text-status-success-200">
                 {format(selectedSlot.date, 'EEEE, MMMM d, yyyy')} at {selectedSlot.time}
               </div>
             </div>

@@ -174,7 +174,7 @@ export default function EbookDetailPage(): React.ReactElement {
   const sourceLabel = isOpenAccess ? 'Public Domain' : 'Indie Author'
   const sourceColor = isOpenAccess
     ? 'bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80'
-    : 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
+    : 'bg-category-100 text-category-700 dark:bg-category-900 dark:text-category-200'
   const SourceIcon = isOpenAccess ? Globe : Feather
 
   return (
@@ -274,7 +274,7 @@ export default function EbookDetailPage(): React.ReactElement {
               <button
                 onClick={() => handleDownload()}
                 disabled={downloading}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-status-success-600 text-white rounded-lg font-medium hover:bg-status-success-700 disabled:opacity-50 transition-colors"
               >
                 {downloading ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

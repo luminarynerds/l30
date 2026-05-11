@@ -212,8 +212,8 @@ export default function PatronQuickActionsMenu({
               </>
             ) : (
               <>
-                <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
-                <span className="text-green-600 dark:text-green-400">Unblock Patron</span>
+                <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
+                <span className="text-status-success-600 dark:text-status-success-400">Unblock Patron</span>
               </>
             )}
           </button>
@@ -256,12 +256,12 @@ export default function PatronQuickActionsMenu({
           >
             {isPinned ? (
               <>
-                <StarOff className="w-4 h-4 text-amber-500" aria-hidden="true" />
+                <StarOff className="w-4 h-4 text-status-warning-500" aria-hidden="true" />
                 <span>Unpin Patron</span>
               </>
             ) : (
               <>
-                <Star className="w-4 h-4 text-amber-500" aria-hidden="true" />
+                <Star className="w-4 h-4 text-status-warning-500" aria-hidden="true" />
                 <span>Pin to Favorites</span>
               </>
             )}

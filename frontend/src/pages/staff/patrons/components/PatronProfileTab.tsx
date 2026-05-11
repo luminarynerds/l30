@@ -497,11 +497,11 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               </div>
               <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-lg">
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{t('patronProfileTab.logged')}</div>
-                <div className="text-lg font-bold text-green-600">{readingMinutes.minutes_logged}</div>
+                <div className="text-lg font-bold text-status-success-600">{readingMinutes.minutes_logged}</div>
               </div>
               <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-lg">
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{t('patronProfileTab.remaining')}</div>
-                <div className={`text-lg font-bold ${readingMinutes.is_clear ? 'text-green-600' : 'text-amber-600'}`}>
+                <div className={`text-lg font-bold ${readingMinutes.is_clear ? 'text-status-success-600' : 'text-status-warning-600'}`}>
                   {readingMinutes.minutes_remaining}
                 </div>
               </div>

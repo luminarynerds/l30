@@ -244,7 +244,7 @@ export function LetterTemplatesTab({
                     title={template.is_active ? 'Deactivate' : 'Activate'}
                   >
                     {template.is_active ? (
-                      <Eye className="w-4 h-4 text-green-600 dark:text-green-400" />
+                      <Eye className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
                     ) : (
                       <EyeOff className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
                     )}

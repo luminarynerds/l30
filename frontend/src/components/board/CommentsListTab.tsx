@@ -141,7 +141,7 @@ export function CommentsListTab({
                     <>
                       <button
                         onClick={() => onModerateAction('approve', comment)}
-                        className="flex items-center gap-1 px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors"
+                        className="flex items-center gap-1 px-3 py-1 text-sm bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 hover:bg-status-success-200 dark:hover:bg-status-success-900/50 rounded-lg transition-colors"
                       >
                         <CheckCircle className="w-4 h-4" />
                         Approve

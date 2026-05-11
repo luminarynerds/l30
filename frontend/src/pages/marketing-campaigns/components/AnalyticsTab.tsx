@@ -94,13 +94,13 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Average Open Rate</span>
-              <span className="text-xl font-bold text-green-600 dark:text-green-400">
+              <span className="text-xl font-bold text-status-success-600 dark:text-status-success-400">
                 {analytics.average_open_rate.toFixed(1)}%
               </span>
             </div>
             <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
               <div
-                className="bg-green-500 h-2 rounded-full"
+                className="bg-status-success-500 h-2 rounded-full"
                 style={{ width: `${Math.min(100, analytics.average_open_rate)}%` }}
               />
             </div>

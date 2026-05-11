@@ -51,7 +51,7 @@ export function HoldsScene() {
               </div>
             </div>
             {i <= holdStep && i < holdStep && (
-              <CheckCircle2 className="w-5 h-5 text-green-500 ml-auto shrink-0 mt-1" />
+              <CheckCircle2 className="w-5 h-5 text-status-success-500 ml-auto shrink-0 mt-1" />
             )}
             {i === holdStep && i < holdSteps.length - 1 && (
               <RefreshCw className="w-4 h-4 text-violet-500 ml-auto shrink-0 mt-1 motion-safe:animate-spin" />
@@ -64,9 +64,9 @@ export function HoldsScene() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Hold Queue Intelligence</h4>
           <ul className="space-y-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" /> {t('boardDemo.autoExpirationAfterDaysOn')}</li>
-            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" /> {t('boardDemo.multiChannelNotificationsSmsEmail')}</li>
-            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" /> {t('boardDemo.suspendHoldsForVacation')}</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-status-success-500 shrink-0" /> {t('boardDemo.autoExpirationAfterDaysOn')}</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-status-success-500 shrink-0" /> {t('boardDemo.multiChannelNotificationsSmsEmail')}</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-status-success-500 shrink-0" /> {t('boardDemo.suspendHoldsForVacation')}</li>
           </ul>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
@@ -79,7 +79,7 @@ export function HoldsScene() {
               <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Holds placed</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-status-success-600">
                 <AnimatedCounter end={89} suffix="%" />
               </div>
               <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Fulfilled within estimate</div>

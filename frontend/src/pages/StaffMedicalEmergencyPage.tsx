@@ -108,8 +108,8 @@ export default function StaffMedicalEmergencyPage() {
                   ))}
                 </div>
               ) : (
-                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
-                  <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
+                <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-8 text-center">
+                  <CheckCircle2 className="w-12 h-12 text-status-success-600 mx-auto mb-3" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">{t('staffMedicalEmergency.noActiveMedicalEmergencies')}</p>
                 </div>
               )}

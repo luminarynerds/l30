@@ -45,7 +45,7 @@ export function TemplatesTab({
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Sent</p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 text-center">
-            <p className="text-2xl font-bold text-green-600">{notificationStats.delivery_rate.toFixed(1)}%</p>
+            <p className="text-2xl font-bold text-status-success-600">{notificationStats.delivery_rate.toFixed(1)}%</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Delivery Rate</p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 text-center">

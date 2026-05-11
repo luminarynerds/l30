@@ -64,7 +64,7 @@ function ConfidenceBadge({ confidence }: { confidence: string }) {
 
 function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
-    semantic: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+    semantic: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
     keyword: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
     both: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
   }
@@ -77,8 +77,8 @@ function MatchTypeBadge({ matchType }: { matchType: string }) {
 
 function SourceBadge({ source }: { source: string }) {
   const config: Record<string, { label: string; color: string }> = {
-    local: { label: 'Catalog', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
-    gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
+    local: { label: 'Catalog', color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300' },
+    gutenberg: { label: 'Gutenberg', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300' },
   }
   const { label, color } = config[source] || { label: source, color: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70' }
   return (
@@ -144,7 +144,7 @@ function SearchResultCard({
             <MatchTypeBadge matchType={result.matched_by} />
             <ConfidenceBadge confidence={result.search_confidence} />
             {result.is_available ? (
-              <span className="text-xs text-green-600 font-medium">Available</span>
+              <span className="text-xs text-status-success-600 font-medium">Available</span>
             ) : (
               <span className="text-xs text-status-danger-500 font-medium">Checked Out</span>
             )}
@@ -169,11 +169,11 @@ function SearchResultCard({
 
 function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
   return (
-    <div className="border border-amber-200 rounded-lg p-4 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800">
+    <div className="border border-status-warning-200 rounded-lg p-4 bg-status-warning-50 dark:bg-status-warning-900/20 dark:border-status-warning-800">
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <Gem className="w-4 h-4 text-amber-600" aria-hidden="true" />
+            <Gem className="w-4 h-4 text-status-warning-600" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
               {gem.title}
             </h3>
@@ -184,7 +184,7 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
           {gem.subjects && gem.subjects.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {gem.subjects.slice(0, 3).map((s, i) => (
-                <span key={i} className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs rounded">
+                <span key={i} className="px-1.5 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 text-xs rounded">
                   {s}
                 </span>
               ))}
@@ -192,7 +192,7 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
           )}
         </div>
         <div className="text-right flex-shrink-0 ml-3">
-          <div className="text-lg font-bold text-amber-600">
+          <div className="text-lg font-bold text-status-warning-600">
             {(gem.gem_score * 100).toFixed(0)}
           </div>
           <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">gem score</div>
@@ -277,7 +277,7 @@ function AutocompleteDropdown({
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <span className={`text-xs px-1.5 py-0.5 rounded ${
-              s.match_type === 'prefix' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+              s.match_type === 'prefix' ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300'
               : s.match_type === 'fuzzy' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300'
               : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}>

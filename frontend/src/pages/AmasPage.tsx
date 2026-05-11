@@ -80,7 +80,7 @@ function getStatusBadge(status: AmaSessionStatus) {
       return {
         label: 'Wrapping Up',
         className:
-          'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800',
+          'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400 border border-status-warning-200 dark:border-status-warning-800',
         dot: false,
       }
     case 'archived':

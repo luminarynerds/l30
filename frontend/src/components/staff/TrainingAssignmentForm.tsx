@@ -99,7 +99,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
-        return 'text-green-600';
+        return 'text-status-success-600';
       case 'in_progress':
         return 'text-lsc-rose dark:text-lsc-rose-light';
       case 'overdue':
@@ -231,7 +231,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                     </div>
 
                     {assignment.status === 'completed' ? (
-                      <CheckCircle2 className="w-6 h-6 text-green-600 flex-shrink-0" />
+                      <CheckCircle2 className="w-6 h-6 text-status-success-600 flex-shrink-0" />
                     ) : isOverdue ? (
                       <AlertCircle className="w-6 h-6 text-status-danger-600 flex-shrink-0" />
                     ) : (

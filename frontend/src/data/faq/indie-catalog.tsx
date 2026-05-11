@@ -48,7 +48,7 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
             <li>Browse or search for books</li>
             <li>Click to read - no app needed!</li>
           </ol>
-          <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
+          <p className="mt-4 p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200 text-sm">
             <strong>Free!</strong> All indie eBooks are available at no cost with your library card.
           </p>
         </div>
@@ -157,14 +157,14 @@ export function getIndieCatalogCategory(branding: Branding): FAQCategory {
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Basic ($25/yr)</strong> – 5 borrows/month, 2 concurrent
             </div>
-            <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+            <div className="p-2 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg border border-status-warning-200 dark:border-status-warning-800">
               <strong>Standard ($35/yr)</strong> – 15 borrows/month, 5 concurrent, monthly reading digest
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Unlimited ($50/yr)</strong> – Unlimited borrows, 10 concurrent, early access to new books
             </div>
           </div>
-          <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
+          <p className="mt-4 p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200 text-sm">
             <strong>Note:</strong> Many indie eBooks are still free with your library card. Vault cards are for patrons who want expanded access and want to directly support indie authors.
           </p>
           <p className="mt-3 text-sm">

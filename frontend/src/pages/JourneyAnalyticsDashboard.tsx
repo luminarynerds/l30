@@ -272,8 +272,8 @@ const DropOffAnalysis: React.FC<{
 const AlertsPanel: React.FC<{ alerts: RegressionAlert[] }> = ({ alerts }) => {
   if (alerts.length === 0) {
     return (
-      <Alert className="bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800">
-        <Activity className="h-4 w-4 text-green-600" />
+      <Alert className="bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800">
+        <Activity className="h-4 w-4 text-status-success-600" />
         <AlertTitle>All Systems Healthy</AlertTitle>
         <AlertDescription>
           No regressions detected in the last 24 hours.

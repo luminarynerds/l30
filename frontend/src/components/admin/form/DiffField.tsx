@@ -56,7 +56,7 @@ export function DiffField({
       className={clsx(
         'border rounded-lg p-4 transition-colors',
         isChanged
-          ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20'
+          ? 'border-status-warning-300 dark:border-status-warning-700 bg-status-warning-50 dark:bg-status-warning-900/20'
           : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800',
       )}
     >
@@ -66,7 +66,7 @@ export function DiffField({
       >
         {label}
         {isChanged && (
-          <span className="ml-2 px-2 py-0.5 text-xs bg-amber-200 dark:bg-amber-700 text-amber-900 dark:text-amber-100 rounded">
+          <span className="ml-2 px-2 py-0.5 text-xs bg-status-warning-200 dark:bg-status-warning-700 text-status-warning-900 dark:text-status-warning-100 rounded">
             Modified
           </span>
         )}
@@ -85,7 +85,7 @@ export function DiffField({
           </div>
           <div className="flex justify-between">
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">After:</span>
-            <span className="font-semibold text-green-600 dark:text-green-400">
+            <span className="font-semibold text-status-success-600 dark:text-status-success-400">
               {format(value)}
             </span>
           </div>

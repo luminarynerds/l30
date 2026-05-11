@@ -1104,15 +1104,15 @@ export function getStatusColor(status: EquipmentStatus | CheckoutStatus | null):
   if (!status) return 'bg-earth-100 text-earth-700 dark:text-earth-200'
 
   const colors: Record<string, string> = {
-    available: 'bg-green-100 text-green-700',
+    available: 'bg-status-success-100 text-status-success-700',
     checked_out: 'bg-earth-100 text-lsc-rose',
-    reserved: 'bg-purple-100 text-purple-700',
+    reserved: 'bg-category-100 text-category-700',
     in_maintenance: 'bg-status-warning-100 text-status-warning-700',
     damaged: 'bg-status-warning-100 text-status-warning-700',
     retired: 'bg-earth-100 text-earth-700 dark:text-earth-200',
     lost: 'bg-status-danger-100 text-status-danger-700',
     active: 'bg-earth-100 text-lsc-rose',
-    returned: 'bg-green-100 text-green-700',
+    returned: 'bg-status-success-100 text-status-success-700',
     overdue: 'bg-status-danger-100 text-status-danger-700',
   }
 
@@ -1126,7 +1126,7 @@ export function getConditionColor(condition: EquipmentCondition | null): string 
   if (!condition) return 'bg-earth-100 text-earth-700 dark:text-earth-200'
 
   const colors: Record<EquipmentCondition, string> = {
-    excellent: 'bg-green-100 text-green-700',
+    excellent: 'bg-status-success-100 text-status-success-700',
     good: 'bg-earth-100 text-lsc-rose',
     fair: 'bg-status-warning-100 text-status-warning-700',
     poor: 'bg-status-warning-100 text-status-warning-700',

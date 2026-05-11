@@ -15,8 +15,8 @@ export type StatusTone =
 
 const TONE_CLASSES: Record<StatusTone, string> = {
   neutral: 'bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-200',
-  success: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  warning: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  success: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
+  warning: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   danger: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
   info: 'bg-earth-50 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
   muted: 'bg-earth-50 text-earth-600 dark:bg-earth-800/50 dark:text-earth-400',

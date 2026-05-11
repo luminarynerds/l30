@@ -549,7 +549,7 @@ export default function CheckoutModal({
                       key={index}
                       className={`flex items-start gap-2 p-2 rounded-lg text-sm ${
                         result.success
-                          ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-200'
+                          ? 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-800 dark:text-status-success-200'
                           : 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-200'
                       }`}
                     >
@@ -612,7 +612,7 @@ export default function CheckoutModal({
                               <span>Overdue</span>
                             </div>
                           ) : (
-                            <div className="text-xs text-green-700 dark:text-green-200 bg-green-100 dark:bg-green-900/40 px-2 py-1 rounded">
+                            <div className="text-xs text-status-success-700 dark:text-status-success-200 bg-status-success-100 dark:bg-status-success-900/40 px-2 py-1 rounded">
                               Active
                             </div>
                           )}
@@ -696,7 +696,7 @@ export default function CheckoutModal({
                 </div>
               </div>
             ) : (
-              <div className="p-3 text-center text-green-700 dark:text-green-200 text-sm bg-green-50 dark:bg-green-900/20 rounded-lg">
+              <div className="p-3 text-center text-status-success-700 dark:text-status-success-200 text-sm bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
                 No outstanding fines
               </div>
             )}

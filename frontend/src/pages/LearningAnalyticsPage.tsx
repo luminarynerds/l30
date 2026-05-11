@@ -208,8 +208,8 @@ export default function LearningAnalyticsPage() {
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+              <div className="w-10 h-10 rounded-full bg-status-success-100 dark:bg-status-success-900/30 flex items-center justify-center">
+                <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
               </div>
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Lessons Completed</span>
             </div>
@@ -238,8 +238,8 @@ export default function LearningAnalyticsPage() {
           {!hideGamification ? (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                  <Zap aria-hidden="true" className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                <div className="w-10 h-10 rounded-full bg-category-100 dark:bg-category-900/30 flex items-center justify-center">
+                  <Zap aria-hidden="true" className="w-5 h-5 text-category-600 dark:text-category-400" />
                 </div>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total XP</span>
               </div>
@@ -251,8 +251,8 @@ export default function LearningAnalyticsPage() {
           ) : (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                  <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400" />
+                <div className="w-10 h-10 rounded-full bg-status-success-100 dark:bg-status-success-900/30 flex items-center justify-center">
+                  <CheckCircle aria-hidden="true" className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
                 </div>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Your Progress</span>
               </div>
@@ -318,11 +318,11 @@ export default function LearningAnalyticsPage() {
                       <div className="relative">
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                           enrolled.enrollment.completed_at
-                            ? 'bg-green-100 dark:bg-green-900/30'
+                            ? 'bg-status-success-100 dark:bg-status-success-900/30'
                             : 'bg-lsc-cream dark:bg-lsc-brown'
                         }`}>
                           {enrolled.enrollment.completed_at ? (
-                            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+                            <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
                           ) : (
                             <span className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">
                               {Math.round(enrolled.progress_percentage)}%
@@ -399,14 +399,14 @@ export default function LearningAnalyticsPage() {
               </h3>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-green-600 dark:text-green-400">Beginner</span>
+                  <span className="text-sm text-status-success-600 dark:text-status-success-400">Beginner</span>
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     {analytics.difficultyCount.beginner}
                   </span>
                 </div>
                 <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-green-500 rounded-full"
+                    className="h-full bg-status-success-500 rounded-full"
                     style={{ width: `${analytics.totalCourses ? (analytics.difficultyCount.beginner / analytics.totalCourses) * 100 : 0}%` }}
                   />
                 </div>

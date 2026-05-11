@@ -27,7 +27,7 @@ export const CourseInPathCard: React.FC<CourseInPathCardProps> = ({
 }) => {
   const cardClasses = `
     flex items-center gap-4 p-4 rounded-lg border-2 transition-all
-    ${is_completed ? "bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700" : "bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700"}
+    ${is_completed ? "bg-status-success-50 dark:bg-status-success-900/20 border-status-success-300 dark:border-status-success-700" : "bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700"}
     ${can_access && !is_completed ? "hover:border-lsc-rose dark:hover:border-lsc-rose cursor-pointer" : ""}
     ${!can_access ? "opacity-60" : ""}
   `;
@@ -58,7 +58,7 @@ export const CourseInPathCard: React.FC<CourseInPathCardProps> = ({
 
       <div className="flex-shrink-0">
         {is_completed ? (
-          <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-status-success-500 flex items-center justify-center">
             <Check className="w-6 h-6 text-white" />
           </div>
         ) : !can_access ? (

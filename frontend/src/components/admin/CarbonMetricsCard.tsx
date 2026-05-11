@@ -40,7 +40,7 @@ export function CarbonMetricsCard() {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Leaf className="w-5 h-5 text-green-600" />
+          <Leaf className="w-5 h-5 text-status-success-600" />
           <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">Carbon Footprint</h3>
         </div>
         <div className="flex items-center justify-center h-32">
@@ -61,11 +61,11 @@ export function CarbonMetricsCard() {
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Leaf className="w-5 h-5 text-green-600 dark:text-green-400" />
+          <Leaf className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
           <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">Carbon Footprint</h3>
         </div>
         {trend !== null && (
-          <div className={`flex items-center gap-1 text-xs font-medium ${trend <= 0 ? 'text-green-600' : 'text-status-danger-600'}`}>
+          <div className={`flex items-center gap-1 text-xs font-medium ${trend <= 0 ? 'text-status-success-600' : 'text-status-danger-600'}`}>
             {trend <= 0 ? <TrendingDown className="w-3 h-3" /> : <TrendingUp className="w-3 h-3" />}
             {Math.abs(trend).toFixed(1)}% vs last month
           </div>
@@ -109,7 +109,7 @@ export function CarbonMetricsCard() {
                   </span>
                   <div className="flex-1 h-2 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-green-500 dark:bg-green-400 rounded-full"
+                      className="h-full bg-status-success-500 dark:bg-status-success-400 rounded-full"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -133,7 +133,7 @@ export function CarbonMetricsCard() {
               return (
                 <div
                   key={i}
-                  className="flex-1 bg-green-200 dark:bg-green-800 rounded-t"
+                  className="flex-1 bg-status-success-200 dark:bg-status-success-800 rounded-t"
                   style={{ height: `${Math.max(height, 4)}%` }}
                   title={`${new Date(m.month).toLocaleDateString('en-US', { month: 'short' })}: ${(m.total_co2_grams / 1000).toFixed(2)}kg`}
                 />

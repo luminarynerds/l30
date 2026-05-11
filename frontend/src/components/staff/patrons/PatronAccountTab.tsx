@@ -49,22 +49,22 @@ const PAYMENT_METHODS: { value: AccountPaymentMethod; label: string; icon: React
 function getTransactionIcon(type: TransactionType) {
   switch (type) {
     case "deposit":
-      return <ArrowDownLeft className="w-4 h-4 text-green-600 dark:text-green-400" />
+      return <ArrowDownLeft className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
     case "charge":
       return <ArrowUpRight className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" />
     case "refund":
       return <Undo2 className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
     case "adjustment":
-      return <RefreshCcw className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+      return <RefreshCcw className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400" />
   }
 }
 
 function getTransactionBadge(type: TransactionType) {
   const classes: Record<TransactionType, string> = {
-    deposit: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+    deposit: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400",
     charge: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400",
     refund: "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light",
-    adjustment: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
+    adjustment: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   }
   return classes[type]
 }
@@ -209,17 +209,17 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
             <Wallet className="w-4 h-4 text-lsc-rose" />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Current Balance</span>
           </div>
-          <p className={`text-2xl font-bold ${balance > 0 ? "text-green-700 dark:text-green-400" : balance < 0 ? "text-status-danger-700 dark:text-status-danger-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
+          <p className={`text-2xl font-bold ${balance > 0 ? "text-status-success-700 dark:text-status-success-400" : balance < 0 ? "text-status-danger-700 dark:text-status-danger-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
             ${balance.toFixed(2)}
           </p>
           {account && balance <= parseFloat(account.low_balance_threshold) && balance >= 0 && (
-            <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Low balance</p>
+            <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-1">Low balance</p>
           )}
         </div>
 
         <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-xl p-4 border border-lsc-border dark:border-earth-600">
           <div className="flex items-center gap-2 mb-1">
-            <ArrowDownLeft className="w-4 h-4 text-green-600 dark:text-green-400" />
+            <ArrowDownLeft className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Deposited</span>
           </div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -242,7 +242,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
       <div className="flex gap-3">
         <button
           onClick={() => setShowDepositModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
           Add Funds
@@ -316,7 +316,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                 <div className="text-right shrink-0">
                   <p className={`font-semibold ${
                     tx.transaction_type === "deposit" || tx.transaction_type === "refund"
-                      ? "text-green-700 dark:text-green-400"
+                      ? "text-status-success-700 dark:text-status-success-400"
                       : "text-status-danger-700 dark:text-status-danger-400"
                   }`}>
                     {tx.transaction_type === "deposit" || tx.transaction_type === "refund" ? "+" : "-"}
@@ -376,7 +376,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
             <div className="p-6 border-b border-lsc-border dark:border-earth-700">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <Plus className="w-5 h-5 text-green-600" />
+                <Plus className="w-5 h-5 text-status-success-600" />
                 Add Funds
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
@@ -464,7 +464,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                 <button
                   type="submit"
                   disabled={isDepositing}
-                  className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg disabled:opacity-50"
                 >
                   {isDepositing && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Deposit

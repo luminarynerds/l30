@@ -36,7 +36,7 @@ export function NoShowAnalytics({ noShows, onExport }: NoShowAnalyticsProps): Re
           </div>
           <div className="flex justify-between items-center p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Checked In</span>
-            <span className="text-xl font-semibold text-green-600 dark:text-green-400">
+            <span className="text-xl font-semibold text-status-success-600 dark:text-status-success-400">
               {noShows.summary.checked_in_count}
             </span>
           </div>

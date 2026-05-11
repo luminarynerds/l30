@@ -111,13 +111,13 @@ export function ErrorAlert({
       buttonOutline: 'border-status-danger-600 text-status-danger-600 hover:bg-status-danger-600 hover:text-white dark:border-status-danger-400 dark:text-status-danger-400 dark:hover:bg-status-danger-400 dark:hover:text-white',
     },
     warning: {
-      container: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
-      icon: 'text-amber-600 dark:text-amber-400',
-      title: 'text-amber-900 dark:text-amber-100',
-      message: 'text-amber-800 dark:text-amber-200',
-      code: 'text-amber-600/70 dark:text-amber-400/70',
-      button: 'bg-amber-600 hover:bg-amber-700 text-white',
-      buttonOutline: 'border-amber-600 text-amber-600 hover:bg-amber-600 hover:text-white dark:border-amber-400 dark:text-amber-400 dark:hover:bg-amber-400 dark:hover:text-white',
+      container: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800',
+      icon: 'text-status-warning-600 dark:text-status-warning-400',
+      title: 'text-status-warning-900 dark:text-status-warning-100',
+      message: 'text-status-warning-800 dark:text-status-warning-200',
+      code: 'text-status-warning-600/70 dark:text-status-warning-400/70',
+      button: 'bg-status-warning-600 hover:bg-status-warning-700 text-white',
+      buttonOutline: 'border-status-warning-600 text-status-warning-600 hover:bg-status-warning-600 hover:text-white dark:border-status-warning-400 dark:text-status-warning-400 dark:hover:bg-status-warning-400 dark:hover:text-white',
     },
     info: {
       container: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700',
@@ -237,7 +237,7 @@ export function ErrorAlertCompact({
 
   const variantStyles = {
     error: 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800 text-status-danger-800 dark:text-status-danger-200',
-    warning: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800 text-status-warning-800 dark:text-status-warning-200',
     info: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-earth-800 dark:text-lsc-rose-light/80',
   }
 

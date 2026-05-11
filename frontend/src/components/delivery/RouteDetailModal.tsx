@@ -173,7 +173,7 @@ export function RouteDetailModal({ routeId, onClose, onRouteUpdated }: RouteDeta
                     <button
                       onClick={() => saveOrderMutation.mutate(manualOrder!)}
                       disabled={saveOrderMutation.isPending}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-green-600 hover:bg-green-700 text-white rounded-lg disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg disabled:opacity-50"
                     >
                       {saveOrderMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
                       Save Order
@@ -282,12 +282,12 @@ function ComparisonBanner({ comparison }: { comparison: OptimizeComparison }) {
 
   return (
     <div className={`p-3 rounded-lg border text-sm ${hasImprovement
-      ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+      ? 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800'
       : 'bg-lsc-cream dark:bg-earth-700/50 border-lsc-border dark:border-earth-700'
     }`}>
       <div className="flex items-center gap-2 mb-2">
-        <TrendingDown className={`w-4 h-4 ${hasImprovement ? 'text-green-600 dark:text-green-400' : 'text-lsc-dark/60 dark:text-lsc-cream/60'}`} />
-        <span className={`font-medium ${hasImprovement ? 'text-green-700 dark:text-green-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+        <TrendingDown className={`w-4 h-4 ${hasImprovement ? 'text-status-success-600 dark:text-status-success-400' : 'text-lsc-dark/60 dark:text-lsc-cream/60'}`} />
+        <span className={`font-medium ${hasImprovement ? 'text-status-success-700 dark:text-status-success-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
           {hasImprovement ? 'Route improved' : 'Route optimized (no change)'}
         </span>
       </div>
@@ -298,7 +298,7 @@ function ComparisonBanner({ comparison }: { comparison: OptimizeComparison }) {
             {comparison.prevDistance ?? '--'} → {comparison.newDistance ?? '--'} mi
           </span>
           {distSaved > 0 && (
-            <span className="ml-1 text-green-600 dark:text-green-400 font-medium">({distSaved.toFixed(1)} mi saved)</span>
+            <span className="ml-1 text-status-success-600 dark:text-status-success-400 font-medium">({distSaved.toFixed(1)} mi saved)</span>
           )}
         </div>
         <div>
@@ -307,7 +307,7 @@ function ComparisonBanner({ comparison }: { comparison: OptimizeComparison }) {
             {comparison.prevDuration ?? '--'} → {comparison.newDuration ?? '--'} min
           </span>
           {timeSaved > 0 && (
-            <span className="ml-1 text-green-600 dark:text-green-400 font-medium">({timeSaved} min saved)</span>
+            <span className="ml-1 text-status-success-600 dark:text-status-success-400 font-medium">({timeSaved} min saved)</span>
           )}
         </div>
       </div>

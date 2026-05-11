@@ -75,7 +75,7 @@ export function AuditTab({ usageLogs, usageSummary, onRefresh }: AuditTabProps) 
                     {log.was_blocked ? (
                       <span className="px-2 py-0.5 rounded-full text-xs bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300">Blocked</span>
                     ) : log.success ? (
-                      <span className="px-2 py-0.5 rounded-full text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">OK</span>
+                      <span className="px-2 py-0.5 rounded-full text-xs bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300">OK</span>
                     ) : (
                       <span className="px-2 py-0.5 rounded-full text-xs bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300">Error</span>
                     )}

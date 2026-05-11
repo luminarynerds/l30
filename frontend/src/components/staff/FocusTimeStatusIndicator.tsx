@@ -17,8 +17,8 @@ interface FocusTimeStatusIndicatorProps {
 
 const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
   cataloging: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light',
-  programming: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
-  writing: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  programming: 'bg-category-100 dark:bg-category-900/30 text-category-800 dark:text-category-300',
+  writing: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300',
   analysis: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300',
   research: 'bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light',
   strategic_planning: 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300',
@@ -57,10 +57,10 @@ const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
   const [now] = useState(() => Date.now())
   if (!status.in_focus_time) {
     return (
-      <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+      <div className="p-3 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="w-5 h-5 text-green-600" />
-          <span className="font-semibold text-green-900 dark:text-green-200">Available</span>
+          <CheckCircle2 className="w-5 h-5 text-status-success-600" />
+          <span className="font-semibold text-status-success-900 dark:text-status-success-200">Available</span>
         </div>
       </div>
     )
@@ -103,7 +103,7 @@ const DoorSignIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
   const { t } = useTranslation();
   if (!status.in_focus_time) {
     return (
-      <div className="w-full p-6 bg-green-600 rounded-lg text-center text-white">
+      <div className="w-full p-6 bg-status-success-600 rounded-lg text-center text-white">
         <div className="text-2xl font-bold">AVAILABLE</div>
         <div className="text-sm opacity-90">{t('components.staff.focusTimeStatusIndicator.stopByToTalk')}</div>
       </div>
@@ -139,12 +139,12 @@ const StatusLight: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
         className={`w-6 h-6 rounded-full ${
           status.in_focus_time
             ? 'bg-status-danger-600 shadow-lg shadow-red-600/50 motion-safe:animate-pulse'
-            : 'bg-green-600 shadow-lg shadow-green-600/50'
+            : 'bg-status-success-600 shadow-lg shadow-green-600/50'
         }`}
       />
       <div
         className={`absolute -bottom-1 -right-1 w-2 h-2 rounded-full ${
-          status.in_focus_time ? 'bg-status-danger-800' : 'bg-green-800'
+          status.in_focus_time ? 'bg-status-danger-800' : 'bg-status-success-800'
         }`}
       />
     </div>

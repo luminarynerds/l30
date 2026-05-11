@@ -35,8 +35,8 @@ export function EmbeddingStatsPanel({ expanded, onToggle }: Props) {
         <div className="space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <StatCard label="Total Entries" value={stats.total_embeddings.toLocaleString()} />
-            <StatCard label="Generated" value={stats.embedded_count.toLocaleString()} color="text-green-700 dark:text-green-300" bg="bg-green-50 dark:bg-green-900/20" />
-            <StatCard label="Pending" value={stats.pending_count.toLocaleString()} color="text-amber-700 dark:text-amber-300" bg="bg-amber-50 dark:bg-amber-900/20" />
+            <StatCard label="Generated" value={stats.embedded_count.toLocaleString()} color="text-status-success-700 dark:text-status-success-300" bg="bg-status-success-50 dark:bg-status-success-900/20" />
+            <StatCard label="Pending" value={stats.pending_count.toLocaleString()} color="text-status-warning-700 dark:text-status-warning-300" bg="bg-status-warning-50 dark:bg-status-warning-900/20" />
             <StatCard label="Failed" value={stats.failed_count.toLocaleString()} color="text-status-danger-700 dark:text-status-danger-300" bg="bg-status-danger-50 dark:bg-status-danger-900/20" />
           </div>
           <div>

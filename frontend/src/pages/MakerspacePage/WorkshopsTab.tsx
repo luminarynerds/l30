@@ -59,7 +59,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded text-xs font-medium capitalize ${
                         event.skill_level === 'beginner'
-                          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                          ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
                           : event.skill_level === 'intermediate'
                           ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
                           : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
@@ -120,7 +120,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
                   {event.spots_remaining === 0 ? 'Join Waitlist' : 'Register'}
                 </button>
               ) : (
-                <span className="px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-xl text-sm font-medium whitespace-nowrap">
+                <span className="px-4 py-2 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400 rounded-xl text-sm font-medium whitespace-nowrap">
                   No Registration Required
                 </span>
               )}

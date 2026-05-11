@@ -157,13 +157,13 @@ export default function EDISendModal({
           )}
 
           {!loading && !error && !profile && (
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-amber-900 dark:text-amber-200">
+                <p className="font-medium text-status-warning-900 dark:text-status-warning-200">
                   No EDI Profile
                 </p>
-                <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-1">
                   No EDI profile configured for this vendor. Set up EDI in
                   Admin &gt; EDI Settings.
                 </p>
@@ -172,13 +172,13 @@ export default function EDISendModal({
           )}
 
           {!loading && !error && profile && !profile.is_enabled && (
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-amber-900 dark:text-amber-200">
+                <p className="font-medium text-status-warning-900 dark:text-status-warning-200">
                   EDI Profile Disabled
                 </p>
-                <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-1">
                   The EDI profile for {vendorName} is currently disabled. Enable
                   it in Admin &gt; EDI Settings before sending orders.
                 </p>

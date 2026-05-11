@@ -79,7 +79,7 @@ export function ReportsTab({
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Collected</p>
-              <p className="text-xl font-bold text-green-600 dark:text-green-400">{formatCurrency(financialSummary.total_collected)}</p>
+              <p className="text-xl font-bold text-status-success-600 dark:text-status-success-400">{formatCurrency(financialSummary.total_collected)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
@@ -124,11 +124,11 @@ export function ReportsTab({
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">In Mending</p>
-              <p className="text-xl font-bold text-purple-600 dark:text-purple-400">{inventorySummary.in_mending}</p>
+              <p className="text-xl font-bold text-category-600 dark:text-category-400">{inventorySummary.in_mending}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Items Found</p>
-              <p className="text-xl font-bold text-green-600 dark:text-green-400">{inventorySummary.items_found}</p>
+              <p className="text-xl font-bold text-status-success-600 dark:text-status-success-400">{inventorySummary.items_found}</p>
             </div>
           </div>
         ) : (
@@ -193,7 +193,7 @@ export function ReportsTab({
                       <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
                         patron.risk_score >= 8 ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400" :
                         patron.risk_score >= 5 ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400" :
-                        "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                        "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400"
                       }`}>
                         {patron.risk_score.toFixed(1)}
                       </span>

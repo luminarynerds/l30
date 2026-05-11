@@ -1090,13 +1090,13 @@ export default function BlogFormPage(): React.ReactElement {
                 <span className="text-lsc-dark dark:text-lsc-cream">Title is set</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.body.trim().length > 50 ? "bg-forest-100 text-forest-700" : "bg-amber-100 text-amber-700"}`}>
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.body.trim().length > 50 ? "bg-forest-100 text-forest-700" : "bg-status-warning-100 text-status-warning-700"}`}>
                   {formData.body.trim().length > 50 ? "\u2713" : "!"}
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">Body has content</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.tldr?.trim() ? "bg-forest-100 text-forest-700" : "bg-amber-100 text-amber-700"}`}>
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.tldr?.trim() ? "bg-forest-100 text-forest-700" : "bg-status-warning-100 text-status-warning-700"}`}>
                   {formData.tldr?.trim() ? "\u2713" : "!"}
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">TL;DR summary</span>
@@ -1108,7 +1108,7 @@ export default function BlogFormPage(): React.ReactElement {
                 <span className="text-lsc-dark dark:text-lsc-cream">Author name</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${!formData.body.includes("<img") || formData.body.includes('alt="') ? "bg-forest-100 text-forest-700" : "bg-amber-100 text-amber-700"}`}>
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${!formData.body.includes("<img") || formData.body.includes('alt="') ? "bg-forest-100 text-forest-700" : "bg-status-warning-100 text-status-warning-700"}`}>
                   {!formData.body.includes("<img") || formData.body.includes('alt="') ? "\u2713" : "!"}
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">Image alt text</span>

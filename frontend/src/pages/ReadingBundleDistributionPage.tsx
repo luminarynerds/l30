@@ -320,7 +320,7 @@ export default function ReadingBundleDistributionPage() {
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Ready Tomorrow:</span>
-                        <span className="font-semibold text-green-600 dark:text-green-400">
+                        <span className="font-semibold text-status-success-600 dark:text-status-success-400">
                           {bundle.copiesTomorrow} copies
                         </span>
                       </div>
@@ -332,7 +332,7 @@ export default function ReadingBundleDistributionPage() {
                         {bundle.readingLevels.map((level) => (
                           <span
                             key={level}
-                            className="px-2 py-1 text-xs rounded-full bg-green-100 dark:bg-green-900 text-green-900 dark:text-green-100"
+                            className="px-2 py-1 text-xs rounded-full bg-status-success-100 dark:bg-status-success-900 text-status-success-900 dark:text-status-success-100"
                           >
                             {level}
                           </span>
@@ -405,7 +405,7 @@ export default function ReadingBundleDistributionPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold ${
                               dist.status === 'returned'
-                                ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                                ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                                 : dist.status === 'distributed'
                                   ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                                   : 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
@@ -418,7 +418,7 @@ export default function ReadingBundleDistributionPage() {
                           {dist.status === 'distributed' && (
                             <button
                               onClick={() => handleReturnBundle(dist.id)}
-                              className="px-3 py-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition text-sm"
+                              className="px-3 py-1 text-status-success-600 dark:text-status-success-400 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded transition text-sm"
                             >
                               Mark Returned
                             </button>

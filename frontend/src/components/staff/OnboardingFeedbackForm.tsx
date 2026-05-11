@@ -167,7 +167,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                       onClick={() => setFormData({ ...formData, rating: r.toString() })}
                       className={`p-2 rounded transition ${
                         parseInt(formData.rating) >= r
-                          ? 'bg-amber-500 text-black'
+                          ? 'bg-status-warning-500 text-black'
                           : 'bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-300 dark:hover:bg-earth-500'
                       }`}
                     >

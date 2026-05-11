@@ -63,7 +63,7 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
   status = "published",
 }) => {
   const difficultyColors = {
-    beginner: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400",
+    beginner: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-400",
     intermediate: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300",
     advanced: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300",
   };
@@ -91,12 +91,12 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
           </div>
         )}
         {status !== "published" && !is_enrolled && (
-          <div className="absolute top-2 right-2 bg-amber-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+          <div className="absolute top-2 right-2 bg-status-warning-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
             Coming Soon
           </div>
         )}
         {is_enrolled && (
-          <div className="absolute top-2 right-2 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+          <div className="absolute top-2 right-2 bg-status-success-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
             Enrolled
           </div>
         )}

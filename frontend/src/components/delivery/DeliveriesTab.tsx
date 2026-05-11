@@ -40,13 +40,13 @@ export function DeliveriesTab({
               aria-label={t('aria.homeDeliveryManagement.searchPatrons')}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
             />
           </div>
           <select
             value={deliveryFilter}
             onChange={(e) => onFilterChange(e.target.value as DeliveryStatus | '')}
-            className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
           >
             <option value="">All Statuses</option>
             <option value="scheduled">Scheduled</option>
@@ -58,7 +58,7 @@ export function DeliveriesTab({
         </div>
         <button
           onClick={onScheduleDelivery}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+          className="flex items-center gap-2 px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700"
         >
           <Plus className="w-4 h-4" />
           Schedule Delivery
@@ -117,7 +117,7 @@ export function DeliveriesTab({
                     {delivery.status === 'packed' && (
                       <button
                         onClick={() => onUpdateStatus(delivery, 'out_for_delivery')}
-                        className="text-purple-600 hover:text-purple-800 dark:text-purple-300 text-sm"
+                        className="text-category-600 hover:text-category-800 dark:text-category-300 text-sm"
                       >
                         Dispatch
                       </button>
@@ -125,7 +125,7 @@ export function DeliveriesTab({
                     {delivery.status === 'out_for_delivery' && (
                       <button
                         onClick={() => onUpdateStatus(delivery, 'delivered')}
-                        className="text-green-600 hover:text-green-800 dark:text-green-300 text-sm"
+                        className="text-status-success-600 hover:text-status-success-800 dark:text-status-success-300 text-sm"
                       >
                         Mark Delivered
                       </button>

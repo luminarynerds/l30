@@ -41,8 +41,8 @@ interface PaymentEntry {
 
 const STATUS_STYLES: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
   unpaid: { bg: 'bg-status-danger-50 dark:bg-status-danger-900/20', text: 'text-status-danger-700 dark:text-status-danger-400', icon: <AlertCircle className="w-3 h-3" /> },
-  partial: { bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-400', icon: <Clock className="w-3 h-3" /> },
-  paid: { bg: 'bg-green-50 dark:bg-green-900/20', text: 'text-green-700 dark:text-green-400', icon: <CheckCircle className="w-3 h-3" /> },
+  partial: { bg: 'bg-status-warning-50 dark:bg-status-warning-900/20', text: 'text-status-warning-700 dark:text-status-warning-400', icon: <Clock className="w-3 h-3" /> },
+  paid: { bg: 'bg-status-success-50 dark:bg-status-success-900/20', text: 'text-status-success-700 dark:text-status-success-400', icon: <CheckCircle className="w-3 h-3" /> },
   waived: { bg: 'bg-earth-50 dark:bg-earth-800/20', text: 'text-lsc-rose dark:text-lsc-rose-light', icon: <CheckCircle className="w-3 h-3" /> },
 }
 
@@ -143,9 +143,9 @@ export function FinesReviewSection() {
             {formatCurrency(finesData.total_outstanding)}
           </div>
         </div>
-        <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
-          <div className="text-xs text-green-600 dark:text-green-400 font-medium mb-1">Total Paid</div>
-          <div className="text-xl font-bold text-green-700 dark:text-green-300">
+        <div className="p-4 bg-status-success-50 dark:bg-status-success-900/20 rounded-xl">
+          <div className="text-xs text-status-success-600 dark:text-status-success-400 font-medium mb-1">Total Paid</div>
+          <div className="text-xl font-bold text-status-success-700 dark:text-status-success-300">
             {formatCurrency(finesData.total_paid)}
           </div>
         </div>
@@ -189,7 +189,7 @@ export function FinesReviewSection() {
                     {formatCurrency(fine.balance)}
                   </div>
                   {fine.amount_paid > 0 && (
-                    <div className="text-xs text-green-600 dark:text-green-400">
+                    <div className="text-xs text-status-success-600 dark:text-status-success-400">
                       {formatCurrency(fine.amount_paid)} paid
                     </div>
                   )}

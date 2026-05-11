@@ -109,8 +109,8 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
-      case 'online': case 'operational': return 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30'
-      case 'degraded': return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
+      case 'online': case 'operational': return 'text-status-success-600 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30'
+      case 'degraded': return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
       case 'offline': case 'error': case 'outage': return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
       case 'maintenance': return 'text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30'
       default: return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
@@ -119,8 +119,8 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
 
   const getStatusIcon = (status: string) => {
     switch (status.toLowerCase()) {
-      case 'online': case 'operational': return <CheckCircle className="w-4 h-4 text-green-500" />
-      case 'degraded': return <AlertTriangle className="w-4 h-4 text-amber-500" />
+      case 'online': case 'operational': return <CheckCircle className="w-4 h-4 text-status-success-500" />
+      case 'degraded': return <AlertTriangle className="w-4 h-4 text-status-warning-500" />
       case 'offline': case 'error': case 'outage': return <XCircle className="w-4 h-4 text-status-danger-500" />
       default: return <Clock className="w-4 h-4 text-earth-600" />
     }
@@ -128,9 +128,9 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
 
   const getMethodColor = (method: string) => {
     switch (method.toUpperCase()) {
-      case 'GET': return 'text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20'
+      case 'GET': return 'text-status-success-700 dark:text-status-success-400 bg-status-success-50 dark:bg-status-success-900/20'
       case 'POST': return 'text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
-      case 'PUT': return 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20'
+      case 'PUT': return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20'
       case 'DELETE': return 'text-status-danger-700 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20'
       default: return 'text-earth-700 dark:text-earth-400 bg-earth-50 dark:bg-earth-900/20'
     }
@@ -161,8 +161,8 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
           </div>
 
           <div className={`p-4 rounded-xl ${
-            overallStatus === 'operational' ? 'bg-green-100 dark:bg-green-900/30'
-            : overallStatus === 'degraded' ? 'bg-amber-100 dark:bg-amber-900/30'
+            overallStatus === 'operational' ? 'bg-status-success-100 dark:bg-status-success-900/30'
+            : overallStatus === 'degraded' ? 'bg-status-warning-100 dark:bg-status-warning-900/30'
             : 'bg-status-danger-100 dark:bg-status-danger-900/30'
           }`}>
             <div className="flex items-center justify-between">

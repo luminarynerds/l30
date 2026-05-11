@@ -38,7 +38,7 @@ export default function MilestonesTab({ milestones, onAdd, onEdit, onDelete }: P
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{milestone.title}</h3>
                   {milestone.is_featured && <Star className="h-4 w-4 text-lsc-rose" aria-hidden="true" />}
                   {milestone.is_public ? (
-                    <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
+                    <span title="Public"><Eye className="h-4 w-4 text-status-success-600" aria-hidden="true" /></span>
                   ) : (
                     <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" /></span>
                   )}
@@ -51,7 +51,7 @@ export default function MilestonesTab({ milestones, onAdd, onEdit, onDelete }: P
                     {milestone.milestone_type}
                   </span>
                   {milestone.achieved_date && (
-                    <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">
+                    <span className="px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded">
                       {new Date(milestone.achieved_date).toLocaleDateString()}
                     </span>
                   )}

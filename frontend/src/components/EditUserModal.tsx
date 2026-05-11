@@ -191,7 +191,7 @@ export default function EditUserModal({
               Active: {form.formData.is_active ? 'Yes' : 'No'}
             </span>
             {user.is_locked && (
-              <span className="block text-amber-600 dark:text-amber-400">
+              <span className="block text-status-warning-600 dark:text-status-warning-400">
                 Use the lock/unlock button in the main table to change lock status
               </span>
             )}

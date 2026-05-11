@@ -85,9 +85,9 @@ export default function GuideFeedback({
 
   if (submitted) {
     return (
-      <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/50 rounded-xl p-4 text-center">
-        <p className="text-green-800 dark:text-green-200 font-medium">✓ Feedback received!</p>
-        <p className="text-sm text-green-700 dark:text-green-300 mt-1">
+      <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-900/50 rounded-xl p-4 text-center">
+        <p className="text-status-success-800 dark:text-status-success-200 font-medium">✓ Feedback received!</p>
+        <p className="text-sm text-status-success-700 dark:text-status-success-300 mt-1">
           We'll use this to improve our guides.
         </p>
       </div>
@@ -109,8 +109,8 @@ export default function GuideFeedback({
           aria-pressed={helpful === true}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg motion-safe:transition-colors ${
             helpful === true
-              ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-              : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-green-50 dark:hover:bg-green-900/20'
+              ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
+              : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-status-success-50 dark:hover:bg-status-success-900/20'
           }`}
         >
           <ThumbsUp aria-hidden="true" className="w-4 h-4" />

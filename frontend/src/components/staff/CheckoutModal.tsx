@@ -140,7 +140,7 @@ export function CheckoutModal({
             <button
               type="submit"
               disabled={isPending}
-              className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium flex items-center gap-2"
+              className="px-4 py-2 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg font-medium flex items-center gap-2"
             >
               {isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Checkout

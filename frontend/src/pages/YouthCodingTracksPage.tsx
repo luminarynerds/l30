@@ -27,7 +27,7 @@ interface Track {
 function getDifficultyColor(difficulty: Track['difficulty']): string {
   switch (difficulty) {
     case 'beginner':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300'
     case 'intermediate':
       return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300'
     case 'advanced':

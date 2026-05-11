@@ -38,7 +38,7 @@ export function ExpiringHoldsView({
       </div>
       {expiringHolds.holds.length === 0 ? (
         <div className="p-12 text-center">
-          <CheckCircle2 className="h-12 w-12 text-green-400 mx-auto mb-4" />
+          <CheckCircle2 className="h-12 w-12 text-status-success-400 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
             No holds expiring in the next 48 hours
           </p>
@@ -76,7 +76,7 @@ export function ExpiringHoldsView({
                 >
                   <td className="px-6 py-4">
                     {hold.shelf_slot ? (
-                      <span className="inline-block bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 px-2 py-1 rounded font-mono font-bold text-sm">
+                      <span className="inline-block bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200 px-2 py-1 rounded font-mono font-bold text-sm">
                         {hold.shelf_slot}
                       </span>
                     ) : (
@@ -140,7 +140,7 @@ export function ExpiringHoldsView({
                       <button
                         onClick={() => onRequeue(hold.hold_id)}
                         disabled={processingHoldId === hold.hold_id}
-                        className="flex items-center gap-1 px-2 py-1 text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded hover:bg-amber-100 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-1 px-2 py-1 text-xs bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300 rounded hover:bg-status-warning-100 transition-colors disabled:opacity-50"
                         title={t('staffHoldShelf.reQueueToEndOf')}
                       >
                         <RotateCcw className="h-3 w-3" />

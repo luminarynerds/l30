@@ -91,7 +91,7 @@ export function AddTimelineEventModal({ projectId, personId, onClose, onCreated 
         <div className="flex justify-end gap-3 mt-5">
           <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.title.trim() || saving}
-            className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
+            className="px-5 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 disabled:opacity-50 font-medium">
             {saving ? 'Adding...' : 'Add Event'}
           </button>
         </div>

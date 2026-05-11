@@ -161,7 +161,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => helpfulMutation.mutate(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 border border-green-200 dark:border-green-800 rounded-lg text-green-700 dark:text-green-300 font-medium transition"
+            className="flex items-center gap-2 px-4 py-2 bg-status-success-50 dark:bg-status-success-900/20 hover:bg-status-success-100 border border-status-success-200 dark:border-status-success-800 rounded-lg text-status-success-700 dark:text-status-success-300 font-medium transition"
           >
             <ThumbsUp className="w-4 h-4" />
             Yes ({article.helpful_count})

@@ -74,11 +74,11 @@ export function HoursModal({
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-lsc-dark dark:text-lsc-cream">{log.hours}h</span>
                         {log.verified ? (
-                          <CheckCircle className="w-4 h-4 text-green-500" />
+                          <CheckCircle className="w-4 h-4 text-status-success-500" />
                         ) : (
                           <button
                             onClick={() => verifyHoursMutation.mutate(log.id)}
-                            className="px-2 py-0.5 text-xs bg-green-600 text-white rounded"
+                            className="px-2 py-0.5 text-xs bg-status-success-600 text-white rounded"
                           >
                             Verify
                           </button>

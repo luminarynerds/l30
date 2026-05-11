@@ -185,7 +185,7 @@ export function PopularItemsTab({
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   {formatNumber(item.count)} checkouts
                 </span>
-                <span className="text-sm font-semibold text-green-600 dark:text-green-400 flex items-center">
+                <span className="text-sm font-semibold text-status-success-600 dark:text-status-success-400 flex items-center">
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                   {item.growthPercent.toFixed(0)}%
                 </span>

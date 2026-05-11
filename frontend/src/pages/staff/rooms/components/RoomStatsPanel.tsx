@@ -78,7 +78,7 @@ export function RoomStatsPanel({
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-2">
-            <Users className="w-4 h-4 text-green-500" />
+            <Users className="w-4 h-4 text-status-success-500" />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Occupancy</span>
           </div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -171,7 +171,7 @@ export function RoomStatsPanel({
                                 <div
                                   className={`h-full rounded ${
                                     report.utilization_rate > 70
-                                      ? "bg-green-500"
+                                      ? "bg-status-success-500"
                                       : report.utilization_rate > 40
                                         ? "bg-status-warning-500"
                                         : "bg-status-danger-500"
@@ -182,7 +182,7 @@ export function RoomStatsPanel({
                               <span
                                 className={`font-medium text-sm ${
                                   report.utilization_rate > 70
-                                    ? "text-green-600"
+                                    ? "text-status-success-600"
                                     : report.utilization_rate > 40
                                       ? "text-status-warning-600"
                                       : "text-status-danger-600"

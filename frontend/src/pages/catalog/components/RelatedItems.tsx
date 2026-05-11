@@ -48,7 +48,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
       <p className={clsx(
         "text-sm mb-4",
         allCheckedOut
-          ? "text-amber-700 dark:text-amber-300"
+          ? "text-status-warning-700 dark:text-status-warning-300"
           : "text-lsc-dark/70 dark:text-lsc-cream/60"
       )}>
         {allCheckedOut
@@ -109,7 +109,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
                   </p>
                 )}
                 {isAvailable ? (
-                  <p className="text-sm font-medium text-green-700 dark:text-green-300 flex items-center gap-1">
+                  <p className="text-sm font-medium text-status-success-700 dark:text-status-success-300 flex items-center gap-1">
                     <Check className="w-3 h-3" aria-hidden="true" />
                     {t("catalog.relatedItems.availableNow")}
                   </p>

@@ -21,7 +21,7 @@ export const intellectualFreedomCategory: FAQCategory = {
       quickAnswer: 'We support free access to all viewpoints. Challenged materials stay available while under review.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-800 dark:text-purple-200">
+          <p className="p-3 bg-category-100 dark:bg-category-900/30 rounded-lg text-category-800 dark:text-category-200">
             <strong>We are committed to intellectual freedom.</strong> Our collection represents a wide range of ideas, perspectives, and viewpoints.
           </p>
           <p className="font-medium mt-4">Our principles:</p>

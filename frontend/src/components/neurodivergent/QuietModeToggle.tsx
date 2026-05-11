@@ -48,7 +48,7 @@ export function QuietModeToggle({
       className={clsx(
         'flex items-center gap-2 px-3 py-2 rounded-xl border-2',
         quietMode
-          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-300 dark:border-green-700'
+          ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 border-status-success-300 dark:border-status-success-700'
           : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700',
         getTransitionClass(),
         'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',

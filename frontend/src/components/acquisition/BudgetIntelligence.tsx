@@ -90,15 +90,15 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
         }
       case "warning":
         return {
-          badge: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
-          bar: "bg-amber-500",
-          border: "border-amber-300 dark:border-amber-700",
-          bg: "bg-amber-50 dark:bg-amber-900/10",
+          badge: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300",
+          bar: "bg-status-warning-500",
+          border: "border-status-warning-300 dark:border-status-warning-700",
+          bg: "bg-status-warning-50 dark:bg-status-warning-900/10",
         }
       default:
         return {
-          badge: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-          bar: "bg-green-500",
+          badge: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300",
+          bar: "bg-status-success-500",
           border: "border-lsc-border dark:border-earth-700",
           bg: "bg-lsc-white dark:bg-earth-800",
         }
@@ -152,7 +152,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                   className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
                     fund.status === "critical"
                       ? "text-status-danger-500"
-                      : "text-amber-500"
+                      : "text-status-warning-500"
                   }`}
                 />
                 <div className="flex-1 min-w-0">
@@ -298,7 +298,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                       : 0
                   const changeColor =
                     allocChange > 0
-                      ? "text-green-600 dark:text-green-400"
+                      ? "text-status-success-600 dark:text-status-success-400"
                       : allocChange < 0
                         ? "text-status-danger-600 dark:text-status-danger-400"
                         : "text-lsc-dark/70 dark:text-lsc-cream/60"

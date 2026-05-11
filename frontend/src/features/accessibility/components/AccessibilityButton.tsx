@@ -24,7 +24,7 @@ export default function AccessibilityButton({
       onClick={onClick}
       aria-label={ariaLabel}
       aria-haspopup="dialog"
-      className="bg-amber-500 hover:bg-amber-600 text-white rounded-full p-3 shadow-lg hover:shadow-lg transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-rose/50"
+      className="bg-status-warning-500 hover:bg-status-warning-600 text-white rounded-full p-3 shadow-lg hover:shadow-lg transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-rose/50"
     >
       <Settings className="w-6 h-6" aria-hidden="true" />
     </button>

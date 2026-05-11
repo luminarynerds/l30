@@ -17,13 +17,13 @@ const CONFIG: Record<SystemStatus, { icon: typeof CheckCircle; label: string; ar
     icon: CheckCircle,
     label: 'Healthy',
     ariaLabel: 'System status: Healthy',
-    classes: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800',
+    classes: 'bg-status-success-50 text-status-success-700 border-status-success-200 dark:bg-status-success-900/20 dark:text-status-success-300 dark:border-status-success-800',
   },
   degraded: {
     icon: AlertTriangle,
     label: 'Degraded',
     ariaLabel: 'System status: Degraded',
-    classes: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800',
+    classes: 'bg-status-warning-50 text-status-warning-700 border-status-warning-200 dark:bg-status-warning-900/20 dark:text-status-warning-300 dark:border-status-warning-800',
   },
   down: {
     icon: XCircle,

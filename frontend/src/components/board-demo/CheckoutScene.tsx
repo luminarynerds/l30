@@ -48,14 +48,14 @@ export function CheckoutScene() {
         <div className="flex items-center gap-2 mb-4 pb-3 border-b border-earth-700">
           <div className="w-3 h-3 rounded-full bg-status-danger-500" />
           <div className="w-3 h-3 rounded-full bg-status-warning-500" />
-          <div className="w-3 h-3 rounded-full bg-green-500" />
+          <div className="w-3 h-3 rounded-full bg-status-success-500" />
           <span className="text-earth-600 text-xs ml-2">L30 Circulation Terminal</span>
         </div>
         <div className="space-y-1.5 min-h-[180px]">
           {timeline.slice(0, step + 1).map((event, i) => (
             <div
               key={i}
-              className={`flex items-start gap-2 transition-all duration-300 ${i === step ? 'text-green-400' : 'text-earth-600'}`}
+              className={`flex items-start gap-2 transition-all duration-300 ${i === step ? 'text-status-success-400' : 'text-earth-600'}`}
             >
               <span className="text-earth-600 dark:text-earth-200 w-10 shrink-0">{event.time}</span>
               <span className="text-earth-600">&gt;</span>
@@ -63,7 +63,7 @@ export function CheckoutScene() {
             </div>
           ))}
           {step < timeline.length - 1 && (
-            <span className="inline-block w-2 h-4 bg-green-400 motion-safe:animate-pulse" />
+            <span className="inline-block w-2 h-4 bg-status-success-400 motion-safe:animate-pulse" />
           )}
         </div>
       </div>

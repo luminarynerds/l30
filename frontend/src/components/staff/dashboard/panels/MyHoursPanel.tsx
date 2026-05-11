@@ -40,7 +40,7 @@ function fmtHours(h: number | null): string {
 
 function statusColor(status: string): string {
   if (status === "completed") return "text-emerald-600 dark:text-emerald-400"
-  if (status === "in_progress") return "text-amber-600 dark:text-amber-400"
+  if (status === "in_progress") return "text-status-warning-600 dark:text-status-warning-400"
   return "text-lsc-dark/40 dark:text-lsc-cream/40"
 }
 
@@ -165,7 +165,7 @@ export default function MyHoursPanel() {
               const dayName = DAY_NAMES[dt.getDay()]
               const isToday = day.shift_date === todayDateStr
               const color = isToday
-                ? "text-amber-600 dark:text-amber-400"
+                ? "text-status-warning-600 dark:text-status-warning-400"
                 : day.status === "completed"
                   ? "text-emerald-600 dark:text-emerald-400"
                   : "text-lsc-dark/40 dark:text-lsc-cream/40"

@@ -276,7 +276,7 @@ export default function BibframeWorkDetail({
                   {work.genre_form.map((genre, idx) => (
                     <span
                       key={idx}
-                      className="px-2 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded text-sm"
+                      className="px-2 py-1 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300 rounded text-sm"
                     >
                       {genre}
                     </span>

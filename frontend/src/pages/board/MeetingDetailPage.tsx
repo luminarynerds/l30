@@ -363,7 +363,7 @@ export default function MeetingDetailPage() {
                 {checklist.map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
                     {item.completed ? (
-                      <CheckCircle className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                      <CheckCircle className="h-5 w-5 text-status-success-500 shrink-0 mt-0.5" />
                     ) : (
                       <div className={"h-5 w-5 rounded-full border-2 shrink-0 mt-0.5 " + (item.priority === "high" ? "border-status-danger-400" : "border-lsc-border")}></div>
                     )}

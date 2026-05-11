@@ -50,8 +50,8 @@ export function ScheduleTab({
         {[
           { label: 'Total', count: todayDeliveries.length, color: 'text-lsc-dark dark:text-lsc-cream', bg: 'bg-lsc-white dark:bg-earth-800' },
           { label: 'Scheduled', count: todayDeliveries.filter((d) => d.status === 'scheduled').length, color: 'text-status-warning-700 dark:text-status-warning-400', bg: 'bg-status-warning-50 dark:bg-status-warning-900/20' },
-          { label: 'Out for Delivery', count: todayDeliveries.filter((d) => d.status === 'out_for_delivery').length, color: 'text-purple-700 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-900/20' },
-          { label: 'Delivered', count: todayDeliveries.filter((d) => d.status === 'delivered').length, color: 'text-green-700 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' },
+          { label: 'Out for Delivery', count: todayDeliveries.filter((d) => d.status === 'out_for_delivery').length, color: 'text-category-700 dark:text-category-400', bg: 'bg-category-50 dark:bg-category-900/20' },
+          { label: 'Delivered', count: todayDeliveries.filter((d) => d.status === 'delivered').length, color: 'text-status-success-700 dark:text-status-success-400', bg: 'bg-status-success-50 dark:bg-status-success-900/20' },
         ].map((stat) => (
           <div key={stat.label} className={`${stat.bg} rounded-xl p-4 border border-lsc-border dark:border-earth-700`}>
             <p className={`text-2xl font-bold ${stat.color}`}>{stat.count}</p>

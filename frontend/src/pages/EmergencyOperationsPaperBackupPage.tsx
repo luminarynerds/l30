@@ -197,12 +197,12 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             <div className="text-3xl font-bold text-status-warning-600">{stats.pending}</div>
           </div>
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-success-200 dark:border-status-success-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-serif font-semibold text-green-900 dark:text-green-200">Synced</h3>
-              <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <h3 className="font-serif font-semibold text-status-success-900 dark:text-status-success-200">Synced</h3>
+              <CheckCircle2 className="w-5 h-5 text-status-success-600" />
             </div>
-            <div className="text-3xl font-bold text-green-600">{stats.synced}</div>
+            <div className="text-3xl font-bold text-status-success-600">{stats.synced}</div>
           </div>
         </div>
 
@@ -300,7 +300,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3 flex-1">
                           {submission.synced ? (
-                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                            <CheckCircle2 className="w-5 h-5 text-status-success-600 flex-shrink-0" />
                           ) : (
                             <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                           )}
@@ -318,7 +318,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                         <span
                           className={`px-3 py-1 rounded-full text-xs font-bold ${
                             submission.synced
-                              ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300"
+                              ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300"
                               : "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300"
                           }`}
                         >

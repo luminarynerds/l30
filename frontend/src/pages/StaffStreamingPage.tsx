@@ -198,7 +198,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                     ? 'bg-status-danger-500'
                     : stats.budget_utilization_percentage > 75
                     ? 'bg-status-warning-500'
-                    : 'bg-green-500'
+                    : 'bg-status-success-500'
                 }`}
                 style={{ width: `${Math.min(stats.budget_utilization_percentage, 100)}%` }}
               />
@@ -220,12 +220,12 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                      service.service === 'palace' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                      service.service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                     }`}
                   >
                     <Play
                       className={`w-5 h-5 ${
-                        service.service === 'palace' ? 'text-green-600' : 'text-blue-600'
+                        service.service === 'palace' ? 'text-status-success-600' : 'text-blue-600'
                       }`}
                     />
                   </div>
@@ -470,13 +470,13 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                     <div className="flex items-center gap-3">
                       <div
                         className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                          budget.service_name === 'palace' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                          budget.service_name === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                         }`}
                       >
                         <Play
                           className={`w-5 h-5 ${
                             budget.service_name === 'palace'
-                              ? 'text-green-600'
+                              ? 'text-status-success-600'
                               : 'text-blue-600'
                           }`}
                         />
@@ -499,7 +499,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                       ) : budget.utilization_percentage > 75 ? (
                         <AlertTriangle className="w-5 h-5 text-status-warning-500" />
                       ) : (
-                        <CheckCircle className="w-5 h-5 text-green-500" />
+                        <CheckCircle className="w-5 h-5 text-status-success-500" />
                       )}
                       <span
                         className={`text-lg font-bold ${
@@ -507,7 +507,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                             ? 'text-status-danger-600'
                             : budget.utilization_percentage > 75
                             ? 'text-status-warning-600'
-                            : 'text-green-600'
+                            : 'text-status-success-600'
                         }`}
                       >
                         {budget.utilization_percentage.toFixed(1)}% used
@@ -530,7 +530,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                     </div>
                     <div>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Remaining</p>
-                      <p className="text-lg font-semibold text-green-600">
+                      <p className="text-lg font-semibold text-status-success-600">
                         ${parseFloat(budget.remaining_amount).toLocaleString()}
                       </p>
                     </div>
@@ -550,7 +550,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                           ? 'bg-status-danger-500'
                           : budget.utilization_percentage > 75
                           ? 'bg-status-warning-500'
-                          : 'bg-green-500'
+                          : 'bg-status-success-500'
                       }`}
                       style={{ width: `${Math.min(budget.utilization_percentage, 100)}%` }}
                     />
@@ -719,12 +719,12 @@ function SettingsTab({
                   <div className="flex items-center gap-4">
                     <div
                       className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                        config.service === 'palace' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                        config.service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                       }`}
                     >
                       <Play
                         className={`w-6 h-6 ${
-                          config.service === 'palace' ? 'text-green-600' : 'text-blue-600'
+                          config.service === 'palace' ? 'text-status-success-600' : 'text-blue-600'
                         }`}
                       />
                     </div>
@@ -748,7 +748,7 @@ function SettingsTab({
                     <span
                       className={`px-3 py-1 rounded-full text-sm font-medium ${
                         config.is_active
-                          ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+                          ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300'
                           : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                     >
@@ -801,8 +801,8 @@ function StatCard({
 }) {
   const colors = {
     blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
-    green: 'bg-green-100 dark:bg-green-900/30 text-green-600',
-    purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
+    green: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600',
+    purple: 'bg-category-100 dark:bg-category-900/30 text-category-600',
     orange: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600',
   }
 

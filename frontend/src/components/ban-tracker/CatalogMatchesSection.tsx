@@ -46,7 +46,7 @@ export function CatalogMatchesSection({
   return (
     <section aria-labelledby="catalog-matches-heading">
       <div className="flex items-center gap-2 mb-4">
-        <Library className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
+        <Library className="w-5 h-5 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
         <h2
           id="catalog-matches-heading"
           className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
@@ -67,7 +67,7 @@ export function CatalogMatchesSection({
         {groupedBooks.map((book) => (
           <div
             key={`${book.title}|||${book.author}`}
-            className="bg-green-50 dark:bg-green-900/10 rounded-xl border border-green-200 dark:border-green-800/30 p-4 hover:shadow-md transition-shadow"
+            className="bg-status-success-50 dark:bg-status-success-900/10 rounded-xl border border-status-success-200 dark:border-status-success-800/30 p-4 hover:shadow-md transition-shadow"
           >
             <div className="flex items-start gap-3">
               {book.cover_url ? (
@@ -79,8 +79,8 @@ export function CatalogMatchesSection({
                   onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden') }}
                 />
               ) : null}
-              <div className={`w-9 h-9 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0 ${book.cover_url ? 'hidden' : ''}`}>
-                <BookOpen className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
+              <div className={`w-9 h-9 rounded-lg bg-status-success-100 dark:bg-status-success-900/30 flex items-center justify-center flex-shrink-0 ${book.cover_url ? 'hidden' : ''}`}>
+                <BookOpen className="w-4 h-4 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate" title={book.title}>

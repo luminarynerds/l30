@@ -73,14 +73,14 @@ function QuickAction({
 
   const variantStyles = {
     default: 'border-sage/20 dark:border-earth-700 hover:border-lsc-rose/50',
-    warning: 'border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10',
-    success: 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/10',
+    warning: 'border-status-warning-200 dark:border-status-warning-800 bg-status-warning-50/50 dark:bg-status-warning-900/10',
+    success: 'border-status-success-200 dark:border-status-success-800 bg-status-success-50/50 dark:bg-status-success-900/10',
   }
 
   const iconBgStyles = {
     default: 'bg-cream dark:bg-lsc-dark',
-    warning: 'bg-amber-100 dark:bg-amber-900/30',
-    success: 'bg-green-100 dark:bg-green-900/30',
+    warning: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+    success: 'bg-status-success-100 dark:bg-status-success-900/30',
   }
 
   return (
@@ -102,7 +102,7 @@ function QuickAction({
         {/* Icon */}
         <div className={`flex-shrink-0 w-12 h-12 rounded-xl ${iconBgStyles[variant]} flex items-center justify-center`}>
           {status === 'success' ? (
-            <Check className="w-6 h-6 text-green-500" />
+            <Check className="w-6 h-6 text-status-success-500" />
           ) : status === 'error' ? (
             <AlertCircle className="w-6 h-6 text-status-danger-500" />
           ) : (
@@ -128,7 +128,7 @@ function QuickAction({
               ${disabled
                 ? 'bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                 : status === 'success'
-                ? 'bg-green-500 text-white'
+                ? 'bg-status-success-500 text-white'
                 : status === 'error'
                 ? 'bg-status-danger-500 text-white'
                 : 'bg-lsc-rose text-white hover:bg-lsc-rose/90'

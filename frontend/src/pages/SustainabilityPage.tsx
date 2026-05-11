@@ -31,8 +31,8 @@ export default function SustainabilityPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
       <div className="text-center mb-12">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 mb-4">
-          <Leaf className="w-8 h-8 text-green-600 dark:text-green-400" />
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-status-success-100 dark:bg-status-success-900/30 mb-4">
+          <Leaf className="w-8 h-8 text-status-success-600 dark:text-status-success-400" />
         </div>
         <h1 className="font-serif text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3">
           Digital Sustainability
@@ -51,7 +51,7 @@ export default function SustainabilityPage() {
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 text-center">
-              <TrendingDown className="w-6 h-6 text-green-600 dark:text-green-400 mx-auto mb-2" />
+              <TrendingDown className="w-6 h-6 text-status-success-600 dark:text-status-success-400 mx-auto mb-2" />
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {summary.pct_cleaner_than_average.toFixed(0)}%
               </p>
@@ -71,7 +71,7 @@ export default function SustainabilityPage() {
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 text-center">
-              <Leaf className="w-6 h-6 text-green-600 dark:text-green-400 mx-auto mb-2" />
+              <Leaf className="w-6 h-6 text-status-success-600 dark:text-status-success-400 mx-auto mb-2" />
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {(summary.total_co2_grams / 1000).toFixed(2)}kg
               </p>
@@ -115,23 +115,23 @@ export default function SustainabilityPage() {
         </h2>
         <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <li className="flex items-start gap-2">
-            <Leaf className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+            <Leaf className="w-4 h-4 text-status-success-500 shrink-0 mt-0.5" />
             <span><strong>Efficient code:</strong> Optimized builds with tree-shaking, code splitting, and lazy loading reduce transfer sizes.</span>
           </li>
           <li className="flex items-start gap-2">
-            <Leaf className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+            <Leaf className="w-4 h-4 text-status-success-500 shrink-0 mt-0.5" />
             <span><strong>Dark mode:</strong> OLED-friendly dark theme reduces display energy on modern screens.</span>
           </li>
           <li className="flex items-start gap-2">
-            <Leaf className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+            <Leaf className="w-4 h-4 text-status-success-500 shrink-0 mt-0.5" />
             <span><strong>Minimal JavaScript:</strong> Server-side rendering where possible, progressive enhancement for interactivity.</span>
           </li>
           <li className="flex items-start gap-2">
-            <Leaf className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+            <Leaf className="w-4 h-4 text-status-success-500 shrink-0 mt-0.5" />
             <span><strong>Optimized images:</strong> Modern formats (WebP, AVIF), responsive sizing, and lazy loading.</span>
           </li>
           <li className="flex items-start gap-2">
-            <Leaf className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+            <Leaf className="w-4 h-4 text-status-success-500 shrink-0 mt-0.5" />
             <span><strong>Caching:</strong> Aggressive browser caching means repeat visits transfer almost no data.</span>
           </li>
         </ul>

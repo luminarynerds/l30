@@ -16,7 +16,7 @@ export function TrendBadge({ value }: { value: number }) {
     <span
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
         isPositive
-          ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
+          ? "bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-300"
           : "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-300"
       }`}
     >

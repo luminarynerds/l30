@@ -14,9 +14,9 @@ export function NarrativePromptsPanel({ data }: { data: ReportStats }) {
 
   const categories = [
     { key: "circulation" as const, label: "Circulation", icon: BookOpen, color: "text-lsc-rose dark:text-lsc-rose-light" },
-    { key: "financial" as const, label: "Financial", icon: DollarSign, color: "text-green-600 dark:text-green-400" },
-    { key: "patrons" as const, label: "Patrons", icon: Users, color: "text-amber-600 dark:text-amber-400" },
-    { key: "general" as const, label: "General", icon: MessageSquare, color: "text-purple-600 dark:text-purple-400" },
+    { key: "financial" as const, label: "Financial", icon: DollarSign, color: "text-status-success-600 dark:text-status-success-400" },
+    { key: "patrons" as const, label: "Patrons", icon: Users, color: "text-status-warning-600 dark:text-status-warning-400" },
+    { key: "general" as const, label: "General", icon: MessageSquare, color: "text-category-600 dark:text-category-400" },
   ];
 
   return (
@@ -26,7 +26,7 @@ export function NarrativePromptsPanel({ data }: { data: ReportStats }) {
         className="w-full flex items-center justify-between p-6 text-left"
       >
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <MessageSquare className="w-5 h-5 text-purple-600" />
+          <MessageSquare className="w-5 h-5 text-category-600" />
           Discussion Prompts for Board
         </h3>
         {expanded ? (

@@ -54,17 +54,17 @@ export default function PrintJobStatusBadge({
   const statusConfig: Record<PrintJobStatus, StatusConfig> = useMemo(() => ({
     pending: {
       label: 'Pending',
-      color: 'text-amber-700 dark:text-amber-300',
-      bgColor: 'bg-amber-50 dark:bg-amber-900/20',
-      borderColor: 'border-amber-200 dark:border-amber-800',
+      color: 'text-status-warning-700 dark:text-status-warning-300',
+      bgColor: 'bg-status-warning-50 dark:bg-status-warning-900/20',
+      borderColor: 'border-status-warning-200 dark:border-status-warning-800',
       icon: '⏳',
       description: t('components.print.printJobStatusBadge.waitingToBePrinted'),
     },
     ready: {
       label: 'Ready',
-      color: 'text-green-700 dark:text-green-300',
-      bgColor: 'bg-green-50 dark:bg-green-900/20',
-      borderColor: 'border-green-200 dark:border-green-800',
+      color: 'text-status-success-700 dark:text-status-success-300',
+      bgColor: 'bg-status-success-50 dark:bg-status-success-900/20',
+      borderColor: 'border-status-success-200 dark:border-status-success-800',
       icon: '✓',
       description: 'Ready for pickup',
     },

@@ -738,7 +738,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                                 </span>
                               )}
                               {suggestion.is_available && (
-                                <span className="w-2 h-2 rounded-full bg-green-400 shrink-0" title="Available" />
+                                <span className="w-2 h-2 rounded-full bg-status-success-400 shrink-0" title="Available" />
                               )}
                             </button>
                           </li>

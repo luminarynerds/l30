@@ -134,7 +134,7 @@ export function LifecycleBulkView({
                     <span className="px-2 py-0.5 text-xs rounded-full bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark/70 dark:text-lsc-cream/70">Queued</span>
                   )}
                   {item.status === "success" && (
-                    <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                    <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400">
                       <CheckCircle2 className="w-3 h-3" /> Done
                     </span>
                   )}

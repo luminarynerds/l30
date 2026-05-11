@@ -116,7 +116,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader className="w-8 h-8 motion-safe:animate-spin text-amber-600" />
+        <Loader className="w-8 h-8 motion-safe:animate-spin text-status-warning-600" />
       </div>
     )
   }
@@ -129,7 +129,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <GitBranch className="w-5 h-5 text-amber-500" />
+            <GitBranch className="w-5 h-5 text-status-warning-500" />
             Family Tree
           </h2>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -148,7 +148,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
           )}
           <button
             onClick={() => setShowAddPerson(true)}
-            className="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm"
+            className="flex items-center gap-2 px-3 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 text-sm"
           >
             <Plus className="w-4 h-4" />
             Add Person
@@ -165,7 +165,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
           </p>
           <button
             onClick={() => setShowAddPerson(true)}
-            className="px-6 py-2.5 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+            className="px-6 py-2.5 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700"
           >
             Add First Person
           </button>

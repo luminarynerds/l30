@@ -47,7 +47,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
     { label: 'Overall Rating', value: satisfactionData.overall_ratings.overall, icon: <Star className="w-5 h-5 text-status-warning-500" /> },
     { label: 'Item Satisfaction', value: satisfactionData.overall_ratings.item_satisfaction, icon: <Package className="w-5 h-5 text-earth-600" /> },
     { label: 'Volunteer Rating', value: satisfactionData.overall_ratings.volunteer_rating, icon: <Heart className="w-5 h-5 text-status-danger-500" /> },
-    { label: 'Timeliness', value: satisfactionData.overall_ratings.timeliness_rating, icon: <Clock className="w-5 h-5 text-green-500" /> },
+    { label: 'Timeliness', value: satisfactionData.overall_ratings.timeliness_rating, icon: <Clock className="w-5 h-5 text-status-success-500" /> },
   ]
 
   return (
@@ -85,7 +85,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
           {satisfactionData.would_recommend_rate !== undefined && (
             <div className="flex justify-between text-sm mt-1">
               <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Would Recommend</span>
-              <span className="font-medium text-green-600 dark:text-green-400">{satisfactionData.would_recommend_rate?.toFixed(0)}%</span>
+              <span className="font-medium text-status-success-600 dark:text-status-success-400">{satisfactionData.would_recommend_rate?.toFixed(0)}%</span>
             </div>
           )}
         </div>
@@ -124,8 +124,8 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
             <p className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-400">{satisfactionData.follow_up_stats.pending_follow_up}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Follow-up</p>
           </div>
-          <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-            <p className="text-2xl font-bold text-green-700 dark:text-green-400">{satisfactionData.follow_up_stats.completed_follow_up}</p>
+          <div className="text-center p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
+            <p className="text-2xl font-bold text-status-success-700 dark:text-status-success-400">{satisfactionData.follow_up_stats.completed_follow_up}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Completed Follow-up</p>
           </div>
         </div>

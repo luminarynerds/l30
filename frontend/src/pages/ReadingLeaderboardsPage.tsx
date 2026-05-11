@@ -34,7 +34,7 @@ function RankChange({ change }: { change: number | null }) {
   }
   if (change > 0) {
     return (
-      <span className="flex items-center gap-0.5 text-green-600 dark:text-green-400 text-xs font-medium">
+      <span className="flex items-center gap-0.5 text-status-success-600 dark:text-status-success-400 text-xs font-medium">
         <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
         {change}
       </span>
@@ -65,7 +65,7 @@ function RankBadge({ rank }: { rank: number }) {
   }
   if (rank === 3) {
     return (
-      <div className="w-10 h-10 rounded-full bg-amber-600 text-amber-100 flex items-center justify-center font-bold text-lg">
+      <div className="w-10 h-10 rounded-full bg-status-warning-600 text-status-warning-100 flex items-center justify-center font-bold text-lg">
         {rank}
       </div>
     )

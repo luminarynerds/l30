@@ -88,7 +88,7 @@ export function getFacilitiesCategory(branding: Branding): FAQCategory {
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg flex justify-between">
               <span>Scanning</span>
-              <span className="font-bold text-green-600 dark:text-green-400">Free</span>
+              <span className="font-bold text-status-success-600 dark:text-status-success-400">Free</span>
             </div>
           </div>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">

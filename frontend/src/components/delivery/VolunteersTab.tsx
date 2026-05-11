@@ -48,7 +48,7 @@ export function VolunteersTab({ volunteers, onApprove, getStatusColor }: Volunte
                   {volunteer.status === 'pending_approval' && (
                     <button
                       onClick={() => onApprove(volunteer)}
-                      className="text-green-600 hover:text-green-800 dark:text-green-300 font-medium text-sm"
+                      className="text-status-success-600 hover:text-status-success-800 dark:text-status-success-300 font-medium text-sm"
                     >
                       Approve
                     </button>

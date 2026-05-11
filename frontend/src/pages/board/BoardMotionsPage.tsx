@@ -75,9 +75,9 @@ const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   seconded: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
-  under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
+  under_discussion: "bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-400",
   called_to_vote: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
-  passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  passed: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400",
   failed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   referred: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
@@ -135,7 +135,7 @@ const OutcomeBadge = ({ motion }: { motion: BoardMotion }) => {
 
   const badgeConfig: Record<string, { bg: string; icon: React.ReactNode; label: string }> = {
     passed: {
-      bg: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 ring-1 ring-green-300 dark:ring-green-700",
+      bg: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 ring-1 ring-status-success-300 dark:ring-status-success-700",
       icon: <CheckCircle2 className="h-4 w-4" />,
       label: "Passed",
     },
@@ -366,9 +366,9 @@ export default function BoardMotionsPage() {
               <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{motions.length}</div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Motions</div>
             </div>
-            <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 shadow">
-              <div className="text-2xl font-bold text-green-700 dark:text-green-400">{statusCounts.passed || 0}</div>
-              <div className="text-sm text-green-600 dark:text-green-400">Passed</div>
+            <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-status-success-700 dark:text-status-success-400">{statusCounts.passed || 0}</div>
+              <div className="text-sm text-status-success-600 dark:text-status-success-400">Passed</div>
             </div>
             <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-status-danger-700 dark:text-status-danger-400">{statusCounts.failed || 0}</div>

@@ -51,7 +51,7 @@ export function ReviewApplicationModal({
                 value={reviewNotes}
                 onChange={(e) => onReviewNotesChange(e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
                 placeholder={t('placeholder.staff.optionalNotes')}
               />
             </div>
@@ -61,7 +61,7 @@ export function ReviewApplicationModal({
                 value={denialReason}
                 onChange={(e) => onDenialReasonChange(e.target.value)}
                 rows={2}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
                 placeholder={t('placeholder.homeDeliveryManagement.requiredIfDenying')}
               />
             </div>
@@ -82,7 +82,7 @@ export function ReviewApplicationModal({
             </button>
             <button
               onClick={() => onReview('approved')}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+              className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700"
             >
               Approve & Enroll
             </button>

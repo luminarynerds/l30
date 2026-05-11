@@ -55,14 +55,14 @@ export function AlgorithmsTab({
                 <div
                   className={`p-2 rounded-lg ${
                     algorithm.enabled
-                      ? 'bg-green-100 dark:bg-green-900/30'
+                      ? 'bg-status-success-100 dark:bg-status-success-900/30'
                       : 'bg-earth-100 dark:bg-earth-700'
                   }`}
                 >
                   <Sliders
                     className={`h-5 w-5 ${
                       algorithm.enabled
-                        ? 'text-green-600 dark:text-green-400'
+                        ? 'text-status-success-600 dark:text-status-success-400'
                         : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}
                   />
@@ -75,7 +75,7 @@ export function AlgorithmsTab({
               <button
                 onClick={() => onAlgorithmChange(algorithm.id, { enabled: !algorithm.enabled })}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  algorithm.enabled ? 'bg-green-500' : 'bg-earth-300 dark:bg-earth-600'
+                  algorithm.enabled ? 'bg-status-success-500' : 'bg-earth-300 dark:bg-earth-600'
                 }`}
               >
                 <span

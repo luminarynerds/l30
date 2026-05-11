@@ -22,7 +22,7 @@ export function DashboardTab({ dashboardStats }: Props) {
             </div>
           </div>
           <div className="mt-2 flex gap-2 text-xs">
-            <span className="text-green-600">{dashboardStats.readers_online} online</span>
+            <span className="text-status-success-600">{dashboardStats.readers_online} online</span>
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{dashboardStats.readers_offline} offline</span>
             {dashboardStats.readers_error > 0 && <span className="text-status-danger-600">{dashboardStats.readers_error} error</span>}
           </div>
@@ -39,7 +39,7 @@ export function DashboardTab({ dashboardStats }: Props) {
         </div>
         <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-500/10 rounded-lg"><Package className="w-5 h-5 text-green-500" /></div>
+            <div className="p-2 bg-status-success-500/10 rounded-lg"><Package className="w-5 h-5 text-status-success-500" /></div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{dashboardStats.items_processed_today}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Items Today</p>

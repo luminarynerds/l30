@@ -96,7 +96,7 @@ export default function KidsProgramCapacity({ programs, nextProgram, onCountUpda
       case 'full':
         return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'
       case 'almost_full':
-        return 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
+        return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300'
       default:
         return 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
     }

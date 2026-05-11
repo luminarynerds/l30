@@ -16,13 +16,13 @@ const CONFIG: Record<ComplianceStatus, { icon: typeof CheckCircle; label: string
     icon: CheckCircle,
     label: 'Compliant',
     ariaLabel: 'No issues found',
-    classes: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800',
+    classes: 'bg-status-success-50 text-status-success-700 border-status-success-200 dark:bg-status-success-900/20 dark:text-status-success-300 dark:border-status-success-800',
   },
   attention: {
     icon: AlertTriangle,
     label: 'Needs attention',
     ariaLabel: 'Some items need review',
-    classes: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800',
+    classes: 'bg-status-warning-50 text-status-warning-700 border-status-warning-200 dark:bg-status-warning-900/20 dark:text-status-warning-300 dark:border-status-warning-800',
   },
   'action-required': {
     icon: AlertCircle,

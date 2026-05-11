@@ -288,7 +288,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       haptic.light()
                       handleClose()
                     }}
-                    className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-amber-400 touch-manipulation"
+                    className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-status-warning-400 touch-manipulation"
                     aria-label={t('common.close')}
                   >
                     <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />

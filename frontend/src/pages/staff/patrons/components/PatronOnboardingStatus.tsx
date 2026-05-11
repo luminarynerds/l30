@@ -110,13 +110,13 @@ export function PatronOnboardingStatus({
   let statusColor: string
 
   if (completedAt && !skipped) {
-    statusIcon = <CheckCircle2 className="w-4 h-4 text-green-600" />
+    statusIcon = <CheckCircle2 className="w-4 h-4 text-status-success-600" />
     statusText = `Completed ${formatDate(completedAt)}`
-    statusColor = "text-green-700 dark:text-green-400"
+    statusColor = "text-status-success-700 dark:text-status-success-400"
   } else if (skipped) {
-    statusIcon = <SkipForward className="w-4 h-4 text-amber-500" />
+    statusIcon = <SkipForward className="w-4 h-4 text-status-warning-500" />
     statusText = "Skipped"
-    statusColor = "text-amber-600 dark:text-amber-400"
+    statusColor = "text-status-warning-600 dark:text-status-warning-400"
   } else {
     statusIcon = <Circle className="w-4 h-4 text-blue-500" />
     statusText = "Not Started"
@@ -163,15 +163,15 @@ export function PatronOnboardingStatus({
 
       {/* Confirm reset */}
       {showConfirmReset && (
-        <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/30 rounded-lg">
-          <p className="text-sm text-amber-800 dark:text-amber-200 mb-2">
+        <div className="mt-3 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800/30 rounded-lg">
+          <p className="text-sm text-status-warning-800 dark:text-status-warning-200 mb-2">
             Reset onboarding? The patron will see the setup wizard on next login.
           </p>
           <div className="flex gap-2">
             <button
               onClick={handleReset}
               disabled={isResetting}
-              className="px-3 py-1.5 text-xs font-medium text-white bg-amber-600 rounded-lg hover:bg-amber-700 disabled:opacity-50"
+              className="px-3 py-1.5 text-xs font-medium text-white bg-status-warning-600 rounded-lg hover:bg-status-warning-700 disabled:opacity-50"
             >
               {isResetting ? (
                 <Loader2 className="w-3 h-3 inline motion-safe:animate-spin mr-1" />
@@ -198,13 +198,13 @@ export function PatronOnboardingStatus({
                   key={step}
                   className={`text-center p-2 rounded-lg ${
                     completed
-                      ? "bg-green-100 dark:bg-green-900/30"
+                      ? "bg-status-success-100 dark:bg-status-success-900/30"
                       : "bg-lsc-white/50 dark:bg-earth-800/50"
                   }`}
                 >
                   <div className="mb-1">
                     {completed ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-green-600 mx-auto" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-status-success-600 mx-auto" />
                     ) : (
                       <Circle className="w-3.5 h-3.5 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto" />
                     )}

@@ -173,7 +173,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
       planned: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
-      active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      active: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
       completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     }
@@ -338,7 +338,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                               <div className="flex items-center gap-3">
                                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                                   member.role === 'facilitator'
-                                    ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400'
+                                    ? 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400'
                                     : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
                                 }`}>
                                   {member.role}

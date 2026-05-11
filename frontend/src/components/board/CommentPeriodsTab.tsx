@@ -238,9 +238,9 @@ export function CommentPeriodsTab({
                       {period.title}
                     </h3>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      isOpen ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
+                      isOpen ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300' :
                       isPast ? 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300' :
-                      'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                      'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
                     }`}>
                       {isOpen ? 'Open' : isPast ? 'Closed' : 'Upcoming'}
                     </span>
@@ -275,7 +275,7 @@ export function CommentPeriodsTab({
                   {isOpen && !hasStarted && (
                     <button
                       onClick={() => onStartPeriod(period.id)}
-                      className="flex items-center gap-1 px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg"
+                      className="flex items-center gap-1 px-3 py-1 text-sm bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 hover:bg-status-success-200 dark:hover:bg-status-success-900/50 rounded-lg"
                     >
                       <Play className="w-4 h-4" />
                       Start

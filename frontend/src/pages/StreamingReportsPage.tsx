@@ -208,7 +208,7 @@ export default function StreamingReportsPage() {
               {/* Cost by Service */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <PieChart className="w-5 h-5 text-green-600" />
+                  <PieChart className="w-5 h-5 text-status-success-600" />
                   Cost Analysis by Service
                 </h3>
                 <div className="space-y-4">
@@ -230,7 +230,7 @@ export default function StreamingReportsPage() {
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
-                              service === 'palace' ? 'bg-green-500' : 'bg-blue-500'
+                              service === 'palace' ? 'bg-status-success-500' : 'bg-blue-500'
                             }`}
                             style={{ width: `${percentage}%` }}
                           />
@@ -248,7 +248,7 @@ export default function StreamingReportsPage() {
               {/* Most Watched Genres */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Headphones className="w-5 h-5 text-purple-600" />
+                  <Headphones className="w-5 h-5 text-category-600" />
                   Popular Genres
                 </h3>
                 <div className="space-y-3">
@@ -264,7 +264,7 @@ export default function StreamingReportsPage() {
                         </div>
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-purple-500 rounded-full"
+                            className="h-full bg-category-500 rounded-full"
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
@@ -336,12 +336,12 @@ export default function StreamingReportsPage() {
                     </div>
                     <div
                       className={`w-16 h-16 rounded-full flex items-center justify-center ${
-                        service === 'palace' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                        service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                       }`}
                     >
                       <Users
                         className={`w-8 h-8 ${
-                          service === 'palace' ? 'text-green-600' : 'text-blue-600'
+                          service === 'palace' ? 'text-status-success-600' : 'text-blue-600'
                         }`}
                       />
                     </div>
@@ -432,8 +432,8 @@ function SummaryCard({
 }) {
   const colors = {
     blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
-    green: 'bg-green-100 dark:bg-green-900/30 text-green-600',
-    purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
+    green: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600',
+    purple: 'bg-category-100 dark:bg-category-900/30 text-category-600',
     orange: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600',
   }
 

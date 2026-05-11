@@ -228,7 +228,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
                   </div>
                   {item.completed ? (
-                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                    <CheckCircle className="w-5 h-5 text-status-success-600 flex-shrink-0" />
                   ) : (
                     <Clock className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                   )}
@@ -250,7 +250,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
                   </div>
                   {item.completed ? (
-                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                    <CheckCircle className="w-5 h-5 text-status-success-600 flex-shrink-0" />
                   ) : (
                     <Clock className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                   )}
@@ -272,7 +272,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
                   </div>
                   {item.completed ? (
-                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                    <CheckCircle className="w-5 h-5 text-status-success-600 flex-shrink-0" />
                   ) : (
                     <Clock className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                   )}
@@ -288,8 +288,8 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                   <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 block mb-2">
                     Reopening Announcement
                   </label>
-                  <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded p-4">
-                    <p className="text-green-800 dark:text-green-300">{closure.reopening_announcement}</p>
+                  <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded p-4">
+                    <p className="text-status-success-800 dark:text-status-success-300">{closure.reopening_announcement}</p>
                   </div>
                 </div>
               ) : (

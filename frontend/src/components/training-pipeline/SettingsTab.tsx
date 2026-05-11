@@ -85,7 +85,7 @@ export function SettingsTab() {
             </div>
             <div>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Expired</p>
-              <p className="font-bold text-amber-600 dark:text-amber-400">{retention.expired_entries}</p>
+              <p className="font-bold text-status-warning-600 dark:text-status-warning-400">{retention.expired_entries}</p>
             </div>
             <div>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Retention Period</p>
@@ -93,7 +93,7 @@ export function SettingsTab() {
             </div>
           </div>
           <button onClick={handleRetentionCleanup}
-            className="mt-4 px-4 py-2 text-sm bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 rounded-lg hover:bg-amber-200 dark:hover:bg-amber-900/50 flex items-center gap-2">
+            className="mt-4 px-4 py-2 text-sm bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200 rounded-lg hover:bg-status-warning-200 dark:hover:bg-status-warning-900/50 flex items-center gap-2">
             <Trash2 className="w-4 h-4" /> Run Retention Cleanup
           </button>
         </div>
@@ -135,7 +135,7 @@ export function SettingsTab() {
               className="text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 w-48" />
           </div>
           <button onClick={handleExport}
-            className="px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2">
+            className="px-4 py-2 text-sm bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 flex items-center gap-2">
             <Download className="w-4 h-4" /> Export JSONL
           </button>
         </div>

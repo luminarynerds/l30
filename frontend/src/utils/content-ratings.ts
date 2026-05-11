@@ -17,8 +17,8 @@ export interface RatingInfo {
 }
 
 export const CONTENT_RATING_MAP: Record<ContentRating, RatingInfo> = {
-  g:    { label: 'All Ages',  description: 'Content rating: All Ages',                        color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  e:    { label: 'Everyone',  description: 'Content rating: Everyone',                        color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  g:    { label: 'All Ages',  description: 'Content rating: All Ages',                        color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' },
+  e:    { label: 'Everyone',  description: 'Content rating: Everyone',                        color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' },
   e10:  { label: '10+',       description: 'Content rating: Everyone 10+',                    color: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200' },
   pg:   { label: 'PG',        description: 'Content rating: Parental Guidance suggested',     color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
   pg13: { label: 'PG-13',     description: 'Content rating: Parents strongly cautioned (13+)', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
@@ -26,12 +26,12 @@ export const CONTENT_RATING_MAP: Record<ContentRating, RatingInfo> = {
   r:    { label: 'R',         description: 'Content rating: Restricted (17+)',                color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
   m:    { label: 'Mature',    description: 'Content rating: Mature (18+)',                    color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },
   nc17: { label: 'NC-17',     description: 'Content rating: Adults only (18+)',               color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },
-  general: { label: 'All Ages', description: 'Content rating: All Ages',                      color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  general: { label: 'All Ages', description: 'Content rating: All Ages',                      color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' },
   teen:    { label: 'Teen',     description: 'Content rating: Teen (13+)',                    color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
   mature:  { label: 'Mature',   description: 'Content rating: Mature (18+)',                  color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },
   ao:      { label: 'Adults Only', description: 'Content rating: Adults Only (18+)',            color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },
   explicit: { label: 'Explicit', description: 'Content rating: Explicit',                       color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },
-  clean:   { label: 'Clean',    description: 'Content rating: Clean',                           color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  clean:   { label: 'Clean',    description: 'Content rating: Clean',                           color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' },
   unrated: { label: 'Unrated',  description: 'Content rating: Unrated',                         color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
   not_rated: { label: 'Not Rated', description: 'Content rating: Not Rated',                    color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
 }

@@ -11,7 +11,7 @@ export function PeriodComparison({ data }: { data: ReportStats }) {
     return (
       <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-amber-600" />
+          <TrendingUp className="w-5 h-5 text-status-warning-600" />
           Period Comparison
         </h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">
@@ -51,7 +51,7 @@ export function PeriodComparison({ data }: { data: ReportStats }) {
   return (
     <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
       <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <TrendingUp className="w-5 h-5 text-amber-600" />
+        <TrendingUp className="w-5 h-5 text-status-warning-600" />
         Period Comparison
       </h3>
 

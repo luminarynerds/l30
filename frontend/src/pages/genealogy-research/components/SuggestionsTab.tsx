@@ -76,7 +76,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
   }
 
   const priorityLabels = ['Low', 'Medium', 'High']
-  const priorityColors = ['text-lsc-dark/70 dark:text-lsc-cream/70', 'text-amber-500', 'text-status-danger-500']
+  const priorityColors = ['text-lsc-dark/70 dark:text-lsc-cream/70', 'text-status-warning-500', 'text-status-danger-500']
 
   if (loading) {
     return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>
@@ -92,7 +92,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
         <button
           onClick={handleGenerate}
           disabled={generating}
-          className="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 text-sm disabled:opacity-50"
         >
           {generating ? <Loader className="w-4 h-4 motion-safe:animate-spin" /> : <Lightbulb className="w-4 h-4" />}
           {generating ? 'Generating...' : 'Generate Suggestions'}
@@ -110,7 +110,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
             <div key={s.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <Lightbulb className="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <Lightbulb className="w-5 h-5 text-status-warning-500 mt-0.5 flex-shrink-0" />
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{s.title}</h4>
@@ -129,12 +129,12 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
                         </span>
                       )}
                       {s.suggested_record_type && (
-                        <span className="px-2 py-0.5 bg-green-50 dark:bg-green-900/20 text-green-600 rounded">
+                        <span className="px-2 py-0.5 bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 rounded">
                           {s.suggested_record_type.replace(/_/g, ' ')}
                         </span>
                       )}
                       {s.suggested_location && (
-                        <span className="px-2 py-0.5 bg-purple-50 dark:bg-purple-900/20 text-purple-600 rounded flex items-center gap-1">
+                        <span className="px-2 py-0.5 bg-category-50 dark:bg-category-900/20 text-category-600 rounded flex items-center gap-1">
                           <Globe className="w-3 h-3" /> {s.suggested_location}
                         </span>
                       )}
@@ -143,7 +143,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
                 </div>
                 <div className="flex gap-1 flex-shrink-0">
                   <button onClick={() => handleComplete(s.id)}
-                    className="p-1.5 text-green-600 hover:bg-green-50 dark:bg-green-900/20 rounded" title="Mark completed">
+                    className="p-1.5 text-status-success-600 hover:bg-status-success-50 dark:bg-status-success-900/20 rounded" title="Mark completed">
                     <Check className="w-4 h-4" />
                   </button>
                   <button onClick={() => handleDismiss(s.id)}

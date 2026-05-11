@@ -181,7 +181,7 @@ export function ReadingMask({
 
       {/* Reading window border/indicator */}
       <div
-        className="fixed left-0 right-0 pointer-events-none z-[9998] border-y-2 border-amber-400/50"
+        className="fixed left-0 right-0 pointer-events-none z-[9998] border-y-2 border-status-warning-400/50"
         style={{
           top: `calc(${position}% - ${windowHeight / 2}px)`,
           height: windowHeight,

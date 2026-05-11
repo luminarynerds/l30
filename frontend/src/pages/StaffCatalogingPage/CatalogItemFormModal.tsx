@@ -219,17 +219,17 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
 
         {/* Duplicate Warning */}
         {duplicates.length > 0 && (
-          <div className="px-6 py-4 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-800">
+          <div className="px-6 py-4 bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-amber-800 dark:text-amber-300">Potential Duplicate{duplicates.length > 1 ? 's' : ''} Found</p>
-                <p className="text-sm text-amber-700 dark:text-amber-400 mb-2">
+                <p className="font-medium text-status-warning-800 dark:text-status-warning-300">Potential Duplicate{duplicates.length > 1 ? 's' : ''} Found</p>
+                <p className="text-sm text-status-warning-700 dark:text-status-warning-400 mb-2">
                   {duplicates.length} existing item{duplicates.length > 1 ? 's match' : ' matches'} your entry. Review before saving.
                 </p>
                 <div className="space-y-2 max-h-32 overflow-y-auto">
                   {duplicates.map(dup => (
-                    <div key={dup.id} className="flex items-center justify-between p-2 bg-lsc-white dark:bg-earth-800 rounded border border-amber-200 dark:border-amber-700">
+                    <div key={dup.id} className="flex items-center justify-between p-2 bg-lsc-white dark:bg-earth-800 rounded border border-status-warning-200 dark:border-status-warning-700">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={dup.title}>{dup.title}</p>
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -237,14 +237,14 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                         </p>
                       </div>
                       <a href={`/catalog/${dup.id}`} target="_blank" rel="noopener noreferrer"
-                        className="p-1.5 text-amber-600 hover:text-amber-700 dark:text-amber-400">
+                        className="p-1.5 text-status-warning-600 hover:text-status-warning-700 dark:text-status-warning-400">
                         <ExternalLink className="w-4 h-4" />
                       </a>
                     </div>
                   ))}
                 </div>
                 {showDuplicateWarning && (
-                  <p className="mt-2 text-sm text-amber-800 dark:text-amber-300 font-medium">
+                  <p className="mt-2 text-sm text-status-warning-800 dark:text-status-warning-300 font-medium">
                     Click Save again to create anyway, or modify your entry.
                   </p>
                 )}
@@ -266,8 +266,8 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
         <form onSubmit={onSubmit} className="p-6 space-y-4">
           {/* Draft restored notice */}
           {draftRestored && (
-            <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-              <p className="text-sm text-green-800 dark:text-green-300 flex items-center gap-2">
+            <div className="flex items-center justify-between p-3 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg">
+              <p className="text-sm text-status-success-800 dark:text-status-success-300 flex items-center gap-2">
                 <Check className="w-4 h-4" />
                 Draft restored from your last session.
               </p>
@@ -279,7 +279,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                   setShowZ3950Search(true)
                   localStorage.removeItem(CATALOGING_DRAFT_KEY)
                 }}
-                className="text-sm text-green-700 dark:text-green-400 hover:underline font-medium"
+                className="text-sm text-status-success-700 dark:text-status-success-400 hover:underline font-medium"
               >
                 Discard draft
               </button>

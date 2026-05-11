@@ -110,9 +110,9 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
   const eventTypeColors: Record<string, string> = {
     crossover: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
     mega_event: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300',
-    mini_event: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-    annual_crossover: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-    universe_wide: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+    mini_event: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300',
+    annual_crossover: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300',
+    universe_wide: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
     line_wide: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
   }
 

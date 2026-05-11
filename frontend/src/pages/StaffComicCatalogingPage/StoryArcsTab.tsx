@@ -205,8 +205,8 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
                       <span className="text-xs bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded font-mono">#{arc.sequence_number}</span>
                     )}
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{arc.arc_title}</h3>
-                    {arc.is_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
-                    {arc.recommended_reading_order && <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Recommended</span>}
+                    {arc.is_crossover && <span className="text-xs px-2 py-0.5 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300 rounded-full">Crossover</span>}
+                    {arc.recommended_reading_order && <span className="text-xs px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded-full">Recommended</span>}
                     {arc.is_prequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-full">Prequel</span>}
                     {arc.is_sequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-full">Sequel</span>}
                   </div>
@@ -222,7 +222,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={arc.description}>{arc.description}</p>
                   )}
                   {arc.skip_notes && (
-                    <p className="text-xs text-amber-600 mt-1 italic">Skip note: {arc.skip_notes}</p>
+                    <p className="text-xs text-status-warning-600 mt-1 italic">Skip note: {arc.skip_notes}</p>
                   )}
                 </div>
               </div>

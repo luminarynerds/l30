@@ -255,7 +255,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
           </div>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2"
+            className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition-colors font-semibold flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             Create Hub
@@ -271,14 +271,14 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
               .map((hub) => (
                 <div
                   key={hub.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-300 dark:border-green-700 p-6 hover:shadow-lg transition-shadow"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-success-300 dark:border-status-success-700 p-6 hover:shadow-lg transition-shadow"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Hub Info */}
                     <div>
                       <div className="flex items-start gap-3 mb-4">
-                        <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                          <Users className="w-6 h-6 text-green-600" />
+                        <div className="p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg">
+                          <Users className="w-6 h-6 text-status-success-600" />
                         </div>
                         <div>
                           <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{hub.hub_name}</h3>
@@ -290,9 +290,9 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                       </div>
 
                       {hub.activation_reason && (
-                        <div className="mt-3 p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
-                          <p className="text-sm font-semibold text-green-900 dark:text-green-200">Activation Reason:</p>
-                          <p className="text-sm text-green-800 dark:text-green-300">{hub.activation_reason}</p>
+                        <div className="mt-3 p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded border border-status-success-200 dark:border-status-success-800">
+                          <p className="text-sm font-semibold text-status-success-900 dark:text-status-success-200">Activation Reason:</p>
+                          <p className="text-sm text-status-success-800 dark:text-status-success-300">{hub.activation_reason}</p>
                         </div>
                       )}
                     </div>
@@ -311,7 +311,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                           </div>
                           <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2 overflow-hidden">
                             <div
-                              className="bg-green-600 h-full transition-all"
+                              className="bg-status-success-600 h-full transition-all"
                               style={{ width: `${(hub.current_capacity_used / hub.max_capacity) * 100}%` }}
                             />
                           </div>
@@ -330,7 +330,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                             {hub.hub_purposes.map((purpose) => (
                               <span
                                 key={purpose}
-                                className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded text-xs font-semibold"
+                                className="px-2 py-1 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 rounded text-xs font-semibold"
                               >
                                 {purpose}
                               </span>
@@ -347,7 +347,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                           {hub.supplies_stocked ? (
-                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                            <CheckCircle2 className="w-5 h-5 text-status-success-600 flex-shrink-0" />
                           ) : (
                             <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                           )}
@@ -358,7 +358,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
                         <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                           {hub.equipment_tested ? (
-                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                            <CheckCircle2 className="w-5 h-5 text-status-success-600 flex-shrink-0" />
                           ) : (
                             <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                           )}
@@ -369,7 +369,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
                         <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                           {hub.staff_trained ? (
-                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                            <CheckCircle2 className="w-5 h-5 text-status-success-600 flex-shrink-0" />
                           ) : (
                             <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                           )}
@@ -393,8 +393,8 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
               ))}
           </div>
         ) : (
-          <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-lg p-8 text-center mb-8">
-            <Users className="w-12 h-12 text-green-600 mx-auto mb-3" />
+          <div className="bg-status-success-50 dark:bg-status-success-900/20 border-2 border-status-success-200 dark:border-status-success-800 rounded-lg p-8 text-center mb-8">
+            <Users className="w-12 h-12 text-status-success-600 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">{t('emergencyOperationsCommunityHub.noActiveCommunityHubs')}</p>
           </div>
         )}
@@ -418,7 +418,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                           setSelectedHub(hub)
                           setShowActivateModal(true)
                         }}
-                        className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2"
+                        className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition-colors font-semibold flex items-center gap-2"
                       >
                         <Power className="w-4 h-4" />
                         Activate
@@ -436,7 +436,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
-                <Users className="w-6 h-6 text-green-600" />
+                <Users className="w-6 h-6 text-status-success-600" />
                 Create Community Hub
               </h2>
               <button onClick={() => setShowCreateModal(false)}>
@@ -452,7 +452,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   value={form.hub_name}
                   onChange={(e) => setForm({ ...form, hub_name: e.target.value })}
                   placeholder={t('placeholder.emergencyOperationsCommunityHub.egMainLibraryEmergency')}
-                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-status-success-500 outline-none"
                 />
               </div>
 
@@ -461,7 +461,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <select
                   value={form.branch_id}
                   onChange={(e) => setForm({ ...form, branch_id: parseInt(e.target.value, 10) || 0 })}
-                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-green-500 outline-none bg-lsc-white dark:bg-earth-900"
+                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-status-success-500 outline-none bg-lsc-white dark:bg-earth-900"
                 >
                   <option value={0}>Select a branch…</option>
                   {branches.map((branch) => (
@@ -478,7 +478,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   value={form.location_description}
                   onChange={(e) => setForm({ ...form, location_description: e.target.value })}
                   placeholder={t('emergencyOperationsCommunityHub.describeThePhysicalLocation')}
-                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-status-success-500 outline-none"
                   rows={2}
                 />
               </div>
@@ -490,7 +490,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   min="10"
                   value={form.max_capacity}
                   onChange={(e) => setForm({ ...form, max_capacity: parseInt(e.target.value) })}
-                  className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-status-success-500 outline-none"
                 />
               </div>
 
@@ -561,7 +561,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <button
                   onClick={handleCreateHub}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
                   Create Hub
@@ -578,7 +578,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
-                <Power className="w-6 h-6 text-green-600" />
+                <Power className="w-6 h-6 text-status-success-600" />
                 Activate Hub
               </h2>
               <button onClick={() => setShowActivateModal(false)}>
@@ -597,7 +597,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   value={activateForm.activation_reason}
                   onChange={(e) => setActivateForm({ ...activateForm, activation_reason: e.target.value })}
                   placeholder={t('emergencyOperationsCommunityHub.whyIsThisHubBeing')}
-                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-status-success-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -608,7 +608,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   value={activateForm.activation_message}
                   onChange={(e) => setActivateForm({ ...activateForm, activation_message: e.target.value })}
                   placeholder={t('emergencyOperationsCommunityHub.messageToDisplayToCommunity')}
-                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-status-success-500 outline-none"
                   rows={2}
                 />
               </div>
@@ -624,7 +624,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <button
                   onClick={handleActivateHub}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Power className="w-4 h-4" />}
                   Activate Now

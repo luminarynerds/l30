@@ -218,7 +218,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
               <button
                 onClick={() => handleApprove(link.id)}
                 disabled={processingId === link.id}
-                className="flex-1 px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-green-400 flex items-center justify-center gap-2 text-sm"
+                className="flex-1 px-3 py-2 bg-status-success-600 text-white rounded hover:bg-status-success-700 disabled:bg-status-success-400 flex items-center justify-center gap-2 text-sm"
               >
                 {processingId === link.id && <Loader className="w-4 h-4 motion-safe:animate-spin" />}
                 <CheckCircle className="w-4 h-4" />

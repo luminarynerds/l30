@@ -191,9 +191,9 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
 
   return (
     <div className="space-y-6">
-      <Card className="border-2 border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20">
+      <Card className="border-2 border-status-success-200 dark:border-status-success-800 bg-status-success-50 dark:bg-status-success-900/20">
         <CardHeader>
-          <CardTitle className="text-center text-green-900 dark:text-green-300">Certificate Earned!</CardTitle>
+          <CardTitle className="text-center text-status-success-900 dark:text-status-success-300">Certificate Earned!</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Certificate Preview */}
@@ -221,7 +221,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
                 onClick={handleCopyNumber}
               >
                 {copied ? (
-                  <CheckCircle className="w-4 h-4 text-green-600" />
+                  <CheckCircle className="w-4 h-4 text-status-success-600" />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
@@ -238,7 +238,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
             <Button
               onClick={handleDownload}
               disabled={downloading}
-              className="w-full bg-green-600 hover:bg-green-700"
+              className="w-full bg-status-success-600 hover:bg-status-success-700"
             >
               <Download className="w-4 h-4 mr-2" />
               {downloading ? 'Downloading...' : 'Download as PDF'}

@@ -153,16 +153,16 @@ export default function LoginPage(): React.ReactElement {
         {/* Session Expired Banner */}
         {sessionExpired && (
           <div
-            className="mb-6 p-4 bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-400 dark:border-amber-600 rounded-xl flex items-start gap-3"
+            className="mb-6 p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border-2 border-status-warning-400 dark:border-status-warning-600 rounded-xl flex items-start gap-3"
             role="alert"
           >
-            <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="font-medium text-amber-800 dark:text-amber-200">
+              <p className="font-medium text-status-warning-800 dark:text-status-warning-200">
                 {t('auth.sessionExpired')}
               </p>
               {from !== '/account' && (
-                <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-1">
                   {t('auth.returnToPreviousPage')}
                 </p>
               )}
@@ -307,7 +307,7 @@ export default function LoginPage(): React.ReactElement {
                   {t('auth.magicLinkDescription')}
                 </p>
                 {magicLinkSent && (
-                  <p className="text-sm text-green-700 dark:text-green-400" role="status" aria-live="polite">
+                  <p className="text-sm text-status-success-700 dark:text-status-success-400" role="status" aria-live="polite">
                     {t('auth.magicLinkSent')}
                   </p>
                 )}

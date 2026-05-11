@@ -53,7 +53,7 @@ export function QuickCheckoutSection({
             {selectedPatron.fines_balance > 0 ? (
               <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded">${selectedPatron.fines_balance.toFixed(2)} owed</span>
             ) : (
-              <span className="inline-block px-2 py-0.5 text-xs font-medium bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded">No fines</span>
+              <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-success-100 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300 rounded">No fines</span>
             )}
           </div>
         </div>
@@ -67,12 +67,12 @@ export function QuickCheckoutSection({
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Quick Checkout <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">C</kbd></h3>
         <form onSubmit={handleCheckout} className="flex gap-2">
           <div className="relative flex-1">
-            <input ref={checkoutInputRef} type="text" value={itemBarcode} onChange={(e) => setItemBarcode(e.target.value.toUpperCase())} aria-label={t('aria.staffCirculation.itemBarcode')} placeholder={t('staffCirculation.scanOrEnterItemBarcode')} className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkoutSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(itemBarcode) ? "border-lsc-rose/50" : "border-lsc-border dark:border-earth-700"}`} disabled={!selectedPatron.is_active} />
+            <input ref={checkoutInputRef} type="text" value={itemBarcode} onChange={(e) => setItemBarcode(e.target.value.toUpperCase())} aria-label={t('aria.staffCirculation.itemBarcode')} placeholder={t('staffCirculation.scanOrEnterItemBarcode')} className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkoutSuccess ? "border-status-success-500 bg-status-success-50 dark:bg-status-success-900/20" : isValidBarcodeFormat(itemBarcode) ? "border-lsc-rose/50" : "border-lsc-border dark:border-earth-700"}`} disabled={!selectedPatron.is_active} />
             <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
               {isCheckingOut ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
               ) : checkoutSuccess ? (
-                <CheckCircle2 className="w-4 h-4 text-green-500" aria-hidden="true" />
+                <CheckCircle2 className="w-4 h-4 text-status-success-500" aria-hidden="true" />
               ) : isValidBarcodeFormat(itemBarcode) ? (
                 <Barcode className="w-4 h-4 text-lsc-rose/70" aria-hidden="true" />
               ) : itemBarcode.length > 0 ? (

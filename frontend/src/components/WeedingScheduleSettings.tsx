@@ -282,7 +282,7 @@ export default function WeedingScheduleSettings({ token, onRunAnalysis }: {
         <button
           onClick={handleRunNow}
           disabled={running}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-green hover:bg-green-700 text-white rounded-lg transition-colors disabled:opacity-50 text-sm font-medium"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-green hover:bg-status-success-700 text-white rounded-lg transition-colors disabled:opacity-50 text-sm font-medium"
         >
           {running ? <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> : <Zap className="w-4 h-4" />}
           {running ? 'Running...' : 'Run Analysis Now'}

@@ -265,7 +265,7 @@ export default function ReportAuditLogPage() {
                 </td>
                 <td className="px-4 py-3 text-center">
                   {entry.cache_hit ? (
-                    <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400 text-xs">
+                    <span className="inline-flex items-center gap-1 text-status-success-600 dark:text-status-success-400 text-xs">
                       <Zap className="h-3 w-3" /> Hit
                     </span>
                   ) : (

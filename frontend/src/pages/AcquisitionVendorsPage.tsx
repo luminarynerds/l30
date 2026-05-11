@@ -150,7 +150,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
   const getStatusBadge = (status: string) => {
     return status === 'active'
-      ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+      ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
       : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
   }
 
@@ -254,7 +254,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
                 <div className="mt-4 pt-3 border-t border-earth-100 dark:border-earth-700 flex items-center justify-between text-sm">
                   {vendor.discount_percentage > 0 && (
-                    <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                    <div className="flex items-center gap-1 text-status-success-600 dark:text-status-success-400">
                       <Percent className="w-4 h-4" />
                       <span>{vendor.discount_percentage}% discount</span>
                     </div>
@@ -488,7 +488,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                       <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">EDI Integration</span>
                     </div>
                     {vendorEDIStatus[selectedVendor.id] ? (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Connected</span>
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400">Connected</span>
                     ) : (
                       <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300">Not Configured</span>
                     )}

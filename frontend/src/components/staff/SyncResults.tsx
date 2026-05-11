@@ -25,13 +25,13 @@ export function SyncResults({ results, onDismiss }: SyncResultsProps) {
       <div className="flex items-start gap-3 mb-3">
         <div className="flex gap-4 flex-1 flex-wrap">
           {synced > 0 && (
-            <span className="flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400">
+            <span className="flex items-center gap-1.5 text-sm text-status-success-700 dark:text-status-success-400">
               <CheckCircle2 className="w-4 h-4" />
               {synced} synced
             </span>
           )}
           {conflicts > 0 && (
-            <span className="flex items-center gap-1.5 text-sm text-amber-700 dark:text-amber-400">
+            <span className="flex items-center gap-1.5 text-sm text-status-warning-700 dark:text-status-warning-400">
               <AlertTriangle className="w-4 h-4" />
               {conflicts} conflicts
             </span>
@@ -68,13 +68,13 @@ export function SyncResults({ results, onDismiss }: SyncResultsProps) {
                   key={r.operation.id}
                   className={`text-xs rounded p-2 border ${
                     r.conflict
-                      ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
+                      ? 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800'
                       : 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 mb-0.5">
                     {r.conflict ? (
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <AlertTriangle className="w-3.5 h-3.5 text-status-warning-600 dark:text-status-warning-400 shrink-0" />
                     ) : (
                       <XCircle className="w-3.5 h-3.5 text-status-danger-600 dark:text-status-danger-400 shrink-0" />
                     )}

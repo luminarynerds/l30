@@ -78,7 +78,7 @@ const AVAILABLE_THEMES: OptionConfig[] = [
     description: 'Warm, vintage appearance with reduced blue light',
     preview: (
       <div className="flex items-center justify-center h-16 bg-status-warning-100 dark:bg-status-warning-900/30 border border-status-warning-200 dark:border-status-warning-800 rounded">
-        <span className="text-amber-900 dark:text-amber-200 text-sm">Sepia Theme</span>
+        <span className="text-status-warning-900 dark:text-status-warning-200 text-sm">Sepia Theme</span>
       </div>
     ),
   },
@@ -110,8 +110,8 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     value: 'large',
     description: 'Larger default font size for better visibility',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded">
-        <span className="text-green-900 dark:text-green-200 text-lg">Aa Large</span>
+      <div className="flex items-center justify-center h-16 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded">
+        <span className="text-status-success-900 dark:text-status-success-200 text-lg">Aa Large</span>
       </div>
     ),
   },
@@ -120,8 +120,8 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     value: 'monospace',
     description: 'Fixed-width monospace font for code and technical content',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded font-mono">
-        <span className="text-purple-900 dark:text-purple-200">Aa Mono</span>
+      <div className="flex items-center justify-center h-16 bg-category-50 dark:bg-category-900/20 border border-category-200 dark:border-category-800 rounded font-mono">
+        <span className="text-category-900 dark:text-category-200">Aa Mono</span>
       </div>
     ),
   },
@@ -163,8 +163,8 @@ const AVAILABLE_FOCUS_MODES: OptionConfig[] = [
     value: 'forest',
     description: 'Grow a virtual forest while maintaining focus',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded">
-        <span className="text-green-900 dark:text-green-200 text-sm">Forest</span>
+      <div className="flex items-center justify-center h-16 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded">
+        <span className="text-status-success-900 dark:text-status-success-200 text-sm">Forest</span>
       </div>
     ),
   },

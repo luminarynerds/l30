@@ -75,7 +75,7 @@ const LibraryStatsOverview: React.FC = () => {
     return (
       <span
         className={`flex items-center gap-1 ${
-          isPositive ? 'text-green-600 dark:text-green-400' : 'text-status-danger-600 dark:text-status-danger-400'
+          isPositive ? 'text-status-success-600 dark:text-status-success-400' : 'text-status-danger-600 dark:text-status-danger-400'
         }`}
       >
         {isPositive ? (
@@ -220,7 +220,7 @@ const LibraryStatsOverview: React.FC = () => {
               className={`h-5 w-5 ${
                 busiest?.is_peak_now
                   ? 'text-status-danger-600 dark:text-status-danger-400'
-                  : 'text-amber-600 dark:text-amber-400'
+                  : 'text-status-warning-600 dark:text-status-warning-400'
               }`}
             />
           </div>
@@ -240,7 +240,7 @@ const LibraryStatsOverview: React.FC = () => {
               </div>
             )}
             {busiest?.upcoming_peak_in_minutes && (
-              <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded text-amber-800 dark:text-amber-200 text-xs font-medium">
+              <div className="mt-2 p-2 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded text-status-warning-800 dark:text-status-warning-200 text-xs font-medium">
                 Peak in {formatMinutesUntil(busiest.upcoming_peak_in_minutes)} (at {getHourFormat(busiest.hour)})
               </div>
             )}
@@ -253,7 +253,7 @@ const LibraryStatsOverview: React.FC = () => {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Active Patrons
             </h3>
-            <Users className="h-5 w-5 text-green-600 dark:text-green-400" />
+            <Users className="h-5 w-5 text-status-success-600 dark:text-status-success-400" />
           </div>
           <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
             {activePatrons?.active_today || 0}
@@ -307,7 +307,7 @@ const LibraryStatsOverview: React.FC = () => {
                     {item.checkout_count_week} checkouts
                   </span>
                   {item.hold_count > 0 && (
-                    <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 rounded font-medium">
+                    <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200 rounded font-medium">
                       {item.hold_count} holds
                     </span>
                   )}

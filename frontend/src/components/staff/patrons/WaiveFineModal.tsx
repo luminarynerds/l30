@@ -134,13 +134,13 @@ export function WaiveFineModal({
 
             {/* High-value warning banner */}
             {isHighValue && (
-              <div className="p-3 bg-amber-50 dark:bg-amber-950 border-2 border-amber-400 dark:border-amber-600 rounded-xl mb-4 flex gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900 border-2 border-status-warning-400 dark:border-status-warning-600 rounded-xl mb-4 flex gap-3">
+                <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-amber-900 dark:text-amber-100">
+                  <p className="text-sm font-bold text-status-warning-900 dark:text-status-warning-100">
                     High-value waiver: ${Number(balance).toFixed(2)}
                   </p>
-                  <p className="text-xs text-amber-800 dark:text-amber-200 mt-1">
+                  <p className="text-xs text-status-warning-800 dark:text-status-warning-200 mt-1">
                     This waiver exceeds ${HIGH_VALUE_WAIVER_THRESHOLD.toFixed(2)}.
                     Type the exact amount below to confirm.
                   </p>
@@ -178,7 +178,7 @@ export function WaiveFineModal({
               {/* High-value amount confirmation field */}
               {isHighValue && (
                 <div>
-                  <label htmlFor="confirm-amount" className="block text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">
+                  <label htmlFor="confirm-amount" className="block text-sm font-medium text-status-warning-800 dark:text-status-warning-200 mb-2">
                     Type &ldquo;{Number(balance).toFixed(2)}&rdquo; to confirm <span className="text-status-danger-600">*</span>
                   </label>
                   <input
@@ -187,12 +187,12 @@ export function WaiveFineModal({
                     inputMode="decimal"
                     value={confirmAmount}
                     onChange={(e) => setConfirmAmount(e.target.value)}
-                    className={`w-full px-3 py-2 border-2 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-amber-500 focus:border-transparent font-mono text-lg ${
+                    className={`w-full px-3 py-2 border-2 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-status-warning-500 focus:border-transparent font-mono text-lg ${
                       confirmAmount && !amountConfirmed
                         ? 'border-status-danger-400 dark:border-status-danger-600'
                         : amountConfirmed
-                          ? 'border-green-400 dark:border-green-600'
-                          : 'border-amber-300 dark:border-amber-700'
+                          ? 'border-status-success-400 dark:border-status-success-600'
+                          : 'border-status-warning-300 dark:border-status-warning-700'
                     }`}
                     placeholder={Number(balance).toFixed(2)}
                     autoComplete="off"

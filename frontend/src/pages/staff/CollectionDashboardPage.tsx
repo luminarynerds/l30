@@ -60,7 +60,7 @@ interface LifecycleEvent {
 
 const CONDITION_COLORS: Record<string, string> = {
   new: "bg-emerald-500",
-  good: "bg-green-400",
+  good: "bg-status-success-400",
   fair: "bg-status-warning-400",
   poor: "bg-status-warning-400",
   damaged: "bg-status-danger-500",

@@ -79,8 +79,8 @@ const TYPE_LABELS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  in_progress: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  completed: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
+  in_progress: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   cancelled_weather: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
   cancelled_other: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
 }
@@ -93,11 +93,11 @@ function StatCard({ icon: Icon, label, value, alert }: {
 }) {
   return (
     <div className={`bg-lsc-white dark:bg-earth-800 rounded-xl border p-4 ${
-      alert ? 'border-amber-300 dark:border-amber-700' : 'border-lsc-border dark:border-earth-700'
+      alert ? 'border-status-warning-300 dark:border-status-warning-700' : 'border-lsc-border dark:border-earth-700'
     }`}>
       <div className="flex items-center gap-3">
-        <div className={`p-2 rounded-lg ${alert ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-earth-50 dark:bg-earth-900'}`}>
-          <Icon className={`w-5 h-5 ${alert ? 'text-amber-600' : 'text-lsc-gold'}`} aria-hidden="true" />
+        <div className={`p-2 rounded-lg ${alert ? 'bg-status-warning-50 dark:bg-status-warning-900/20' : 'bg-earth-50 dark:bg-earth-900'}`}>
+          <Icon className={`w-5 h-5 ${alert ? 'text-status-warning-600' : 'text-lsc-gold'}`} aria-hidden="true" />
         </div>
         <div>
           <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</div>
@@ -256,7 +256,7 @@ export default function StaffStorytimePage(): React.ReactElement {
                             {TYPE_LABELS[series.series_type] ?? series.series_type}
                           </td>
                           <td className="px-4 py-3">
-                            <span className="text-xs font-medium px-2 py-1 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">
+                            <span className="text-xs font-medium px-2 py-1 rounded-full bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300">
                               {AGE_LABELS[series.primary_age_group] ?? series.primary_age_group}
                             </span>
                           </td>
@@ -277,7 +277,7 @@ export default function StaffStorytimePage(): React.ReactElement {
                           <td className="px-4 py-3">
                             <span className={`text-xs font-medium px-2 py-1 rounded-full ${
                               series.is_active
-                                ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                                ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
                                 : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400'
                             }`}>
                               {series.is_active ? 'Active' : 'Inactive'}

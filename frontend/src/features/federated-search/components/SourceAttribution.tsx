@@ -69,7 +69,7 @@ export function SourceAttribution({
       {/* Primary Source */}
       <div className="flex items-start gap-2">
         <div className="flex-shrink-0">
-          <Check className="w-4 h-4 text-green-600 mt-0.5" aria-hidden="true" />
+          <Check className="w-4 h-4 text-status-success-600 mt-0.5" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline justify-between gap-2">
@@ -77,7 +77,7 @@ export function SourceAttribution({
               {formatSourceName(primaryAttribution.source)}
             </span>
             <span
-              className="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100"
+              className="text-xs font-semibold px-2 py-1 rounded-full bg-status-success-100 dark:bg-status-success-900 text-status-success-800 dark:text-status-success-100"
               aria-label={`Relevance score ${primaryAttribution.score}%`}
             >
               {primaryAttribution.score}% match

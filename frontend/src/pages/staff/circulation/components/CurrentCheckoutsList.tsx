@@ -144,8 +144,8 @@ export function CurrentCheckoutsList({
             const daysOver = getDaysOverdue(checkout.due_date)
 
             return (
-              <div key={checkout.id} className={`flex items-start gap-2 md:gap-3 p-2 md:p-3 rounded-xl ${overdue ? "bg-status-danger-50 dark:bg-status-danger-900/10 border border-status-danger-200/60 dark:border-status-danger-800/30" : dueToday ? "bg-amber-50 dark:bg-amber-900/10 border border-amber-200/60 dark:border-amber-800/30" : dueSoon ? "bg-amber-50/50 dark:bg-amber-900/5 border border-amber-100 dark:border-amber-900/20" : "bg-lsc-cream dark:bg-lsc-brown/50"}`}>
-                <Book className={`w-4 h-4 md:w-5 md:h-5 mt-0.5 flex-shrink-0 ${overdue ? "text-status-danger-500 dark:text-status-danger-400" : dueToday ? "text-amber-600 dark:text-amber-400" : dueSoon ? "text-amber-500 dark:text-amber-400" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
+              <div key={checkout.id} className={`flex items-start gap-2 md:gap-3 p-2 md:p-3 rounded-xl ${overdue ? "bg-status-danger-50 dark:bg-status-danger-900/10 border border-status-danger-200/60 dark:border-status-danger-800/30" : dueToday ? "bg-status-warning-50 dark:bg-status-warning-900/10 border border-status-warning-200/60 dark:border-status-warning-800/30" : dueSoon ? "bg-status-warning-50/50 dark:bg-status-warning-900/5 border border-status-warning-100 dark:border-status-warning-900/20" : "bg-lsc-cream dark:bg-lsc-brown/50"}`}>
+                <Book className={`w-4 h-4 md:w-5 md:h-5 mt-0.5 flex-shrink-0 ${overdue ? "text-status-danger-500 dark:text-status-danger-400" : dueToday ? "text-status-warning-600 dark:text-status-warning-400" : dueSoon ? "text-status-warning-500 dark:text-status-warning-400" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={checkout.item_title || "Unknown Item"}>{checkout.item_title || "Unknown Item"}</p>
                   {checkout.item_author && <p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${checkout.item_author}`}>by {checkout.item_author}</p>}
@@ -162,21 +162,21 @@ export function CurrentCheckoutsList({
                       </>
                     ) : dueToday ? (
                       <>
-                        <span className="flex items-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+                        <span className="flex items-center gap-1 text-xs font-bold text-status-warning-700 dark:text-status-warning-300">
                           <Clock aria-hidden="true" className="w-3 h-3" />
                           Due today
                         </span>
-                        <span className="text-xs text-amber-600 dark:text-amber-400">
+                        <span className="text-xs text-status-warning-600 dark:text-status-warning-400">
                           {formatCurrency(DAILY_FINE_RATE)}/day after today
                         </span>
                       </>
                     ) : dueSoon ? (
                       <>
-                        <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                        <span className="flex items-center gap-1 text-xs text-status-warning-600 dark:text-status-warning-400">
                           <Calendar aria-hidden="true" className="w-3 h-3" />
                           Due {formatDate(checkout.due_date)}
                         </span>
-                        <span className="text-xs text-amber-500 dark:text-amber-400/80">
+                        <span className="text-xs text-status-warning-500 dark:text-status-warning-400/80">
                           {formatCurrency(DAILY_FINE_RATE)}/day after due date
                         </span>
                       </>

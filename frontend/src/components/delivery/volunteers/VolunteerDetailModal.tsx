@@ -56,7 +56,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 {volunteer.background_check_completed ? (
-                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  <CheckCircle className="w-4 h-4 text-status-success-500" />
                 ) : (
                   <XCircle className="w-4 h-4 text-status-danger-500" />
                 )}
@@ -67,7 +67,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
               </div>
               <div className="flex items-center gap-2">
                 {volunteer.training_completed ? (
-                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  <CheckCircle className="w-4 h-4 text-status-success-500" />
                 ) : (
                   <XCircle className="w-4 h-4 text-status-danger-500" />
                 )}
@@ -78,7 +78,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
               </div>
               <div className="flex items-center gap-2">
                 {volunteer.has_vehicle ? (
-                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  <CheckCircle className="w-4 h-4 text-status-success-500" />
                 ) : (
                   <XCircle className="w-4 h-4 text-status-danger-500" />
                 )}

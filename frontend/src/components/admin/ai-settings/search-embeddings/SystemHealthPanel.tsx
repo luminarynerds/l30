@@ -25,14 +25,14 @@ export function SystemHealthPanel({ expanded, onToggle }: Props) {
     <AccordionSection
       id="health"
       title="System Health"
-      icon={<Activity className="h-5 w-5 text-green-500" />}
+      icon={<Activity className="h-5 w-5 text-status-success-500" />}
       badge={
         health ? (
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
               health.semantic_search_ready
-                ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
+                ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300'
+                : 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300'
             }`}
           >
             {health.semantic_search_ready ? (
@@ -71,7 +71,7 @@ export function SystemHealthPanel({ expanded, onToggle }: Props) {
                   key={feature}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs ${
                     ready
-                      ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
+                      ? 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300'
                       : 'bg-earth-50 dark:bg-earth-700/50 text-earth-600 dark:text-earth-300'
                   }`}
                 >

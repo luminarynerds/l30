@@ -93,17 +93,17 @@ export function FollowUpQuickBook({
     return null
 
   return (
-    <Card className="border-purple-500 bg-gradient-to-r from-purple-50 to-lsc-rose/10 dark:from-purple-900/20 dark:to-lsc-rose/20">
+    <Card className="border-category-500 bg-gradient-to-r from-purple-50 to-lsc-rose/10 dark:from-purple-900/20 dark:to-lsc-rose/20">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-purple-600" />
-            <CardTitle className="text-purple-900 dark:text-purple-100">
+            <Zap className="w-5 h-5 text-category-600" />
+            <CardTitle className="text-category-900 dark:text-category-100">
               {followUp?.status === 'pending' ? 'Follow-up Recommended' : 'Quick Rebook'}
             </CardTitle>
           </div>
           {impact.interested_in_future_sessions && (
-            <Badge className="bg-green-600">Patron Interested</Badge>
+            <Badge className="bg-status-success-600">Patron Interested</Badge>
           )}
         </div>
       </CardHeader>
@@ -111,26 +111,26 @@ export function FollowUpQuickBook({
       <CardContent className="space-y-4">
         {/* Recommendation Details */}
         <div className="space-y-3">
-          <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded border border-purple-200 dark:border-purple-700">
+          <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded border border-category-200 dark:border-category-700">
             <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Why a Follow-up?
             </h4>
             <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
               {!impact.goal_achieved && (
                 <li className="flex items-center gap-2">
-                  <span className="text-purple-600">•</span>
+                  <span className="text-category-600">•</span>
                   Primary goal not yet achieved
                 </li>
               )}
               {confidenceImprovement < 2 && (
                 <li className="flex items-center gap-2">
-                  <span className="text-purple-600">•</span>
+                  <span className="text-category-600">•</span>
                   More practice recommended ({confidenceImprovement} level improvement)
                 </li>
               )}
               {impact.interested_in_future_sessions && (
                 <li className="flex items-center gap-2">
-                  <span className="text-purple-600">•</span>
+                  <span className="text-category-600">•</span>
                   Patron expressed interest in continuing
                 </li>
               )}
@@ -152,14 +152,14 @@ export function FollowUpQuickBook({
         {!showBooking ? (
           <Button
             onClick={() => setShowBooking(true)}
-            className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+            className="w-full bg-category-600 hover:bg-category-700 text-white"
             size="lg"
           >
             <Zap className="w-4 h-4 mr-2" />
             Book Follow-up Session
           </Button>
         ) : (
-          <div className="space-y-3 p-3 bg-lsc-white dark:bg-earth-800 rounded border border-purple-300 dark:border-purple-700">
+          <div className="space-y-3 p-3 bg-lsc-white dark:bg-earth-800 rounded border border-category-300 dark:border-category-700">
             <Label htmlFor="timing" className="text-sm font-semibold">
               When should the follow-up be?
             </Label>
@@ -174,7 +174,7 @@ export function FollowUpQuickBook({
               </SelectContent>
             </Select>
 
-            <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded text-sm text-purple-900 dark:text-purple-100">
+            <div className="p-3 bg-category-50 dark:bg-category-900/20 rounded text-sm text-category-900 dark:text-category-100">
               <div className="font-semibold mb-1">Session Details:</div>
               <div>Topic: {originalBooking.topic.replace(/_/g, ' ')}</div>
               <div>Duration: 1 hour</div>
@@ -185,7 +185,7 @@ export function FollowUpQuickBook({
               <Button
                 onClick={() => createFollowUpMutation.mutate()}
                 disabled={createFollowUpMutation.isPending}
-                className="flex-1 bg-green-600 hover:bg-green-700"
+                className="flex-1 bg-status-success-600 hover:bg-status-success-700"
               >
                 {createFollowUpMutation.isPending ? (
                   'Booking...'

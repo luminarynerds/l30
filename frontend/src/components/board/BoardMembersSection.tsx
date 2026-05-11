@@ -28,10 +28,10 @@ interface BoardMembersSectionProps {
 }
 
 const POSITION_COLORS: Record<string, string> = {
-  Chair: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+  Chair: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300',
   'Vice Chair': 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-  Secretary: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  Treasurer: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  Secretary: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
+  Treasurer: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   Member: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
 }
 

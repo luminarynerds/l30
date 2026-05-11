@@ -37,7 +37,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Patrons</p>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.active_enrolled_patrons}</p>
             </div>
-            <Users className="w-10 h-10 text-amber-500" />
+            <Users className="w-10 h-10 text-status-warning-500" />
           </div>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
@@ -64,7 +64,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Deliveries This Month</p>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.total_deliveries_this_month}</p>
             </div>
-            <Truck className="w-10 h-10 text-green-500" />
+            <Truck className="w-10 h-10 text-status-success-500" />
           </div>
         </div>
       </div>
@@ -92,7 +92,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center gap-3">
-            <Clock className="w-8 h-8 text-purple-500" />
+            <Clock className="w-8 h-8 text-category-500" />
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryManagement.volunteerHoursThisMonth')}</p>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.total_volunteer_hours_this_month.toFixed(1)}</p>
@@ -106,14 +106,14 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
         <div className="flex flex-wrap gap-3">
           <button
             onClick={onReviewApplications}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+            className="flex items-center gap-2 px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700"
           >
             <ClipboardList className="w-4 h-4" />
             Review Applications
           </button>
           <button
             onClick={onScheduleDelivery}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            className="flex items-center gap-2 px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700"
           >
             <Plus className="w-4 h-4" />
             Schedule Delivery
@@ -136,7 +136,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             className="flex items-center justify-between p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <Truck className="w-5 h-5 text-amber-600" />
+              <Truck className="w-5 h-5 text-status-warning-600" />
               <div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">Delivery Management</p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryManagement.dayScheduleRoutesTracking')}</p>
@@ -149,7 +149,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             className="flex items-center justify-between p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <Heart className="w-5 h-5 text-amber-600" />
+              <Heart className="w-5 h-5 text-status-warning-600" />
               <div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">Volunteer Coordination</p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Roster, schedules, hours</p>
@@ -162,7 +162,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
             className="flex items-center justify-between p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <BarChart3 className="w-5 h-5 text-amber-600" />
+              <BarChart3 className="w-5 h-5 text-status-warning-600" />
               <div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">Reports & Analytics</p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Stats, satisfaction, exports</p>

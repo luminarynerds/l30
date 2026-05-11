@@ -89,7 +89,7 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
                     {check.ssl_valid !== null && (
                       <span className={`px-2 py-0.5 rounded ${
                         check.ssl_valid
-                          ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                          ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400"
                           : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
                       }`}>
                         SSL {check.ssl_valid ? "Valid" : "Invalid"}

@@ -28,7 +28,7 @@ export function StaffSecurityTab({ alerts, onRefresh, onResolve }: Props) {
 
       {alerts.length === 0 ? (
         <div className="text-center py-12">
-          <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
+          <CheckCircle className="w-12 h-12 text-status-success-500 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffRFID.noUnresolvedSecurityAlerts')}</p>
         </div>
       ) : (

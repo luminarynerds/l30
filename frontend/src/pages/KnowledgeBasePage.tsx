@@ -145,10 +145,10 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
   const getTypeBadge = (type: string) => {
     const colors: Record<string, string> = {
-      faq: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
+      faq: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
       guide: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       policy: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
-      'how-to': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      'how-to': 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
       'read-alike': 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     }
     return colors[type] || colors.guide

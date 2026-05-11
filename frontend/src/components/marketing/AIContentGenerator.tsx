@@ -738,7 +738,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
           <div className="flex items-center justify-between px-4 py-3 bg-lsc-cream/50 dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2">
               {result.success ? (
-                <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
+                <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
               ) : (
                 <AlertCircle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
               )}
@@ -769,7 +769,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                   aria-label="Copy to clipboard"
                 >
                   {copied ? (
-                    <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
+                    <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
                   ) : (
                     <Copy className="w-4 h-4" aria-hidden="true" />
                   )}

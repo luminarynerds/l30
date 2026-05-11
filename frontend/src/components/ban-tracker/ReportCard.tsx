@@ -25,7 +25,7 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
         </div>
         {report.has_in_catalog && (
           <span
-            className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+            className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300"
             title={t('publicBanTracker.availableInOurCatalog')}
           >
             <Library className="w-3 h-3" aria-hidden="true" />
@@ -48,7 +48,7 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
         </span>
 
         {/* Reason category */}
-        <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
+        <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300">
           {formatReason(report.reason_category)}
         </span>
       </div>

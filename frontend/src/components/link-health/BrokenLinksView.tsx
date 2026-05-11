@@ -40,7 +40,7 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
       </div>
       {brokenLinks.length === 0 ? (
         <div className="p-8 text-center">
-          <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
+          <CheckCircle className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLinkHealth.noBrokenLinksFound')}</p>
         </div>
       ) : (

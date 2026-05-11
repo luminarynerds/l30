@@ -60,7 +60,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
   const isComingSoon = pathStatus !== 'published';
 
   const difficultyColors = {
-    beginner: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400",
+    beginner: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-400",
     intermediate: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300",
     advanced: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300",
   };
@@ -76,7 +76,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
             <div className="flex items-center gap-3 mb-2">
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h1>
               {isComingSoon && (
-                <span className="bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 px-3 py-1 rounded-full text-sm font-semibold">
+                <span className="bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 px-3 py-1 rounded-full text-sm font-semibold">
                   Coming Soon
                 </span>
               )}
@@ -110,14 +110,14 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           {isComingSoon && isAuthenticated && onJoinWaitlist && (
             <div className="text-right">
               {waitlistJoined ? (
-                <div className="flex items-center gap-2 text-green-700 dark:text-green-400">
+                <div className="flex items-center gap-2 text-status-success-700 dark:text-status-success-400">
                   <BellOff className="w-5 h-5" />
                   <span className="font-semibold">You'll be notified</span>
                 </div>
               ) : (
                 <button
                   onClick={onJoinWaitlist}
-                  className="inline-flex items-center gap-2 bg-amber-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-700 transition-colors"
+                  className="inline-flex items-center gap-2 bg-status-warning-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-status-warning-700 transition-colors"
                 >
                   <Bell className="w-5 h-5" />
                   Notify Me
@@ -134,7 +134,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           {isComingSoon && !isAuthenticated && (
             <Link
               to="/account"
-              className="inline-flex items-center gap-2 bg-amber-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-700 transition-colors"
+              className="inline-flex items-center gap-2 bg-status-warning-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-status-warning-700 transition-colors"
             >
               Sign In for Updates
               <ChevronRight className="w-5 h-5" />

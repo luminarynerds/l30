@@ -83,7 +83,7 @@ export default function DocumentsTab({ projectId }: { projectId: number }) {
           {documents.map((doc) => (
             <div key={doc.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
               <div className="flex items-start gap-3">
-                <FileText className="w-8 h-8 text-amber-500 flex-shrink-0" />
+                <FileText className="w-8 h-8 text-status-warning-500 flex-shrink-0" />
                 <div className="min-w-0">
                   <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={doc.title}>{doc.title}</p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{doc.document_type.replace(/_/g, ' ')}</p>
@@ -92,7 +92,7 @@ export default function DocumentsTab({ projectId }: { projectId: number }) {
               </div>
               <div className="flex items-center gap-2 mt-3">
                 <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  doc.status === 'verified' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
+                  doc.status === 'verified' ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300' :
                   doc.status === 'ocr_complete' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light' :
                   'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                 }`}>

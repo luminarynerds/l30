@@ -89,8 +89,8 @@ export default function RubricAssessPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-8 text-center">
-          <div className="w-16 h-16 bg-green-100 dark:bg-green-900/40 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
+          <div className="w-16 h-16 bg-status-success-100 dark:bg-status-success-900/40 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CheckCircle className="h-10 w-10 text-status-success-600 dark:text-status-success-400" />
           </div>
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Assessment Complete!
@@ -138,7 +138,7 @@ export default function RubricAssessPage() {
         <div
           className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg ${
             toast.type === 'success'
-              ? 'bg-green-100 text-green-800 dark:bg-green-900/80 dark:text-green-200'
+              ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/80 dark:text-status-success-200'
               : 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/80 dark:text-status-danger-200'
           }`}
         >

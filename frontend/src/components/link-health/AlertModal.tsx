@@ -66,7 +66,7 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
           {alert.status === "active" && (
             <button
               onClick={onAcknowledge}
-              className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600"
+              className="flex items-center gap-2 px-4 py-2 bg-status-warning-500 text-white rounded-lg hover:bg-status-warning-600"
             >
               <Check className="w-4 h-4" />
               Acknowledge
@@ -74,7 +74,7 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
           )}
           <button
             onClick={onResolve}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            className="flex items-center gap-2 px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700"
           >
             <CheckCircle className="w-4 h-4" />
             Resolve

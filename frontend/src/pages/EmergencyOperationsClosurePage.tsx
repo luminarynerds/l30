@@ -244,7 +244,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
                         {closure.actual_reopening && (
                           <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-green-600" />
+                            <CheckCircle2 className="w-4 h-4 text-status-success-600" />
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                               <strong>Reopened:</strong>{" "}
                               {new Date(closure.actual_reopening).toLocaleString()}
@@ -281,12 +281,12 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                         <div
                           className={`p-3 rounded border-2 flex items-center gap-3 ${
                             closure.patrons_notified
-                              ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
+                              ? "bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800"
                               : "bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800"
                           }`}
                         >
                           {closure.patrons_notified ? (
-                            <CheckCircle2 className="w-5 h-5 text-green-600" />
+                            <CheckCircle2 className="w-5 h-5 text-status-success-600" />
                           ) : (
                             <AlertCircle className="w-5 h-5 text-status-warning-600" />
                           )}
@@ -300,12 +300,12 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                         <div
                           className={`p-3 rounded border-2 flex items-center gap-3 ${
                             closure.staff_notified
-                              ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
+                              ? "bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800"
                               : "bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800"
                           }`}
                         >
                           {closure.staff_notified ? (
-                            <CheckCircle2 className="w-5 h-5 text-green-600" />
+                            <CheckCircle2 className="w-5 h-5 text-status-success-600" />
                           ) : (
                             <AlertCircle className="w-5 h-5 text-status-warning-600" />
                           )}
@@ -377,7 +377,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                             : "TBD"}
                         </p>
                       </div>
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      <CheckCircle2 className="w-5 h-5 text-status-success-600" />
                     </div>
                   </div>
                 ))}

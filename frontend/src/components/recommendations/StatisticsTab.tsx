@@ -25,8 +25,8 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
   const colorClasses = {
     orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-lsc-rose',
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
-    green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
-    purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
+    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400',
+    purple: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400',
   }
 
   return (

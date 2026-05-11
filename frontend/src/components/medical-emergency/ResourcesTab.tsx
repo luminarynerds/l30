@@ -103,7 +103,7 @@ export default function ResourcesTab({
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
         <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Home className="w-6 h-6 text-green-600" />
+          <Home className="w-6 h-6 text-status-success-600" />
           First Aid Kit Locations
         </h3>
 
@@ -114,7 +114,7 @@ export default function ResourcesTab({
         ) : firstAidKits && firstAidKits.length > 0 ? (
           <div className="space-y-2">
             {firstAidKits.map((kit: FirstAidKit) => (
-              <div key={kit.id} className="p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
+              <div key={kit.id} className="p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded border border-status-success-200 dark:border-status-success-800">
                 <div>
                   <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{kit.location_description}</p>
                   {kit.room_number && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Room: {kit.room_number}</p>}
@@ -125,7 +125,7 @@ export default function ResourcesTab({
                     </p>
                   )}
                   {kit.staff_trained && (
-                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">✓ Staff trained on this kit</p>
+                    <p className="text-xs text-status-success-700 dark:text-status-success-300 mt-1">✓ Staff trained on this kit</p>
                   )}
                 </div>
               </div>

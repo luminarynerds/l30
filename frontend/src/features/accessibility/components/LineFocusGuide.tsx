@@ -171,7 +171,7 @@ export function LineFocusGuide({
           className="fixed top-2 left-1/2 -translate-x-1/2 z-[9999] bg-black/70 text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-2"
           aria-live="polite"
         >
-          <span className="w-2 h-2 bg-amber-400 rounded-full motion-safe:animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+          <span className="w-2 h-2 bg-status-warning-400 rounded-full motion-safe:animate-pulse motion-reduce:animate-none" aria-hidden="true" />
           Keyboard mode
           <span className="text-white/60">
             (<kbd className="px-1">↑↓</kbd> move, <kbd className="px-1">Esc</kbd> exit)

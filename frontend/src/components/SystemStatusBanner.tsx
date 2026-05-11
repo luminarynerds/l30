@@ -102,15 +102,15 @@ export default function SystemStatusBanner() {
     const latest = recoveries?.recoveries?.[0]
     return (
       <div
-        className="bg-green-50 dark:bg-green-900/20 border-b border-green-200 dark:border-green-800 px-4 py-2"
+        className="bg-status-success-50 dark:bg-status-success-900/20 border-b border-status-success-200 dark:border-status-success-800 px-4 py-2"
         role="status"
         aria-live="polite"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2 text-green-800 dark:text-green-300 text-sm">
+          <div className="flex items-center gap-2 text-status-success-800 dark:text-status-success-300 text-sm">
             <CheckCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
             <span className="font-medium">We're back!</span>
-            <span className="text-green-700 dark:text-green-300">
+            <span className="text-status-success-700 dark:text-status-success-300">
               {latest
                 ? `"${latest.title}" has been resolved${
                     latest.duration_minutes
@@ -122,7 +122,7 @@ export default function SystemStatusBanner() {
           </div>
           <button
             onClick={() => setDismissed(true)}
-            className="text-green-600 hover:text-green-800 dark:text-green-300 p-1"
+            className="text-status-success-600 hover:text-status-success-800 dark:text-status-success-300 p-1"
             aria-label={t('aria.systemStatusBanner.dismissRecoveryNotification')}
           >
             <X className="w-4 h-4" />

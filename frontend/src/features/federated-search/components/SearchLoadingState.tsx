@@ -83,7 +83,7 @@ export function SearchLoadingState({
           )}
           {status === 'success' && (
             <>
-              <CheckCircle2 className="w-4 h-4 text-green-600" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 text-status-success-600" aria-hidden="true" />
               <span>Search complete</span>
             </>
           )}
@@ -131,7 +131,7 @@ export function SearchLoadingState({
         <div className="flex justify-between">
           <span>Sources:</span>
           <span>
-            <span className="text-green-600 dark:text-green-400 font-medium">{successCount}</span> completed,{' '}
+            <span className="text-status-success-600 dark:text-status-success-400 font-medium">{successCount}</span> completed,{' '}
             <span className="text-lsc-rose dark:text-lsc-rose-light font-medium">{loadingCount}</span> loading,{' '}
             <span className="text-status-danger-600 dark:text-status-danger-400 font-medium">{errorCount}</span> failed
           </span>
@@ -261,7 +261,7 @@ function getStatusColor(status: SourceSearchStatus['status']): {
     case 'loading':
       return { icon: 'text-earth-600', text: 'text-lsc-rose dark:text-lsc-rose-light' }
     case 'success':
-      return { icon: 'text-green-600', text: 'text-green-600 dark:text-green-400' }
+      return { icon: 'text-status-success-600', text: 'text-status-success-600 dark:text-status-success-400' }
     case 'error':
       return { icon: 'text-status-danger-600', text: 'text-status-danger-600 dark:text-status-danger-400' }
     case 'cancelled':

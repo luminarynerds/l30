@@ -148,7 +148,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <h3 className="font-serif font-bold text-lg mb-3 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-green-600" />
+              <FileText className="w-5 h-5 text-status-success-600" />
               Recovery Planning (After Assessment)
             </h3>
             <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 list-disc list-inside">

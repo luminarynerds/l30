@@ -143,13 +143,13 @@ export default function FinancialReportsPage(): React.ReactElement {
       </button>
     }>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-green-500">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-status-success-500">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium">Total Revenue</p>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${totalRevenue.toLocaleString()}</p>
             </div>
-            <TrendingUp className="w-12 h-12 text-green-500 opacity-20" />
+            <TrendingUp className="w-12 h-12 text-status-success-500 opacity-20" />
           </div>
         </div>
 

@@ -28,10 +28,10 @@ const positionLabels: Record<string, string> = {
 }
 
 const positionBadgeColors: Record<string, string> = {
-  president: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+  president: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300',
   vice_president: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-  secretary: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  treasurer: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  secretary: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
+  treasurer: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   member: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
 }
 

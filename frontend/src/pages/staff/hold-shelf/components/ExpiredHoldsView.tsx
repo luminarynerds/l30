@@ -113,7 +113,7 @@ export function ExpiredHoldsSectionView({
                     <button
                       onClick={() => onRequeue(item.hold_id)}
                       disabled={processingHoldId === item.hold_id}
-                      className="flex items-center gap-1 px-2 py-1 text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded hover:bg-amber-100 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1 px-2 py-1 text-xs bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300 rounded hover:bg-status-warning-100 transition-colors disabled:opacity-50"
                       title="Re-queue to end of hold queue"
                     >
                       <RotateCcw className="h-3 w-3" />

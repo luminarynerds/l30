@@ -187,12 +187,12 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
               <div className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">{totalItems}</div>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-success-200 dark:border-status-success-800 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-serif font-semibold text-green-900 dark:text-green-200">Salvaged</h3>
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
+                <h3 className="font-serif font-semibold text-status-success-900 dark:text-status-success-200">Salvaged</h3>
+                <CheckCircle2 className="w-5 h-5 text-status-success-600" />
               </div>
-              <div className="text-3xl font-bold text-green-600">{totalSalvaged}</div>
+              <div className="text-3xl font-bold text-status-success-600">{totalSalvaged}</div>
             </div>
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-danger-200 dark:border-status-danger-800 p-6">
@@ -203,12 +203,12 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
               <div className="text-3xl font-bold text-status-danger-600">{totalLost}</div>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-purple-200 dark:border-purple-800 p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-category-200 dark:border-category-800 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-serif font-semibold text-purple-900 dark:text-purple-200">Salvage Rate</h3>
-                <TrendingUp className="w-5 h-5 text-purple-600" />
+                <h3 className="font-serif font-semibold text-category-900 dark:text-category-200">Salvage Rate</h3>
+                <TrendingUp className="w-5 h-5 text-category-600" />
               </div>
-              <div className="text-3xl font-bold text-purple-600">{salvageRate}%</div>
+              <div className="text-3xl font-bold text-category-600">{salvageRate}%</div>
             </div>
           </div>
         )}
@@ -305,9 +305,9 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
 
                   {/* Item Status Summary */}
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded text-center">
-                      <div className="text-2xl font-bold text-green-600">{project.items_salvaged}</div>
-                      <div className="text-xs text-green-800 dark:text-green-300 font-semibold">Salvaged</div>
+                    <div className="p-3 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded text-center">
+                      <div className="text-2xl font-bold text-status-success-600">{project.items_salvaged}</div>
+                      <div className="text-xs text-status-success-800 dark:text-status-success-300 font-semibold">Salvaged</div>
                     </div>
                     <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded text-center">
                       <div className="text-2xl font-bold text-status-danger-600">{project.items_lost}</div>

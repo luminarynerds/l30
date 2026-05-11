@@ -74,9 +74,9 @@ export default function VotingDetailModal({
                 noVotes
                   ? 'bg-earth-100 dark:bg-earth-900/30'
                   : isTie
-                  ? 'bg-amber-100 dark:bg-amber-900/30'
+                  ? 'bg-status-warning-100 dark:bg-status-warning-900/30'
                   : passed
-                  ? 'bg-green-100 dark:bg-green-900/30'
+                  ? 'bg-status-success-100 dark:bg-status-success-900/30'
                   : 'bg-status-danger-100 dark:bg-status-danger-900/30'
               }`}
             >
@@ -84,9 +84,9 @@ export default function VotingDetailModal({
                 {noVotes ? (
                   <MinusCircle className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                 ) : isTie ? (
-                  <MinusCircle className="w-5 h-5 text-amber-700 dark:text-amber-300" />
+                  <MinusCircle className="w-5 h-5 text-status-warning-700 dark:text-status-warning-300" />
                 ) : passed ? (
-                  <CheckCircle className="w-5 h-5 text-green-700 dark:text-green-300" />
+                  <CheckCircle className="w-5 h-5 text-status-success-700 dark:text-status-success-300" />
                 ) : (
                   <XCircle className="w-5 h-5 text-status-danger-700 dark:text-status-danger-300" />
                 )}
@@ -95,9 +95,9 @@ export default function VotingDetailModal({
                     noVotes
                       ? 'text-earth-600 dark:text-earth-300'
                       : isTie
-                      ? 'text-amber-800 dark:text-amber-200'
+                      ? 'text-status-warning-800 dark:text-status-warning-200'
                       : passed
-                      ? 'text-green-800 dark:text-green-200'
+                      ? 'text-status-success-800 dark:text-status-success-200'
                       : 'text-status-danger-800 dark:text-status-danger-200'
                   }`}
                 >
@@ -109,9 +109,9 @@ export default function VotingDetailModal({
                   noVotes
                     ? 'text-earth-500 dark:text-earth-400'
                     : isTie
-                    ? 'text-amber-700 dark:text-amber-300'
+                    ? 'text-status-warning-700 dark:text-status-warning-300'
                     : passed
-                    ? 'text-green-700 dark:text-green-300'
+                    ? 'text-status-success-700 dark:text-status-success-300'
                     : 'text-status-danger-700 dark:text-status-danger-300'
                 }`}
               >
@@ -127,7 +127,7 @@ export default function VotingDetailModal({
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                <span className="text-sm font-medium text-status-success-700 dark:text-status-success-300">
                   For ({vote.votes_for || 0})
                 </span>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -136,7 +136,7 @@ export default function VotingDetailModal({
               </div>
               <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-3">
                 <div
-                  className="bg-green-600 h-3 rounded-full transition-all"
+                  className="bg-status-success-600 h-3 rounded-full transition-all"
                   style={{ width: `${forPercent}%` }}
                 />
               </div>
@@ -161,7 +161,7 @@ export default function VotingDetailModal({
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
+                <span className="text-sm font-medium text-status-warning-700 dark:text-status-warning-300">
                   Abstain ({vote.votes_abstain || 0})
                 </span>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -170,7 +170,7 @@ export default function VotingDetailModal({
               </div>
               <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-3">
                 <div
-                  className="bg-amber-600 h-3 rounded-full transition-all"
+                  className="bg-status-warning-600 h-3 rounded-full transition-all"
                   style={{ width: `${abstainPercent}%` }}
                 />
               </div>
@@ -227,9 +227,9 @@ function getStatusColor(status: string) {
     case 'open':
       return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
     case 'closed':
-      return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+      return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
     case 'pending':
-      return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+      return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
     default:
       return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
   }

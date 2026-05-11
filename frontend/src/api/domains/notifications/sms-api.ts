@@ -706,7 +706,7 @@ export function getSMSDeliveryStatusColor(status: SMSDeliveryStatus): string {
     case 'sent':
       return 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400'
     case 'delivered':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
     case 'failed':
     case 'undelivered':
       return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'

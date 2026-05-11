@@ -201,7 +201,7 @@ export default function IndieMyBorrowsPage() {
                           {overdue ? (
                             <span className="text-status-danger-600 dark:text-status-danger-400 font-medium">Overdue by {Math.abs(days)} day{Math.abs(days) !== 1 ? 's' : ''}</span>
                           ) : urgent ? (
-                            <span className="text-amber-600 dark:text-amber-400 font-medium">Due in {days} day{days !== 1 ? 's' : ''}</span>
+                            <span className="text-status-warning-600 dark:text-status-warning-400 font-medium">Due in {days} day{days !== 1 ? 's' : ''}</span>
                           ) : (
                             <span>{days} day{days !== 1 ? 's' : ''} left</span>
                           )}
@@ -380,7 +380,7 @@ export default function IndieMyBorrowsPage() {
                             {Array.from({ length: 5 }, (_, i) => (
                               <Star
                                 key={i}
-                                className={`h-3 w-3 ${i < b.rating! ? 'text-amber-500 fill-amber-500' : 'text-earth-300 dark:text-earth-600'}`}
+                                className={`h-3 w-3 ${i < b.rating! ? 'text-status-warning-500 fill-amber-500' : 'text-earth-300 dark:text-earth-600'}`}
                               />
                             ))}
                           </span>

@@ -180,7 +180,7 @@ export default function AdminCuratedShelvesPage() {
                         className="flex-1 px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream"
                         autoFocus
                       />
-                      <button onClick={() => updateMutation.mutate({ id: shelf.id, data: { title: editTitle } })} className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded"><Check className="w-4 h-4" /></button>
+                      <button onClick={() => updateMutation.mutate({ id: shelf.id, data: { title: editTitle } })} className="p-1 text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded"><Check className="w-4 h-4" /></button>
                       <button onClick={() => setEditingId(null)} className="p-1 text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700 rounded"><X className="w-4 h-4" /></button>
                     </div>
                   ) : (
@@ -195,7 +195,7 @@ export default function AdminCuratedShelvesPage() {
                       onClick={() => updateMutation.mutate({ id: shelf.id, data: { is_active: !shelf.is_active } })}
                       className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-colors ${
                         shelf.is_active
-                          ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 hover:bg-green-200'
+                          ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400 hover:bg-status-success-200'
                           : 'bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-400 hover:bg-earth-200'
                       }`}
                       title={shelf.is_active ? 'Click to hide from catalog' : 'Click to show on catalog'}

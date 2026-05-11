@@ -98,7 +98,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
             </label>
             <input type="range" min={0} max={2} value={formData.priority}
               onChange={e => setFormData(p => ({ ...p, priority: Number(e.target.value) }))}
-              className="w-full accent-amber-500" />
+              className="w-full accent-status-warning-500" />
           </div>
           <div>
             <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Sources</label>
@@ -107,14 +107,14 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm" />
           </div>
           <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
-            <input type="checkbox" checked={formData.is_pinned} onChange={e => setFormData(p => ({ ...p, is_pinned: e.target.checked }))} className="rounded accent-amber-500" />
+            <input type="checkbox" checked={formData.is_pinned} onChange={e => setFormData(p => ({ ...p, is_pinned: e.target.checked }))} className="rounded accent-status-warning-500" />
             Pin this note to the top
           </label>
         </div>
         <div className="flex justify-end gap-3 mt-6">
           <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.title.trim() || !formData.content.trim() || saving}
-            className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
+            className="px-5 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 disabled:opacity-50 font-medium">
             {saving ? 'Saving...' : 'Save Note'}
           </button>
         </div>
@@ -176,10 +176,10 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
 
   const noteTypeIcons: Record<string, React.ReactNode> = {
     observation: <Eye className="w-4 h-4 text-earth-600" />,
-    hypothesis: <Lightbulb className="w-4 h-4 text-amber-500" />,
+    hypothesis: <Lightbulb className="w-4 h-4 text-status-warning-500" />,
     brick_wall: <AlertTriangle className="w-4 h-4 text-status-danger-500" />,
-    breakthrough: <Star className="w-4 h-4 text-green-500" />,
-    question: <Search className="w-4 h-4 text-purple-500" />,
+    breakthrough: <Star className="w-4 h-4 text-status-success-500" />,
+    question: <Search className="w-4 h-4 text-category-500" />,
     todo: <Check className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />,
   }
 
@@ -211,14 +211,14 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
         <div>
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Research Notes</h2>
           {unresolvedCount > 0 && (
-            <p className="text-sm text-amber-600 dark:text-amber-400 mt-0.5">
+            <p className="text-sm text-status-warning-600 dark:text-status-warning-400 mt-0.5">
               {unresolvedCount} unresolved note{unresolvedCount !== 1 ? 's' : ''}
             </p>
           )}
         </div>
         <button
           onClick={() => setShowAddNote(true)}
-          className="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm"
+          className="flex items-center gap-2 px-3 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 text-sm"
         >
           <Plus className="w-4 h-4" />
           Add Note
@@ -246,7 +246,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
           ))}
         </select>
         <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
-          <input type="checkbox" checked={unresolvedOnly} onChange={e => setUnresolvedOnly(e.target.checked)} className="rounded accent-amber-500" />
+          <input type="checkbox" checked={unresolvedOnly} onChange={e => setUnresolvedOnly(e.target.checked)} className="rounded accent-status-warning-500" />
           Unresolved only
         </label>
       </div>
@@ -260,7 +260,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
               : 'No notes match your current filters.'}
           </p>
           {notes.length === 0 && (
-            <button onClick={() => setShowAddNote(true)} className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700">
+            <button onClick={() => setShowAddNote(true)} className="px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700">
               Add First Note
             </button>
           )}
@@ -269,7 +269,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
         <div className="space-y-3">
           {filteredNotes.map((note) => (
             <div key={note.id} className={`bg-lsc-white dark:bg-earth-800 rounded-lg border-l-4 border border-lsc-border dark:border-earth-700 p-4 ${
-              note.is_pinned ? 'border-l-amber-400 !border-amber-200 dark:border-amber-800 dark:!border-amber-800' : (noteTypeColors[note.note_type] || 'border-l-earth-400')
+              note.is_pinned ? 'border-l-amber-400 !border-status-warning-200 dark:border-status-warning-800 dark:!border-status-warning-800' : (noteTypeColors[note.note_type] || 'border-l-earth-400')
             } ${note.is_resolved ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">
@@ -280,12 +280,12 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                     <h4 className={`font-medium text-sm ${note.is_resolved ? 'line-through text-earth-600' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                       {note.title}
                     </h4>
-                    {note.is_pinned && <Star className="w-3 h-3 text-amber-500" />}
-                    {note.is_resolved && <span className="text-xs px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Resolved</span>}
+                    {note.is_pinned && <Star className="w-3 h-3 text-status-warning-500" />}
+                    {note.is_resolved && <span className="text-xs px-1.5 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded-full">Resolved</span>}
                     {note.priority > 0 && (
                       <span className={`text-xs px-1.5 py-0.5 rounded-full ${
                         note.priority >= 2 ? 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300' :
-                        note.priority >= 1 ? 'bg-amber-100 text-amber-700' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
+                        note.priority >= 1 ? 'bg-status-warning-100 text-status-warning-700' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}>
                         {['Low', 'Medium', 'High'][note.priority]} priority
                       </span>
@@ -300,14 +300,14 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                 <div className="flex gap-1 flex-shrink-0">
                   <button
                     onClick={() => handleToggleResolved(note)}
-                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_resolved ? 'text-green-500' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_resolved ? 'text-status-success-500' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                     title={note.is_resolved ? 'Mark unresolved' : 'Mark resolved'}
                   >
                     {note.is_resolved ? <CheckCircle className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
                   </button>
                   <button
                     onClick={() => handleTogglePinned(note)}
-                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_pinned ? 'text-amber-500' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_pinned ? 'text-status-warning-500' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                     title={note.is_pinned ? 'Unpin' : 'Pin note'}
                   >
                     <Star className="w-4 h-4" />

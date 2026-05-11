@@ -53,7 +53,7 @@ export default function WiFiPage() {
               className="p-2 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-lg transition"
             >
               {copied === 'Network Name' ? (
-                <Check className="w-5 h-5 text-green-600" />
+                <Check className="w-5 h-5 text-status-success-600" />
               ) : (
                 <Copy className="w-5 h-5 text-lsc-rose" />
               )}
@@ -84,7 +84,7 @@ export default function WiFiPage() {
                 className="p-2 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-lg transition"
               >
                 {copied === 'Password' ? (
-                  <Check className="w-5 h-5 text-green-600" />
+                  <Check className="w-5 h-5 text-status-success-600" />
                 ) : (
                   <Copy className="w-5 h-5 text-lsc-rose" />
                 )}

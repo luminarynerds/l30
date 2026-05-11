@@ -66,7 +66,7 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active</p>
-          <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+          <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
             {subscribers.filter((s) => s.status === 'active').length}
           </p>
         </div>

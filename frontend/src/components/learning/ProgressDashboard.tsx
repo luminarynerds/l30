@@ -69,7 +69,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
           <CardTitle className="flex items-center justify-between">
             <span>{progress.course_title}</span>
             {allCompleted && (
-              <span className="text-sm font-normal text-green-600 flex items-center gap-1">
+              <span className="text-sm font-normal text-status-success-600 flex items-center gap-1">
                 <CheckCircle className="w-4 h-4" />
                 Complete
               </span>
@@ -87,7 +87,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
 
           <div className="grid grid-cols-3 gap-4 mt-4">
             <div className="text-center">
-              <p className="text-2xl font-bold text-green-600">{progress.completed_lessons}</p>
+              <p className="text-2xl font-bold text-status-success-600">{progress.completed_lessons}</p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Completed</p>
             </div>
             <div className="text-center">
@@ -126,15 +126,15 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
       )}
 
       {allCompleted && (
-        <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20">
+        <Card className="border-status-success-200 dark:border-status-success-800 bg-status-success-50 dark:bg-status-success-900/20">
           <CardHeader>
-            <CardTitle className="text-green-900 dark:text-green-300">Course Complete!</CardTitle>
+            <CardTitle className="text-status-success-900 dark:text-status-success-300">Course Complete!</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-green-800 dark:text-green-300 mb-4">
+            <p className="text-sm text-status-success-800 dark:text-status-success-300 mb-4">
               You have successfully completed all lessons. You can now download your certificate.
             </p>
-            <Button className="w-full bg-green-600 hover:bg-green-700">
+            <Button className="w-full bg-status-success-600 hover:bg-status-success-700">
               Download Certificate
             </Button>
           </CardContent>
@@ -157,7 +157,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
             </div>
             <div className="flex justify-between">
               <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Status</span>
-              <span className={`font-semibold ${allCompleted ? 'text-green-600' : 'text-lsc-rose dark:text-lsc-rose-light'}`}>
+              <span className={`font-semibold ${allCompleted ? 'text-status-success-600' : 'text-lsc-rose dark:text-lsc-rose-light'}`}>
                 {allCompleted ? 'Completed' : 'In Progress'}
               </span>
             </div>

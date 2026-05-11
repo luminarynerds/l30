@@ -125,7 +125,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
 
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
-      active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      active: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
       inactive: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       closed: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
     }
@@ -137,7 +137,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
     if (pct >= 90) return 'bg-status-danger-500'
     if (pct >= 75) return 'bg-status-warning-500'
     if (pct >= 50) return 'bg-status-warning-500'
-    return 'bg-green-500'
+    return 'bg-status-success-500'
   }
 
   // Calculate totals
@@ -226,10 +226,10 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Available</p>
-                <p className="text-2xl font-bold text-green-600 dark:text-green-400">${totals.current.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">${totals.current.toLocaleString()}</p>
               </div>
-              <div className="p-3 rounded-full bg-green-100 dark:bg-green-900/30">
-                <DollarSign className="w-6 h-6 text-green-600 dark:text-green-400" />
+              <div className="p-3 rounded-full bg-status-success-100 dark:bg-status-success-900/30">
+                <DollarSign className="w-6 h-6 text-status-success-600 dark:text-status-success-400" />
               </div>
             </div>
           </div>
@@ -250,8 +250,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Spent</p>
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">${totals.spent.toLocaleString()}</p>
               </div>
-              <div className="p-3 rounded-full bg-purple-100 dark:bg-purple-900/30">
-                <TrendingUp className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+              <div className="p-3 rounded-full bg-category-100 dark:bg-category-900/30">
+                <TrendingUp className="w-6 h-6 text-category-600 dark:text-category-400" />
               </div>
             </div>
           </div>
@@ -296,7 +296,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         </td>
                         <td className="py-3 px-4 font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{fund.code}</td>
                         <td className="py-3 px-4 text-right text-lsc-dark dark:text-lsc-cream">${Number(fund.allocated_amount).toLocaleString()}</td>
-                        <td className="py-3 px-4 text-right text-green-600 dark:text-green-400">${Number(fund.available_amount).toLocaleString()}</td>
+                        <td className="py-3 px-4 text-right text-status-success-600 dark:text-status-success-400">${Number(fund.available_amount).toLocaleString()}</td>
                         <td className="py-3 px-4 text-right text-status-warning-600 dark:text-status-warning-400">${Number(fund.encumbered_amount).toLocaleString()}</td>
                         <td className="py-3 px-4 text-right text-lsc-dark dark:text-lsc-cream">${Number(fund.spent_amount).toLocaleString()}</td>
                         <td className="py-3 px-4">

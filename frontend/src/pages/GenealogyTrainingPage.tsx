@@ -41,8 +41,8 @@ function CourseCard({
   isEnrolling: boolean
 }) {
   const difficultyColors = {
-    beginner: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
-    intermediate: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
+    beginner: 'text-status-success-600 dark:text-status-success-400 bg-status-success-50 dark:bg-status-success-900/20',
+    intermediate: 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20',
     advanced: 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
   }
 
@@ -116,7 +116,7 @@ function CourseCard({
                 {parsedModules.map((module: { title: string; duration: string; description: string; key_topics?: string[] }, idx: number) => (
                   <div key={idx} className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
                     <div className="flex items-start gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                      <CheckCircle2 className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                       <div className="flex-1">
                         <h5 className="font-medium text-lsc-dark dark:text-lsc-cream">
                           {module.title}

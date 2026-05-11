@@ -66,7 +66,7 @@ export function DocumentCard({ doc, onView, onOCR, ocrLoading }: DocumentCardPro
           <div className="flex items-center gap-2">
             <div className="flex-1 h-1 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
               <div
-                className="h-full bg-green-500 rounded-full"
+                className="h-full bg-status-success-500 rounded-full"
                 style={{ width: `${doc.ocr_confidence * 100}%` }}
               />
             </div>

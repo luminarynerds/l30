@@ -269,7 +269,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
                               <button
                                 onClick={() => sendMutation.mutate(campaign.id)}
                                 disabled={sendMutation.isPending}
-                                className="p-2 text-green-600 dark:text-green-400 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors disabled:opacity-50"
+                                className="p-2 text-status-success-600 dark:text-status-success-400 hover:bg-status-success-100 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/30 rounded-lg transition-colors disabled:opacity-50"
                                 title="Send campaign"
                               >
                                 <Send className="w-4 h-4" />

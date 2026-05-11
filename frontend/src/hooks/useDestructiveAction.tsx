@@ -135,7 +135,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
                   config.type === 'destructive'
                     ? 'bg-status-danger-600'
                     : config.type === 'important'
-                      ? 'bg-amber-600'
+                      ? 'bg-status-warning-600'
                       : 'bg-lsc-dark'
                 } text-white`}
               >

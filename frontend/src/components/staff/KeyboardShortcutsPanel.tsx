@@ -147,9 +147,9 @@ export default function KeyboardShortcutsPanel({
 
       {/* Conflict warning */}
       {conflict && (
-        <div className="flex items-start gap-2 p-3 mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
-          <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" aria-hidden="true" />
-          <p className="text-sm text-amber-800 dark:text-amber-200">
+        <div className="flex items-start gap-2 p-3 mb-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700 rounded-lg">
+          <AlertTriangle className="w-4 h-4 text-status-warning-500 mt-0.5 flex-shrink-0" aria-hidden="true" />
+          <p className="text-sm text-status-warning-800 dark:text-status-warning-200">
             Key conflict detected. The bindings for <strong>{bindings[conflict.action].description}</strong> and <strong>{bindings[conflict.with].description}</strong> have been swapped.
           </p>
         </div>
@@ -180,7 +180,7 @@ export default function KeyboardShortcutsPanel({
         {/* Actions (customizable) */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Zap className="w-4 h-4 text-amber-500 dark:text-amber-400" aria-hidden="true" />
+            <Zap className="w-4 h-4 text-status-warning-500 dark:text-status-warning-400" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
               Actions
             </h3>
@@ -193,7 +193,7 @@ export default function KeyboardShortcutsPanel({
         {/* General (customizable) */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Settings className="w-4 h-4 text-green-500 dark:text-green-400" aria-hidden="true" />
+            <Settings className="w-4 h-4 text-status-success-500 dark:text-status-success-400" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
               General
             </h3>

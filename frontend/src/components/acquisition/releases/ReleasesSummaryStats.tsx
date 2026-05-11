@@ -29,12 +29,12 @@ export default function ReleasesSummaryStats({ total, thisWeek, thisMonth, highD
         </div>
         <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light mt-1">{thisWeek}</p>
       </div>
-      <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4">
-        <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
+      <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-xl p-4">
+        <div className="flex items-center gap-2 text-sm text-status-success-600 dark:text-status-success-400">
           <Calendar aria-hidden="true" className="w-4 h-4" />
           This Month
         </div>
-        <p className="text-2xl font-bold text-green-700 dark:text-green-300 mt-1">{thisMonth}</p>
+        <p className="text-2xl font-bold text-status-success-700 dark:text-status-success-300 mt-1">{thisMonth}</p>
       </div>
       <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl p-4">
         <div className="flex items-center gap-2 text-sm text-lsc-rose">

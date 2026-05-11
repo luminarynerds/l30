@@ -94,7 +94,7 @@ export default function BannedBooksPage() {
     switch (outcome) {
       case 'retained':
       case 'retained_with_changes':
-        return <CheckCircle className="w-5 h-5 text-green-600" />
+        return <CheckCircle className="w-5 h-5 text-status-success-600" />
       case 'removed':
         return <XCircle className="w-5 h-5 text-status-danger-600" />
       case 'restricted':
@@ -110,7 +110,7 @@ export default function BannedBooksPage() {
     switch (outcome) {
       case 'retained':
       case 'retained_with_changes':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+        return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
       case 'removed':
         return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
       case 'restricted':
@@ -191,7 +191,7 @@ export default function BannedBooksPage() {
               </div>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
-              <div className="text-3xl font-bold text-green-600 dark:text-green-400">
+              <div className="text-3xl font-bold text-status-success-600 dark:text-status-success-400">
                 {stats.resolved_this_year}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -199,7 +199,7 @@ export default function BannedBooksPage() {
               </div>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
-              <div className="text-3xl font-bold text-green-600 dark:text-green-400">
+              <div className="text-3xl font-bold text-status-success-600 dark:text-status-success-400">
                 {stats.outcomes?.RETAINED || 0}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -377,7 +377,7 @@ export default function BannedBooksPage() {
                   <div className="text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <div>{new Date(challenge.date_received).toLocaleDateString()}</div>
                     {challenge.date_resolved && (
-                      <div className="text-green-600 dark:text-green-400">
+                      <div className="text-status-success-600 dark:text-status-success-400">
                         Resolved {new Date(challenge.date_resolved).toLocaleDateString()}
                       </div>
                     )}
@@ -637,8 +637,8 @@ export default function BannedBooksPage() {
             to="/advocacy"
             className="group flex items-center gap-4 p-5 bg-lsc-white/60 dark:bg-lsc-dark/40 rounded-xl border border-lsc-brown/10 dark:border-lsc-cream/10 hover:border-lsc-rose/30 dark:hover:border-lsc-rose/30 transition-all hover:shadow-md"
           >
-            <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-              <Megaphone className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+            <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-status-warning-100 dark:bg-status-warning-900/30 flex items-center justify-center">
+              <Megaphone className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" />
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">

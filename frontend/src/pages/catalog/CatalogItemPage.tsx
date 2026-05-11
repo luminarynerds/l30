@@ -73,7 +73,7 @@ function HoldQueueInfo({ itemId, status }: { itemId: number; status: string }) {
   }, [itemId, status])
 
   if (!info || info.queue_size === 0) {
-    return <p className="text-xs text-green-600 dark:text-green-400 mt-1">No wait -- you would be first in line!</p>
+    return <p className="text-xs text-status-success-600 dark:text-status-success-400 mt-1">No wait -- you would be first in line!</p>
   }
 
   const weeks = Math.ceil(info.estimated_wait_days / 7)
@@ -447,7 +447,7 @@ export default function CatalogItemPage(): React.ReactElement {
                   className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-rose transition-colors"
                 >
                   {alt.label}
-                  {alt.status === 'available' && <CircleCheck className="w-3 h-3 text-green-600 dark:text-green-400" aria-hidden="true" />}
+                  {alt.status === 'available' && <CircleCheck className="w-3 h-3 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />}
                 </Link>
               ))}
             </div>
@@ -534,7 +534,7 @@ export default function CatalogItemPage(): React.ReactElement {
           <div className="px-6 md:px-8 pb-4">
             <details className="group">
               <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream select-none">
-                <AlertTriangle className="w-4 h-4 text-amber-500" aria-hidden="true" />
+                <AlertTriangle className="w-4 h-4 text-status-warning-500" aria-hidden="true" />
                 Content notes
                 <ChevronDown className="w-3 h-3 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
@@ -766,8 +766,8 @@ export default function CatalogItemPage(): React.ReactElement {
       {/* Related items for withdrawn/restricted items */}
       {isWithdrawnOrRestricted && relatedItems.length > 0 && (
         <div className="space-y-4">
-          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 md:p-6">
-            <p className="text-sm text-amber-800 dark:text-amber-200">
+          <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4 md:p-6">
+            <p className="text-sm text-status-warning-800 dark:text-status-warning-200">
               {item.status === 'withdrawn'
                 ? t('catalog.relatedItems.withdrawnMessage')
                 : t('catalog.relatedItems.restrictedMessage')}
@@ -798,7 +798,7 @@ export default function CatalogItemPage(): React.ReactElement {
               <Link
                 key={m.slug}
                 to={`/catalog/mood/${m.slug}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 hover:border-lsc-rose/50 hover:text-lsc-rose transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border border-category-200 dark:border-category-800 bg-category-50 dark:bg-category-900/20 text-category-700 dark:text-category-300 hover:border-lsc-rose/50 hover:text-lsc-rose transition-colors"
               >
                 <MoodIcon name={
                   m.slug === 'quiet' ? 'CloudSun' :
@@ -885,8 +885,8 @@ export default function CatalogItemPage(): React.ReactElement {
               <span className={clsx(
                 'text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0',
                 item.status === 'available'
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
-                  : 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
+                  ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200'
+                  : 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200'
               )}>
                 {item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}
               </span>

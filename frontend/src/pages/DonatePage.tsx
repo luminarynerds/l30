@@ -179,11 +179,11 @@ export default function DonatePage(): React.ReactElement {
             </p>
             <div className="flex flex-wrap gap-4 text-sm">
               <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
                 <span>100% stays local</span>
               </div>
               <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
                 <span>Immediate impact</span>
               </div>
             </div>
@@ -239,7 +239,7 @@ export default function DonatePage(): React.ReactElement {
               <ul className="space-y-2">
                 {tier.benefits.map((benefit, index) => (
                   <li key={index} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                    <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
                     <span>{benefit}</span>
                   </li>
                 ))}
@@ -343,7 +343,7 @@ export default function DonatePage(): React.ReactElement {
 
       {/* Tax Notice */}
       <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center flex items-center justify-center gap-2 py-4">
-        <Shield aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" />
+        <Shield aria-hidden="true" className="w-4 h-4 text-status-success-600 dark:text-status-success-400 flex-shrink-0" />
         All donations are tax-deductible to the full extent of the law. You&apos;ll receive a written acknowledgment for your records.
       </p>
 
@@ -440,10 +440,10 @@ export default function DonatePage(): React.ReactElement {
         </div>
 
         {/* Indie Vault Callout */}
-        <div className="mt-6 bg-gradient-to-r from-amber-50 to-lsc-cream dark:from-amber-900/20 dark:to-earth-700 rounded-xl p-5 border border-amber-200 dark:border-amber-800">
+        <div className="mt-6 bg-gradient-to-r from-amber-50 to-lsc-cream dark:from-amber-900/20 dark:to-earth-700 rounded-xl p-5 border border-status-warning-200 dark:border-status-warning-800">
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-              <Feather aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <div className="w-10 h-10 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 flex items-center justify-center flex-shrink-0">
+              <Feather aria-hidden="true" className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />
             </div>
             <div>
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('donate.giftAnIndieVaultAccess')}</h3>

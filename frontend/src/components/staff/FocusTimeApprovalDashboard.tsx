@@ -151,7 +151,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
         <Card>
           <CardContent className="pt-6">
             <div className="text-center py-8">
-              <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-2" />
+              <CheckCircle2 className="w-12 h-12 text-status-success-600 mx-auto mb-2" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.focusTimeApprovalDashboard.noPendingFocusTimeApprovals')}</p>
             </div>
           </CardContent>
@@ -224,7 +224,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
                     <div className="flex gap-2 pt-2">
                       <Button
                         onClick={() => handleOpenApprovalModal(approval, 'approve')}
-                        className="bg-green-600 hover:bg-green-700 flex-1"
+                        className="bg-status-success-600 hover:bg-status-success-700 flex-1"
                       >
                         <CheckCircle2 className="w-4 h-4 mr-2" />
                         Approve
@@ -305,7 +305,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
               <Button
                 onClick={handleSubmitDecision}
                 disabled={approveMutation.isPending}
-                className="bg-green-600 hover:bg-green-700 flex-1"
+                className="bg-status-success-600 hover:bg-status-success-700 flex-1"
               >
                 {approveMutation.isPending ? (
                   <>

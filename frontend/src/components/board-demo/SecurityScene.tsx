@@ -33,17 +33,17 @@ export function SecurityScene() {
         <div className="bg-earth-900 dark:bg-earth-950 rounded-xl p-6 font-mono text-sm border-2 border-earth-700">
           <div className="text-earth-600 mb-3"># Privacy Ledger - What gets logged when patron data is accessed:</div>
           <div className="space-y-2">
-            <div className="text-green-400">
+            <div className="text-status-success-400">
               <span className="text-earth-600">2026-02-27 09:14:22</span> {t('boardDemo.staffLookupPatronIdBy')} <span className="text-earth-600">[ROUTINE]</span>
             </div>
             <div className="text-status-warning-400">
               <span className="text-earth-600">2026-02-27 09:30:01</span> {t('boardDemo.adminExportTypeQuotReading')} <span className="text-status-danger-400">[REQUIRES_CONSENT]</span> status=BLOCKED
             </div>
-            <div className="text-green-400">
+            <div className="text-status-success-400">
               <span className="text-earth-600">2026-02-27 09:30:15</span> PATRON_CONSENT patron_id=4821 grant=&quot;reading_history_export&quot; expires=2026-03-27
             </div>
-            <div className="text-green-400">
-              <span className="text-earth-600">2026-02-27 09:30:16</span> {t('boardDemo.adminExportTypeQuotReading2')} <span className="text-green-400">[AUTHORIZED]</span> status=OK
+            <div className="text-status-success-400">
+              <span className="text-earth-600">2026-02-27 09:30:16</span> {t('boardDemo.adminExportTypeQuotReading2')} <span className="text-status-success-400">[AUTHORIZED]</span> status=OK
             </div>
           </div>
         </div>

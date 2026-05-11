@@ -79,11 +79,11 @@ function StatCard({
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    active: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     pending_background: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     pending_training: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
     inactive: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-800/30 dark:text-lsc-cream/70',
-    on_leave: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+    on_leave: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
     suspended: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     terminated: 'bg-status-danger-200 text-status-danger-900 dark:bg-status-danger-900/50 dark:text-status-danger-300',
   }
@@ -194,7 +194,7 @@ function ApplicationsTab() {
                   <div className="flex items-center justify-end gap-2">
                     <button
                       onClick={() => setApproveTarget(app)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-status-success-600 text-white hover:bg-status-success-700 transition-colors"
                     >
                       <CheckCircle className="w-3.5 h-3.5" />
                       Approve
@@ -372,7 +372,7 @@ export default function StaffVolunteerManagementPage(): React.ReactElement {
           title="Active Volunteers"
           value={overview?.active_volunteers ?? 0}
           icon={Users}
-          color="bg-green-600"
+          color="bg-status-success-600"
         />
         <StatCard
           title="Pending Applications"

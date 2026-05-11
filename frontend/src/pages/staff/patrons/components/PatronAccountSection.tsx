@@ -71,7 +71,7 @@ function txTypeLabel(type: string): string {
 
 function txTypeColor(type: string): string {
   switch (type) {
-    case "deposit": return "text-green-600"
+    case "deposit": return "text-status-success-600"
     case "refund": return "text-blue-600"
     case "charge": return "text-status-danger-600"
     default: return "text-lsc-dark/70 dark:text-lsc-cream/70"
@@ -188,7 +188,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-lg">
           <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">Balance</div>
-          <div className={`text-lg font-bold ${Number(account.balance) > 0 ? "text-green-600" : "text-lsc-dark dark:text-lsc-cream"}`}>
+          <div className={`text-lg font-bold ${Number(account.balance) > 0 ? "text-status-success-600" : "text-lsc-dark dark:text-lsc-cream"}`}>
             {formatCurrency(account.balance)}
           </div>
         </div>

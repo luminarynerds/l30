@@ -100,9 +100,9 @@ export default function AdminComputersPage(): React.ReactElement {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           {[
             { label: 'Total', value: computers.length, color: 'text-lsc-dark dark:text-lsc-cream' },
-            { label: 'Available', value: computers.filter(c => c.status === 'available').length, color: 'text-green-700 dark:text-green-400' },
+            { label: 'Available', value: computers.filter(c => c.status === 'available').length, color: 'text-status-success-700 dark:text-status-success-400' },
             { label: 'In Use', value: computers.filter(c => c.status === 'in_use').length, color: 'text-blue-700 dark:text-blue-400' },
-            { label: 'Maintenance', value: computers.filter(c => ['maintenance', 'out_of_order'].includes(c.status)).length, color: 'text-amber-700 dark:text-amber-400' },
+            { label: 'Maintenance', value: computers.filter(c => ['maintenance', 'out_of_order'].includes(c.status)).length, color: 'text-status-warning-700 dark:text-status-warning-400' },
           ].map(stat => (
             <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{stat.label}</p>
@@ -136,8 +136,8 @@ export default function AdminComputersPage(): React.ReactElement {
                   {comp.has_print_release && <span className="flex items-center gap-1 px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs"><PrinterIcon className="w-3 h-3" />Print</span>}
                 </div>
                 <div className="flex gap-1">
-                  {comp.status !== 'available' && <button onClick={() => toggleStatus(comp, 'available')} className="text-xs px-2 py-1 rounded bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400">Available</button>}
-                  {comp.status !== 'maintenance' && <button onClick={() => toggleStatus(comp, 'maintenance')} className="text-xs px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-400">Maintenance</button>}
+                  {comp.status !== 'available' && <button onClick={() => toggleStatus(comp, 'available')} className="text-xs px-2 py-1 rounded bg-status-success-100 text-status-success-800 hover:bg-status-success-200 dark:bg-status-success-900/30 dark:text-status-success-400">Available</button>}
+                  {comp.status !== 'maintenance' && <button onClick={() => toggleStatus(comp, 'maintenance')} className="text-xs px-2 py-1 rounded bg-status-warning-100 text-status-warning-800 hover:bg-status-warning-200 dark:bg-status-warning-900/30 dark:text-status-warning-400">Maintenance</button>}
                 </div>
               </div>
             ))}

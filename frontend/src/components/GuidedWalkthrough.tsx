@@ -84,11 +84,11 @@ export default function GuidedWalkthrough({
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
         <div className="max-w-3xl mx-auto px-4 py-12">
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-xl p-8 text-center">
-            <h2 className="font-serif text-lg font-semibold text-green-800 dark:text-green-200 mb-2">Guide Complete</h2>
-            <p className="text-sm text-green-700 dark:text-green-300 mb-6">You've finished all the steps.</p>
+          <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-700 rounded-xl p-8 text-center">
+            <h2 className="font-serif text-lg font-semibold text-status-success-800 dark:text-status-success-200 mb-2">Guide Complete</h2>
+            <p className="text-sm text-status-success-700 dark:text-status-success-300 mb-6">You've finished all the steps.</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <button onClick={() => { setIsComplete(false); setCurrentStepIndex(0); setCompletedSteps(new Set()) }} className="px-4 py-2 text-sm font-medium rounded-lg border border-green-300 dark:border-green-600 text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800/30 motion-safe:transition-colors">
+              <button onClick={() => { setIsComplete(false); setCurrentStepIndex(0); setCompletedSteps(new Set()) }} className="px-4 py-2 text-sm font-medium rounded-lg border border-status-success-300 dark:border-status-success-600 text-status-success-700 dark:text-status-success-300 hover:bg-status-success-100 dark:hover:bg-status-success-800/30 motion-safe:transition-colors">
                 Start Over
               </button>
               <a href="/help" className="px-4 py-2 text-sm font-medium rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 motion-safe:transition-colors">
@@ -210,7 +210,7 @@ export default function GuidedWalkthrough({
                 index === currentStepIndex
                   ? 'bg-lsc-rose text-white'
                   : completedSteps.has(step.id)
-                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                    ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
                     : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700'
               }`}
             >
@@ -271,8 +271,8 @@ export default function GuidedWalkthrough({
 
           {/* Checkpoint Message */}
           {currentStep.hasCheckpoint && (
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/50 rounded-xl p-4 mb-6">
-              <p className="text-sm text-green-800 dark:text-green-200">
+            <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-900/50 rounded-xl p-4 mb-6">
+              <p className="text-sm text-status-success-800 dark:text-status-success-200">
                 When you finish this step, click Next Step to continue.
               </p>
             </div>

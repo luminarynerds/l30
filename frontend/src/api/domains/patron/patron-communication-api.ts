@@ -322,9 +322,9 @@ export function getNoteCategoryColor(category: NoteCategory): string {
     case 'behavior':
       return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     case 'special_needs':
-      return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400'
+      return 'bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400'
     case 'payment':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
     default:
       return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
   }
@@ -338,15 +338,15 @@ export function getMessageTypeColor(type: MessageType): string {
     case 'overdue_notice':
       return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
     case 'hold_ready':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
     case 'fine_reminder':
-      return 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
+      return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     case 'account_blocked':
       return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
     case 'welcome_new_patron':
       return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
     case 'custom':
-      return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400'
+      return 'bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400'
     default:
       return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
   }

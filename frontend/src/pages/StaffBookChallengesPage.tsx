@@ -129,7 +129,7 @@ export default function StaffBookChallengesPage() {
   }, [accessToken])
 
   const getStatusColor = (status: ChallengeStatus) => {
-    if (status.startsWith('RESOLVED')) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+    if (status.startsWith('RESOLVED')) return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
     if (status === 'withdrawn') return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     if (status === 'board_review') return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
     if (status === 'committee_review') return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
@@ -181,10 +181,10 @@ export default function StaffBookChallengesPage() {
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
-              <BookOpen className="w-5 h-5 text-green-500" />
+              <BookOpen className="w-5 h-5 text-status-success-500" />
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Retained</span>
             </div>
-            <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
               {(stats.outcomes?.RETAINED || 0) + (stats.outcomes?.RETAINED_WITH_CHANGES || 0)}
             </div>
           </div>

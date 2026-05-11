@@ -104,7 +104,7 @@ export function getBanTypeBadge(banType: string): { label: string; className: st
     case 'restricted':
       return {
         label: 'Restricted',
-        className: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
+        className: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
       }
     case 'challenged':
       return {
@@ -159,9 +159,9 @@ export function targetLevelBadgeClasses(level: string): string {
     case 'federal':
       return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
     case 'state':
-      return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
+      return 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300'
     case 'local':
-      return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+      return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
     default:
       return 'bg-lsc-cream text-lsc-dark dark:bg-earth-700/50 dark:text-lsc-cream/70'
   }

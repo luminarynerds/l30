@@ -45,8 +45,8 @@ interface Certificate {
 
 const CATEGORY_COLORS: { [key: string]: string } = {
   'reading-strategies': 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80',
-  'engagement': 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200',
-  'assessment': 'bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:text-purple-200',
+  'engagement': 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200',
+  'assessment': 'bg-category-100 dark:bg-category-900/30 text-category-900 dark:text-category-200',
   'technology': 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200',
 }
 
@@ -330,7 +330,7 @@ export default function ProfessionalDevelopmentPage() {
                         <div
                           className={`px-3 py-1 rounded-full text-xs font-semibold ${
                             status === 'completed'
-                              ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                              ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                               : status === 'in_progress'
                                 ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
                                 : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
@@ -351,8 +351,8 @@ export default function ProfessionalDevelopmentPage() {
                       </div>
 
                       {status === 'completed' && score !== undefined && (
-                        <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                          <p className="text-sm font-semibold text-green-900 dark:text-green-100">
+                        <div className="mb-4 p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
+                          <p className="text-sm font-semibold text-status-success-900 dark:text-status-success-100">
                             Score: {score.toFixed(1)}%
                           </p>
                         </div>
@@ -418,7 +418,7 @@ export default function ProfessionalDevelopmentPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold ${
                               completion.status === 'completed'
-                                ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                                ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                                 : completion.status === 'in_progress'
                                   ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
                                   : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
@@ -603,7 +603,7 @@ export default function ProfessionalDevelopmentPage() {
                         ) : (
                           <button
                             onClick={handleSubmitQuiz}
-                            className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+                            className="flex-1 px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition"
                           >
                             Submit Quiz
                           </button>
@@ -614,7 +614,7 @@ export default function ProfessionalDevelopmentPage() {
                 </div>
               ) : (
                 <div className="text-center space-y-6">
-                  <div className="text-5xl font-bold text-green-600 dark:text-green-400 mb-4">✓</div>
+                  <div className="text-5xl font-bold text-status-success-600 dark:text-status-success-400 mb-4">✓</div>
                   <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                     Module Completed!
                   </h3>

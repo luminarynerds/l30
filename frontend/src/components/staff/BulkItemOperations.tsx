@@ -713,8 +713,8 @@ export default function BulkItemOperations({
             className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
-                <ArrowUpDown className="w-6 h-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <div className="p-2 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30">
+                <ArrowUpDown className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
               </div>
               <div>
                 <h3
@@ -751,7 +751,7 @@ export default function BulkItemOperations({
                             : p === 2
                             ? 'bg-status-warning-500 text-white'
                             : p === 3
-                            ? 'bg-amber-500 text-white'
+                            ? 'bg-status-warning-500 text-white'
                             : p === 4
                             ? 'bg-earth-500 text-white'
                             : 'bg-earth-500 text-white'

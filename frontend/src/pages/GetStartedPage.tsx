@@ -151,16 +151,16 @@ export default function GetStartedPage(): React.ReactElement {
       {/* Completion celebration */}
       {allComplete && (
         <section
-          className="mt-8 p-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl"
+          className="mt-8 p-6 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl"
           aria-live="polite"
         >
           <div className="flex items-start gap-3">
-            <Check className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <Check className="w-6 h-6 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h3 className="font-serif text-lg font-semibold text-green-800 dark:text-green-300 mb-2">
+              <h3 className="font-serif text-lg font-semibold text-status-success-800 dark:text-status-success-300 mb-2">
                 You're all set. Welcome to L30.
               </h3>
-              <p className="text-sm text-green-700 dark:text-green-400/90 leading-relaxed mb-4">
+              <p className="text-sm text-status-success-700 dark:text-status-success-400/90 leading-relaxed mb-4">
                 Your library card is ready, your account is active, and you know how to place holds.
                 You're ready to explore everything the library has to offer.
               </p>

@@ -230,7 +230,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         {/* Success State */}
         {success && (
           <div className="p-8 text-center">
-            <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-4" />
+            <CheckCircle className="w-16 h-16 text-status-success-600 mx-auto mb-4" />
             {mode === 'register' && libraryCard && (
               <div className="space-y-3">
                 <p className="text-lg text-lsc-dark dark:text-lsc-cream">

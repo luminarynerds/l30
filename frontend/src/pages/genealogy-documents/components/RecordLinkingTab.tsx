@@ -33,13 +33,13 @@ export function RecordLinkingTab({ links, persons, documents, loading, onAnalyze
 
   function getEntityIcon(personId: number | null, docId: number | null) {
     if (personId) return <Users className="w-4 h-4 text-earth-600" />
-    if (docId) return <FileText className="w-4 h-4 text-amber-500" />
+    if (docId) return <FileText className="w-4 h-4 text-status-warning-500" />
     return null
   }
 
   const getScoreColor = (score: number) => {
-    if (score >= 0.8) return 'text-green-700 bg-green-100 dark:bg-green-900/30 dark:text-green-300'
-    if (score >= 0.6) return 'text-amber-700 bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300'
+    if (score >= 0.8) return 'text-status-success-700 bg-status-success-100 dark:bg-status-success-900/30 dark:text-status-success-300'
+    if (score >= 0.6) return 'text-status-warning-700 bg-status-warning-100 dark:bg-status-warning-900/30 dark:text-status-warning-300'
     return 'text-status-danger-700 bg-status-danger-100 dark:bg-status-danger-900/30 dark:text-status-danger-300'
   }
 
@@ -58,7 +58,7 @@ export function RecordLinkingTab({ links, persons, documents, loading, onAnalyze
           <button
             onClick={onAnalyze}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 text-sm disabled:opacity-50"
           >
             {loading ? <Loader className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
             {loading ? 'Analyzing...' : 'Find Matches'}
@@ -69,7 +69,7 @@ export function RecordLinkingTab({ links, persons, documents, loading, onAnalyze
       {loading ? (
         <div className="flex justify-center py-12">
           <div className="text-center">
-            <Loader className="w-8 h-8 motion-safe:animate-spin text-amber-500 mx-auto mb-3" />
+            <Loader className="w-8 h-8 motion-safe:animate-spin text-status-warning-500 mx-auto mb-3" />
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyDocuments.analyzingDocumentsAndPersonsFor')}</p>
           </div>
         </div>
@@ -80,7 +80,7 @@ export function RecordLinkingTab({ links, persons, documents, loading, onAnalyze
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-5 max-w-sm mx-auto">
             All suggested links have been reviewed, or none have been found yet. Click "Find Matches" to run the analysis.
           </p>
-          <button onClick={onAnalyze} className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700">
+          <button onClick={onAnalyze} className="px-5 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700">
             Run Analysis
           </button>
         </div>
@@ -128,7 +128,7 @@ export function RecordLinkingTab({ links, persons, documents, loading, onAnalyze
                   <div className="flex gap-2 flex-shrink-0">
                     <button
                       onClick={() => onReview(link.id, 'confirmed')}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 text-sm"
                     >
                       <Check className="w-4 h-4" />
                       Confirm

@@ -37,7 +37,7 @@ export default function AdminMigrationWizardPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
-        return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'
+        return 'bg-status-success-100 dark:bg-status-success-900 text-status-success-800 dark:text-status-success-200'
       case 'failed':
         return 'bg-status-danger-100 dark:bg-status-danger-900 text-status-danger-800 dark:text-status-danger-200'
       case 'rolled_back':
@@ -136,7 +136,7 @@ export default function AdminMigrationWizardPage() {
                       </td>
                       <td className="px-6 py-4">
                         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          <span className="text-green-600 dark:text-green-400 font-medium">{item.processed_rows}</span>
+                          <span className="text-status-success-600 dark:text-status-success-400 font-medium">{item.processed_rows}</span>
                           {item.failed_rows > 0 && (
                             <>
                               {' '}

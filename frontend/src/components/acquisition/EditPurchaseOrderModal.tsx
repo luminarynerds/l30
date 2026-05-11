@@ -419,25 +419,25 @@ export default function EditPurchaseOrderModal({
             <div className={`flex items-start gap-3 p-4 rounded-xl border ${
               budgetWarning.level === 'danger'
                 ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800'
-                : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
+                : 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800'
             }`}>
               <AlertTriangle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
                 budgetWarning.level === 'danger'
                   ? 'text-status-danger-600 dark:text-status-danger-400'
-                  : 'text-amber-600 dark:text-amber-400'
+                  : 'text-status-warning-600 dark:text-status-warning-400'
               }`} />
               <div>
                 <p className={`text-sm font-medium ${
                   budgetWarning.level === 'danger'
                     ? 'text-status-danger-800 dark:text-status-danger-300'
-                    : 'text-amber-800 dark:text-amber-300'
+                    : 'text-status-warning-800 dark:text-status-warning-300'
                 }`}>
                   {budgetWarning.level === 'danger' ? 'Budget Exceeded' : 'Budget Warning'}
                 </p>
                 <p className={`text-sm mt-0.5 ${
                   budgetWarning.level === 'danger'
                     ? 'text-status-danger-700 dark:text-status-danger-400'
-                    : 'text-amber-700 dark:text-amber-400'
+                    : 'text-status-warning-700 dark:text-status-warning-400'
                 }`}>
                   {budgetWarning.message}
                 </p>

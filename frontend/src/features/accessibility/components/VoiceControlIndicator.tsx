@@ -91,7 +91,7 @@ export function VoiceControlIndicator() {
           aria-label={isListening ? 'Pause voice control' : 'Resume voice control'}
         >
           {isListening ? (
-            <Mic className="w-4 h-4 text-green-500" aria-hidden="true" />
+            <Mic className="w-4 h-4 text-status-success-500" aria-hidden="true" />
           ) : (
             <MicOff className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
           )}
@@ -112,7 +112,7 @@ export function VoiceControlIndicator() {
       {/* Last command feedback */}
       {lastCommand && (
         <div
-          className="fixed bottom-16 right-4 z-[9999] bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 text-sm px-3 py-2 rounded-lg shadow-md motion-safe:animate-fade-in"
+          className="fixed bottom-16 right-4 z-[9999] bg-status-success-100 dark:bg-status-success-900/50 text-status-success-700 dark:text-status-success-300 text-sm px-3 py-2 rounded-lg shadow-md motion-safe:animate-fade-in"
           role="status"
           aria-live="polite"
         >

@@ -17,7 +17,7 @@ export function RoutesTab({ routes, onCreateRoute, getStatusColor }: RoutesTabPr
       <div className="flex justify-end">
         <button
           onClick={onCreateRoute}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+          className="flex items-center gap-2 px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700"
         >
           <Plus className="w-4 h-4" />
           Create Route

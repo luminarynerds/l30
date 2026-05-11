@@ -37,7 +37,7 @@ function getLibraryStatusBadge(status: string) {
   switch (status) {
     case 'new':
       return (
-        <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+        <span className="px-2 py-1 text-xs rounded-full bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400">
           New
         </span>
       )
@@ -62,7 +62,7 @@ function getAgeRatingBadge(rating: string) {
   switch (rating) {
     case 'child':
       return (
-        <span className="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
+        <span className="px-2 py-1 text-xs rounded-full bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-400">
           Children
         </span>
       )
@@ -200,8 +200,8 @@ export function ReleasesTab({
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-              <Package className="w-5 h-5 text-green-600 dark:text-green-400" />
+            <div className="p-2 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg">
+              <Package className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
             </div>
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">New Titles</p>
@@ -222,8 +222,8 @@ export function ReleasesTab({
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-              <TrendingUp className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <div className="p-2 bg-category-100 dark:bg-category-900/30 rounded-lg">
+              <TrendingUp className="w-5 h-5 text-category-600 dark:text-category-400" />
             </div>
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">High Demand</p>

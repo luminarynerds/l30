@@ -33,7 +33,7 @@ export function DashboardScene() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StaggeredList staggerMs={100}>
           {metrics.map((m) => {
-            const colorMap = { blue: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400' }
+            const colorMap = { blue: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light', green: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400', purple: 'bg-category-100 text-category-600 dark:bg-category-900/30 dark:text-category-400', orange: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400' }
             return (
               <div key={m.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <div className="flex items-center justify-between">
@@ -42,7 +42,7 @@ export function DashboardScene() {
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
                       <AnimatedCounter end={m.value} />
                     </p>
-                    <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">+{m.trend}% vs last month</p>
+                    <p className="text-xs text-status-success-600 dark:text-status-success-400 mt-0.5">+{m.trend}% vs last month</p>
                   </div>
                   <div className={`p-2.5 rounded-full ${colorMap[m.color]}`}>
                     <m.icon className="w-5 h-5" />
@@ -82,7 +82,7 @@ export function DashboardScene() {
                   <td className="p-3 text-right">
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                       row.turnover >= 1.5
-                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                        ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400'
                         : row.turnover >= 1.0
                         ? 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400'
                         : 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400'
@@ -129,7 +129,7 @@ export function DashboardScene() {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
         <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Users className="w-4 h-4 text-green-600" />
+          <Users className="w-4 h-4 text-status-success-600" />
           Active Patron Growth
         </h4>
         <ResponsiveContainer width="100%" height={140}>

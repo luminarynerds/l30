@@ -332,7 +332,7 @@ export function SettingsTab({
                         settings.weight_recency -
                         1
                     ) < 0.01
-                      ? 'text-green-600'
+                      ? 'text-status-success-600'
                       : 'text-status-danger-600'
                   }`}
                 >

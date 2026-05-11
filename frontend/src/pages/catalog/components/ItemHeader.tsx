@@ -238,12 +238,12 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Sensory warnings */}
         {sensoryWarnings && !simplifiedView && (
-          <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+          <div className="mt-4 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-medium text-amber-800 dark:text-amber-200 text-sm mb-1">Sensory Information</p>
-                <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-1">
+                <p className="font-medium text-status-warning-800 dark:text-status-warning-200 text-sm mb-1">Sensory Information</p>
+                <ul className="text-sm text-status-warning-700 dark:text-status-warning-300 space-y-1">
                   {sensoryWarnings.map((warning, idx) => (
                     <li key={idx}>• {warning}</li>
                   ))}

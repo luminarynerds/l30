@@ -15,7 +15,7 @@ interface Props {
 export function CascadeCard({ cascade, onSelect, onExecute, onAddContact }: Props): React.ReactElement {
   return (
     <div
-      className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-purple-200 dark:border-purple-800 p-6 hover:shadow-lg transition-shadow cursor-pointer"
+      className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-category-200 dark:border-category-800 p-6 hover:shadow-lg transition-shadow cursor-pointer"
       onClick={() => onSelect(cascade)}
       tabIndex={0}
       role="button"
@@ -36,7 +36,7 @@ export function CascadeCard({ cascade, onSelect, onExecute, onAddContact }: Prop
         <div
           className={`px-3 py-1 rounded-full text-xs font-bold ${
             cascade.is_active
-              ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300"
+              ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300"
               : "bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100"
           }`}
         >
@@ -59,7 +59,7 @@ export function CascadeCard({ cascade, onSelect, onExecute, onAddContact }: Prop
             <span className="font-bold flex-shrink-0">Auto-Triggers:</span>
             <div className="flex flex-wrap gap-1">
               {cascade.auto_trigger_events.map((event) => (
-                <span key={event} className="px-2 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300 rounded text-xs">
+                <span key={event} className="px-2 py-1 bg-category-100 dark:bg-category-900/30 text-category-800 dark:text-category-300 rounded text-xs">
                   {event}
                 </span>
               ))}

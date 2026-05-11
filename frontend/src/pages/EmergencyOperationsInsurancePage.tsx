@@ -201,7 +201,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
 
                 <div className="flex items-center gap-2">
                   {claim.claim_approved ? (
-                    <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-xs font-bold">
+                    <span className="px-3 py-1 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 rounded-full text-xs font-bold">
                       APPROVED
                     </span>
                   ) : claim.claim_submitted ? (
@@ -255,11 +255,11 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                 <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Documentation Status</h4>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
-                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <CheckCircle2 className="w-4 h-4 text-status-success-600" />
                     <span className="text-sm">Incident Report</span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
-                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <CheckCircle2 className="w-4 h-4 text-status-success-600" />
                     <span className="text-sm">Photos</span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
@@ -267,7 +267,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     <span className="text-sm">Inventory List</span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
-                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <CheckCircle2 className="w-4 h-4 text-status-success-600" />
                     <span className="text-sm">Estimates</span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
@@ -306,7 +306,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   {claim.approved_amount && (
                     <div>
                       <label className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Approved Amount</label>
-                      <p className="text-sm text-green-600 font-bold">${claim.approved_amount.toLocaleString()}</p>
+                      <p className="text-sm text-status-success-600 font-bold">${claim.approved_amount.toLocaleString()}</p>
                     </div>
                   )}
 

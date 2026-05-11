@@ -218,7 +218,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
 
         {/* Double-tap indicator */}
         {requireDoubleTap && tapCount === 1 && (
-          <div className="absolute inset-0 rounded-full border-2 border-amber-500 motion-safe:animate-pulse" />
+          <div className="absolute inset-0 rounded-full border-2 border-status-warning-500 motion-safe:animate-pulse" />
         )}
 
         {/* Loading indicator */}

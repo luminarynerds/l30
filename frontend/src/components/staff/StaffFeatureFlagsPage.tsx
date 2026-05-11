@@ -226,11 +226,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
 
         {success && (
           <div
-            className="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg"
+            className="flex items-start gap-3 p-4 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-700 rounded-lg"
             role="status"
           >
-            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-green-700 dark:text-green-300">{success}</p>
+            <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-status-success-700 dark:text-status-success-300">{success}</p>
           </div>
         )}
 

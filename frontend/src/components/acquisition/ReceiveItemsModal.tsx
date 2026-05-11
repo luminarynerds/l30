@@ -132,11 +132,11 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
 
         <div className="p-6 space-y-6">
           {remainingItems.length === 0 ? (
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-green-600" />
+            <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4 flex items-center gap-3">
+              <CheckCircle2 className="w-5 h-5 text-status-success-600" />
               <div>
-                <p className="font-medium text-green-900 dark:text-green-100">All items received</p>
-                <p className="text-sm text-green-800 dark:text-green-200">{t('components.acquisition.receiveItems.thisPurchaseOrderHasBeen')}</p>
+                <p className="font-medium text-status-success-900 dark:text-status-success-100">All items received</p>
+                <p className="text-sm text-status-success-800 dark:text-status-success-200">{t('components.acquisition.receiveItems.thisPurchaseOrderHasBeen')}</p>
               </div>
             </div>
           ) : (
@@ -233,7 +233,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
           <button
             onClick={handleSubmit}
             disabled={!anyChanges || isSubmitting}
-            className="flex items-center gap-2 px-6 py-2 bg-green-600 hover:bg-green-700 disabled:bg-lsc-dark/50 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-6 py-2 bg-status-success-600 hover:bg-status-success-700 disabled:bg-lsc-dark/50 text-white rounded-lg font-medium transition-colors"
           >
             {isSubmitting ? (
               <>

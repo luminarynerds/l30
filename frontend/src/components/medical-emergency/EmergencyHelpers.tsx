@@ -14,7 +14,7 @@ export function getEmergencyIcon(type: string) {
     case 'severe_injury':
       return <Droplet {...iconProps} className="w-5 h-5 text-status-danger-500" />;
     case 'allergic_reaction':
-      return <AlertCircle {...iconProps} className="w-5 h-5 text-purple-600" />;
+      return <AlertCircle {...iconProps} className="w-5 h-5 text-category-600" />;
     case 'unconscious_unresponsive':
       return <Activity {...iconProps} className="w-5 h-5 text-status-danger-700 dark:text-status-danger-300" />;
     case 'acute_mental_health':

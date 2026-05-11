@@ -327,7 +327,7 @@ export default function BoardReportsPage() {
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-medium ${
                                 report.status === "generated"
-                                  ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                                  ? "bg-status-success-100 text-status-success-800 dark:bg-status-success-900 dark:text-status-success-200"
                                   : report.status === "sent"
                                     ? "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-rose-light/80"
                                     : "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900 dark:text-status-warning-200"
@@ -352,7 +352,7 @@ export default function BoardReportsPage() {
                           </td>
                           <td className="px-4 py-3 text-sm">
                             {report.email_sent ? (
-                              <span className="px-2 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 rounded text-xs">
+                              <span className="px-2 py-1 bg-status-success-100 text-status-success-800 dark:bg-status-success-900 dark:text-status-success-200 rounded text-xs">
                                 Sent
                               </span>
                             ) : (
@@ -398,7 +398,7 @@ export default function BoardReportsPage() {
                                     setEmailReportId(report.id);
                                     setShowEmailModal(true);
                                   }}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700 transition-colors"
+                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-status-success-600 text-white rounded hover:bg-status-success-700 transition-colors"
                                   title="Email to board"
                                 >
                                   <Mail className="w-3 h-3" />

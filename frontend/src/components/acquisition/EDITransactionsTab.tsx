@@ -73,10 +73,10 @@ function getStatusBadgeClasses(status: EDITransactionStatus): string {
   switch (status) {
     case "processed":
     case "sent":
-      return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+      return "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400"
     case "pending":
     case "retry":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+      return "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400"
     case "failed":
       return "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400"
     case "acknowledged":
@@ -233,9 +233,9 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
             )}
           </p>
         </div>
-        <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4">
-          <p className="text-sm text-green-600 dark:text-green-400">Success Rate</p>
-          <p className="text-2xl font-bold text-green-700 dark:text-green-300 mt-1">
+        <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-xl p-4">
+          <p className="text-sm text-status-success-600 dark:text-status-success-400">Success Rate</p>
+          <p className="text-2xl font-bold text-status-success-700 dark:text-status-success-300 mt-1">
             {statsLoading ? (
               <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
             ) : (
@@ -243,9 +243,9 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
             )}
           </p>
         </div>
-        <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4">
-          <p className="text-sm text-amber-600 dark:text-amber-400">Pending</p>
-          <p className="text-2xl font-bold text-amber-700 dark:text-amber-300 mt-1">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl p-4">
+          <p className="text-sm text-status-warning-600 dark:text-status-warning-400">Pending</p>
+          <p className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-300 mt-1">
             {statsLoading ? (
               <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
             ) : (
@@ -396,7 +396,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                         {tx.direction === "outbound" ? (
                           <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-earth-600" />
                         ) : (
-                          <ArrowDownLeft aria-hidden="true" className="w-3.5 h-3.5 text-green-500" />
+                          <ArrowDownLeft aria-hidden="true" className="w-3.5 h-3.5 text-status-success-500" />
                         )}
                         <span className="capitalize">{tx.direction}</span>
                       </span>
@@ -524,7 +524,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                         {detailTransaction.direction === "outbound" ? (
                           <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-earth-600" />
                         ) : (
-                          <ArrowDownLeft aria-hidden="true" className="w-4 h-4 text-green-500" />
+                          <ArrowDownLeft aria-hidden="true" className="w-4 h-4 text-status-success-500" />
                         )}
                         {detailTransaction.direction}
                       </p>

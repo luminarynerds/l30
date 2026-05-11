@@ -337,7 +337,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   toast.error(t('components.account.settingsSection.failedToUpdatePrivacySettings'))
                 }
               }}
-              className="mt-0.5 w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-amber-400"
+              className="mt-0.5 w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-status-warning-400"
             />
             <div>
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -405,18 +405,18 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               ) : eligibility?.has_pending_deletion ? (
                 // Show pending deletion status
                 <div className="space-y-4">
-                  <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                  <div className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl">
                     <div className="flex items-start gap-3">
-                      <Clock className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                      <Clock className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-amber-800 dark:text-amber-200">
+                        <p className="font-medium text-status-warning-800 dark:text-status-warning-200">
                           Deletion Scheduled
                         </p>
-                        <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                        <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-1">
                           Your account is scheduled for deletion on{' '}
                           <strong>{formatDate(eligibility.deletion_scheduled_for!)}</strong>.
                         </p>
-                        <p className="text-sm text-amber-700 dark:text-amber-300 mt-2">
+                        <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-2">
                           You can cancel this request before that date if you change your mind.
                         </p>
                       </div>
@@ -428,7 +428,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       <button
                         onClick={handleCancelDeletion}
                         disabled={isCancelling}
-                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-status-success-600 text-white rounded-xl hover:bg-status-success-700 transition-colors disabled:opacity-50"
                       >
                         {isCancelling ? (
                           <>
@@ -487,14 +487,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               ) : (
                 // Show deletion form
                 <div className="space-y-4">
-                  <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                  <div className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl">
                     <div className="flex items-start gap-3">
-                      <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-amber-800 dark:text-amber-200">
+                        <p className="font-medium text-status-warning-800 dark:text-status-warning-200">
                           Warning: This action has consequences
                         </p>
-                        <ul className="mt-2 text-sm text-amber-700 dark:text-amber-300 space-y-1">
+                        <ul className="mt-2 text-sm text-status-warning-700 dark:text-status-warning-300 space-y-1">
                           <li>- Your account will be scheduled for deletion in 30 days</li>
                           <li>- All personal data, favorites, and reading lists will be deleted</li>
                           <li>- Checkout history will be anonymized (kept for library statistics)</li>

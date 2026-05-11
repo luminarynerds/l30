@@ -262,8 +262,8 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
           {
             label: 'Active',
             count: volunteers.filter((v) => v.status === 'active').length,
-            color: 'text-green-700 dark:text-green-400',
-            icon: <CheckCircle className="w-6 h-6 text-green-500" />,
+            color: 'text-status-success-700 dark:text-status-success-400',
+            icon: <CheckCircle className="w-6 h-6 text-status-success-500" />,
           },
           {
             label: 'Pending Approval',

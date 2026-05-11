@@ -42,9 +42,9 @@ export default function AiPolicyPage(): React.ReactElement {
           What This Means in Practice
         </h2>
         <div className="space-y-3">
-          <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+          <div className="p-4 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl">
             <div className="flex items-start gap-3">
-              <Shield className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <Shield className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Collection curation</p>
                 <ul className="list-disc list-inside space-y-1 ml-1">

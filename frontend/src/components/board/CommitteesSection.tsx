@@ -171,9 +171,9 @@ export default function CommitteesSection({
   const getStatusColor = (status: Committee['status']) => {
     switch (status) {
       case 'active':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+        return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
       case 'inactive':
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+        return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
       case 'dissolved':
         return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
       default:
@@ -186,7 +186,7 @@ export default function CommitteesSection({
       case 'standing':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'ad_hoc':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
+        return 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300'
       case 'advisory':
         return 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300'
       case 'subcommittee':
@@ -199,11 +199,11 @@ export default function CommitteesSection({
   const getRoleBadge = (role: CommitteeMember['role']) => {
     switch (role) {
       case 'chair':
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+        return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
       case 'vice_chair':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'secretary':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+        return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
       default:
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     }
@@ -374,10 +374,10 @@ export default function CommitteesSection({
                         {committee.status === 'active' && (
                           <button
                             onClick={() => setDissolveConfirm({ id: committee.id, name: committee.name })}
-                            className="p-2 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-status-warning-100 dark:bg-status-warning-900/30 dark:hover:bg-status-warning-900/30 rounded-lg transition-colors"
                             aria-label={`Dissolve committee ${committee.name}`}
                           >
-                            <UserMinus className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                            <UserMinus className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
                           </button>
                         )}
                         {isSuperAdmin && (

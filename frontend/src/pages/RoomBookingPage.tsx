@@ -41,9 +41,9 @@ const ROOM_TYPE_LABELS: Record<string, string> = {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
+  pending: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
   confirmed: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
-  checked_in: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
+  checked_in: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
   completed: 'bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70',
   cancelled: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
   no_show: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400',
@@ -317,27 +317,27 @@ export default function RoomBookingPage() {
       <div className="max-w-2xl mx-auto px-4 py-12 text-center">
         <div className={`p-8 rounded-xl border ${
           isPending
-            ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/30'
-            : 'bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-900/30'
+            ? 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-900/30'
+            : 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-900/30'
         }`}>
-          <CheckCircle2 className={`w-16 h-16 mx-auto mb-4 ${isPending ? 'text-amber-600' : 'text-green-600'}`} />
+          <CheckCircle2 className={`w-16 h-16 mx-auto mb-4 ${isPending ? 'text-status-warning-600' : 'text-status-success-600'}`} />
           <h2 className={`text-2xl font-serif font-bold mb-3 ${
-            isPending ? 'text-amber-900 dark:text-amber-100' : 'text-green-900 dark:text-green-100'
+            isPending ? 'text-status-warning-900 dark:text-status-warning-100' : 'text-status-success-900 dark:text-status-success-100'
           }`}>
             {isPending ? 'Reservation Submitted for Approval' : 'Reservation Confirmed!'}
           </h2>
-          <p className={`mb-4 ${isPending ? 'text-amber-700 dark:text-amber-200' : 'text-green-700 dark:text-green-200'}`}>
+          <p className={`mb-4 ${isPending ? 'text-status-warning-700 dark:text-status-warning-200' : 'text-status-success-700 dark:text-status-success-200'}`}>
             {isPending
               ? <>Your reservation for <strong>{selectedRoomData?.name}</strong> requires staff approval. You'll receive an email at <strong>{email}</strong> once it's been reviewed.</>
               : <>{t('roomBooking.yourRoomReservationHasBeen')} <strong>{email}</strong> shortly.</>
             }
           </p>
           {isPending && (
-            <p className="text-sm text-amber-600 dark:text-amber-300 mb-4">
+            <p className="text-sm text-status-warning-600 dark:text-status-warning-300 mb-4">
               Meeting rooms and event spaces require approval. Most requests are reviewed within 24 hours.
             </p>
           )}
-          <p className={`text-sm ${isPending ? 'text-amber-600 dark:text-amber-300' : 'text-green-600 dark:text-green-300'}`}>
+          <p className={`text-sm ${isPending ? 'text-status-warning-600 dark:text-status-warning-300' : 'text-status-success-600 dark:text-status-success-300'}`}>
             You can manage your reservations from the My Reservations tab.
           </p>
           <div className="flex gap-3 justify-center mt-6">
@@ -475,7 +475,7 @@ export default function RoomBookingPage() {
                         <button
                           onClick={() => handleCheckIn(booking.id)}
                           disabled={checkingInId === booking.id}
-                          className="px-3 py-1.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 transition flex items-center gap-1"
+                          className="px-3 py-1.5 bg-status-success-600 text-white text-sm font-medium rounded-lg hover:bg-status-success-700 disabled:opacity-50 transition flex items-center gap-1"
                         >
                           {checkingInId === booking.id ? (
                             <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
@@ -612,7 +612,7 @@ export default function RoomBookingPage() {
                             )}
                             {room.requires_approval && (
                               <span 
-                                className="text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 cursor-help"
+                                className="text-xs px-2 py-0.5 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 cursor-help"
                               title="Staff will review and approve your reservation within 24 hours. You'll receive an email notification."
                             >
                               Requires approval
@@ -876,9 +876,9 @@ export default function RoomBookingPage() {
 
               {/* Approval notice */}
               {selectedRoomData?.requires_approval && (
-                <div className="bg-amber-50 dark:bg-amber-950/20 rounded-xl p-4 border border-amber-200 dark:border-amber-900/30 flex gap-3">
-                  <Info className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-amber-900 dark:text-amber-100">
+                <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl p-4 border border-status-warning-200 dark:border-status-warning-900/30 flex gap-3">
+                  <Info className="w-5 h-5 text-status-warning-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-status-warning-900 dark:text-status-warning-100">
                     <strong>Approval Required:</strong> This room type requires staff approval. You will be notified by email once your reservation is reviewed.
                   </p>
                 </div>

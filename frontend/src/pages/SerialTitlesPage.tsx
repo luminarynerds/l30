@@ -168,7 +168,7 @@ export default function SerialTitlesPage(): React.ReactElement {
                     </td>
                     <td className="px-4 py-3">
                       {title.is_active ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs font-medium">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200 text-xs font-medium">
                           Active
                         </span>
                       ) : (

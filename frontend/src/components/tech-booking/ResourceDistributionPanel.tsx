@@ -279,13 +279,13 @@ export function ResourceDistributionPanel({
 
         {/* Already Added Resources */}
         {booking.resources && booking.resources.length > 0 && (
-          <div className="space-y-2 p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
-            <div className="text-sm font-semibold text-green-900 dark:text-green-100">
+          <div className="space-y-2 p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded border border-status-success-200 dark:border-status-success-800">
+            <div className="text-sm font-semibold text-status-success-900 dark:text-status-success-100">
               ✓ {booking.resources.length} Resource{booking.resources.length !== 1 ? 's' : ''} Ready
             </div>
             <div className="space-y-1">
               {booking.resources.map((resource) => (
-                <div key={resource.id} className="text-xs text-green-800 dark:text-green-200 flex items-center gap-2">
+                <div key={resource.id} className="text-xs text-status-success-800 dark:text-status-success-200 flex items-center gap-2">
                   <CheckCircle className="w-3 h-3" />
                   {resource.title}
                 </div>
@@ -312,7 +312,7 @@ export function ResourceDistributionPanel({
           disabled={
             selectedResources.length === 0 || sendResourcesMutation.isPending
           }
-          className="w-full bg-green-600 hover:bg-green-700 text-white"
+          className="w-full bg-status-success-600 hover:bg-status-success-700 text-white"
           size="lg"
         >
           <Send className="w-4 h-4 mr-2" />

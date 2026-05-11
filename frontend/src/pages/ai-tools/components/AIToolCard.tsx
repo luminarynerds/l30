@@ -9,7 +9,7 @@ import type { AITool } from '../data/ai-tools-data'
 
 function StatusBadge({ status }: { status: AITool['status'] }): React.ReactElement {
   const styles = {
-    'available': 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
+    'available': 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300',
     'in-library': 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
     'coming-soon': 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
   }

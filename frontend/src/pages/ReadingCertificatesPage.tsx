@@ -41,9 +41,9 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
   }
 
   const statusColors: Record<string, string> = {
-    verified: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+    verified: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300",
     generated: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-    emailed: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
+    emailed: "bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300",
     draft: "bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300",
     revoked: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300",
   }

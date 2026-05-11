@@ -253,11 +253,11 @@ export default function GutenbergPage(): React.ReactElement {
       </div>
 
       {/* Why We're Winding Down Commercial Digital Platforms */}
-      <div className="bg-amber-50 dark:bg-amber-950/30 border-b border-amber-200 dark:border-amber-800/50">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/30 border-b border-status-warning-200 dark:border-status-warning-800/50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="flex items-start gap-3 mb-6">
-            <div className="p-2 bg-amber-100 dark:bg-amber-900/50 rounded-lg flex-shrink-0">
-              <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <div className="p-2 bg-status-warning-100 dark:bg-status-warning-900/50 rounded-lg flex-shrink-0">
+              <AlertTriangle className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
             </div>
             <div>
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -270,7 +270,7 @@ export default function GutenbergPage(): React.ReactElement {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-status-warning-200 dark:border-status-warning-800/40">
               <div className="w-10 h-10 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/30 flex items-center justify-center mb-3">
                 <TrendingDown className="w-5 h-5 text-status-danger-500 dark:text-status-danger-400" aria-hidden="true" />
               </div>
@@ -282,9 +282,9 @@ export default function GutenbergPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center mb-3">
-                <DollarSign className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-status-warning-200 dark:border-status-warning-800/40">
+              <div className="w-10 h-10 rounded-xl bg-status-warning-50 dark:bg-status-warning-900/30 flex items-center justify-center mb-3">
+                <DollarSign className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
               </div>
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Private Equity Extraction</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -294,7 +294,7 @@ export default function GutenbergPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-status-warning-200 dark:border-status-warning-800/40">
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
                 <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
@@ -306,9 +306,9 @@ export default function GutenbergPage(): React.ReactElement {
               </p>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
-              <div className="w-10 h-10 rounded-xl bg-green-50 dark:bg-green-900/30 flex items-center justify-center mb-3">
-                <Hammer className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-status-warning-200 dark:border-status-warning-800/40">
+              <div className="w-10 h-10 rounded-xl bg-status-success-50 dark:bg-status-success-900/30 flex items-center justify-center mb-3">
+                <Hammer className="w-5 h-5 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
               </div>
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reinvesting in Ourselves</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -626,7 +626,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <Library className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Project Gutenberg</h3>
                 </div>
-                <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">FREE FOREVER</p>
+                <p className="text-xs font-semibold text-status-success-600 dark:text-status-success-400 mb-2">FREE FOREVER</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
                     <Download className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -647,7 +647,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <PenLine className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Indie Authors</h3>
                 </div>
-                <p className="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-2">STAFF-VETTED</p>
+                <p className="text-xs font-semibold text-category-600 dark:text-category-400 mb-2">STAFF-VETTED</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
                     <PenLine className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -677,7 +677,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <BookOpen className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Palace Project</h3>
                 </div>
-                <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">{t('gutenberg.freeAmpOpenSource')}</p>
+                <p className="text-xs font-semibold text-status-success-600 dark:text-status-success-400 mb-2">{t('gutenberg.freeAmpOpenSource')}</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />

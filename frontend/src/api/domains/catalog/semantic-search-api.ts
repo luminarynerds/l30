@@ -378,7 +378,7 @@ export function getConfidenceLabel(confidence: string): string {
  */
 export function getConfidenceColor(confidence: string): string {
   const colors: Record<string, string> = {
-    high: 'text-green-700 bg-green-100',
+    high: 'text-status-success-700 bg-status-success-100',
     medium: 'text-status-warning-700 bg-status-warning-100',
     low: 'text-earth-600 dark:text-earth-200 bg-earth-100',
   }
@@ -389,7 +389,7 @@ export function getConfidenceColor(confidence: string): string {
  * Get color class for similarity score.
  */
 export function getSimilarityColor(score: number): string {
-  if (score >= 0.7) return 'text-green-600'
+  if (score >= 0.7) return 'text-status-success-600'
   if (score >= 0.5) return 'text-status-warning-600'
   return 'text-earth-600 dark:text-earth-200'
 }

@@ -62,14 +62,14 @@ export function LifecycleTimelineView({ timeline, alerts, filteredEvents, isLoad
           <div className="flex items-center gap-2">
             {alerts.length > 0 && (
               <div className="relative group">
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 cursor-help">
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400 cursor-help">
                   <AlertTriangle className="w-4 h-4" />
                   <span className="font-medium text-sm">{alerts.length} alert{alerts.length !== 1 ? "s" : ""}</span>
                 </div>
                 <div className="absolute right-0 top-full mt-1 z-10 hidden group-hover:block group-focus-within:block w-72 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-3 space-y-2">
                   {alerts.map((alert, i) => (
                     <div key={i} className="text-sm">
-                      <p className="font-medium text-amber-700 dark:text-amber-400">{alertTypeLabel(alert.type)}</p>
+                      <p className="font-medium text-status-warning-700 dark:text-status-warning-400">{alertTypeLabel(alert.type)}</p>
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{alert.message}</p>
                     </div>
                   ))}

@@ -70,7 +70,7 @@ function phaseStatusIcon(status: string) {
     case 'dry_run':
       return <CheckCircle className="w-5 h-5 text-status-warning-500" />
     case 'completed':
-      return <CheckCircle className="w-5 h-5 text-green-500" />
+      return <CheckCircle className="w-5 h-5 text-status-success-500" />
     case 'failed':
       return <XCircle className="w-5 h-5 text-status-danger-500" />
     case 'rolled_back':
@@ -82,7 +82,7 @@ function phaseStatusIcon(status: string) {
 
 function phaseStatusColor(status: string): string {
   switch (status) {
-    case 'completed': return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'
+    case 'completed': return 'bg-status-success-100 dark:bg-status-success-900 text-status-success-800 dark:text-status-success-200'
     case 'failed': return 'bg-status-danger-100 dark:bg-status-danger-900 text-status-danger-800 dark:text-status-danger-200'
     case 'executing': return 'bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200'
     case 'validated': return 'bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200'
@@ -447,7 +447,7 @@ export default function MigrationProjectPage() {
                     <React.Fragment key={phase.key}>
                       {i > 0 && (
                         <div className={`flex-1 h-0.5 mx-2 ${
-                          status === 'completed' ? 'bg-green-500' :
+                          status === 'completed' ? 'bg-status-success-500' :
                           status !== 'locked' ? 'bg-lsc-rose' :
                           'bg-earth-200 dark:bg-earth-700'
                         }`} />
@@ -462,7 +462,7 @@ export default function MigrationProjectPage() {
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                           isActive ? 'ring-2 ring-lsc-rose ring-offset-2 dark:ring-offset-gray-800' : ''
                         } ${
-                          status === 'completed' ? 'bg-green-100 dark:bg-green-900' :
+                          status === 'completed' ? 'bg-status-success-100 dark:bg-status-success-900' :
                           status === 'failed' ? 'bg-status-danger-100 dark:bg-status-danger-900' :
                           status !== 'locked' ? 'bg-status-warning-100 dark:bg-status-warning-900' :
                           'bg-lsc-cream dark:bg-earth-700'
@@ -511,7 +511,7 @@ export default function MigrationProjectPage() {
                       tabIndex={0}
                       onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
                       className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition ${
-                        file ? 'border-green-400 bg-green-50 dark:bg-green-950' : 'border-lsc-border dark:border-earth-600 hover:border-lsc-rose'
+                        file ? 'border-status-success-400 bg-status-success-50 dark:bg-status-success-900' : 'border-lsc-border dark:border-earth-600 hover:border-lsc-rose'
                       }`}
                     >
                       <input
@@ -523,7 +523,7 @@ export default function MigrationProjectPage() {
                       />
                       {file ? (
                         <div className="space-y-2">
-                          <CheckCircle className="w-8 h-8 text-green-500 mx-auto" />
+                          <CheckCircle className="w-8 h-8 text-status-success-500 mx-auto" />
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">{file.name}</p>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {(file.size / 1024 / 1024).toFixed(2)} MB
@@ -569,11 +569,11 @@ export default function MigrationProjectPage() {
                         </div>
                         <div className="text-sm text-status-danger-600 dark:text-status-danger-400">Errors</div>
                       </div>
-                      <div className="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
-                        <div className="text-2xl font-bold text-green-700 dark:text-green-300">
+                      <div className="bg-status-success-50 dark:bg-status-success-900 p-4 rounded-lg">
+                        <div className="text-2xl font-bold text-status-success-700 dark:text-status-success-300">
                           {currentPhase.total_records - currentPhase.error_records}
                         </div>
-                        <div className="text-sm text-green-600 dark:text-green-400">Valid</div>
+                        <div className="text-sm text-status-success-600 dark:text-status-success-400">Valid</div>
                       </div>
                     </div>
 
@@ -616,7 +616,7 @@ export default function MigrationProjectPage() {
                     <div className="grid grid-cols-3 gap-4 text-sm">
                       <div>
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Created:</span>
-                        <div className="font-bold text-green-600 dark:text-green-400">{currentPhase.created_records}</div>
+                        <div className="font-bold text-status-success-600 dark:text-status-success-400">{currentPhase.created_records}</div>
                       </div>
                       <div>
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Errors:</span>
@@ -633,11 +633,11 @@ export default function MigrationProjectPage() {
                 {/* COMPLETED — show success */}
                 {currentPhase.status === 'completed' && (
                   <div className="space-y-4">
-                    <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-700 p-4 rounded-lg flex items-center gap-3">
-                      <CheckCircle className="w-6 h-6 text-green-500" />
+                    <div className="bg-status-success-50 dark:bg-status-success-900 border border-status-success-200 dark:border-status-success-700 p-4 rounded-lg flex items-center gap-3">
+                      <CheckCircle className="w-6 h-6 text-status-success-500" />
                       <div>
-                        <p className="font-medium text-green-800 dark:text-green-200">Phase Complete</p>
-                        <p className="text-sm text-green-700 dark:text-green-300">
+                        <p className="font-medium text-status-success-800 dark:text-status-success-200">Phase Complete</p>
+                        <p className="text-sm text-status-success-700 dark:text-status-success-300">
                           {currentPhase.created_records.toLocaleString()} records created
                           {currentPhase.skipped_records > 0 && `, ${currentPhase.skipped_records} skipped`}
                           {currentPhase.error_records > 0 && `, ${currentPhase.error_records} errors`}

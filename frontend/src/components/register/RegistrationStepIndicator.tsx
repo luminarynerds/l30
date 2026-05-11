@@ -14,10 +14,10 @@ export function RegistrationStepIndicator({ step }: Props): React.ReactElement {
   return (
     <nav aria-label={t('aria.register.registrationProgress')} className="flex items-center justify-center gap-3 mb-6">
       <div
-        className={`flex items-center gap-2 ${step === 1 ? 'text-lsc-rose font-medium' : 'text-green-600'}`}
+        className={`flex items-center gap-2 ${step === 1 ? 'text-lsc-rose font-medium' : 'text-status-success-600'}`}
         {...(step === 1 ? { 'aria-current': 'step' as const } : {})}
       >
-        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${step === 1 ? 'bg-lsc-rose text-white' : 'bg-green-600 text-white'}`}>
+        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${step === 1 ? 'bg-lsc-rose text-white' : 'bg-status-success-600 text-white'}`}>
           {step > 1 ? <Check className="w-4 h-4" aria-hidden="true" /> : '1'}
         </div>
         <span className="text-sm"><span className="sr-only">Step 1: </span><span className="hidden sm:inline">Account</span></span>

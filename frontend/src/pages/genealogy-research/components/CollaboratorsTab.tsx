@@ -41,7 +41,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
   }
 
   const roleColors: Record<string, string> = {
-    owner: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
+    owner: 'bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300',
     admin: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
     editor: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light',
     viewer: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
@@ -59,7 +59,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
           <div>
             <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Visibility</label>
             <p className="text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              {project.is_public ? <Globe className="w-4 h-4 text-green-500" /> : <Shield className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />}
+              {project.is_public ? <Globe className="w-4 h-4 text-status-success-500" /> : <Shield className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />}
               {project.is_public ? 'Public' : 'Private'}
             </p>
           </div>
@@ -86,7 +86,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
             {collaborators.map(c => (
               <div key={c.id} className="flex items-center justify-between p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-sm font-medium text-amber-700 dark:text-amber-300">
+                  <div className="w-8 h-8 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 flex items-center justify-center text-sm font-medium text-status-warning-700 dark:text-status-warning-300">
                     U
                   </div>
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream">User #{c.user_id}</span>

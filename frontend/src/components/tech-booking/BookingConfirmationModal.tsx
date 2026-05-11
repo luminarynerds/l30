@@ -67,7 +67,7 @@ Skill Level: ${booking.skill_level}
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-6 h-6 text-green-600" />
+            <CheckCircle className="w-6 h-6 text-status-success-600" />
             <DialogTitle>Session Booked!</DialogTitle>
           </div>
           <DialogDescription>{t('components.techBooking.bookingConfirmation.yourTechHelpSessionIs')}</DialogDescription>
@@ -107,7 +107,7 @@ Skill Level: ${booking.skill_level}
 
               <div className="flex items-start gap-2">
                 <span className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70 min-w-24">Status:</span>
-                <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-medium rounded-full">
+                <span className="px-2 py-1 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 text-xs font-medium rounded-full">
                   {booking.status.replace(/_/g, ' ').toUpperCase()}
                 </span>
               </div>

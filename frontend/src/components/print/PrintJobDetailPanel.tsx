@@ -108,7 +108,7 @@ export default function PrintJobDetailPanel({
 
       {/* Success Alert */}
       {success && (
-        <div className="bg-green-100 dark:bg-green-900/30 border border-green-400 text-green-700 dark:text-green-300 px-4 py-3 rounded mb-4">
+        <div className="bg-status-success-100 dark:bg-status-success-900/30 border border-status-success-400 text-status-success-700 dark:text-status-success-300 px-4 py-3 rounded mb-4">
           {success}
         </div>
       )}
@@ -157,7 +157,7 @@ export default function PrintJobDetailPanel({
         {/* Cost */}
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 mb-4">
           <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Total Cost</p>
-          <p className="text-3xl font-bold text-green-700 dark:text-green-300">
+          <p className="text-3xl font-bold text-status-success-700 dark:text-status-success-300">
             ${job.cost.toFixed(2)}
           </p>
         </div>
@@ -183,7 +183,7 @@ export default function PrintJobDetailPanel({
           <button
             onClick={handleRelease}
             disabled={isReleasing}
-            className="w-full px-6 py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-earth-400 font-bold text-lg transition-colors"
+            className="w-full px-6 py-4 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 disabled:bg-earth-400 font-bold text-lg transition-colors"
           >
             {isReleasing ? 'Releasing...' : 'Release Print Job'}
           </button>
@@ -202,7 +202,7 @@ export default function PrintJobDetailPanel({
         )}
 
         {job.status === 'pending' && (
-          <div className="w-full px-6 py-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 rounded-lg text-center font-semibold">
+          <div className="w-full px-6 py-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 text-status-warning-700 dark:text-status-warning-300 rounded-lg text-center font-semibold">
             Still processing... please wait
           </div>
         )}

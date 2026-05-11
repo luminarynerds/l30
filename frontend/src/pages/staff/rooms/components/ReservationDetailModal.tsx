@@ -138,7 +138,7 @@ export function ReservationDetailModal({
                 <button
                   onClick={onApprove}
                   disabled={isApproving}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg text-sm disabled:opacity-50"
                 >
                   {isApproving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />} Approve
                 </button>

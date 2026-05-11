@@ -87,13 +87,13 @@ function FollowupItem({
             onChange={(e) => setNotes(e.target.value)}
             placeholder="What action was taken? (e.g., called patron, adjusted preferences, escalated to supervisor)"
             rows={3}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-status-warning-500 text-sm"
           />
           <div className="flex items-center gap-2">
             <button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 disabled:opacity-50"
             >
               {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
               Save
@@ -154,7 +154,7 @@ export function FeedbackFollowupTab() {
   if (feedbackItems.length === 0) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-12 text-center">
-        <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
+        <CheckCircle className="w-12 h-12 text-status-success-500 mx-auto mb-3" />
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">All caught up</h3>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">No deliveries need follow-up right now.</p>
       </div>

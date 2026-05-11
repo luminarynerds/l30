@@ -47,7 +47,7 @@ function PersonCard({ person, parentCount, childCount, spouseCount }: {
           {person.given_names} {person.surname || ''}
         </p>
         {person.is_living && (
-          <span className="text-xs px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">Living</span>
+          <span className="text-xs px-1.5 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded">Living</span>
         )}
       </div>
       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -165,7 +165,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
         <div className="flex justify-end gap-3 mt-6">
           <button onClick={onClose} className="px-4 py-2 text-earth-600 hover:text-earth-800 dark:text-earth-300">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.given_names.trim() || saving}
-            className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50">
+            className="px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 disabled:opacity-50">
             {saving ? 'Adding...' : 'Add Person'}
           </button>
         </div>
@@ -213,7 +213,7 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
         </h2>
         <button
           onClick={() => setShowAddPerson(true)}
-          className="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm"
+          className="flex items-center gap-2 px-3 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 text-sm"
         >
           <Plus className="w-4 h-4" />
           Add Person
@@ -226,7 +226,7 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('genealogyResearchPageContent.yourFamilyTreeIsEmpty')}</p>
           <button
             onClick={() => setShowAddPerson(true)}
-            className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+            className="px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700"
           >
             Add First Person
           </button>

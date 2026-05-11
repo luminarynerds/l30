@@ -255,7 +255,7 @@ export function BranchFinder({
       )}
 
       {userLocation && !locationError && (
-        <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-green-800 dark:text-green-300 text-sm flex items-center gap-2">
+        <div className="p-3 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg text-status-success-800 dark:text-status-success-300 text-sm flex items-center gap-2">
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
             <path
               fillRule="evenodd"
@@ -291,7 +291,7 @@ export function BranchFinder({
                     <span
                       className={`px-2 py-0.5 text-xs rounded-full ${
                         branch.branch_type === 'bookmobile'
-                          ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300'
+                          ? 'bg-category-100 dark:bg-category-900/30 text-category-800 dark:text-category-300'
                           : branch.branch_type === 'main'
                           ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light'
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100'
@@ -300,7 +300,7 @@ export function BranchFinder({
                       {getBranchTypeLabel(branch.branch_type)}
                     </span>
                     {branch.distance_miles !== null && (
-                      <span className="px-2 py-0.5 text-xs bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full">
+                      <span className="px-2 py-0.5 text-xs bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 rounded-full">
                         {formatDistance(branch.distance_miles)}
                       </span>
                     )}
@@ -337,7 +337,7 @@ export function BranchFinder({
 
                   {/* Bookmobile-specific info */}
                   {showBookmobileFeatures && branch.branch_type === 'bookmobile' && (
-                    <div className="mt-2 p-2 bg-purple-50 dark:bg-purple-900/20 rounded text-sm text-purple-800 dark:text-purple-300">
+                    <div className="mt-2 p-2 bg-category-50 dark:bg-category-900/20 rounded text-sm text-category-800 dark:text-category-300">
                       View schedule for stops and times
                     </div>
                   )}

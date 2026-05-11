@@ -148,7 +148,7 @@ export function TransactionList({
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {tx.success ? (
-                        <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                        <span className="flex items-center gap-1 text-status-success-600 dark:text-status-success-400">
                           <CheckCircle className="w-4 h-4" />
                           Success
                         </span>

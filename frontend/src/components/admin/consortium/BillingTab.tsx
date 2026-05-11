@@ -146,13 +146,13 @@ function BillingTab({
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Total Paid</p>
-            <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+            <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
               ${parseFloat(financialSummary.total_paid || '0').toLocaleString()}
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Outstanding</p>
-            <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+            <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
               ${parseFloat(financialSummary.total_outstanding || '0').toLocaleString()}
             </p>
           </div>
@@ -227,7 +227,7 @@ function BillingTab({
                         {record.status === 'invoiced' && (
                           <button
                             onClick={() => handleRecordPayment(record.id)}
-                            className="px-3 py-1 text-xs font-medium text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            className="px-3 py-1 text-xs font-medium text-status-success-600 hover:bg-status-success-100 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/30 rounded-lg transition-colors"
                           >
                             Mark Paid
                           </button>

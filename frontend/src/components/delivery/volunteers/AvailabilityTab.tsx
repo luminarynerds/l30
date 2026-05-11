@@ -77,7 +77,7 @@ export function AvailabilityTab({ volunteers, availableOnDate, onAvailableDateCh
                     {DAYS_OF_WEEK.map((day) => (
                       <td key={day} className="px-2 py-2 text-center">
                         {volunteer.available_days.includes(day) ? (
-                          <CheckCircle className="w-4 h-4 text-green-500 mx-auto" />
+                          <CheckCircle className="w-4 h-4 text-status-success-500 mx-auto" />
                         ) : (
                           <XCircle className="w-4 h-4 text-lsc-border dark:text-earth-700 mx-auto" />
                         )}

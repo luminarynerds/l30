@@ -121,7 +121,7 @@ export default function RubricsPage() {
               onClick={() => setShowFeaturedOnly(!showFeaturedOnly)}
               className={`px-4 py-2 rounded-lg border flex items-center gap-2 transition-colors ${
                 showFeaturedOnly
-                  ? 'bg-amber-100 border-amber-300 text-amber-700 dark:bg-amber-900/40 dark:border-amber-700 dark:text-amber-300'
+                  ? 'bg-status-warning-100 border-status-warning-300 text-status-warning-700 dark:bg-status-warning-900/40 dark:border-status-warning-700 dark:text-status-warning-300'
                   : 'border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700'
               }`}
             >
@@ -182,7 +182,7 @@ export default function RubricsPage() {
           {featuredRubrics.length > 0 && !showFeaturedOnly && (
             <section>
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <Star className="h-5 w-5 text-amber-500 fill-current" />
+                <Star className="h-5 w-5 text-status-warning-500 fill-current" />
                 Featured Rubrics
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

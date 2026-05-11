@@ -7,9 +7,9 @@ import { Lesson } from './training-types';
 
 const lessonTypeConfig = {
   article: { icon: FileText, label: 'Article', color: 'text-lsc-rose dark:text-lsc-rose-light' },
-  video: { icon: Video, label: 'Video', color: 'text-purple-600 dark:text-purple-400' },
-  quiz: { icon: HelpCircle, label: 'Quiz', color: 'text-amber-600 dark:text-amber-400' },
-  sandbox: { icon: Code, label: 'Sandbox', color: 'text-green-600 dark:text-green-400' },
+  video: { icon: Video, label: 'Video', color: 'text-category-600 dark:text-category-400' },
+  quiz: { icon: HelpCircle, label: 'Quiz', color: 'text-status-warning-600 dark:text-status-warning-400' },
+  sandbox: { icon: Code, label: 'Sandbox', color: 'text-status-success-600 dark:text-status-success-400' },
   lab: { icon: Beaker, label: 'Lab', color: 'text-rose-700 dark:text-rose-400' },
 };
 

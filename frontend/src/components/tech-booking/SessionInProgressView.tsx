@@ -59,7 +59,7 @@ export function SessionInProgressView({
               {booking.topic.replace(/_/g, ' ')} - {booking.contact_name}
             </p>
           </div>
-          <Badge className="bg-green-500">Live</Badge>
+          <Badge className="bg-status-success-500">Live</Badge>
         </div>
       </CardHeader>
 

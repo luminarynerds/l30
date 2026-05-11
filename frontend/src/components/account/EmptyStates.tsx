@@ -208,13 +208,13 @@ export const SuccessState: React.FC<{ title: string; description: string }> = ({
     role="status"
     aria-live="polite"
   >
-    <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-4">
-      <Sparkles className="w-8 h-8 text-green-600 dark:text-green-400" />
+    <div className="w-16 h-16 rounded-full bg-status-success-100 dark:bg-status-success-900/30 flex items-center justify-center mb-4">
+      <Sparkles className="w-8 h-8 text-status-success-600 dark:text-status-success-400" />
     </div>
-    <h3 className="font-serif text-lg font-semibold text-green-800 dark:text-green-200 mb-2">
+    <h3 className="font-serif text-lg font-semibold text-status-success-800 dark:text-status-success-200 mb-2">
       {title}
     </h3>
-    <p className="text-green-700 dark:text-green-300 max-w-sm">
+    <p className="text-status-success-700 dark:text-status-success-300 max-w-sm">
       {description}
     </p>
   </div>

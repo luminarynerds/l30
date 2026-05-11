@@ -221,8 +221,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <span className="text-xs uppercase">Avg Confidence</span>
                 </div>
                 <p className={`text-2xl font-bold ${
-                  stats.avg_confidence >= 80 ? "text-green-600 dark:text-green-400" :
-                  stats.avg_confidence >= 60 ? "text-amber-600 dark:text-amber-400" :
+                  stats.avg_confidence >= 80 ? "text-status-success-600 dark:text-status-success-400" :
+                  stats.avg_confidence >= 60 ? "text-status-warning-600 dark:text-status-warning-400" :
                   "text-status-danger-600 dark:text-status-danger-400"
                 }`}>
                   {stats.avg_confidence}%
@@ -348,8 +348,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                                   <div
                                     className={`h-full rounded-full ${
                                       flag.confidence_score >= 90 ? "bg-status-danger-500" :
-                                      flag.confidence_score >= 70 ? "bg-amber-500" :
-                                      "bg-green-500"
+                                      flag.confidence_score >= 70 ? "bg-status-warning-500" :
+                                      "bg-status-success-500"
                                     }`}
                                     style={{ width: `${flag.confidence_score}%` }}
                                   />
@@ -408,8 +408,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                           </span>
                           <span className={`font-medium ${
                             flag.confidence_score >= 90 ? "text-status-danger-600 dark:text-status-danger-400" :
-                            flag.confidence_score >= 70 ? "text-amber-600 dark:text-amber-400" :
-                            "text-green-600 dark:text-green-400"
+                            flag.confidence_score >= 70 ? "text-status-warning-600 dark:text-status-warning-400" :
+                            "text-status-success-600 dark:text-status-success-400"
                           }`}>
                             {flag.confidence_score}% confidence
                           </span>

@@ -34,7 +34,7 @@ export function RoomList() {
                 </div>
               )}
               {room.requires_approval && (
-                <div className="text-amber-600 dark:text-amber-400 text-xs mt-1">Requires staff approval</div>
+                <div className="text-status-warning-600 dark:text-status-warning-400 text-xs mt-1">Requires staff approval</div>
               )}
             </div>
           </CardContent>

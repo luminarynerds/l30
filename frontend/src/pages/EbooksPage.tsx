@@ -75,7 +75,7 @@ function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'n
           {ebook.source_type === 'open_access' ? (
             <Globe className="w-3 h-3 text-earth-600" />
           ) : (
-            <Feather className="w-3 h-3 text-purple-400" />
+            <Feather className="w-3 h-3 text-category-400" />
           )}
           <span className="text-[10px] text-earth-600 dark:text-lsc-cream/40 uppercase tracking-wider">
             {ebook.format}

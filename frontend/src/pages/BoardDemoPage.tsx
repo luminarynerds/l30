@@ -165,7 +165,7 @@ export default function BoardDemoPage(): React.ReactElement {
                 onClick={() => setAutoAdvance((a) => !a)}
                 className={`flex items-center gap-1 px-2 py-1 text-xs rounded-lg transition-colors ${
                   autoAdvance
-                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                    ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
                     : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200'
                 }`}
                 title="Auto-advance scenes"
@@ -213,7 +213,7 @@ export default function BoardDemoPage(): React.ReactElement {
                 i === currentScene
                   ? 'bg-lsc-rose text-white shadow-sm scale-105'
                   : i < currentScene
-                  ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 hover:scale-[1.03]'
+                  ? 'bg-status-success-100 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-400 hover:scale-[1.03]'
                   : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600 hover:scale-[1.03]'
               }`}
               aria-current={i === currentScene ? 'step' : undefined}
@@ -243,16 +243,16 @@ export default function BoardDemoPage(): React.ReactElement {
             </div>
           </div>
 
-          <div className="bg-amber-50/50 dark:bg-amber-950/10 rounded-lg p-4 mb-6 border border-amber-200/50 dark:border-amber-800/30">
+          <div className="bg-status-warning-50/50 dark:bg-status-warning-900/10 rounded-lg p-4 mb-6 border border-status-warning-200/50 dark:border-status-warning-800/30">
             <details open>
-              <summary className="text-sm font-medium text-amber-800 dark:text-amber-400 cursor-pointer select-none flex items-center gap-2">
+              <summary className="text-sm font-medium text-status-warning-800 dark:text-status-warning-400 cursor-pointer select-none flex items-center gap-2">
                 <MessageCircle className="w-4 h-4" />
                 Presenter Notes
               </summary>
               <ul className="mt-2 space-y-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {scene.talkingPoints.map((point, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <ArrowRight className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 text-status-warning-500 mt-0.5 shrink-0" />
                     {point}
                   </li>
                 ))}

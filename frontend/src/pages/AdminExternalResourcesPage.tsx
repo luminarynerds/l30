@@ -257,7 +257,7 @@ export default function AdminExternalResourcesPage() {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{resource.title}</span>
-                      {resource.is_featured && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
+                      {resource.is_featured && <Star className="w-4 h-4 text-status-warning-500 fill-amber-500" />}
                     </div>
                     {resource.description && (
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5 line-clamp-1">{resource.description}</p>
@@ -266,8 +266,8 @@ export default function AdminExternalResourcesPage() {
                   <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{resource.provider}</td>
                   <td className="px-6 py-4">
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
-                      resource.difficulty === "beginner" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" :
-                      resource.difficulty === "intermediate" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" :
+                      resource.difficulty === "beginner" ? "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400" :
+                      resource.difficulty === "intermediate" ? "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400" :
                       "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400"
                     }`}>
                       {resource.difficulty}
@@ -296,7 +296,7 @@ export default function AdminExternalResourcesPage() {
                       </a>
                       <button
                         onClick={() => toggleFeatured(resource)}
-                        className={`p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 ${resource.is_featured ? "text-amber-500" : "text-lsc-dark/70 dark:text-lsc-cream/50"} hover:text-amber-500`}
+                        className={`p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 ${resource.is_featured ? "text-status-warning-500" : "text-lsc-dark/70 dark:text-lsc-cream/50"} hover:text-status-warning-500`}
                         title={resource.is_featured ? "Remove from featured" : "Mark as featured"}
                       >
                         <Star className="w-4 h-4" fill={resource.is_featured ? "currentColor" : "none"} />

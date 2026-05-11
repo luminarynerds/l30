@@ -251,7 +251,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           <button
             onClick={() => startJobMutation.mutate(job.id)}
             disabled={startJobMutation.isPending}
-            className="flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm"
+            className="flex items-center gap-1 px-3 py-1.5 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg text-sm"
           >
             <Play className="w-3 h-3" /> Start
           </button>
@@ -281,7 +281,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           <button
             onClick={() => pickupMutation.mutate(job.id)}
             disabled={pickupMutation.isPending}
-            className="flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm"
+            className="flex items-center gap-1 px-3 py-1.5 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg text-sm"
           >
             <CheckCircle className="w-3 h-3" /> Mark Picked Up
           </button>
@@ -489,11 +489,11 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   onClick={() => setCertStatusFilter("active")}
                   className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border text-center transition-colors ${
                     certStatusFilter === "active"
-                      ? "border-green-500 ring-2 ring-green-500/20"
-                      : "border-lsc-border dark:border-earth-700 hover:border-green-300"
+                      ? "border-status-success-500 ring-2 ring-status-success-500/20"
+                      : "border-lsc-border dark:border-earth-700 hover:border-status-success-300"
                   }`}
                 >
-                  <p className="text-2xl font-bold text-green-600 dark:text-green-400">{certStats.active}</p>
+                  <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">{certStats.active}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active</p>
                 </button>
                 <button
@@ -628,7 +628,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                                   <button
                                     onClick={() => reinstateCertMutation.mutate(cert.id)}
                                     disabled={reinstateCertMutation.isPending}
-                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-green-100 hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50 text-green-700 dark:text-green-400 rounded"
+                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-status-success-100 hover:bg-status-success-200 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/50 text-status-success-700 dark:text-status-success-400 rounded"
                                   >
                                     <Play className="w-3 h-3" /> Reinstate
                                   </button>

@@ -6,9 +6,9 @@ import { BookOpen, Library } from 'lucide-react'
 import type { SearchMode } from './types'
 
 export const SOURCE_CONFIG: Record<string, { label: string; color: string }> = {
-  local: { label: 'Catalog', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
-  gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
-  palace: { label: 'Palace', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
+  local: { label: 'Catalog', color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300' },
+  gutenberg: { label: 'Gutenberg', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300' },
+  palace: { label: 'Palace', color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300' },
 }
 
 export const EXAMPLE_QUERIES: Record<SearchMode, string[]> = {

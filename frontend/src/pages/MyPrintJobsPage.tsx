@@ -26,7 +26,7 @@ const STATUS_STYLES: Record<string, string> = {
   queued: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   submitted: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   printing: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  completed: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
   held: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   failed: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
   cancelled: 'bg-gray-100 text-gray-600 dark:bg-gray-800/30 dark:text-gray-400',
@@ -172,7 +172,7 @@ export default function MyPrintJobsPage() {
                   )}
 
                   {job.status === 'completed' && (
-                    <div className="mt-2 flex items-center gap-1 text-sm text-green-700 dark:text-green-400">
+                    <div className="mt-2 flex items-center gap-1 text-sm text-status-success-700 dark:text-status-success-400">
                       <CheckCircle className="w-4 h-4" />
                       Printed successfully
                     </div>

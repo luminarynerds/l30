@@ -49,7 +49,7 @@ export default function RecommendedEventsSection({
           <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm">
             <Sparkles
               aria-hidden="true"
-              className="w-6 h-6 text-purple-500 dark:text-purple-400"
+              className="w-6 h-6 text-category-500 dark:text-category-400"
             />
           </div>
           <div className="flex-1">
@@ -97,7 +97,7 @@ export default function RecommendedEventsSection({
             <div className="p-2 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm">
               <Sparkles
                 aria-hidden="true"
-                className="w-5 h-5 text-purple-500 dark:text-purple-400"
+                className="w-5 h-5 text-category-500 dark:text-category-400"
               />
             </div>
             <div>
@@ -154,7 +154,7 @@ export default function RecommendedEventsSection({
           <div className="p-2 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm">
             <Sparkles
               aria-hidden="true"
-              className="w-5 h-5 text-purple-500 dark:text-purple-400"
+              className="w-5 h-5 text-category-500 dark:text-category-400"
             />
           </div>
           <div>
@@ -183,7 +183,7 @@ export default function RecommendedEventsSection({
         {preferenceTags.map(tag => (
           <span
             key={tag}
-            className="text-xs px-2 py-1 bg-lsc-white/70 dark:bg-earth-800/70 text-purple-600 dark:text-purple-300 rounded-full"
+            className="text-xs px-2 py-1 bg-lsc-white/70 dark:bg-earth-800/70 text-category-600 dark:text-category-300 rounded-full"
           >
             {tag}
           </span>

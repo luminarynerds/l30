@@ -20,7 +20,7 @@ const CONFIG: Record<ChannelType, { icon: typeof Mail; label: string; classes: s
   sms: {
     icon: MessageSquare,
     label: 'Text message channel',
-    classes: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800',
+    classes: 'bg-status-success-50 text-status-success-700 border-status-success-200 dark:bg-status-success-900/20 dark:text-status-success-300 dark:border-status-success-800',
   },
   campaign: {
     icon: Megaphone,
@@ -30,7 +30,7 @@ const CONFIG: Record<ChannelType, { icon: typeof Mail; label: string; classes: s
   ai: {
     icon: Sparkles,
     label: 'AI-powered tool',
-    classes: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800',
+    classes: 'bg-category-50 text-category-700 border-category-200 dark:bg-category-900/20 dark:text-category-300 dark:border-category-800',
   },
 }
 

@@ -223,7 +223,7 @@ export function BatchCheckinSection({
                 {items.length}
               </span>{" "}
               scanned,{" "}
-              <span className="text-green-600 dark:text-green-400 font-semibold">
+              <span className="text-status-success-600 dark:text-status-success-400 font-semibold">
                 {successCount} returned
               </span>
               {errorCount > 0 && (
@@ -247,7 +247,7 @@ export function BatchCheckinSection({
               <button
                 type="button"
                 onClick={handleCompleteBatch}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg transition-colors"
               >
                 <ClipboardCheck className="w-3 h-3" aria-hidden="true" />
                 Complete Batch
@@ -269,7 +269,7 @@ export function BatchCheckinSection({
                 >
                   {item.status === "success" ? (
                     <CheckCircle2
-                      className="w-4 h-4 mt-0.5 text-green-500 shrink-0"
+                      className="w-4 h-4 mt-0.5 text-status-success-500 shrink-0"
                       aria-label="Success"
                     />
                   ) : (
@@ -353,11 +353,11 @@ export function BatchCheckinSection({
                     Total Scanned
                   </div>
                 </div>
-                <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-xl">
-                  <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+                <div className="text-center p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-xl">
+                  <div className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
                     {successCount}
                   </div>
-                  <div className="text-xs text-green-600/70 dark:text-green-400/70">Returned</div>
+                  <div className="text-xs text-status-success-600/70 dark:text-status-success-400/70">Returned</div>
                 </div>
                 <div className="text-center p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl">
                   <div className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
@@ -397,7 +397,7 @@ export function BatchCheckinSection({
               {/* Success list */}
               {successCount > 0 && (
                 <div className="mb-4">
-                  <h4 className="text-sm font-semibold text-green-600 dark:text-green-400 mb-2">
+                  <h4 className="text-sm font-semibold text-status-success-600 dark:text-status-success-400 mb-2">
                     Successfully returned ({successCount})
                   </h4>
                   <ul className="space-y-1 max-h-40 overflow-y-auto">
@@ -408,7 +408,7 @@ export function BatchCheckinSection({
                           key={`ok-${idx}`}
                           className="flex items-center gap-2 text-sm px-3 py-1.5"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" aria-hidden="true" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-status-success-500 shrink-0" aria-hidden="true" />
                           <code className="font-mono text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                             {item.barcode}
                           </code>

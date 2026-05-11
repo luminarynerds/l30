@@ -186,13 +186,13 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
 
           <button
             onClick={() => navigate("/emergency-operations/cascades")}
-            className="p-4 bg-purple-50 dark:bg-purple-900/20 border-2 border-purple-200 dark:border-purple-800 rounded-lg hover:bg-purple-100 transition-colors text-left"
+            className="p-4 bg-category-50 dark:bg-category-900/20 border-2 border-category-200 dark:border-category-800 rounded-lg hover:bg-category-100 transition-colors text-left"
           >
             <div className="flex items-center gap-3 mb-2">
-              <Phone className="w-5 h-5 text-purple-700 dark:text-purple-300" />
-              <span className="font-bold text-purple-900 dark:text-purple-200">Emergency Contacts</span>
+              <Phone className="w-5 h-5 text-category-700 dark:text-category-300" />
+              <span className="font-bold text-category-900 dark:text-category-200">Emergency Contacts</span>
             </div>
-            <p className="text-sm text-purple-700 dark:text-purple-300">{stats.active_cascades} active cascades</p>
+            <p className="text-sm text-category-700 dark:text-category-300">{stats.active_cascades} active cascades</p>
           </button>
 
           <button
@@ -245,7 +245,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
             icon={Shield}
             title="Community Hubs Active"
             value={stats.active_hubs}
-            color="bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
+            color="bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800"
             onClick={() => navigate("/emergency-operations/community-hubs")}
           />
 
@@ -253,7 +253,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
             icon={AlertTriangle}
             title="System Status"
             value={stats.offline_status ? "OFFLINE" : "ONLINE"}
-            color={stats.offline_status ? "bg-status-danger-50 border-status-danger-200" : "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"}
+            color={stats.offline_status ? "bg-status-danger-50 border-status-danger-200" : "bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800"}
             onClick={() => navigate("/emergency-operations/status")}
           />
         </div>
@@ -276,17 +276,17 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => navigate("/emergency-operations/cascades")}
-                className="w-full p-3 text-left bg-purple-50 dark:bg-purple-900/20 hover:bg-purple-100 border border-purple-200 dark:border-purple-800 rounded-lg transition-colors"
+                className="w-full p-3 text-left bg-category-50 dark:bg-category-900/20 hover:bg-category-100 border border-category-200 dark:border-category-800 rounded-lg transition-colors"
               >
-                <div className="font-semibold text-purple-900 dark:text-purple-200">Execute Contact Cascade</div>
-                <div className="text-sm text-purple-700 dark:text-purple-300">Notify emergency contacts</div>
+                <div className="font-semibold text-category-900 dark:text-category-200">Execute Contact Cascade</div>
+                <div className="text-sm text-category-700 dark:text-category-300">Notify emergency contacts</div>
               </button>
               <button
                 onClick={() => navigate("/emergency-operations/community-hubs")}
-                className="w-full p-3 text-left bg-green-50 dark:bg-green-900/20 hover:bg-green-100 border border-green-200 dark:border-green-800 rounded-lg transition-colors"
+                className="w-full p-3 text-left bg-status-success-50 dark:bg-status-success-900/20 hover:bg-status-success-100 border border-status-success-200 dark:border-status-success-800 rounded-lg transition-colors"
               >
-                <div className="font-semibold text-green-900 dark:text-green-200">Activate Resource Hub</div>
-                <div className="text-sm text-green-700 dark:text-green-300">Provide community services</div>
+                <div className="font-semibold text-status-success-900 dark:text-status-success-200">Activate Resource Hub</div>
+                <div className="text-sm text-status-success-700 dark:text-status-success-300">Provide community services</div>
               </button>
             </div>
           </div>

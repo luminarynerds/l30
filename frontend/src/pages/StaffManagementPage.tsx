@@ -181,7 +181,7 @@ export default function StaffManagementPage(): React.ReactElement {
                       </td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{member.department || '-'}</td>
                       <td className="px-4 py-3 text-sm">
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${member.is_active ? 'bg-green-100 text-green-700' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${member.is_active ? 'bg-status-success-100 text-status-success-700' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                           {member.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>

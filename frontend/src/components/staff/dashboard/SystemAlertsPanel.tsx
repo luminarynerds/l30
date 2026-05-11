@@ -48,7 +48,7 @@ const SystemAlertsPanel: React.FC = () => {
   if (!alerts || alerts.length === 0) {
     return (
       <div className="p-6 text-center">
-        <div className="flex items-center justify-center gap-2 text-green-600 dark:text-green-400 mb-2">
+        <div className="flex items-center justify-center gap-2 text-status-success-600 dark:text-status-success-400 mb-2">
           <Info className="h-5 w-5" />
           <span className="font-medium">All systems operational</span>
         </div>
@@ -65,10 +65,10 @@ const SystemAlertsPanel: React.FC = () => {
       badge: 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-800 dark:text-status-danger-200',
     },
     warning: {
-      bg: 'bg-amber-50 dark:bg-amber-900/20',
-      border: 'border-amber-200 dark:border-amber-800',
-      icon: <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />,
-      badge: 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200',
+      bg: 'bg-status-warning-50 dark:bg-status-warning-900/20',
+      border: 'border-status-warning-200 dark:border-status-warning-800',
+      icon: <AlertTriangle className="h-5 w-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0" />,
+      badge: 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-800 dark:text-status-warning-200',
     },
     info: {
       bg: 'bg-earth-50 dark:bg-earth-800/20',

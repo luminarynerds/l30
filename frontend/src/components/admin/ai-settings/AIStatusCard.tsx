@@ -57,7 +57,7 @@ export function AIStatusCard({
             <div key={item.label} className="text-xs">
               <span className="text-lsc-dark/70 dark:text-lsc-cream/60">{item.label}: </span>
               <span className={`font-medium ${
-                item.ok === true ? 'text-green-600 dark:text-green-400' :
+                item.ok === true ? 'text-status-success-600 dark:text-status-success-400' :
                 item.ok === false ? 'text-status-danger-600 dark:text-status-danger-400' :
                 'text-lsc-dark dark:text-lsc-cream'
               }`}>{item.value}</span>

@@ -44,7 +44,7 @@ const LABS = [
     description: 'Bad prompts = confused AI. Learn to ask better questions.',
     icon: Wand2,
     color: 'from-purple-500 to-violet-500',
-    bgColor: 'bg-purple-50 dark:bg-purple-900/20',
+    bgColor: 'bg-category-50 dark:bg-category-900/20',
     time: '5 min',
     difficulty: 'Easy',
   },
@@ -141,7 +141,7 @@ export default function LabsPage() {
                       {lab.time}
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${lab.bgColor} ${
-                      lab.difficulty === 'Easy' ? 'text-green-700 dark:text-green-300' :
+                      lab.difficulty === 'Easy' ? 'text-status-success-700 dark:text-status-success-300' :
                       lab.difficulty === 'Medium' ? 'text-lsc-rose dark:text-lsc-rose-light' :
                       'text-status-danger-700 dark:text-status-danger-300'
                     }`}>

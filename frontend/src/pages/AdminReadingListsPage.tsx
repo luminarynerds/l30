@@ -181,7 +181,7 @@ export default function AdminReadingListsPage() {
                         onClick={() => togglePublic(list)}
                         className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-colors ${
                           list.is_public
-                            ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50'
+                            ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400 hover:bg-status-success-200 dark:hover:bg-status-success-900/50'
                             : 'bg-earth-100 text-earth-500 dark:bg-earth-800 dark:text-earth-400 hover:bg-earth-200 dark:hover:bg-earth-700'
                         }`}
                         title={list.is_public ? 'Click to make private' : 'Click to make public'}
@@ -195,7 +195,7 @@ export default function AdminReadingListsPage() {
                       <div className="flex items-center justify-end gap-1">
                         {editingId === list.id ? (
                           <>
-                            <button onClick={() => saveEdit(list.id)} className="p-1.5 rounded hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600" title="Save">
+                            <button onClick={() => saveEdit(list.id)} className="p-1.5 rounded hover:bg-status-success-100 dark:hover:bg-status-success-900/30 text-status-success-600" title="Save">
                               <Check className="w-4 h-4" />
                             </button>
                             <button onClick={() => setEditingId(null)} className="p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-800 text-earth-500" title="Cancel">

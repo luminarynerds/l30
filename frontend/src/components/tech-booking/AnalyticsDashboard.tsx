@@ -195,7 +195,7 @@ export function AnalyticsDashboard({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-green-600">
+            <div className="text-3xl font-bold text-status-success-600">
               {stats.goalsAchieved}
             </div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -231,7 +231,7 @@ export function AnalyticsDashboard({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-sm font-bold text-purple-600 truncate" title={stats.topicsData[0]?.name || '-'}>
+            <div className="text-sm font-bold text-category-600 truncate" title={stats.topicsData[0]?.name || '-'}>
               {stats.topicsData[0]?.name || '-'}
             </div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -328,7 +328,7 @@ export function AnalyticsDashboard({
                       <td className="text-center py-3 px-3">
                         <Badge variant="outline">{staff.sessions}</Badge>
                       </td>
-                      <td className="text-center py-3 px-3 text-green-600 font-semibold">
+                      <td className="text-center py-3 px-3 text-status-success-600 font-semibold">
                         +{staff.avgGain}
                       </td>
                       <td className="text-center py-3 px-3">

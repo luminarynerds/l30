@@ -107,8 +107,8 @@ export default function OnboardingChecklist() {
                 )}
               </div>
               {checklist.is_completed && (
-                <div className="bg-green-100 dark:bg-green-900/30 border border-green-300 dark:border-green-700 rounded-full p-3">
-                  <Check className="w-6 h-6 text-green-600" />
+                <div className="bg-status-success-100 dark:bg-status-success-900/30 border border-status-success-300 dark:border-status-success-700 rounded-full p-3">
+                  <Check className="w-6 h-6 text-status-success-600" />
                 </div>
               )}
             </div>
@@ -126,7 +126,7 @@ export default function OnboardingChecklist() {
               <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all ${
-                    progressPercent === 100 ? 'bg-green-600' : 'bg-lsc-rose'
+                    progressPercent === 100 ? 'bg-status-success-600' : 'bg-lsc-rose'
                   }`}
                   style={{ width: `${progressPercent}%` }}
                 ></div>
@@ -146,7 +146,7 @@ export default function OnboardingChecklist() {
                     key={item.id}
                     className={`flex items-start gap-3 p-3 rounded-lg border ${
                       item.completed
-                        ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                        ? 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800'
                         : isOverdue
                           ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800'
                           : 'bg-earth-50 dark:bg-earth-900 border-lsc-border dark:border-earth-700'
@@ -156,7 +156,7 @@ export default function OnboardingChecklist() {
                       onClick={() => toggleItem(checklist, item.id)}
                       className={`mt-1 flex-shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition ${
                         item.completed
-                          ? 'bg-green-600 border-green-600'
+                          ? 'bg-status-success-600 border-status-success-600'
                           : isOverdue
                             ? 'border-status-danger-400 hover:border-status-danger-600'
                             : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
@@ -185,7 +185,7 @@ export default function OnboardingChecklist() {
                         <Clock className="w-3 h-3" />
                         Due in {item.due_days} days
                         {item.completed && (
-                          <span className="ml-2 text-green-700 dark:text-green-300 font-medium">
+                          <span className="ml-2 text-status-success-700 dark:text-status-success-300 font-medium">
                             Completed
                           </span>
                         )}

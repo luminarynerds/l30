@@ -30,11 +30,11 @@ export const BookDropList: React.FC<BookDropListProps> = ({
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
       case "active":
-        return "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+        return "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400"
       case "inactive":
         return "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
       case "maintenance":
-        return "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
+        return "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400"
       case "completed":
         return "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light"
       default:
@@ -92,18 +92,18 @@ export const BookDropList: React.FC<BookDropListProps> = ({
                   <div
                     className={`p-2 rounded-lg ${
                       drop.status === "active"
-                        ? "bg-green-100 dark:bg-green-900/30"
+                        ? "bg-status-success-100 dark:bg-status-success-900/30"
                         : drop.status === "maintenance"
-                        ? "bg-amber-100 dark:bg-amber-900/30"
+                        ? "bg-status-warning-100 dark:bg-status-warning-900/30"
                         : "bg-earth-100 dark:bg-earth-700"
                     }`}
                   >
                     <Inbox
                       className={`w-5 h-5 ${
                         drop.status === "active"
-                          ? "text-green-600 dark:text-green-400"
+                          ? "text-status-success-600 dark:text-status-success-400"
                           : drop.status === "maintenance"
-                          ? "text-amber-600 dark:text-amber-400"
+                          ? "text-status-warning-600 dark:text-status-warning-400"
                           : "text-lsc-dark/70 dark:text-lsc-cream/70"
                       }`}
                     />
@@ -130,7 +130,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => onProcess(drop)}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-green-600 dark:hover:text-green-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-success-600 dark:hover:text-status-success-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                     title="Process returns"
                   >
                     <Play className="w-4 h-4" />

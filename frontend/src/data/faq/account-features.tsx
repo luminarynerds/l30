@@ -118,7 +118,7 @@ export const accountFeaturesCategory: FAQCategory = {
       quickAnswer: 'Yes! You can export all your data or request account deletion.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+          <p className="p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200">
             <strong>You control your data.</strong> We support your right to data portability and deletion.
           </p>
           <p className="font-medium mt-4">Data export:</p>

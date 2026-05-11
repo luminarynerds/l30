@@ -101,8 +101,8 @@ export default function MyReadingInsightsPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
+                <div className="w-10 h-10 rounded-xl bg-status-success-100 dark:bg-status-success-900/30 flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
                 </div>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Avg / Month</span>
               </div>
@@ -114,8 +114,8 @@ export default function MyReadingInsightsPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                  <Flame className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                <div className="w-10 h-10 rounded-xl bg-status-warning-100 dark:bg-status-warning-900/30 flex items-center justify-center">
+                  <Flame className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />
                 </div>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Current Streak</span>
               </div>
@@ -127,8 +127,8 @@ export default function MyReadingInsightsPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                  <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                <div className="w-10 h-10 rounded-xl bg-category-100 dark:bg-category-900/30 flex items-center justify-center">
+                  <Users className="w-5 h-5 text-category-600 dark:text-category-400" />
                 </div>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Unique Authors</span>
               </div>

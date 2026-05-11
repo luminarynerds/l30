@@ -105,16 +105,16 @@ export default function FixThisPromptLab() {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
-            <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-purple-500 mb-4" />
+            <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-category-500 mb-4" />
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               {percentage >= 80 ? 'Prompt Pro!' : percentage >= 50 ? 'Getting There!' : 'Now You Know!'}
             </h1>
-            <p className="text-5xl font-bold text-purple-600 dark:text-purple-400 mb-4">
+            <p className="text-5xl font-bold text-category-600 dark:text-category-400 mb-4">
               {score.correct} / {score.total}
             </p>
-            <div className="bg-purple-50 dark:bg-purple-900/20 rounded-xl p-4 mb-6 text-left">
-              <p className="font-medium text-purple-800 dark:text-purple-200 mb-2">Great Prompts Include:</p>
-              <ul className="text-sm text-purple-700 dark:text-purple-300 space-y-1">
+            <div className="bg-category-50 dark:bg-category-900/20 rounded-xl p-4 mb-6 text-left">
+              <p className="font-medium text-category-800 dark:text-category-200 mb-2">Great Prompts Include:</p>
+              <ul className="text-sm text-category-700 dark:text-category-300 space-y-1">
                 <li>• <strong>Who:</strong> {t('fixThisPromptLab.whoIsThisFor')}</li>
                 <li>• <strong>What:</strong> What format/length?</li>
                 <li>• <strong>Context:</strong> {t('fixThisPromptLab.whatSTheSituation')}</li>
@@ -125,7 +125,7 @@ export default function FixThisPromptLab() {
               <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90">
                 <RotateCcw aria-hidden="true" className="w-5 h-5" /> Play Again
               </button>
-              <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700">
+              <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-category-600 text-white rounded-xl hover:bg-category-700">
                 More Labs <ArrowRight aria-hidden="true" className="w-5 h-5" />
               </Link>
             </div>
@@ -138,7 +138,7 @@ export default function FixThisPromptLab() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-purple-600 hover:underline mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-category-600 hover:underline mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
@@ -146,7 +146,7 @@ export default function FixThisPromptLab() {
           <div className="bg-gradient-to-r from-purple-500 to-violet-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="font-serif text-xl font-bold">Fix This Prompt</h1>
-              <span className="text-purple-100">Round {currentRound + 1} of {ROUNDS.length}</span>
+              <span className="text-category-100">Round {currentRound + 1} of {ROUNDS.length}</span>
             </div>
           </div>
 
@@ -185,10 +185,10 @@ export default function FixThisPromptLab() {
                       'w-full text-left rounded-xl border-2 p-3 transition-all',
                       revealed
                         ? option.isGood
-                          ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
+                          ? 'border-status-success-400 bg-status-success-50 dark:bg-status-success-900/20'
                           : 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/20'
                         : selected === i
-                          ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20'
+                          ? 'border-category-400 bg-category-50 dark:bg-category-900/20'
                           : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border'
                     )}
                   >
@@ -196,7 +196,7 @@ export default function FixThisPromptLab() {
                     {revealed && (
                       <p className={clsx(
                         'mt-2 text-sm',
-                        option.isGood ? 'text-green-700 dark:text-green-300' : 'text-status-danger-600 dark:text-status-danger-400'
+                        option.isGood ? 'text-status-success-700 dark:text-status-success-300' : 'text-status-danger-600 dark:text-status-danger-400'
                       )}>
                         {option.isGood ? 'Correct: ' : 'Incorrect: '}{option.explanation}
                       </p>
@@ -210,13 +210,13 @@ export default function FixThisPromptLab() {
             {revealed && (
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-2">
-                  <ThumbsUp aria-hidden="true" className="w-4 h-4 text-green-500" />
-                  <span className="text-sm font-medium text-green-600 dark:text-green-400">Better response:</span>
+                  <ThumbsUp aria-hidden="true" className="w-4 h-4 text-status-success-500" />
+                  <span className="text-sm font-medium text-status-success-600 dark:text-status-success-400">Better response:</span>
                 </div>
-                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-xl p-3 text-sm text-green-800 dark:text-green-200">
+                <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-700 rounded-xl p-3 text-sm text-status-success-800 dark:text-status-success-200">
                   "{round.goodResponse.slice(0, 200)}..."
                 </div>
-                <p className="mt-3 text-sm text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/20 rounded-xl p-3">
+                <p className="mt-3 text-sm text-category-700 dark:text-category-300 bg-category-50 dark:bg-category-900/20 rounded-xl p-3">
                   <strong>Tip:</strong> {round.tip}
                 </p>
               </div>
@@ -229,13 +229,13 @@ export default function FixThisPromptLab() {
                   disabled={selected === null}
                   className={clsx(
                     'px-8 py-3 rounded-xl font-medium transition-colors',
-                    selected !== null ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
+                    selected !== null ? 'bg-category-600 text-white hover:bg-category-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   )}
                 >
                   Check My Answer
                 </button>
               ) : (
-                <button onClick={handleNext} className="flex items-center gap-2 px-8 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700">
+                <button onClick={handleNext} className="flex items-center gap-2 px-8 py-3 bg-category-600 text-white rounded-xl hover:bg-category-700">
                   {currentRound < ROUNDS.length - 1 ? 'Next Round' : 'See Results'} <ArrowRight aria-hidden="true" className="w-5 h-5" />
                 </button>
               )}

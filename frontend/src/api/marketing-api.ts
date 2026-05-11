@@ -705,7 +705,7 @@ export function getStatusLabel(status: SubscriptionStatus): string {
 export function getStatusColor(status: SubscriptionStatus): string {
   switch (status) {
     case 'active':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
     case 'pending':
       return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     case 'unsubscribed':
@@ -745,7 +745,7 @@ export function getCampaignStatusColor(status: MarketingCampaign['status']): str
     case 'sending':
       return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     case 'sent':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
     case 'paused':
       return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     case 'cancelled':

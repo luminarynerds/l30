@@ -162,7 +162,7 @@ export default function StaffQA() {
             onClick={() => setFilterAnswered(true)}
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               filterAnswered
-                ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800'
+                ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 border border-status-success-200 dark:border-status-success-800'
                 : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700'
             }`}
           >
@@ -249,7 +249,7 @@ export default function StaffQA() {
               key={q.id}
               className={`border rounded-lg p-6 ${
                 q.is_answered
-                  ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                  ? 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800'
                   : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700'
               }`}
             >
@@ -259,7 +259,7 @@ export default function StaffQA() {
                     {q.question}
                   </h4>
                   {q.is_answered && (
-                    <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-medium rounded-full flex-shrink-0 ml-2">
+                    <span className="px-3 py-1 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 text-xs font-medium rounded-full flex-shrink-0 ml-2">
                       Answered
                     </span>
                   )}
@@ -275,7 +275,7 @@ export default function StaffQA() {
               </div>
 
               {q.is_answered && q.answer && (
-                <div className="bg-lsc-white dark:bg-earth-800 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-4">
+                <div className="bg-lsc-white dark:bg-earth-800 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4 mb-4">
                   <h5 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Answer:</h5>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 whitespace-pre-wrap">{q.answer}</p>
                   {q.answered_at && (
@@ -295,9 +295,9 @@ export default function StaffQA() {
 
               {/* Answer form for unanswered questions (staff only) */}
               {!q.is_answered && isStaff && answeringId === q.id && (
-                <div className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-4">
+                <div className="bg-status-success-50 dark:bg-status-success-900/10 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4 mb-4">
                   <h5 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-                    <Send className="w-4 h-4 text-green-600" />
+                    <Send className="w-4 h-4 text-status-success-600" />
                     Write Your Answer
                   </h5>
                   <textarea
@@ -305,13 +305,13 @@ export default function StaffQA() {
                     onChange={e => setAnswerText(e.target.value)}
                     placeholder={t('components.knowledgeBase.staffQA.shareYourKnowledgeWithYour')}
                     rows={4}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream mb-3"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-status-success-500 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream mb-3"
                   />
                   <div className="flex gap-3">
                     <button
                       onClick={() => answerMutation.mutate({ qaId: q.id, answer: answerText })}
                       disabled={!answerText.trim() || answerText.trim().length < 10 || answerMutation.isPending}
-                      className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition flex items-center gap-2"
+                      className="px-4 py-2 bg-status-success-600 hover:bg-status-success-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition flex items-center gap-2"
                     >
                       <Send className="w-4 h-4" />
                       Submit Answer
@@ -329,7 +329,7 @@ export default function StaffQA() {
               {!q.is_answered && isStaff && answeringId !== q.id && (
                 <button
                   onClick={() => { setAnsweringId(q.id); setAnswerText(''); }}
-                  className="w-full py-3 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg text-green-700 dark:text-green-300 font-medium text-sm transition flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-status-success-50 dark:bg-status-success-900/20 hover:bg-status-success-100 dark:hover:bg-status-success-900/30 border border-status-success-200 dark:border-status-success-800 rounded-lg text-status-success-700 dark:text-status-success-300 font-medium text-sm transition flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                   Answer This Question

@@ -405,7 +405,7 @@ export default function BulkOperationsPanel<T = unknown>({
                           ? action.variant === 'danger'
                             ? 'hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20'
                             : action.variant === 'warning'
-                            ? 'hover:bg-amber-50 dark:bg-amber-900/20 dark:hover:bg-amber-900/20'
+                            ? 'hover:bg-status-warning-50 dark:bg-status-warning-900/20 dark:hover:bg-status-warning-900/20'
                             : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown/50'
                           : 'opacity-50 cursor-not-allowed'
                       }`}
@@ -417,7 +417,7 @@ export default function BulkOperationsPanel<T = unknown>({
                             action.variant === 'danger'
                               ? 'text-status-danger-500 dark:text-status-danger-400'
                               : action.variant === 'warning'
-                              ? 'text-amber-500 dark:text-amber-400'
+                              ? 'text-status-warning-500 dark:text-status-warning-400'
                               : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                           }`}
                           aria-hidden="true"
@@ -431,7 +431,7 @@ export default function BulkOperationsPanel<T = unknown>({
                             action.variant === 'danger'
                               ? 'text-status-danger-600 dark:text-status-danger-400'
                               : action.variant === 'warning'
-                              ? 'text-amber-600 dark:text-amber-400'
+                              ? 'text-status-warning-600 dark:text-status-warning-400'
                               : 'text-lsc-dark dark:text-lsc-cream'
                           }`}
                         >
@@ -482,13 +482,13 @@ export default function BulkOperationsPanel<T = unknown>({
         <div
           className={`mt-4 p-4 rounded-xl ${
             operationResult.success
-              ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
+              ? 'bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800'
               : 'bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800'
           }`}
         >
           <div className="flex items-start gap-3">
             {operationResult.success ? (
-              <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             ) : (
               <XCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             )}
@@ -496,7 +496,7 @@ export default function BulkOperationsPanel<T = unknown>({
               <p
                 className={`text-sm font-medium ${
                   operationResult.success
-                    ? 'text-green-800 dark:text-green-300'
+                    ? 'text-status-success-800 dark:text-status-success-300'
                     : 'text-status-danger-800 dark:text-status-danger-300'
                 }`}
               >
@@ -504,7 +504,7 @@ export default function BulkOperationsPanel<T = unknown>({
               </p>
               <div className="mt-2 flex items-center gap-4 text-xs">
                 {operationResult.successCount > 0 && (
-                  <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                  <span className="flex items-center gap-1 text-status-success-600 dark:text-status-success-400">
                     <CheckCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     {operationResult.successCount} succeeded
                   </span>
@@ -534,7 +534,7 @@ export default function BulkOperationsPanel<T = unknown>({
               onClick={handleDismissResult}
               className={`p-1 rounded hover:bg-black/10 transition-colors ${
                 operationResult.success
-                  ? 'text-green-600 dark:text-green-400'
+                  ? 'text-status-success-600 dark:text-status-success-400'
                   : 'text-status-danger-600 dark:text-status-danger-400'
               }`}
               aria-label={t('aria.account.dismiss')}
@@ -567,7 +567,7 @@ export default function BulkOperationsPanel<T = unknown>({
                   confirmAction.variant === 'danger'
                     ? 'bg-status-danger-100 dark:bg-status-danger-900/30'
                     : confirmAction.variant === 'warning'
-                    ? 'bg-amber-100 dark:bg-amber-900/30'
+                    ? 'bg-status-warning-100 dark:bg-status-warning-900/30'
                     : 'bg-earth-100 dark:bg-earth-800/30'
                 }`}
               >
@@ -576,7 +576,7 @@ export default function BulkOperationsPanel<T = unknown>({
                     confirmAction.variant === 'danger'
                       ? 'text-status-danger-600 dark:text-status-danger-400'
                       : confirmAction.variant === 'warning'
-                      ? 'text-amber-600 dark:text-amber-400'
+                      ? 'text-status-warning-600 dark:text-status-warning-400'
                       : 'text-lsc-rose dark:text-lsc-rose-light'
                   }`}
                   aria-hidden="true"
@@ -608,7 +608,7 @@ export default function BulkOperationsPanel<T = unknown>({
                       confirmAction.variant === 'danger'
                         ? 'bg-status-danger-600 hover:bg-status-danger-700 text-white'
                         : confirmAction.variant === 'warning'
-                        ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                        ? 'bg-status-warning-500 hover:bg-status-warning-600 text-white'
                         : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
                     }`}
                   >

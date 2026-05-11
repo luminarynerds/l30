@@ -66,7 +66,7 @@ export default function HappeningNowSection({
                       {formatTime(event.start_time)} {event.location && `at ${event.location}`}
                     </p>
                     {event.registration_required && event.spots_remaining !== null && (
-                      <span className={`text-xs ${settings.noUrgentLanguage ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : event.spots_remaining === 0 ? 'text-status-danger-500' : 'text-green-600 dark:text-green-400'}`}>
+                      <span className={`text-xs ${settings.noUrgentLanguage ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : event.spots_remaining === 0 ? 'text-status-danger-500' : 'text-status-success-600 dark:text-status-success-400'}`}>
                         {event.spots_remaining === 0 ? t('events.waitlistAvailable') : t('events.spotsLeft', { count: event.spots_remaining })}
                       </span>
                     )}

@@ -78,7 +78,7 @@ export default function HoldsTab({
                   <div className="flex items-start gap-3">
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
                     <span className={`inline-flex items-center gap-1 px-3 py-1 text-xs rounded-full font-medium ${
-                      hold.status === 'ready' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
+                      hold.status === 'ready' ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300' :
                       hold.status === 'pending' ? 'bg-amber/20 text-amber' :
                       'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}>

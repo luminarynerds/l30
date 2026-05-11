@@ -322,10 +322,10 @@ export default function TeacherReadingListsPage() {
                       <span className="px-2 py-1 text-xs rounded-full bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-earth-200">
                         {list.gradeLevel}
                       </span>
-                      <span className="px-2 py-1 text-xs rounded-full bg-purple-100 dark:bg-purple-900 text-purple-900 dark:text-purple-100">
+                      <span className="px-2 py-1 text-xs rounded-full bg-category-100 dark:bg-category-900 text-category-900 dark:text-category-100">
                         {list.topic}
                       </span>
-                      <span className="px-2 py-1 text-xs rounded-full bg-green-100 dark:bg-green-900 text-green-900 dark:text-green-100">
+                      <span className="px-2 py-1 text-xs rounded-full bg-status-success-100 dark:bg-status-success-900 text-status-success-900 dark:text-status-success-100">
                         {list.itemCount} books
                       </span>
                     </div>
@@ -414,7 +414,7 @@ export default function TeacherReadingListsPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold ${
                               request.status === 'fulfilled'
-                                ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                                ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                                 : request.status === 'approved'
                                   ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                                   : request.status === 'pending'

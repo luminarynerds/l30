@@ -54,7 +54,7 @@ export function AgentsTab({
               <span className={clsx(
                 'text-xs px-2 py-0.5 rounded-full font-medium',
                 agent.is_active
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                  ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300'
                   : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-300'
               )}>
                 {agent.is_active ? 'Active' : 'Disabled'}
@@ -92,7 +92,7 @@ export function AgentsTab({
               className={clsx(
                 'p-2 rounded-lg transition-colors',
                 agent.is_active
-                  ? 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20'
+                  ? 'text-status-success-600 dark:text-status-success-400 hover:bg-status-success-50 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/20'
                   : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
               )}
               aria-label={agent.is_active ? `Disable ${agent.name}` : `Enable ${agent.name}`}

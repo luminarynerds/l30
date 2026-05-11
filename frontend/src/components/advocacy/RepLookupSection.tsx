@@ -128,8 +128,8 @@ export default function RepLookupSection({
       )}
 
       {repResults?.not_configured && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-6 text-center">
-          <p className="text-amber-800 dark:text-amber-200 mb-3">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700 rounded-xl p-6 text-center">
+          <p className="text-status-warning-800 dark:text-status-warning-200 mb-3">
             Representative lookup is being configured. In the meantime, visit these resources:
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -137,7 +137,7 @@ export default function RepLookupSection({
               href="https://www.congress.gov/members/find-your-member"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-amber-400 dark:border-amber-600 rounded-lg text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors text-sm font-medium"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-status-warning-400 dark:border-status-warning-600 rounded-lg text-status-warning-800 dark:text-status-warning-200 hover:bg-status-warning-100 dark:hover:bg-status-warning-900/30 transition-colors text-sm font-medium"
             >
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
               congress.gov
@@ -146,7 +146,7 @@ export default function RepLookupSection({
               href="https://openstates.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-amber-400 dark:border-amber-600 rounded-lg text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors text-sm font-medium"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-status-warning-400 dark:border-status-warning-600 rounded-lg text-status-warning-800 dark:text-status-warning-200 hover:bg-status-warning-100 dark:hover:bg-status-warning-900/30 transition-colors text-sm font-medium"
             >
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
               openstates.org

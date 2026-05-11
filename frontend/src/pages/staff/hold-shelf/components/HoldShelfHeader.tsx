@@ -24,7 +24,7 @@ export function HoldShelfHeader({ batchAssigning, onBatchAssign }: HoldShelfHead
         <button
           onClick={onBatchAssign}
           disabled={batchAssigning}
-          className="flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-100 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300 rounded-lg hover:bg-status-success-100 transition-colors disabled:opacity-50"
         >
           {batchAssigning ? (
             <Loader2 className="h-4 w-4 motion-safe:animate-spin" />

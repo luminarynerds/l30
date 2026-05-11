@@ -191,10 +191,10 @@ export function NetworkError({
           <div className="mb-6 text-sm">
             <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${
               isOnline
-                ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300'
                 : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'
             }`}>
-              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-green-600' : 'bg-status-danger-600'}`} />
+              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-status-success-600' : 'bg-status-danger-600'}`} />
               {isOnline ? 'Connected' : 'Offline'}
             </span>
           </div>
@@ -255,7 +255,7 @@ export function NetworkError({
 
             {/* Connection status */}
             <span className="text-xs text-status-danger-600/70 dark:text-status-danger-400/70 inline-flex items-center gap-1.5">
-              <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-green-600' : 'bg-status-danger-600'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-status-success-600' : 'bg-status-danger-600'}`} />
               {isOnline ? 'Online' : 'Offline'}
             </span>
           </div>

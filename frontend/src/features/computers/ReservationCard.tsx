@@ -31,7 +31,7 @@ export function ReservationCard({ reservation, onCancel, onCheckIn }: Reservatio
             {start.toLocaleDateString()} {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </div>
           <span className={`inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium ${
-            reservation.status === 'confirmed' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
+            reservation.status === 'confirmed' ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300' :
             reservation.status === 'pending' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300' :
             'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
           }`}>
@@ -40,7 +40,7 @@ export function ReservationCard({ reservation, onCancel, onCheckIn }: Reservatio
         </div>
         <div className="flex gap-2">
           {canCheckIn && (
-            <button onClick={() => onCheckIn?.(reservation.id)} className="px-3 py-1 bg-green-600 text-white text-sm rounded">
+            <button onClick={() => onCheckIn?.(reservation.id)} className="px-3 py-1 bg-status-success-600 text-white text-sm rounded">
               Check In
             </button>
           )}

@@ -49,9 +49,9 @@ const REASON_LABELS: Record<string, string> = {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  candidate: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
+  candidate: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300",
   under_review: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
-  approved: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  approved: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300",
   rejected: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
   disposed: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 }
@@ -65,7 +65,7 @@ const DISPOSITION_LABELS: Record<string, { label: string; icon: typeof Gift }> =
 }
 
 const CONDITION_COLORS: Record<string, string> = {
-  new: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  new: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300",
   good: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
   fair: "bg-lsc-cream text-lsc-rose",
   poor: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300",
@@ -77,9 +77,9 @@ const CONDITION_COLORS: Record<string, string> = {
 
 function CrewScoreBadge({ score }: { score: number | null }) {
   if (score === null || score === undefined) return null
-  let color = "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+  let color = "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300"
   if (score >= 75) color = "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300"
-  else if (score >= 50) color = "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+  else if (score >= 50) color = "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300"
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${color}`}>
       CREW {Math.round(score)}
@@ -89,9 +89,9 @@ function CrewScoreBadge({ score }: { score: number | null }) {
 
 function FillRateBar({ rate }: { rate: number }) {
   const pct = Math.min(100, Math.round(rate * 100))
-  let barColor = "bg-green-500"
+  let barColor = "bg-status-success-500"
   if (rate > 1.0) barColor = "bg-status-danger-500"
-  else if (rate > 0.85) barColor = "bg-amber-500"
+  else if (rate > 0.85) barColor = "bg-status-warning-500"
   else if (rate > 0.7) barColor = "bg-status-warning-500"
   return (
     <div className="flex items-center gap-2">
@@ -129,7 +129,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
         <button
           onClick={handleRunAnalysis}
           disabled={analyzing}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-status-success-700 disabled:opacity-50 transition-colors"
         >
           {analyzing ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Zap className="h-4 w-4" />}
           Run Smart Analysis
@@ -156,7 +156,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
         <button
           onClick={handleRunAnalysis}
           disabled={analyzing}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-status-success-700 disabled:opacity-50 transition-colors"
         >
           {analyzing ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Zap className="h-4 w-4" />}
           Run Smart Analysis
@@ -167,7 +167,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg"><Leaf className="h-5 w-5 text-amber-600" /></div>
+            <div className="p-2 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-lg"><Leaf className="h-5 w-5 text-status-warning-600" /></div>
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Candidates</span>
           </div>
           <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{summary.total_candidates}</p>
@@ -188,7 +188,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg"><Clock className="h-5 w-5 text-purple-600" /></div>
+            <div className="p-2 bg-category-100 dark:bg-category-900/30 rounded-lg"><Clock className="h-5 w-5 text-category-600" /></div>
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Never Circulated</span>
           </div>
           <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{summary.never_circulated_items}</p>
@@ -370,10 +370,10 @@ function CandidatesTab({ token }: { token: string }) {
         {selected.size > 0 && (
           <div className="flex items-center gap-2 ml-auto">
             <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{selected.size} selected</span>
-            <button onClick={handleBatchApprove} className="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+            <button onClick={handleBatchApprove} className="text-xs px-3 py-1.5 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition-colors">
               Approve Selected
             </button>
-            <button onClick={() => handleBatchWithdraw("donation")} className="text-xs px-3 py-1.5 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors">
+            <button onClick={() => handleBatchWithdraw("donation")} className="text-xs px-3 py-1.5 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 transition-colors">
               Withdraw (Donate)
             </button>
             <button onClick={() => handleBatchWithdraw("recycling")} className="text-xs px-3 py-1.5 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition-colors">
@@ -400,7 +400,7 @@ function CandidatesTab({ token }: { token: string }) {
                 toast.error(err instanceof Error ? err.message : t('toast.genealogyDocuments.analysisFailed'))
               }
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-status-success-700 transition-colors"
           >
             <Zap className="h-4 w-4" />
             Run Analysis
@@ -525,7 +525,7 @@ function CandidateRow({
           <div className="flex items-center justify-end gap-1">
             {(c.status === "candidate" || c.status === "under_review") && (
               <>
-                <button onClick={onApprove} title="Approve" className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors">
+                <button onClick={onApprove} title="Approve" className="p-1.5 text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded-lg transition-colors">
                   <Check className="h-4 w-4" />
                 </button>
                 <button onClick={onReject} title="Reject" className="p-1.5 text-status-danger-600 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg transition-colors">
@@ -537,7 +537,7 @@ function CandidateRow({
               <button
                 onClick={() => onWithdraw(c.disposition_recommendation === "recycle_poor_condition" ? "recycling" : c.disposition_recommendation === "sell_popular_title" ? "sale" : "donation")}
                 title="Withdraw"
-                className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-lg transition-colors"
+                className="p-1.5 text-status-warning-600 hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20 rounded-lg transition-colors"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -567,9 +567,9 @@ function CandidateRow({
               <div className="space-y-1">
                 <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Analysis</p>
                 {c.crew_category && <p className="text-lsc-dark/70 dark:text-lsc-cream/70">CREW Category: {c.crew_category}</p>}
-                {c.is_outdated_content && <p className="text-amber-600 dark:text-amber-400">Outdated content flagged</p>}
+                {c.is_outdated_content && <p className="text-status-warning-600 dark:text-status-warning-400">Outdated content flagged</p>}
                 {c.is_duplicate && <p className="text-lsc-rose dark:text-lsc-rose-light">Duplicate ({c.duplicate_count} copies)</p>}
-                {c.is_superseded && <p className="text-purple-600 dark:text-purple-400">Newer edition available</p>}
+                {c.is_superseded && <p className="text-category-600 dark:text-category-400">Newer edition available</p>}
                 {c.disposition_rationale && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs mt-1">{c.disposition_rationale}</p>}
               </div>
             </div>
@@ -633,7 +633,7 @@ function SectionPressureTab({ token }: { token: string }) {
                   <td className="px-3 py-2 text-center text-lsc-dark/70 dark:text-lsc-cream/70 hidden md:table-cell">{s.avg_checkouts}</td>
                   <td className="px-3 py-2 text-center text-lsc-dark/70 dark:text-lsc-cream/70 hidden lg:table-cell">{s.low_circ_items}</td>
                   <td className="px-3 py-2 text-center">
-                    <span className={`text-sm font-medium ${s.weeding_candidates_count > 0 ? "text-amber-600 dark:text-amber-400" : "text-earth-600"}`}>
+                    <span className={`text-sm font-medium ${s.weeding_candidates_count > 0 ? "text-status-warning-600 dark:text-status-warning-400" : "text-earth-600"}`}>
                       {s.weeding_candidates_count}
                     </span>
                   </td>
@@ -672,7 +672,7 @@ function DuplicatesTab({ token }: { token: string }) {
       <div className="flex items-center justify-between">
         <h2 className="font-serif text-lg font-semibold text-earth-800 dark:text-earth-100">Duplicate Detection</h2>
         {totalExcess > 0 && (
-          <span className="text-sm text-amber-600 dark:text-amber-400">{totalExcess} excess copies identified</span>
+          <span className="text-sm text-status-warning-600 dark:text-status-warning-400">{totalExcess} excess copies identified</span>
         )}
       </div>
       {groups.length === 0 ? (
@@ -695,7 +695,7 @@ function DuplicatesTab({ token }: { token: string }) {
                 <div className="flex items-center gap-3">
                   <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{g.total_copies} copies</span>
                   {g.excess_copies > 0 && (
-                    <span className="text-xs px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded">
+                    <span className="text-xs px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded">
                       {g.excess_copies} excess
                     </span>
                   )}
@@ -772,10 +772,10 @@ function SupersededTab({ token }: { token: string }) {
                   <td className="px-3 py-2 text-center text-earth-600 hidden md:table-cell">{item.older_publication_year || "—"}</td>
                   <td className="px-3 py-2 text-center"><ArrowUpDown className="h-4 w-4 mx-auto text-earth-300" /></td>
                   <td className="px-4 py-2">
-                    <p className="text-green-700 dark:text-green-400">{item.newer_title}</p>
-                    {item.newer_edition && <p className="text-xs text-green-500 dark:text-green-500">{item.newer_edition}</p>}
+                    <p className="text-status-success-700 dark:text-status-success-400">{item.newer_title}</p>
+                    {item.newer_edition && <p className="text-xs text-status-success-500 dark:text-status-success-500">{item.newer_edition}</p>}
                   </td>
-                  <td className="px-3 py-2 text-center text-green-600 hidden md:table-cell">{item.newer_publication_year || "—"}</td>
+                  <td className="px-3 py-2 text-center text-status-success-600 hidden md:table-cell">{item.newer_publication_year || "—"}</td>
                 </tr>
               ))}
             </tbody>

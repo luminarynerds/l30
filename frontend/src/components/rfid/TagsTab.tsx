@@ -196,7 +196,7 @@ export function TagsTab({
           <button
             onClick={onCreateTestTags}
             disabled={!testTagsForm.reader_id}
-            className="px-6 py-2 bg-green-600 hover:bg-green-700 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
+            className="px-6 py-2 bg-status-success-600 hover:bg-status-success-700 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />Create {testTagsForm.count} Test Tags
           </button>

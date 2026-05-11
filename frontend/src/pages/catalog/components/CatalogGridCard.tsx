@@ -36,8 +36,8 @@ function StatusIndicator({ status, className }: { status: string; className?: st
   const Icon = STATUS_ICON_MAP[iconName] || Clock
   const color = statusColor(status)
   const colorClass = {
-    green: 'text-green-600 dark:text-green-400',
-    amber: 'text-amber-500 dark:text-amber-400',
+    green: 'text-status-success-600 dark:text-status-success-400',
+    amber: 'text-status-warning-500 dark:text-status-warning-400',
     blue: 'text-blue-500 dark:text-blue-400',
   }[color]
   return <Icon className={clsx('w-4 h-4 flex-shrink-0', colorClass, className)} aria-hidden="true" />
@@ -46,7 +46,7 @@ function StatusIndicator({ status, className }: { status: string; className?: st
 /** Background colors for source badges (mirrors CatalogListCard). */
 const SOURCE_BADGE_COLORS: Record<string, string> = {
   local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-  indie: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+  indie: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
 }
 
 interface CatalogGridCardProps {
@@ -108,8 +108,8 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           className={clsx(
             'absolute bottom-2 left-2 flex items-center gap-1 px-2 py-[3px]',
             'rounded-lg text-xs font-bold text-white backdrop-blur-sm',
-            color === 'green' && 'bg-green-900/95',
-            color === 'amber' && 'bg-amber-900/95',
+            color === 'green' && 'bg-status-success-900/95',
+            color === 'amber' && 'bg-status-warning-900/95',
             color === 'blue' && 'bg-blue-900/95',
           )}
         >
@@ -156,10 +156,10 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
       <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
         {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
         <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>
-        {item.is_large_print && <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">(LP)</span>}
+        {item.is_large_print && <span className="text-[10px] font-medium text-status-warning-600 dark:text-status-warning-400">(LP)</span>}
       </div>
       {moods.length > 0 && (
-        <p className="text-[10px] text-purple-500 dark:text-purple-400 truncate mt-0.5" title={moods.join(' · ')}>
+        <p className="text-[10px] text-category-500 dark:text-category-400 truncate mt-0.5" title={moods.join(' · ')}>
           {moods.join(' · ')}
         </p>
       )}

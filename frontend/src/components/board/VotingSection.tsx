@@ -133,9 +133,9 @@ export default function VotingSection({
       case 'open':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'closed':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+        return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
       case 'pending':
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+        return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
       default:
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     }
@@ -275,7 +275,7 @@ export default function VotingSection({
                 <div className="space-y-3 mb-4">
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                      <span className="text-sm font-medium text-status-success-700 dark:text-status-success-300">
                         For ({vote.votes_for || 0})
                       </span>
                       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -284,7 +284,7 @@ export default function VotingSection({
                     </div>
                     <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
                       <div
-                        className="bg-green-600 h-2 rounded-full"
+                        className="bg-status-success-600 h-2 rounded-full"
                         style={{ width: `${forPercent}%` }}
                       />
                     </div>
@@ -309,7 +309,7 @@ export default function VotingSection({
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
+                      <span className="text-sm font-medium text-status-warning-700 dark:text-status-warning-300">
                         Abstain ({vote.votes_abstain || 0})
                       </span>
                       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -318,7 +318,7 @@ export default function VotingSection({
                     </div>
                     <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
                       <div
-                        className="bg-amber-600 h-2 rounded-full"
+                        className="bg-status-warning-600 h-2 rounded-full"
                         style={{ width: `${abstainPercent}%` }}
                       />
                     </div>
@@ -331,7 +331,7 @@ export default function VotingSection({
                     <button
                       onClick={() => setPendingVote({ voteId: vote.id, choice: 'yes', title: vote.title })}
                       aria-label={`Vote for on: ${vote.title}`}
-                      className="flex-1 px-3 py-2 bg-green-100 hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50 text-green-800 dark:text-green-300 rounded-lg font-medium transition-colors"
+                      className="flex-1 px-3 py-2 bg-status-success-100 hover:bg-status-success-200 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/50 text-status-success-800 dark:text-status-success-300 rounded-lg font-medium transition-colors"
                     >
                       Vote For
                     </button>
@@ -345,7 +345,7 @@ export default function VotingSection({
                     <button
                       onClick={() => setPendingVote({ voteId: vote.id, choice: 'abstain', title: vote.title })}
                       aria-label={`Abstain on: ${vote.title}`}
-                      className="flex-1 px-3 py-2 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 rounded-lg font-medium transition-colors"
+                      className="flex-1 px-3 py-2 bg-status-warning-100 hover:bg-status-warning-200 dark:bg-status-warning-900/30 dark:hover:bg-status-warning-900/50 text-status-warning-800 dark:text-status-warning-300 rounded-lg font-medium transition-colors"
                     >
                       Abstain
                     </button>
@@ -354,7 +354,7 @@ export default function VotingSection({
 
                 {vote.user_vote && (
                   <div role="status" aria-live="polite" className="flex items-center gap-2 pt-4 border-t border-lsc-border dark:border-earth-700 text-sm">
-                    <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
+                    <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       You voted: <span className="font-medium">{vote.user_vote}</span>
                     </span>

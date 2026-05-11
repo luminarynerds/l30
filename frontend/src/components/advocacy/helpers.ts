@@ -27,8 +27,8 @@ export function getLevelLabel(level: string): string {
 
 export function getTargetLevelBadge(level: string): string {
   if (level === 'federal') return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
-  if (level === 'state') return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
-  if (level === 'local') return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+  if (level === 'state') return 'bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300'
+  if (level === 'local') return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300'
   return 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
 }
 

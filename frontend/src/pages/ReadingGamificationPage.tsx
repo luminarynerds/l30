@@ -195,8 +195,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-full bg-green-100 dark:bg-green-900/30">
-                        <BookOpen className="w-5 h-5 text-green-600 dark:text-green-400" />
+                      <div className="p-2 rounded-full bg-status-success-100 dark:bg-status-success-900/30">
+                        <BookOpen className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
                       </div>
                       <div>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books Read</p>
@@ -217,8 +217,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-full bg-purple-100 dark:bg-purple-900/30">
-                        <Target className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                      <div className="p-2 rounded-full bg-category-100 dark:bg-category-900/30">
+                        <Target className="w-5 h-5 text-category-600 dark:text-category-400" />
                       </div>
                       <div>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">XP / Level</p>
@@ -310,7 +310,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
                       index === 0 ? 'bg-status-warning-500 text-status-warning-900 dark:text-status-warning-200' :
                       index === 1 ? 'bg-earth-400 text-lsc-dark dark:text-lsc-cream' :
-                      index === 2 ? 'bg-amber-600 text-amber-100' :
+                      index === 2 ? 'bg-status-warning-600 text-status-warning-100' :
                       'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}>
                       {entry.rank}
@@ -362,7 +362,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{achievement?.description}</p>
                         <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{achievement?.xp ?? 0} XP</p>
                         {achievement?.earned && achievement?.earned_at ? (
-                          <p className="text-xs text-green-600 dark:text-green-400 mt-2 flex items-center gap-1">
+                          <p className="text-xs text-status-success-600 dark:text-status-success-400 mt-2 flex items-center gap-1">
                             <Star className="w-3 h-3" />
                             Earned {new Date(achievement.earned_at).toLocaleDateString()}
                           </p>
@@ -404,8 +404,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Minutes Read</p>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5 text-center">
-                    <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 mx-auto mb-3 flex items-center justify-center">
-                      <Calendar className="w-6 h-6 text-green-600 dark:text-green-400" />
+                    <div className="w-12 h-12 rounded-full bg-status-success-100 dark:bg-status-success-900/30 mx-auto mb-3 flex items-center justify-center">
+                      <Calendar className="w-6 h-6 text-status-success-600 dark:text-status-success-400" />
                     </div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{(community?.monthly_minutes ?? 0).toLocaleString()}</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Minutes This Month</p>

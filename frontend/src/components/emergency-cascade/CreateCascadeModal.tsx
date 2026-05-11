@@ -33,7 +33,7 @@ export function CreateCascadeModal({ form, isSaving, onChange, onCancel, onSubmi
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
-            <Phone className="w-6 h-6 text-purple-600" />
+            <Phone className="w-6 h-6 text-category-600" />
             Create Cascade
           </h2>
           <button onClick={onCancel}>
@@ -49,7 +49,7 @@ export function CreateCascadeModal({ form, isSaving, onChange, onCancel, onSubmi
               value={form.cascade_name}
               onChange={(e) => onChange({ ...form, cascade_name: e.target.value })}
               placeholder={t('placeholder.emergencyOperationsCascade.egCriticalIncidentResponse')}
-              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-purple-500 outline-none"
+              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-category-500 outline-none"
             />
           </div>
 
@@ -59,7 +59,7 @@ export function CreateCascadeModal({ form, isSaving, onChange, onCancel, onSubmi
               value={form.cascade_description}
               onChange={(e) => onChange({ ...form, cascade_description: e.target.value })}
               placeholder={t('emergencyOperationsCascade.describeThePurposeOfThis')}
-              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-purple-500 outline-none"
+              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-category-500 outline-none"
               rows={2}
             />
           </div>
@@ -72,7 +72,7 @@ export function CreateCascadeModal({ form, isSaving, onChange, onCancel, onSubmi
               max="10"
               value={form.max_contact_levels}
               onChange={(e) => onChange({ ...form, max_contact_levels: parseInt(e.target.value) })}
-              className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-purple-500 outline-none"
+              className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-category-500 outline-none"
             />
           </div>
 
@@ -115,7 +115,7 @@ export function CreateCascadeModal({ form, isSaving, onChange, onCancel, onSubmi
             <button
               onClick={onSubmit}
               disabled={isSaving}
-              className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex-1 px-4 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
               Create Cascade

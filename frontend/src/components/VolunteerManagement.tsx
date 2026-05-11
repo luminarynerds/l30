@@ -185,17 +185,17 @@ export const VolunteerDashboard: React.FC = () => {
 
       {/* Milestones Section */}
       {milestones && milestones.length > 0 && (
-        <Card className="border-2 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20">
+        <Card className="border-2 border-status-warning-300 dark:border-status-warning-700 bg-status-warning-50 dark:bg-status-warning-900/20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Award className="h-5 w-5 text-amber-600" />
+              <Award className="h-5 w-5 text-status-warning-600" />
               Milestone Achievements
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
               {milestones.map((milestone: Milestone) => (
-                <Badge key={milestone.id} className="bg-amber-600">
+                <Badge key={milestone.id} className="bg-status-warning-600">
                   🎉 {milestone.milestone_type}
                 </Badge>
               ))}
@@ -810,8 +810,8 @@ const StatCard: React.FC<{
 }> = ({ title, value, icon, color }) => {
   const colorClasses = {
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
-    green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300',
-    purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300',
+    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300',
+    purple: 'bg-category-50 dark:bg-category-900/20 text-category-700 dark:text-category-300',
     orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
   };
 

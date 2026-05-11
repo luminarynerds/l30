@@ -428,7 +428,7 @@ export function getSeverityColor(severity: string): string {
  */
 export function getHealthStatusColor(status: string): string {
   const colors: Record<string, string> = {
-    healthy: 'bg-green-100 text-green-800 border-green-200',
+    healthy: 'bg-status-success-100 text-status-success-800 border-status-success-200',
     degraded: 'bg-status-warning-100 text-status-warning-800 border-status-warning-200',
     unhealthy: 'bg-status-danger-100 text-status-danger-800 border-status-danger-200',
   }

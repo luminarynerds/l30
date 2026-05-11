@@ -36,16 +36,16 @@ export function ActiveSession() {
   if (!currentSession) return null
 
   return (
-    <Card className={`w-full ${isLowTime ? 'border-amber-400' : ''}`}>
+    <Card className={`w-full ${isLowTime ? 'border-status-warning-400' : ''}`}>
       <CardHeader>
         <CardTitle>Active Session</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className={`text-3xl font-mono font-bold mb-3 ${isLowTime ? 'text-amber-600 dark:text-amber-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+        <div className={`text-3xl font-mono font-bold mb-3 ${isLowTime ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
           {timeLeft}
         </div>
         {isLowTime && (
-          <div className="text-sm text-amber-600 dark:text-amber-400 mb-3">Session ending soon!</div>
+          <div className="text-sm text-status-warning-600 dark:text-status-warning-400 mb-3">Session ending soon!</div>
         )}
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Extensions used: {currentSession.extensions_used}

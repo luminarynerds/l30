@@ -4,7 +4,7 @@
  */
 const colorClasses = {
   blue: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light',
-  green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400',
+  green: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400',
   orange: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   red: 'bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400',
 }
@@ -29,7 +29,7 @@ export default function StatCard({
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{title}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{value}</p>
           {trend !== undefined && (
-            <p className={`text-xs mt-1 ${trend >= 0 ? 'text-green-600' : 'text-status-danger-600'}`}>
+            <p className={`text-xs mt-1 ${trend >= 0 ? 'text-status-success-600' : 'text-status-danger-600'}`}>
               {trend >= 0 ? '+' : ''}{trend.toFixed(1)}% from last month
             </p>
           )}

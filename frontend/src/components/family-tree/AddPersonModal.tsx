@@ -117,7 +117,7 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
             <input
               type="range" min={1} max={5} value={formData.confidence_level}
               onChange={e => setFormData(p => ({ ...p, confidence_level: Number(e.target.value) }))}
-              className="w-full accent-amber-500"
+              className="w-full accent-status-warning-500"
             />
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {['', 'Very uncertain', 'Somewhat uncertain', 'Moderate confidence', 'High confidence', 'Verified/Proven'][formData.confidence_level]}
@@ -129,7 +129,7 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
           <button
             onClick={handleSubmit}
             disabled={!formData.given_names.trim() || saving}
-            className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium"
+            className="px-5 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 disabled:opacity-50 font-medium"
           >
             {saving ? 'Adding...' : 'Add Person'}
           </button>

@@ -61,7 +61,7 @@ function getTypeIcon(type: Submission['type'] | string): React.ReactNode {
 function getStatusColor(status: Submission['status']): string {
   switch (status) {
     case 'approved':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300'
     case 'pending':
       return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300'
     case 'archived':

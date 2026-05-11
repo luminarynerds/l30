@@ -32,11 +32,11 @@ export default function DigitalTransitionPage(): React.ReactElement {
       </div>
 
       {/* Status banner */}
-      <div className="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
-        <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="flex items-start gap-3 p-4 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl">
+        <CheckCircle2 className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div>
-          <p className="text-sm font-semibold text-green-800 dark:text-green-300">Transition completed March 2026</p>
-          <p className="text-sm text-green-700 dark:text-green-400/80">All services are live. Commercial vendor contracts have ended.</p>
+          <p className="text-sm font-semibold text-status-success-800 dark:text-status-success-300">Transition completed March 2026</p>
+          <p className="text-sm text-status-success-700 dark:text-status-success-400/80">All services are live. Commercial vendor contracts have ended.</p>
         </div>
       </div>
 

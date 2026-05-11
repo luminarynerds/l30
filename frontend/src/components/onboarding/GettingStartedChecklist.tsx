@@ -106,7 +106,7 @@ export default function GettingStartedChecklist({
       <div
         className={clsx(
           'flex items-center justify-between p-4 cursor-pointer hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 transition-colors',
-          isComplete && 'bg-green-50 dark:bg-green-900/20'
+          isComplete && 'bg-status-success-50 dark:bg-status-success-900/20'
         )}
         onClick={() => setIsExpanded(!isExpanded)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setIsExpanded(!isExpanded) } }}
@@ -117,8 +117,8 @@ export default function GettingStartedChecklist({
       >
         <div className="flex items-center gap-3">
           {isComplete ? (
-            <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-full">
-              <PartyPopper className="w-5 h-5 text-green-600 dark:text-green-400" />
+            <div className="p-2 bg-status-success-100 dark:bg-status-success-900/30 rounded-full">
+              <PartyPopper className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
             </div>
           ) : (
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown rounded-full">
@@ -182,7 +182,7 @@ export default function GettingStartedChecklist({
         <div
           className={clsx(
             'h-full transition-all duration-500',
-            isComplete ? 'bg-green-500' : 'bg-lsc-rose'
+            isComplete ? 'bg-status-success-500' : 'bg-lsc-rose'
           )}
           style={{ width: `${progressPercent}%` }}
         />
@@ -223,7 +223,7 @@ export default function GettingStartedChecklist({
                     className={clsx(
                       'w-full flex items-center gap-3 p-3 rounded-lg text-left transition-colors',
                       item.completed
-                        ? 'bg-green-50 dark:bg-green-900/10'
+                        ? 'bg-status-success-50 dark:bg-status-success-900/10'
                         : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown'
                     )}
                   >
@@ -231,7 +231,7 @@ export default function GettingStartedChecklist({
                       className={clsx(
                         'p-1.5 rounded-full',
                         item.completed
-                          ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
+                          ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600 dark:text-status-success-400'
                           : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70'
                       )}
                     >
@@ -246,7 +246,7 @@ export default function GettingStartedChecklist({
                         className={clsx(
                           'font-medium',
                           item.completed
-                            ? 'text-green-700 dark:text-green-400 line-through'
+                            ? 'text-status-success-700 dark:text-status-success-400 line-through'
                             : 'text-lsc-dark dark:text-lsc-cream'
                         )}
                       >
@@ -326,7 +326,7 @@ function InlineChecklist({
             className={clsx(
               'flex-1 h-2 rounded-full transition-colors',
               item.completed
-                ? 'bg-green-500'
+                ? 'bg-status-success-500'
                 : 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-rose/30'
             )}
             title={item.title}

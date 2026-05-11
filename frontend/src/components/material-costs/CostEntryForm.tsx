@@ -252,7 +252,7 @@ export function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps
             <button
               type="submit"
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
+              className="px-4 py-2 bg-status-warning-600 hover:bg-status-warning-700 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
             >
               <Save className="h-4 w-4" />
               {entry ? 'Update' : 'Create'}

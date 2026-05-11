@@ -130,8 +130,8 @@ export default function LibraryPulse({
           <div className="p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${open ? 'bg-forest-50 dark:bg-forest-900/20' : 'bg-amber-50 dark:bg-amber-900/20'}`}>
-                  <Clock className={`w-6 h-6 ${open ? 'text-forest-600 dark:text-forest-400' : 'text-amber-600 dark:text-amber-400'}`} />
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${open ? 'bg-forest-50 dark:bg-forest-900/20' : 'bg-status-warning-50 dark:bg-status-warning-900/20'}`}>
+                  <Clock className={`w-6 h-6 ${open ? 'text-forest-600 dark:text-forest-400' : 'text-status-warning-600 dark:text-status-warning-400'}`} />
                 </div>
                 <div>
                   <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">

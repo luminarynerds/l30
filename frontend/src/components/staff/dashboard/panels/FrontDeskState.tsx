@@ -56,12 +56,12 @@ export default function FrontDeskStatePanel() {
         <div
           key={s.label}
           className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm ${
-            showUrgencyColors && s.warn ? 'ring-1 ring-amber-400/50' : ''
+            showUrgencyColors && s.warn ? 'ring-1 ring-status-warning-400/50' : ''
           }`}
         >
           <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">{s.label}</p>
           <p className={`text-xl font-semibold ${
-            showUrgencyColors && (s.warn || s.valueWarn) ? 'text-amber-600 dark:text-amber-400' :
+            showUrgencyColors && (s.warn || s.valueWarn) ? 'text-status-warning-600 dark:text-status-warning-400' :
             s.success ? 'text-emerald-600 dark:text-emerald-400' :
             'text-lsc-dark dark:text-lsc-cream'
           }`}>
@@ -69,7 +69,7 @@ export default function FrontDeskStatePanel() {
           </p>
           {s.sub && (
             <p className={`text-[11px] mt-1 ${
-              showUrgencyColors && s.warn ? 'text-amber-600/80 dark:text-amber-400/80 font-medium' : 'text-lsc-dark/50 dark:text-lsc-cream/50'
+              showUrgencyColors && s.warn ? 'text-status-warning-600/80 dark:text-status-warning-400/80 font-medium' : 'text-lsc-dark/50 dark:text-lsc-cream/50'
             }`}>{s.sub}</p>
           )}
         </div>

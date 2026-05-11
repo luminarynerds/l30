@@ -86,14 +86,14 @@ export function OverviewTab({
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Success Rate</span>
-                <span className="font-medium text-green-600 dark:text-green-400">{serviceAnalytics.delivery_analytics.success_rate?.toFixed(1)}%</span>
+                <span className="font-medium text-status-success-600 dark:text-status-success-400">{serviceAnalytics.delivery_analytics.success_rate?.toFixed(1)}%</span>
               </div>
               <div className="text-sm">
                 <div className="flex justify-between mb-1">
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Successful</span>
-                  <span className="text-green-600 dark:text-green-400">{serviceAnalytics.delivery_analytics.successful_deliveries}</span>
+                  <span className="text-status-success-600 dark:text-status-success-400">{serviceAnalytics.delivery_analytics.successful_deliveries}</span>
                 </div>
-                <ProgressBar value={serviceAnalytics.delivery_analytics.successful_deliveries} max={serviceAnalytics.delivery_analytics.total_deliveries} color="bg-green-500" />
+                <ProgressBar value={serviceAnalytics.delivery_analytics.successful_deliveries} max={serviceAnalytics.delivery_analytics.total_deliveries} color="bg-status-success-500" />
               </div>
               <div className="text-sm">
                 <div className="flex justify-between mb-1">
@@ -169,7 +169,7 @@ export function OverviewTab({
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">New Enrollments (Period)</span>
-                <span className="font-medium text-green-600 dark:text-green-400">+{serviceAnalytics.patron_metrics.new_enrollments_in_period}</span>
+                <span className="font-medium text-status-success-600 dark:text-status-success-400">+{serviceAnalytics.patron_metrics.new_enrollments_in_period}</span>
               </div>
             </div>
           </div>

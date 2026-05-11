@@ -149,7 +149,7 @@ export function CheckInTab({
               <button
                 onClick={() => surveyMutation.mutate(session.id)}
                 disabled={surveyMutation.isPending}
-                className="flex items-center gap-1 px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
+                className="flex items-center gap-1 px-3 py-1.5 text-sm bg-category-600 text-white rounded-lg hover:bg-category-700 disabled:opacity-50"
               >
                 <Mail size={14} />
                 Send Surveys
@@ -238,7 +238,7 @@ export function CheckInTab({
               <button
                 type="submit"
                 disabled={!cardNumber.trim() || cardMutation.isPending}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50 flex items-center gap-1"
+                className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 text-sm font-medium disabled:opacity-50 flex items-center gap-1"
               >
                 {cardMutation.isPending ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <CreditCard size={14} />}
                 Scan In
@@ -287,7 +287,7 @@ export function CheckInTab({
               <button
                 type="submit"
                 disabled={walkInMutation.isPending}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50 flex items-center gap-1"
+                className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 text-sm font-medium disabled:opacity-50 flex items-center gap-1"
               >
                 {walkInMutation.isPending ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <UserPlus size={14} />}
                 Add Walk-In
@@ -316,7 +316,7 @@ export function CheckInTab({
               <button
                 type="submit"
                 disabled={headCountMutation.isPending}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50 flex items-center gap-1"
+                className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 text-sm font-medium disabled:opacity-50 flex items-center gap-1"
               >
                 {headCountMutation.isPending ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <Hash size={14} />}
                 Update Count
@@ -363,7 +363,7 @@ export function CheckInTab({
                     </td>
                     <td className="py-2">
                       {ci.is_repeat_attendee ? (
-                        <span className="inline-flex items-center gap-1 text-xs text-green-700 dark:text-green-400">
+                        <span className="inline-flex items-center gap-1 text-xs text-status-success-700 dark:text-status-success-400">
                           <CheckCircle2 size={12} />
                           {ci.previous_visit_count} visits
                         </span>

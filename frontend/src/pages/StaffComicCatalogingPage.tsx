@@ -111,7 +111,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                       <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
                     </div>
                     <div className="flex gap-2 mt-1">
-                      {s.is_ongoing && <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Ongoing</span>}
+                      {s.is_ongoing && <span className="text-xs px-1.5 py-0.5 rounded bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400">Ongoing</span>}
                       {s.total_issues_published && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{s.total_issues_published} issues</span>}
                     </div>
                   </button>
@@ -135,10 +135,10 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                     {seriesDetail.description && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{seriesDetail.description}</p>}
                     <div className="flex flex-wrap gap-2 mt-3">
                       <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs">{seriesDetail.comic_format.replace('_', ' ')}</span>
-                      {seriesDetail.is_ongoing && <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 rounded text-xs text-green-800 dark:text-green-400">Ongoing</span>}
+                      {seriesDetail.is_ongoing && <span className="px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 rounded text-xs text-status-success-800 dark:text-status-success-400">Ongoing</span>}
                       {seriesDetail.first_publication_year && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{seriesDetail.first_publication_year}{seriesDetail.last_publication_year ? ` - ${seriesDetail.last_publication_year}` : ' - present'}</span>}
                     </div>
-                    {seriesDetail.genres?.length ? <div className="flex gap-1 mt-2">{seriesDetail.genres.map(g => <span key={g} className="px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 rounded text-xs text-purple-800 dark:text-purple-300">{g}</span>)}</div> : null}
+                    {seriesDetail.genres?.length ? <div className="flex gap-1 mt-2">{seriesDetail.genres.map(g => <span key={g} className="px-2 py-0.5 bg-category-100 dark:bg-category-900/30 rounded text-xs text-category-800 dark:text-category-300">{g}</span>)}</div> : null}
                   </div>
                 )}
 

@@ -91,22 +91,22 @@ export default function AskGenealogyPage(): React.ReactElement {
     return (
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Success Message */}
-        <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-xl p-8 text-center">
+        <div className="bg-status-success-50 dark:bg-status-success-900/20 border-2 border-status-success-200 dark:border-status-success-800 rounded-xl p-8 text-center">
           <div className="flex justify-center mb-4">
-            <CheckCircle2 className="w-12 h-12 text-green-600 dark:text-green-400" aria-hidden="true" />
+            <CheckCircle2 className="w-12 h-12 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
           </div>
-          <h2 className="text-2xl font-serif font-bold text-green-900 dark:text-green-100 mb-2">
+          <h2 className="text-2xl font-serif font-bold text-status-success-900 dark:text-status-success-100 mb-2">
             Thank You!
           </h2>
-          <p className="text-green-800 dark:text-green-200 mb-4">
+          <p className="text-status-success-800 dark:text-status-success-200 mb-4">
             Your question has been submitted successfully.
           </p>
-          <p className="text-green-700 dark:text-green-300 mb-6">
+          <p className="text-status-success-700 dark:text-status-success-300 mb-6">
             Our local history and genealogy staff will respond to you within <strong>2 business days</strong> using your preferred contact method.
           </p>
           <button
             onClick={() => setSubmitted(false)}
-            className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 dark:focus:ring-offset-earth-800"
+            className="px-6 py-2 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-status-success-600 focus:ring-offset-2 dark:focus:ring-offset-earth-800"
           >
             Ask Another Question
           </button>
@@ -159,7 +159,7 @@ export default function AskGenealogyPage(): React.ReactElement {
             'DNA results interpretation',
           ].map((topic, idx) => (
             <div key={idx} className="flex items-start gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-700/30 rounded-lg">
-              <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <CheckCircle2 className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{topic}</span>
             </div>
           ))}

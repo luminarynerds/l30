@@ -50,7 +50,7 @@ export function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
                 className={clsx(
                   'text-xs px-2 py-0.5 rounded-full font-medium',
                   work.item_count > 0
-                    ? 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                    ? 'bg-status-success-50 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300'
                     : 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70'
                 )}
                 title={`${work.item_count} physical/digital cop${work.item_count === 1 ? 'y' : 'ies'}`}

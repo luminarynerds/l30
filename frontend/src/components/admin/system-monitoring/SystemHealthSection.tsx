@@ -104,8 +104,8 @@ const formatUptime = (seconds: number): string => {
 
 const latencyColor = (ms: number | undefined): string => {
   if (ms === undefined) return 'text-lsc-dark/70 dark:text-lsc-cream/70'
-  if (ms < 50) return 'text-green-600 dark:text-green-400'
-  if (ms < 200) return 'text-amber-600 dark:text-amber-400'
+  if (ms < 50) return 'text-status-success-600 dark:text-status-success-400'
+  if (ms < 200) return 'text-status-warning-600 dark:text-status-warning-400'
   return 'text-status-danger-600 dark:text-status-danger-400'
 }
 

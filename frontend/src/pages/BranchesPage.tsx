@@ -52,7 +52,7 @@ export function BranchesPage() {
             onClick={() => setSelectedFilter('bookmobile')}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 ${
               selectedFilter === 'bookmobile'
-                ? 'bg-purple-600 text-white'
+                ? 'bg-category-600 text-white'
                 : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800'
             }`}
           >
@@ -73,28 +73,28 @@ export function BranchesPage() {
       {/* Bookmobile info section */}
       {selectedFilter === 'bookmobile' && (
         <div>
-          <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
-            <h2 className="font-serif text-lg font-semibold text-purple-900 dark:text-purple-200 mb-2">About Our Bookmobiles</h2>
-            <p className="text-purple-800 dark:text-purple-300 mb-4">
+          <div className="bg-category-50 dark:bg-category-900/20 rounded-lg p-6">
+            <h2 className="font-serif text-lg font-semibold text-category-900 dark:text-category-200 mb-2">About Our Bookmobiles</h2>
+            <p className="text-category-800 dark:text-category-300 mb-4">
               Our bookmobiles bring library services directly to your neighborhood! Each bookmobile carries a
               rotating collection of books, audiobooks, DVDs, and more. You can also place holds and return
               items at any bookmobile stop.
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
-                <h3 className="font-medium text-purple-900 dark:text-purple-200">Checkout & Returns</h3>
+                <h3 className="font-medium text-category-900 dark:text-category-200">Checkout & Returns</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Borrow and return items at any bookmobile stop. Works even when offline!
                 </p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
-                <h3 className="font-medium text-purple-900 dark:text-purple-200">Library Cards</h3>
+                <h3 className="font-medium text-category-900 dark:text-category-200">Library Cards</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Sign up for a new library card or renew your existing card on the bookmobile.
                 </p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
-                <h3 className="font-medium text-purple-900 dark:text-purple-200">Special Programs</h3>
+                <h3 className="font-medium text-category-900 dark:text-category-200">Special Programs</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Bookmobiles host story times, summer reading programs, and community events.
                 </p>

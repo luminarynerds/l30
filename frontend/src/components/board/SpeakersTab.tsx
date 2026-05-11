@@ -136,7 +136,7 @@ export function SpeakersTab({
               key={comment.id}
               className={`bg-lsc-white dark:bg-earth-800 rounded-lg border p-6 ${
                 activeSpeaker === comment.id
-                  ? 'border-green-500 ring-2 ring-green-500/50'
+                  ? 'border-status-success-500 ring-2 ring-status-success-500/50'
                   : 'border-lsc-border dark:border-earth-700'
               }`}
             >
@@ -171,7 +171,7 @@ export function SpeakersTab({
                   {comment.status === 'approved' && !comment.actual_start_time && (
                     <button
                       onClick={() => onStartSpeaking(comment.id)}
-                      className="flex items-center gap-1 px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg"
+                      className="flex items-center gap-1 px-3 py-1 text-sm bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 hover:bg-status-success-200 dark:hover:bg-status-success-900/50 rounded-lg"
                     >
                       <Play className="w-4 h-4" />
                       Start

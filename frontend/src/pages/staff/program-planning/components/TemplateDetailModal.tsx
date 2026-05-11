@@ -178,7 +178,7 @@ function TemplateDetailModal({
                 </h3>
                 <div className="flex flex-wrap gap-1">
                   {template.volunteer_roles_needed.map(r => (
-                    <span key={r} className="px-2 py-0.5 rounded-full text-xs bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-200">
+                    <span key={r} className="px-2 py-0.5 rounded-full text-xs bg-status-success-100 dark:bg-status-success-900 text-status-success-700 dark:text-status-success-200">
                       {r}
                     </span>
                   ))}

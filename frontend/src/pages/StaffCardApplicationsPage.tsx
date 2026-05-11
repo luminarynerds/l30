@@ -24,7 +24,7 @@ function StatusBadge({ status }: { status: CardApplicationStatus }) {
   const styles = {
     pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-    approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    approved: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     denied: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   }
 
@@ -196,7 +196,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatCard title="Pending" value={stats.total_pending} icon={Clock} color="bg-status-warning-500" />
           <StatCard title="Under Review" value={stats.total_under_review} icon={Eye} color="bg-earth-500" />
-          <StatCard title="Approved" value={stats.total_approved} icon={CheckCircle} color="bg-green-500" />
+          <StatCard title="Approved" value={stats.total_approved} icon={CheckCircle} color="bg-status-success-500" />
           <StatCard title="Denied" value={stats.total_denied} icon={XCircle} color="bg-status-danger-500" />
         </div>
       )}
@@ -428,8 +428,8 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                   </div>
                 </div>
                 {selectedApplication.assigned_card_number && (
-                  <div className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                    <p className="text-sm text-green-700 dark:text-green-400">
+                  <div className="mt-4 p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
+                    <p className="text-sm text-status-success-700 dark:text-status-success-400">
                       Assigned Card: <span className="font-mono font-bold">{selectedApplication.assigned_card_number}</span>
                     </p>
                   </div>
@@ -485,7 +485,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                     <button
                       onClick={() => handleReview('approved')}
                       disabled={isReviewing}
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-green-500 hover:bg-green-600 disabled:bg-green-300 text-white rounded-lg transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-status-success-500 hover:bg-status-success-600 disabled:bg-status-success-300 text-white rounded-lg transition-colors"
                     >
                       <CheckCircle className="w-4 h-4" />
                       Approve

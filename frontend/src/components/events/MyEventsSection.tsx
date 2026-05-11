@@ -164,12 +164,12 @@ export default function MyEventsSection({
                       {/* Status badges */}
                       <div className="flex flex-wrap items-center gap-2 mt-2">
                         {registration.status === 'waitlisted' && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300">
                             Waitlisted
                           </span>
                         )}
                         {registration.status === 'confirmed' && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300">
                             Confirmed
                           </span>
                         )}

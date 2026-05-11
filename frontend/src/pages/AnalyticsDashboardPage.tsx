@@ -249,7 +249,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     {topReaders?.readers?.slice(0, 5).map((reader, index) => (
                       <div key={reader.user_id} className="text-center p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                         <div className={`w-12 h-12 mx-auto rounded-full flex items-center justify-center text-white font-bold ${
-                          index === 0 ? 'bg-status-warning-500' : index === 1 ? 'bg-earth-400' : index === 2 ? 'bg-amber-600' : 'bg-earth-400'
+                          index === 0 ? 'bg-status-warning-500' : index === 1 ? 'bg-earth-400' : index === 2 ? 'bg-status-warning-600' : 'bg-earth-400'
                         }`}>
                           {index + 1}
                         </div>
@@ -303,7 +303,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           <div className="flex items-center justify-between">
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Checkout Trend</span>
                             <span className={`font-medium ${
-                              circulation.checkout_trend.direction === 'up' ? 'text-green-600' :
+                              circulation.checkout_trend.direction === 'up' ? 'text-status-success-600' :
                               circulation.checkout_trend.direction === 'down' ? 'text-status-danger-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {circulation.checkout_trend.direction === 'up' ? '↑' : circulation.checkout_trend.direction === 'down' ? '↓' : '→'} {(circulation.checkout_trend?.change_percentage ?? 0).toFixed(1)}%
@@ -316,7 +316,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           <div className="flex items-center justify-between">
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Trend</span>
                             <span className={`font-medium ${
-                              circulation.overdue_trend.direction === 'down' ? 'text-green-600' :
+                              circulation.overdue_trend.direction === 'down' ? 'text-status-success-600' :
                               circulation.overdue_trend.direction === 'up' ? 'text-status-danger-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {circulation.overdue_trend.direction === 'up' ? '↑' : circulation.overdue_trend.direction === 'down' ? '↓' : '→'} {(circulation.overdue_trend?.change_percentage ?? 0).toFixed(1)}%
@@ -450,7 +450,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           <div className="flex items-center justify-between">
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Engagement Trend</span>
                             <span className={`font-medium ${
-                              patronEngagement.engagement_trend.direction === 'up' ? 'text-green-600' :
+                              patronEngagement.engagement_trend.direction === 'up' ? 'text-status-success-600' :
                               patronEngagement.engagement_trend.direction === 'down' ? 'text-status-danger-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {patronEngagement.engagement_trend.direction === 'up' ? '↑' : patronEngagement.engagement_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.engagement_trend.change_percentage.toFixed(1)}%
@@ -463,7 +463,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           <div className="flex items-center justify-between">
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">New Patrons Trend</span>
                             <span className={`font-medium ${
-                              patronEngagement.new_patrons_trend.direction === 'up' ? 'text-green-600' :
+                              patronEngagement.new_patrons_trend.direction === 'up' ? 'text-status-success-600' :
                               patronEngagement.new_patrons_trend.direction === 'down' ? 'text-status-danger-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {patronEngagement.new_patrons_trend.direction === 'up' ? '↑' : patronEngagement.new_patrons_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.new_patrons_trend.change_percentage.toFixed(1)}%
@@ -516,7 +516,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           <div className="flex items-center justify-between">
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Minutes Trend</span>
                             <span className={`font-medium ${
-                              readingAnalytics.minutes_trend.direction === 'up' ? 'text-green-600' :
+                              readingAnalytics.minutes_trend.direction === 'up' ? 'text-status-success-600' :
                               readingAnalytics.minutes_trend.direction === 'down' ? 'text-status-danger-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {readingAnalytics.minutes_trend.direction === 'up' ? '↑' : readingAnalytics.minutes_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.minutes_trend.change_percentage.toFixed(1)}%
@@ -529,7 +529,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           <div className="flex items-center justify-between">
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Books Completed Trend</span>
                             <span className={`font-medium ${
-                              readingAnalytics.books_trend.direction === 'up' ? 'text-green-600' :
+                              readingAnalytics.books_trend.direction === 'up' ? 'text-status-success-600' :
                               readingAnalytics.books_trend.direction === 'down' ? 'text-status-danger-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {readingAnalytics.books_trend.direction === 'up' ? '↑' : readingAnalytics.books_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.books_trend.change_percentage.toFixed(1)}%
@@ -572,7 +572,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           <div className="flex items-center justify-between">
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</span>
                             <span className={`font-medium ${
-                              fineAnalytics.outstanding_trend.direction === 'down' ? 'text-green-600' :
+                              fineAnalytics.outstanding_trend.direction === 'down' ? 'text-status-success-600' :
                               fineAnalytics.outstanding_trend.direction === 'up' ? 'text-status-danger-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                             }`}>
                               {fineAnalytics.outstanding_trend.direction === 'up' ? '↑' : fineAnalytics.outstanding_trend.direction === 'down' ? '↓' : '→'} {fineAnalytics.outstanding_trend.change_percentage.toFixed(1)}%

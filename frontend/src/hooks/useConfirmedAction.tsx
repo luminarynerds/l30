@@ -165,9 +165,9 @@ export function ConfirmationDialog({
         }
       case 'important':
         return {
-          icon: 'bg-amber-100 dark:bg-amber-900/30',
-          iconColor: 'text-amber-600 dark:text-amber-400',
-          button: 'bg-amber-600 hover:bg-amber-700 text-white',
+          icon: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+          iconColor: 'text-status-warning-600 dark:text-status-warning-400',
+          button: 'bg-status-warning-600 hover:bg-status-warning-700 text-white',
         }
       default:
         return {

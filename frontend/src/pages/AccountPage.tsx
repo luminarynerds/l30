@@ -693,7 +693,7 @@ export default function AccountPage(): React.ReactElement {
                 <>
                 {indieBorrowError && (
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                    <AlertCircle className="w-4 h-4 text-status-warning-500 flex-shrink-0" />
                     Some ebook data couldn&apos;t be loaded. Library checkouts are still shown below.
                   </p>
                 )}

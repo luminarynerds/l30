@@ -172,7 +172,7 @@ export default function PurchaseOrderTimeline({
                 <div
                   className={`
                     absolute -left-3 flex items-center justify-center w-6 h-6 rounded-full ring-4 ring-white dark:ring-earth-800
-                    ${stepStatus === 'completed' ? 'bg-green-500' : ''}
+                    ${stepStatus === 'completed' ? 'bg-status-success-500' : ''}
                     ${stepStatus === 'current' ? config.bgColor : ''}
                     ${stepStatus === 'upcoming' ? 'bg-earth-200 dark:bg-earth-700' : ''}
                     ${stepStatus === 'rejected' ? 'bg-status-danger-500' : ''}
@@ -277,7 +277,7 @@ export default function PurchaseOrderTimeline({
                     className={`
                       relative z-10 flex items-center justify-center w-10 h-10 rounded-full
                       transition-all duration-200
-                      ${stepStatus === 'completed' ? 'bg-green-500 shadow-green-200 shadow-md' : ''}
+                      ${stepStatus === 'completed' ? 'bg-status-success-500 shadow-green-200 shadow-md' : ''}
                       ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-lsc-rose` : ''}
                       ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-lsc-border dark:border-earth-700' : ''}
                       ${stepStatus === 'rejected' ? 'bg-status-danger-500 shadow-red-200 shadow-md' : ''}
@@ -300,7 +300,7 @@ export default function PurchaseOrderTimeline({
                     <div
                       className={`
                         hidden lg:block absolute top-5 left-1/2 w-full h-0.5
-                        ${index < currentStepIndex ? 'bg-green-500' : 'bg-earth-200 dark:bg-earth-700'}
+                        ${index < currentStepIndex ? 'bg-status-success-500' : 'bg-earth-200 dark:bg-earth-700'}
                       `}
                       aria-hidden="true"
                     />
@@ -312,7 +312,7 @@ export default function PurchaseOrderTimeline({
                       className={`
                         block text-xs font-medium
                         ${stepStatus === 'current' ? `${config.textColor} ${config.darkTextColor}` : ''}
-                        ${stepStatus === 'completed' ? 'text-green-700 dark:text-green-400' : ''}
+                        ${stepStatus === 'completed' ? 'text-status-success-700 dark:text-status-success-400' : ''}
                         ${stepStatus === 'upcoming' ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : ''}
                         ${stepStatus === 'rejected' ? 'text-status-danger-700 dark:text-status-danger-400' : ''}
                         ${stepStatus === 'cancelled' ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : ''}
@@ -365,7 +365,7 @@ export function MiniTimeline({ currentStatus, className = '' }: MiniTimelineProp
             key={status}
             className={`
               w-2 h-2 rounded-full transition-all
-              ${isCompleted ? 'bg-green-500' : ''}
+              ${isCompleted ? 'bg-status-success-500' : ''}
               ${isCurrent && !isRejected && !isCancelled ? config.bgColor : ''}
               ${isRejected && status === 'pending_approval' ? 'bg-status-danger-500' : ''}
               ${isCancelled && index <= currentStepIndex ? 'bg-earth-400' : ''}

@@ -45,7 +45,7 @@ export function StatusTab({
           <Cpu className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Ollama Server Status</h3>
           {ollamaStatus?.connected ? (
-            <span className="flex items-center gap-1 text-green-600 text-sm"><CheckCircle className="h-4 w-4" /> Connected</span>
+            <span className="flex items-center gap-1 text-status-success-600 text-sm"><CheckCircle className="h-4 w-4" /> Connected</span>
           ) : (
             <span className="flex items-center gap-1 text-status-danger-600 text-sm"><XCircle className="h-4 w-4" /> Disconnected</span>
           )}

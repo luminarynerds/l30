@@ -196,7 +196,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                         <div
                           className={`flex items-center gap-2 ${
                             config.provider_enabled
-                              ? 'text-green-600 dark:text-green-400'
+                              ? 'text-status-success-600 dark:text-status-success-400'
                               : 'text-status-danger-600 dark:text-status-danger-400'
                           }`}
                         >
@@ -339,7 +339,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                         <span
                           className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                             template.is_active
-                              ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                              ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
                               : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                           }`}
                         >

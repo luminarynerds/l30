@@ -52,20 +52,20 @@ export function AccessibilityScene() {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
         <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-green-500" />
+          <CheckCircle2 className="w-4 h-4 text-status-success-500" />
           Automated Accessibility Testing
         </h4>
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
-            <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={100} suffix="%" /></div>
+            <div className="text-3xl font-bold text-status-success-600"><AnimatedCounter end={100} suffix="%" /></div>
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Pages passing axe-core</div>
           </div>
           <div>
-            <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={247} /></div>
+            <div className="text-3xl font-bold text-status-success-600"><AnimatedCounter end={247} /></div>
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('boardDemo.aYTestsPerBuild')}</div>
           </div>
           <div>
-            <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={0} /></div>
+            <div className="text-3xl font-bold text-status-success-600"><AnimatedCounter end={0} /></div>
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Critical violations</div>
           </div>
         </div>

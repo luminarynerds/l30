@@ -177,7 +177,7 @@ function ConsortiumsTab({
                 <span
                   className={`px-2 py-1 rounded-full text-xs font-medium ${
                     consortium.is_active
-                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                      ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
                       : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'
                   }`}
                 >

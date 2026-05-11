@@ -33,7 +33,7 @@ export function EnrollmentsTab({
             aria-label={t('aria.homeDeliveryManagement.searchPatrons')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
           />
         </div>
       </div>
@@ -78,7 +78,7 @@ export function EnrollmentsTab({
               </span>
               <button
                 onClick={() => onScheduleDelivery(enrollment.id)}
-                className="text-amber-600 hover:text-amber-800 dark:text-amber-300 text-sm font-medium"
+                className="text-status-warning-600 hover:text-status-warning-800 dark:text-status-warning-300 text-sm font-medium"
               >
                 Schedule Delivery
               </button>

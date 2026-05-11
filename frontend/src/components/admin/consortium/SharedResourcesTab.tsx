@@ -121,7 +121,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_shared_catalog ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+                  className={`text-sm font-medium ${settings?.enable_shared_catalog ? 'text-status-success-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.enable_shared_catalog ? 'Enabled' : 'Disabled'}
                 </span>
@@ -149,7 +149,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.catalog_search_all_members ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+                  className={`text-sm font-medium ${settings?.catalog_search_all_members ? 'text-status-success-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.catalog_search_all_members ? 'Enabled' : 'Disabled'}
                 </span>
@@ -161,8 +161,8 @@ function SharedResourcesTab({
         {/* Reciprocal Borrowing */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-              <Share2 className="w-5 h-5 text-green-600 dark:text-green-400" />
+            <div className="p-2 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg">
+              <Share2 className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
             </div>
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Reciprocal Borrowing
@@ -191,7 +191,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_reciprocal_borrowing ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+                  className={`text-sm font-medium ${settings?.enable_reciprocal_borrowing ? 'text-status-success-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.enable_reciprocal_borrowing ? 'Enabled' : 'Disabled'}
                 </span>
@@ -247,8 +247,8 @@ function SharedResourcesTab({
         {/* ILL Settings */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-              <RefreshCw className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <div className="p-2 bg-category-100 dark:bg-category-900/30 rounded-lg">
+              <RefreshCw className="w-5 h-5 text-category-600 dark:text-category-400" />
             </div>
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Interlibrary Loan (ILL)
@@ -269,7 +269,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_ill ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+                  className={`text-sm font-medium ${settings?.enable_ill ? 'text-status-success-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.enable_ill ? 'Enabled' : 'Disabled'}
                 </span>
@@ -325,8 +325,8 @@ function SharedResourcesTab({
         {/* Transit Settings */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
-              <Settings className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <div className="p-2 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-lg">
+              <Settings className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />
             </div>
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Transit Settings</h3>
           </div>
@@ -353,7 +353,7 @@ function SharedResourcesTab({
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_consortium_transit ? 'text-green-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+                  className={`text-sm font-medium ${settings?.enable_consortium_transit ? 'text-status-success-600' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
                 >
                   {settings?.enable_consortium_transit ? 'Enabled' : 'Disabled'}
                 </span>

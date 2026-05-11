@@ -91,7 +91,7 @@ export function PatronStatisticsDashboard({
                     {/* Mini bar chart showing active vs blocked */}
                     <div className="flex-1 h-2 bg-lsc-border dark:bg-earth-600 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-green-500 dark:bg-green-400 rounded-full"
+                        className="h-full bg-status-success-500 dark:bg-status-success-400 rounded-full"
                         style={{
                           width: `${statistics.total_patrons > 0
                             ? (statistics.active_patrons / statistics.total_patrons) * 100
@@ -113,8 +113,8 @@ export function PatronStatisticsDashboard({
                 {/* New Patrons */}
                 <div className="bg-gradient-to-br from-green-50 to-white dark:from-green-900/20 dark:to-earth-800 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <UserPlus className="w-5 h-5 text-green-500 dark:text-green-400" />
-                    <span className="text-xs font-medium text-green-600 dark:text-green-400">New</span>
+                    <UserPlus className="w-5 h-5 text-status-success-500 dark:text-status-success-400" />
+                    <span className="text-xs font-medium text-status-success-600 dark:text-status-success-400">New</span>
                   </div>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {statistics.new_this_week}
@@ -126,7 +126,7 @@ export function PatronStatisticsDashboard({
                       {[0.4, 0.6, 0.3, 0.7, 0.5, 0.9, 1].map((h, i) => (
                         <div
                           key={i}
-                          className="w-1 bg-green-400 dark:bg-green-500 rounded-t"
+                          className="w-1 bg-status-success-400 dark:bg-status-success-500 rounded-t"
                           style={{ height: `${h * 100}%` }}
                         />
                       ))}
@@ -140,8 +140,8 @@ export function PatronStatisticsDashboard({
                 {/* Outstanding Fines */}
                 <div className="bg-gradient-to-br from-amber-50 to-white dark:from-amber-900/20 dark:to-earth-800 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <DollarSign className="w-5 h-5 text-amber-500 dark:text-amber-400" />
-                    <span className="text-xs font-medium text-amber-600 dark:text-amber-400">Fines</span>
+                    <DollarSign className="w-5 h-5 text-status-warning-500 dark:text-status-warning-400" />
+                    <span className="text-xs font-medium text-status-warning-600 dark:text-status-warning-400">Fines</span>
                   </div>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     ${Number(statistics.total_fines_outstanding).toFixed(2)}
@@ -154,7 +154,7 @@ export function PatronStatisticsDashboard({
                         key={i}
                         className={`h-1.5 flex-1 rounded ${
                           i < Math.min(5, Math.ceil(Number(statistics.total_fines_outstanding) / 50))
-                            ? "bg-amber-400 dark:bg-amber-500"
+                            ? "bg-status-warning-400 dark:bg-status-warning-500"
                             : "bg-lsc-border dark:bg-earth-600"
                         }`}
                       />
@@ -204,8 +204,8 @@ export function PatronStatisticsDashboard({
                 {/* At-Risk Summary */}
                 <div className="bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-earth-800 rounded-xl p-4 col-span-2 md:col-span-1">
                   <div className="flex items-center justify-between mb-2">
-                    <Activity className="w-5 h-5 text-purple-500 dark:text-purple-400" />
-                    <span className="text-xs font-medium text-purple-600 dark:text-purple-400">At Risk</span>
+                    <Activity className="w-5 h-5 text-category-500 dark:text-category-400" />
+                    <span className="text-xs font-medium text-category-600 dark:text-category-400">At Risk</span>
                   </div>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {statistics.at_risk_counts.patrons_with_many_overdue +
@@ -217,7 +217,7 @@ export function PatronStatisticsDashboard({
                     <span className="text-xs px-1.5 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400 rounded">
                       {statistics.at_risk_counts.patrons_with_many_overdue} overdue
                     </span>
-                    <span className="text-xs px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded">
+                    <span className="text-xs px-1.5 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600 dark:text-status-warning-400 rounded">
                       {statistics.at_risk_counts.patrons_with_high_fines} fines
                     </span>
                     <span className="text-xs px-1.5 py-0.5 bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">
@@ -233,7 +233,7 @@ export function PatronStatisticsDashboard({
                 statistics.at_risk_counts.inactive_patrons > 0) && (
                 <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-500" />
+                    <AlertTriangle className="w-4 h-4 text-status-warning-500" />
                     At-Risk Patron Alerts
                     {activeAlertFilter !== "none" && (
                       <button
@@ -285,16 +285,16 @@ export function PatronStatisticsDashboard({
                       onClick={() => onAlertClick("fines")}
                       className={`text-left p-4 rounded-xl border-2 transition-all ${
                         activeAlertFilter === "fines"
-                          ? "border-amber-500 bg-amber-50 dark:bg-amber-900/20"
-                          : "border-transparent bg-amber-50/50 dark:bg-amber-900/10 hover:border-amber-300 dark:border-amber-700 dark:hover:border-amber-700"
+                          ? "border-status-warning-500 bg-status-warning-50 dark:bg-status-warning-900/20"
+                          : "border-transparent bg-status-warning-50/50 dark:bg-status-warning-900/10 hover:border-status-warning-300 dark:border-status-warning-700 dark:hover:border-status-warning-700"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <DollarSign className="w-4 h-4 text-amber-500" />
-                          <span className="font-medium text-amber-700 dark:text-amber-400">Fines Over $25</span>
+                          <DollarSign className="w-4 h-4 text-status-warning-500" />
+                          <span className="font-medium text-status-warning-700 dark:text-status-warning-400">Fines Over $25</span>
                         </div>
-                        <span className="px-2 py-0.5 text-sm font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 rounded-full">
+                        <span className="px-2 py-0.5 text-sm font-bold bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-400 rounded-full">
                           {statistics.at_risk_counts.patrons_with_high_fines}
                         </span>
                       </div>
@@ -306,7 +306,7 @@ export function PatronStatisticsDashboard({
                             </div>
                           ))}
                           {statistics.patrons_with_high_fines.length > 3 && (
-                            <div className="text-xs text-amber-500 dark:text-amber-400">
+                            <div className="text-xs text-status-warning-500 dark:text-status-warning-400">
                               +{statistics.patrons_with_high_fines.length - 3} more
                             </div>
                           )}

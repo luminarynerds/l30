@@ -27,7 +27,7 @@ export function WelcomeScene() {
           {[
             { label: 'Active Patrons', value: 2847, icon: Users, color: 'text-lsc-rose dark:text-lsc-rose-light' },
             { label: 'Items in Collection', value: 31450, icon: BookOpen, color: 'text-emerald-600' },
-            { label: 'Checkouts This Year', value: 48293, icon: TrendingUp, color: 'text-amber-600' },
+            { label: 'Checkouts This Year', value: 48293, icon: TrendingUp, color: 'text-status-warning-600' },
             { label: 'Programs Run', value: 186, icon: Star, color: 'text-violet-600' },
           ].map((stat) => (
             <div key={stat.label} className="text-center p-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">

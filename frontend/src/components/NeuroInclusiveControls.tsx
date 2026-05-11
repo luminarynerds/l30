@@ -60,11 +60,11 @@ export default function NeuroInclusiveControls() {
         onApplyPreset={handleApplyPreset}
       />
       
-      <div className="mt-4 p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-700">
-        <p className="text-sm text-purple-900 dark:text-purple-200">
+      <div className="mt-4 p-4 bg-category-50 dark:bg-category-900/20 rounded-lg border border-category-200 dark:border-category-700">
+        <p className="text-sm text-category-900 dark:text-category-200">
           <strong>Current preset:</strong> {settings.presetName || 'custom'}
         </p>
-        <p className="text-xs text-purple-700 dark:text-purple-300 mt-1">
+        <p className="text-xs text-category-700 dark:text-category-300 mt-1">
           You can customize individual settings after selecting a preset. Changes will be saved automatically.
         </p>
       </div>

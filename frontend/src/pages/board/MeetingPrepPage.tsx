@@ -295,7 +295,7 @@ export default function MeetingPrepPage(): React.ReactElement {
                       <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">{motion.title}</h4>
                       <span className={`flex-shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${
                         motion.status === 'pending'
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                          ? 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
                           : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
                       }`}>
                         {motion.status}
@@ -371,7 +371,7 @@ export default function MeetingPrepPage(): React.ReactElement {
                     <ul className="space-y-1">
                       {packet.previous_minutes.key_decisions.map((decision, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                          <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
                           {decision}
                         </li>
                       ))}

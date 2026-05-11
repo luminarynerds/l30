@@ -48,7 +48,7 @@ export const welcomeCategory: FAQCategory = {
       quickAnswer: 'Settlement help, citizenship prep, language learning, and community connections.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+          <p className="p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200">
             <strong>Welcome to North of Somewhere!</strong> The library is here to help you settle in.
           </p>
           <p className="font-medium mt-4">Settlement resources:</p>
@@ -81,7 +81,7 @@ export const welcomeCategory: FAQCategory = {
       quickAnswer: 'Yes! We welcome everyone regardless of identity. Private spaces available.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-800 dark:text-purple-200">
+          <p className="p-3 bg-category-100 dark:bg-category-900/30 rounded-lg text-category-800 dark:text-category-200">
             <strong>The library is a safe, welcoming space for everyone.</strong>
           </p>
           <p className="font-medium mt-4">We welcome you regardless of:</p>
@@ -115,7 +115,7 @@ export const welcomeCategory: FAQCategory = {
       quickAnswer: 'Yes! We protect your privacy. Browsing history is not tracked.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+          <p className="p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200">
             <strong>Your privacy is protected.</strong> What you read and browse is your business.
           </p>
           <p className="font-medium mt-4">What we protect:</p>

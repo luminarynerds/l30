@@ -159,7 +159,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
                       isCompleted
-                        ? 'bg-green-500 text-white'
+                        ? 'bg-status-success-500 text-white'
                         : isCurrent
                           ? 'bg-lsc-rose text-white ring-2 ring-lsc-rose/30'
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-600'
@@ -185,7 +185,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                   <div
                     className={`h-0.5 flex-1 -mx-1 ${
                       isCompleted
-                        ? 'bg-green-500'
+                        ? 'bg-status-success-500'
                         : 'bg-earth-200 dark:bg-earth-700'
                     }`}
                   />

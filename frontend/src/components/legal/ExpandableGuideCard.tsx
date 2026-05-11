@@ -107,7 +107,7 @@ export default function ExpandableGuideCard({
               </span>
             )}
             {guide.is_featured && (
-              <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs">
+              <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded text-xs">
                 Featured
               </span>
             )}
@@ -218,17 +218,17 @@ export default function ExpandableGuideCard({
                 badge={relevantTerms.length.toString()}
                 isOpen={expandedSections['glossary'] || false}
                 onToggle={() => toggleSection('glossary')}
-                className="bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800"
+                className="bg-category-50 dark:bg-category-900/20 border-category-200 dark:border-category-800"
               >
                 <div className="space-y-3 text-sm">
                   {relevantTerms.slice(0, 3).map((term) => (
-                    <div key={term.term} className="text-purple-900 dark:text-purple-200">
+                    <div key={term.term} className="text-category-900 dark:text-category-200">
                       <GlossaryTermLink
                         term={term.term}
                         definition={term.definition}
                         className="font-semibold"
                       />
-                      <p className="mt-1 text-xs text-purple-800 dark:text-purple-300">
+                      <p className="mt-1 text-xs text-category-800 dark:text-category-300">
                         {term.definition}
                       </p>
                     </div>

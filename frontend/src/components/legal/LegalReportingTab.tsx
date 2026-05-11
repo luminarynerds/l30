@@ -34,14 +34,14 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
             description: t('admin.adminLegal.monitorAttendanceAndWaitlistTrends'),
             metric: `${clinicsTotal} clinics scheduled`,
             icon: <Calendar className="w-5 h-5" />,
-            color: 'text-green-600',
+            color: 'text-status-success-600',
           },
           {
             title: 'Provider Directory Usage',
             description: t('admin.adminLegal.seeWhichLegalAidProviders'),
             metric: `${providersTotal} providers listed`,
             icon: <Users className="w-5 h-5" />,
-            color: 'text-purple-600',
+            color: 'text-category-600',
           },
           {
             title: 'Guide Helpfulness',
@@ -84,12 +84,12 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
         ))}
       </div>
 
-      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-amber-800 dark:text-amber-200 text-sm">Detailed Analytics</p>
-            <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
+            <p className="font-semibold text-status-warning-800 dark:text-status-warning-200 text-sm">Detailed Analytics</p>
+            <p className="text-xs text-status-warning-700 dark:text-status-warning-300 mt-1">
               Full reporting is available through the backend API at <code className="font-mono">/legal/reporting/</code>.
               Use the analytics dashboard for cross-module statistics and trend analysis.
             </p>

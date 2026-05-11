@@ -4,14 +4,14 @@
  */
 function StatusBadge({ status, colorMap }: { status: string; colorMap?: Record<string, string> }) {
   const defaultColors: Record<string, string> = {
-    confirmed: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
-    completed: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
-    received: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
-    on_hand: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
-    paid: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
-    pending: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
-    requested: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
-    needed: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+    confirmed: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200',
+    completed: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200',
+    received: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200',
+    on_hand: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200',
+    paid: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200',
+    pending: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
+    requested: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
+    needed: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
     ordered: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200',
     declined: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200',
     no_show: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200',

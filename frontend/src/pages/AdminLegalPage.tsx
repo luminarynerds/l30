@@ -193,8 +193,8 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: 'Clinics Scheduled', value: clinicsData?.total ?? 0, icon: <Calendar className="w-5 h-5" />, color: 'text-lsc-rose dark:text-lsc-rose-light' },
-          { label: 'Service Providers', value: providersData?.total ?? 0, icon: <Users className="w-5 h-5" />, color: 'text-green-600' },
-          { label: 'Legal Forms', value: formsData?.total ?? 0, icon: <FileText className="w-5 h-5" />, color: 'text-purple-600' },
+          { label: 'Service Providers', value: providersData?.total ?? 0, icon: <Users className="w-5 h-5" />, color: 'text-status-success-600' },
+          { label: 'Legal Forms', value: formsData?.total ?? 0, icon: <FileText className="w-5 h-5" />, color: 'text-category-600' },
           { label: 'Guides Published', value: (guidesData?.guides || []).filter(g => g.is_published).length, icon: <BookOpen className="w-5 h-5" />, color: 'text-lsc-rose' },
         ].map(stat => (
           <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
@@ -256,7 +256,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{clinic.title}</p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{formatDate(clinic.date)} &bull; {clinic.spots_available} spots left</p>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${clinic.is_virtual ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'}`}>
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${clinic.is_virtual ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light' : 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300'}`}>
                   {clinic.is_virtual ? 'Virtual' : 'In-Person'}
                 </span>
               </div>
@@ -309,7 +309,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {clinic.is_virtual && (
                       <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded text-xs">Virtual</span>
                     )}
-                    <span className={`px-2 py-0.5 rounded text-xs ${clinic.status === 'scheduled' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs ${clinic.status === 'scheduled' ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                       {clinic.status}
                     </span>
                   </div>
@@ -381,7 +381,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50">{provider.name}</h3>
                     <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-900/50 text-lsc-dark/70 dark:text-lsc-cream/70 rounded text-xs">{provider.provider_type}</span>
                     {provider.is_active ? (
-                      <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Active</span>
+                      <span className="px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded text-xs">Active</span>
                     ) : (
                       <span className="px-2 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded text-xs">Inactive</span>
                     )}
@@ -390,7 +390,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {provider.city && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{provider.city}, {provider.state}</span>}
                     {provider.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{provider.phone}</span>}
                     {provider.virtual_services && <span className="flex items-center gap-1"><Globe className="w-3 h-3" />Virtual Services</span>}
-                    {provider.accepts_walkins && <span className="text-green-600 dark:text-green-400">Walk-ins OK</span>}
+                    {provider.accepts_walkins && <span className="text-status-success-600 dark:text-status-success-400">Walk-ins OK</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -462,12 +462,12 @@ export default function AdminLegalPage(): React.ReactElement {
                   <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-mono text-xs">{form.form_number || '-'}</td>
                   <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/70">{form.jurisdiction}</td>
                   <td className="py-3 px-3">
-                    <span className={`px-2 py-0.5 rounded text-xs ${form.difficulty_level === 'simple' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : form.difficulty_level === 'moderate' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300' : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs ${form.difficulty_level === 'simple' ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300' : form.difficulty_level === 'moderate' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300' : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'}`}>
                       {form.difficulty_level}
                     </span>
                   </td>
                   <td className="py-3 px-3">
-                    <span className={`px-2 py-0.5 rounded text-xs ${form.status === 'active' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs ${form.status === 'active' ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                       {form.status}
                     </span>
                   </td>
@@ -516,10 +516,10 @@ export default function AdminLegalPage(): React.ReactElement {
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50">{guide.title}</h3>
                     {guide.is_featured && (
-                      <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs">Featured</span>
+                      <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded text-xs">Featured</span>
                     )}
                     {guide.is_published ? (
-                      <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Published</span>
+                      <span className="px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded text-xs">Published</span>
                     ) : (
                       <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70 rounded text-xs">Draft</span>
                     )}
@@ -535,7 +535,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     <button
                       onClick={() => publishGuideMutation.mutate(guide.id)}
                       disabled={publishGuideMutation.isPending}
-                      className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-xs font-medium"
+                      className="px-3 py-1.5 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 text-xs font-medium"
                     >
                       Publish
                     </button>
@@ -584,7 +584,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50">{court.name}</h3>
                     <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-900/50 text-lsc-dark/70 dark:text-lsc-cream/70 rounded text-xs">{court.court_type}</span>
                     {court.is_active ? (
-                      <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Active</span>
+                      <span className="px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded text-xs">Active</span>
                     ) : (
                       <span className="px-2 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded text-xs">Inactive</span>
                     )}
@@ -593,7 +593,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{court.city}, {court.state}</span>
                     {court.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{court.phone}</span>}
                     {court.has_self_help_center && <span className="text-lsc-rose dark:text-lsc-rose-light">Self-Help Center</span>}
-                    {court.e_filing_available && <span className="text-green-600 dark:text-green-400">E-Filing</span>}
+                    {court.e_filing_available && <span className="text-status-success-600 dark:text-status-success-400">E-Filing</span>}
                   </div>
                 </div>
                 <button onClick={() => navigate(`/staff/admin/legal/courts/${court.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('aria.adminLegal.editCourt')}>

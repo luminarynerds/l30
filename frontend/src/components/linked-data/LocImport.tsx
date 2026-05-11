@@ -294,7 +294,7 @@ export default function LocImport({
                         </span>
                       ))}
                       {result.work_type && (
-                        <span className="px-2 py-0.5 text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded">
+                        <span className="px-2 py-0.5 text-xs bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300 rounded">
                           {result.work_type}
                         </span>
                       )}
@@ -318,7 +318,7 @@ export default function LocImport({
                     disabled={importing === result.uri || imported.has(result.uri)}
                     className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors flex-shrink-0 ${
                       imported.has(result.uri)
-                        ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
+                        ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400 cursor-default'
                         : 'bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white'
                     }`}
                   >

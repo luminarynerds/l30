@@ -182,7 +182,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
   const displayName = data.preferred_name || `${data.first_name} ${data.last_name}`
   const patronStatusColor =
     data.patron_status === "active"
-      ? "text-green-600 dark:text-green-400"
+      ? "text-status-success-600 dark:text-status-success-400"
       : data.patron_status === "blocked"
         ? "text-status-danger-600 dark:text-status-danger-400"
         : data.patron_status === "suspended"
@@ -336,7 +336,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
           </div>
           <div className="space-y-2">
             {data.holds.ready_for_pickup_count > 0 && (
-              <div className="flex justify-between text-sm text-green-600 dark:text-green-400">
+              <div className="flex justify-between text-sm text-status-success-600 dark:text-status-success-400">
                 <span>Ready for Pickup</span>
                 <span className="font-medium">{data.holds.ready_for_pickup_count}</span>
               </div>
@@ -352,9 +352,9 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
               <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 space-y-2">
                 <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Ready:</p>
                 {data.holds.ready_items.slice(0, 3).map((item) => (
-                  <div key={item.id} className="text-xs bg-green-50 dark:bg-green-900/20 p-2 rounded border border-green-200 dark:border-green-800">
+                  <div key={item.id} className="text-xs bg-status-success-50 dark:bg-status-success-900/20 p-2 rounded border border-status-success-200 dark:border-status-success-800">
                     <p className="font-medium truncate" title={item.title}>{item.title}</p>
-                    <p className="text-green-700 dark:text-green-300">{t('components.staff.patronContextCard.readyToPickUp')}</p>
+                    <p className="text-status-success-700 dark:text-status-success-300">{t('components.staff.patronContextCard.readyToPickUp')}</p>
                   </div>
                 ))}
               </div>

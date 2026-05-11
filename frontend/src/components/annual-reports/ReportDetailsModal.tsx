@@ -186,7 +186,7 @@ export default function ReportDetailsModal({
               <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded p-4">
                 <div className="flex items-start gap-3">
                   {report.is_validated ? (
-                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <CheckCircle className="w-5 h-5 text-status-success-600 flex-shrink-0 mt-0.5" />
                   ) : (
                     <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0 mt-0.5" />
                   )}
@@ -218,7 +218,7 @@ export default function ReportDetailsModal({
                 <button
                   onClick={handleExportExcel}
                   disabled={isExporting}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50 flex items-center gap-2"
+                  className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition disabled:opacity-50 flex items-center gap-2"
                 >
                   {isExporting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   <Download className="w-4 h-4" />
@@ -387,8 +387,8 @@ export default function ReportDetailsModal({
                   <div className="flex items-center gap-3 p-4 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded">
                     {validationData.is_valid ? (
                       <>
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                        <p className="text-green-800 dark:text-green-300">
+                        <CheckCircle className="w-5 h-5 text-status-success-600" />
+                        <p className="text-status-success-800 dark:text-status-success-300">
                           <strong>Valid:</strong> Report passes all validation rules
                         </p>
                       </>
@@ -466,11 +466,11 @@ function YoYCard({
   const isPositive = value !== 'N/A' && !value.includes('-')
 
   return (
-    <div className={`rounded p-3 ${isPositive ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 'bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800'}`}>
-      <p className={`text-xs font-medium ${isPositive ? 'text-green-700 dark:text-green-300' : 'text-status-danger-700 dark:text-status-danger-300'}`}>
+    <div className={`rounded p-3 ${isPositive ? 'bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800' : 'bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800'}`}>
+      <p className={`text-xs font-medium ${isPositive ? 'text-status-success-700 dark:text-status-success-300' : 'text-status-danger-700 dark:text-status-danger-300'}`}>
         {label}
       </p>
-      <p className={`text-xl font-bold mt-1 ${isPositive ? 'text-green-900 dark:text-green-200' : 'text-status-danger-900'}`}>
+      <p className={`text-xl font-bold mt-1 ${isPositive ? 'text-status-success-900 dark:text-status-success-200' : 'text-status-danger-900'}`}>
         {value}
       </p>
       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">

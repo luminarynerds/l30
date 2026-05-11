@@ -203,7 +203,7 @@ export default function MyEquipmentPage() {
                 >
                   <div className="flex items-start justify-between mb-2">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{item.name}</h3>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-status-success-100 text-status-success-700">
                       Available
                     </span>
                   </div>

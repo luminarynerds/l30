@@ -19,7 +19,7 @@ interface PatronFinesListProps {
 function fineStatusBadgeClass(status: string): string {
   switch (status) {
     case 'paid':
-      return 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-200'
+      return 'bg-status-success-100 dark:bg-status-success-900 text-status-success-800 dark:text-status-success-200'
     case 'partial':
       return 'bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200'
     case 'waived':
@@ -146,7 +146,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
               </div>
               <div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Balance</p>
-                <p className={`font-semibold ${balance > 0 ? 'text-lsc-rose dark:text-lsc-rose-light' : 'text-green-600 dark:text-green-400'}`}>
+                <p className={`font-semibold ${balance > 0 ? 'text-lsc-rose dark:text-lsc-rose-light' : 'text-status-success-600 dark:text-status-success-400'}`}>
                   ${balance.toFixed(2)}
                 </p>
               </div>

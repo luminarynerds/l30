@@ -57,7 +57,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300';
+        return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/20 dark:text-status-success-300';
       case 'in_progress':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/20 dark:text-lsc-rose-light';
       case 'pending':
@@ -72,7 +72,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
   const getProbationColor = (status: string) => {
     switch (status) {
       case 'passed':
-        return 'text-green-600';
+        return 'text-status-success-600';
       case 'failed':
         return 'text-status-danger-600';
       case 'active':
@@ -149,7 +149,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                 <TableCell className="text-center">
                   {onboarding ? (
                     onboarding.all_policies_acknowledged ? (
-                      <span title="All policies acknowledged"><CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" /></span>
+                      <span title="All policies acknowledged"><CheckCircle2 className="w-5 h-5 text-status-success-600 mx-auto" /></span>
                     ) : (
                       <span title="Pending policies"><AlertCircle className="w-5 h-5 text-status-warning-600 mx-auto" /></span>
                     )
@@ -160,7 +160,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                 <TableCell className="text-center">
                   {onboarding ? (
                     onboarding.all_systems_provisioned ? (
-                      <span title="All systems provisioned"><CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" /></span>
+                      <span title="All systems provisioned"><CheckCircle2 className="w-5 h-5 text-status-success-600 mx-auto" /></span>
                     ) : (
                       <span title="Pending system access"><AlertCircle className="w-5 h-5 text-status-warning-600 mx-auto" /></span>
                     )

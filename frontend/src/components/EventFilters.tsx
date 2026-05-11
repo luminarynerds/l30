@@ -230,12 +230,12 @@ export default function EventFilters({
             </span>
           )}
           {filters.category && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300">
               <Layers className="w-3 h-3" aria-hidden="true" />
               {filters.category}
               <button
                 onClick={() => clearFilter('category')}
-                className="ml-1 hover:bg-purple-200 dark:hover:bg-purple-800/50 rounded-full p-0.5"
+                className="ml-1 hover:bg-category-200 dark:hover:bg-category-800/50 rounded-full p-0.5"
                 aria-label={`Remove category filter: ${filters.category}`}
               >
                 <X className="w-3 h-3" />
@@ -243,12 +243,12 @@ export default function EventFilters({
             </span>
           )}
           {filters.audience && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300">
               <Users className="w-3 h-3" aria-hidden="true" />
               {filters.audience}
               <button
                 onClick={() => clearFilter('audience')}
-                className="ml-1 hover:bg-green-200 dark:bg-green-900/40 dark:hover:bg-green-800/50 rounded-full p-0.5"
+                className="ml-1 hover:bg-status-success-200 dark:bg-status-success-900/40 dark:hover:bg-status-success-800/50 rounded-full p-0.5"
                 aria-label={`Remove audience filter: ${filters.audience}`}
               >
                 <X className="w-3 h-3" />
@@ -256,12 +256,12 @@ export default function EventFilters({
             </span>
           )}
           {filters.tag && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300">
               <Tag className="w-3 h-3" aria-hidden="true" />
               {filters.tag}
               <button
                 onClick={() => clearFilter('tag')}
-                className="ml-1 hover:bg-amber-200 dark:hover:bg-amber-800/50 rounded-full p-0.5"
+                className="ml-1 hover:bg-status-warning-200 dark:hover:bg-status-warning-800/50 rounded-full p-0.5"
                 aria-label={`Remove tag filter: ${filters.tag}`}
               >
                 <X className="w-3 h-3" />

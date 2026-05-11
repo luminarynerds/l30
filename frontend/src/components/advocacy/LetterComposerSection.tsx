@@ -128,12 +128,12 @@ export default function LetterComposerSection({
             </div>
           )}
 
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg px-3 py-2">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700 rounded-lg px-3 py-2">
             Placeholder fields like{' '}
-            <code className="font-mono text-amber-700 dark:text-amber-300">{'{your_name}'}</code>,{' '}
-            <code className="font-mono text-amber-700 dark:text-amber-300">{'{your_address}'}</code>,{' '}
-            <code className="font-mono text-amber-700 dark:text-amber-300">{'{rep_name}'}</code>, and{' '}
-            <code className="font-mono text-amber-700 dark:text-amber-300">{'{library_name}'}</code>{' '}
+            <code className="font-mono text-status-warning-700 dark:text-status-warning-300">{'{your_name}'}</code>,{' '}
+            <code className="font-mono text-status-warning-700 dark:text-status-warning-300">{'{your_address}'}</code>,{' '}
+            <code className="font-mono text-status-warning-700 dark:text-status-warning-300">{'{rep_name}'}</code>, and{' '}
+            <code className="font-mono text-status-warning-700 dark:text-status-warning-300">{'{library_name}'}</code>{' '}
             should be replaced with your personal details before sending.
           </p>
 

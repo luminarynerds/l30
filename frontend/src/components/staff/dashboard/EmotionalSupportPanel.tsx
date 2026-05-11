@@ -186,7 +186,7 @@ const EmotionalSupportPanel: React.FC = () => {
         <div className="space-y-4">
           <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
             <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream font-semibold">
-              <ShieldAlert className="h-4 w-4 text-amber-500" /> Post-Interaction Support
+              <ShieldAlert className="h-4 w-4 text-status-warning-500" /> Post-Interaction Support
             </div>
             <label className="flex items-start gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <input
@@ -198,7 +198,7 @@ const EmotionalSupportPanel: React.FC = () => {
               <span>
                 Flagged interaction
                 {flaggedInteraction && (
-                  <span className="block mt-1 font-medium text-amber-700 dark:text-amber-400">
+                  <span className="block mt-1 font-medium text-status-warning-700 dark:text-status-warning-400">
                     <Wind className="inline h-4 w-4 mr-1" />
                     Take a breather: step away for 3 minutes, hydrate, and reset.
                   </span>
@@ -264,7 +264,7 @@ const EmotionalSupportPanel: React.FC = () => {
               </span>
             </label>
             {hardDayStatus && (
-              <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-lg px-3 py-2 border border-amber-200 dark:border-amber-800">
+              <p className="text-xs text-status-warning-700 dark:text-status-warning-300 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg px-3 py-2 border border-status-warning-200 dark:border-status-warning-800">
                 Support mode is live: your team has been nudged to check in and offer backup.
               </p>
             )}
@@ -355,7 +355,7 @@ const EmotionalSupportPanel: React.FC = () => {
 
           <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
             <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream font-semibold">
-              <Trophy className="h-4 w-4 text-amber-500" /> Recognition & Appreciation
+              <Trophy className="h-4 w-4 text-status-warning-500" /> Recognition & Appreciation
             </div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               Feeling valued reduces stress. Make appreciation visible, consistent, and easy to share.
@@ -438,22 +438,22 @@ const EmotionalSupportPanel: React.FC = () => {
             <button
               type="button"
               onClick={handleRecognitionShare}
-              className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium"
+              className="px-4 py-2 rounded-lg bg-status-warning-600 hover:bg-status-warning-700 text-white text-sm font-medium"
             >
               Share recognition
             </button>
 
-            <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 p-3 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200 flex items-center gap-1">
+            <div className="rounded-lg bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700 p-3 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-status-warning-800 dark:text-status-warning-200 flex items-center gap-1">
                 <Users className="h-3.5 w-3.5" /> Build appreciation culture
               </p>
-              <p className="text-xs text-amber-700 dark:text-amber-300">
+              <p className="text-xs text-status-warning-700 dark:text-status-warning-300">
                 Mix daily kudos, manager appreciation, and monthly highlights so recognition is routine—not random.
               </p>
-              <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1">
+              <p className="text-xs text-status-warning-700 dark:text-status-warning-300 flex items-center gap-1">
                 <CalendarDays className="h-3.5 w-3.5" /> Celebrate work anniversaries and "caught doing good" moments quickly.
               </p>
-              <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1">
+              <p className="text-xs text-status-warning-700 dark:text-status-warning-300 flex items-center gap-1">
                 <Gift className="h-3.5 w-3.5" /> Pair praise with small rewards when it helps reinforce great service.
               </p>
             </div>

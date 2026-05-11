@@ -11,12 +11,12 @@ function CirculationBadge({ status }: { status: string | null }): React.ReactEle
   const cfg: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
     available: {
       label: 'Available',
-      className: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
+      className: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/40 dark:text-status-success-300',
       icon: <CheckCircle className="w-3 h-3" aria-hidden="true" />,
     },
     checked_out: {
       label: 'Checked Out',
-      className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+      className: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/40 dark:text-status-warning-300',
       icon: <Clock className="w-3 h-3" aria-hidden="true" />,
     },
     on_hold: {
@@ -113,7 +113,7 @@ export function InstancePanel({ instance, index }: InstancePanelProps): React.Re
             <span className={clsx(
               'text-xs px-2 py-0.5 rounded-full font-medium',
               availableCount > 0
-                ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/40 dark:text-status-success-300'
                 : 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70'
             )}>
               {availableCount}/{instance.items.length} available

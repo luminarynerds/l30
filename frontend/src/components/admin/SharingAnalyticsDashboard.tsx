@@ -681,7 +681,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
   const getTrendColor = (direction: string) => {
     switch (direction) {
       case 'up':
-        return isDarkMode ? 'text-green-400' : 'text-green-600';
+        return isDarkMode ? 'text-status-success-400' : 'text-status-success-600';
       case 'down':
         return isDarkMode ? 'text-status-danger-400' : 'text-status-danger-600';
       default:

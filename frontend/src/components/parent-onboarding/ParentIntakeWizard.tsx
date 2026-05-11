@@ -178,7 +178,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                   isCurrent
                     ? 'bg-lsc-rose text-white'
                     : isComplete
-                      ? 'bg-green-500 text-white'
+                      ? 'bg-status-success-500 text-white'
                       : 'bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-400'
                 }`}
               >
@@ -388,8 +388,8 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                         ? level === 'high'
                           ? 'bg-status-danger-100 border-status-danger-400 text-status-danger-700'
                           : level === 'medium'
-                            ? 'bg-amber-100 border-amber-400 text-amber-700'
-                            : 'bg-green-100 border-green-400 text-green-700'
+                            ? 'bg-status-warning-100 border-status-warning-400 text-status-warning-700'
+                            : 'bg-status-success-100 border-status-success-400 text-status-success-700'
                         : 'bg-lsc-white dark:bg-earth-700 border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-400 hover:border-earth-400'
                     }`}
                   >
@@ -499,7 +499,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
           <button
             type="button"
             onClick={handleSubmit}
-            className="flex items-center gap-1 px-5 py-2 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 transition-colors"
+            className="flex items-center gap-1 px-5 py-2 rounded-lg text-sm font-medium bg-status-success-600 text-white hover:bg-status-success-700 transition-colors"
           >
             <Check className="w-4 h-4" />
             Complete Intake

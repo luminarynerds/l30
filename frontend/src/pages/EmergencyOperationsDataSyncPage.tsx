@@ -171,7 +171,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
               onClick={() => setAutoRefresh(!autoRefresh)}
               className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
                 autoRefresh
-                  ? "bg-green-600 text-white hover:bg-green-700"
+                  ? "bg-status-success-600 text-white hover:bg-status-success-700"
                   : "bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 hover:bg-earth-300 dark:hover:bg-earth-500"
               }`}
             >
@@ -205,12 +205,12 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             <div className="text-3xl font-bold text-status-warning-600">{statusCounts.pending}</div>
           </div>
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-success-200 dark:border-status-success-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-serif font-semibold text-green-900 dark:text-green-200">Synced</h3>
-              <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <h3 className="font-serif font-semibold text-status-success-900 dark:text-status-success-200">Synced</h3>
+              <CheckCircle2 className="w-5 h-5 text-status-success-600" />
             </div>
-            <div className="text-3xl font-bold text-green-600">{statusCounts.synced}</div>
+            <div className="text-3xl font-bold text-status-success-600">{statusCounts.synced}</div>
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-danger-200 dark:border-status-danger-800 p-6">
@@ -250,7 +250,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
               <button
                 onClick={handleManualSync}
                 disabled={isSyncing}
-                className="w-full mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full mt-4 px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSyncing ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Play className="w-4 h-4" />}
                 Process Pending Items
@@ -320,7 +320,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                     item.status === "pending"
                       ? "border-l-4 border-status-warning-400"
                       : item.status === "synced"
-                        ? "border-l-4 border-green-400"
+                        ? "border-l-4 border-status-success-400"
                         : "border-l-4 border-status-danger-400"
                   }`}
                 >
@@ -334,7 +334,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                           <AlertCircle className="w-5 h-5 text-status-warning-600" />
                         )}
                         {item.status === "synced" && (
-                          <CheckCircle2 className="w-5 h-5 text-green-600" />
+                          <CheckCircle2 className="w-5 h-5 text-status-success-600" />
                         )}
                         {item.status === "failed" && <XCircle className="w-5 h-5 text-status-danger-600" />}
                         {item.status === "processing" && (

@@ -76,7 +76,7 @@ function StatCard({ icon, label, value, subtext, trend }: {
           </div>
         </div>
         {trend && (
-          <div className={`text-sm font-semibold ${trend.isPositive ? 'text-green-600 dark:text-green-400' : 'text-status-danger-600 dark:text-status-danger-400'}`}>
+          <div className={`text-sm font-semibold ${trend.isPositive ? 'text-status-success-600 dark:text-status-success-400' : 'text-status-danger-600 dark:text-status-danger-400'}`}>
             {trend.isPositive ? <TrendingUp className="w-3 h-3 inline" /> : <TrendingDown className="w-3 h-3 inline" />} {Math.abs(trend.value)}%
           </div>
         )}

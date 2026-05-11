@@ -111,7 +111,7 @@ export function StateMap({
         <span>Fewer</span>
         <div className="flex gap-0.5">
           <div className="w-6 h-3 rounded-sm bg-status-warning-100 dark:bg-status-warning-900/30" />
-          <div className="w-6 h-3 rounded-sm bg-amber-200 dark:bg-amber-900/40" />
+          <div className="w-6 h-3 rounded-sm bg-status-warning-200 dark:bg-status-warning-900/40" />
           <div className="w-6 h-3 rounded-sm bg-status-warning-200 dark:bg-status-warning-900/40" />
           <div className="w-6 h-3 rounded-sm bg-status-danger-200 dark:bg-status-danger-900/50" />
         </div>

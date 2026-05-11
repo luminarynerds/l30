@@ -226,7 +226,7 @@ export default function CatalogResultsList({
       {/* Error state */}
       {error && (
         <div className="text-center py-8" role="alert">
-          <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-amber-500" aria-hidden="true" />
+          <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-status-warning-500" aria-hidden="true" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             {t('catalog.unableToLoad')}
           </p>

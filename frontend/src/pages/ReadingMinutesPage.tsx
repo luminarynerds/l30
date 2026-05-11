@@ -275,8 +275,8 @@ function StatusView({
   if (status.is_clear) {
     return (
       <div className="text-center py-8">
-        <div className="inline-flex items-center justify-center w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full mb-6">
-          <Sparkles className="w-10 h-10 text-green-600 dark:text-green-400" aria-hidden="true" />
+        <div className="inline-flex items-center justify-center w-20 h-20 bg-status-success-100 dark:bg-status-success-900/30 rounded-full mb-6">
+          <Sparkles className="w-10 h-10 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
         </div>
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           You're All Caught Up!
@@ -321,7 +321,7 @@ function StatusView({
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes Owed</div>
           </div>
           <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-xl">
-            <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
               {status.minutes_logged}
             </div>
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes Logged</div>
@@ -400,7 +400,7 @@ function LogReadingView({
   if (!canLog) {
     return (
       <div className="text-center py-12">
-        <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" aria-hidden="true" />
+        <CheckCircle className="w-16 h-16 text-status-success-500 mx-auto mb-4" aria-hidden="true" />
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Nothing to Log
         </h2>
@@ -508,8 +508,8 @@ function LogReadingView({
       </button>
 
       {/* Honor system reminder */}
-      <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
-        <p className="text-sm text-amber-800 dark:text-amber-200 flex items-start gap-2">
+      <div className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl">
+        <p className="text-sm text-status-warning-800 dark:text-status-warning-200 flex items-start gap-2">
           <Star className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>
             <strong>Honor System:</strong> We trust you to log your actual reading time. Reading is
@@ -573,7 +573,7 @@ function LeaderboardView({
       case 2:
         return 'bg-earth-300 text-lsc-dark/70 dark:text-lsc-cream/70'
       case 3:
-        return 'bg-amber-600 text-amber-100'
+        return 'bg-status-warning-600 text-status-warning-100'
       default:
         return 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'
     }

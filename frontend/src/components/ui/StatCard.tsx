@@ -4,7 +4,7 @@
  */
 import React from 'react'
 
-export type StatCardColor = 'blue' | 'green' | 'orange' | 'red' | 'purple'
+export type StatCardColor = 'accent' | 'success' | 'warning' | 'danger' | 'category'
 
 export interface StatCardProps {
   title: string
@@ -17,11 +17,11 @@ export interface StatCardProps {
 }
 
 const iconColorClasses: Record<StatCardColor, string> = {
-  blue: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light',
-  green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400',
+  accent: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30',
+  green: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400',
   orange: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   red: 'bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-  purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400',
+  purple: 'bg-category-100 text-category-600 dark:bg-category-900/30 dark:text-category-400',
 }
 
 export function StatCard({
@@ -29,7 +29,7 @@ export function StatCard({
   value,
   icon: Icon,
   trend,
-  color = 'blue',
+  color = 'accent',
   className = '',
   onClick,
 }: StatCardProps) {
@@ -47,7 +47,7 @@ export function StatCard({
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{title}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{value}</p>
           {trend && (
-            <p className={`text-xs mt-1 ${trend.value >= 0 ? 'text-green-600 dark:text-green-400' : 'text-status-danger-600 dark:text-status-danger-400'}`}>
+            <p className={`text-xs mt-1 ${trend.value >= 0 ? 'text-status-success-600 dark:text-status-success-400' : 'text-status-danger-600 dark:text-status-danger-400'}`}>
               {trend.value >= 0 ? '+' : ''}{trend.value}%{trend.label ? ` ${trend.label}` : ''}
             </p>
           )}

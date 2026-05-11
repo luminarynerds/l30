@@ -331,9 +331,9 @@ export default function AdminDashboardPage() {
 
                 if (allHealthy) {
                   return (
-                    <div className="flex items-center gap-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg px-3 py-2">
-                      <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
-                      <span className="text-sm font-medium text-green-700 dark:text-green-300">System Status: Operational</span>
+                    <div className="flex items-center gap-2 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg px-3 py-2">
+                      <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
+                      <span className="text-sm font-medium text-status-success-700 dark:text-status-success-300">System Status: Operational</span>
                     </div>
                   );
                 }
@@ -539,7 +539,7 @@ export default function AdminDashboardPage() {
                     </div>
                     <div>
                       {health.status === 'healthy' && (
-                        <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+                        <CheckCircle className="w-6 h-6 text-status-success-600 dark:text-status-success-400" />
                       )}
                       {health.status === 'degraded' && (
                         <AlertTriangle className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" />

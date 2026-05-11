@@ -72,13 +72,13 @@ export default function CatalogQueuePanel({ activeStatus, onStatusClick }: Catal
         <div className="flex flex-wrap gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {stats.missing_covers > 0 && (
             <span className="flex items-center gap-1.5">
-              <Image className="w-4 h-4 text-amber-500" aria-hidden="true" />
+              <Image className="w-4 h-4 text-status-warning-500" aria-hidden="true" />
               {stats.missing_covers} missing covers
             </span>
           )}
           {stats.added_this_week > 0 && (
             <span className="flex items-center gap-1.5">
-              <CalendarPlus className="w-4 h-4 text-green-500" aria-hidden="true" />
+              <CalendarPlus className="w-4 h-4 text-status-success-500" aria-hidden="true" />
               {stats.added_this_week} added this week
             </span>
           )}

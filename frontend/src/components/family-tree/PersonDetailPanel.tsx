@@ -39,13 +39,13 @@ export function PersonDetailPanel({
   const [showTimeline, setShowTimeline] = useState(true);
 
   const eventColors: Record<string, string> = {
-    birth: 'bg-green-500',
+    birth: 'bg-status-success-500',
     death: 'bg-earth-500',
     marriage: 'bg-pink-500',
     immigration: 'bg-earth-500',
     military_service: 'bg-status-danger-500',
-    education: 'bg-purple-500',
-    occupation: 'bg-amber-500',
+    education: 'bg-category-500',
+    occupation: 'bg-status-warning-500',
     residence: 'bg-teal-500',
     other: 'bg-earth-400',
   };
@@ -108,7 +108,7 @@ export function PersonDetailPanel({
           <div className="flex items-center gap-2">
             <div className="flex-1 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
               <div
-                className="h-full bg-amber-500 rounded-full"
+                className="h-full bg-status-warning-500 rounded-full"
                 style={{ width: `${(person.confidence_level / 5) * 100}%` }}
               />
             </div>
@@ -123,7 +123,7 @@ export function PersonDetailPanel({
           className="w-full px-4 py-3 flex items-center justify-between text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50"
         >
           <span className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-amber-500" />
+            <Clock className="w-4 h-4 text-status-warning-500" />
             Timeline Events ({timeline.length})
           </span>
           {showTimeline ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -153,7 +153,7 @@ export function PersonDetailPanel({
             )}
             <button
               onClick={onAddEvent}
-              className="flex items-center gap-1.5 text-xs text-amber-600 hover:text-amber-700 dark:text-amber-300 font-medium"
+              className="flex items-center gap-1.5 text-xs text-status-warning-600 hover:text-status-warning-700 dark:text-status-warning-300 font-medium"
             >
               <Plus className="w-3 h-3" />
               Add Event

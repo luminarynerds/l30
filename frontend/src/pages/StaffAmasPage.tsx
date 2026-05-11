@@ -27,7 +27,7 @@ const STATUS_LABELS: Record<AmaSessionStatus, string> = {
 const STATUS_COLORS: Record<AmaSessionStatus, string> = {
   live: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
   upcoming: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  grace_period: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  grace_period: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   archived: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400',
 }
 
@@ -63,7 +63,7 @@ function SessionRow({ session, onDelete, onTransition, onEdit }: {
           {session.status === 'upcoming' && (
             <button
               onClick={() => onTransition(session.id, 'live')}
-              className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="p-1.5 text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-status-success-500"
               title="Go Live"
               aria-label={t('aria.staffAmas.startLiveSession')}
             >
@@ -83,7 +83,7 @@ function SessionRow({ session, onDelete, onTransition, onEdit }: {
           {session.status === 'live' && (
             <button
               onClick={() => onTransition(session.id, 'grace_period')}
-              className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="p-1.5 text-status-warning-600 hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-status-warning-500"
               title="End Session"
               aria-label={t('aria.staffAmas.endLiveSession')}
             >

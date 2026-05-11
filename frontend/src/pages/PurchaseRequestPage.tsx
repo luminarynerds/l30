@@ -31,7 +31,7 @@ function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
   const styles: Record<string, string> = {
     pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-    approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    approved: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     ordered: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
     received: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
     declined: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
@@ -314,18 +314,18 @@ export default function PurchaseRequestPage(): React.ReactElement {
             </div>
           )}
           {dupCheck?.has_duplicate && (
-            <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+            <div className="flex items-start gap-3 p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg">
+              <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+                <p className="text-sm font-medium text-status-warning-800 dark:text-status-warning-300">
                   We may already have this item!
                 </p>
-                <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
+                <p className="text-sm text-status-warning-700 dark:text-status-warning-400 mt-1">
                   Found: <strong>{dupCheck.catalog_title}</strong>
                   {dupCheck.catalog_author && <> by {dupCheck.catalog_author}</>}
                   {' '}(matched by {dupCheck.match_type === 'isbn' ? 'ISBN' : 'title & author'})
                 </p>
-                <p className="text-sm text-amber-600 dark:text-amber-500 mt-1">
+                <p className="text-sm text-status-warning-600 dark:text-status-warning-500 mt-1">
                   You can still submit a request if you believe this is a different item or edition.
                 </p>
               </div>

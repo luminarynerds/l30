@@ -117,7 +117,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
 
           <div className="relative mt-8 flex justify-center motion-safe:animate-fade-in">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-earth-600/50 dark:bg-earth-700/50 border border-earth-500/30 text-earth-300 text-xs">
-              <Shield className="w-3.5 h-3.5 text-green-400" aria-hidden="true" />
+              <Shield className="w-3.5 h-3.5 text-status-success-400" aria-hidden="true" />
               Runs on our servers &middot; Conversations stay private &middot; No third-party tracking
             </div>
           </div>

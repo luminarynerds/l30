@@ -34,7 +34,7 @@ export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Monitoring Status</p>
             <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
               {config.monitoring_enabled ? (
-                <span className="text-green-600 dark:text-green-400">Enabled</span>
+                <span className="text-status-success-600 dark:text-status-success-400">Enabled</span>
               ) : (
                 <span className="text-status-danger-600 dark:text-status-danger-400">Disabled</span>
               )}
@@ -95,14 +95,14 @@ export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
           <div className="flex flex-wrap gap-4 text-sm">
             <span className={`px-3 py-1 rounded-full ${
               config.notify_on_broken
-                ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400"
                 : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
             }`}>
               Notify on broken: {config.notify_on_broken ? "Yes" : "No"}
             </span>
             <span className={`px-3 py-1 rounded-full ${
               config.notify_on_recovered
-                ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400"
                 : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
             }`}>
               Notify on recovery: {config.notify_on_recovered ? "Yes" : "No"}

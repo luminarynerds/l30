@@ -56,7 +56,7 @@ function QuickToggle({
         flex items-center gap-3 w-full p-3 rounded-lg text-left transition-colors
         ${
           isActive
-            ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
+            ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300'
             : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
         }
       `}
@@ -67,7 +67,7 @@ function QuickToggle({
       <div
         className={`
           p-2 rounded-lg
-          ${isActive ? 'bg-amber-200 dark:bg-amber-800' : 'bg-earth-100 dark:bg-earth-800'}
+          ${isActive ? 'bg-status-warning-200 dark:bg-status-warning-800' : 'bg-earth-100 dark:bg-earth-800'}
         `}
       >
         {icon}
@@ -83,7 +83,7 @@ function QuickToggle({
       <div
         className={`
           w-10 h-6 rounded-full relative transition-colors
-          ${isActive ? 'bg-amber-500' : 'bg-earth-300 dark:bg-earth-600'}
+          ${isActive ? 'bg-status-warning-500' : 'bg-earth-300 dark:bg-earth-600'}
         `}
         aria-hidden="true"
       >
@@ -201,7 +201,7 @@ function ProfileCard({ profile, isBuiltIn, onApply, onDelete }: ProfileCardProps
     <div className="flex items-center gap-2">
       <button
         onClick={onApply}
-        className="flex items-center gap-2 flex-1 p-2 rounded-lg text-left text-sm transition-colors hover:bg-amber-50 dark:hover:bg-amber-900/20 text-lsc-dark/70 dark:text-lsc-cream/70 border border-earth-200 dark:border-earth-700"
+        className="flex items-center gap-2 flex-1 p-2 rounded-lg text-left text-sm transition-colors hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20 text-lsc-dark/70 dark:text-lsc-cream/70 border border-earth-200 dark:border-earth-700"
         aria-label={`Apply ${profile.name} profile`}
       >
         <div className="p-1.5 rounded-md bg-earth-100 dark:bg-earth-800">
@@ -501,7 +501,7 @@ export function QuickAccessibilityWidget({
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className={`p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-lg ${settings.reduceMotion ? '' : 'transition-all'}`}
+          className={`p-3 bg-status-warning-500 hover:bg-status-warning-600 text-white rounded-full shadow-lg hover:shadow-lg ${settings.reduceMotion ? '' : 'transition-all'}`}
           aria-label={t('aria.accessibility.openAccessibilityQuickSettings')}
           aria-expanded={isOpen}
         >
@@ -538,7 +538,7 @@ export function QuickAccessibilityWidget({
             {/* Header */}
             <div className="flex items-center justify-between p-3 border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
               <div className="flex items-center gap-2">
-                <Settings className="w-5 h-5 text-amber-500" aria-hidden="true" />
+                <Settings className="w-5 h-5 text-status-warning-500" aria-hidden="true" />
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                   Quick Settings
                 </span>
@@ -576,7 +576,7 @@ export function QuickAccessibilityWidget({
                       </span>
                       <button
                         onClick={() => setShowSavePrompt(!showSavePrompt)}
-                        className="text-xs text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 font-medium transition-colors"
+                        className="text-xs text-status-warning-600 dark:text-status-warning-400 hover:text-status-warning-700 dark:hover:text-status-warning-300 font-medium transition-colors"
                         aria-label="Save current settings as profile"
                       >
                         + Save Current
@@ -590,13 +590,13 @@ export function QuickAccessibilityWidget({
                           onChange={(e) => setNewProfileName(e.target.value)}
                           onKeyDown={(e) => { if (e.key === 'Enter') saveCurrentProfile(); if (e.key === 'Escape') setShowSavePrompt(false); }}
                           placeholder="Profile name..."
-                          className="flex-1 px-2 py-1 text-sm rounded-md border border-earth-300 dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                          className="flex-1 px-2 py-1 text-sm rounded-md border border-earth-300 dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-1 focus:ring-status-warning-500"
                           autoFocus
                         />
                         <button
                           onClick={saveCurrentProfile}
                           disabled={!newProfileName.trim()}
-                          className="px-2 py-1 text-sm font-medium rounded-md bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          className="px-2 py-1 text-sm font-medium rounded-md bg-status-warning-500 text-white hover:bg-status-warning-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                           Save
                         </button>
@@ -711,7 +711,7 @@ export function QuickAccessibilityWidget({
                       className={`
                         flex items-center gap-3 w-full p-3 rounded-lg text-left transition-colors
                         ${isPinned
-                          ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300'
+                          ? 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300'
                           : 'hover:bg-earth-100 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
                         }
                       `}
@@ -723,7 +723,7 @@ export function QuickAccessibilityWidget({
                         className={`
                           w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0
                           ${isPinned
-                            ? 'bg-amber-500 border-amber-500 text-white'
+                            ? 'bg-status-warning-500 border-status-warning-500 text-white'
                             : 'border-earth-300 dark:border-earth-600'
                           }
                         `}
@@ -746,7 +746,7 @@ export function QuickAccessibilityWidget({
                 {/* Done button */}
                 <button
                   onClick={() => setIsCustomizing(false)}
-                  className="flex items-center justify-center w-full p-2.5 rounded-lg text-sm font-medium bg-amber-500 hover:bg-amber-600 text-white transition-colors mt-2"
+                  className="flex items-center justify-center w-full p-2.5 rounded-lg text-sm font-medium bg-status-warning-500 hover:bg-status-warning-600 text-white transition-colors mt-2"
                 >
                   Done
                 </button>
@@ -757,7 +757,7 @@ export function QuickAccessibilityWidget({
             {!isMinimized && showShortcuts && (
               <div className="px-3 py-2 border-t border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-2 mb-2">
-                  <Keyboard className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+                  <Keyboard className="w-3.5 h-3.5 text-status-warning-500" aria-hidden="true" />
                   <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">Keyboard Shortcuts</span>
                 </div>
                 <div className="space-y-1">

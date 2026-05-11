@@ -41,7 +41,7 @@ function StatusBadge({ status }: { status: string }) {
   const styles = {
     pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-    approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    approved: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     denied: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   }
 
@@ -257,9 +257,9 @@ export default function CardApplicationPage(): React.ReactElement {
       {activeTab === 'apply' && (
         <>
           {submitStatus === 'success' && submittedApplication ? (
-            <section className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-8 text-center">
-              <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-800/50 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+            <section className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-8 text-center">
+              <div className="w-16 h-16 rounded-full bg-status-success-100 dark:bg-status-success-800/50 flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8 text-status-success-600 dark:text-status-success-400" />
               </div>
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Application Submitted!
@@ -632,12 +632,12 @@ export default function CardApplicationPage(): React.ReactElement {
                   </>
                 )}
                 {checkedApplication.assigned_card_number && (
-                  <div className="col-span-2 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                    <dt className="text-green-700 dark:text-green-400 font-medium mb-1">{t('cardApplication.yourLibraryCardNumber')}</dt>
-                    <dd className="text-2xl font-mono font-bold text-green-800 dark:text-green-300">
+                  <div className="col-span-2 p-4 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
+                    <dt className="text-status-success-700 dark:text-status-success-400 font-medium mb-1">{t('cardApplication.yourLibraryCardNumber')}</dt>
+                    <dd className="text-2xl font-mono font-bold text-status-success-800 dark:text-status-success-300">
                       {checkedApplication.assigned_card_number}
                     </dd>
-                    <p className="text-sm text-green-600 dark:text-green-400 mt-2">
+                    <p className="text-sm text-status-success-600 dark:text-status-success-400 mt-2">
                       Visit any branch to pick up your physical card.
                     </p>
                   </div>

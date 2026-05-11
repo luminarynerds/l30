@@ -23,7 +23,7 @@ interface DashboardAlert {
 
 const SEVERITY_STYLES: Record<AlertSeverity, string> = {
   error: 'bg-status-danger-50 border-status-danger-200 text-status-danger-800',
-  warning: 'bg-amber-50 border-amber-200 text-amber-800',
+  warning: 'bg-status-warning-50 border-status-warning-200 text-status-warning-800',
   info: 'bg-earth-50 border-lsc-border text-earth-800',
 }
 
@@ -35,7 +35,7 @@ const SEVERITY_ICON: Record<AlertSeverity, string> = {
 
 const SEVERITY_ICON_STYLES: Record<AlertSeverity, string> = {
   error: 'bg-status-danger-200 text-status-danger-700',
-  warning: 'bg-amber-200 text-amber-700',
+  warning: 'bg-status-warning-200 text-status-warning-700',
   info: 'bg-earth-200 text-lsc-rose',
 }
 

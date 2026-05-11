@@ -195,8 +195,8 @@ function getConfidenceColor(level: 'high' | 'medium' | 'low'): {
 } {
   const colors = {
     high: {
-      bg: 'bg-green-100 dark:bg-green-900/30',
-      text: 'text-green-700 dark:text-green-300',
+      bg: 'bg-status-success-100 dark:bg-status-success-900/30',
+      text: 'text-status-success-700 dark:text-status-success-300',
     },
     medium: {
       bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',

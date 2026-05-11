@@ -87,10 +87,10 @@ const DashboardMetrics: React.FC<Props> = ({ metrics, health, holds }) => {
 
   const colorStyles = {
     blue: 'text-lsc-rose dark:text-lsc-rose-light bg-earth-50 dark:bg-earth-800/20',
-    green: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
+    green: 'text-status-success-600 dark:text-status-success-400 bg-status-success-50 dark:bg-status-success-900/20',
     red: 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
-    amber: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
-    purple: 'text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20',
+    amber: 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20',
+    purple: 'text-category-600 dark:text-category-400 bg-category-50 dark:bg-category-900/20',
   };
 
   return (
@@ -124,7 +124,7 @@ const DashboardMetrics: React.FC<Props> = ({ metrics, health, holds }) => {
 
           {/* Trend */}
           {card.trend && (
-            <p className="text-xs text-green-600 dark:text-green-400 mt-2 font-medium">
+            <p className="text-xs text-status-success-600 dark:text-status-success-400 mt-2 font-medium">
               {card.trend}
             </p>
           )}

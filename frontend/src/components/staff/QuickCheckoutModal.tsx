@@ -189,7 +189,7 @@ export default function QuickCheckoutModal({
                         key={index}
                         className={`flex items-center gap-2 p-2 rounded-lg text-sm ${
                           result.success
-                            ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-200'
+                            ? 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-800 dark:text-status-success-200'
                             : 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-200'
                         }`}
                       >

@@ -29,7 +29,7 @@ export function AccountBalance() {
           ${account.balance.toFixed(2)}
         </div>
         {isLowBalance && (
-          <div className="text-sm text-amber-600 dark:text-amber-400 font-medium mb-2">
+          <div className="text-sm text-status-warning-600 dark:text-status-warning-400 font-medium mb-2">
             Low balance - consider adding funds
           </div>
         )}

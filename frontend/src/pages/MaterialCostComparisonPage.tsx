@@ -170,12 +170,12 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
             </div>
             {format.licensing_model && (
               <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-700 rounded-lg border border-lsc-border dark:border-earth-700">
-                <FileText className="w-5 h-5 text-purple-600 dark:text-purple-400 mt-0.5" />
+                <FileText className="w-5 h-5 text-category-600 dark:text-category-400 mt-0.5" />
                 <div>
                   <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     Licensing Model
                   </div>
-                  <div className="text-sm text-purple-600 dark:text-purple-400">
+                  <div className="text-sm text-category-600 dark:text-category-400">
                     {format.licensing_model}
                   </div>
                 </div>
@@ -185,13 +185,13 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
 
           {/* Environmental note */}
           {format.environmental_notes && (
-            <div className="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-              <Leaf className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+            <div className="flex items-start gap-3 p-4 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg border border-status-success-200 dark:border-status-success-800">
+              <Leaf className="w-5 h-5 text-status-success-600 dark:text-status-success-400 mt-0.5 flex-shrink-0" />
               <div>
-                <div className="text-sm font-medium text-green-800 dark:text-green-300 mb-1">
+                <div className="text-sm font-medium text-status-success-800 dark:text-status-success-300 mb-1">
                   Environmental Considerations
                 </div>
-                <p className="text-sm text-green-700 dark:text-green-400">
+                <p className="text-sm text-status-success-700 dark:text-status-success-400">
                   {format.environmental_notes}
                 </p>
               </div>
@@ -203,7 +203,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
             {format.advantages.length > 0 && (
               <div>
                 <h6 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-                  <ThumbsUp className="w-4 h-4 text-green-600" />
+                  <ThumbsUp className="w-4 h-4 text-status-success-600" />
                   Advantages
                 </h6>
                 <ul className="space-y-1">
@@ -212,7 +212,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
                       key={idx}
                       className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-start gap-2"
                     >
-                      <span className="text-green-500 mt-1">+</span>
+                      <span className="text-status-success-500 mt-1">+</span>
                       {adv}
                     </li>
                   ))}
@@ -222,7 +222,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
             {format.limitations.length > 0 && (
               <div>
                 <h6 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-                  <ThumbsDown className="w-4 h-4 text-amber-600" />
+                  <ThumbsDown className="w-4 h-4 text-status-warning-600" />
                   Limitations
                 </h6>
                 <ul className="space-y-1">
@@ -231,7 +231,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
                       key={idx}
                       className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-start gap-2"
                     >
-                      <span className="text-amber-500 mt-1">-</span>
+                      <span className="text-status-warning-500 mt-1">-</span>
                       {lim}
                     </li>
                   ))}

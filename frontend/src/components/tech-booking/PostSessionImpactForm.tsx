@@ -83,13 +83,13 @@ export function PostSessionImpactForm({
   }
 
   return (
-    <Card className="border-green-500 bg-green-50 dark:bg-green-900/20">
+    <Card className="border-status-success-500 bg-status-success-50 dark:bg-status-success-900/20">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-green-900 dark:text-green-100">
+        <CardTitle className="flex items-center gap-2 text-status-success-900 dark:text-status-success-100">
           <CheckCircle className="w-5 h-5" />
           Record Session Impact
         </CardTitle>
-        <p className="text-sm text-green-700 dark:text-green-300 mt-2">
+        <p className="text-sm text-status-success-700 dark:text-status-success-300 mt-2">
           Help us measure success and plan follow-up support
         </p>
       </CardHeader>
@@ -152,7 +152,7 @@ export function PostSessionImpactForm({
 
           {/* Improvement Display */}
           {parseInt(confidenceAfter) > parseInt(confidenceBefore) && (
-            <div className="p-3 bg-green-100 dark:bg-green-900/30 border border-green-300 dark:border-green-700 rounded text-sm text-green-900 dark:text-green-100">
+            <div className="p-3 bg-status-success-100 dark:bg-status-success-900/30 border border-status-success-300 dark:border-status-success-700 rounded text-sm text-status-success-900 dark:text-status-success-100">
               <ThumbsUp className="w-4 h-4 inline mr-2" />
               Improvement of {parseInt(confidenceAfter) - parseInt(confidenceBefore)} level{parseInt(confidenceAfter) - parseInt(confidenceBefore) !== 1 ? 's' : ''}!
             </div>
@@ -264,7 +264,7 @@ export function PostSessionImpactForm({
           <Button
             type="submit"
             disabled={submitMutation.isPending}
-            className="w-full bg-green-600 hover:bg-green-700 text-white"
+            className="w-full bg-status-success-600 hover:bg-status-success-700 text-white"
             size="lg"
           >
             {submitMutation.isPending ? 'Saving...' : 'Save Impact & End Session'}

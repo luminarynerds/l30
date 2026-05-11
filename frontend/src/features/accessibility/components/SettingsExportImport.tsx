@@ -291,7 +291,7 @@ export function SettingsExportImport({
         {/* Export button */}
         <button
           onClick={handleExport}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 rounded-lg transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 hover:bg-status-warning-200 dark:hover:bg-status-warning-900/50 rounded-lg transition-colors text-sm font-medium"
           aria-label={t('aria.accessibility.exportAccessibilitySettingsToFile')}
         >
           <Download className="w-4 h-4" aria-hidden="true" />
@@ -315,7 +315,7 @@ export function SettingsExportImport({
         {/* Share link button */}
         <button
           onClick={handleCopyLink}
-          className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 hover:bg-status-success-200 dark:hover:bg-status-success-900/50 rounded-lg transition-colors text-sm font-medium"
           aria-label={copied ? 'Link copied!' : 'Copy shareable link'}
         >
           {copied ? (
@@ -334,7 +334,7 @@ export function SettingsExportImport({
         {/* QR code button */}
         <button
           onClick={() => setShowQr(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 rounded-lg transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 hover:bg-status-warning-200 dark:hover:bg-status-warning-900/50 rounded-lg transition-colors text-sm font-medium"
           aria-label="Show QR code for settings transfer"
         >
           <QrCode className="w-4 h-4" aria-hidden="true" />
@@ -363,7 +363,7 @@ export function SettingsExportImport({
 
       {importSuccess && (
         <div
-          className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-green-700 dark:text-green-300 text-sm"
+          className="flex items-center gap-2 p-3 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg text-status-success-700 dark:text-status-success-300 text-sm"
           role="status"
         >
           <Check className="w-4 h-4 flex-shrink-0" aria-hidden="true" />

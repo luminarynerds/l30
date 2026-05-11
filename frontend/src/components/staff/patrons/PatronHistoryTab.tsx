@@ -51,19 +51,19 @@ export function PatronHistoryTab({
       case "checkout":
         return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
       case "return":
-        return <Undo2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+        return <Undo2 aria-hidden="true" className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
       case "renewal":
-        return <RefreshCcw aria-hidden="true" className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+        return <RefreshCcw aria-hidden="true" className="w-4 h-4 text-category-600 dark:text-category-400" />
       case "fine_created":
         return <DollarSign aria-hidden="true" className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" />
       case "fine_paid":
-        return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+        return <CheckCircle aria-hidden="true" className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
       case "fine_waived":
         return <XCircle aria-hidden="true" className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400" />
       case "hold_placed":
         return <Bookmark aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
       case "hold_fulfilled":
-        return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+        return <CheckCircle aria-hidden="true" className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
       case "hold_cancelled":
         return <XCircle aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
       case "hold_expired":
@@ -71,7 +71,7 @@ export function PatronHistoryTab({
       case "account_blocked":
         return <Ban aria-hidden="true" className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" />
       case "account_unblocked":
-        return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+        return <CheckCircle aria-hidden="true" className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
       case "account_created":
         return <UserPlus aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
       case "profile_updated":
@@ -91,14 +91,14 @@ export function PatronHistoryTab({
       case "fine_paid":
       case "hold_fulfilled":
       case "account_unblocked":
-        return "bg-green-100 dark:bg-green-900/30"
+        return "bg-status-success-100 dark:bg-status-success-900/30"
       case "fine_created":
       case "account_blocked":
         return "bg-status-danger-100 dark:bg-status-danger-900/30"
       case "fine_waived":
         return "bg-status-warning-100 dark:bg-status-warning-900/30"
       case "renewal":
-        return "bg-purple-100 dark:bg-purple-900/30"
+        return "bg-category-100 dark:bg-category-900/30"
       case "hold_expired":
         return "bg-status-warning-100 dark:bg-status-warning-900/30"
       default:

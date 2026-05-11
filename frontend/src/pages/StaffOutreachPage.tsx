@@ -378,7 +378,7 @@ export default function StaffOutreachPage(): React.ReactElement {
           {[
             { icon: <Building2 className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />, value: engagementAudit?.total_partners || 0, label: 'Active Partners' },
             { icon: <AlertTriangle className="w-8 h-8 text-status-danger-500" />, value: overdueSummary?.total_overdue_checkouts || 0, label: 'Overdue Checkouts' },
-            { icon: <DollarSign className="w-8 h-8 text-green-500" />, value: formatCurrency(depositSummary?.total_amount_held || 0), label: 'Deposits Held' },
+            { icon: <DollarSign className="w-8 h-8 text-status-success-500" />, value: formatCurrency(depositSummary?.total_amount_held || 0), label: 'Deposits Held' },
             { icon: <Clock className="w-8 h-8 text-status-warning-500" />, value: (depositSummary?.expiring_within_30_days?.length || 0) + (depositSummary?.expired_deposits?.length || 0), label: 'Deposits Expiring' },
           ].map((stat, i) => (
             <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">

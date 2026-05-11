@@ -26,7 +26,7 @@ export function FormSuccess({
       id={id}
       role="status"
       aria-live="polite"
-      className={`mt-2 flex items-start gap-2 text-sm text-green-600 dark:text-green-400 ${className}`}
+      className={`mt-2 flex items-start gap-2 text-sm text-status-success-600 dark:text-status-success-400 ${className}`}
     >
       <CheckCircle
         className="w-4 h-4 flex-shrink-0 mt-0.5"

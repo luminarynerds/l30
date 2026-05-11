@@ -30,9 +30,9 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 
 const CATEGORY_COLORS: Record<string, string> = {
   memo: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-  library_happenings: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  state_news: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  general: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  library_happenings: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
+  state_news: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300',
+  general: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   tips_tricks: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   professional_dev: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
 }
@@ -264,7 +264,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
     <AdminShell title="Staff Message Board">
         <div className="mb-6">
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-            <Coffee className="w-8 h-8 text-amber-600" />
+            <Coffee className="w-8 h-8 text-status-warning-600" />
             Staff Message Board
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
@@ -320,7 +320,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                             onChange={e => setFormPinned(e.target.checked)}
                             className="rounded border-lsc-border dark:border-earth-600 text-lsc-rose focus:ring-lsc-rose"
                           />
-                          <Pin className="w-4 h-4 text-amber-600" />
+                          <Pin className="w-4 h-4 text-status-warning-600" />
                           <span className="text-sm text-lsc-dark dark:text-lsc-cream">Pin to top</span>
                         </label>
                       </div>
@@ -372,7 +372,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
-                        {selectedPost.pinned && <Pin className="w-4 h-4 text-amber-600" />}
+                        {selectedPost.pinned && <Pin className="w-4 h-4 text-status-warning-600" />}
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${CATEGORY_COLORS[selectedPost.category] || CATEGORY_COLORS.general}`}>
                           {CATEGORY_ICONS[selectedPost.category]}
                           {getCategoryLabel(selectedPost.category)}
@@ -389,7 +389,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                         {isAdmin && (
                           <>
                             <button onClick={() => handleTogglePin(selectedPost)} title={selectedPost.pinned ? 'Unpin' : 'Pin'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60" aria-label={selectedPost.pinned ? 'Unpin post' : 'Pin post'}>
-                              <Pin className={`w-4 h-4 ${selectedPost.pinned ? 'text-amber-600' : ''}`} />
+                              <Pin className={`w-4 h-4 ${selectedPost.pinned ? 'text-status-warning-600' : ''}`} />
                             </button>
                             <button onClick={() => handleArchivePost(selectedPost)} title={selectedPost.archived ? 'Unarchive' : 'Archive'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60" aria-label={selectedPost.archived ? 'Unarchive post' : 'Archive post'}>
                               <Archive className="w-4 h-4" />
@@ -527,7 +527,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                         <div className="flex items-start justify-between">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              {post.pinned && <Pin className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />}
+                              {post.pinned && <Pin className="w-3.5 h-3.5 text-status-warning-600 flex-shrink-0" />}
                               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${CATEGORY_COLORS[post.category] || CATEGORY_COLORS.general}`}>
                                 {CATEGORY_ICONS[post.category]}
                                 {getCategoryLabel(post.category)}

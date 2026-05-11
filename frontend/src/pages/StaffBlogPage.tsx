@@ -488,7 +488,7 @@ export default function StaffBlogPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => handleUnpublish(post)}
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-amber-600"
+                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-status-warning-600"
                             aria-label={`Unschedule ${post.title}`}
                           >
                             <EyeOff className="w-4 h-4" />
@@ -497,7 +497,7 @@ export default function StaffBlogPage(): React.ReactElement {
                       ) : (
                         <button
                           onClick={() => handleUnpublish(post)}
-                          className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-amber-600"
+                          className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-status-warning-600"
                           aria-label={`Unpublish ${post.title}`}
                         >
                           <EyeOff className="w-4 h-4" />

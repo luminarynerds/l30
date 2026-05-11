@@ -40,7 +40,7 @@ export default function BoardStatusByArea() {
               {area.entries.map(entry => (
                 <div key={entry.label} className="flex justify-between text-xs">
                   <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{entry.label}</span>
-                  <span className={showUrgencyColors && entry.warning ? 'text-amber-600 dark:text-amber-400 font-medium' : 'text-lsc-dark dark:text-lsc-cream'}>
+                  <span className={showUrgencyColors && entry.warning ? 'text-status-warning-600 dark:text-status-warning-400 font-medium' : 'text-lsc-dark dark:text-lsc-cream'}>
                     {entry.value}
                   </span>
                 </div>

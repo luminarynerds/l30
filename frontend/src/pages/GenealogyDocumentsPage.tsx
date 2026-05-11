@@ -130,7 +130,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <FileText className="w-5 h-5 text-amber-500" />
+            <FileText className="w-5 h-5 text-status-warning-500" />
             Document Management
           </h2>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -139,7 +139,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
         </div>
         <button
           onClick={() => setShowUploadModal(true)}
-          className="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm"
+          className="flex items-center gap-2 px-3 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 text-sm"
         >
           <Upload className="w-4 h-4" />
           Add Document
@@ -158,7 +158,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+                  ? 'border-status-warning-500 text-status-warning-600 dark:text-status-warning-400'
                   : 'border-transparent text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300'
               }`}
             >
@@ -210,7 +210,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
 
           {loading ? (
             <div className="flex justify-center py-12">
-              <Loader className="w-6 h-6 motion-safe:animate-spin text-amber-500" />
+              <Loader className="w-6 h-6 motion-safe:animate-spin text-status-warning-500" />
             </div>
           ) : documents.length === 0 ? (
             <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
@@ -221,7 +221,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
               </p>
               <button
                 onClick={() => setShowUploadModal(true)}
-                className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+                className="px-5 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700"
               >
                 Add Your First Document
               </button>

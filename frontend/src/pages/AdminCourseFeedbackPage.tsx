@@ -55,18 +55,18 @@ interface FeedbackListResponse {
 }
 
 const FEEDBACK_TYPE_CONFIG: Record<string, { label: string; icon: React.ElementType; classes: string }> = {
-  helpful: { label: 'Helpful', icon: ThumbsUp, classes: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' },
-  not_helpful: { label: 'Not Helpful', icon: ThumbsDown, classes: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' },
+  helpful: { label: 'Helpful', icon: ThumbsUp, classes: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400' },
+  not_helpful: { label: 'Not Helpful', icon: ThumbsDown, classes: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400' },
   content_error: { label: 'Content Error', icon: AlertTriangle, classes: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400' },
   broken_link: { label: 'Broken Link', icon: Link2, classes: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400' },
-  accessibility: { label: 'Accessibility', icon: Eye, classes: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400' },
+  accessibility: { label: 'Accessibility', icon: Eye, classes: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400' },
   other: { label: 'Other', icon: HelpCircle, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400' },
 };
 
 const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; classes: string }> = {
-  pending: { label: 'Pending', icon: Clock, classes: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' },
+  pending: { label: 'Pending', icon: Clock, classes: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400' },
   reviewed: { label: 'Reviewed', icon: Eye, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light' },
-  resolved: { label: 'Resolved', icon: CheckCircle, classes: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' },
+  resolved: { label: 'Resolved', icon: CheckCircle, classes: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400' },
   dismissed: { label: 'Dismissed', icon: XCircle, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400' },
 };
 
@@ -168,8 +168,8 @@ export default function AdminCourseFeedbackPage() {
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{data.total}</p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-            <p className="text-sm text-amber-700 dark:text-amber-400">Pending Review</p>
-            <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{pendingCount}</p>
+            <p className="text-sm text-status-warning-700 dark:text-status-warning-400">Pending Review</p>
+            <p className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-400">{pendingCount}</p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
             <p className="text-sm text-status-danger-700 dark:text-status-danger-400">Reported Issues</p>
@@ -350,7 +350,7 @@ export default function AdminCourseFeedbackPage() {
                         <button
                           onClick={() => handleStatusUpdate(fb.id, 'resolved')}
                           disabled={updating === fb.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded-lg hover:bg-status-success-200 dark:hover:bg-status-success-900/50 transition-colors disabled:opacity-50"
                         >
                           <CheckCircle className="w-3.5 h-3.5" /> Mark Resolved
                         </button>
@@ -368,7 +368,7 @@ export default function AdminCourseFeedbackPage() {
                         <button
                           onClick={() => handleStatusUpdate(fb.id, 'pending')}
                           disabled={updating === fb.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded-lg hover:bg-status-warning-200 dark:hover:bg-status-warning-900/50 transition-colors disabled:opacity-50"
                         >
                           <Clock className="w-3.5 h-3.5" /> Reopen
                         </button>

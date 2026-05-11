@@ -65,7 +65,7 @@ export function getSystemStatusCategory(branding: Branding): FAQCategory {
             <li>Email: <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline">{branding.contact_email}</a></li>
             <li>Ask staff at the library</li>
           </ul>
-          <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
+          <p className="mt-4 p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200 text-sm">
             <strong>Describe what happened</strong> and what you were trying to do. That helps us fix it faster.
           </p>
         </div>

@@ -126,9 +126,9 @@ export function PrintUpload() {
         {error && <div className="text-status-danger-600 dark:text-status-danger-400 text-sm mt-2">{error}</div>}
 
         {result && (
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 mt-3">
-            <p className="text-green-700 dark:text-green-300 font-medium">Print job submitted!</p>
-            <div className="text-sm text-green-600 dark:text-green-400 mt-1 space-y-1">
+          <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4 mt-3">
+            <p className="text-status-success-700 dark:text-status-success-300 font-medium">Print job submitted!</p>
+            <div className="text-sm text-status-success-600 dark:text-status-success-400 mt-1 space-y-1">
               <p>Pages: {result.pages} &middot; Cost: ${result.cost.toFixed(2)}</p>
               {result.release_code && (
                 <p>Release Code: <span className="font-mono font-bold">{result.release_code}</span></p>

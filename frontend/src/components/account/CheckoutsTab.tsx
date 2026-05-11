@@ -133,7 +133,7 @@ export function CheckoutsTab({
                         href={item.data.download_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors flex items-center gap-2"
+                        className="ml-4 px-4 py-2 bg-category-600 text-white rounded-xl hover:bg-category-700 transition-colors flex items-center gap-2"
                       >
                         <Book className="w-4 h-4" />
                         {t('account.read')}
@@ -143,7 +143,7 @@ export function CheckoutsTab({
                     <button
                       onClick={() => onReturnBorrow(item.data.id)}
                       disabled={returningBorrowId === item.data.id}
-                      className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                      className="ml-4 px-4 py-2 bg-category-600 text-white rounded-xl hover:bg-category-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                     >
                       {returningBorrowId === item.data.id ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

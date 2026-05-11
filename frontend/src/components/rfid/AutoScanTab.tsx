@@ -93,7 +93,7 @@ export function AutoScanTab({
           <button
             onClick={onStartAutoScan}
             disabled={!selectedSession}
-            className="px-6 py-2 bg-green-600 hover:bg-green-700 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
+            className="px-6 py-2 bg-status-success-600 hover:bg-status-success-700 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
           >
             <Play className="w-4 h-4" />Start Auto-Scan
           </button>
@@ -115,9 +115,9 @@ export function AutoScanTab({
             {autoScanStatus.active_sessions.map((sessionId) => {
               const info = autoScanStatus.sessions[sessionId.toString()]
               return (
-                <div key={sessionId} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-xl">
+                <div key={sessionId} className="flex items-center justify-between p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-xl">
                   <div className="flex items-center gap-3">
-                    <RefreshCw className="w-5 h-5 text-green-600 motion-safe:animate-spin" />
+                    <RefreshCw className="w-5 h-5 text-status-success-600 motion-safe:animate-spin" />
                     <div>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">Session #{sessionId}</p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

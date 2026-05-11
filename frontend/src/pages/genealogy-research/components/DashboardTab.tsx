@@ -23,9 +23,9 @@ function StatCard({ icon, label, value, color }: {
 }) {
   const colorClasses: Record<string, string> = {
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
-    green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
-    amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
-    purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
+    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400',
+    amber: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 dark:text-status-warning-400',
+    purple: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400',
   }
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
@@ -107,7 +107,7 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
         {/* Research Guidance */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <Lightbulb className="w-4 h-4 text-amber-500" />
+            <Lightbulb className="w-4 h-4 text-status-warning-500" />
             Research Suggestions
           </h3>
           {dashboard.active_guidance.length === 0 ? (
@@ -115,9 +115,9 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
           ) : (
             <div className="space-y-3">
               {dashboard.active_guidance.map(suggestion => (
-                <div key={suggestion.id} className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800">
+                <div key={suggestion.id} className="p-3 rounded-lg bg-status-warning-50 dark:bg-status-warning-900/10 border border-status-warning-200 dark:border-status-warning-800">
                   <div className="flex items-start gap-2">
-                    <Lightbulb className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                    <Lightbulb className="w-4 h-4 text-status-warning-500 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{suggestion.title}</p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{suggestion.description}</p>
@@ -133,7 +133,7 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
       {/* Collaborators */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-          <Shield className="w-4 h-4 text-green-500" />
+          <Shield className="w-4 h-4 text-status-success-500" />
           Team ({dashboard.collaborator_count} member{dashboard.collaborator_count !== 1 ? 's' : ''})
         </h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

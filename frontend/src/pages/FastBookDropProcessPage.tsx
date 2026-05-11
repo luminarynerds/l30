@@ -347,7 +347,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   const getSortColorBg = (color: string): string => {
     switch (color) {
       case "green":
-        return "bg-green-500"
+        return "bg-status-success-500"
       case "yellow":
         return "bg-status-warning-500"
       case "blue":
@@ -381,7 +381,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
-              <Zap className="w-8 h-8 text-amber-600" />
+              <Zap className="w-8 h-8 text-status-warning-600" />
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('fastBookDropProcess.fastBookDropProcessing2')}</h1>
             </div>
             <button
@@ -415,9 +415,9 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                   <div className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Total Scanned</div>
                   <div className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">{activeSession?.total_items || 0}</div>
                 </div>
-                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg shadow p-4 border-l-4 border-green-500">
-                  <div className="text-sm font-semibold text-green-700 dark:text-green-300">Shelve</div>
-                  <div className="text-4xl font-bold text-green-600">{activeSession?.successful_checkins || 0}</div>
+                <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-lg shadow p-4 border-l-4 border-status-success-500">
+                  <div className="text-sm font-semibold text-status-success-700 dark:text-status-success-300">Shelve</div>
+                  <div className="text-4xl font-bold text-status-success-600">{activeSession?.successful_checkins || 0}</div>
                 </div>
                 <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg shadow p-4 border-l-4 border-status-warning-500">
                   <div className="text-sm font-semibold text-status-warning-700 dark:text-status-warning-300">Holds</div>

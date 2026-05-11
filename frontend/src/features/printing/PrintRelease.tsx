@@ -44,7 +44,7 @@ export function PrintRelease() {
                   <div className="font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-1">${job.cost.toFixed(2)}</div>
                   <button
                     onClick={() => releaseJob(job.id)}
-                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                    className="px-4 py-2 bg-status-success-600 text-white rounded hover:bg-status-success-700"
                   >
                     Release & Pay
                   </button>

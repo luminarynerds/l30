@@ -101,7 +101,7 @@ export function MendingQueueTab({
                       <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
                         entry.priority >= 4 ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400" :
                         entry.priority >= 3 ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400" :
-                        "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                        "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400"
                       }`}>
                         P{entry.priority}
                       </span>
@@ -117,7 +117,7 @@ export function MendingQueueTab({
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
-                        entry.is_completed ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" :
+                        entry.is_completed ? "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400" :
                         entry.is_in_progress ? "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light" :
                         "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300"
                       }`}>
@@ -133,7 +133,7 @@ export function MendingQueueTab({
                               new_condition: "good",
                             })}
                             disabled={completeRepairMutation.isPending}
-                            className="p-1.5 text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            className="p-1.5 text-status-success-600 hover:bg-status-success-100 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/30 rounded-lg transition-colors"
                             title="Mark Complete"
                           >
                             <CheckCircle className="w-4 h-4" />

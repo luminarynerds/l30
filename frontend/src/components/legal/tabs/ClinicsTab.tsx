@@ -108,7 +108,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-medium ${
                     clinic.spots_available > 0
-                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                      ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300'
                       : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'
                   }`}
                 >

@@ -103,15 +103,15 @@ export default function ConfirmDialog({
         }
       case 'warning':
         return {
-          bg: 'bg-amber-600 hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600',
-          icon: 'text-amber-600',
-          iconBg: 'bg-amber-100 dark:bg-amber-900/30',
+          bg: 'bg-status-warning-600 hover:bg-status-warning-700 dark:bg-status-warning-700 dark:hover:bg-status-warning-600',
+          icon: 'text-status-warning-600',
+          iconBg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
         }
       case 'success':
         return {
-          bg: 'bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600',
-          icon: 'text-green-600',
-          iconBg: 'bg-green-100 dark:bg-green-900/30',
+          bg: 'bg-status-success-600 hover:bg-status-success-700 dark:bg-status-success-700 dark:hover:bg-status-success-600',
+          icon: 'text-status-success-600',
+          iconBg: 'bg-status-success-100 dark:bg-status-success-900/30',
         }
       default:
         return {

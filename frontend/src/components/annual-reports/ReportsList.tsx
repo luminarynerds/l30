@@ -17,8 +17,8 @@ interface ReportsListProps {
 const STATUS_COLORS = {
   draft: { bg: 'bg-earth-100 dark:bg-earth-700', text: 'text-earth-800 dark:text-earth-100', icon: 'text-earth-600' },
   generated: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-earth-800 dark:text-lsc-rose-light', icon: 'text-earth-600' },
-  validated: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-800 dark:text-green-300', icon: 'text-green-500' },
-  submitted: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-800 dark:text-purple-300', icon: 'text-purple-500' },
+  validated: { bg: 'bg-status-success-100 dark:bg-status-success-900/30', text: 'text-status-success-800 dark:text-status-success-300', icon: 'text-status-success-500' },
+  submitted: { bg: 'bg-category-100 dark:bg-category-900/30', text: 'text-category-800 dark:text-category-300', icon: 'text-category-500' },
   rejected: { bg: 'bg-status-danger-100 dark:bg-status-danger-900/30', text: 'text-status-danger-800 dark:text-status-danger-300', icon: 'text-status-danger-500' },
 }
 
@@ -96,7 +96,7 @@ export default function ReportsList({
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       {report.is_validated ? (
-                        <CheckCircle className="w-4 h-4 text-green-600" />
+                        <CheckCircle className="w-4 h-4 text-status-success-600" />
                       ) : (
                         <AlertCircle className="w-4 h-4 text-status-warning-600" />
                       )}
@@ -123,7 +123,7 @@ export default function ReportsList({
                       {report.status !== 'draft' && (
                         <button
                           onClick={() => handleExport(report)}
-                          className="inline-flex items-center gap-1 text-green-600 hover:text-green-800 dark:text-green-300 text-sm"
+                          className="inline-flex items-center gap-1 text-status-success-600 hover:text-status-success-800 dark:text-status-success-300 text-sm"
                           title="Download report"
                         >
                           <Download className="w-4 h-4" />

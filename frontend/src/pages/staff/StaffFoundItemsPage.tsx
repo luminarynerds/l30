@@ -20,10 +20,10 @@ const STATUS_OPTIONS = [
 const STATUS_COLORS: Record<string, string> = {
   stored: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
   logged: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300",
-  claimed: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-  verified: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+  claimed: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300",
+  verified: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300",
   disposed: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300",
-  donated: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
+  donated: "bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300",
   unclaimed: "bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300",
   waiting_claim: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300",
 }
@@ -120,8 +120,8 @@ function FoundItemRow({ item }: { item: FoundItem }) {
           )}
           {item.secure_storage_flag && (
             <div className="flex items-center gap-2 text-sm">
-              <Archive className="w-4 h-4 text-amber-500 flex-shrink-0" aria-hidden="true" />
-              <span className="text-amber-600 dark:text-amber-400 font-medium">Secure storage</span>
+              <Archive className="w-4 h-4 text-status-warning-500 flex-shrink-0" aria-hidden="true" />
+              <span className="text-status-warning-600 dark:text-status-warning-400 font-medium">Secure storage</span>
             </div>
           )}
         </div>

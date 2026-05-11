@@ -173,7 +173,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                           className={
                             "px-2 py-0.5 text-xs font-medium rounded " +
                             (shipment.is_processed
-                              ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                              ? "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400"
                               : "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400")
                           }
                         >
@@ -317,7 +317,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                     className={
                       "px-2 py-0.5 text-xs font-medium rounded " +
                       (selectedShipment.is_processed
-                        ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                        ? "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400"
                         : "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400")
                     }
                   >

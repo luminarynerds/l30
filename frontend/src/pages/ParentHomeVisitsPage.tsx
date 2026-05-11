@@ -39,7 +39,7 @@ const STATUS_CONFIG: Record<HomeVisitStatus, { color: string; icon: React.ReactN
     icon: <CheckCircle className="w-3.5 h-3.5" />,
   },
   completed: {
-    color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    color: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     icon: <CheckCircle className="w-3.5 h-3.5" />,
   },
   cancelled: {
@@ -47,7 +47,7 @@ const STATUS_CONFIG: Record<HomeVisitStatus, { color: string; icon: React.ReactN
     icon: <XCircle className="w-3.5 h-3.5" />,
   },
   rescheduled: {
-    color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
+    color: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     icon: <RefreshCw className="w-3.5 h-3.5" />,
   },
 }
@@ -203,7 +203,7 @@ export default function ParentHomeVisitsPage() {
                       )}
 
                       {visit.rescheduled_to && (
-                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">
+                        <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-2">
                           {t('Rescheduled to')}: {formatDate(visit.rescheduled_to)}
                         </p>
                       )}

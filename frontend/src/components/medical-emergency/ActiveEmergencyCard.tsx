@@ -94,7 +94,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
 
         <button
           onClick={() => setShowResolve(!showResolve)}
-          className="flex items-center gap-1 bg-green-600 text-white text-sm px-3 py-1 rounded hover:bg-green-700"
+          className="flex items-center gap-1 bg-status-success-600 text-white text-sm px-3 py-1 rounded hover:bg-status-success-700"
         >
           <CheckCircle2 className="w-4 h-4" />
           Resolve
@@ -117,7 +117,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
           </button>
           <button
             onClick={() => resolveMutation.mutate('resolved')}
-            className="w-full bg-green-600 text-white py-1 rounded hover:bg-green-700 text-sm"
+            className="w-full bg-status-success-600 text-white py-1 rounded hover:bg-status-success-700 text-sm"
           >
             Resolved / No Longer Needed
           </button>

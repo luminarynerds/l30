@@ -96,11 +96,11 @@ export default function LegalCollectionCard({
             {/* Key info row: Cost, Time, Complexity */}
             <div className="flex flex-wrap gap-4 mb-3 text-sm">
               {/* Cost indicator (Librarian rec - Priority 1) */}
-              <div className="flex items-center gap-1 px-3 py-1.5 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
-                <DollarSign className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-                <span className="font-semibold text-amber-900 dark:text-amber-100">{formatCost()}</span>
+              <div className="flex items-center gap-1 px-3 py-1.5 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg border border-status-warning-200 dark:border-status-warning-800">
+                <DollarSign className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0" />
+                <span className="font-semibold text-status-warning-900 dark:text-status-warning-100">{formatCost()}</span>
                 {collection.fee_waiver_available && (
-                  <span className="text-xs text-amber-700 dark:text-amber-300 ml-1">Waivable</span>
+                  <span className="text-xs text-status-warning-700 dark:text-status-warning-300 ml-1">Waivable</span>
                 )}
               </div>
 
@@ -123,7 +123,7 @@ export default function LegalCollectionCard({
 
             {/* Last reviewed (Librarian rec - Priority 1) */}
             {lastReviewedDate && (
-              <p className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+              <p className="text-xs text-status-success-600 dark:text-status-success-400 flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />
                 Last reviewed: {lastReviewedDate}
               </p>
@@ -291,7 +291,7 @@ export default function LegalCollectionCard({
                 </button>
               </>
             ) : (
-              <span className="text-xs text-green-600 dark:text-green-400 font-medium">✓ Feedback recorded</span>
+              <span className="text-xs text-status-success-600 dark:text-status-success-400 font-medium">✓ Feedback recorded</span>
             )}
           </div>
         </div>

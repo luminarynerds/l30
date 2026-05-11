@@ -89,7 +89,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({
                     <Info aria-hidden="true" className="w-3 h-3" />
                     Certification required
                     {hasResourceCertification(resource.id) && (
-                      <CheckCircle className="w-3 h-3 text-green-500 ml-1" />
+                      <CheckCircle className="w-3 h-3 text-status-success-500 ml-1" />
                     )}
                   </span>
                 ) : (

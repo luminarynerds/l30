@@ -64,11 +64,11 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
             Partner Engagement (Last 12 Months)
           </h3>
           <div className="grid grid-cols-4 gap-4 mb-4">
-            <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-              <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div className="text-center p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
+              <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
                 {engagementAudit.engagement_breakdown.high}
               </p>
-              <p className="text-sm text-green-800 dark:text-green-300">High</p>
+              <p className="text-sm text-status-success-800 dark:text-status-success-300">High</p>
             </div>
             <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
               <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">

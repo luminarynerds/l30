@@ -63,8 +63,8 @@ export default function TagInput({
   const chipColors = [
     'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300',
     'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300',
-    'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300',
-    'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300',
+    'bg-category-100 dark:bg-category-900/40 text-category-700 dark:text-category-300',
+    'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300',
     'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300',
     'bg-cyan-100 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300',
   ]

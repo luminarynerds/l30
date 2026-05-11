@@ -37,7 +37,7 @@ export function CollectionPieChart({ data }: { data: ReportStats }) {
   return (
     <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
       <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <Library className="w-5 h-5 text-purple-600" />
+        <Library className="w-5 h-5 text-category-600" />
         Collection Status
       </h3>
       <AccessibleChartWrapper

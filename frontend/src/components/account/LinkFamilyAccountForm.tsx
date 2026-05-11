@@ -68,12 +68,12 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
 
   if (success) {
     return (
-      <div className="p-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+      <div className="p-6 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg">
         <div className="flex items-start gap-3">
-          <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+          <CheckCircle className="w-6 h-6 text-status-success-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-serif font-semibold text-green-900 dark:text-green-200">Link Request Sent</h3>
-            <p className="text-sm text-green-800 dark:text-green-300 mt-1">
+            <h3 className="font-serif font-semibold text-status-success-900 dark:text-status-success-200">Link Request Sent</h3>
+            <p className="text-sm text-status-success-800 dark:text-status-success-300 mt-1">
               Your parent will receive a request to approve linking your accounts.
               Once approved, you'll be able to share family features.
             </p>

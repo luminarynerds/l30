@@ -43,14 +43,14 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
             description: t('admin.adminLegal.checkPreliminaryEligibilityForCourt'),
             endpoint: '/legal/fee-waiver/check',
             icon: <Shield className="w-6 h-6" />,
-            color: 'text-green-600',
+            color: 'text-status-success-600',
           },
           {
             title: 'Expungement Eligibility',
             description: t('admin.adminLegal.checkBasicExpungementEligibilityBased'),
             endpoint: '/legal/expungement/check',
             icon: <CheckCircle className="w-6 h-6" />,
-            color: 'text-purple-600',
+            color: 'text-category-600',
           },
         ].map(calc => (
           <div key={calc.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
@@ -88,7 +88,7 @@ export function LegalCalculatorsTab({ deadlineRules, rulesLoading }: LegalCalcul
                     <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/70">{rule.days}</td>
                     <td className="py-2 px-3">
                       {rule.use_business_days ? (
-                        <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
+                        <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
                       ) : (
                         <XCircle className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                       )}

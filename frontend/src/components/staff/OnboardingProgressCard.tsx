@@ -34,7 +34,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
-        return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300';
+        return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300';
       case 'in_progress':
         return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light';
       case 'pending':
@@ -49,7 +49,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
   const getProbationColor = (status: string) => {
     switch (status) {
       case 'passed':
-        return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300';
+        return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300';
       case 'failed':
         return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300';
       case 'active':
@@ -96,7 +96,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-3 border-t border-b">
           <div className="flex items-center gap-2">
             {onboarding.all_policies_acknowledged ? (
-              <CheckCircle2 className="w-4 h-4 text-green-600" />
+              <CheckCircle2 className="w-4 h-4 text-status-success-600" />
             ) : (
               <AlertCircle className="w-4 h-4 text-status-warning-600" />
             )}
@@ -104,7 +104,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
           </div>
           <div className="flex items-center gap-2">
             {onboarding.all_systems_provisioned ? (
-              <CheckCircle2 className="w-4 h-4 text-green-600" />
+              <CheckCircle2 className="w-4 h-4 text-status-success-600" />
             ) : (
               <AlertCircle className="w-4 h-4 text-status-warning-600" />
             )}

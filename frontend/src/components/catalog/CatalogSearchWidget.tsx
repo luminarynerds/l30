@@ -83,11 +83,11 @@ const CATEGORY_COLORS: Record<string, string> = {
   'non-fiction': 'bg-lsc-rose',
   science: 'bg-earth-800',
   history: 'bg-lsc-rose',
-  biography: 'bg-amber-700',
-  mystery: 'bg-purple-800',
+  biography: 'bg-status-warning-700',
+  mystery: 'bg-category-800',
   romance: 'bg-rose-400',
   children: 'bg-teal-600',
-  'young-adult': 'bg-purple-700',
+  'young-adult': 'bg-category-700',
   reference: 'bg-earth-600',
   default: 'bg-earth-600',
 }
@@ -348,9 +348,9 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
     const getAvailabilityColor = (status: string): string => {
       switch (status) {
         case 'available':
-          return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+          return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
         case 'limited':
-          return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+          return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
         case 'unavailable':
           return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
         default:

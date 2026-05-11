@@ -106,7 +106,7 @@ export default function BookRequestPage() {
     <div className="min-h-screen bg-cream-50 dark:bg-earth-950 flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-lsc-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8">
         <div className="text-center mb-8">
-          <BookOpen className="w-12 h-12 mx-auto mb-3 text-amber-600" />
+          <BookOpen className="w-12 h-12 mx-auto mb-3 text-status-warning-600" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Request This Book at Your Library
           </h1>
@@ -131,7 +131,7 @@ export default function BookRequestPage() {
               placeholder={t('placeholder.bookRequest.searchByLibraryName')}
               className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg
                 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream
-                focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
+                focus:ring-2 focus:ring-status-warning-500 focus:border-transparent outline-none"
             />
           </div>
 
@@ -184,14 +184,14 @@ export default function BookRequestPage() {
             placeholder={t('placeholder.bookRequest.getNotifiedWhenAvailable')}
             className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg
               bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream
-              focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
+              focus:ring-2 focus:ring-status-warning-500 focus:border-transparent outline-none"
           />
         </div>
 
         <button
           onClick={handleSubmit}
           disabled={!selected || loading}
-          className="w-full py-3 bg-amber-600 hover:bg-amber-700 disabled:bg-earth-300
+          className="w-full py-3 bg-status-warning-600 hover:bg-status-warning-700 disabled:bg-earth-300
             dark:disabled:bg-earth-700 text-white font-medium rounded-lg
             motion-safe:transition-colors disabled:cursor-not-allowed"
         >
@@ -201,7 +201,7 @@ export default function BookRequestPage() {
         {!showAddForm ? (
           <button
             onClick={() => setShowAddForm(true)}
-            className="mt-4 w-full text-xs text-amber-600 dark:text-amber-400 hover:underline
+            className="mt-4 w-full text-xs text-status-warning-600 dark:text-status-warning-400 hover:underline
               flex items-center justify-center gap-1"
           >
             <Plus className="w-3 h-3" />
@@ -220,7 +220,7 @@ export default function BookRequestPage() {
                 placeholder={t('placeholder.bookRequest.libraryName')}
                 className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg
                   bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream
-                  focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
+                  focus:ring-2 focus:ring-status-warning-500 focus:border-transparent outline-none"
               />
               <div className="flex gap-2">
                 <input
@@ -230,7 +230,7 @@ export default function BookRequestPage() {
                   placeholder={t('placeholder.bookRequest.city')}
                   className="w-1/2 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg
                     bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream
-                    focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
+                    focus:ring-2 focus:ring-status-warning-500 focus:border-transparent outline-none"
                 />
                 <input
                   type="text"
@@ -239,7 +239,7 @@ export default function BookRequestPage() {
                   placeholder={t('placeholder.bookRequest.state')}
                   className="w-1/2 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg
                     bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream
-                    focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
+                    focus:ring-2 focus:ring-status-warning-500 focus:border-transparent outline-none"
                 />
               </div>
               {addError && (
@@ -249,7 +249,7 @@ export default function BookRequestPage() {
                 <button
                   onClick={handleAddLibrary}
                   disabled={!newLibName.trim() || addingLib}
-                  className="flex-1 py-2 text-sm bg-amber-600 hover:bg-amber-700 disabled:bg-earth-300
+                  className="flex-1 py-2 text-sm bg-status-warning-600 hover:bg-status-warning-700 disabled:bg-earth-300
                     dark:disabled:bg-earth-700 text-white rounded-lg motion-safe:transition-colors
                     disabled:cursor-not-allowed"
                 >

@@ -56,7 +56,7 @@ function InlineSlotEditor({
         title="Click to edit shelf slot"
       >
         {currentSlot ? (
-          <span className="inline-block bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 px-2 py-1 rounded font-mono font-bold text-sm group-hover:ring-2 group-hover:ring-green-400 transition-all">
+          <span className="inline-block bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200 px-2 py-1 rounded font-mono font-bold text-sm group-hover:ring-2 group-hover:ring-status-success-400 transition-all">
             {currentSlot}
           </span>
         ) : (
@@ -92,7 +92,7 @@ function InlineSlotEditor({
         autoFocus
         className="w-16 px-1.5 py-0.5 text-sm font-mono border border-lsc-border dark:border-earth-600 rounded bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:outline-none"
       />
-      <button onClick={handleSave} className="text-green-600 hover:text-green-700" title="Save">
+      <button onClick={handleSave} className="text-status-success-600 hover:text-status-success-700" title="Save">
         <Check className="h-3.5 w-3.5" />
       </button>
       <button onClick={handleCancel} className="text-status-danger-500 hover:text-status-danger-600" title="Cancel">
@@ -243,7 +243,7 @@ export function PullListView({
                           </span>
                         )}
                         {item.qr_pickup_code && (
-                          <span className="inline-flex items-center gap-1 text-green-600 text-xs">
+                          <span className="inline-flex items-center gap-1 text-status-success-600 text-xs">
                             <QrCode className="h-3 w-3" /> QR
                           </span>
                         )}
@@ -254,7 +254,7 @@ export function PullListView({
                         <button
                           onClick={() => onFulfillHold(item.hold_id)}
                           disabled={processingHoldId === item.hold_id}
-                          className="flex items-center gap-1 px-2 py-1 text-xs bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded hover:bg-green-100 transition-colors disabled:opacity-50"
+                          className="flex items-center gap-1 px-2 py-1 text-xs bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300 rounded hover:bg-status-success-100 transition-colors disabled:opacity-50"
                           title="Mark as picked up"
                         >
                           {processingHoldId === item.hold_id ? (
@@ -275,7 +275,7 @@ export function PullListView({
                         <button
                           onClick={() => onRequeue(item.hold_id)}
                           disabled={processingHoldId === item.hold_id}
-                          className="flex items-center gap-1 px-2 py-1 text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded hover:bg-amber-100 transition-colors disabled:opacity-50"
+                          className="flex items-center gap-1 px-2 py-1 text-xs bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300 rounded hover:bg-status-warning-100 transition-colors disabled:opacity-50"
                           title={t('staffHoldShelf.reQueueToEndOf2')}
                         >
                           <RotateCcw className="h-3 w-3" />

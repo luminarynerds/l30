@@ -53,19 +53,19 @@ const COLOR_MAP: Record<string, { bg: string; border: string; text: string }> = 
     text: 'text-lsc-rose dark:text-lsc-rose-light',
   },
   green: {
-    bg: 'bg-green-50 dark:bg-green-900/20',
-    border: 'border-green-200 dark:border-green-800',
-    text: 'text-green-700 dark:text-green-300',
+    bg: 'bg-status-success-50 dark:bg-status-success-900/20',
+    border: 'border-status-success-200 dark:border-status-success-800',
+    text: 'text-status-success-700 dark:text-status-success-300',
   },
   purple: {
-    bg: 'bg-purple-50 dark:bg-purple-900/20',
-    border: 'border-purple-200 dark:border-purple-800',
-    text: 'text-purple-700 dark:text-purple-300',
+    bg: 'bg-category-50 dark:bg-category-900/20',
+    border: 'border-category-200 dark:border-category-800',
+    text: 'text-category-700 dark:text-category-300',
   },
   amber: {
-    bg: 'bg-amber-50 dark:bg-amber-900/20',
-    border: 'border-amber-200 dark:border-amber-800',
-    text: 'text-amber-700 dark:text-amber-300',
+    bg: 'bg-status-warning-50 dark:bg-status-warning-900/20',
+    border: 'border-status-warning-200 dark:border-status-warning-800',
+    text: 'text-status-warning-700 dark:text-status-warning-300',
   },
   pink: {
     bg: 'bg-pink-50 dark:bg-pink-900/20',
@@ -123,7 +123,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
                 {preset.name}
               </h3>
               {isActive && (
-                <Check className="w-4 h-4 text-green-500" aria-label={t('aria.accessibility.active')} />
+                <Check className="w-4 h-4 text-status-success-500" aria-label={t('aria.accessibility.active')} />
               )}
             </div>
             <p
@@ -231,7 +231,7 @@ export function AccessibilityPresetSelector({
             placeholder={t('placeholder.accessibility.searchPresets')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-status-warning-500"
             aria-label={t('aria.accessibility.searchAccessibilityPresets')}
           />
         </div>
@@ -274,11 +274,11 @@ export function AccessibilityPresetSelector({
       {/* Current settings indicator */}
       {activePresetId && (
         <div
-          className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg"
+          className="mt-4 p-3 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg"
           role="status"
           aria-live="polite"
         >
-          <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
+          <div className="flex items-center gap-2 text-status-success-700 dark:text-status-success-300">
             <Check className="w-4 h-4" aria-hidden="true" />
             <span className="text-sm font-medium">
               {ACCESSIBILITY_PRESETS.find((p) => p.id === activePresetId)?.name}{' '}

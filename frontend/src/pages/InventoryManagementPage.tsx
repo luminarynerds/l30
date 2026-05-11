@@ -184,10 +184,10 @@ export default function InventoryManagementPage(): React.ReactElement {
 
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
-      available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      available: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
       checked_out: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       on_hold: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-      in_transit: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
+      in_transit: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
       in_repair: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
       lost: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
       withdrawn: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
@@ -197,7 +197,7 @@ export default function InventoryManagementPage(): React.ReactElement {
 
   const getConditionBadge = (condition: string) => {
     const colors: Record<string, string> = {
-      new: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      new: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
       good: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       fair: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
       poor: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
@@ -424,7 +424,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                       <button
                         onClick={() => completeAuditMutation.mutate(selectedAudit.id)}
                         disabled={completeAuditMutation.isPending}
-                        className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
+                        className="px-4 py-2 rounded-lg bg-status-success-600 text-white hover:bg-status-success-700 disabled:opacity-50"
                       >
                         Complete Audit
                       </button>
@@ -438,9 +438,9 @@ export default function InventoryManagementPage(): React.ReactElement {
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expected</p>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{auditDetail?.items_expected ?? 0}</p>
                   </div>
-                  <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                    <p className="text-sm text-green-600 dark:text-green-400">Scanned</p>
-                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">{auditDetail?.items_found ?? 0}</p>
+                  <div className="p-4 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
+                    <p className="text-sm text-status-success-600 dark:text-status-success-400">Scanned</p>
+                    <p className="text-2xl font-bold text-status-success-700 dark:text-status-success-300">{auditDetail?.items_found ?? 0}</p>
                   </div>
                   <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg">
                     <p className="text-sm text-status-danger-600 dark:text-status-danger-400">Missing</p>
@@ -510,7 +510,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                           </div>
                           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
                             audit.completed_at
-                              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                              ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
                               : 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
                           }`}>
                             {audit.completed_at ? 'completed' : 'in progress'}
@@ -566,7 +566,7 @@ export default function InventoryManagementPage(): React.ReactElement {
             {lookupResult && (
               <div className="mt-6 p-6 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                 <div className="flex items-start gap-4">
-                  <CheckCircle className="w-8 h-8 text-green-500 flex-shrink-0" />
+                  <CheckCircle className="w-8 h-8 text-status-success-500 flex-shrink-0" />
                   <div className="flex-1">
                     <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {lookupResult.catalog_item?.title ?? 'Unknown Item'}

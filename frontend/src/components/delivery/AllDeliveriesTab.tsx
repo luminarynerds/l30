@@ -186,7 +186,7 @@ export function AllDeliveriesTab({
                         {delivery.status === 'packed' && (
                           <button
                             onClick={() => onUpdateStatus(delivery.id, 'out_for_delivery')}
-                            className="px-2 py-1 text-xs bg-purple-600 hover:bg-purple-700 text-white rounded"
+                            className="px-2 py-1 text-xs bg-category-600 hover:bg-category-700 text-white rounded"
                           >
                             Dispatch
                           </button>
@@ -195,7 +195,7 @@ export function AllDeliveriesTab({
                           <>
                             <button
                               onClick={() => onUpdateStatus(delivery.id, 'delivered')}
-                              className="px-2 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded"
+                              className="px-2 py-1 text-xs bg-status-success-600 hover:bg-status-success-700 text-white rounded"
                             >
                               Delivered
                             </button>

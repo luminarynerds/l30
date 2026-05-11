@@ -103,8 +103,8 @@ function ProgramPlansTab() {
               </div>
               <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                 plan.planning_complete
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
-                  : 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
+                  ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200'
+                  : 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200'
               }`}>
                 {plan.planning_complete ? 'Complete' : 'In Progress'}
               </span>
@@ -309,9 +309,9 @@ function ProgramPlansTab() {
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{r.label}</p>
                       {r.value ? (
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                          r.value === 'excellent' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
+                          r.value === 'excellent' ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' :
                           r.value === 'good' ? 'bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80' :
-                          r.value === 'fair' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200' :
+                          r.value === 'fair' ? 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' :
                           'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200'
                         }`}>{r.value}</span>
                       ) : (
@@ -335,7 +335,7 @@ function ProgramPlansTab() {
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Budget Variance</p>
                     <p className={`text-sm font-medium ${
                       plan.evaluation.budget_variance > 0 ? 'text-status-danger-600' :
-                      plan.evaluation.budget_variance < 0 ? 'text-green-600' :
+                      plan.evaluation.budget_variance < 0 ? 'text-status-success-600' :
                       'text-lsc-dark dark:text-lsc-cream'
                     }`}>
                       {plan.evaluation.budget_variance > 0 ? '+' : ''}${plan.evaluation.budget_variance.toFixed(2)}
@@ -378,7 +378,7 @@ function ProgramPlansTab() {
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Recommend Repeat:</span>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                       plan.evaluation.recommend_repeat
-                        ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
+                        ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200'
                         : 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200'
                     }`}>
                       {plan.evaluation.recommend_repeat ? 'Yes' : 'No'}

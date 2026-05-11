@@ -58,7 +58,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active':
-        return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+        return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300'
       case 'permanently_closed':
         return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300'
       case 'under_renovation':
@@ -99,7 +99,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
                   <span
                     className={`px-3 py-1 text-sm font-medium rounded-full ${
                       branch.branch_type === 'bookmobile'
-                        ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300'
+                        ? 'bg-category-100 dark:bg-category-900/30 text-category-800 dark:text-category-300'
                         : branch.branch_type === 'main'
                           ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light'
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100'
@@ -191,7 +191,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
                     <Clock aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Hours</p>
                     {isCurrentlyOpen && (
-                      <span className="px-2 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full">
+                      <span className="px-2 py-1 text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 rounded-full">
                         Open Now
                       </span>
                     )}

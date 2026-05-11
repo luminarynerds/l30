@@ -67,7 +67,7 @@ function ServiceCard({ title, description, icon, href, cta, highlights, color }:
         <ul className="space-y-2">
           {highlights.map((item, idx) => (
             <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-              <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-status-success-500 flex-shrink-0 mt-0.5" />
               {item}
             </li>
           ))}
@@ -92,8 +92,8 @@ function LatestCoursesWidget({ courses }: { courses: GenealogyDashboard['latest_
   if (courses.length === 0) return null
 
   const difficultyColors: Record<string, string> = {
-    beginner: 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300',
-    intermediate: 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300',
+    beginner: 'bg-status-success-50 text-status-success-700 dark:bg-status-success-900/20 dark:text-status-success-300',
+    intermediate: 'bg-status-warning-50 text-status-warning-700 dark:bg-status-warning-900/20 dark:text-status-warning-300',
     advanced: 'bg-status-danger-50 text-status-danger-700 dark:bg-status-danger-900/20 dark:text-status-danger-300',
   }
 

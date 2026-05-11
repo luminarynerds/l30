@@ -42,7 +42,7 @@ function fieldClass(
   const hasError = fieldErrors[fieldName] && touchedFields[fieldName]
   const isValid = validFields[fieldName] && touchedFields[fieldName]
   if (hasError) return 'border-status-danger-500 dark:border-status-danger-500'
-  if (isValid) return 'border-green-500 dark:border-green-500'
+  if (isValid) return 'border-status-success-500 dark:border-status-success-500'
   return 'border-lsc-border dark:border-earth-700'
 }
 
@@ -123,7 +123,7 @@ export function Step2PreferencesFields({
                 placeholder={t('auth.phonePlaceholder')}
               />
               {validFields.phone && touchedFields.phone && (
-                <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
+                <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-status-success-500" aria-hidden="true" />
               )}
             </div>
             {fieldErrors.phone && touchedFields.phone && (

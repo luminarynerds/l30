@@ -112,14 +112,14 @@ const stepTypeIcons: Record<string, typeof Zap> = {
 
 const stepTypeColors: Record<string, string> = {
   action: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
-  condition: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-  delay: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-  notification: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
+  condition: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
+  delay: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300',
+  notification: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300',
 }
 
 const statusColors: Record<string, string> = {
   running: 'text-lsc-rose dark:text-lsc-rose-light',
-  completed: 'text-green-600 dark:text-green-400',
+  completed: 'text-status-success-600 dark:text-status-success-400',
   failed: 'text-status-danger-600 dark:text-status-danger-400',
   cancelled: 'text-lsc-dark/70 dark:text-lsc-cream/70',
 }
@@ -250,7 +250,7 @@ function WorkflowDetail({
             onClick={onToggle}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               workflow.active
-                ? 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300'
+                ? 'bg-status-success-100 text-status-success-700 hover:bg-status-success-200 dark:bg-status-success-900/30 dark:text-status-success-300'
                 : 'bg-earth-100 text-earth-600 hover:bg-earth-200 dark:hover:bg-earth-600 dark:bg-earth-800 dark:text-earth-300'
             }`}
           >
@@ -359,7 +359,7 @@ function WorkflowDetail({
                   {exec.step_results.map((sr, i) => (
                     <div key={i} className="flex items-start gap-2 text-xs">
                       <span className={`mt-0.5 ${
-                        sr.status === 'success' ? 'text-green-500' :
+                        sr.status === 'success' ? 'text-status-success-500' :
                         sr.status === 'failed' ? 'text-status-danger-500' :
                         sr.status === 'skipped' ? 'text-lsc-dark/70 dark:text-lsc-cream/70' :
                         'text-earth-600'
@@ -589,7 +589,7 @@ export default function StaffWorkflowsPage() {
                   <span className="text-sm font-semibold text-earth-800 dark:text-earth-200 truncate" title={w.name}>
                     {w.name}
                   </span>
-                  <span className={`w-2 h-2 rounded-full ${w.active ? 'bg-green-500' : 'bg-earth-400'}`} />
+                  <span className={`w-2 h-2 rounded-full ${w.active ? 'bg-status-success-500' : 'bg-earth-400'}`} />
                 </div>
                 <div className="flex items-center gap-2">
                   <TriggerBadge trigger={w.trigger} />

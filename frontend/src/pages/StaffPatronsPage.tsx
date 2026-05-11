@@ -420,8 +420,8 @@ export default function StaffPatronsPage(): React.ReactElement {
                       {selectedPatron.patron_status && (
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                           {
-                            active: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-                            suspended: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+                            active: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300",
+                            suspended: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300",
                             blocked: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300",
                             deceased: "bg-gray-100 text-gray-600 dark:bg-gray-800/50 dark:text-gray-400",
                           }[selectedPatron.patron_status] || ""
@@ -453,7 +453,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                       {selectedPatron.card_type && (
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                           selectedPatron.card_type === "temporary"
-                            ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                            ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300"
                             : "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
                         }`}>
                           {selectedPatron.card_type.charAt(0).toUpperCase() + selectedPatron.card_type.slice(1)}
@@ -471,7 +471,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                             isExpired
                               ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300"
                               : isExpiringSoon
-                                ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                                ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300"
                                 : "bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70"
                           }`}>
                             <Calendar className="w-3 h-3" />

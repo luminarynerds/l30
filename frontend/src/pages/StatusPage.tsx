@@ -82,7 +82,7 @@ function mapApiStatusToServiceStatus(apiStatus: string): ServiceStatus {
 function getStatusColor(status: ServiceStatus): string {
   switch (status) {
     case 'operational':
-      return 'text-green-600 dark:text-green-400'
+      return 'text-status-success-600 dark:text-status-success-400'
     case 'degraded':
       return 'text-status-warning-600 dark:text-status-warning-400'
     case 'outage':
@@ -97,7 +97,7 @@ function getStatusColor(status: ServiceStatus): string {
 function getStatusBgColor(status: ServiceStatus): string {
   switch (status) {
     case 'operational':
-      return 'bg-green-100 dark:bg-green-900/30'
+      return 'bg-status-success-100 dark:bg-status-success-900/30'
     case 'degraded':
       return 'bg-status-warning-100 dark:bg-status-warning-900/30'
     case 'outage':
@@ -355,7 +355,7 @@ export default function StatusPage(): React.ReactElement {
       {/* Overall Status Banner */}
       <section
         className={`rounded-xl p-6 ${getStatusBgColor(overallStatus)} border ${
-          overallStatus === 'operational' ? 'border-green-200 dark:border-green-800' :
+          overallStatus === 'operational' ? 'border-status-success-200 dark:border-status-success-800' :
           overallStatus === 'degraded' ? 'border-status-warning-200 dark:border-status-warning-800' :
           overallStatus === 'outage' ? 'border-status-danger-200 dark:border-status-danger-800' :
           'border-lsc-border dark:border-earth-700'
@@ -450,7 +450,7 @@ export default function StatusPage(): React.ReactElement {
         </div>
         {scheduledMaintenance.length === 0 ? (
           <div className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-xl">
-            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
+            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0" />
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No maintenance scheduled</p>
           </div>
         ) : (
@@ -483,10 +483,10 @@ export default function StatusPage(): React.ReactElement {
 
       {/* No Issues Message */}
       {incidents.length === 0 && overallStatus === 'operational' && (
-        <section className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6">
+        <section className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-6">
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-800/50 flex items-center justify-center flex-shrink-0">
-              <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400" />
+            <div className="w-10 h-10 rounded-full bg-status-success-100 dark:bg-status-success-800/50 flex items-center justify-center flex-shrink-0">
+              <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
             </div>
             <div>
               <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">No Current Issues</h2>
@@ -552,7 +552,7 @@ export default function StatusPage(): React.ReactElement {
         </div>
         {/* Status Filter */}
         <div className="flex flex-wrap gap-3 text-sm mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-          {([['operational', 'bg-green-500', 'Operational'], ['degraded', 'bg-status-warning-500', 'Degraded'], ['outage', 'bg-status-danger-500', 'Outage'], ['maintenance', 'bg-earth-500', 'Maintenance']] as const).map(([status, color, label]) => (
+          {([['operational', 'bg-status-success-500', 'Operational'], ['degraded', 'bg-status-warning-500', 'Degraded'], ['outage', 'bg-status-danger-500', 'Outage'], ['maintenance', 'bg-earth-500', 'Maintenance']] as const).map(([status, color, label]) => (
             <button
               key={status}
               onClick={() => setStatusFilter(prev => prev === status ? null : status)}
@@ -597,13 +597,13 @@ export default function StatusPage(): React.ReactElement {
                 <div className="flex-1 h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
-                      uptime >= 99.5 ? 'bg-green-500' : uptime >= 95 ? 'bg-status-warning-500' : 'bg-status-danger-500'
+                      uptime >= 99.5 ? 'bg-status-success-500' : uptime >= 95 ? 'bg-status-warning-500' : 'bg-status-danger-500'
                     }`}
                     style={{ width: `${uptime}%` }}
                   />
                 </div>
                 <span className={`text-xs font-mono font-medium w-14 text-right ${
-                  uptime >= 99.5 ? 'text-green-600 dark:text-green-400' : uptime >= 95 ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-status-danger-600 dark:text-status-danger-400'
+                  uptime >= 99.5 ? 'text-status-success-600 dark:text-status-success-400' : uptime >= 95 ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-status-danger-600 dark:text-status-danger-400'
                 }`}>
                   {uptime.toFixed(1)}%
                 </span>
@@ -613,7 +613,7 @@ export default function StatusPage(): React.ReactElement {
         </div>
         <div className="flex flex-wrap gap-4 text-xs mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
+            <div className="w-2.5 h-2.5 rounded-full bg-status-success-500" />
             <span className="text-lsc-dark/60 dark:text-lsc-cream/60">99.5%+</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -637,9 +637,9 @@ export default function StatusPage(): React.ReactElement {
           <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-auto">Past 7 days</span>
         </div>
         {recoveries.length === 0 ? (
-          <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
-            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
-            <p className="text-sm text-green-700 dark:text-green-300">No incidents in the past 7 days</p>
+          <div className="flex items-center gap-3 p-4 bg-status-success-50 dark:bg-status-success-900/20 rounded-xl border border-status-success-200 dark:border-status-success-800">
+            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0" />
+            <p className="text-sm text-status-success-700 dark:text-status-success-300">No incidents in the past 7 days</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -647,7 +647,7 @@ export default function StatusPage(): React.ReactElement {
               <div key={r.id} className="flex items-start justify-between p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl border border-lsc-border dark:border-earth-700">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" />
+                    <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-status-success-600 dark:text-status-success-400 flex-shrink-0" />
                     <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">{r.title}</h3>
                   </div>
                   {r.resolution_notes && (
@@ -691,7 +691,7 @@ export default function StatusPage(): React.ReactElement {
                 <strong>{t('status.whatTheStatusesMean')}</strong>
               </p>
               <ul className="list-disc list-inside space-y-1 ml-2">
-                <li><span className="text-green-600 dark:text-green-400 font-medium">Operational</span> - The service is working normally</li>
+                <li><span className="text-status-success-600 dark:text-status-success-400 font-medium">Operational</span> - The service is working normally</li>
                 <li><span className="text-status-warning-600 dark:text-status-warning-400 font-medium">Degraded</span> - The service is working but may be slower than usual</li>
                 <li><span className="text-status-danger-600 dark:text-status-danger-400 font-medium">Outage</span> - The service is not available</li>
                 <li><span className="text-lsc-rose dark:text-lsc-rose-light font-medium">Maintenance</span> - Planned maintenance is in progress</li>
@@ -710,11 +710,11 @@ export default function StatusPage(): React.ReactElement {
           </h2>
         </div>
         {isSubscribed ? (
-          <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
-            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
+          <div className="flex items-center gap-3 p-4 bg-status-success-50 dark:bg-status-success-900/20 rounded-xl border border-status-success-200 dark:border-status-success-800">
+            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0" />
             <div>
-              <p className="text-sm font-medium text-green-700 dark:text-green-300">You're subscribed</p>
-              <p className="text-xs text-green-600/70 dark:text-green-400/70">We'll email you when services go down or recover.</p>
+              <p className="text-sm font-medium text-status-success-700 dark:text-status-success-300">You're subscribed</p>
+              <p className="text-xs text-status-success-600/70 dark:text-status-success-400/70">We'll email you when services go down or recover.</p>
             </div>
             <button
               onClick={() => { localStorage.removeItem('l30-status-subscribed'); setIsSubscribed(false) }}

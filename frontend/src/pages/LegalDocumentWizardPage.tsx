@@ -203,7 +203,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
   if (!hasForms && !hasPackets && !hasGuides) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-        <AlertCircle className="w-12 h-12 mx-auto text-amber-500 mb-4" />
+        <AlertCircle className="w-12 h-12 mx-auto text-status-warning-500 mb-4" />
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">
           Your situation may be complex
         </h3>
@@ -226,14 +226,14 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
   return (
     <div className="space-y-6">
       {/* Summary */}
-      <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-5">
+      <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-5">
         <div className="flex items-start gap-3">
-          <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+          <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-serif font-semibold text-green-800 dark:text-green-200 mb-1">
+            <h3 className="font-serif font-semibold text-status-success-800 dark:text-status-success-200 mb-1">
               We found resources for your situation
             </h3>
-            <p className="text-sm text-green-700 dark:text-green-300">
+            <p className="text-sm text-status-success-700 dark:text-status-success-300">
               Based on your answers, here are the forms, packets, and guides most relevant to your legal situation.
               {results.jurisdiction_state && ` Showing resources for ${results.jurisdiction_state}${results.jurisdiction_county ? `, ${results.jurisdiction_county}` : ''}.`}
             </p>
@@ -264,7 +264,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                     <div className="flex items-center gap-3 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {form.form_number && <span className="font-mono">{form.form_number}</span>}
                       {form.jurisdiction && <span>{form.jurisdiction}</span>}
-                      <span className={`px-1.5 py-0.5 rounded ${form.difficulty_level === 'simple' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : form.difficulty_level === 'moderate' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300' : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'}`}>
+                      <span className={`px-1.5 py-0.5 rounded ${form.difficulty_level === 'simple' ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300' : form.difficulty_level === 'moderate' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300' : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'}`}>
                         {form.difficulty_level}
                       </span>
                       {form.filing_fee !== null && form.filing_fee !== undefined && (
@@ -297,7 +297,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
       {hasPackets && (
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <FileText className="w-5 h-5 text-purple-600" />
+            <FileText className="w-5 h-5 text-category-600" />
             <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
               Form Packets ({results.recommended_packets.length})
             </h2>
@@ -322,7 +322,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                       )}
                     </div>
                   </div>
-                  <span className={`px-2 py-0.5 rounded text-xs ${packet.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
+                  <span className={`px-2 py-0.5 rounded text-xs ${packet.is_active ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                     {packet.is_active ? 'Available' : 'Unavailable'}
                   </span>
                 </div>
@@ -543,8 +543,8 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
 
       {/* Disclaimer */}
       <div className="max-w-3xl mx-auto px-4 pt-4">
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-3">
-          <p className="text-xs text-amber-800 dark:text-amber-200">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700 rounded-xl p-3">
+          <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
             <strong>Note:</strong> This tool provides general information and helps you find legal forms. It does not provide legal advice.
             For your specific situation, please consult a qualified attorney or legal aid organization.
           </p>
@@ -682,7 +682,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {/* Referred State */}
         {wizardStatus === 'referred' && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <CheckCircle className="w-12 h-12 mx-auto text-green-600 mb-4" />
+            <CheckCircle className="w-12 h-12 mx-auto text-status-success-600 mb-4" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-3">Help Request Submitted</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-md mx-auto">
               A staff member will follow up to assist you with your legal question. In the meantime, you can also:

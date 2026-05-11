@@ -78,11 +78,11 @@ export function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; i
             Overall Helpfulness
           </h3>
           <div className="flex items-center gap-3">
-            <ThumbsUp className="w-4 h-4 text-green-600 flex-shrink-0" aria-hidden="true" />
+            <ThumbsUp className="w-4 h-4 text-status-success-600 flex-shrink-0" aria-hidden="true" />
             <div className="flex-1">
               <div className="h-3 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-green-500 rounded-full transition-all"
+                  className="h-full bg-status-success-500 rounded-full transition-all"
                   style={{ width: `${Math.min(helpRate, 100)}%` }}
                   role="progressbar"
                   aria-valuenow={Math.round(helpRate)}

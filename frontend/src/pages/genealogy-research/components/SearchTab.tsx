@@ -45,13 +45,13 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
 
   const typeColors: Record<string, string> = {
     person: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
-    document: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-    note: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+    document: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300',
+    note: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
   }
   const typeIcons: Record<string, React.ReactNode> = {
     person: <Users className="w-4 h-4 text-earth-600" />,
-    document: <FileText className="w-4 h-4 text-amber-500" />,
-    note: <MessageSquare className="w-4 h-4 text-purple-500" />,
+    document: <FileText className="w-4 h-4 text-status-warning-500" />,
+    note: <MessageSquare className="w-4 h-4 text-category-500" />,
   }
 
   return (
@@ -81,7 +81,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
           <button
             onClick={handleSearch}
             disabled={!query.trim() || loading}
-            className="px-5 py-2.5 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium flex items-center gap-2"
+            className="px-5 py-2.5 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 disabled:opacity-50 font-medium flex items-center gap-2"
           >
             {loading ? <Loader className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
             Search
@@ -91,15 +91,15 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
         {/* Search Scope */}
         <div className="flex gap-4 text-sm">
           <label className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
-            <input type="checkbox" checked={searchPersons} onChange={e => setSearchPersons(e.target.checked)} className="rounded accent-amber-500" />
+            <input type="checkbox" checked={searchPersons} onChange={e => setSearchPersons(e.target.checked)} className="rounded accent-status-warning-500" />
             Persons
           </label>
           <label className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
-            <input type="checkbox" checked={searchDocuments} onChange={e => setSearchDocuments(e.target.checked)} className="rounded accent-amber-500" />
+            <input type="checkbox" checked={searchDocuments} onChange={e => setSearchDocuments(e.target.checked)} className="rounded accent-status-warning-500" />
             Documents
           </label>
           <label className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
-            <input type="checkbox" checked={searchNotes} onChange={e => setSearchNotes(e.target.checked)} className="rounded accent-amber-500" />
+            <input type="checkbox" checked={searchNotes} onChange={e => setSearchNotes(e.target.checked)} className="rounded accent-status-warning-500" />
             Notes
           </label>
         </div>
@@ -119,7 +119,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
       {/* Results */}
       {loading ? (
         <div className="flex justify-center py-12" aria-busy="true">
-          <Loader className="w-6 h-6 motion-safe:animate-spin text-amber-500" aria-hidden="true" />
+          <Loader className="w-6 h-6 motion-safe:animate-spin text-status-warning-500" aria-hidden="true" />
         </div>
       ) : searched && results.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
@@ -151,7 +151,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
                   </div>
                   {result.snippet && (
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(result.snippet).replace(/\*\*(.*?)\*\*/g, '<mark class="bg-amber-200 dark:bg-amber-900/50 px-0.5 rounded">$1</mark>') }}
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(result.snippet).replace(/\*\*(.*?)\*\*/g, '<mark class="bg-status-warning-200 dark:bg-status-warning-900/50 px-0.5 rounded">$1</mark>') }}
                     />
                   )}
                 </div>

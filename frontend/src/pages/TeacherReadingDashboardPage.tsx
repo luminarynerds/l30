@@ -300,7 +300,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             {/* School Badges */}
             <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm p-6">
               <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <Award className="w-5 h-5 text-amber-500 dark:text-amber-400" />
+                <Award className="w-5 h-5 text-status-warning-500 dark:text-status-warning-400" />
                 School Badges
               </h3>
               <div className="space-y-3">
@@ -312,7 +312,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                   badges.map((badge) => (
                     <div
                       key={badge.id}
-                      className="p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-700/30 rounded-lg"
+                      className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700/30 rounded-lg"
                     >
                       <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">
                         {badge.badge_name}
@@ -345,7 +345,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                   label="Participation Rate"
                   value={dashboardData?.student_registration_count || 0}
                   max={100}
-                  color="bg-amber-500"
+                  color="bg-status-warning-500"
                 />
               </div>
               <button className="mt-4 w-full px-3 py-2 text-sm bg-education-primary text-white rounded-lg hover:bg-education-primary/90 transition-colors">
@@ -417,7 +417,7 @@ function ProgramCard({ program }: { program: ReadingProgram }): React.ReactEleme
         <span
           className={`px-2 py-1 text-xs rounded-full font-medium ${
             isActive
-              ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200'
+              ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200'
               : 'bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-earth-200'
           }`}
         >

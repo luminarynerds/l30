@@ -36,7 +36,7 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
       </div>
       {alerts.length === 0 ? (
         <div className="p-8 text-center">
-          <Bell className="w-12 h-12 mx-auto text-green-500 mb-4" />
+          <Bell className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No open alerts</p>
         </div>
       ) : (
@@ -52,7 +52,7 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
                     <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                       alert.status === "active"
                         ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
-                        : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
+                        : "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400"
                     }`}>
                       {alert.status}
                     </span>

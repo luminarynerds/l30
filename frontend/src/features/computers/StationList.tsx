@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/ca
 import { useComputerSessions } from './useComputerSessions'
 
 const STATUS_COLORS: Record<string, string> = {
-  available: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  available: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300',
   in_use: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300',
   reserved: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300',
   maintenance: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-200',

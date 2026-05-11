@@ -65,7 +65,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
                     </h4>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {cert.status === 'active' ? (
-                        <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                        <span className="flex items-center gap-1 text-status-success-600 dark:text-status-success-400">
                           <CheckCircle className="w-4 h-4" /> Active
                           {cert.expires_at && ` until ${new Date(cert.expires_at).toLocaleDateString()}`}
                         </span>
@@ -126,7 +126,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
                     disabled={isEnrolled || enrollMutation.isPending}
                     className={`w-full px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                       isEnrolled
-                        ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-not-allowed'
+                        ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400 cursor-not-allowed'
                         : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
                     }`}
                   >

@@ -130,9 +130,9 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
 
   const statCards = [
     { label: t('patronReports.activeCheckouts', 'Active Checkouts'), value: stats?.active_checkouts ?? 0, icon: BookOpen, color: 'text-blue-600' },
-    { label: t('patronReports.totalHolds', 'Holds'), value: stats?.total_holds ?? 0, icon: Clock, color: 'text-amber-600' },
+    { label: t('patronReports.totalHolds', 'Holds'), value: stats?.total_holds ?? 0, icon: Clock, color: 'text-status-warning-600' },
     { label: t('patronReports.overdue', 'Overdue'), value: stats?.overdue_count ?? 0, icon: Clock, color: 'text-status-danger-600' },
-    { label: t('patronReports.booksThisYear', 'Books This Year'), value: readingSummary?.books_read_this_year ?? 0, icon: TrendingUp, color: 'text-green-600' },
+    { label: t('patronReports.booksThisYear', 'Books This Year'), value: readingSummary?.books_read_this_year ?? 0, icon: TrendingUp, color: 'text-status-success-600' },
   ]
 
   const quickLinks = [
@@ -157,8 +157,8 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
 
       {/* Data load error banner */}
       {loadError && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 mb-6">
-          <p className="text-amber-800 dark:text-amber-200 text-sm">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4 mb-6">
+          <p className="text-status-warning-800 dark:text-status-warning-200 text-sm">
             {t('patronReports.loadError', 'Unable to load your statistics right now. Some data may be unavailable.')}{' '}
             <button onClick={loadData} className="underline hover:no-underline font-medium">
               {t('patronReports.retry', 'Try again')}
@@ -212,8 +212,8 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
 
       {/* Account Balance */}
       {stats && stats.fines_balance > 0 && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 mb-8">
-          <p className="text-amber-800 dark:text-amber-200 text-sm">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4 mb-8">
+          <p className="text-status-warning-800 dark:text-status-warning-200 text-sm">
             You have an outstanding balance of <strong>${stats.fines_balance.toFixed(2)}</strong>.{' '}
             <Link to="/account?tab=overview" className="underline hover:no-underline">View details</Link>
           </p>

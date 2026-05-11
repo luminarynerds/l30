@@ -50,7 +50,7 @@ interface BoardMember {
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     pending_approval: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    active: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     inactive: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70',
     on_leave: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     suspended: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
@@ -139,7 +139,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { label: 'Total Volunteers', value: stats.total, icon: Users, color: 'bg-earth-600' },
-              { label: 'Active', value: stats.active, icon: CheckCircle, color: 'bg-green-600' },
+              { label: 'Active', value: stats.active, icon: CheckCircle, color: 'bg-status-success-600' },
               { label: 'Pending Approval', value: stats.pending, icon: AlertCircle, color: 'bg-lsc-rose' },
               { label: 'Total Service Hours', value: stats.total_hours.toFixed(1), icon: Clock, color: 'bg-earth-500' },
             ].map(stat => (
@@ -228,7 +228,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
                           <button
                             onClick={() => handleApprove(v.id)}
                             disabled={approving === v.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-medium transition-colors disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-status-success-600 hover:bg-status-success-700 text-white text-xs font-medium transition-colors disabled:opacity-50"
                           >
                             {approving === v.id ? <Loader2 className="w-3 h-3 motion-safe:animate-spin" /> : <UserCheck className="w-3 h-3" />}
                             Approve
@@ -280,7 +280,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
                       <td className="px-4 py-3">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           m.is_active
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                            ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
                             : 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70'
                         }`}>
                           {m.is_active ? 'Active' : 'Inactive'}

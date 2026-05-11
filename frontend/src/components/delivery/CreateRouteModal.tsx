@@ -43,7 +43,7 @@ export function CreateRouteModal({
                 type="text"
                 value={name}
                 onChange={(e) => onNameChange(e.target.value)}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
                 placeholder={t('placeholder.homeDeliveryManagement.egNorthSideRoute')}
               />
             </div>
@@ -53,7 +53,7 @@ export function CreateRouteModal({
                 type="date"
                 value={date}
                 onChange={(e) => onDateChange(e.target.value)}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
               />
             </div>
             <div>
@@ -61,7 +61,7 @@ export function CreateRouteModal({
               <select
                 value={volunteerId || ''}
                 onChange={(e) => onVolunteerChange(Number(e.target.value) || null)}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
               >
                 <option value="">No volunteer assigned</option>
                 {volunteers
@@ -84,7 +84,7 @@ export function CreateRouteModal({
             </button>
             <button
               onClick={onSubmit}
-              className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+              className="px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700"
             >
               Create Route
             </button>
