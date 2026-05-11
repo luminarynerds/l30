@@ -32,7 +32,7 @@ router = APIRouter(prefix="/learning-paths", tags=["learning-paths"])
 
 def _ensure_admin(current_user: User) -> None:
     """Ensure user has admin role."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin or staff access required",
@@ -62,7 +62,7 @@ async def list_learning_paths(
     if not current_user:
         status = "published"
         is_public = True
-    elif current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    elif current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         status = "published"
 
     paths = await LearningPathService.list_paths(
@@ -97,7 +97,7 @@ async def get_learning_path_detail(
             status_code=status.HTTP_404_NOT_FOUND, detail="Learning path not found"
         )
 
-    if current_user and current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
+    if current_user and current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         if path.status != "published":
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Learning path not found"
