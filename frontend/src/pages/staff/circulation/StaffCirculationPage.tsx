@@ -11,6 +11,7 @@ import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react
 import toast from "react-hot-toast"
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
 import { usePatronKeyboardShortcuts } from "@/hooks/usePatronKeyboardShortcuts"
+import { useKeyboardPreferences, DEFAULT_BINDINGS } from "@/hooks/useKeyboardPreferences"
 import KeyboardShortcutsHelpModal from "@/components/staff/KeyboardShortcutsHelpModal"
 import ProblemResolutionModal from "@/components/staff/ProblemResolutionModal"
 import { useTranslation } from "@/i18n"
@@ -147,6 +148,9 @@ export default function StaffCirculationPage(): React.ReactElement {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.selectedPatron])
 
+  // Keyboard preferences
+  const { bindings } = useKeyboardPreferences(user?.id)
+
   // Integrate keyboard shortcuts
   usePatronKeyboardShortcuts({
     onFocusSearch: handleFocusSearch,
@@ -163,6 +167,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     onRenewAll: handleRenewAllShortcut,
     onPrintReceipt: handlePrintReceipt,
     enabled: !showShortcutsHelp,
+    bindings,
   })
 
   return (
