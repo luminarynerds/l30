@@ -2,14 +2,15 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Monitor, Newspaper, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
-  Sparkles, Clock, Zap, ExternalLink, Shield,
+  Sparkles, Clock, Zap, ExternalLink, Shield, Search,
   ClipboardCheck,
   ArrowRight, Library, BookOpen, Headphones,
+  Smartphone, Download,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -17,6 +18,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
+import DigitalActivityPanel from '@/components/DigitalActivityPanel'
 
 // Enhanced Resource interface with new fields for better user guidance
 interface Resource {
@@ -53,18 +55,36 @@ interface Resource {
 
 // startHereResources and otherResources moved inside DigitalResourcesPage component
 
+interface ServiceStatusEntry {
+  name: string
+  status: 'operational' | 'degraded' | 'down'
+  last_checked: string
+}
+
 // useCaseGuide and faqs moved inside DigitalResourcesPage component for i18n
+
+function formatTimeAgo(isoDate: string): string {
+  const diff = Date.now() - new Date(isoDate).getTime()
+  const mins = Math.round(diff / 60000)
+  if (mins < 1) return 'just now'
+  if (mins === 1) return '1 minute ago'
+  if (mins < 60) return `${mins} minutes ago`
+  const hrs = Math.round(mins / 60)
+  if (hrs === 1) return '1 hour ago'
+  return `${hrs} hours ago`
+}
 
 // Helper to sanitize IDs by removing spaces and special characters
 function sanitizeId(text: string): string {
-  return text.replace(/\s+/g, '-').toLowerCase()
+  return text.replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '-').toLowerCase()
 }
 
 // ResourceCard component - Enhanced with metadata, features, and exit strategy
-function ResourceCard({ resource, expanded, onToggle }: {
+function ResourceCard({ resource, expanded, onToggle, serviceStatus }: {
   resource: Resource
   expanded: boolean
   onToggle: () => void
+  serviceStatus?: ServiceStatusEntry
 }): React.ReactElement {
   const { t } = useTranslation()
   const resourceId = sanitizeId(resource.name)
@@ -84,6 +104,18 @@ function ResourceCard({ resource, expanded, onToggle }: {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               {resource.name}
             </h3>
+            {serviceStatus && (
+              <span
+                title={`${serviceStatus.status === 'operational' ? 'Service operational' : serviceStatus.status === 'degraded' ? 'Service degraded' : 'Service down'} \u2014 Last checked ${formatTimeAgo(serviceStatus.last_checked)}`}
+                className={clsx(
+                  'inline-block w-2.5 h-2.5 rounded-full flex-shrink-0',
+                  serviceStatus.status === 'operational' && 'bg-lsc-green',
+                  serviceStatus.status === 'degraded' && 'bg-yellow-500',
+                  serviceStatus.status === 'down' && 'bg-red-600',
+                )}
+                aria-label={`${resource.name} service ${serviceStatus.status}`}
+              />
+            )}
             {resource.badge && (
               <span className={clsx('text-xs font-medium', resource.badgeColor)}>
                 {resource.badge}
@@ -124,6 +156,30 @@ function ResourceCard({ resource, expanded, onToggle }: {
               {resource.noSignupRequired && (
                 <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-lsc-cream dark:bg-lsc-brown/40 text-lsc-dark/80 dark:text-lsc-cream/80">
                   {t('digitalResources.chipNoSignup')}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Compact decision-making metadata */}
+          {(resource.deviceSupport || resource.downloadLimits || (!resource.noSignupRequired && resource.accountRequirements)) && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              {resource.deviceSupport && (
+                <span className="inline-flex items-center gap-1">
+                  <Smartphone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                  {resource.deviceSupport}
+                </span>
+              )}
+              {resource.downloadLimits && (
+                <span className="inline-flex items-center gap-1">
+                  <Download className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                  {resource.downloadLimits}
+                </span>
+              )}
+              {!resource.noSignupRequired && resource.accountRequirements && (
+                <span className="inline-flex items-center gap-1">
+                  <ClipboardCheck className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                  {resource.accountRequirements}
                 </span>
               )}
             </div>
@@ -272,9 +328,28 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
 export default function DigitalResourcesPage(): React.ReactElement {
   const branding = useBranding()
+  const [serviceStatuses, setServiceStatuses] = useState<Map<string, ServiceStatusEntry>>(new Map())
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/v1/digital-resources/status')
+      .then(r => { if (!r.ok) throw new Error('status fetch failed'); return r.json() })
+      .then((data: { services: ServiceStatusEntry[] }) => {
+        if (cancelled) return
+        const map = new Map<string, ServiceStatusEntry>()
+        for (const svc of data.services) map.set(svc.name, svc)
+        setServiceStatuses(map)
+      })
+      .catch(() => {
+        // Silently ignore - indicators just won't show
+      })
+    return () => { cancelled = true }
+  }, [])
+
   usePageTitle('Digital Resources', `Access free digital resources including ebooks, databases, and online learning tools at ${branding.library_short_name}.`)
   const { t } = useTranslation()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
+  const [faqSearch, setFaqSearch] = useState('')
   const useCaseGuide = useMemo(() => [
     { need: t('digitalResources.useCaseGuide.sharedEbookLending'), service: 'MetisLibrary', note: t('digitalResources.useCaseGuide.multiLibraryIndieCatalog') },
     { need: t('digitalResources.useCaseGuide.musicToKeep'), service: 'Freegal Music', note: t('digitalResources.useCaseGuide.fiveDownloadsWeekYoursForever') },
@@ -283,52 +358,77 @@ export default function DigitalResourcesPage(): React.ReactElement {
     { need: t('digitalResources.useCaseGuide.productReviews'), service: 'Consumer Reports', note: t('digitalResources.useCaseGuide.unbiasedTesting') },
   ], [t])
 
+  const faqGroupOrder = [
+    t('digitalResources.faqGroupGettingStarted'),
+    t('digitalResources.faqGroupPrivacyData'),
+    t('digitalResources.faqGroupAboutServices'),
+  ]
+
   const faqs = useMemo(() => [
     {
       question: t('digitalResources.faq.q1'),
       answer: t('digitalResources.faq.a1'),
-    },
-    {
-      question: t('digitalResources.faq.q2'),
-      answer: t('digitalResources.faq.a2'),
+      group: t('digitalResources.faqGroupGettingStarted'),
     },
     {
       question: t('digitalResources.faq.q3'),
       answer: t('digitalResources.faq.a3'),
+      group: t('digitalResources.faqGroupGettingStarted'),
     },
     {
-      question: t('digitalResources.faq.q4'),
-      answer: t('digitalResources.faq.a4'),
+      question: t('digitalResources.faq.q10'),
+      answer: t('digitalResources.faq.a10'),
+      group: t('digitalResources.faqGroupGettingStarted'),
+    },
+    {
+      question: t('digitalResources.faq.q8'),
+      answer: t('digitalResources.faq.a8'),
+      group: t('digitalResources.faqGroupGettingStarted'),
     },
     {
       question: t('digitalResources.faq.q5'),
       answer: t('digitalResources.faq.a5'),
       linkText: t('digitalResources.faq.a5LinkText'),
       linkHref: '/about/ai-policy',
+      group: t('digitalResources.faqGroupPrivacyData'),
     },
     {
       question: t('digitalResources.faq.q6'),
       answer: t('digitalResources.faq.a6'),
+      group: t('digitalResources.faqGroupPrivacyData'),
+    },
+    {
+      question: t('digitalResources.faq.q2'),
+      answer: t('digitalResources.faq.a2'),
+      group: t('digitalResources.faqGroupAboutServices'),
+    },
+    {
+      question: t('digitalResources.faq.q4'),
+      answer: t('digitalResources.faq.a4'),
+      group: t('digitalResources.faqGroupAboutServices'),
     },
     {
       question: t('digitalResources.faq.q7'),
       answer: t('digitalResources.faq.a7'),
-    },
-    {
-      question: t('digitalResources.faq.q8'),
-      answer: t('digitalResources.faq.a8'),
+      group: t('digitalResources.faqGroupAboutServices'),
     },
     {
       question: t('digitalResources.faq.q9'),
       answer: t('digitalResources.faq.a9'),
       linkText: t('digitalResources.faq.a9LinkText'),
       linkHref: '/about/digital-transition',
-    },
-    {
-      question: t('digitalResources.faq.q10'),
-      answer: t('digitalResources.faq.a10'),
+      group: t('digitalResources.faqGroupAboutServices'),
     },
   ], [t])
+
+  const filteredFaqs = useMemo(() => {
+    if (!faqSearch.trim()) return faqs
+    const query = faqSearch.toLowerCase()
+    return faqs.filter(faq =>
+      faq.question.toLowerCase().includes(query) ||
+      faq.answer.toLowerCase().includes(query)
+    )
+  }, [faqs, faqSearch])
 
   const startHereResources: Resource[] = useMemo(() => [
     {
@@ -562,6 +662,9 @@ export default function DigitalResourcesPage(): React.ReactElement {
       icon={Monitor}
     >
 
+      {/* Patron digital activity summary - visible to logged-in users */}
+      <DigitalActivityPanel />
+
       {/* Use-case guide - replaces the old single-option decision helper */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 text-center">
@@ -609,6 +712,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               resource={resource}
               expanded={expandedItems.has(resource.name)}
               onToggle={() => toggleItem(resource.name)}
+              serviceStatus={serviceStatuses.get(resource.name)}
             />
           ))}
         </div>
@@ -632,6 +736,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               resource={resource}
               expanded={expandedItems.has(resource.name)}
               onToggle={() => toggleItem(resource.name)}
+              serviceStatus={serviceStatuses.get(resource.name)}
             />
           ))}
         </div>
@@ -705,36 +810,72 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Honest Answers */}
-      <section aria-labelledby="faq-heading" className="text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 id="faq-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            {t('digitalResources.faqHeading')}
-          </h2>
+      <section aria-labelledby="faq-heading">
+        <div className="text-center mb-6">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <h2 id="faq-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              {t('digitalResources.faqHeading')}
+            </h2>
+          </div>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            {t('digitalResources.faqSubheading')}
+          </p>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-          {t('digitalResources.faqSubheading')}
-        </p>
-        <div className="grid md:grid-cols-2 gap-4">
-          {faqs.map(faq => (
-            <div key={faq.question} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 text-left">
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                {faq.question}
-              </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                {faq.answer}
-                {'linkHref' in faq && faq.linkHref && (
-                  <>
-                    {' '}
-                    <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium" aria-label={'linkText' in faq && faq.linkText ? undefined : `Learn more about ${faq.question}`}>
-                      {'linkText' in faq && faq.linkText ? faq.linkText : t('digitalResources.learnMore')} &rarr;
-                    </Link>
-                  </>
-                )}
-              </p>
-            </div>
-          ))}
+
+        {/* FAQ search */}
+        <div className="relative max-w-md mx-auto mb-8">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+          <input
+            type="text"
+            value={faqSearch}
+            onChange={e => setFaqSearch(e.target.value)}
+            placeholder={t('digitalResources.faqSearchPlaceholder')}
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          />
         </div>
+
+        {filteredFaqs.length === 0 ? (
+          <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+            {t('digitalResources.faqNoResults')}
+          </p>
+        ) : (
+          <div className="space-y-8">
+            {faqGroupOrder
+              .filter(group => filteredFaqs.some(faq => faq.group === group))
+              .map(group => (
+              <div key={group}>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  {group}
+                </h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {filteredFaqs.filter(faq => faq.group === group).map(faq => (
+                    <div
+                      key={faq.question}
+                      id={`faq-${sanitizeId(faq.question)}`}
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 text-left"
+                    >
+                      <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                        {faq.question}
+                      </h4>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        {faq.answer}
+                        {'linkHref' in faq && faq.linkHref && (
+                          <>
+                            {' '}
+                            <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium" aria-label={'linkText' in faq && faq.linkText ? undefined : `Learn more about ${faq.question}`}>
+                              {'linkText' in faq && faq.linkText ? faq.linkText : t('digitalResources.learnMore')} &rarr;
+                            </Link>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Need help? */}

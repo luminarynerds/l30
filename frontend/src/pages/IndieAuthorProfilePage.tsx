@@ -29,13 +29,13 @@ import toast from 'react-hot-toast'
 import { ShareButton } from '@/components/ShareButton'
 import { clsx } from '@/utils/helpers'
 import { formatGenre } from '@/utils/format-utils'
+import { getRatingInfo } from '@/utils/content-ratings'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   getPublicAuthorDetail,
   getPublicAuthorBooks,
   getAuthorEmbedUrl,
   type BookCard,
-  type ContentRating,
 } from '@/api/indie-catalog-api'
 import {
   followAuthor,
@@ -57,28 +57,8 @@ function isSafeUrl(url: string): boolean {
   }
 }
 
-const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
-  g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  pg: { label: 'PG', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80' },
-  pg13: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  t: { label: 'Teen', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
-  m: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  r: { label: 'Restricted', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  nc17: { label: 'NC-17', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
-  e: { label: 'Everyone', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  e10: { label: 'Everyone 10+', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  teen: { label: 'Teen', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  mature: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  ao: { label: 'Adults Only', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
-  explicit: { label: 'Explicit', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
-  clean: { label: 'Clean', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  unrated: { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
-  not_rated: { label: 'Not Rated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
-}
-
 function BookCard({ book }: { book: BookCard }): React.ReactElement {
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
+  const ratingInfo = getRatingInfo(book.content_rating)
   const isAvailable = book.available_copies > 0
 
   return (

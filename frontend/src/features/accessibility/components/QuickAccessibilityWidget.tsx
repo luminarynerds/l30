@@ -23,6 +23,7 @@ import {
   Settings,
   ChevronUp,
   Monitor,
+  Keyboard,
 } from 'lucide-react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { t } from '@/i18n'
@@ -92,6 +93,16 @@ function QuickToggle({
   );
 }
 
+const SHORTCUT_LIST = [
+  { keys: 'Alt+Shift+T', action: 'Cycle theme' },
+  { keys: 'Alt+Shift+C', action: 'Toggle high contrast' },
+  { keys: 'Alt+Shift+F', action: 'Toggle focus mode' },
+  { keys: 'Alt+Shift+D', action: 'Toggle dyslexia font' },
+  { keys: 'Alt+Shift+M', action: 'Toggle reduce motion' },
+  { keys: 'Alt+Shift+R', action: 'Toggle reading guide' },
+  { keys: 'Alt+Shift+A', action: 'Open/close widget' },
+] as const;
+
 interface QuickAccessibilityWidgetProps {
   /** Position of the widget */
   position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
@@ -106,7 +117,10 @@ export function QuickAccessibilityWidget({
   const { settings, updateSetting } = useUnifiedAccessibility();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const widgetRef = useRef<HTMLDivElement>(null);
+  const announcementTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   // Position classes
   const positionClasses = {
@@ -116,17 +130,109 @@ export function QuickAccessibilityWidget({
     'top-left': 'top-4 left-4',
   };
 
-  // Close on escape
+  const announce = useCallback((message: string) => {
+    if (announcementTimerRef.current) {
+      clearTimeout(announcementTimerRef.current);
+    }
+    setAnnouncement(message);
+    announcementTimerRef.current = setTimeout(() => setAnnouncement(''), 3000);
+  }, []);
+
+  // Clean up announcement timer on unmount
+  useEffect(() => {
+    return () => {
+      if (announcementTimerRef.current) {
+        clearTimeout(announcementTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Toggle functions
+  const toggleTheme = useCallback(() => {
+    const themes = ['light', 'dark', 'high-contrast', 'system'] as const;
+    const currentIndex = themes.indexOf(settings.theme);
+    const nextIndex = (currentIndex + 1) % themes.length;
+    const next = themes[nextIndex]!;
+    updateSetting('theme', next);
+    return next;
+  }, [settings.theme, updateSetting]);
+
+  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Escape closes the widget
       if (e.key === 'Escape' && isOpen) {
         setIsOpen(false);
+        return;
+      }
+
+      // ? toggles shortcut reference when widget is open
+      if (e.key === '?' && isOpen && !isMinimized) {
+        const target = e.target as HTMLElement;
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+        e.preventDefault();
+        setShowShortcuts((prev) => !prev);
+        return;
+      }
+
+      // Alt+Shift shortcuts
+      if (e.altKey && e.shiftKey) {
+        const key = e.key.toUpperCase();
+
+        switch (key) {
+          case 'T': {
+            e.preventDefault();
+            const next = toggleTheme();
+            announce(`Theme changed to ${next}`);
+            break;
+          }
+          case 'C': {
+            e.preventDefault();
+            const next = !settings.highContrast;
+            updateSetting('highContrast', next);
+            announce(`High contrast ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'F': {
+            e.preventDefault();
+            const next = !settings.focusMode;
+            updateSetting('focusMode', next);
+            announce(`Focus mode ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'D': {
+            e.preventDefault();
+            const next = !settings.dyslexiaFont;
+            updateSetting('dyslexiaFont', next);
+            announce(`Dyslexia font ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'M': {
+            e.preventDefault();
+            const next = !settings.reduceMotion;
+            updateSetting('reduceMotion', next);
+            announce(`Reduce motion ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'R': {
+            e.preventDefault();
+            const next = !settings.lineFocusGuide;
+            updateSetting('lineFocusGuide', next);
+            announce(`Reading guide ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'A': {
+            e.preventDefault();
+            setIsOpen((prev) => !prev);
+            break;
+          }
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, isMinimized, settings, toggleTheme, updateSetting, announce]);
 
   // Close on click outside
   useEffect(() => {
@@ -141,14 +247,6 @@ export function QuickAccessibilityWidget({
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
   }, [isOpen]);
-
-  // Toggle functions
-  const toggleTheme = useCallback(() => {
-    const themes = ['light', 'dark', 'high-contrast', 'system'] as const;
-    const currentIndex = themes.indexOf(settings.theme);
-    const nextIndex = (currentIndex + 1) % themes.length;
-    updateSetting('theme', themes[nextIndex]!);
-  }, [settings.theme, updateSetting]);
 
   const getThemeIcon = () => {
     switch (settings.theme) {
@@ -169,11 +267,16 @@ export function QuickAccessibilityWidget({
       ref={widgetRef}
       className={`fixed ${positionClasses[settings.quickSettingsPosition || position]} z-[9980]`}
     >
+      {/* Screen reader announcements */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </div>
+
       {/* Floating button when closed */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-lg transition-all"
+          className={`p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-lg ${settings.reduceMotion ? '' : 'transition-all'}`}
           aria-label={t('aria.accessibility.openAccessibilityQuickSettings')}
           aria-expanded={isOpen}
         >
@@ -241,7 +344,10 @@ export function QuickAccessibilityWidget({
               <div className="p-2 space-y-1 max-h-[calc(70vh-8rem)] lg:max-h-96 overflow-y-auto">
                 {/* Theme toggle */}
                 <button
-                  onClick={toggleTheme}
+                  onClick={() => {
+                    const next = toggleTheme();
+                    announce(`Theme changed to ${next}`);
+                  }}
                   className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
                 >
                   <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
@@ -335,6 +441,24 @@ export function QuickAccessibilityWidget({
                     <span className="font-medium text-sm">All Settings</span>
                   </button>
                 )}
+              </div>
+            )}
+
+            {/* Keyboard shortcut reference */}
+            {!isMinimized && showShortcuts && (
+              <div className="px-3 py-2 border-t border-lsc-border dark:border-earth-700">
+                <div className="flex items-center gap-2 mb-2">
+                  <Keyboard className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+                  <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">Keyboard Shortcuts</span>
+                </div>
+                <div className="space-y-1">
+                  {SHORTCUT_LIST.map(({ keys, action }) => (
+                    <div key={keys} className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span>{action}</span>
+                      <kbd className="px-1.5 py-0.5 bg-earth-200 dark:bg-earth-700 rounded font-mono text-[10px]">{keys}</kbd>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

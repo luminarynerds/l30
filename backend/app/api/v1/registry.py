@@ -152,6 +152,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     nudges = _lazy_import("app.api.v1.nudges")
     app.include_router(nudges.router, prefix="/api/v1")
 
+    # --- Accessibility analytics (no toggle) ---
+    a11y_analytics = _lazy_import("app.api.v1.accessibility_analytics")
+    app.include_router(a11y_analytics.router, prefix="/api/v1")
+
     # --- Events ---
     events = _lazy_import('app.api.v1.events')
     app.include_router(events.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
@@ -342,8 +346,12 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # --- Digital access ---
     database_subscriptions = _lazy_import('app.api.v1.database_subscriptions')
     app.include_router(database_subscriptions.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
+    digital_activity = _lazy_import('app.api.v1.digital_activity')
+    app.include_router(digital_activity.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
     stanza_import = _lazy_import('app.api.v1.stanza_import')
     app.include_router(stanza_import.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
+    digital_resource_status = _lazy_import("app.api.v1.digital_resource_status")
+    app.include_router(digital_resource_status.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
 
     # --- Home delivery ---
     delivery_requests = _lazy_import('app.api.v1.delivery_requests')

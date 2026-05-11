@@ -86,6 +86,16 @@ export const THEMES = ['light', 'dark', 'high-contrast', 'system'] as const;
 export type Theme = typeof THEMES[number];
 
 /**
+ * Auto theme schedule options for time-based theme switching
+ */
+export const AUTO_THEME_SCHEDULES = ['system', 'solar', 'custom'] as const;
+
+/**
+ * Auto theme schedule type - how to determine dark/light when theme is system
+ */
+export type AutoThemeSchedule = typeof AUTO_THEME_SCHEDULES[number];
+
+/**
  * Color blind mode options for visual accessibility
  */
 export const COLOR_BLIND_MODES = [
@@ -139,6 +149,21 @@ export const READING_TOOLS = ['none', 'mask', 'guide', 'both'] as const;
  * Reading tool type - which reading assistance to use
  */
 export type ReadingTool = typeof READING_TOOLS[number];
+
+// ============================================================================
+// Profile Types
+// ============================================================================
+
+/**
+ * Named accessibility profile for saving/loading sets of settings
+ */
+export interface AccessibilityProfile {
+  id: string;
+  name: string;
+  icon?: string; // lucide icon name
+  settings: Partial<AccessibilitySettings>;
+  createdAt: string;
+}
 
 // ============================================================================
 // Main Settings Interface
@@ -199,6 +224,15 @@ export interface AccessibilitySettings {
 
   /** Color theme (light/dark/high-contrast) */
   theme: Theme;
+
+  /** Auto theme schedule mode (system/solar/custom) */
+  autoThemeSchedule: AutoThemeSchedule;
+
+  /** Hour (0-23) when dark theme starts for custom schedule */
+  autoThemeDarkStart: number;
+
+  /** Hour (0-23) when light theme starts for custom schedule */
+  autoThemeLightStart: number;
 
   /** Disable animations and transitions */
   reduceMotion: boolean;
@@ -432,6 +466,16 @@ export interface AccessibilitySettings {
   sessionTimeWarningMinutes: number;
 
   // ========================================
+  // Profiles
+  // ========================================
+
+  /** Built-in accessibility profiles */
+  builtInProfiles: AccessibilityProfile[];
+
+  /** User-saved accessibility profiles */
+  savedProfiles: AccessibilityProfile[];
+
+  // ========================================
   // Sensory Settings
   // ========================================
 
@@ -651,6 +695,13 @@ export function isSettingKey(value: unknown): value is SettingKey {
     // Session awareness
     'showSessionTime',
     'sessionTimeWarningMinutes',
+    // Auto theme schedule
+    'autoThemeSchedule',
+    'autoThemeDarkStart',
+    'autoThemeLightStart',
+    // Profiles
+    'builtInProfiles',
+    'savedProfiles',
   ];
 
   return validKeys.includes(value as SettingKey);
@@ -668,4 +719,11 @@ export function isFocusRingColor(value: unknown): value is FocusRingColor {
  */
 export function isReadingTool(value: unknown): value is ReadingTool {
   return typeof value === 'string' && READING_TOOLS.includes(value as ReadingTool);
+}
+
+/**
+ * Type guard to check if a value is a valid AutoThemeSchedule
+ */
+export function isAutoThemeSchedule(value: unknown): value is AutoThemeSchedule {
+  return typeof value === 'string' && AUTO_THEME_SCHEDULES.includes(value as AutoThemeSchedule);
 }

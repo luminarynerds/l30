@@ -63,3 +63,6 @@ export { default as usePlainLanguageDefault } from './usePlainLanguage';
 // Neurodivergent-first component hooks
 export { useReadingRuler } from '../components/ReadingRuler';
 export { useBlinders } from '../components/BlindersOverlay';
+
+// Accessibility analytics
+export { useAccessibilityAnalytics } from './useAccessibilityAnalytics';

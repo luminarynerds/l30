@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { BookOpen, Clock, Download, RefreshCw, RotateCcw, Loader2, ExternalLink, Star, MessageSquare, History } from 'lucide-react'
@@ -13,6 +13,7 @@ import { generateSlug, getBorrowHistory } from '@/api/indie-catalog-api'
 import type { HistoryBorrow } from '@/api/indie-catalog-api'
 import { useTranslation} from '@/i18n'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface ActiveBorrow {
   id: number
@@ -34,6 +35,12 @@ type Tab = 'active' | 'history'
 
 export default function IndieMyBorrowsPage() {
   const { t } = useTranslation()
+  const branding = useBranding()
+
+  useEffect(() => {
+    document.title = 'My Indie Books | Borrowing'
+    return () => { document.title = branding.library_name }
+  }, [branding.library_name])
   const [now] = useState(() => Date.now())
   const [tab, setTab] = useState<Tab>('active')
   const [historyPage, setHistoryPage] = useState(1)
@@ -156,7 +163,7 @@ export default function IndieMyBorrowsPage() {
                 const urgent = days >= 0 && days <= 2
 
                 return (
-                  <div key={b.id} className="flex gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
+                  <div key={b.id} className="flex flex-wrap gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
                     {b.ebook_cover_url ? (
                       <img
                         src={b.ebook_cover_url}
