@@ -32,10 +32,13 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
             </div>
             <div className="space-y-2 text-sm">
               {provider.phone && (
-                <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                <a
+                  href={`tel:${provider.phone.replace(/[^\d+]/g, '')}`}
+                  className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                >
                   <Phone aria-hidden="true" className="w-4 h-4" />
                   {provider.phone}
-                </p>
+                </a>
               )}
               {provider.city && (
                 <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
