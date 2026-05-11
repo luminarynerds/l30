@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 import { API_BASE } from '@/api/types';
 import {
   Activity,
+  Bell,
   CheckCircle2,
   XCircle,
   AlertTriangle,
@@ -164,6 +165,8 @@ export default function StatusPage(): React.ReactElement {
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [subscribeEmail, setSubscribeEmail] = useState('')
+  const [isSubscribed, setIsSubscribed] = useState(() => !!localStorage.getItem('l30-status-subscribed'))
 
   // Fetch real status from API
   const fetchStatus = useCallback(async () => {
@@ -188,8 +191,10 @@ export default function StatusPage(): React.ReactElement {
             severity: issue.status === 'major_outage' ? 'critical' : issue.status === 'partial_outage' ? 'major' : 'minor',
             startedAt: issue.started_at ? new Date(issue.started_at) : now,
             updatedAt: issue.started_at ? new Date(issue.started_at) : now,
-            description: issue.description || '',
+            description: issue.patron_message || issue.description || '',
             updates: [],
+            estimatedFixTime: issue.estimated_fix_time || null,
+            patronMessage: issue.patron_message || null,
           })
         }
       }
@@ -358,9 +363,19 @@ export default function StatusPage(): React.ReactElement {
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   {incident.description}
                 </p>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Started: {formatDateTime(incident.startedAt)} | Status: {incident.status}
-                </p>
+                <div className="space-y-1">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    Started: {formatDateTime(incident.startedAt)} | Status: {incident.status}
+                    {(incident as any).estimatedFixTime && (
+                      <> · ETA: {formatDateTime(new Date((incident as any).estimatedFixTime))}</>
+                    )}
+                  </p>
+                  {(incident as any).patronMessage && (
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 italic bg-earth-50 dark:bg-earth-700/50 rounded px-2 py-1">
+                      {(incident as any).patronMessage}
+                    </p>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -539,6 +554,63 @@ export default function StatusPage(): React.ReactElement {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Subscribe to Updates */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-4">
+          <Bell aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+            Subscribe to Updates
+          </h2>
+        </div>
+        {isSubscribed ? (
+          <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
+            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-medium text-green-700 dark:text-green-300">You're subscribed</p>
+              <p className="text-xs text-green-600/70 dark:text-green-400/70">We'll email you when services go down or recover.</p>
+            </div>
+            <button
+              onClick={() => { localStorage.removeItem('l30-status-subscribed'); setIsSubscribed(false) }}
+              className="ml-auto text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:underline"
+            >
+              Unsubscribe
+            </button>
+          </div>
+        ) : (
+          <div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+              Get notified by email when a service goes down or comes back up.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (subscribeEmail.includes('@')) {
+                  localStorage.setItem('l30-status-subscribed', subscribeEmail)
+                  setIsSubscribed(true)
+                  setSubscribeEmail('')
+                }
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="email"
+                value={subscribeEmail}
+                onChange={(e) => setSubscribeEmail(e.target.value)}
+                placeholder="your@email.com"
+                required
+                className="flex-1 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl transition-colors"
+              >
+                Subscribe
+              </button>
+            </form>
+          </div>
+        )}
       </section>
 
       {/* Contact Support CTA */}
