@@ -36,7 +36,7 @@ function SessionStatusBadge({ status }: { status: ChildcareSessionStatus }) {
   const colors: Record<ChildcareSessionStatus, string> = {
     available: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     full: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-    in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    in_progress: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
     completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
     cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   }

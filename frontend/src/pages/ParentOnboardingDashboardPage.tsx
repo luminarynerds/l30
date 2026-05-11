@@ -56,11 +56,11 @@ function StatusBadge({ status }: { status: string }) {
   const base = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium'
   const colors: Record<string, string> = {
     scheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    in_progress: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
     completed: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     no_show: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
-    confirmed: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    confirmed: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
     rescheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   }
   return (
@@ -151,7 +151,7 @@ export default function ParentOnboardingDashboardPage() {
         <StatCard
           label={t('Upcoming Sessions')}
           value={dashboard.upcoming_sessions}
-          icon={<Calendar className="w-5 h-5 text-blue-500" />}
+          icon={<Calendar className="w-5 h-5 text-status-info-500" />}
         />
         <StatCard
           label={t('Overdue Check-ins')}

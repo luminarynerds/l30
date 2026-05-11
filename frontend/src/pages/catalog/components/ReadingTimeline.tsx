@@ -19,7 +19,7 @@ interface MyActivityResponse {
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof BookOpen; color: string }> = {
-  checkout: { icon: BookOpen, color: 'text-blue-500 dark:text-blue-400' },
+  checkout: { icon: BookOpen, color: 'text-status-info-500 dark:text-status-info-400' },
   return: { icon: RotateCcw, color: 'text-status-success-600 dark:text-status-success-400' },
   rated: { icon: Star, color: 'text-lsc-rose dark:text-lsc-rose-light' },
   shelf: { icon: Bookmark, color: 'text-category-500 dark:text-category-400' },

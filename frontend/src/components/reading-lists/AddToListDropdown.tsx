@@ -146,7 +146,7 @@ export function AddToListDropdown({ catalogItemId, className }: AddToListDropdow
           'flex items-center justify-center w-9 h-9 rounded-lg transition-all',
           'backdrop-blur-sm bg-black/30 hover:bg-black/50',
           'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1',
-          isInAnyList && 'text-blue-400',
+          isInAnyList && 'text-status-info-400',
           !isInAnyList && 'text-white/90 hover:text-white',
         )}
       >
@@ -182,7 +182,7 @@ export function AddToListDropdown({ catalogItemId, className }: AddToListDropdow
                 )}
               >
                 <span className="w-4 h-4 flex-shrink-0 flex items-center justify-center">
-                  {isInList && <Check className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />}
+                  {isInList && <Check className="w-4 h-4 text-status-info-600 dark:text-status-info-400" aria-hidden="true" />}
                 </span>
                 <span className="flex-1 truncate">{list.name}</span>
                 <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 tabular-nums">
@@ -214,7 +214,7 @@ export function AddToListDropdown({ catalogItemId, className }: AddToListDropdow
                 <button
                   onClick={handleCreateSubmit}
                   disabled={!newListName.trim()}
-                  className="p-1 text-blue-600 dark:text-blue-400 disabled:opacity-30"
+                  className="p-1 text-status-info-600 dark:text-status-info-400 disabled:opacity-30"
                   aria-label="Create list"
                 >
                   <Check className="w-4 h-4" aria-hidden="true" />
@@ -232,7 +232,7 @@ export function AddToListDropdown({ catalogItemId, className }: AddToListDropdow
                 onClick={handleNewListClick}
                 className={clsx(
                   'w-full flex items-center gap-2 px-4 py-2 text-sm transition-colors',
-                  'text-blue-600 dark:text-blue-400',
+                  'text-status-info-600 dark:text-status-info-400',
                   'hover:bg-lsc-cream/50 dark:hover:bg-lsc-cream/5',
                 )}
               >

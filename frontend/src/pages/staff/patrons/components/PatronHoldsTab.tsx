@@ -44,7 +44,7 @@ const holdStatusConfig: Record<HoldDisplayStatus, {
   pending: {
     label: "Pending",
     icon: Clock,
-    badgeClass: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+    badgeClass: "bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-300",
   },
   "in-transit": {
     label: "In Transit",
@@ -109,8 +109,8 @@ export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivat
           </span>
         )}
         {pendingCount > 0 && (
-          <span className="flex items-center gap-1 text-blue-600 dark:text-blue-400">
-            <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" aria-hidden="true" />
+          <span className="flex items-center gap-1 text-status-info-600 dark:text-status-info-400">
+            <span className="w-2 h-2 rounded-full bg-status-info-500 inline-block" aria-hidden="true" />
             {pendingCount} pending
           </span>
         )}

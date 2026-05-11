@@ -130,14 +130,14 @@ export default function StreamingPage() {
                 onClick={() => setActiveTab(tab.id as TabType)}
                 className={`flex items-center gap-2 py-4 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-blue-600 text-blue-600'
+                    ? 'border-status-info-600 text-status-info-600'
                     : 'border-transparent text-earth-600 hover:text-lsc-dark dark:text-lsc-cream dark:hover:text-earth-100'
                 }`}
               >
                 <tab.icon className="w-4 h-4" />
                 {tab.label}
                 {tab.id === 'checkouts' && dashboard && dashboard.total_active_checkouts > 0 && (
-                  <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs px-2 py-0.5 rounded-full">
+                  <span className="bg-status-info-100 dark:bg-status-info-900/30 text-status-info-800 dark:text-status-info-300 text-xs px-2 py-0.5 rounded-full">
                     {dashboard.total_active_checkouts}
                   </span>
                 )}
@@ -242,7 +242,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('streaming.searchMoviesAudiobooksMusic')}
                 aria-describedby={searchHelpTextId}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-status-info-500"
               />
             </div>
             <div>
@@ -253,7 +253,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 id={contentTypeFilterId}
                 value={contentTypeFilter}
                 onChange={(e) => setContentTypeFilter(e.target.value as StreamingContentType | '')}
-                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-status-info-500"
               >
                 <option value="">All Types</option>
                 <option value="movie">Movies</option>
@@ -272,7 +272,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 id={serviceFilterId}
                 value={serviceFilter}
                 onChange={(e) => setServiceFilter(e.target.value as StreamingService | '')}
-                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-status-info-500"
               >
                 <option value="">All Services</option>
                 <option value="palace">Palace Project</option>
@@ -281,7 +281,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
             <button
               type="submit"
               disabled={loading || !query.trim()}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
+              className="px-6 py-2 bg-status-info-600 text-white rounded-lg hover:bg-status-info-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
             >
               {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
               Search
@@ -297,7 +297,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 setContentTypeFilter('')
                 setServiceFilter('')
               }}
-              className="text-sm text-blue-700 dark:text-blue-300 hover:text-blue-800 underline underline-offset-2"
+              className="text-sm text-status-info-700 dark:text-status-info-300 hover:text-status-info-800 underline underline-offset-2"
             >
               Clear filters
             </button>
@@ -343,7 +343,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                         className={`text-xs px-2 py-1 rounded-full font-medium ${
                           item.service_name === 'palace'
                             ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300'
-                            : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+                            : 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-700 dark:text-status-info-300'
                         }`}
                       >
                         {item.service_name ? formatServiceName(item.service_name as StreamingService) : ''}
@@ -453,7 +453,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 <button
                   onClick={() => handleCheckout(selectedItem)}
                   disabled={checkingOut || !selectedItem.is_available}
-                  className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-status-info-600 text-white rounded-lg hover:bg-status-info-700 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {checkingOut ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -569,7 +569,7 @@ function CheckoutsTab({
                         href={checkout.web_deep_link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 text-sm"
+                        className="px-4 py-2 bg-status-info-600 text-white rounded-lg hover:bg-status-info-700 flex items-center gap-2 text-sm"
                       >
                         <Globe className="w-4 h-4" />
                         Watch
@@ -661,12 +661,12 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                      service.service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                      service.service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-status-info-100 dark:bg-status-info-900/30'
                     }`}
                   >
                     <Play
                       className={`w-6 h-6 ${
-                        service.service === 'palace' ? 'text-status-success-600' : 'text-blue-600'
+                        service.service === 'palace' ? 'text-status-success-600' : 'text-status-info-600'
                       }`}
                     />
                   </div>

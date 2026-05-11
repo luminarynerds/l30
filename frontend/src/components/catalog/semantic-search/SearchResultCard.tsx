@@ -35,7 +35,7 @@ export function ConfidenceBadge({ confidence }: { confidence: string }) {
 export function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
     semantic: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
-    keyword: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    keyword: 'bg-status-info-100 text-status-info-700 dark:bg-status-info-900/30 dark:text-status-info-300',
     both: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
   }
   return (

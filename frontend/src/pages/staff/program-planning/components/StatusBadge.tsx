@@ -12,7 +12,7 @@ function StatusBadge({ status, colorMap }: { status: string; colorMap?: Record<s
     pending: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
     requested: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
     needed: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
-    ordered: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200',
+    ordered: 'bg-status-info-100 text-status-info-700 dark:bg-status-info-900 dark:text-status-info-200',
     declined: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200',
     no_show: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200',
     overdue: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200',

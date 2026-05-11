@@ -38,7 +38,7 @@ function StatusBadge({ status }: { status: string }) {
   const base = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium'
   const colors: Record<string, string> = {
     scheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    in_progress: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
     completed: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     no_show: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
@@ -448,7 +448,7 @@ export default function ParentOnboardingSessionPage() {
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('Referrals Made')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {session.referrals_made.map((r, i) => (
-                  <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
+                  <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-status-info-50 dark:bg-status-info-900/20 text-status-info-700 dark:text-status-info-300">
                     {r}
                   </span>
                 ))}

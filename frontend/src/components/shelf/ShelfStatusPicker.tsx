@@ -10,7 +10,7 @@ import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const STATUS_OPTIONS: { key: ShelfStatus; label: string; icon: typeof Clock; color: string }[] = [
-  { key: 'want_to_read', label: 'Want to Read', icon: Clock, color: 'text-blue-500 dark:text-blue-400' },
+  { key: 'want_to_read', label: 'Want to Read', icon: Clock, color: 'text-status-info-500 dark:text-status-info-400' },
   { key: 'currently_reading', label: 'Currently Reading', icon: BookOpen, color: 'text-status-success-500 dark:text-status-success-400' },
   { key: 'on_hold', label: 'On Hold', icon: Pause, color: 'text-status-warning-500 dark:text-status-warning-400' },
   { key: 'finished', label: 'Finished', icon: CheckCircle, color: 'text-lsc-dark/70 dark:text-lsc-cream/70' },

@@ -152,7 +152,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
 
             <button
               onClick={goToToday}
-              className="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-status-info-600 dark:text-status-info-400 hover:bg-status-info-50 dark:hover:bg-status-info-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               Today
             </button>
@@ -194,7 +194,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
 
         <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-blue-50 dark:bg-blue-900/20 ring-2 ring-blue-500 rounded" />
+            <div className="w-4 h-4 bg-status-info-50 dark:bg-status-info-900/20 ring-2 ring-blue-500 rounded" />
             <span>Today</span>
           </div>
           <div className="flex items-center gap-2">

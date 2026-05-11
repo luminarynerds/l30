@@ -96,10 +96,10 @@
 }
 
 /* Enhanced color adjustments for tritanopia */
-.theme-tritanopia .text-blue-500,
-.theme-tritanopia .text-blue-600,
-.theme-tritanopia .bg-blue-500,
-.theme-tritanopia .bg-blue-600 {
+.theme-tritanopia .text-status-info-500,
+.theme-tritanopia .text-status-info-600,
+.theme-tritanopia .bg-status-info-500,
+.theme-tritanopia .bg-status-info-600 {
   /* Shift blue to cyan for visibility */
   filter: hue-rotate(-30deg);
 }
@@ -171,8 +171,8 @@
 }
 
 .theme-achromatopsia .status-info,
-.theme-achromatopsia .bg-blue-500,
-.theme-achromatopsia .bg-blue-600 {
+.theme-achromatopsia .bg-status-info-500,
+.theme-achromatopsia .bg-status-info-600 {
   background-image: repeating-linear-gradient(
     90deg,
     transparent,

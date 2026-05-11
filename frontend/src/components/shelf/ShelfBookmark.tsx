@@ -19,7 +19,7 @@ import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 /** Fill color by shelf status. */
 const STATUS_FILL: Record<ShelfStatus, string> = {
   currently_reading: 'text-status-success-500 dark:text-status-success-400',
-  want_to_read: 'text-blue-500 dark:text-blue-400',
+  want_to_read: 'text-status-info-500 dark:text-status-info-400',
   on_hold: 'text-status-warning-500 dark:text-status-warning-400',
   finished: 'text-lsc-dark/70 dark:text-lsc-cream/70',
   did_not_finish: 'text-lsc-dark/70 dark:text-lsc-cream/70',

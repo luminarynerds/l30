@@ -42,10 +42,10 @@ const errorConfig: Record<CheckoutErrorType, {
   },
   hold_conflict: {
     icon: Info,
-    bg: "bg-blue-50 dark:bg-blue-900/20",
-    border: "border-blue-300 dark:border-blue-700",
-    text: "text-blue-800 dark:text-blue-200",
-    iconColor: "text-blue-600 dark:text-blue-400",
+    bg: "bg-status-info-50 dark:bg-status-info-900/20",
+    border: "border-status-info-300 dark:border-status-info-700",
+    text: "text-status-info-800 dark:text-status-info-200",
+    iconColor: "text-status-info-600 dark:text-status-info-400",
   },
   patron_issue: {
     icon: AlertCircle,

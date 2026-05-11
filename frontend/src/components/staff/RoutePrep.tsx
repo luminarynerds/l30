@@ -70,10 +70,10 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
 
   if (status === 'returned') {
     return (
-      <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 p-4">
+      <div className="rounded-lg border border-status-info-200 dark:border-status-info-800 bg-status-info-50 dark:bg-status-info-900/20 p-4">
         <div className="flex items-center gap-2">
-          <Loader2 className="w-5 h-5 text-blue-600 dark:text-blue-400 animate-spin" />
-          <span className="font-semibold text-blue-900 dark:text-blue-200">
+          <Loader2 className="w-5 h-5 text-status-info-600 dark:text-status-info-400 animate-spin" />
+          <span className="font-semibold text-status-info-900 dark:text-status-info-200">
             Syncing {syncedOperations} operations...
           </span>
         </div>

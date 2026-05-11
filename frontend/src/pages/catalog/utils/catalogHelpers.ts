@@ -119,7 +119,7 @@ export const ITEM_TYPE_COLORS: Record<string, string> = {
 export const DOT_COLORS = {
   green: 'bg-status-success-600 dark:bg-status-success-400',
   amber: 'bg-status-warning-500 dark:bg-status-warning-400',
-  blue: 'bg-blue-500 dark:bg-blue-400',
+  blue: 'bg-status-info-500 dark:bg-status-info-400',
 } as const
 
 // ---------------------------------------------------------------------------

@@ -39,7 +39,7 @@ const EMPLOYMENT_TYPES: { value: EmploymentType; label: string }[] = [
 
 const EMPLOYMENT_BADGE_COLORS: Record<EmploymentType, string> = {
   full_time: 'bg-lsc-green text-white',
-  part_time: 'bg-blue-500 text-white',
+  part_time: 'bg-status-info-500 text-white',
   temporary: 'bg-status-warning-500 text-white',
   seasonal: 'bg-category-500 text-white',
 }

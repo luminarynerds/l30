@@ -295,8 +295,8 @@ export default function GutenbergPage(): React.ReactElement {
             </div>
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-status-warning-200 dark:border-status-warning-800/40">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
-                <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-xl bg-status-info-50 dark:bg-status-info-900/30 flex items-center justify-center mb-3">
+                <ShieldCheck className="w-5 h-5 text-status-info-600 dark:text-status-info-400" aria-hidden="true" />
               </div>
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('gutenberg.stewardsOfYourTaxDollars')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

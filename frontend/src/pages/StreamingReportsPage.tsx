@@ -180,7 +180,7 @@ export default function StreamingReportsPage() {
               {/* Most Watched Titles */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Film className="w-5 h-5 text-blue-600" />
+                  <Film className="w-5 h-5 text-status-info-600" />
                   Most Watched Titles
                 </h3>
                 <div className="space-y-3">
@@ -230,7 +230,7 @@ export default function StreamingReportsPage() {
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
-                              service === 'palace' ? 'bg-status-success-500' : 'bg-blue-500'
+                              service === 'palace' ? 'bg-status-success-500' : 'bg-status-info-500'
                             }`}
                             style={{ width: `${percentage}%` }}
                           />
@@ -318,7 +318,7 @@ export default function StreamingReportsPage() {
             {/* Patron Engagement */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <Users className="w-5 h-5 text-blue-600" />
+                <Users className="w-5 h-5 text-status-info-600" />
                 Patron Engagement by Service
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -336,12 +336,12 @@ export default function StreamingReportsPage() {
                     </div>
                     <div
                       className={`w-16 h-16 rounded-full flex items-center justify-center ${
-                        service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                        service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-status-info-100 dark:bg-status-info-900/30'
                       }`}
                     >
                       <Users
                         className={`w-8 h-8 ${
-                          service === 'palace' ? 'text-status-success-600' : 'text-blue-600'
+                          service === 'palace' ? 'text-status-success-600' : 'text-status-info-600'
                         }`}
                       />
                     </div>
@@ -351,9 +351,9 @@ export default function StreamingReportsPage() {
             </div>
 
             {/* Insights */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-              <h3 className="font-serif font-semibold text-blue-900 dark:text-blue-200 mb-4">Collection Development Insights</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800 dark:text-blue-300">
+            <div className="bg-status-info-50 dark:bg-status-info-900/20 rounded-lg p-6">
+              <h3 className="font-serif font-semibold text-status-info-900 dark:text-status-info-200 mb-4">Collection Development Insights</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-status-info-800 dark:text-status-info-300">
                 <div className="flex items-start gap-2">
                   <TrendingUp className="w-5 h-5 mt-0.5 flex-shrink-0" />
                   <div>
@@ -431,7 +431,7 @@ function SummaryCard({
   color: 'blue' | 'green' | 'purple' | 'orange'
 }) {
   const colors = {
-    blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+    blue: 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-600',
     green: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600',
     purple: 'bg-category-100 dark:bg-category-900/30 text-category-600',
     orange: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600',

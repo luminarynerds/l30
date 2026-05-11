@@ -34,7 +34,7 @@ import { useBranding } from '@/contexts/BrandingContext'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; description: string; color: string }> = {
   g: { label: 'All Ages', description: 'Content rating: All Ages', color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' },
-  pg: { label: 'PG', description: 'Content rating: Parental Guidance suggested', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
+  pg: { label: 'PG', description: 'Content rating: Parental Guidance suggested', color: 'bg-status-info-100 text-status-info-700 dark:bg-status-info-900 dark:text-status-info-200' },
   pg13: { label: 'PG-13', description: 'Content rating: Parents strongly cautioned (13+)', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
   t: { label: 'Teen', description: 'Content rating: Teen (13+)', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
   m: { label: '18+', description: 'Content rating: Mature (18+)', color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },

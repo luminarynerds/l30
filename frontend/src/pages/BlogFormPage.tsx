@@ -507,7 +507,7 @@ export default function BlogFormPage(): React.ReactElement {
           <button
             onClick={handleSchedule}
             disabled={isSaving || !scheduleDate}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl bg-status-info-600 text-white font-medium hover:bg-status-info-700 disabled:opacity-50"
           >
             <Clock className="w-4 h-4" aria-hidden="true" />
             Schedule

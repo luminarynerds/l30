@@ -35,7 +35,7 @@ const STATUS_CONFIG: Record<HomeVisitStatus, { color: string; icon: React.ReactN
     icon: <Calendar className="w-3.5 h-3.5" />,
   },
   confirmed: {
-    color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    color: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
     icon: <CheckCircle className="w-3.5 h-3.5" />,
   },
   completed: {

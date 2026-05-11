@@ -81,7 +81,7 @@ function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     active: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     pending_background: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    pending_training: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    pending_training: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
     inactive: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-800/30 dark:text-lsc-cream/70',
     on_leave: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
     suspended: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',

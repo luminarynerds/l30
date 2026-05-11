@@ -161,7 +161,7 @@ function StatCard({
   const colors = {
     earth: 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300',
     red: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300',
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
+    blue: 'bg-status-info-50 dark:bg-status-info-900/20 text-status-info-700 dark:text-status-info-300',
     amber: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
     green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300',
   }
@@ -340,13 +340,13 @@ const PredictiveAnalyticsPage: React.FC = () => {
                   className={`flex items-start gap-3 rounded-xl border p-3 ${
                     a.direction === 'drop'
                       ? 'bg-status-danger-50 dark:bg-status-danger-900/10 border-status-danger-200 dark:border-status-danger-800'
-                      : 'bg-blue-50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800'
+                      : 'bg-status-info-50 dark:bg-status-info-900/10 border-status-info-200 dark:border-status-info-800'
                   }`}
                 >
                   {a.direction === 'drop' ? (
                     <TrendingDown className="h-4 w-4 mt-0.5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0" />
                   ) : (
-                    <TrendingUp className="h-4 w-4 mt-0.5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                    <TrendingUp className="h-4 w-4 mt-0.5 text-status-info-600 dark:text-status-info-400 flex-shrink-0" />
                   )}
                   <div className="text-sm">
                     <span className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -359,7 +359,7 @@ const PredictiveAnalyticsPage: React.FC = () => {
                       className={`font-medium ${
                         a.direction === 'drop'
                           ? 'text-status-danger-700 dark:text-status-danger-400'
-                          : 'text-blue-700 dark:text-blue-400'
+                          : 'text-status-info-700 dark:text-status-info-400'
                       }`}
                     >
                       -- {Math.abs(a.deviation)}% {a.direction === 'drop' ? 'below' : 'above'} normal

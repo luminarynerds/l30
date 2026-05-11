@@ -20,7 +20,7 @@ interface EditorialFeatureCardProps {
 
 const TYPE_COLORS: Record<string, string> = {
   author_spotlight: 'bg-category-600',
-  staff_interview: 'bg-blue-600',
+  staff_interview: 'bg-status-info-600',
   themed_collection: 'bg-emerald-600',
   new_author_welcome: 'bg-pink-600',
   seasonal_roundup: 'bg-status-warning-600',

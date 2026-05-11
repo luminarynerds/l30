@@ -333,7 +333,7 @@ export default function MeetingPrepPage(): React.ReactElement {
                         item.status === 'overdue'
                           ? 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
                           : item.status === 'in_progress'
-                          ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+                          ? 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-300'
                           : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
                       }`}>
                         {item.status}

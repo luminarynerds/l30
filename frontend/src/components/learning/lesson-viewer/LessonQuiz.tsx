@@ -118,7 +118,7 @@ function QuizQuestionRow({ question, index, selected, submitted, result, onAnswe
         })}
       </div>
       {submitted && feedback && question.explanation && (
-        <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-sm text-blue-700 dark:text-blue-300">
+        <div className="mt-3 p-3 bg-status-info-50 dark:bg-status-info-900/20 rounded-xl text-sm text-status-info-700 dark:text-status-info-300">
           <strong>Explanation:</strong> {question.explanation}
         </div>
       )}

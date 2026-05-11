@@ -18,7 +18,7 @@ const STATUS_OPTIONS = [
 ] as const
 
 const STATUS_COLORS: Record<string, string> = {
-  stored: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+  stored: "bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-300",
   logged: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300",
   claimed: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300",
   verified: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300",

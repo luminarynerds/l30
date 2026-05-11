@@ -118,9 +118,9 @@ export function PatronOnboardingStatus({
     statusText = "Skipped"
     statusColor = "text-status-warning-600 dark:text-status-warning-400"
   } else {
-    statusIcon = <Circle className="w-4 h-4 text-blue-500" />
+    statusIcon = <Circle className="w-4 h-4 text-status-info-500" />
     statusText = "Not Started"
-    statusColor = "text-blue-600 dark:text-blue-400"
+    statusColor = "text-status-info-600 dark:text-status-info-400"
   }
 
   return (

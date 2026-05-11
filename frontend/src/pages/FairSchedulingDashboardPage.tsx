@@ -66,8 +66,8 @@ interface DashboardData {
 const GENERATION_STATUS_COLORS: Record<string, string> = {
   optimal: 'bg-lsc-green text-white',
   feasible: 'bg-status-warning-500 text-white',
-  pending: 'bg-blue-500 text-white',
-  running: 'bg-blue-500 text-white',
+  pending: 'bg-status-info-500 text-white',
+  running: 'bg-status-info-500 text-white',
   infeasible: 'bg-status-danger-600 text-white',
   timeout: 'bg-status-danger-600 text-white',
   failed: 'bg-status-danger-600 text-white',

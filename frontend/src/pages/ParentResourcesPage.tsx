@@ -27,7 +27,7 @@ import { AdminShell } from '../components/shells/AdminShell'
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
   health: <Heart className="w-5 h-5 text-status-danger-500" />,
-  education: <BookOpen className="w-5 h-5 text-blue-500" />,
+  education: <BookOpen className="w-5 h-5 text-status-info-500" />,
 }
 
 export default function ParentResourcesPage() {

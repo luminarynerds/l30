@@ -100,7 +100,7 @@ export default function StreamingAvailability({
   if (loading) {
     return (
       <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`} role="status" aria-live="polite" aria-label={t('aria.streamingAvailability.checkingStreamingAvailability')}>
-        <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none text-blue-500" aria-hidden="true" />
+        <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none text-status-info-500" aria-hidden="true" />
         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Checking streaming...</span>
       </div>
     )
@@ -136,7 +136,7 @@ export default function StreamingAvailability({
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 option.service_name === 'palace'
                   ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 hover:bg-status-success-200 dark:hover:bg-status-success-900/50'
-                  : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50'
+                  : 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-700 dark:text-status-info-300 hover:bg-status-info-200 dark:hover:bg-status-info-900/50'
               }`}
               aria-label={`Stream on ${serviceLabel}`}
             >
@@ -167,12 +167,12 @@ export default function StreamingAvailability({
             <div className="flex items-center gap-4">
               <div
                 className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                  option.service_name === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                  option.service_name === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-status-info-100 dark:bg-status-info-900/30'
                 }`}
               >
                 <Play
                   className={`w-6 h-6 ${
-                    option.service_name === 'palace' ? 'text-status-success-600' : 'text-blue-600'
+                    option.service_name === 'palace' ? 'text-status-success-600' : 'text-status-info-600'
                   }`}
                 />
               </div>
@@ -210,7 +210,7 @@ export default function StreamingAvailability({
                     aria-label={`Borrow on ${serviceLabel}`}
                     className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors ${
                       option.is_available
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                        ? 'bg-status-info-600 text-white hover:bg-status-info-700'
                         : 'bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                     }`}
                   >

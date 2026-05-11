@@ -63,7 +63,7 @@ export function SettingsTab() {
   return (
     <div className="space-y-6">
       {actionMsg && (
-        <div className="px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-200 text-sm rounded-lg">
+        <div className="px-4 py-2 bg-status-info-50 dark:bg-status-info-900/20 text-status-info-800 dark:text-status-info-200 text-sm rounded-lg">
           {actionMsg}
         </div>
       )}

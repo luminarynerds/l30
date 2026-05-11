@@ -61,7 +61,7 @@ export default function TagInput({
 
   // Chip colors (cycle through palette)
   const chipColors = [
-    'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300',
+    'bg-status-info-100 dark:bg-status-info-900/40 text-status-info-700 dark:text-status-info-300',
     'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300',
     'bg-category-100 dark:bg-category-900/40 text-category-700 dark:text-category-300',
     'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300',

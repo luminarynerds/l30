@@ -106,7 +106,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                   <BucketBadge bucket={ex.bucket} />
                   <ScoreBar score={ex.quality_score} />
                   <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">{ex.source_type.replace(/_/g, ' ')}</span>
-                  {ex.persona_domain && <span className="text-xs px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded capitalize">{ex.persona_domain}</span>}
+                  {ex.persona_domain && <span className="text-xs px-1.5 py-0.5 bg-status-info-100 dark:bg-status-info-900/30 text-status-info-700 dark:text-status-info-300 rounded capitalize">{ex.persona_domain}</span>}
                 </div>
                 <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={ex.instruction}>{ex.instruction}</p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate mt-0.5" title={ex.response}>{ex.response}</p>

@@ -57,7 +57,7 @@ const situations: Situation[] = [
     id: 'job-loss',
     title: 'I Lost My Job',
     icon: <Briefcase aria-hidden="true" className="w-6 h-6" />,
-    color: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20',
+    color: 'text-status-info-600 dark:text-status-info-400 bg-status-info-50 dark:bg-status-info-900/20',
     links: [
       { label: 'Career Services & Resume Help', to: '/business?tab=career', description: 'Free resume reviews, interview prep, and job search strategies' },
       { label: 'Free Computer & WiFi Access', to: '/tech', description: 'Use library computers for job applications and email' },

@@ -454,7 +454,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                           selectedPatron.card_type === "temporary"
                             ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300"
-                            : "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                            : "bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-300"
                         }`}>
                           {selectedPatron.card_type.charAt(0).toUpperCase() + selectedPatron.card_type.slice(1)}
                         </span>

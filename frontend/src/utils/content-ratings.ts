@@ -20,7 +20,7 @@ export const CONTENT_RATING_MAP: Record<ContentRating, RatingInfo> = {
   g:    { label: 'All Ages',  description: 'Content rating: All Ages',                        color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' },
   e:    { label: 'Everyone',  description: 'Content rating: Everyone',                        color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' },
   e10:  { label: '10+',       description: 'Content rating: Everyone 10+',                    color: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200' },
-  pg:   { label: 'PG',        description: 'Content rating: Parental Guidance suggested',     color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
+  pg:   { label: 'PG',        description: 'Content rating: Parental Guidance suggested',     color: 'bg-status-info-100 text-status-info-700 dark:bg-status-info-900 dark:text-status-info-200' },
   pg13: { label: 'PG-13',     description: 'Content rating: Parents strongly cautioned (13+)', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
   t:    { label: 'Teen',      description: 'Content rating: Teen (13+)',                      color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
   r:    { label: 'R',         description: 'Content rating: Restricted (17+)',                color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },

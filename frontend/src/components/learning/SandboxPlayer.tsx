@@ -77,12 +77,12 @@ export function SandboxPlayer({ content, onComplete }: { content: SandboxContent
   return (
     <div className="p-6 md:p-8">
       {content.instructions && (
-        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
-          <h4 className="font-medium text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
+        <div className="mb-6 p-4 bg-status-info-50 dark:bg-status-info-900/20 rounded-xl border border-status-info-200 dark:border-status-info-800">
+          <h4 className="font-medium text-status-info-800 dark:text-status-info-300 mb-2 flex items-center gap-2">
             <MessageSquare className="w-4 h-4" />
             Instructions
           </h4>
-          <p className="text-blue-700 dark:text-blue-200 text-sm whitespace-pre-wrap">{content.instructions}</p>
+          <p className="text-status-info-700 dark:text-status-info-200 text-sm whitespace-pre-wrap">{content.instructions}</p>
         </div>
       )}
 
