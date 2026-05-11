@@ -97,10 +97,7 @@ class StaffSafetyService:
             user_id=alert.staff_id,
             notification_type=NotificationType.PANIC_ALERT,
             subject="Your panic alert has been acknowledged",
-            html_body=f"""
-            <p><strong>{responder_name}</strong> has acknowledged your panic alert. Help is on the way.</p>
-            <p><strong>Time:</strong> {alert.acknowledged_at}</p>
-            """,
+            message=f"{responder_name} has acknowledged your panic alert. Help is on the way.",
         )
         self.db.add(notification)
 
