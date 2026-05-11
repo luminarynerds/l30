@@ -14,7 +14,7 @@
  * @module defaults.config
  */
 
-import type { AccessibilitySettings } from '../types/accessibility.types';
+import type { AccessibilitySettings, AccessibilityProfile } from '../types/accessibility.types';
 
 /**
  * Culture-aware accessibility defaults
@@ -52,6 +52,52 @@ function getCultureAwareDefaults(locale: string = 'en'): Partial<AccessibilitySe
  *
  * Culture-aware defaults are applied based on the user's locale.
  */
+/**
+ * Built-in accessibility profiles
+ *
+ * These provide quick-apply presets for common use cases.
+ * Users can also save their own custom profiles.
+ */
+export const BUILT_IN_PROFILES: AccessibilityProfile[] = [
+  {
+    id: 'reading',
+    name: 'Reading Mode',
+    icon: 'BookOpen',
+    settings: {
+      focusMode: true,
+      dyslexiaFont: false,
+      lineSpacing: 'relaxed',
+      fontSize: 'large',
+      reduceMotion: true,
+    },
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'presenting',
+    name: 'Presenting',
+    icon: 'Monitor',
+    settings: {
+      fontSize: 'xlarge',
+      highContrast: true,
+      lineSpacing: 'loose',
+      reduceMotion: true,
+    },
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'low-light',
+    name: 'Low Light',
+    icon: 'Moon',
+    settings: {
+      theme: 'dark',
+      highContrast: false,
+      mutedColors: true,
+      reduceMotion: true,
+    },
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+];
+
 /**
  * Get default accessibility settings with culture-aware adjustments
  */
@@ -167,6 +213,10 @@ function createDefaultSettings(): AccessibilitySettings {
     // Session Awareness
     showSessionTime: false, // Opt-in to avoid pressure
     sessionTimeWarningMinutes: 60, // Gentle reminder after 1 hour
+
+    // Profiles
+    builtInProfiles: BUILT_IN_PROFILES,
+    savedProfiles: [],
   };
 
   // Merge culture-aware defaults with base defaults

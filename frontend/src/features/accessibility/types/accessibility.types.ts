@@ -141,6 +141,21 @@ export const READING_TOOLS = ['none', 'mask', 'guide', 'both'] as const;
 export type ReadingTool = typeof READING_TOOLS[number];
 
 // ============================================================================
+// Profile Types
+// ============================================================================
+
+/**
+ * Named accessibility profile for saving/loading sets of settings
+ */
+export interface AccessibilityProfile {
+  id: string;
+  name: string;
+  icon?: string; // lucide icon name
+  settings: Partial<AccessibilitySettings>;
+  createdAt: string;
+}
+
+// ============================================================================
 // Main Settings Interface
 // ============================================================================
 
@@ -432,6 +447,16 @@ export interface AccessibilitySettings {
   sessionTimeWarningMinutes: number;
 
   // ========================================
+  // Profiles
+  // ========================================
+
+  /** Built-in accessibility profiles */
+  builtInProfiles: AccessibilityProfile[];
+
+  /** User-saved accessibility profiles */
+  savedProfiles: AccessibilityProfile[];
+
+  // ========================================
   // Sensory Settings
   // ========================================
 
@@ -651,6 +676,9 @@ export function isSettingKey(value: unknown): value is SettingKey {
     // Session awareness
     'showSessionTime',
     'sessionTimeWarningMinutes',
+    // Profiles
+    'builtInProfiles',
+    'savedProfiles',
   ];
 
   return validKeys.includes(value as SettingKey);
