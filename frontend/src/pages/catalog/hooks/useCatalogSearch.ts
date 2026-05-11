@@ -87,7 +87,6 @@ export function useCatalogSearch() {
     const urlType = initialParams.current.get('type') || initialParams.current.get('item_type')
     const urlStatus = initialParams.current.get('status')
     return {
-      subject: urlSubject || '',
       ...EMPTY_FILTERS,
       subject: urlSubject || '',
       item_type: urlType || '',
@@ -160,7 +159,6 @@ export function useCatalogSearch() {
           subject: typeof prefs.filters.subject === 'string' ? prefs.filters.subject : '',
           publisher: typeof prefs.filters.publisher === 'string' ? prefs.filters.publisher.slice(0, 100) : '',
           reading_time: typeof prefs.filters.reading_time === 'string' ? prefs.filters.reading_time : '',
-          subject: typeof prefs.filters.subject === 'string' ? prefs.filters.subject : '',
           access: typeof prefs.filters.access === 'string' ? prefs.filters.access : '',
           topic: typeof prefs.filters.topic === 'string' ? prefs.filters.topic : '',
         }
@@ -273,7 +271,6 @@ export function useCatalogSearch() {
         available_only: availableOnly,
         year_min: yearMin && !isNaN(yearMin) ? yearMin : undefined,
         year_max: yearMax && !isNaN(yearMax) ? yearMax : undefined,
-        subject: subjectFilter || filters.subject || undefined,
         limit,
         offset,
         sort_by: sortBy,
