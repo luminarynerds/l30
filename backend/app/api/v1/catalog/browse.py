@@ -962,3 +962,42 @@ async def get_batch_availability(
         ))
 
     return results
+
+
+@router.get("/items/{item_id}/hold-queue")
+@limiter.limit("60/minute")
+async def get_hold_queue_info(
+    request: Request,
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get hold queue size and estimated wait for a catalog item. Public endpoint."""
+    from ....models.hold import Hold
+    from ....models.item_copy import ItemCopy
+
+    # Count active holds
+    hold_result = await db.execute(
+        select(func.count(Hold.id)).where(
+            Hold.catalog_item_id == item_id,
+            Hold.status.in_(["pending", "ready"]),
+        )
+    )
+    queue_size = hold_result.scalar() or 0
+
+    # Count total copies
+    copy_result = await db.execute(
+        select(func.count(ItemCopy.id)).where(
+            ItemCopy.catalog_item_id == item_id,
+        )
+    )
+    total_copies = copy_result.scalar() or 1  # avoid division by zero
+
+    # Estimate: (queue_size / total_copies) * 21 days per checkout cycle
+    estimated_wait_days = int((queue_size / total_copies) * 21) if queue_size > 0 else 0
+
+    return {
+        "queue_size": queue_size,
+        "estimated_wait_days": estimated_wait_days,
+        "total_copies": total_copies,
+    }
+
