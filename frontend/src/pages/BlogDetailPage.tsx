@@ -6,7 +6,7 @@ import { useEffect, useState, useRef, useMemo, useCallback } from "react"
 import { useParams, Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import {
-  ArrowLeft, ArrowUp, Calendar, Clock, User, ChevronLeft, ChevronRight, BookOpen,
+  ArrowLeft, ArrowUp, Calendar, Clock, User, ChevronLeft, ChevronRight, BookOpen, Focus,
   Link2, Share2, Mail,
 } from "lucide-react"
 import DOMPurify from "dompurify"
@@ -24,6 +24,7 @@ export default function BlogDetailPage(): React.ReactElement {
   const [showBackToTop, setShowBackToTop] = useState(false)
   const articleRef = useRef<HTMLElement>(null)
   const [copied, setCopied] = useState(false)
+  const [focusMode, setFocusMode] = useState(false)
 
   const { data: post, isLoading, error } = useQuery({
     queryKey: ["blog", "post", slug],
@@ -110,6 +111,16 @@ export default function BlogDetailPage(): React.ReactElement {
     })
   }, [headings, post])
 
+  // Focus mode: Escape to exit
+  useEffect(() => {
+    if (!focusMode) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFocusMode(false)
+    }
+    window.addEventListener("keydown", handleKey)
+    return () => window.removeEventListener("keydown", handleKey)
+  }, [focusMode])
+
   const shareUrl = typeof window !== "undefined" ? window.location.href : ""
   const shareTitle = post?.title || ""
 
@@ -161,7 +172,7 @@ export default function BlogDetailPage(): React.ReactElement {
   })
 
   return (
-    <>
+    <div className={focusMode ? "blog-focus-active" : ""}>
       {/* Reading progress bar */}
       <div
         className="fixed top-0 left-0 h-1 bg-lsc-rose z-50 transition-[width] duration-150"
@@ -205,7 +216,6 @@ export default function BlogDetailPage(): React.ReactElement {
             <span className="flex items-center gap-1.5">
               <User className="w-4 h-4" aria-hidden="true" />
               {post.author_name}
-              {post.author_role && `, ${post.author_role}`}
             </span>
             {publishedDate && (
               <span className="flex items-center gap-1.5">
@@ -217,6 +227,15 @@ export default function BlogDetailPage(): React.ReactElement {
               <Clock className="w-4 h-4" aria-hidden="true" />
               {post.read_time_minutes} min read
             </span>
+            <button
+              onClick={() => setFocusMode(f => !f)}
+              className="flex items-center gap-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-rose transition-colors rounded-lg px-2 py-1 hover:bg-lsc-cream/50 dark:hover:bg-earth-800"
+              aria-label={focusMode ? "Exit focus mode" : "Enter focus mode"}
+              aria-pressed={focusMode}
+            >
+              <Focus className="w-3.5 h-3.5" />
+              {focusMode ? "Exit Focus" : "Focus"}
+            </button>
           </div>
 
           {/* Tags */}
@@ -424,17 +443,31 @@ export default function BlogDetailPage(): React.ReactElement {
           }
         `}</style>
 
-        {/* Author bio card */}
-        <div className="flex items-start gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700">
-          <div className="w-14 h-14 rounded-full bg-lsc-rose/20 flex items-center justify-center flex-shrink-0">
-            <User className="w-7 h-7 text-lsc-rose" />
-          </div>
-          <div>
-            <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{post.author_name}</p>
-            {post.author_role && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{post.author_role}</p>}
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
-              Director of the Little Schitt Creek Library. Writing about library technology, digital literacy, and building better community spaces.
-            </p>
+        {/* Librarian's Signature */}
+        <div className="mt-12 pt-8 border-t border-lsc-border dark:border-earth-700">
+          <div className="flex items-start gap-5">
+            {/* Stamp/seal */}
+            <div className="flex-shrink-0 w-16 h-16 rounded-full bg-lsc-cream dark:bg-earth-800 border-2 border-lsc-rose/30 flex items-center justify-center">
+              <BookOpen className="w-7 h-7 text-lsc-rose/60" />
+            </div>
+            <div className="flex-1">
+              {/* Handwritten-style name */}
+              <p className="font-serif text-xl italic text-lsc-dark dark:text-lsc-cream mb-1">
+                {post.author_name}
+              </p>
+              {post.author_role && (
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+                  {post.author_role}
+                </p>
+              )}
+              {/* Institutional stamp */}
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lsc-cream/50 dark:bg-earth-800/50 border border-lsc-border/50 dark:border-earth-700/50">
+                <div className="w-1.5 h-1.5 rounded-full bg-lsc-rose/40" />
+                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 font-medium tracking-wider uppercase">
+                  L/30 Library Staff
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -485,6 +518,6 @@ export default function BlogDetailPage(): React.ReactElement {
           <ArrowUp className="w-5 h-5" />
         </button>
       )}
-    </>
+    </div>
   )
 }
