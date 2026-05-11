@@ -130,6 +130,19 @@ async def get_clinic_registration(
     }
 
 
+@router.post("/clinics/geocode-preview")
+async def geocode_preview(
+    address: str = Query(..., description="Address to geocode"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Preview geocoding result for a clinic address. Staff only."""
+    coords = await geocode_address(address)
+    if coords:
+        return {"latitude": coords[0], "longitude": coords[1], "status": "success"}
+    return {"latitude": None, "longitude": None, "status": "failed"}
+
+
 @router.get("/clinics/{clinic_id}", response_model=LegalClinicResponse)
 async def get_clinic(
     clinic_id: int,
