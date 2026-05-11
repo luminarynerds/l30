@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight } from 'lucide-react'
+import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useBranding } from '@/contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
@@ -56,6 +56,15 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section className="relative max-w-5xl mx-auto pt-8 pb-4 px-6 rounded-2xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60">
+      {/* Decorative corner illustration */}
+      <div className="absolute top-4 right-4 w-32 h-32 md:w-48 md:h-48 opacity-[0.06] dark:opacity-[0.04] pointer-events-none" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="currentColor" className="w-full h-full text-lsc-dark dark:text-lsc-cream">
+          <path d="M20 100V20c0-5.5 4.5-10 10-10h25c2.8 0 5 2.2 5 5v80c0 2.8-2.2 5-5 5H30c-5.5 0-10-4.5-10-10z" />
+          <path d="M65 100V20c0-5.5 4.5-10 10-10h25c2.8 0 5 2.2 5 5v80c0 2.8-2.2 5-5 5H75c-5.5 0-10-4.5-10-10z" opacity="0.7" />
+          <path d="M25 95V25c0-2.8 2.2-5 5-5h20v80H30c-2.8 0-5-2.2-5-5z" opacity="0.4" />
+        </svg>
+      </div>
+
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
         <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-orange mb-6 motion-safe:animate-hero-fade-up-0">
@@ -159,6 +168,29 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             ))}
           </div>
         )}
+      </div>
+
+      {/* Seasonal reading program callout */}
+      <div className="mt-8 p-4 rounded-xl bg-sage-50/50 dark:bg-sage-900/20 border border-sage-200/50 dark:border-sage-800/30">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-sage-100 dark:bg-sage-800/40 flex items-center justify-center flex-shrink-0">
+            <BookOpen className="w-5 h-5 text-sage-600 dark:text-sage-400" aria-hidden="true" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              {t('home.hero.readingProgram.title') || 'Summer Reading Challenge'}
+            </p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
+              {t('home.hero.readingProgram.subtitle') || 'Sign up for our summer reading program and earn prizes all season long.'}
+            </p>
+          </div>
+          <Link
+            to="/programs"
+            className="flex-shrink-0 text-xs font-medium px-3 py-2 rounded-lg bg-sage-600 dark:bg-sage-700 text-white hover:bg-sage-700 dark:hover:bg-sage-600 transition-colors"
+          >
+            {t('home.hero.readingProgram.cta') || 'Sign Up'}
+          </Link>
+        </div>
       </div>
     </section>
   )
