@@ -136,6 +136,13 @@ export default function KnowledgeBasePage(): React.ReactElement {
     enabled: !!selectedEntry,
   })
 
+  const { data: relatedData } = useQuery({
+    queryKey: ['knowledge-base', 'related', selectedEntry?.category],
+    queryFn: () => getKnowledgeBaseEntries({ category: selectedEntry!.category, per_page: 4 }),
+    enabled: !!selectedEntry,
+  })
+  const relatedArticles = (relatedData?.items ?? []).filter(e => e.id !== selectedEntry?.id).slice(0, 3)
+
   // Mutations
   const helpfulMutation = useMutation({
     mutationFn: (id: number) => markEntryHelpful(id),
