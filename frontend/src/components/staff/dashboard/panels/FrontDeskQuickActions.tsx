@@ -23,7 +23,7 @@ export default function FrontDeskQuickActions() {
           <Link
             key={a.label}
             to={a.to}
-            className="flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-xl bg-lsc-white dark:bg-earth-800 shadow-sm text-lsc-dark dark:text-lsc-cream hover:ring-2 hover:ring-lsc-rose/50 transition-all"
+            className="flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-xl bg-lsc-white dark:bg-earth-800 shadow-sm text-lsc-dark dark:text-lsc-cream motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.98] hover:ring-2 hover:ring-lsc-rose/50 transition-all"
           >
             {a.icon}
             {a.label}

@@ -85,7 +85,7 @@ export default function FrontDeskHandoff() {
             <button
               onClick={handleSubmit}
               disabled={submitting || !body.trim()}
-              className="px-3 py-1.5 text-xs font-medium text-lsc-white bg-lsc-rose hover:bg-lsc-rose/90 rounded-lg disabled:opacity-50"
+              className="px-3 py-1.5 text-xs font-medium text-lsc-white bg-lsc-rose hover:bg-lsc-rose/90 rounded-lg motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.98] transition-all disabled:opacity-50"
             >
               {submitting ? 'Saving...' : 'Save note'}
             </button>

@@ -21,7 +21,7 @@ export default function FrontDeskLessCommon() {
           <Link
             key={a.label}
             to={a.to}
-            className="flex items-center justify-center gap-2 py-2 px-2 text-xs font-medium rounded-xl bg-lsc-white dark:bg-earth-800 shadow-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:ring-1 hover:ring-lsc-border dark:hover:ring-earth-600 transition-all"
+            className="flex items-center justify-center gap-2 py-2 px-2 text-xs font-medium rounded-xl bg-lsc-white dark:bg-earth-800 shadow-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.98] hover:ring-1 hover:ring-lsc-border dark:hover:ring-earth-600 transition-all"
           >
             {a.icon}
             {a.label}

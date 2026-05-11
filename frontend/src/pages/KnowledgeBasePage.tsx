@@ -18,7 +18,6 @@ import {
   GitFork,
   MessageCircle,
   AlertCircle,
-  Star,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {

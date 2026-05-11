@@ -237,6 +237,18 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(12px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        'dashboard-enter': {
+          '0%': { opacity: '0', transform: 'translateY(8px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        breathe: {
+          '0%, 100%': { opacity: '0.4', transform: 'scale(0.95)' },
+          '50%': { opacity: '1', transform: 'scale(1.05)' },
+        },
+        'glow-breathe': {
+          '0%, 100%': { boxShadow: '0 0 0 0 rgba(139, 94, 94, 0)' },
+          '50%': { boxShadow: '0 0 20px 2px rgba(139, 94, 94, 0.15)' },
+        },
       },
       animation: {
         'slide-up': 'slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -252,6 +264,13 @@ export default {
         'hero-fade-up-3': 'hero-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both',
         'slide-in-right': 'slide-in-right 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
         'slide-up-fade': 'slide-up-fade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'glow-breathe': 'glow-breathe 4s ease-in-out infinite',
+        'dashboard-enter-0': 'dashboard-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both',
+        'dashboard-enter-1': 'dashboard-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both',
+        'dashboard-enter-2': 'dashboard-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both',
+        'dashboard-enter-3': 'dashboard-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both',
+        'dashboard-enter-4': 'dashboard-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both',
+        breathe: 'breathe 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
       typography: {
         DEFAULT: {

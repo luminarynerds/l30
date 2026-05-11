@@ -81,7 +81,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
   return (
     <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: false, fallbackFocus: () => document.body }}>
       <div
-        className="fixed inset-0 bg-black/50 dark:bg-black/70 z-50 flex items-center justify-center p-4"
+        className="fixed inset-0 motion-safe:backdrop-blur-md bg-black/50 dark:bg-black/70 z-50 flex items-center justify-center p-4"
         role="presentation"
         onKeyDown={(e) => { if (e.key === "Escape") onClose() }}
       >

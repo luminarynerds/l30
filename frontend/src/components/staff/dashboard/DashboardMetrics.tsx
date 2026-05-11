@@ -98,7 +98,7 @@ const DashboardMetrics: React.FC<Props> = ({ metrics, health, holds }) => {
       {cards.map((card) => (
         <div
           key={card.title}
-          className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4 hover:shadow-md transition-shadow"
+          className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4 hover:shadow-soft-md transition-shadow"
         >
           {/* Icon */}
           <div className={`${colorStyles[card.color]} p-3 rounded-lg w-fit mb-3`}>

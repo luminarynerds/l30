@@ -39,7 +39,7 @@ function fmtHours(h: number | null): string {
 }
 
 function statusColor(status: string): string {
-  if (status === "completed") return "text-emerald-600 dark:text-emerald-400"
+  if (status === "completed") return "text-status-success-600 dark:text-status-success-400"
   if (status === "in_progress") return "text-status-warning-600 dark:text-status-warning-400"
   return "text-lsc-dark/40 dark:text-lsc-cream/40"
 }
@@ -53,7 +53,7 @@ function statusLabel(status: string): string {
 function StatusBadge({ status }: { status: string }) {
   const bg =
     status === "completed" || status === "in_progress"
-      ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
+      ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300"
       : "bg-earth-200 dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50"
   return (
     <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${bg}`}>
@@ -167,7 +167,7 @@ export default function MyHoursPanel() {
               const color = isToday
                 ? "text-status-warning-600 dark:text-status-warning-400"
                 : day.status === "completed"
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-status-success-600 dark:text-status-success-400"
                   : "text-lsc-dark/40 dark:text-lsc-cream/40"
 
               let label: string

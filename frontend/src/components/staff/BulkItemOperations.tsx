@@ -466,7 +466,7 @@ export default function BulkItemOperations({
         <FocusTrap active={showMarkLostModal} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50 motion-safe:backdrop-blur-md"
             onClick={() => setShowMarkLostModal(false)}
             aria-hidden="true"
           />
@@ -584,7 +584,7 @@ export default function BulkItemOperations({
         <FocusTrap active={showAssignMendingModal} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50 motion-safe:backdrop-blur-md"
             onClick={() => {
               setShowAssignMendingModal(false)
               setAssignToStaffId('')
@@ -697,7 +697,7 @@ export default function BulkItemOperations({
         <FocusTrap active={showPriorityModal} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50 motion-safe:backdrop-blur-md"
             onClick={() => {
               setShowPriorityModal(false)
               setNewPriority(3)

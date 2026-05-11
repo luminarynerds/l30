@@ -20,10 +20,10 @@ function formatTime(raw: string | null): string {
 function Badge({ variant, children }: { variant: 'available' | 'break' | 'expected'; children: React.ReactNode }) {
   const cls =
     variant === 'available'
-      ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
+      ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
       : variant === 'break'
         ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
-        : 'bg-gray-100 dark:bg-gray-700/30 text-gray-600 dark:text-gray-400'
+        : 'bg-earth-100 dark:bg-earth-700/30 text-earth-600 dark:text-earth-400'
   return <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${cls}`}>{children}</span>
 }
 

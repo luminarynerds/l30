@@ -8,9 +8,7 @@ import { getShelverDashboard, ShelverDashboardData } from '@/api/staff-api/shelv
 import ShelverShiftInfo from '../panels/ShelverShiftInfo'
 import ShelverTaskList from '../panels/ShelverTaskList'
 import ShelverActions from '../panels/ShelverActions'
-import StaffMessages from '../panels/StaffMessages'
-import MyHoursPanel from "../panels/MyHoursPanel"
-import MyCourses from '../panels/MyCourses'
+import MyHoursPanel from '../panels/MyHoursPanel'
 
 export default function ShelverDashboard() {
   const { token, user } = useAuth()
@@ -25,12 +23,18 @@ export default function ShelverDashboard() {
 
   return (
     <div className="space-y-4">
-      <ShelverShiftInfo firstName={firstName} shift={data?.shift ?? null} />
-      {data && <ShelverTaskList tasks={data.tasks} />}
-      <ShelverActions />
-      <MyHoursPanel />
-      <StaffMessages />
-      <MyCourses />
+      <div className="motion-safe:animate-dashboard-enter-0">
+        <ShelverShiftInfo firstName={firstName} shift={data?.shift ?? null} />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-1">
+        {data && <ShelverTaskList tasks={data.tasks} />}
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-2">
+        <ShelverActions />
+      </div>
+      <div className="motion-safe:animate-dashboard-enter-3">
+        <MyHoursPanel />
+      </div>
     </div>
   )
 }

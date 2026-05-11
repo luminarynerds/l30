@@ -72,9 +72,9 @@ export default function ShelverActions() {
       <button
         onClick={handleBreak}
         disabled={loading !== null}
-        className={`flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl transition-colors disabled:opacity-50 ${
+        className={`flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.98] transition-all disabled:opacity-50 ${
           onBreak
-            ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
+            ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
             : 'bg-lsc-cream/70 dark:bg-earth-700/70 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
         }`}
       >
@@ -84,7 +84,7 @@ export default function ShelverActions() {
       <button
         onClick={handleHelp}
         disabled={loading !== null}
-        className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl bg-lsc-cream/70 dark:bg-earth-700/70 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
+        className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl bg-lsc-cream/70 dark:bg-earth-700/70 text-lsc-dark/70 dark:text-lsc-cream/70 motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.98] hover:bg-lsc-cream dark:hover:bg-earth-700 transition-all disabled:opacity-50"
       >
         <HelpCircle className="w-4 h-4" aria-hidden="true" />
         Need help with something
@@ -92,7 +92,7 @@ export default function ShelverActions() {
       <button
         onClick={handleEndShift}
         disabled={loading !== null}
-        className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl bg-lsc-cream/70 dark:bg-earth-700/70 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
+        className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl bg-lsc-cream/70 dark:bg-earth-700/70 text-lsc-dark/70 dark:text-lsc-cream/70 motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.98] hover:bg-lsc-cream dark:hover:bg-earth-700 transition-all disabled:opacity-50"
       >
         <LogOut className="w-4 h-4" aria-hidden="true" />
         End shift

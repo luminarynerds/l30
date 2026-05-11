@@ -50,7 +50,7 @@ export function CheckoutModal({
   return (
     <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: false, fallbackFocus: () => document.body }}>
       <div
-        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+        className="fixed inset-0 motion-safe:backdrop-blur-md bg-black/50 flex items-center justify-center z-50 p-4"
         role="presentation"
         onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
       >
