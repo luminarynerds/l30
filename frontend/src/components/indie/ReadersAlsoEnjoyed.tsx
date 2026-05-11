@@ -41,7 +41,7 @@ export default function ReadersAlsoEnjoyed({ ebookId }: { ebookId: number }) {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <BookOpen className="w-8 h-8 text-lsc-orange/30" />
+                  <BookOpen className="w-8 h-8 text-lsc-rose/30" />
                 </div>
               )}
             </div>

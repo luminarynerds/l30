@@ -59,7 +59,7 @@ export default function IndieReadingListDetailPage() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -77,7 +77,7 @@ export default function IndieReadingListDetailPage() {
       <div className="mb-6">
         <Link
           to="/indie/lists"
-          className="text-sm text-lsc-orange hover:text-lsc-orange/80 mb-2 inline-block"
+          className="text-sm text-lsc-rose hover:text-lsc-rose/80 mb-2 inline-block"
         >
           &larr; Back to My Lists
         </Link>
@@ -102,7 +102,7 @@ export default function IndieReadingListDetailPage() {
             {list.is_public && list.share_token && (
               <button
                 onClick={handleCopyLink}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? "Copied!" : "Copy Link"}
@@ -120,7 +120,7 @@ export default function IndieReadingListDetailPage() {
           </p>
           <Link
             to="/indie"
-            className="text-lsc-orange underline hover:text-lsc-orange/80"
+            className="text-lsc-rose underline hover:text-lsc-rose/80"
           >
             Browse the catalog to add books
           </Link>
@@ -133,12 +133,12 @@ export default function IndieReadingListDetailPage() {
               className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 flex items-center gap-4"
             >
               <div className="w-10 h-14 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0">
-                <BookOpen className="w-5 h-5 text-lsc-orange/50" aria-hidden="true" />
+                <BookOpen className="w-5 h-5 text-lsc-rose/50" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
                 <Link
                   to={`/indie/book/${item.ebook_id}`}
-                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange block"
+                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose block"
                 >
                   Book #{item.ebook_id}
                 </Link>

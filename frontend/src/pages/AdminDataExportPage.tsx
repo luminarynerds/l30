@@ -151,7 +151,7 @@ export default function AdminDataExportPage(): React.ReactElement {
     <AdminShell
       title="Data Export"
       subtitle="Back up your library data or prepare for migration"
-      icon={<Download className="w-7 h-7 text-lsc-orange" />}
+      icon={<Download className="w-7 h-7 text-lsc-rose" />}
     >
       {/* Manifest */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden mb-6">
@@ -168,7 +168,7 @@ export default function AdminDataExportPage(): React.ReactElement {
         </div>
         {loadingManifest ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : manifest ? (
           <div className="p-4 space-y-4">
@@ -201,7 +201,7 @@ export default function AdminDataExportPage(): React.ReactElement {
               </div>
               <div className="flex items-center justify-between text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                 <span>Showing {filteredCounts.length} of {manifest.counts.length} tables</span>
-                <button type="button" onClick={toggleAll} className="text-lsc-orange hover:text-lsc-orange/80 font-medium">
+                <button type="button" onClick={toggleAll} className="text-lsc-rose hover:text-lsc-rose/80 font-medium">
                   {allSelected ? 'Deselect all' : 'Select all'}
                 </button>
               </div>
@@ -232,7 +232,7 @@ export default function AdminDataExportPage(): React.ReactElement {
                         <button
                           type="button"
                           onClick={() => handlePreview(c.table)}
-                          className="text-left font-mono text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors underline decoration-dotted underline-offset-2"
+                          className="text-left font-mono text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors underline decoration-dotted underline-offset-2"
                         >
                           {c.table}
                         </button>
@@ -252,7 +252,7 @@ export default function AdminDataExportPage(): React.ReactElement {
                               </button>
                             </div>
                             {previewLoading ? (
-                              <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+                              <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
                             ) : (
                               <p className="text-lsc-dark/60 dark:text-lsc-cream/60 italic">Table preview requires backend API support. Coming soon.</p>
                             )}
@@ -315,8 +315,8 @@ export default function AdminDataExportPage(): React.ReactElement {
       {/* Format + Export */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 mb-6">
         <div className="flex rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700 mb-4 w-fit">
-          <button type="button" onClick={() => setExportFormat('json')} className={`px-4 py-2 text-sm font-medium transition-colors ${exportFormat === 'json' ? 'bg-lsc-orange text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'}`}>JSON</button>
-          <button type="button" onClick={() => setExportFormat('csv')} className={`px-4 py-2 text-sm font-medium transition-colors ${exportFormat === 'csv' ? 'bg-lsc-orange text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'}`}>CSV</button>
+          <button type="button" onClick={() => setExportFormat('json')} className={`px-4 py-2 text-sm font-medium transition-colors ${exportFormat === 'json' ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'}`}>JSON</button>
+          <button type="button" onClick={() => setExportFormat('csv')} className={`px-4 py-2 text-sm font-medium transition-colors ${exportFormat === 'csv' ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'}`}>CSV</button>
         </div>
         {exportFormat === 'csv' && (
           <p className="text-xs text-amber-700 dark:text-amber-300 mb-4">CSV format coming soon -- currently downloads as JSON</p>
@@ -327,7 +327,7 @@ export default function AdminDataExportPage(): React.ReactElement {
           </p>
         )}
         <div className="flex items-center gap-3">
-          <button type="button" onClick={handleExport} disabled={exporting} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+          <button type="button" onClick={handleExport} disabled={exporting} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
             {exporting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}
             {exporting ? 'Exporting\u2026' : 'Download export'}
           </button>
@@ -339,7 +339,7 @@ export default function AdminDataExportPage(): React.ReactElement {
         )}
         {exporting && (
           <div className="mt-3 bg-lsc-cream dark:bg-earth-900 rounded-full h-2 overflow-hidden">
-            <div className="bg-lsc-orange h-2 rounded-full animate-pulse" style={{ width: '60%' }} />
+            <div className="bg-lsc-rose h-2 rounded-full animate-pulse" style={{ width: '60%' }} />
           </div>
         )}
       </section>
@@ -353,7 +353,7 @@ export default function AdminDataExportPage(): React.ReactElement {
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Set up recurring exports to ensure your data is always backed up.</p>
         <div className="flex rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700 w-fit">
           {(['off', 'weekly', 'monthly'] as const).map((freq) => (
-            <button key={freq} type="button" onClick={() => setBackupFrequency(freq)} className={`px-4 py-2 text-sm font-medium capitalize transition-colors ${backupFrequency === freq ? 'bg-lsc-orange text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'}`}>{freq}</button>
+            <button key={freq} type="button" onClick={() => setBackupFrequency(freq)} className={`px-4 py-2 text-sm font-medium capitalize transition-colors ${backupFrequency === freq ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'}`}>{freq}</button>
           ))}
         </div>
         {backupFrequency !== 'off' && (

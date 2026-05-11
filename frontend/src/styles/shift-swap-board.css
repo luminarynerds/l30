@@ -89,8 +89,8 @@
 }
 
 .tab.active {
-  color: var(--accent-orange);
-  border-bottom-color: var(--accent-orange);
+  color: var(--accent-rose);
+  border-bottom-color: var(--accent-rose);
 }
 
 /* Filters */
@@ -193,7 +193,7 @@
 }
 
 .time {
-  color: var(--accent-orange);
+  color: var(--accent-rose);
 }
 
 .partial-info {
@@ -212,8 +212,8 @@
 .branch-name {
   display: inline-block;
   padding: 5px 10px;
-  background: color-mix(in srgb, var(--accent-orange) 15%, transparent);
-  color: var(--accent-orange);
+  background: color-mix(in srgb, var(--accent-rose) 15%, transparent);
+  color: var(--accent-rose);
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 500;
@@ -262,8 +262,8 @@
 }
 
 .badge-blue {
-  background: color-mix(in srgb, var(--accent-orange) 15%, transparent);
-  color: var(--accent-orange);
+  background: color-mix(in srgb, var(--accent-rose) 15%, transparent);
+  color: var(--accent-rose);
 }
 
 .badge-gray {
@@ -394,12 +394,12 @@
 }
 
 .btn-primary {
-  background: var(--accent-orange);
+  background: var(--accent-rose);
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent-orange) 85%, black);
+  background: color-mix(in srgb, var(--accent-rose) 85%, black);
 }
 
 .btn-secondary {
@@ -1036,13 +1036,13 @@
 }
 
 .btn-help {
-  background: var(--accent-orange);
+  background: var(--accent-rose);
   color: white;
   font-weight: bold;
 }
 
 .btn-help:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent-orange) 85%, black);
+  background: color-mix(in srgb, var(--accent-rose) 85%, black);
 }
 
 /* Matches Section */
@@ -1176,7 +1176,7 @@
 
 .match-listing-time {
   font-size: 0.875rem;
-  color: var(--accent-orange);
+  color: var(--accent-rose);
   font-weight: 500;
 }
 
@@ -1189,8 +1189,8 @@
 
 .match-listing-branch {
   font-size: 0.75rem;
-  color: var(--accent-orange);
-  background: color-mix(in srgb, var(--accent-orange) 15%, transparent);
+  color: var(--accent-rose);
+  background: color-mix(in srgb, var(--accent-rose) 15%, transparent);
   display: inline-block;
   padding: 2px 8px;
   border-radius: 4px;

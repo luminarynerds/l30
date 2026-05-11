@@ -32,7 +32,7 @@ export default function ContentWarningBadges({
         </span>
         <button
           onClick={() => setShowHidden(true)}
-          className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange flex items-center gap-1"
+          className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-rose flex items-center gap-1"
           aria-label="Show hidden content warnings"
         >
           <Eye className="w-3 h-3" />

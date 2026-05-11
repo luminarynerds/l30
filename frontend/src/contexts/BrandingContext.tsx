@@ -158,10 +158,10 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       }
     }
     const root = document.documentElement
-    root.style.setProperty('--accent-orange', branding.primary_color)
-    root.style.setProperty('--accent-orange-rgb', hexToRgb(branding.primary_color))
-    root.style.setProperty('--accent-orange-light', branding.accent_color)
-    root.style.setProperty('--accent-orange-light-rgb', hexToRgb(branding.accent_color))
+    root.style.setProperty('--accent-rose', branding.primary_color)
+    root.style.setProperty('--accent-rose-rgb', hexToRgb(branding.primary_color))
+    root.style.setProperty('--accent-rose-light', branding.accent_color)
+    root.style.setProperty('--accent-rose-light-rgb', hexToRgb(branding.accent_color))
     const shades = deriveShades(branding.accent_color)
     for (const [shade, rgb] of Object.entries(shades)) {
       root.style.setProperty(`--accent-${shade}-rgb`, rgb)

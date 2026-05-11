@@ -62,10 +62,10 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
   )
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--accent-orange', config.primary_color)
-    document.documentElement.style.setProperty('--accent-orange-rgb', hexToRgb(config.primary_color))
-    document.documentElement.style.setProperty('--accent-orange-light', config.accent_color)
-    document.documentElement.style.setProperty('--accent-orange-light-rgb', hexToRgb(config.accent_color))
+    document.documentElement.style.setProperty('--accent-rose', config.primary_color)
+    document.documentElement.style.setProperty('--accent-rose-rgb', hexToRgb(config.primary_color))
+    document.documentElement.style.setProperty('--accent-rose-light', config.accent_color)
+    document.documentElement.style.setProperty('--accent-rose-light-rgb', hexToRgb(config.accent_color))
   }, [config.primary_color, config.accent_color])
 
   const selectPreset = useCallback(

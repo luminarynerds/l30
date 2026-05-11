@@ -64,7 +64,7 @@ export default function AddToListButton({ ebookId, existingListIds }: AddToListB
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(!open)}
-        className="p-2 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange transition-colors"
+        className="p-2 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-rose transition-colors"
         aria-label="Add to reading list"
         title="Add to reading list"
       >
@@ -81,7 +81,7 @@ export default function AddToListButton({ ebookId, existingListIds }: AddToListB
           <div className="max-h-48 overflow-y-auto">
             {!lists ? (
               <div className="flex justify-center py-3">
-                <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : lists.length === 0 ? (
               <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 px-4 py-3">
@@ -115,13 +115,13 @@ export default function AddToListButton({ ebookId, existingListIds }: AddToListB
                 onChange={(e) => setNewListName(e.target.value)}
                 placeholder="New list name"
                 maxLength={200}
-                className="flex-1 px-2 py-1 text-sm border border-earth-300 dark:border-earth-600 rounded bg-transparent text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-1 focus:ring-lsc-orange"
+                className="flex-1 px-2 py-1 text-sm border border-earth-300 dark:border-earth-600 rounded bg-transparent text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-1 focus:ring-lsc-rose"
                 onKeyDown={(e) => { if (e.key === "Enter" && newListName.trim()) createAndAddMutation.mutate() }}
               />
               <button
                 onClick={() => createAndAddMutation.mutate()}
                 disabled={!newListName.trim() || createAndAddMutation.isPending}
-                className="p-1.5 text-lsc-orange hover:text-lsc-orange/80 disabled:opacity-50 transition-colors"
+                className="p-1.5 text-lsc-rose hover:text-lsc-rose/80 disabled:opacity-50 transition-colors"
                 aria-label="Create list and add book"
               >
                 <Plus className="w-4 h-4" />
