@@ -12,9 +12,7 @@
  * @module accessibility.types
  */
 
-// ============================================================================
 // Language Types
-// ============================================================================
 
 /**
  * Supported languages for the application.
@@ -27,9 +25,7 @@ export const LANGUAGES = ['en', 'es', 'fr', 'de', 'zh', 'ar', 'ru'] as const;
  */
 export type Language = typeof LANGUAGES[number];
 
-// ============================================================================
 // Font and Typography Types
-// ============================================================================
 
 /**
  * Available font sizes for text scaling
@@ -71,9 +67,7 @@ export const FONT_WEIGHTS = [400, 500, 600] as const;
  */
 export type FontWeight = typeof FONT_WEIGHTS[number];
 
-// ============================================================================
 // Theme and Visual Types
-// ============================================================================
 
 /**
  * Available theme modes
@@ -150,9 +144,7 @@ export const READING_TOOLS = ['none', 'mask', 'guide', 'both'] as const;
  */
 export type ReadingTool = typeof READING_TOOLS[number];
 
-// ============================================================================
 // Profile Types
-// ============================================================================
 
 /**
  * Named accessibility profile for saving/loading sets of settings
@@ -165,9 +157,7 @@ export interface AccessibilityProfile {
   createdAt: string;
 }
 
-// ============================================================================
 // Main Settings Interface
-// ============================================================================
 
 /**
  * Complete accessibility settings configuration
@@ -182,16 +172,12 @@ export interface AccessibilitySettings {
   sessionResume?: boolean;
   experienceLevel?: string;
   neurodivergentSettings?: object;
-  // ========================================
   // Language Settings
-  // ========================================
 
   /** Selected language for UI and content */
   language: Language;
 
-  // ========================================
   // Dyslexia Support
-  // ========================================
 
   /** Enable OpenDyslexic font family */
   dyslexiaFont: boolean;
@@ -199,9 +185,7 @@ export interface AccessibilitySettings {
   /** Letter spacing for all text (legacy, kept for backward compatibility) */
   letterSpacing: LetterSpacing;
 
-  // ========================================
   // Text Customization
-  // ========================================
 
   /** Global font size multiplier */
   fontSize: FontSize;
@@ -218,9 +202,7 @@ export interface AccessibilitySettings {
   /** Letter spacing for headers only */
   letterSpacingHeaders: LetterSpacing;
 
-  // ========================================
   // Visual Theme
-  // ========================================
 
   /** Color theme (light/dark/high-contrast) */
   theme: Theme;
@@ -243,9 +225,7 @@ export interface AccessibilitySettings {
   /** Color blind mode filter */
   colorBlindMode: ColorBlindMode;
 
-  // ========================================
   // Reading Assistance
-  // ========================================
 
   /** Show horizontal reading guide line */
   readingGuide: boolean;
@@ -253,9 +233,7 @@ export interface AccessibilitySettings {
   /** Focus mode - minimizes distractions */
   focusMode: boolean;
 
-  // ========================================
   // Neuro-Inclusive Features (WCAG 2.2 / 3.0)
-  // ========================================
 
   /** Quiet Mode - collapses carousels, hides animations, reduces saturation */
   quietMode: boolean;
@@ -278,9 +256,7 @@ export interface AccessibilitySettings {
   /** Focus ring only, no background dimming */
   enhancedFocusIndicatorOnly: boolean;
 
-  // ========================================
   // Neurodivergent-First Features
-  // ========================================
 
   /** Content density preference (affects spacing and visual density) */
   contentDensity: 'compact' | 'comfortable' | 'spacious';
@@ -315,9 +291,7 @@ export interface AccessibilitySettings {
   /** Session persistence (save and restore state) */
   persistSession: boolean;
 
-  // ========================================
   // Device Settings
-  // ========================================
 
   /** Enable camera-based features (barcode scanning, photo capture) */
   enableCameraFeatures: boolean;
@@ -328,9 +302,7 @@ export interface AccessibilitySettings {
   /** Enable automatic barcode scanning */
   enableBarcodeScanning: boolean;
 
-  // ========================================
   // Privacy Settings (consolidated from AnonymousBrowsing)
-  // ========================================
 
   /** Enable anonymous/private browsing mode */
   anonymousMode: boolean;
@@ -350,9 +322,7 @@ export interface AccessibilitySettings {
   /** Automatically clear history on exit */
   autoClearOnExit: boolean;
 
-  // ========================================
   // Notification Settings (consolidated from QuietNotifications)
-  // ========================================
 
   /** Whisper mode - subtle, non-intrusive notifications */
   whisperMode: boolean;
@@ -375,9 +345,7 @@ export interface AccessibilitySettings {
   /** Auto-dismiss notifications after X seconds (0 = manual) */
   autoDismissSeconds: number;
 
-  // ========================================
   // Quick Settings Toolbar
-  // ========================================
 
   /** IDs of settings pinned to quick settings toolbar */
   quickSettingsPinned: string[];
@@ -388,9 +356,7 @@ export interface AccessibilitySettings {
   /** Quick settings toolbar position */
   quickSettingsPosition: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
 
-  // ========================================
   // Cognitive Support (consolidated from NeurodivergentSettings)
-  // ========================================
 
   /** Enable bionic reading (bold word beginnings) */
   bionicReading: boolean;
@@ -419,9 +385,7 @@ export interface AccessibilitySettings {
   /** Show images in catalog/content */
   showImages: boolean;
 
-  // ========================================
   // Focus Customization (WCAG 2.2)
-  // ========================================
 
   /** Focus ring color for keyboard navigation indicators */
   focusRingColor: FocusRingColor;
@@ -429,9 +393,7 @@ export interface AccessibilitySettings {
   /** Custom focus ring color (hex value, used when focusRingColor is 'custom') */
   customFocusRingColor: string;
 
-  // ========================================
   // Reading Assistance Tools
-  // ========================================
 
   /** Active reading tool (mask, guide, both, or none) */
   readingTool: ReadingTool;
@@ -442,9 +404,7 @@ export interface AccessibilitySettings {
   /** Reading mask window height in pixels */
   readingMaskHeight: number;
 
-  // ========================================
   // Voice Control
-  // ========================================
 
   /** Enable voice control navigation */
   voiceControlEnabled: boolean;
@@ -455,9 +415,7 @@ export interface AccessibilitySettings {
   /** Continuous listening mode for voice control */
   voiceControlContinuous: boolean;
 
-  // ========================================
   // Session Awareness
-  // ========================================
 
   /** Show session time in UI */
   showSessionTime: boolean;
@@ -465,9 +423,7 @@ export interface AccessibilitySettings {
   /** Maximum session time warning threshold in minutes (0 = disabled) */
   sessionTimeWarningMinutes: number;
 
-  // ========================================
   // Profiles
-  // ========================================
 
   /** Built-in accessibility profiles */
   builtInProfiles: AccessibilityProfile[];
@@ -475,9 +431,7 @@ export interface AccessibilitySettings {
   /** User-saved accessibility profiles */
   savedProfiles: AccessibilityProfile[];
 
-  // ========================================
   // Sensory Settings
-  // ========================================
 
   /** Sensory sensitivity configuration */
   sensory?: {
@@ -488,9 +442,7 @@ export interface AccessibilitySettings {
   };
 }
 
-// ==========================================================================
 // Context Types
-// ==========================================================================
 
 export interface AccessibilityContextType {
   settings: AccessibilitySettings;
@@ -499,9 +451,7 @@ export interface AccessibilityContextType {
   updateSettings?: UpdateSetting; // Alias for backward compatibility
 }
 
-// ============================================================================
 // Type Utilities
-// ============================================================================
 
 /**
  * Union type of all setting keys
@@ -548,9 +498,7 @@ export interface ValidationResult {
   }>;
 }
 
-// ============================================================================
 // Type Guards
-// ============================================================================
 
 /**
  * Type guard to check if a value is a valid Language
@@ -699,6 +647,7 @@ export function isSettingKey(value: unknown): value is SettingKey {
     'autoThemeSchedule',
     'autoThemeDarkStart',
     'autoThemeLightStart',
+
     // Profiles
     'builtInProfiles',
     'savedProfiles',
