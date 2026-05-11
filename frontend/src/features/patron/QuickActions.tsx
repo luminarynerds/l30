@@ -16,7 +16,7 @@ const ACTIONS: QuickAction[] = [
   { label: 'Print a Document', description: 'Upload & print files', href: '/printing', color: 'bg-earth-50 text-lsc-rose border-lsc-border' },
   { label: 'Book a Room', description: 'Book a meeting room', href: '/rooms', color: 'bg-purple-50 text-purple-700 border-purple-200' },
   { label: 'Add Funds', description: 'Top up your balance', href: '/account', color: 'bg-teal-50 text-teal-700 border-teal-200' },
-  { label: 'Borrow Equipment', description: 'Check out devices', href: '/equipment', color: 'bg-orange-50 text-orange-700 border-orange-200' },
+  { label: 'Borrow Equipment', description: 'Check out devices', href: '/equipment', color: 'bg-status-warning-50 text-status-warning-700 border-status-warning-200' },
 ]
 
 export function QuickActions() {

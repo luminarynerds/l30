@@ -214,9 +214,9 @@ export default function AdminZ3950SettingsPage() {
         </div>
 
         {/* Info banner */}
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 flex gap-3">
-          <Info className="w-5 h-5 text-yellow-700 dark:text-yellow-300 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-yellow-800 dark:text-yellow-200">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4 flex gap-3">
+          <Info className="w-5 h-5 text-status-warning-700 dark:text-status-warning-300 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-status-warning-800 dark:text-status-warning-200">
             Configure Z39.50/SRU sources for catalog record imports. These sources are used when
             searching for MARC records to copy-catalog into your collection.
           </p>
@@ -269,7 +269,7 @@ export default function AdminZ3950SettingsPage() {
                       <Check className="w-4 h-4 text-green-600" />
                     )}
                     {source.last_test_success === false && (
-                      <X className="w-4 h-4 text-red-500" />
+                      <X className="w-4 h-4 text-status-danger-500" />
                     )}
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">
@@ -325,7 +325,7 @@ export default function AdminZ3950SettingsPage() {
                   {/* Delete */}
                   <button
                     onClick={() => setDeleteConfirmId(source.id)}
-                    className="p-2 text-earth-600 hover:text-red-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                    className="p-2 text-earth-600 hover:text-status-danger-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                     title="Delete"
                   >
                     <Trash2 className="w-4 h-4" />

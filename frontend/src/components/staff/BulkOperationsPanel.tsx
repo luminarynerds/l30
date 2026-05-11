@@ -403,7 +403,7 @@ export default function BulkOperationsPanel<T = unknown>({
                       className={`w-full flex items-start gap-3 px-4 py-2.5 text-left transition-colors ${
                         enabled
                           ? action.variant === 'danger'
-                            ? 'hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20'
+                            ? 'hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20'
                             : action.variant === 'warning'
                             ? 'hover:bg-amber-50 dark:bg-amber-900/20 dark:hover:bg-amber-900/20'
                             : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown/50'
@@ -415,7 +415,7 @@ export default function BulkOperationsPanel<T = unknown>({
                         <span
                           className={`flex-shrink-0 ${
                             action.variant === 'danger'
-                              ? 'text-red-500 dark:text-red-400'
+                              ? 'text-status-danger-500 dark:text-status-danger-400'
                               : action.variant === 'warning'
                               ? 'text-amber-500 dark:text-amber-400'
                               : 'text-lsc-dark/70 dark:text-lsc-cream/70'
@@ -429,7 +429,7 @@ export default function BulkOperationsPanel<T = unknown>({
                         <p
                           className={`text-sm font-medium ${
                             action.variant === 'danger'
-                              ? 'text-red-600 dark:text-red-400'
+                              ? 'text-status-danger-600 dark:text-status-danger-400'
                               : action.variant === 'warning'
                               ? 'text-amber-600 dark:text-amber-400'
                               : 'text-lsc-dark dark:text-lsc-cream'
@@ -483,21 +483,21 @@ export default function BulkOperationsPanel<T = unknown>({
           className={`mt-4 p-4 rounded-xl ${
             operationResult.success
               ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
-              : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
+              : 'bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800'
           }`}
         >
           <div className="flex items-start gap-3">
             {operationResult.success ? (
               <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             ) : (
-              <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <XCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             )}
             <div className="flex-1 min-w-0">
               <p
                 className={`text-sm font-medium ${
                   operationResult.success
                     ? 'text-green-800 dark:text-green-300'
-                    : 'text-red-800 dark:text-red-300'
+                    : 'text-status-danger-800 dark:text-status-danger-300'
                 }`}
               >
                 {operationResult.message}
@@ -510,7 +510,7 @@ export default function BulkOperationsPanel<T = unknown>({
                   </span>
                 )}
                 {operationResult.failureCount > 0 && (
-                  <span className="flex items-center gap-1 text-red-600 dark:text-red-400">
+                  <span className="flex items-center gap-1 text-status-danger-600 dark:text-status-danger-400">
                     <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     {operationResult.failureCount} failed
                   </span>
@@ -518,8 +518,8 @@ export default function BulkOperationsPanel<T = unknown>({
               </div>
               {operationResult.errors && operationResult.errors.length > 0 && (
                 <div className="mt-2 space-y-1">
-                  <p className="text-xs font-medium text-red-700 dark:text-red-400">Errors:</p>
-                  <ul className="text-xs text-red-600 dark:text-red-400 space-y-0.5 max-h-24 overflow-y-auto">
+                  <p className="text-xs font-medium text-status-danger-700 dark:text-status-danger-400">Errors:</p>
+                  <ul className="text-xs text-status-danger-600 dark:text-status-danger-400 space-y-0.5 max-h-24 overflow-y-auto">
                     {operationResult.errors.slice(0, 5).map((err, idx) => (
                       <li key={idx}>ID {err.id}: {err.error}</li>
                     ))}
@@ -535,7 +535,7 @@ export default function BulkOperationsPanel<T = unknown>({
               className={`p-1 rounded hover:bg-black/10 transition-colors ${
                 operationResult.success
                   ? 'text-green-600 dark:text-green-400'
-                  : 'text-red-600 dark:text-red-400'
+                  : 'text-status-danger-600 dark:text-status-danger-400'
               }`}
               aria-label={t('aria.account.dismiss')}
             >
@@ -565,7 +565,7 @@ export default function BulkOperationsPanel<T = unknown>({
               <div
                 className={`p-2 rounded-full ${
                   confirmAction.variant === 'danger'
-                    ? 'bg-red-100 dark:bg-red-900/30'
+                    ? 'bg-status-danger-100 dark:bg-status-danger-900/30'
                     : confirmAction.variant === 'warning'
                     ? 'bg-amber-100 dark:bg-amber-900/30'
                     : 'bg-earth-100 dark:bg-earth-800/30'
@@ -574,7 +574,7 @@ export default function BulkOperationsPanel<T = unknown>({
                 <AlertTriangle
                   className={`w-6 h-6 ${
                     confirmAction.variant === 'danger'
-                      ? 'text-red-600 dark:text-red-400'
+                      ? 'text-status-danger-600 dark:text-status-danger-400'
                       : confirmAction.variant === 'warning'
                       ? 'text-amber-600 dark:text-amber-400'
                       : 'text-lsc-rose dark:text-lsc-rose-light'
@@ -606,7 +606,7 @@ export default function BulkOperationsPanel<T = unknown>({
                     onClick={() => executeAction(confirmAction)}
                     className={`flex-1 px-4 py-2.5 rounded-xl font-medium transition-colors ${
                       confirmAction.variant === 'danger'
-                        ? 'bg-red-600 hover:bg-red-700 text-white'
+                        ? 'bg-status-danger-600 hover:bg-status-danger-700 text-white'
                         : confirmAction.variant === 'warning'
                         ? 'bg-amber-500 hover:bg-amber-600 text-white'
                         : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'

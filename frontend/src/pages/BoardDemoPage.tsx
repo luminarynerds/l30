@@ -288,7 +288,7 @@ export default function BoardDemoPage(): React.ReactElement {
           <button
             onClick={goNext}
             disabled={currentScene === SCENES.length - 1}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-lsc-rose text-white hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-lsc-rose text-white hover:bg-status-warning-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             Next
             <ChevronRight className="w-4 h-4" />

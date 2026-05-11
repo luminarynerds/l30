@@ -25,7 +25,7 @@ const STATUS_LABELS: Record<AmaSessionStatus, string> = {
 }
 
 const STATUS_COLORS: Record<AmaSessionStatus, string> = {
-  live: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  live: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
   upcoming: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
   grace_period: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   archived: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400',
@@ -93,7 +93,7 @@ function SessionRow({ session, onDelete, onTransition, onEdit }: {
           {session.status === 'upcoming' && (
             <button
               onClick={() => onDelete(session.id)}
-              className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="p-1.5 text-status-danger-500 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-status-danger-500"
               title="Delete"
               aria-label={t('aria.staffAmas.deleteSession')}
             >

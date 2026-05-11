@@ -40,7 +40,7 @@ export function RecordLinkingTab({ links, persons, documents, loading, onAnalyze
   const getScoreColor = (score: number) => {
     if (score >= 0.8) return 'text-green-700 bg-green-100 dark:bg-green-900/30 dark:text-green-300'
     if (score >= 0.6) return 'text-amber-700 bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300'
-    return 'text-red-700 bg-red-100 dark:bg-red-900/30 dark:text-red-300'
+    return 'text-status-danger-700 bg-status-danger-100 dark:bg-status-danger-900/30 dark:text-status-danger-300'
   }
 
   return (
@@ -135,7 +135,7 @@ export function RecordLinkingTab({ links, persons, documents, loading, onAnalyze
                     </button>
                     <button
                       onClick={() => onReview(link.id, 'rejected')}
-                      className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 dark:border-red-700 text-red-600 rounded-lg hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 text-sm"
+                      className="flex items-center gap-1.5 px-3 py-1.5 border border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 rounded-lg hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 text-sm"
                     >
                       <X className="w-4 h-4" />
                       Reject

@@ -59,7 +59,7 @@ export default function ReadersAlsoEnjoyed({ ebookId }: { ebookId: number }) {
             </p>
             {item.average_rating != null && (
               <span className="flex items-center gap-0.5 text-xs mt-1">
-                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                <Star className="w-3 h-3 text-status-warning-500 fill-yellow-500" />
                 {item.average_rating.toFixed(1)}
               </span>
             )}

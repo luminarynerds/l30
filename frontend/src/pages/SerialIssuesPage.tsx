@@ -30,9 +30,9 @@ const STATUS_LABELS: Record<SerialIssueStatus, string> = {
 const STATUS_COLORS: Record<SerialIssueStatus, string> = {
   expected: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
   received: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200',
-  late: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200',
-  claimed: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
-  missing: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200',
+  late: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
+  claimed: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
+  missing: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-200',
   not_published: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
 }
 
@@ -205,7 +205,7 @@ export default function SerialIssuesPage(): React.ReactElement {
             <button
               onClick={handleClaim}
               disabled={actionLoading || selected.size > 1}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50 text-sm font-medium"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-warning-600 text-white hover:bg-status-warning-700 disabled:opacity-50 text-sm font-medium"
               title={selected.size > 1 ? 'Select one issue to claim' : 'File a claim with the vendor'}
             >
               <Inbox className="w-4 h-4" />

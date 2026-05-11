@@ -93,7 +93,7 @@ function getHintColors(type: HintType): string {
     case 'tip':
       return 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400';
     case 'warning':
-      return 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-400';
+      return 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800 text-status-warning-700 dark:text-status-warning-400';
     case 'info':
     default:
       return 'bg-lsc-cream/50 dark:bg-earth-700/50 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70';
@@ -351,7 +351,7 @@ export function FieldWithHint({
       <label className="block">
         <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
           {label}
-          {required && <span className="text-red-500 ml-1" aria-label={t('aria.addRoleModal.required')}>*</span>}
+          {required && <span className="text-status-danger-500 ml-1" aria-label={t('aria.addRoleModal.required')}>*</span>}
         </span>
 
         {description && (
@@ -377,7 +377,7 @@ export function FieldWithHint({
 
       {/* Error message */}
       {error && (
-        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+        <p className="text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
           {error}
         </p>
       )}

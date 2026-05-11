@@ -621,7 +621,7 @@ export default function CatalogItemPage(): React.ReactElement {
                         <>
                           <div className="border-t border-lsc-border dark:border-earth-700 my-1" />
                           <button
-                            className="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                            className="w-full text-left px-4 py-2 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors"
                             onClick={() => {
                               readingStatus.handleRemove()
                               setShowShelfDropdown(false)
@@ -675,7 +675,7 @@ export default function CatalogItemPage(): React.ReactElement {
                   </div>
                   {reviews.userRating && (
                     <button
-                      className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-500 dark:hover:text-red-400"
+                      className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-status-danger-500 dark:hover:text-status-danger-400"
                       onClick={reviews.handleDeleteRating}
                       disabled={reviews.isSubmitting}
                       aria-label={t('aria.catalogItem.removeYourRating')}

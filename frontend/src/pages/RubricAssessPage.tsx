@@ -76,7 +76,7 @@ export default function RubricAssessPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
-          <p className="text-red-500 mb-4">{error || 'Rubric not found'}</p>
+          <p className="text-status-danger-500 mb-4">{error || 'Rubric not found'}</p>
           <Link to="/rubrics" className="text-lsc-rose dark:text-lsc-rose-light hover:underline">
             Back to Rubrics
           </Link>
@@ -139,7 +139,7 @@ export default function RubricAssessPage() {
           className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg ${
             toast.type === 'success'
               ? 'bg-green-100 text-green-800 dark:bg-green-900/80 dark:text-green-200'
-              : 'bg-red-100 text-red-800 dark:bg-red-900/80 dark:text-red-200'
+              : 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/80 dark:text-status-danger-200'
           }`}
         >
           {toast.message}

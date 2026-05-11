@@ -275,24 +275,24 @@ export default function AdminCourseBulkImportPage() {
                 className={`flex items-center gap-3 p-3 rounded-lg ${
                   result.success
                     ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
-                    : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
+                    : 'bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800'
                 }`}
               >
                 {result.success ? (
                   <Check className="w-5 h-5 text-green-600 dark:text-green-400" />
                 ) : (
-                  <X className="w-5 h-5 text-red-600 dark:text-red-400" />
+                  <X className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                 )}
                 <div className="flex-1">
                   <p className={`font-medium ${
                     result.success
                       ? 'text-green-800 dark:text-green-300'
-                      : 'text-red-800 dark:text-red-300'
+                      : 'text-status-danger-800 dark:text-status-danger-300'
                   }`}>
                     {result.courseTitle}
                   </p>
                   {result.error && (
-                    <p className="text-sm text-red-600 dark:text-red-400">{result.error}</p>
+                    <p className="text-sm text-status-danger-600 dark:text-status-danger-400">{result.error}</p>
                   )}
                 </div>
                 {result.success && result.courseId && (
@@ -384,7 +384,7 @@ export default function AdminCourseBulkImportPage() {
             />
 
             {parseError && (
-              <div className="flex items-start gap-2 mt-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg text-red-600 dark:text-red-400">
+              <div className="flex items-start gap-2 mt-3 p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg text-status-danger-600 dark:text-status-danger-400">
                 <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                 <p className="text-sm">{parseError}</p>
               </div>

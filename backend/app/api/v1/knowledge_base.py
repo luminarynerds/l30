@@ -292,47 +292,6 @@ async def get_faqs(
     return result.scalars().all()
 
 
-@router.get("/{entry_id}", response_model=KnowledgeEntryResponse)
-async def get_knowledge_entry(
-    entry_id: int, db: AsyncSession = Depends(get_db)
-) -> KnowledgeEntryResponse:
-    """Get a single knowledge base entry by ID"""
-    result = await db.execute(
-        select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
-    )
-    entry = result.scalar_one_or_none()
-
-    if not entry:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge entry not found"
-        )
-
-    # Increment view count
-    entry.view_count += 1
-    await db.commit()
-
-    return entry
-
-
-@router.post("/{entry_id}/helpful", status_code=status.HTTP_204_NO_CONTENT)
-async def mark_entry_helpful(entry_id: int, db: AsyncSession = Depends(get_db)) -> None:
-    """Mark a knowledge entry as helpful"""
-    result = await db.execute(
-        select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
-    )
-    entry = result.scalar_one_or_none()
-
-    if not entry:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge entry not found"
-        )
-
-    entry.helpful_count += 1
-    await db.commit()
-
-
-
-
 @router.get("/decision-trees", response_model=List[DecisionTreePublicResponse])
 async def get_public_decision_trees(
     category: str | None = Query(default=None),
@@ -373,6 +332,45 @@ async def get_public_decision_tree(
     return tree
 
 
+@router.get("/{entry_id}", response_model=KnowledgeEntryResponse)
+async def get_knowledge_entry(
+    entry_id: int, db: AsyncSession = Depends(get_db)
+) -> KnowledgeEntryResponse:
+    """Get a single knowledge base entry by ID"""
+    result = await db.execute(
+        select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
+    )
+    entry = result.scalar_one_or_none()
+
+    if not entry:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge entry not found"
+        )
+
+    # Increment view count
+    entry.view_count += 1
+    await db.commit()
+
+    return entry
+
+
+@router.post("/{entry_id}/helpful", status_code=status.HTTP_204_NO_CONTENT)
+async def mark_entry_helpful(entry_id: int, db: AsyncSession = Depends(get_db)) -> None:
+    """Mark a knowledge entry as helpful"""
+    result = await db.execute(
+        select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
+    )
+    entry = result.scalar_one_or_none()
+
+    if not entry:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge entry not found"
+        )
+
+    entry.helpful_count += 1
+    await db.commit()
+
+
 # ============================================================================
 # Admin/Staff Endpoints
 # ============================================================================
@@ -407,6 +405,51 @@ async def create_knowledge_entry(
     await db.refresh(entry)
 
     return entry
+
+
+@router.get("/admin/entries/stats/summary")
+async def get_knowledge_stats(
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+) -> dict:
+    """Get knowledge base statistics (staff/admin only)"""
+    await require_staff(current_user)
+
+    # Count by category
+    result = await db.execute(
+        select(KnowledgeEntry.category, func.count(KnowledgeEntry.id)).group_by(
+            KnowledgeEntry.category
+        )
+    )
+    category_counts = dict(result.all())
+
+    # Total stats
+    result = await db.execute(select(KnowledgeEntry))
+    entries = result.scalars().all()
+
+    total_views = sum(e.view_count for e in entries)
+    total_helpful = sum(e.helpful_count for e in entries)
+    featured_count = sum(1 for e in entries if e.is_featured)
+
+    # Most viewed entries
+    most_viewed = sorted(entries, key=lambda x: x.view_count, reverse=True)[:5]
+    most_viewed_list = [
+        {
+            "id": e.id,
+            "title": e.title,
+            "category": e.category,
+            "view_count": e.view_count,
+        }
+        for e in most_viewed
+    ]
+
+    return {
+        "total_entries": len(entries),
+        "by_category": category_counts,
+        "featured_entries": featured_count,
+        "total_views": total_views,
+        "total_helpful_marks": total_helpful,
+        "most_viewed": most_viewed_list,
+    }
 
 
 @router.get("/admin/entries/{entry_id}", response_model=KnowledgeEntryResponse)
@@ -485,46 +528,3 @@ async def delete_knowledge_entry(
     await db.commit()
 
 
-@router.get("/admin/entries/stats/summary")
-async def get_knowledge_stats(
-    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
-) -> dict:
-    """Get knowledge base statistics (staff/admin only)"""
-    await require_staff(current_user)
-
-    # Count by category
-    result = await db.execute(
-        select(KnowledgeEntry.category, func.count(KnowledgeEntry.id)).group_by(
-            KnowledgeEntry.category
-        )
-    )
-    category_counts = dict(result.all())
-
-    # Total stats
-    result = await db.execute(select(KnowledgeEntry))
-    entries = result.scalars().all()
-
-    total_views = sum(e.view_count for e in entries)
-    total_helpful = sum(e.helpful_count for e in entries)
-    featured_count = sum(1 for e in entries if e.is_featured)
-
-    # Most viewed entries
-    most_viewed = sorted(entries, key=lambda x: x.view_count, reverse=True)[:5]
-    most_viewed_list = [
-        {
-            "id": e.id,
-            "title": e.title,
-            "category": e.category,
-            "view_count": e.view_count,
-        }
-        for e in most_viewed
-    ]
-
-    return {
-        "total_entries": len(entries),
-        "by_category": category_counts,
-        "featured_entries": featured_count,
-        "total_views": total_views,
-        "total_helpful_marks": total_helpful,
-        "most_viewed": most_viewed_list,
-    }

@@ -19,7 +19,7 @@ export const STATUS_COLORS: Record<string, string> = {
   ocr_complete: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
   verified: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
   needs_review: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-  error: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+  error: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300',
 }
 
 const DOC_TYPE_ICONS: Record<string, React.ReactNode> = {

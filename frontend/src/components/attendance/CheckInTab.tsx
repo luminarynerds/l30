@@ -129,7 +129,7 @@ export function CheckInTab({
   }
 
   if (!session) {
-    return <p className="text-red-500 text-center py-8">Session not found.</p>
+    return <p className="text-status-danger-500 text-center py-8">Session not found.</p>
   }
 
   const isOpen = session.status === 'open'
@@ -159,7 +159,7 @@ export function CheckInTab({
               <button
                 onClick={() => closeMutation.mutate(session.id)}
                 disabled={closeMutation.isPending}
-                className="flex items-center gap-1 px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                className="flex items-center gap-1 px-3 py-1.5 text-sm bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 disabled:opacity-50"
               >
                 <Lock size={14} />
                 Close Session

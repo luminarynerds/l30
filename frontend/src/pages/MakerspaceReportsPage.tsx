@@ -336,12 +336,12 @@ export default function MakerspaceReportsPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
-                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
+                <div className="w-10 h-10 bg-status-danger-100 dark:bg-status-danger-900/30 rounded-xl flex items-center justify-center">
+                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                 </div>
                 <div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Incidents</p>
-                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                  <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
                     {incidentData?.total_incidents || 0}
                   </p>
                 </div>
@@ -554,8 +554,8 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                           </p>
                         </div>
                         <span className={`px-2 py-1 text-xs font-medium rounded ${
-                          incident.severity === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
-                          incident.severity === 'medium' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300' :
+                          incident.severity === 'high' ? 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300' :
+                          incident.severity === 'medium' ? 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300' :
                           'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                         }`}>
                           {incident.severity}

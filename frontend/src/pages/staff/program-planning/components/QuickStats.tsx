@@ -30,7 +30,7 @@ function QuickStats() {
   const stats = [
     { label: 'Templates', value: templates?.length ?? 0, icon: BookOpen, color: 'text-lsc-rose dark:text-lsc-rose-light' },
     { label: 'Upcoming Reminders', value: reminders?.length ?? 0, icon: Bell, color: 'text-amber-600' },
-    { label: 'Overdue Tasks', value: overdueCount, icon: Clock, color: 'text-red-500' },
+    { label: 'Overdue Tasks', value: overdueCount, icon: Clock, color: 'text-status-danger-500' },
     { label: 'Programs Tracked', value: metrics?.programs?.length ?? 0, icon: Target, color: 'text-green-600' },
   ]
 

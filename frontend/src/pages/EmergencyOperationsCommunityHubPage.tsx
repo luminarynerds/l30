@@ -349,7 +349,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                           {hub.supplies_stocked ? (
                             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
                           ) : (
-                            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                            <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                           )}
                           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {hub.supplies_stocked ? "✓" : "✗"} Supplies Stocked
@@ -360,7 +360,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                           {hub.equipment_tested ? (
                             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
                           ) : (
-                            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                            <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                           )}
                           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {hub.equipment_tested ? "✓" : "✗"} Equipment Tested
@@ -371,7 +371,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                           {hub.staff_trained ? (
                             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
                           ) : (
-                            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                            <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                           )}
                           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {hub.staff_trained ? "✓" : "✗"} Staff Trained
@@ -382,7 +382,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                       <button
                         onClick={() => handleDeactivateHub(hub.id)}
                         disabled={isSaving}
-                        className="w-full mt-4 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                        className="w-full mt-4 px-3 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                       >
                         <Power className="w-4 h-4" />
                         Deactivate Hub

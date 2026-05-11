@@ -46,8 +46,8 @@ export function CheckoutScene() {
 
       <div className="bg-earth-900 dark:bg-earth-950 rounded-xl p-6 font-mono text-sm border-2 border-earth-700">
         <div className="flex items-center gap-2 mb-4 pb-3 border-b border-earth-700">
-          <div className="w-3 h-3 rounded-full bg-red-500" />
-          <div className="w-3 h-3 rounded-full bg-yellow-500" />
+          <div className="w-3 h-3 rounded-full bg-status-danger-500" />
+          <div className="w-3 h-3 rounded-full bg-status-warning-500" />
           <div className="w-3 h-3 rounded-full bg-green-500" />
           <span className="text-earth-600 text-xs ml-2">L30 Circulation Terminal</span>
         </div>

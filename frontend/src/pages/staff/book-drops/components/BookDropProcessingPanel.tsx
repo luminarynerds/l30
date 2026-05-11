@@ -77,7 +77,7 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           </div>
           <button
             onClick={onEndSession}
-            className="flex items-center gap-2 px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/30 rounded-xl transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/30 rounded-xl transition-colors"
           >
             <Square className="w-4 h-4" />
             End Session
@@ -105,11 +105,11 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           </p>
           <p className="text-xs text-purple-700 dark:text-purple-300">Transits</p>
         </div>
-        <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-3 text-center">
-          <p className="text-xl font-bold text-red-600 dark:text-red-400">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg p-3 text-center">
+          <p className="text-xl font-bold text-status-danger-600 dark:text-status-danger-400">
             {session.exceptions_count}
           </p>
-          <p className="text-xs text-red-700 dark:text-red-300">Exceptions</p>
+          <p className="text-xs text-status-danger-700 dark:text-status-danger-300">Exceptions</p>
         </div>
       </div>
 

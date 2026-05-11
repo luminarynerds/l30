@@ -219,7 +219,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                     <button
                       onClick={() => setConfirmRemoveItemId(item.catalog_item_id)}
                       disabled={removingItemId === item.catalog_item_id}
-                      className="px-3 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-1"
+                      className="px-3 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50 flex items-center gap-1"
                     >
                       {removingItemId === item.catalog_item_id ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -308,7 +308,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 htmlFor="list-name"
                 className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
               >
-                List Name <span className="text-red-500">*</span>
+                List Name <span className="text-status-danger-500">*</span>
               </label>
               <input
                 id="list-name"
@@ -486,7 +486,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                       setConfirmDeleteListId(list.id)
                     }}
                     disabled={deletingId === list.id}
-                    className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                    className="px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                   >
                     {deletingId === list.id ? (
                       <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

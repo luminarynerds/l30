@@ -143,7 +143,7 @@ const ConfirmationDialog = ({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-6 max-w-sm w-full mx-4">
         <div className="flex items-start gap-3 mb-4">
           {isDangerous ? (
-            <AlertTriangle size={24} className="text-red-600 flex-shrink-0 mt-1" />
+            <AlertTriangle size={24} className="text-status-danger-600 flex-shrink-0 mt-1" />
           ) : (
             <AlertCircle size={24} className="text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-1" />
           )}
@@ -161,7 +161,7 @@ const ConfirmationDialog = ({
             onClick={onConfirm}
             className={`px-4 py-2 rounded-lg font-semibold text-white transition ${
               isDangerous
-                ? "bg-red-600 hover:bg-red-700"
+                ? "bg-status-danger-600 hover:bg-status-danger-700"
                 : "bg-lsc-rose hover:bg-lsc-rose/90"
             }`}
           >
@@ -222,8 +222,8 @@ const StatusBadge = ({ status }: { status: string }) => {
     pending: "bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100",
     in_progress: "bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light",
     completed: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
-    failed: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300",
-    skipped: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
+    failed: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300",
+    skipped: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300",
   }
 
   const labels: Record<string, string> = {
@@ -636,7 +636,7 @@ export default function EndOfDayPage(): React.ReactElement {
                     {task.status === WorkflowStatus.COMPLETED ? (
                       <CheckCircle2 size={24} className="text-green-500" />
                     ) : task.status === WorkflowStatus.FAILED ? (
-                      <AlertCircle size={24} className="text-red-500" />
+                      <AlertCircle size={24} className="text-status-danger-500" />
                     ) : (
                       <TaskIcon taskType={task.task_type} />
                     )}
@@ -691,7 +691,7 @@ export default function EndOfDayPage(): React.ReactElement {
                     )}
 
                     {task.error_message && (
-                      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-3 text-sm text-red-700 dark:text-red-300">
+                      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded p-3 text-sm text-status-danger-700 dark:text-status-danger-300">
                         {task.error_message}
                       </div>
                     )}
@@ -720,7 +720,7 @@ export default function EndOfDayPage(): React.ReactElement {
                   <span className="font-semibold">{session.completed_tasks} / {session.total_tasks}</span>
                 </div>
                 {session.failed_tasks > 0 && (
-                  <div className="flex justify-between text-red-600">
+                  <div className="flex justify-between text-status-danger-600">
                     <span>Failed:</span>
                     <span className="font-semibold">{session.failed_tasks}</span>
                   </div>
@@ -771,7 +771,7 @@ export default function EndOfDayPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4 md:p-6">
                 <button
                   onClick={showLogoutConfirm}
-                  className="w-full bg-red-600 text-white py-2.5 md:py-3 rounded-lg font-semibold hover:bg-red-700 transition flex items-center justify-center gap-2 min-h-[44px]"
+                  className="w-full bg-status-danger-600 text-white py-2.5 md:py-3 rounded-lg font-semibold hover:bg-status-danger-700 transition flex items-center justify-center gap-2 min-h-[44px]"
                 >
                   <LogOut size={20} />
                   <span className="hidden sm:inline">Schedule Auto-Logout</span>

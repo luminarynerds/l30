@@ -270,7 +270,7 @@ export default function MyEquipmentPage() {
                         key={co.id}
                         className={`rounded-lg border p-4 ${
                           overdue
-                            ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
+                            ? 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/20'
                             : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800'
                         }`}
                       >
@@ -285,7 +285,7 @@ export default function MyEquipmentPage() {
                         <div className="text-sm text-earth-600 dark:text-earth-400 space-y-1">
                           {co.equipment_type && <p>Type: {formatEquipmentType(co.equipment_type)}</p>}
                           <p>Checked out: {formatDate(co.checked_out_at)}</p>
-                          <p className={overdue ? 'text-red-600 dark:text-red-400 font-medium' : ''}>
+                          <p className={overdue ? 'text-status-danger-600 dark:text-status-danger-400 font-medium' : ''}>
                             Due: {formatDate(co.due_date)}
                           </p>
                           {co.renewal_count > 0 && <p>Renewed {co.renewal_count} time{co.renewal_count !== 1 ? 's' : ''}</p>}
@@ -376,7 +376,7 @@ export default function MyEquipmentPage() {
                     <button
                       onClick={() => handleCancel(r.id)}
                       disabled={cancellingId === r.id}
-                      className="mt-3 text-sm text-red-600 dark:text-red-400 hover:underline disabled:opacity-50"
+                      className="mt-3 text-sm text-status-danger-600 dark:text-status-danger-400 hover:underline disabled:opacity-50"
                     >
                       {cancellingId === r.id ? 'Cancelling...' : 'Cancel reservation'}
                     </button>

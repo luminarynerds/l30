@@ -59,7 +59,7 @@ const holdStatusConfig: Record<HoldDisplayStatus, {
   cancelled: {
     label: "Cancelled",
     icon: XCircle,
-    badgeClass: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+    badgeClass: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   },
   expired: {
     label: "Expired",
@@ -165,7 +165,7 @@ export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivat
                       </span>
                     )}
                     {hold.cancelled_at && (
-                      <span className="text-red-500 dark:text-red-400">
+                      <span className="text-status-danger-500 dark:text-status-danger-400">
                         Cancelled {formatDate(hold.cancelled_at)}
                       </span>
                     )}
@@ -173,7 +173,7 @@ export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivat
 
                   {/* Cancellation reason */}
                   {hold.cancellation_reason && (
-                    <p className="mt-1.5 text-xs text-red-500/80 dark:text-red-400/80 italic">
+                    <p className="mt-1.5 text-xs text-status-danger-500/80 dark:text-status-danger-400/80 italic">
                       Reason: {hold.cancellation_reason}
                     </p>
                   )}
@@ -227,7 +227,7 @@ export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivat
                           type="button"
                           disabled={!!loadingActions[`cancel-${hold.id}`]}
                           onClick={() => handleAction(`cancel-${hold.id}`, () => onCancelHold(hold.id))}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 dark:text-red-300 dark:bg-red-900/20 dark:hover:bg-red-900/40 border border-red-200 dark:border-red-800 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md text-status-danger-700 bg-status-danger-50 hover:bg-status-danger-100 dark:text-status-danger-300 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/40 border border-status-danger-200 dark:border-status-danger-800 transition-colors disabled:opacity-50"
                           title="Cancel hold"
                         >
                           {loadingActions[`cancel-${hold.id}`] ? (

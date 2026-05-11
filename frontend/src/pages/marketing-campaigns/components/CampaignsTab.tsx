@@ -284,7 +284,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
                           )}
                           <button
                             onClick={() => setDeleteConfirm(campaign)}
-                            className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                            className="p-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors"
                             title="Delete campaign"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -327,7 +327,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
               <button
                 onClick={() => deleteMutation.mutate(deleteConfirm.id)}
                 disabled={deleteMutation.isPending}
-                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 disabled:bg-status-danger-400 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
               >
                 {deleteMutation.isPending ? (
                   <>

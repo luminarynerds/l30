@@ -32,7 +32,7 @@ export function ReservationCard({ reservation, onCancel, onCheckIn }: Reservatio
           </div>
           <span className={`inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium ${
             reservation.status === 'confirmed' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
-            reservation.status === 'pending' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300' :
+            reservation.status === 'pending' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300' :
             'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
           }`}>
             {reservation.status}
@@ -45,7 +45,7 @@ export function ReservationCard({ reservation, onCancel, onCheckIn }: Reservatio
             </button>
           )}
           {canCancel && (
-            <button onClick={() => onCancel?.(reservation.id)} className="px-3 py-1 border border-lsc-border dark:border-earth-700 text-red-600 dark:text-red-400 text-sm rounded">
+            <button onClick={() => onCancel?.(reservation.id)} className="px-3 py-1 border border-lsc-border dark:border-earth-700 text-status-danger-600 dark:text-status-danger-400 text-sm rounded">
               Cancel
             </button>
           )}

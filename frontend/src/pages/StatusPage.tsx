@@ -84,9 +84,9 @@ function getStatusColor(status: ServiceStatus): string {
     case 'operational':
       return 'text-green-600 dark:text-green-400'
     case 'degraded':
-      return 'text-yellow-600 dark:text-yellow-400'
+      return 'text-status-warning-600 dark:text-status-warning-400'
     case 'outage':
-      return 'text-red-600 dark:text-red-400'
+      return 'text-status-danger-600 dark:text-status-danger-400'
     case 'maintenance':
       return 'text-lsc-rose dark:text-lsc-rose-light'
     default:
@@ -99,9 +99,9 @@ function getStatusBgColor(status: ServiceStatus): string {
     case 'operational':
       return 'bg-green-100 dark:bg-green-900/30'
     case 'degraded':
-      return 'bg-yellow-100 dark:bg-yellow-900/30'
+      return 'bg-status-warning-100 dark:bg-status-warning-900/30'
     case 'outage':
-      return 'bg-red-100 dark:bg-red-900/30'
+      return 'bg-status-danger-100 dark:bg-status-danger-900/30'
     case 'maintenance':
       return 'bg-earth-100 dark:bg-earth-800/30'
     default:
@@ -356,8 +356,8 @@ export default function StatusPage(): React.ReactElement {
       <section
         className={`rounded-xl p-6 ${getStatusBgColor(overallStatus)} border ${
           overallStatus === 'operational' ? 'border-green-200 dark:border-green-800' :
-          overallStatus === 'degraded' ? 'border-yellow-200 dark:border-yellow-800' :
-          overallStatus === 'outage' ? 'border-red-200 dark:border-red-800' :
+          overallStatus === 'degraded' ? 'border-status-warning-200 dark:border-status-warning-800' :
+          overallStatus === 'outage' ? 'border-status-danger-200 dark:border-status-danger-800' :
           'border-lsc-border dark:border-earth-700'
         }`}
         role="status"
@@ -396,10 +396,10 @@ export default function StatusPage(): React.ReactElement {
 
       {/* Active Incidents */}
       {incidents.length > 0 && (
-        <section className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
+        <section className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6">
           <div className="flex items-center gap-2 mb-4">
-            <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
-            <h2 className="font-serif font-bold text-xl text-red-800 dark:text-red-200">
+            <AlertTriangle aria-hidden="true" className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
+            <h2 className="font-serif font-bold text-xl text-status-danger-800 dark:text-status-danger-200">
               Active Incidents
             </h2>
           </div>
@@ -411,9 +411,9 @@ export default function StatusPage(): React.ReactElement {
                     {incident.title}
                   </h3>
                   <span className={`text-xs font-medium px-2 py-1 rounded-full ${
-                    incident.severity === 'critical' ? 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300' :
-                    incident.severity === 'major' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300' :
-                    'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300'
+                    incident.severity === 'critical' ? 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/50 dark:text-status-danger-300' :
+                    incident.severity === 'major' ? 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/50 dark:text-status-warning-300' :
+                    'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/50 dark:text-status-warning-300'
                   }`}>
                     {incident.severity.charAt(0).toUpperCase() + incident.severity.slice(1)}
                   </span>
@@ -552,7 +552,7 @@ export default function StatusPage(): React.ReactElement {
         </div>
         {/* Status Filter */}
         <div className="flex flex-wrap gap-3 text-sm mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-          {([['operational', 'bg-green-500', 'Operational'], ['degraded', 'bg-yellow-500', 'Degraded'], ['outage', 'bg-red-500', 'Outage'], ['maintenance', 'bg-earth-500', 'Maintenance']] as const).map(([status, color, label]) => (
+          {([['operational', 'bg-green-500', 'Operational'], ['degraded', 'bg-status-warning-500', 'Degraded'], ['outage', 'bg-status-danger-500', 'Outage'], ['maintenance', 'bg-earth-500', 'Maintenance']] as const).map(([status, color, label]) => (
             <button
               key={status}
               onClick={() => setStatusFilter(prev => prev === status ? null : status)}
@@ -597,13 +597,13 @@ export default function StatusPage(): React.ReactElement {
                 <div className="flex-1 h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
-                      uptime >= 99.5 ? 'bg-green-500' : uptime >= 95 ? 'bg-yellow-500' : 'bg-red-500'
+                      uptime >= 99.5 ? 'bg-green-500' : uptime >= 95 ? 'bg-status-warning-500' : 'bg-status-danger-500'
                     }`}
                     style={{ width: `${uptime}%` }}
                   />
                 </div>
                 <span className={`text-xs font-mono font-medium w-14 text-right ${
-                  uptime >= 99.5 ? 'text-green-600 dark:text-green-400' : uptime >= 95 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'
+                  uptime >= 99.5 ? 'text-green-600 dark:text-green-400' : uptime >= 95 ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-status-danger-600 dark:text-status-danger-400'
                 }`}>
                   {uptime.toFixed(1)}%
                 </span>
@@ -617,11 +617,11 @@ export default function StatusPage(): React.ReactElement {
             <span className="text-lsc-dark/60 dark:text-lsc-cream/60">99.5%+</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500" />
+            <div className="w-2.5 h-2.5 rounded-full bg-status-warning-500" />
             <span className="text-lsc-dark/60 dark:text-lsc-cream/60">95-99.5%</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
+            <div className="w-2.5 h-2.5 rounded-full bg-status-danger-500" />
             <span className="text-lsc-dark/60 dark:text-lsc-cream/60">&lt;95%</span>
           </div>
         </div>
@@ -692,8 +692,8 @@ export default function StatusPage(): React.ReactElement {
               </p>
               <ul className="list-disc list-inside space-y-1 ml-2">
                 <li><span className="text-green-600 dark:text-green-400 font-medium">Operational</span> - The service is working normally</li>
-                <li><span className="text-yellow-600 dark:text-yellow-400 font-medium">Degraded</span> - The service is working but may be slower than usual</li>
-                <li><span className="text-red-600 dark:text-red-400 font-medium">Outage</span> - The service is not available</li>
+                <li><span className="text-status-warning-600 dark:text-status-warning-400 font-medium">Degraded</span> - The service is working but may be slower than usual</li>
+                <li><span className="text-status-danger-600 dark:text-status-danger-400 font-medium">Outage</span> - The service is not available</li>
                 <li><span className="text-lsc-rose dark:text-lsc-rose-light font-medium">Maintenance</span> - Planned maintenance is in progress</li>
               </ul>
             </div>

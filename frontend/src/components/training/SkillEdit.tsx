@@ -143,7 +143,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Error message */}
           {errors.submit && (
-            <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
+            <div className="rounded-xl border border-status-danger-300 bg-status-danger-50 p-4 text-status-danger-700 dark:border-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-200">
               {errors.submit}
             </div>
           )}
@@ -174,7 +174,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
               className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
             />
             {errors.name && (
-              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
+              <p className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400">{errors.name}</p>
             )}
           </div>
 
@@ -209,7 +209,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
               className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
             />
             {errors.category && (
-              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.category}</p>
+              <p className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400">{errors.category}</p>
             )}
           </div>
 
@@ -241,7 +241,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
               ))}
             </div>
             {errors.proficiency_levels && (
-              <p className="mt-2 text-sm text-red-600 dark:text-red-400">{errors.proficiency_levels}</p>
+              <p className="mt-2 text-sm text-status-danger-600 dark:text-status-danger-400">{errors.proficiency_levels}</p>
             )}
           </div>
 

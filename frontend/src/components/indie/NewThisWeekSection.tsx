@@ -75,7 +75,7 @@ function NewBookCard({
           {/* Rating — only shown if book has at least 1 rating */}
           {book.rating_count > 0 && book.average_rating && (
             <p className="flex items-center gap-0.5 mt-1 text-[11px] text-lsc-dark/50 dark:text-lsc-cream/60">
-              <Star className="w-3 h-3 text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400" aria-hidden="true" />
+              <Star className="w-3 h-3 text-status-warning-500 dark:text-status-warning-400 fill-yellow-500 dark:fill-yellow-400" aria-hidden="true" />
               <span>{book.average_rating.toFixed(1)}</span>
             </p>
           )}

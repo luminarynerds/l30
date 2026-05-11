@@ -76,7 +76,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
   }
 
   const priorityLabels = ['Low', 'Medium', 'High']
-  const priorityColors = ['text-lsc-dark/70 dark:text-lsc-cream/70', 'text-amber-500', 'text-red-500']
+  const priorityColors = ['text-lsc-dark/70 dark:text-lsc-cream/70', 'text-amber-500', 'text-status-danger-500']
 
   if (loading) {
     return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>

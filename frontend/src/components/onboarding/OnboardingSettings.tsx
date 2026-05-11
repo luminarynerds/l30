@@ -249,16 +249,16 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       </div>
 
       {/* Reset All Section */}
-      <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+      <div className="p-6 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl">
         <div className="flex items-start gap-4">
-          <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
-            <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
+          <div className="p-2 bg-status-danger-100 dark:bg-status-danger-900/30 rounded-lg">
+            <AlertTriangle className="w-6 h-6 text-status-danger-600 dark:text-status-danger-400" />
           </div>
           <div className="flex-1">
-            <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-1">
+            <h3 className="font-serif font-semibold text-status-danger-800 dark:text-status-danger-200 mb-1">
               Reset All Onboarding
             </h3>
-            <p className="text-sm text-red-700 dark:text-red-300 mb-4">
+            <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mb-4">
               This will reset all onboarding progress, including the welcome tour, checklist, and all dismissed tips.
             </p>
 
@@ -269,13 +269,13 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                     resetAllOnboarding();
                     setShowResetConfirm(false);
                   }}
-                  className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                  className="px-4 py-2 text-sm bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition-colors"
                 >
                   Yes, reset everything
                 </button>
                 <button
                   onClick={() => setShowResetConfirm(false)}
-                  className="px-4 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                  className="px-4 py-2 text-sm text-status-danger-700 dark:text-status-danger-300 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
@@ -283,7 +283,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             ) : (
               <button
                 onClick={() => setShowResetConfirm(true)}
-                className="flex items-center gap-2 px-4 py-2 text-sm text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700 rounded-lg hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-sm text-status-danger-700 dark:text-status-danger-300 border border-status-danger-300 dark:border-status-danger-700 rounded-lg hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
                 Reset all onboarding

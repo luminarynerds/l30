@@ -37,7 +37,7 @@ export function PageShell({
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-4">
-        <AlertCircle className="h-8 w-8 text-red-500" />
+        <AlertCircle className="h-8 w-8 text-status-danger-500" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{error}</p>
       </div>
     )

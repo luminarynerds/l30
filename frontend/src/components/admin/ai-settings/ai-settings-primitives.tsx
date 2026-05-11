@@ -74,7 +74,7 @@ export function DangerButton({ children, onClick, disabled }: { children: React.
     <button
       onClick={onClick}
       disabled={disabled}
-      className="px-3 py-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-sm flex items-center gap-1 disabled:opacity-50"
+      className="px-3 py-1.5 text-status-danger-600 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg text-sm flex items-center gap-1 disabled:opacity-50"
     >
       {children}
     </button>
@@ -85,9 +85,9 @@ export function AIStatCard({ value, label, color }: { value: string | number; la
   const colorClasses: Record<string, string> = {
     default: "bg-lsc-cream dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream",
     green: "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300",
-    red: "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300",
+    red: "bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300",
     blue: "bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light",
-    orange: "bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300",
+    orange: "bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300",
   };
   return (
     <div className={`rounded-xl p-4 text-center ${colorClasses[color] || colorClasses.default}`}>

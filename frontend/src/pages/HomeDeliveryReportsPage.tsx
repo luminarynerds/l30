@@ -181,7 +181,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
               label="Avg Rating"
               value={summary.average_delivery_rating?.toFixed(1) ?? 'N/A'}
               {...(summary.average_delivery_rating ? { sub: '/ 5.0' } : {})}
-              icon={<Star className="w-5 h-5 text-yellow-500" />}
+              icon={<Star className="w-5 h-5 text-status-warning-500" />}
             />
           </div>
         )}

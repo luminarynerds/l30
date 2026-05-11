@@ -132,7 +132,7 @@ export function ComputerReservationCard({
         {isAvailable ? (
           <p className="text-sm text-green-700 dark:text-green-300 font-medium">✓ Available Now</p>
         ) : (
-          <p className="text-sm text-orange-700 dark:text-orange-300 font-medium">Currently In Use</p>
+          <p className="text-sm text-status-warning-700 dark:text-status-warning-300 font-medium">Currently In Use</p>
         )}
       </div>
 

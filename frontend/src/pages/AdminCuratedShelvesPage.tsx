@@ -206,11 +206,11 @@ export default function AdminCuratedShelvesPage() {
                     <button onClick={() => { setEditingId(shelf.id); setEditTitle(shelf.title) }} className="p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-400"><Pencil className="w-3.5 h-3.5" /></button>
                     {confirmDelete === shelf.id ? (
                       <>
-                        <button onClick={() => deleteMutation.mutate(shelf.id)} className="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700">Delete</button>
+                        <button onClick={() => deleteMutation.mutate(shelf.id)} className="px-2 py-1 text-xs bg-status-danger-600 text-white rounded hover:bg-status-danger-700">Delete</button>
                         <button onClick={() => setConfirmDelete(null)} className="px-2 py-1 text-xs bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">Cancel</button>
                       </>
                     ) : (
-                      <button onClick={() => setConfirmDelete(shelf.id)} className="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => setConfirmDelete(shelf.id)} className="p-1.5 rounded hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 text-status-danger-400"><Trash2 className="w-3.5 h-3.5" /></button>
                     )}
                   </div>
                 </div>
@@ -237,7 +237,7 @@ export default function AdminCuratedShelvesPage() {
                             </div>
                             <button
                               onClick={() => removeItemMutation.mutate({ shelfId: shelf.id, catalogItemId: item.id })}
-                              className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                              className="p-1 text-status-danger-400 hover:text-status-danger-600 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded"
                               title="Remove from shelf"
                             >
                               <X className="w-4 h-4" />

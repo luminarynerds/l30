@@ -198,7 +198,7 @@ export default function AdminSessionsPage() {
                             <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{session.rsvp_count} RSVPs{session.max_participants ? `/${session.max_participants}` : ''}</span>
                           </div>
                         </div>
-                        <button onClick={() => handleCancel(session.id, mod.id)} className="text-red-500 hover:text-red-700 p-1" title="Cancel session" aria-label="Cancel session">
+                        <button onClick={() => handleCancel(session.id, mod.id)} className="text-status-danger-500 hover:text-status-danger-700 p-1" title="Cancel session" aria-label="Cancel session">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>

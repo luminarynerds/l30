@@ -229,7 +229,7 @@ export default function LoginPage(): React.ReactElement {
                 <legend className="sr-only">{t('auth.email')} login credentials</legend>
                 <div>
                   <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    {t('auth.emailAddress')} <span className="text-red-600 dark:text-red-400" aria-label={t('aria.addRoleModal.required')}>*</span>
+                    {t('auth.emailAddress')} <span className="text-status-danger-600 dark:text-status-danger-400" aria-label={t('aria.addRoleModal.required')}>*</span>
                   </label>
                   <input
                     id="email"
@@ -250,7 +250,7 @@ export default function LoginPage(): React.ReactElement {
 
                 <div>
                   <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    {t('auth.password')} <span className="text-red-600 dark:text-red-400" aria-label={t('aria.addRoleModal.required')}>*</span>
+                    {t('auth.password')} <span className="text-status-danger-600 dark:text-status-danger-400" aria-label={t('aria.addRoleModal.required')}>*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -286,7 +286,7 @@ export default function LoginPage(): React.ReactElement {
               <fieldset className="space-y-3">
                 <legend className="sr-only">{t('auth.magicLink')} login</legend>
                 <label htmlFor="magic-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream">
-                  {t('auth.emailAddress')} <span className="text-red-600 dark:text-red-400" aria-label={t('aria.addRoleModal.required')}>*</span>
+                  {t('auth.emailAddress')} <span className="text-status-danger-600 dark:text-status-danger-400" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <input
                   id="magic-email"
@@ -322,7 +322,7 @@ export default function LoginPage(): React.ReactElement {
                 <legend className="sr-only">{t('auth.libraryCard')} login credentials</legend>
                 <div>
                   <label htmlFor="card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    {t('auth.libraryCardNumber')} <span className="text-red-600 dark:text-red-400" aria-label={t('aria.addRoleModal.required')}>*</span>
+                    {t('auth.libraryCardNumber')} <span className="text-status-danger-600 dark:text-status-danger-400" aria-label={t('aria.addRoleModal.required')}>*</span>
                   </label>
                   <input
                     id="card"
@@ -345,7 +345,7 @@ export default function LoginPage(): React.ReactElement {
 
                 <div>
                   <label htmlFor="pin" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    {t('auth.pin')} <span className="text-red-600 dark:text-red-400" aria-label={t('aria.addRoleModal.required')}>*</span>
+                    {t('auth.pin')} <span className="text-status-danger-600 dark:text-status-danger-400" aria-label={t('aria.addRoleModal.required')}>*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -381,10 +381,10 @@ export default function LoginPage(): React.ReactElement {
                 ref={errorRef}
                 id="login-error"
                 tabIndex={-1}
-                className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg"
+                className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-500 rounded-lg"
                 role="alert"
               >
-                <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                <p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p>
               </div>
             )}
 

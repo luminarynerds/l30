@@ -127,7 +127,7 @@ export function AutoScanTab({
                   </div>
                   <button
                     onClick={() => onStopAutoScan(sessionId)}
-                    className="px-3 py-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 text-red-700 dark:text-red-300 rounded-full text-sm font-medium flex items-center gap-1"
+                    className="px-3 py-1 bg-status-danger-100 dark:bg-status-danger-900/30 hover:bg-status-danger-200 text-status-danger-700 dark:text-status-danger-300 rounded-full text-sm font-medium flex items-center gap-1"
                   >
                     <Square className="w-3 h-3" />Stop
                   </button>

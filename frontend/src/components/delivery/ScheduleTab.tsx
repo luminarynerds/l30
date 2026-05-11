@@ -49,7 +49,7 @@ export function ScheduleTab({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: 'Total', count: todayDeliveries.length, color: 'text-lsc-dark dark:text-lsc-cream', bg: 'bg-lsc-white dark:bg-earth-800' },
-          { label: 'Scheduled', count: todayDeliveries.filter((d) => d.status === 'scheduled').length, color: 'text-yellow-700 dark:text-yellow-400', bg: 'bg-yellow-50 dark:bg-yellow-900/20' },
+          { label: 'Scheduled', count: todayDeliveries.filter((d) => d.status === 'scheduled').length, color: 'text-status-warning-700 dark:text-status-warning-400', bg: 'bg-status-warning-50 dark:bg-status-warning-900/20' },
           { label: 'Out for Delivery', count: todayDeliveries.filter((d) => d.status === 'out_for_delivery').length, color: 'text-purple-700 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-900/20' },
           { label: 'Delivered', count: todayDeliveries.filter((d) => d.status === 'delivered').length, color: 'text-green-700 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' },
         ].map((stat) => (

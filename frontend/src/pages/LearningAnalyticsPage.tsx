@@ -412,27 +412,27 @@ export default function LearningAnalyticsPage() {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-yellow-600 dark:text-yellow-400">Intermediate</span>
+                  <span className="text-sm text-status-warning-600 dark:text-status-warning-400">Intermediate</span>
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     {analytics.difficultyCount.intermediate}
                   </span>
                 </div>
                 <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-yellow-500 rounded-full"
+                    className="h-full bg-status-warning-500 rounded-full"
                     style={{ width: `${analytics.totalCourses ? (analytics.difficultyCount.intermediate / analytics.totalCourses) * 100 : 0}%` }}
                   />
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-red-600 dark:text-red-400">Advanced</span>
+                  <span className="text-sm text-status-danger-600 dark:text-status-danger-400">Advanced</span>
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     {analytics.difficultyCount.advanced}
                   </span>
                 </div>
                 <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-red-500 rounded-full"
+                    className="h-full bg-status-danger-500 rounded-full"
                     style={{ width: `${analytics.totalCourses ? (analytics.difficultyCount.advanced / analytics.totalCourses) * 100 : 0}%` }}
                   />
                 </div>

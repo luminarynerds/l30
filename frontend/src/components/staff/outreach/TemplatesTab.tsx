@@ -49,7 +49,7 @@ export function TemplatesTab({
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Delivery Rate</p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 text-center">
-            <p className="text-2xl font-bold text-red-600">{notificationStats.failure_rate.toFixed(1)}%</p>
+            <p className="text-2xl font-bold text-status-danger-600">{notificationStats.failure_rate.toFixed(1)}%</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Failure Rate</p>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function TemplatesTab({
                     </button>
                     <button
                       onClick={() => onDelete(template.id)}
-                      className="px-2 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded"
+                      className="px-2 py-1 text-xs bg-status-danger-600 hover:bg-status-danger-700 text-white rounded"
                     >
                       Delete
                     </button>

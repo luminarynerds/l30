@@ -160,7 +160,7 @@ function StatCard({
 }) {
   const colors = {
     earth: 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300',
-    red: 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300',
+    red: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300',
     blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
     amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300',
@@ -339,12 +339,12 @@ const PredictiveAnalyticsPage: React.FC = () => {
                   key={a.date}
                   className={`flex items-start gap-3 rounded-xl border p-3 ${
                     a.direction === 'drop'
-                      ? 'bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800'
+                      ? 'bg-status-danger-50 dark:bg-status-danger-900/10 border-status-danger-200 dark:border-status-danger-800'
                       : 'bg-blue-50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800'
                   }`}
                 >
                   {a.direction === 'drop' ? (
-                    <TrendingDown className="h-4 w-4 mt-0.5 text-red-600 dark:text-red-400 flex-shrink-0" />
+                    <TrendingDown className="h-4 w-4 mt-0.5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0" />
                   ) : (
                     <TrendingUp className="h-4 w-4 mt-0.5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
                   )}
@@ -358,7 +358,7 @@ const PredictiveAnalyticsPage: React.FC = () => {
                     <span
                       className={`font-medium ${
                         a.direction === 'drop'
-                          ? 'text-red-700 dark:text-red-400'
+                          ? 'text-status-danger-700 dark:text-status-danger-400'
                           : 'text-blue-700 dark:text-blue-400'
                       }`}
                     >

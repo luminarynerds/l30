@@ -149,7 +149,7 @@ export default function CheckoutsTab({
             <div
               key={checkout.id}
               className={`p-4 rounded-xl border-2 ${
-                isOverdue(checkout.due_date) ? 'border-red-300 dark:border-red-700 bg-red-50' : 'border-sage/20 bg-cream dark:bg-earth-800'
+                isOverdue(checkout.due_date) ? 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50' : 'border-sage/20 bg-cream dark:bg-earth-800'
               }`}
             >
               <div className="flex items-start justify-between">
@@ -164,7 +164,7 @@ export default function CheckoutsTab({
                       <span>Checked out: {formatDate(checkout.checked_out_at)}</span>
                     </div>
                     <div className={`flex items-center gap-1 ${
-                      isOverdue(checkout.due_date) ? 'text-red-600 font-semibold' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                      isOverdue(checkout.due_date) ? 'text-status-danger-600 font-semibold' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}>
                       <Clock className="w-4 h-4" />
                       <span>Due: {formatDate(checkout.due_date)}</span>
@@ -172,7 +172,7 @@ export default function CheckoutsTab({
                     </div>
                   </div>
                   {isOverdue(checkout.due_date) && (
-                    <p className="text-red-600 dark:text-red-400 text-sm mt-2 font-medium">
+                    <p className="text-status-danger-600 dark:text-status-danger-400 text-sm mt-2 font-medium">
                       {daysOverdue(checkout.due_date) === 1
                         ? 'This item is 1 day overdue. Please return it as soon as possible.'
                         : `This item is ${daysOverdue(checkout.due_date)} days overdue. Please return it as soon as possible.`}

@@ -262,11 +262,11 @@ export function PatronSessionDetailsCard({
               </div>
 
               {impact.staff_recommendation && (
-                <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800 text-sm">
-                  <div className="font-semibold text-yellow-900 dark:text-yellow-100 mb-1">
+                <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded border border-status-warning-200 dark:border-status-warning-800 text-sm">
+                  <div className="font-semibold text-status-warning-900 dark:text-status-warning-100 mb-1">
                     Recommendation for Follow-up
                   </div>
-                  <div className="text-yellow-800 dark:text-yellow-300">{impact.staff_recommendation}</div>
+                  <div className="text-status-warning-800 dark:text-status-warning-300">{impact.staff_recommendation}</div>
                 </div>
               )}
 

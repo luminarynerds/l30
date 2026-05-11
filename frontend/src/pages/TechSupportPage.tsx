@@ -139,8 +139,8 @@ export default function TechSupportPage(): React.ReactElement {
     >
         {/* Error Alert */}
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
-            <p className="text-red-800 dark:text-red-200">{error}</p>
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/30 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4 mb-6">
+            <p className="text-status-danger-800 dark:text-status-danger-200">{error}</p>
           </div>
         )}
         {/* Interactive Guides CTA */}

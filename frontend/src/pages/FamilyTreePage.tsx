@@ -213,7 +213,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
                         </div>
                         <button
                           onClick={() => handleDeleteRelationship(rel.id)}
-                          className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded"
+                          className="p-1 text-status-danger-400 hover:text-status-danger-600 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>

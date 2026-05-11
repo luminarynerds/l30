@@ -95,7 +95,7 @@ export default function StaffTransitPage(): React.ReactElement {
   const getBranchName = (id: number) => branches.find(b => b.id === id)?.name || `Branch #${id}`
 
   const statusColor = (s: string) => {
-    const colors: Record<string, string> = { requested: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', approved: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light', picked_up: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300', in_transit: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', received: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' }
+    const colors: Record<string, string> = { requested: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', approved: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light', picked_up: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300', in_transit: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', received: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300' }
     return colors[s] || 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300'
   }
 
@@ -148,7 +148,7 @@ export default function StaffTransitPage(): React.ReactElement {
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColor(req.status)}`}>{req.status.replace('_', ' ')}</span>
                     {actionButtons(req)}
                     {!['received', 'completed', 'cancelled'].includes(req.status) && (
-                      <button onClick={() => handleAction(req.id, 'cancel')} className="px-2 py-1 text-xs rounded border border-red-300 text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400">Cancel</button>
+                      <button onClick={() => handleAction(req.id, 'cancel')} className="px-2 py-1 text-xs rounded border border-status-danger-300 text-status-danger-600 hover:bg-status-danger-50 dark:border-status-danger-800 dark:text-status-danger-400">Cancel</button>
                     )}
                   </div>
                 </div>

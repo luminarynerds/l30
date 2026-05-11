@@ -75,7 +75,7 @@ const typeColors: Record<AnnouncementType, string> = {
   new_course: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   new_feature: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
   content_update: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-  tip: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
+  tip: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   announcement: 'bg-lsc-rose/10 text-lsc-rose',
 };
 

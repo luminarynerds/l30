@@ -50,7 +50,7 @@ export function ChangeIndicator({ value, inverse = false }: { value: number; inv
         isPositive
           ? "text-green-600 dark:text-green-400"
           : isNegative
-          ? "text-red-600 dark:text-red-400"
+          ? "text-status-danger-600 dark:text-status-danger-400"
           : "text-lsc-dark/70 dark:text-lsc-cream/70"
       }`}
     >

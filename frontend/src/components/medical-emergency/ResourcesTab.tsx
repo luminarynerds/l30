@@ -64,7 +64,7 @@ export default function ResourcesTab({
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border p-6">
         <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Zap className="w-6 h-6 text-yellow-600" />
+          <Zap className="w-6 h-6 text-status-warning-600" />
           AED (Automated External Defibrillator) Locations
         </h3>
 
@@ -75,7 +75,7 @@ export default function ResourcesTab({
         ) : aeds && aeds.length > 0 ? (
           <div className="space-y-2">
             {aeds.map((aed: AEDLocation) => (
-              <div key={aed.id} className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800">
+              <div key={aed.id} className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded border border-status-warning-200 dark:border-status-warning-800">
                 <div>
                   <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{aed.location_description}</p>
                   {aed.room_number && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Room: {aed.room_number}</p>}
@@ -86,10 +86,10 @@ export default function ResourcesTab({
                   )}
                   <div className="flex gap-2 mt-2 text-xs">
                     {aed.visible_signage && (
-                      <span className="bg-yellow-200 text-yellow-800 dark:text-yellow-300 px-2 py-1 rounded">✓ Visible Signage</span>
+                      <span className="bg-status-warning-200 text-status-warning-800 dark:text-status-warning-300 px-2 py-1 rounded">✓ Visible Signage</span>
                     )}
                     {aed.directional_signage && (
-                      <span className="bg-yellow-200 text-yellow-800 dark:text-yellow-300 px-2 py-1 rounded">✓ Directional Signs</span>
+                      <span className="bg-status-warning-200 text-status-warning-800 dark:text-status-warning-300 px-2 py-1 rounded">✓ Directional Signs</span>
                     )}
                   </div>
                 </div>

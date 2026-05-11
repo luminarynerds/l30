@@ -106,7 +106,7 @@ const STATUS_COLORS: Record<string, string> = {
   available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   in_use: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
   maintenance: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  offline: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+  offline: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   reserved: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
 }
 
@@ -115,8 +115,8 @@ const RESERVATION_STATUS_COLORS: Record<string, string> = {
   confirmed: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
   in_session: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   completed: 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300',
-  cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-  no_show: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+  cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
+  no_show: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
 }
 
 function formatTime(iso: string | null): string {
@@ -318,7 +318,7 @@ export default function StaffComputersPage() {
                     comp.pending_extension
                       ? 'border-amber-400 dark:border-amber-600'
                       : comp.active_session && comp.active_session.minutes_remaining <= 5
-                        ? 'border-red-300 dark:border-red-700'
+                        ? 'border-status-danger-300 dark:border-status-danger-700'
                         : 'border-lsc-border dark:border-earth-700'
                   }`}>
                     {/* Computer header */}
@@ -364,7 +364,7 @@ export default function StaffComputersPage() {
                         <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                           <span className="flex items-center gap-1">
                             <Timer className="w-3 h-3" />
-                            <span className={comp.active_session.minutes_remaining <= 5 ? 'text-red-600 dark:text-red-400 font-bold' : ''}>
+                            <span className={comp.active_session.minutes_remaining <= 5 ? 'text-status-danger-600 dark:text-status-danger-400 font-bold' : ''}>
                               {comp.active_session.minutes_remaining}m left
                             </span>
                           </span>
@@ -403,7 +403,7 @@ export default function StaffComputersPage() {
                       {comp.active_session && (
                         <button
                           onClick={() => handleEndSession(comp.active_session!.reservation_id)}
-                          className="text-xs px-2 py-1 rounded bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400"
+                          className="text-xs px-2 py-1 rounded bg-status-danger-100 text-status-danger-800 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:text-status-danger-400"
                         >
                           <XCircle className="w-3 h-3 inline mr-1" />End Session
                         </button>
@@ -496,7 +496,7 @@ export default function StaffComputersPage() {
                               {['pending', 'confirmed'].includes(res.status) && (
                                 <button
                                   onClick={() => handleCancelReservation(res.id)}
-                                  className="text-xs px-2 py-1 rounded bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400"
+                                  className="text-xs px-2 py-1 rounded bg-status-danger-100 text-status-danger-800 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:text-status-danger-400"
                                 >
                                   Cancel
                                 </button>
@@ -573,7 +573,7 @@ export default function StaffComputersPage() {
                     {[
                       { label: 'Total Reservations', value: stats.total_reservations, color: 'text-lsc-dark dark:text-lsc-cream' },
                       { label: 'Completed Sessions', value: stats.total_completed_sessions, color: 'text-green-700 dark:text-green-400' },
-                      { label: 'No-Shows', value: stats.no_show_count, color: 'text-red-700 dark:text-red-400' },
+                      { label: 'No-Shows', value: stats.no_show_count, color: 'text-status-danger-700 dark:text-status-danger-400' },
                       { label: 'Cancelled', value: stats.cancelled_reservations, color: 'text-amber-700 dark:text-amber-400' },
                       { label: 'Avg Session', value: `${stats.average_session_minutes}m`, color: 'text-blue-700 dark:text-blue-400' },
                       { label: 'Total Time Used', value: formatMinutes(stats.total_minutes_used), color: 'text-lsc-dark dark:text-lsc-cream' },

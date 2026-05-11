@@ -57,7 +57,7 @@ const HoldQueueStatus: React.FC = () => {
     blue: 'text-lsc-rose dark:text-lsc-rose-light bg-earth-50 dark:bg-earth-800/20',
     green: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
     amber: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
-    red: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
+    red: 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
     slate: 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-50 dark:bg-earth-700/50',
   } as const;
 
@@ -119,7 +119,7 @@ const HoldQueueStatus: React.FC = () => {
             </p>
             <p className={`text-2xl font-bold mt-2 ${
               holds.longest_wait_days > 14
-                ? 'text-red-600 dark:text-red-400'
+                ? 'text-status-danger-600 dark:text-status-danger-400'
                 : 'text-lsc-dark dark:text-lsc-cream'
             }`}>
               {holds.longest_wait_days}

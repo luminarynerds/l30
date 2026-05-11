@@ -74,7 +74,7 @@ export function CascadeCard({ cascade, onSelect, onExecute, onAddContact }: Prop
             e.stopPropagation()
             onExecute(cascade)
           }}
-          className="flex-1 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold flex items-center justify-center gap-2 text-sm"
+          className="flex-1 px-3 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition-colors font-semibold flex items-center justify-center gap-2 text-sm"
         >
           <Play className="w-4 h-4" />
           Execute

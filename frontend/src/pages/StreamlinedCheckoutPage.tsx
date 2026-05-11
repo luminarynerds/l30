@@ -655,18 +655,18 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                 {errors.map((error) => (
                   <div
                     key={error.timestamp}
-                    className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 flex justify-between items-start"
+                    className="bg-status-danger-50 dark:bg-status-danger-900/20 border-l-4 border-status-danger-500 p-4 flex justify-between items-start"
                   >
                     <div className="flex gap-3">
-                      <AlertCircle className="text-red-500 dark:text-red-400 flex-shrink-0 mt-0.5" size={20} />
+                      <AlertCircle className="text-status-danger-500 dark:text-status-danger-400 flex-shrink-0 mt-0.5" size={20} />
                       <div>
-                        <p className="font-semibold text-red-800 dark:text-red-300">{error.message}</p>
-                        <p className="text-sm text-red-700 dark:text-red-400">Barcode: {error.barcode}</p>
+                        <p className="font-semibold text-status-danger-800 dark:text-status-danger-300">{error.message}</p>
+                        <p className="text-sm text-status-danger-700 dark:text-status-danger-400">Barcode: {error.barcode}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => removeError(error.timestamp)}
-                      className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-sm"
+                      className="text-status-danger-500 dark:text-status-danger-400 hover:text-status-danger-700 dark:hover:text-status-danger-300 text-sm"
                     >
                       Dismiss
                     </button>
@@ -778,18 +778,18 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                     {errors.slice(-3).map((error) => (
                       <div
                         key={error.timestamp}
-                        className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 flex justify-between items-start"
+                        className="bg-status-danger-50 dark:bg-status-danger-900/20 border-l-4 border-status-danger-500 p-4 flex justify-between items-start"
                       >
                         <div className="flex gap-3">
-                          <AlertCircle className="text-red-500 dark:text-red-400 flex-shrink-0 mt-0.5" size={20} />
+                          <AlertCircle className="text-status-danger-500 dark:text-status-danger-400 flex-shrink-0 mt-0.5" size={20} />
                           <div>
-                            <p className="font-semibold text-red-800 dark:text-red-300">{error.message}</p>
-                            <p className="text-xs text-red-700 dark:text-red-400">{error.barcode}</p>
+                            <p className="font-semibold text-status-danger-800 dark:text-status-danger-300">{error.message}</p>
+                            <p className="text-xs text-status-danger-700 dark:text-status-danger-400">{error.barcode}</p>
                           </div>
                         </div>
                         <button
                           onClick={() => removeError(error.timestamp)}
-                          className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-xs font-bold"
+                          className="text-status-danger-500 dark:text-status-danger-400 hover:text-status-danger-700 dark:hover:text-status-danger-300 text-xs font-bold"
                         >
                           ×
                         </button>

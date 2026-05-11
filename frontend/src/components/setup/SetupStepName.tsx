@@ -98,7 +98,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
   const inputClass =
     'w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent transition-colors'
   const labelClass = 'block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1'
-  const errorClass = 'text-sm text-red-600 dark:text-red-400 mt-1 flex items-center gap-1'
+  const errorClass = 'text-sm text-status-danger-600 dark:text-status-danger-400 mt-1 flex items-center gap-1'
 
   const showError = (field: string) =>
     touched[field] && errors[field] ? (
@@ -129,7 +129,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
         <div className="space-y-4">
           <div>
             <label htmlFor="library_name" className={labelClass}>
-              Library name <span className="text-red-500">*</span>
+              Library name <span className="text-status-danger-500">*</span>
             </label>
             <input
               id="library_name"
@@ -163,7 +163,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
             </div>
             <div>
               <label htmlFor="contact_email" className={labelClass}>
-                Contact email <span className="text-red-500">*</span>
+                Contact email <span className="text-status-danger-500">*</span>
               </label>
               <input
                 id="contact_email"
@@ -218,7 +218,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="admin_name" className={labelClass}>
-                Your name <span className="text-red-500">*</span>
+                Your name <span className="text-status-danger-500">*</span>
               </label>
               <input
                 id="admin_name"
@@ -233,7 +233,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
             </div>
             <div>
               <label htmlFor="admin_email" className={labelClass}>
-                Email <span className="text-red-500">*</span>
+                Email <span className="text-status-danger-500">*</span>
               </label>
               <input
                 id="admin_email"
@@ -251,7 +251,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="admin_password" className={labelClass}>
-                Password <span className="text-red-500">*</span>
+                Password <span className="text-status-danger-500">*</span>
               </label>
               <input
                 id="admin_password"
@@ -266,7 +266,7 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
             </div>
             <div>
               <label htmlFor="confirm_password" className={labelClass}>
-                Confirm password <span className="text-red-500">*</span>
+                Confirm password <span className="text-status-danger-500">*</span>
               </label>
               <input
                 id="confirm_password"

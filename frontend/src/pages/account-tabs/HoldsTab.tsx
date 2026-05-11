@@ -112,7 +112,7 @@ export default function HoldsTab({
                   <button
                     onClick={() => setConfirmCancelId(hold.id)}
                     disabled={cancellingId === hold.id}
-                    className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                    className="ml-4 px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                   >
                     {cancellingId === hold.id ? (
                       <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

@@ -94,7 +94,7 @@ export const accessibilityCategory: FAQCategory = {
             <li>The animal stays under control</li>
             <li>The animal is on a leash or harness</li>
           </ul>
-          <p className="mt-4 p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg text-yellow-800 dark:text-yellow-200 text-sm">
+          <p className="mt-4 p-3 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-lg text-status-warning-800 dark:text-status-warning-200 text-sm">
             <strong>Note:</strong> Emotional support animals that are not trained service animals are not permitted.
           </p>
         </div>

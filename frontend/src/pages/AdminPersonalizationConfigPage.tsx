@@ -67,8 +67,8 @@ const AVAILABLE_THEMES: OptionConfig[] = [
     value: 'high-contrast',
     description: 'Maximum contrast for better visibility and accessibility',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-black border-2 border-yellow-400 rounded">
-        <span className="text-yellow-400 text-sm font-bold">High Contrast</span>
+      <div className="flex items-center justify-center h-16 bg-black border-2 border-status-warning-400 rounded">
+        <span className="text-status-warning-400 text-sm font-bold">High Contrast</span>
       </div>
     ),
   },
@@ -77,7 +77,7 @@ const AVAILABLE_THEMES: OptionConfig[] = [
     value: 'sepia',
     description: 'Warm, vintage appearance with reduced blue light',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded">
+      <div className="flex items-center justify-center h-16 bg-status-warning-100 dark:bg-status-warning-900/30 border border-status-warning-200 dark:border-status-warning-800 rounded">
         <span className="text-amber-900 dark:text-amber-200 text-sm">Sepia Theme</span>
       </div>
     ),
@@ -133,8 +133,8 @@ const AVAILABLE_FOCUS_MODES: OptionConfig[] = [
     value: 'pomodoro',
     description: '25-minute focused work sessions with 5-minute breaks',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded">
-        <span className="text-red-900 dark:text-red-200 text-sm">25/5 Pomodoro</span>
+      <div className="flex items-center justify-center h-16 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded">
+        <span className="text-status-danger-900 dark:text-status-danger-200 text-sm">25/5 Pomodoro</span>
       </div>
     ),
   },
@@ -143,8 +143,8 @@ const AVAILABLE_FOCUS_MODES: OptionConfig[] = [
     value: 'zen',
     description: 'Distraction-free mode with minimal UI elements',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded">
-        <span className="text-orange-900 dark:text-orange-200 text-sm">Zen Mode</span>
+      <div className="flex items-center justify-center h-16 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded">
+        <span className="text-status-warning-900 dark:text-status-warning-200 text-sm">Zen Mode</span>
       </div>
     ),
   },
@@ -370,8 +370,8 @@ export default function AdminPersonalizationConfigPage() {
         </div>
 
         {/* Info Banner */}
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
-          <p className="text-sm text-yellow-800 dark:text-yellow-200">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4">
+          <p className="text-sm text-status-warning-800 dark:text-status-warning-200">
             Manage the personalization options available to all users. These settings control
             which themes, fonts, and focus modes appear in user preferences library-wide.
           </p>
@@ -500,7 +500,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => setRemoveConfirm({ sectionKey: config.key, value: option.value })}
                               aria-label={`Remove ${option.value}`}
-                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded transition-colors"
+                              className="p-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded transition-colors"
                               title="Remove option"
                             >
                               <Trash2 className="w-4 h-4" />

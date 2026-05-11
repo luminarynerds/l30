@@ -177,7 +177,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
   const noteTypeIcons: Record<string, React.ReactNode> = {
     observation: <Eye className="w-4 h-4 text-earth-600" />,
     hypothesis: <Lightbulb className="w-4 h-4 text-amber-500" />,
-    brick_wall: <AlertTriangle className="w-4 h-4 text-red-500" />,
+    brick_wall: <AlertTriangle className="w-4 h-4 text-status-danger-500" />,
     breakthrough: <Star className="w-4 h-4 text-green-500" />,
     question: <Search className="w-4 h-4 text-purple-500" />,
     todo: <Check className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />,
@@ -284,7 +284,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                     {note.is_resolved && <span className="text-xs px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Resolved</span>}
                     {note.priority > 0 && (
                       <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                        note.priority >= 2 ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' :
+                        note.priority >= 2 ? 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300' :
                         note.priority >= 1 ? 'bg-amber-100 text-amber-700' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}>
                         {['Low', 'Medium', 'High'][note.priority]} priority

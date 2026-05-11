@@ -151,12 +151,12 @@ export function ScheduleModal({
                         {entry.start_time && ` (${entry.start_time}${entry.end_time ? ` – ${entry.end_time}` : ''})`}
                       </span>
                     ) : (
-                      <span className="ml-2 text-xs text-red-600 dark:text-red-400">Unavailable</span>
+                      <span className="ml-2 text-xs text-status-danger-600 dark:text-status-danger-400">Unavailable</span>
                     )}
                   </div>
                   <button
                     onClick={() => deleteScheduleMutation.mutate({ volunteerId: scheduleVolunteerId, date: entry.date })}
-                    className="p-1 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-500 rounded"
+                    className="p-1 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-danger-500 rounded"
                     title="Remove entry"
                   >
                     <X className="w-4 h-4" />

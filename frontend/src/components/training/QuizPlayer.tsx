@@ -228,8 +228,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
           </div>
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
-              <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+            <div className="mb-6 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl">
+              <p className="text-sm text-status-danger-700 dark:text-status-danger-300">{error}</p>
             </div>
           )}
 
@@ -243,7 +243,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                   {bestAttempt.passed ? (
                     <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                   ) : (
-                    <XCircle aria-hidden="true" className="w-5 h-5 text-red-500 dark:text-red-400" />
+                    <XCircle aria-hidden="true" className="w-5 h-5 text-status-danger-500 dark:text-status-danger-400" />
                   )}
                   <div>
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/70">
@@ -525,7 +525,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                 {currentFeedback.correct ? (
                   <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                 ) : (
-                  <XCircle aria-hidden="true" className="w-5 h-5 text-red-500 dark:text-red-400" />
+                  <XCircle aria-hidden="true" className="w-5 h-5 text-status-danger-500 dark:text-status-danger-400" />
                 )}
                 <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Question {reviewIndex + 1} of {result.feedback.length}
@@ -549,7 +549,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                         isCorrect
                           ? "border-lsc-rose bg-lsc-cream dark:bg-lsc-brown/20"
                           : isSelected && !isCorrect
-                          ? "border-red-400 bg-red-50 dark:bg-red-900/20"
+                          ? "border-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20"
                           : "border-lsc-border dark:border-earth-700"
                       )}
                     >
@@ -560,7 +560,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                             isCorrect
                               ? "text-lsc-rose dark:text-lsc-rose-light font-medium"
                               : isSelected && !isCorrect
-                              ? "text-red-700 dark:text-red-300"
+                              ? "text-status-danger-700 dark:text-status-danger-300"
                               : "text-lsc-dark/70 dark:text-lsc-cream/70"
                           )}
                         >
@@ -572,7 +572,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                           </span>
                         )}
                         {isSelected && !isCorrect && (
-                          <span className="text-xs font-medium text-red-600 dark:text-red-400">
+                          <span className="text-xs font-medium text-status-danger-600 dark:text-status-danger-400">
                             Your answer
                           </span>
                         )}
@@ -620,7 +620,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                       ? "bg-lsc-rose text-white"
                       : f.correct
                       ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-rose dark:text-lsc-rose-light"
-                      : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                      : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300"
                   )}
                 >
                   {idx + 1}

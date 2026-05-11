@@ -377,7 +377,7 @@ export function FederatedSearchBox({
                             e.stopPropagation()
                             removeRecentSearch(search.query)
                           }}
-                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 hover:text-red-500 transition-opacity"
+                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 hover:text-status-danger-500 transition-opacity"
                           aria-label={`Remove "${search.query}" from recent searches`}
                         >
                           <X className="w-3 h-3" aria-hidden="true" />

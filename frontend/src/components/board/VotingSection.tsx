@@ -197,9 +197,9 @@ export default function VotingSection({
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg flex gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-900/50 rounded-lg flex gap-3">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</p>
         </div>
       )}
 
@@ -262,10 +262,10 @@ export default function VotingSection({
                             title: vote.title,
                           })
                         }
-                        className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                        className="p-2 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors"
                         aria-label={`Delete vote ${vote.title}`}
                       >
-                        <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+                        <Trash2 className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
                       </button>
                     </div>
                   )}
@@ -292,7 +292,7 @@ export default function VotingSection({
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-red-700 dark:text-red-300">
+                      <span className="text-sm font-medium text-status-danger-700 dark:text-status-danger-300">
                         Against ({vote.votes_against || 0})
                       </span>
                       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -301,7 +301,7 @@ export default function VotingSection({
                     </div>
                     <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
                       <div
-                        className="bg-red-600 h-2 rounded-full"
+                        className="bg-status-danger-600 h-2 rounded-full"
                         style={{ width: `${againstPercent}%` }}
                       />
                     </div>
@@ -338,7 +338,7 @@ export default function VotingSection({
                     <button
                       onClick={() => setPendingVote({ voteId: vote.id, choice: 'no', title: vote.title })}
                       aria-label={`Vote against on: ${vote.title}`}
-                      className="flex-1 px-3 py-2 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-800 dark:text-red-300 rounded-lg font-medium transition-colors"
+                      className="flex-1 px-3 py-2 bg-status-danger-100 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/50 text-status-danger-800 dark:text-status-danger-300 rounded-lg font-medium transition-colors"
                     >
                       Vote Against
                     </button>

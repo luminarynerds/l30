@@ -63,7 +63,7 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
     death: 'bg-earth-500',
     marriage: 'bg-pink-500',
     immigration: 'bg-earth-500',
-    military_service: 'bg-red-500',
+    military_service: 'bg-status-danger-500',
     education: 'bg-purple-500',
     occupation: 'bg-amber-500',
     residence: 'bg-teal-500',

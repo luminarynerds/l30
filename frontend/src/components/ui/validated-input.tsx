@@ -112,7 +112,7 @@ export function ValidatedInput({
       >
         {label}
         {required && (
-          <span className="text-red-500 ml-1" aria-label={t('aria.addRoleModal.required')}>*</span>
+          <span className="text-status-danger-500 ml-1" aria-label={t('aria.addRoleModal.required')}>*</span>
         )}
       </label>
 
@@ -136,7 +136,7 @@ export function ValidatedInput({
             'bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream',
             'focus:ring-2 focus:ring-lsc-rose focus:border-transparent',
             'transition-all duration-200',
-            displayError && 'border-red-500 dark:border-red-500 pr-10',
+            displayError && 'border-status-danger-500 dark:border-status-danger-500 pr-10',
             showSuccess && 'border-green-500 dark:border-green-500 pr-10',
             !displayError && !showSuccess && 'border-lsc-border dark:border-earth-700',
             disabled && 'opacity-50 cursor-not-allowed',
@@ -157,7 +157,7 @@ export function ValidatedInput({
         {/* Error indicator */}
         {displayError && !isPassword && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-            <AlertCircle className="w-5 h-5 text-red-500" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 text-status-danger-500" aria-hidden="true" />
           </div>
         )}
 
@@ -200,7 +200,7 @@ export function ValidatedInput({
           id={`${id}-error`}
           role="alert"
           aria-live="polite"
-          className="mt-2 flex items-start gap-2 text-sm text-red-600 dark:text-red-400"
+          className="mt-2 flex items-start gap-2 text-sm text-status-danger-600 dark:text-status-danger-400"
         >
           <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{displayError}</span>

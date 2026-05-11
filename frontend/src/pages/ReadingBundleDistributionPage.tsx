@@ -264,7 +264,7 @@ export default function ReadingBundleDistributionPage() {
               >
                 Distributions
                 {distributions.filter((d) => d.status === 'distributed').length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  <span className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                     {distributions.filter((d) => d.status === 'distributed').length}
                   </span>
                 )}
@@ -408,7 +408,7 @@ export default function ReadingBundleDistributionPage() {
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                                 : dist.status === 'distributed'
                                   ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
-                                  : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
+                                  : 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
                             }`}
                           >
                             {dist.status.charAt(0).toUpperCase() + dist.status.slice(1)}

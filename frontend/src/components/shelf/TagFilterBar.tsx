@@ -59,7 +59,7 @@ export default function TagFilterBar({
         {activeFilters.length > 0 && (
           <button
             onClick={onClearFilters}
-            className="shrink-0 inline-flex items-center gap-1 text-xs text-red-500 dark:text-red-400 hover:text-red-600 transition-colors"
+            className="shrink-0 inline-flex items-center gap-1 text-xs text-status-danger-500 dark:text-status-danger-400 hover:text-status-danger-600 transition-colors"
           >
             <X className="w-3 h-3" aria-hidden="true" />
             Clear

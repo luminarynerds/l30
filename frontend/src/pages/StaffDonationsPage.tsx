@@ -44,10 +44,10 @@ const MATERIAL_TYPES = [
 
 function StatusBadge({ status }: { status: DonationStatus }) {
   const styles: Record<string, string> = {
-    pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     accepted: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    declined: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    declined: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     processed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
   }
   const labels: Record<string, string> = {
@@ -286,10 +286,10 @@ export default function StaffDonationsPage(): React.ReactElement {
         <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-6">
           {[
             { label: 'Total', value: stats.total, color: 'text-lsc-dark dark:text-lsc-cream' },
-            { label: 'Pending', value: stats.by_status.pending || 0, color: 'text-yellow-600 dark:text-yellow-400' },
-            { label: 'Under Review', value: stats.by_status.under_review || 0, color: 'text-orange-600 dark:text-orange-400' },
+            { label: 'Pending', value: stats.by_status.pending || 0, color: 'text-status-warning-600 dark:text-status-warning-400' },
+            { label: 'Under Review', value: stats.by_status.under_review || 0, color: 'text-status-warning-600 dark:text-status-warning-400' },
             { label: 'Accepted', value: stats.by_status.accepted || 0, color: 'text-green-600 dark:text-green-400' },
-            { label: 'Declined', value: stats.by_status.declined || 0, color: 'text-red-600 dark:text-red-400' },
+            { label: 'Declined', value: stats.by_status.declined || 0, color: 'text-status-danger-600 dark:text-status-danger-400' },
             { label: 'Processed', value: stats.by_status.processed || 0, color: 'text-emerald-600 dark:text-emerald-400' },
           ].map(s => (
             <div key={s.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-3 text-center">
@@ -605,7 +605,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => { setDeclineModal({ id: don.id, title: don.title }); setDeclineReason('') }}
-                            className="inline-flex items-center px-3 py-1.5 text-xs bg-red-600 text-white rounded-lg hover:bg-red-700"
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700"
                           >
                             <X className="w-3.5 h-3.5 mr-1" /> Decline
                           </button>
@@ -700,7 +700,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {don.reviewed_by_name || '--'}
                         {don.decline_reason && (
-                          <p className="text-xs text-red-500 mt-0.5 truncate max-w-[12.5rem]" title={don.decline_reason}>
+                          <p className="text-xs text-status-danger-500 mt-0.5 truncate max-w-[12.5rem]" title={don.decline_reason}>
                             {don.decline_reason}
                           </p>
                         )}
@@ -762,7 +762,7 @@ export default function StaffDonationsPage(): React.ReactElement {
               <button
                 onClick={handleDeclineSubmit}
                 disabled={!declineReason.trim()}
-                className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                className="px-4 py-2 text-sm bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 disabled:opacity-50"
               >
                 Decline
               </button>

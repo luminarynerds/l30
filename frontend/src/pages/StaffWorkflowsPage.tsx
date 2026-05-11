@@ -120,7 +120,7 @@ const stepTypeColors: Record<string, string> = {
 const statusColors: Record<string, string> = {
   running: 'text-lsc-rose dark:text-lsc-rose-light',
   completed: 'text-green-600 dark:text-green-400',
-  failed: 'text-red-600 dark:text-red-400',
+  failed: 'text-status-danger-600 dark:text-status-danger-400',
   cancelled: 'text-lsc-dark/70 dark:text-lsc-cream/70',
 }
 
@@ -155,7 +155,7 @@ function StatusBadge({ status }: { status: string }) {
 
 function TriggerBadge({ trigger }: { trigger: string }) {
   const colors: Record<string, string> = {
-    event: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
+    event: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300',
     schedule: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
     manual: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300',
   }
@@ -360,7 +360,7 @@ function WorkflowDetail({
                     <div key={i} className="flex items-start gap-2 text-xs">
                       <span className={`mt-0.5 ${
                         sr.status === 'success' ? 'text-green-500' :
-                        sr.status === 'failed' ? 'text-red-500' :
+                        sr.status === 'failed' ? 'text-status-danger-500' :
                         sr.status === 'skipped' ? 'text-lsc-dark/70 dark:text-lsc-cream/70' :
                         'text-earth-600'
                       }`}>
@@ -377,7 +377,7 @@ function WorkflowDetail({
                     </div>
                   ))}
                   {exec.error_message && (
-                    <div className="mt-2 p-2 bg-red-50 dark:bg-red-900/20 rounded text-xs text-red-700 dark:text-red-300">
+                    <div className="mt-2 p-2 bg-status-danger-50 dark:bg-status-danger-900/20 rounded text-xs text-status-danger-700 dark:text-status-danger-300">
                       Error: {exec.error_message}
                     </div>
                   )}
@@ -628,10 +628,10 @@ export default function StaffWorkflowsPage() {
                 <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700">
                   {confirmDeleteId === selectedWorkflow.id ? (
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-red-600 dark:text-red-400">Delete this workflow?</span>
+                      <span className="text-xs text-status-danger-600 dark:text-status-danger-400">Delete this workflow?</span>
                       <button
                         onClick={() => { deleteMutation.mutate(selectedWorkflow.id); setConfirmDeleteId(null) }}
-                        className="text-xs px-2 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+                        className="text-xs px-2 py-1 bg-status-danger-600 text-white rounded hover:bg-status-danger-700"
                       >
                         Yes, delete
                       </button>
@@ -645,7 +645,7 @@ export default function StaffWorkflowsPage() {
                   ) : (
                     <button
                       onClick={() => setConfirmDeleteId(selectedWorkflow.id)}
-                      className="text-xs text-red-500 hover:text-red-700 dark:text-red-300 dark:hover:text-red-400 flex items-center gap-1"
+                      className="text-xs text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300 dark:hover:text-status-danger-400 flex items-center gap-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete workflow

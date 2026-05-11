@@ -107,7 +107,7 @@ export function PlaceHoldModal({
             id={holdErrorId}
             tabIndex={-1}
             role="alert"
-            className="text-sm text-red-600 dark:text-red-400 mt-1 mb-3"
+            className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1 mb-3"
           >
             {mutationError}
           </p>

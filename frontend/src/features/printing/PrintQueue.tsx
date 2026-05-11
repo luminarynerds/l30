@@ -14,7 +14,7 @@ export function PrintQueue() {
   }, [fetchJobs])
 
   if (loading) return <div className="motion-safe:animate-pulse h-32 bg-earth-100 dark:bg-earth-800 rounded-lg" />
-  if (error) return <div className="text-red-600 dark:text-red-400 p-4">{error}</div>
+  if (error) return <div className="text-status-danger-600 dark:text-status-danger-400 p-4">{error}</div>
 
   const pendingJobs = jobs.filter(j => ['submitted', 'held', 'queued'].includes(j.status))
 
@@ -51,7 +51,7 @@ export function PrintQueue() {
                   {job.status !== 'completed' && job.status !== 'cancelled' && (
                     <button
                       onClick={() => cancelJob(job.id)}
-                      className="px-3 py-1 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 text-sm rounded hover:bg-red-50 dark:hover:bg-red-900/20"
+                      className="px-3 py-1 border border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 dark:text-status-danger-400 text-sm rounded hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20"
                     >
                       Cancel
                     </button>

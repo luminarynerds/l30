@@ -120,7 +120,7 @@ export function StaffDetailModal({ staff, isLoading, onClose }: StaffDetailModal
                 <div className="flex items-center gap-2">
                   <div
                     className={`w-3 h-3 rounded-full ${
-                      staff.is_active ? 'bg-green-500' : 'bg-red-500'
+                      staff.is_active ? 'bg-green-500' : 'bg-status-danger-500'
                     }`}
                   />
                   <span className="text-lsc-dark dark:text-lsc-cream">

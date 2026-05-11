@@ -244,15 +244,15 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                       <button
                         onClick={() => setConfirmDeleteNoteId(note.id)}
                         title="Delete note"
-                        className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-500 transition-colors rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
+                        className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-danger-500 transition-colors rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
                   {confirmDeleteNoteId === note.id && (
-                    <div className="flex items-center justify-between gap-3 mt-3 px-3 py-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-lg">
-                      <span className="text-sm text-red-700 dark:text-red-300">Delete this note?</span>
+                    <div className="flex items-center justify-between gap-3 mt-3 px-3 py-2 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800/40 rounded-lg">
+                      <span className="text-sm text-status-danger-700 dark:text-status-danger-300">Delete this note?</span>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => setConfirmDeleteNoteId(null)}
@@ -265,7 +265,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                             comm.handleDeleteNote(token, patronId, note.id)
                             setConfirmDeleteNoteId(null)
                           }}
-                          className="px-3 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700 transition-colors rounded-lg"
+                          className="px-3 py-1 text-xs font-medium text-white bg-status-danger-600 hover:bg-status-danger-700 transition-colors rounded-lg"
                         >
                           Yes, delete
                         </button>
@@ -332,7 +332,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                             {msg.delivered ? (
                               <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
                             ) : (
-                              <XCircle className="w-3.5 h-3.5 text-red-500" />
+                              <XCircle className="w-3.5 h-3.5 text-status-danger-500" />
                             )}
                           </span>
                         </div>
@@ -358,7 +358,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                           {msg.body}
                         </div>
                         {msg.delivery_error && (
-                          <div className="flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
+                          <div className="flex items-center gap-2 text-xs text-status-danger-600 dark:text-status-danger-400">
                             <AlertCircle className="w-3.5 h-3.5" />
                             Delivery error: {msg.delivery_error}
                           </div>

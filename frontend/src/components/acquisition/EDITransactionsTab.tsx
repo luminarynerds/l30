@@ -78,7 +78,7 @@ function getStatusBadgeClasses(status: EDITransactionStatus): string {
     case "retry":
       return "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
     case "failed":
-      return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+      return "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400"
     case "acknowledged":
       return "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light"
     default:
@@ -253,9 +253,9 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
             )}
           </p>
         </div>
-        <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4">
-          <p className="text-sm text-red-600 dark:text-red-400">Failed</p>
-          <p className="text-2xl font-bold text-red-700 dark:text-red-300 mt-1">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4">
+          <p className="text-sm text-status-danger-600 dark:text-status-danger-400">Failed</p>
+          <p className="text-2xl font-bold text-status-danger-700 dark:text-status-danger-300 mt-1">
             {statsLoading ? (
               <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
             ) : (
@@ -608,10 +608,10 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                   {/* Last Error */}
                   {detailTransaction.last_error && (
                     <div>
-                      <p className="text-sm font-medium text-red-600 dark:text-red-400 mb-1">
+                      <p className="text-sm font-medium text-status-danger-600 dark:text-status-danger-400 mb-1">
                         Last Error
                       </p>
-                      <p className="text-sm bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 p-3 rounded-xl">
+                      <p className="text-sm bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 p-3 rounded-xl">
                         {detailTransaction.last_error}
                       </p>
                     </div>

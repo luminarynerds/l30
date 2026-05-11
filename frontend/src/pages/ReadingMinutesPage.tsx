@@ -250,8 +250,8 @@ function StatusView({
   if (error) {
     return (
       <div className="text-center py-12">
-        <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" aria-hidden="true" />
-        <p className="text-red-600 dark:text-red-400 mb-4">{t('readingMinutes.failedToLoadReadingMinutes')}</p>
+        <AlertCircle className="w-12 h-12 text-status-danger-500 mx-auto mb-4" aria-hidden="true" />
+        <p className="text-status-danger-600 dark:text-status-danger-400 mb-4">{t('readingMinutes.failedToLoadReadingMinutes')}</p>
         <button
           onClick={onRefresh}
           className="px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
@@ -546,8 +546,8 @@ function LeaderboardView({
   if (error) {
     return (
       <div className="text-center py-12">
-        <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" aria-hidden="true" />
-        <p className="text-red-600 dark:text-red-400">{t('readingMinutes.failedToLoadLeaderboard')}</p>
+        <AlertCircle className="w-12 h-12 text-status-danger-500 mx-auto mb-4" aria-hidden="true" />
+        <p className="text-status-danger-600 dark:text-status-danger-400">{t('readingMinutes.failedToLoadLeaderboard')}</p>
       </div>
     )
   }
@@ -569,7 +569,7 @@ function LeaderboardView({
   const getMedalColor = (rank: number) => {
     switch (rank) {
       case 1:
-        return 'bg-yellow-400 text-yellow-900 dark:text-yellow-200'
+        return 'bg-status-warning-400 text-status-warning-900 dark:text-status-warning-200'
       case 2:
         return 'bg-earth-300 text-lsc-dark/70 dark:text-lsc-cream/70'
       case 3:

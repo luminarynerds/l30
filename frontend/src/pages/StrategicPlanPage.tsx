@@ -85,8 +85,8 @@ interface Dashboard {
 const statusColors: Record<string, string> = {
   not_started: "bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300",
   on_track: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-  at_risk: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300",
-  delayed: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
+  at_risk: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-300",
+  delayed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-300",
   completed: "bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light",
 };
 
@@ -305,13 +305,13 @@ export default function StrategicPlanPage() {
             <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{progress.completed}</p>
             <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">Completed</p>
           </div>
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{progress.at_risk}</p>
-            <p className="text-sm text-yellow-800 dark:text-yellow-400">At Risk</p>
+          <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-300">{progress.at_risk}</p>
+            <p className="text-sm text-status-warning-800 dark:text-status-warning-400">At Risk</p>
           </div>
-          <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-red-700 dark:text-red-300">{progress.delayed}</p>
-            <p className="text-sm text-red-800 dark:text-red-400">Delayed</p>
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-status-danger-700 dark:text-status-danger-300">{progress.delayed}</p>
+            <p className="text-sm text-status-danger-800 dark:text-status-danger-400">Delayed</p>
           </div>
           <div className="bg-earth-50 dark:bg-earth-900/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">{progress.not_started}</p>
@@ -463,7 +463,7 @@ export default function StrategicPlanPage() {
                           {isAdmin && (
                             <button
                               onClick={(e) => { e.stopPropagation(); deleteGoal(goal.id); }}
-                              className="flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white rounded text-sm hover:bg-red-700"
+                              className="flex items-center gap-1 px-3 py-1.5 bg-status-danger-600 text-white rounded text-sm hover:bg-status-danger-700"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>

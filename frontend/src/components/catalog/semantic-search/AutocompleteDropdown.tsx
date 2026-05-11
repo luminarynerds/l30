@@ -86,7 +86,7 @@ export function AutocompleteDropdown({
                 'text-xs px-1.5 py-0.5 rounded',
                 s.match_type === 'prefix'
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                  : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
+                  : 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300'
               )}
             >
               {s.match_type === 'prefix' ? 'exact' : `${Math.round(s.similarity_score * 100)}%`}

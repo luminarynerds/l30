@@ -123,7 +123,7 @@ export function VoiceControlIndicator() {
       {/* Error display */}
       {error && (
         <div
-          className="fixed bottom-16 right-4 z-[9999] bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 text-sm px-3 py-2 rounded-lg shadow-md"
+          className="fixed bottom-16 right-4 z-[9999] bg-status-danger-100 dark:bg-status-danger-900/50 text-status-danger-700 dark:text-status-danger-300 text-sm px-3 py-2 rounded-lg shadow-md"
           role="alert"
         >
           Voice control error: {error}

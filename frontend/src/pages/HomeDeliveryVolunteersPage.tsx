@@ -274,8 +274,8 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
           {
             label: 'On Leave',
             count: volunteers.filter((v) => v.status === 'on_leave').length,
-            color: 'text-yellow-700 dark:text-yellow-400',
-            icon: <Clock className="w-6 h-6 text-yellow-500" />,
+            color: 'text-status-warning-700 dark:text-status-warning-400',
+            icon: <Clock className="w-6 h-6 text-status-warning-500" />,
           },
         ].map((stat) => (
           <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">

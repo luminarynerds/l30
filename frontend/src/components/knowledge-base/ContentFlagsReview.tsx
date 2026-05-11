@@ -23,7 +23,7 @@ interface ContentFlag {
 }
 
 const STATUS_STYLES: Record<string, { bg: string; text: string; icon: React.ElementType }> = {
-  pending: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-800 dark:text-yellow-300', icon: Clock },
+  pending: { bg: 'bg-status-warning-100 dark:bg-status-warning-900/30', text: 'text-status-warning-800 dark:text-status-warning-300', icon: Clock },
   under_review: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-earth-800 dark:text-lsc-rose-light', icon: Eye },
   resolved: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-800 dark:text-green-300', icon: CheckCircle },
   dismissed: { bg: 'bg-earth-100 dark:bg-earth-700', text: 'text-earth-800 dark:text-earth-300', icon: XCircle },
@@ -84,7 +84,7 @@ export default function ContentFlagsReview() {
   if (isLoading) {
     return (
       <div className="text-center py-12">
-        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-status-warning-600"></div>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function ContentFlagsReview() {
     <div>
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <Flag className="w-6 h-6 text-orange-500" />
+        <Flag className="w-6 h-6 text-status-warning-500" />
         <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{t('components.knowledgeBase.contentFlagsReview.contentFlagsForReview')}</h2>
       </div>
 
@@ -105,7 +105,7 @@ export default function ContentFlagsReview() {
             onClick={() => setStatusFilter(s.value)}
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               statusFilter === s.value
-                ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800'
+                ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 border border-status-warning-200 dark:border-status-warning-800'
                 : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >
@@ -140,8 +140,8 @@ export default function ContentFlagsReview() {
                       {flag.status.replace('_', ' ')}
                     </div>
                     <div className={`px-2 py-1 rounded text-xs font-medium ${
-                      flag.reason === 'outdated' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300' :
-                      flag.reason === 'incorrect' ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300' :
+                      flag.reason === 'outdated' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300' :
+                      flag.reason === 'incorrect' ? 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300' :
                       'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-200'
                     }`}>
                       {REASON_LABELS[flag.reason] || flag.reason}
@@ -173,7 +173,7 @@ export default function ContentFlagsReview() {
 
                 {/* Resolve form */}
                 {flag.status === 'pending' && resolvingId === flag.id && (
-                  <div className="border border-orange-200 dark:border-orange-800 rounded-lg p-4 bg-orange-50 dark:bg-orange-900/10">
+                  <div className="border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4 bg-status-warning-50 dark:bg-status-warning-900/10">
                     <div className="space-y-3">
                       <div>
                         <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -182,7 +182,7 @@ export default function ContentFlagsReview() {
                         <select
                           value={resolveStatus}
                           onChange={e => setResolveStatus(e.target.value)}
-                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-status-warning-500"
                         >
                           <option value="resolved">Resolved - Content Updated</option>
                           <option value="dismissed">{t('components.knowledgeBase.contentFlagsReview.dismissedNoActionNeeded')}</option>
@@ -198,7 +198,7 @@ export default function ContentFlagsReview() {
                           onChange={e => setReviewerNotes(e.target.value)}
                           placeholder={t('components.knowledgeBase.contentFlagsReview.describeWhatActionWasTaken')}
                           rows={3}
-                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-status-warning-500"
                         />
                       </div>
                       <div className="flex gap-3">
@@ -209,7 +209,7 @@ export default function ContentFlagsReview() {
                             notes: reviewerNotes,
                           })}
                           disabled={resolveMutation.isPending}
-                          className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
+                          className="px-4 py-2 bg-status-warning-600 hover:bg-status-warning-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
                         >
                           Submit Resolution
                         </button>
@@ -227,7 +227,7 @@ export default function ContentFlagsReview() {
                 {flag.status === 'pending' && resolvingId !== flag.id && (
                   <button
                     onClick={() => { setResolvingId(flag.id); setReviewerNotes(''); setResolveStatus('resolved'); }}
-                    className="px-4 py-2 bg-orange-100 dark:bg-orange-900/30 hover:bg-orange-200 dark:hover:bg-orange-900/40 text-orange-700 dark:text-orange-300 rounded-lg font-medium text-sm transition flex items-center gap-2"
+                    className="px-4 py-2 bg-status-warning-100 dark:bg-status-warning-900/30 hover:bg-status-warning-200 dark:hover:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300 rounded-lg font-medium text-sm transition flex items-center gap-2"
                   >
                     <AlertTriangle className="w-4 h-4" />
                     Review &amp; Resolve

@@ -38,7 +38,7 @@ const TERMINAL_STATUSES: Record<string, { label: string; icon: typeof XCircle; c
   denied: {
     label: 'Denied',
     icon: XCircle,
-    color: 'text-red-600 dark:text-red-400',
+    color: 'text-status-danger-600 dark:text-status-danger-400',
   },
   withdrawn: {
     label: 'Withdrawn',

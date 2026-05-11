@@ -48,7 +48,7 @@ function fieldClass(
 ): string {
   const hasError = fieldErrors[fieldName] && touchedFields[fieldName]
   const isValid = validFields[fieldName] && touchedFields[fieldName]
-  if (hasError) return 'border-red-500 dark:border-red-500'
+  if (hasError) return 'border-status-danger-500 dark:border-status-danger-500'
   if (isValid) return 'border-green-500 dark:border-green-500'
   return 'border-lsc-border dark:border-earth-700'
 }
@@ -83,7 +83,7 @@ export function Step1AccountFields({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-              {t('auth.firstName')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+              {t('auth.firstName')} <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <div className="relative">
               <input
@@ -108,7 +108,7 @@ export function Step1AccountFields({
               )}
             </div>
             {fieldErrors.first_name && touchedFields.first_name && (
-              <p id="first-name-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+              <p id="first-name-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
                 {fieldErrors.first_name}
               </p>
             )}
@@ -116,7 +116,7 @@ export function Step1AccountFields({
 
           <div>
             <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-              {t('auth.lastName')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+              {t('auth.lastName')} <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <div className="relative">
               <input
@@ -140,7 +140,7 @@ export function Step1AccountFields({
               )}
             </div>
             {fieldErrors.last_name && touchedFields.last_name && (
-              <p id="last-name-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+              <p id="last-name-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
                 {fieldErrors.last_name}
               </p>
             )}
@@ -149,7 +149,7 @@ export function Step1AccountFields({
 
         <div>
           <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-            {t('auth.emailAddress')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+            {t('auth.emailAddress')} <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <div className="relative">
             <input
@@ -173,15 +173,15 @@ export function Step1AccountFields({
             )}
           </div>
           {fieldErrors.email && touchedFields.email ? (
-            <p id="email-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+            <p id="email-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
               {fieldErrors.email}
             </p>
           ) : duplicateError ? (
-            <div className="mt-2 p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+            <div className="mt-2 p-2 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-sm text-red-800 dark:text-red-200">{duplicateError}</p>
-                <p className="text-xs text-red-700 dark:text-red-300 mt-1">
+                <p className="text-sm text-status-danger-800 dark:text-status-danger-200">{duplicateError}</p>
+                <p className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-1">
                   <a href="/login" className="font-medium hover:underline">Log in</a> or <a href="/forgot-password" className="font-medium hover:underline">reset your password</a>
                 </p>
               </div>
@@ -214,7 +214,7 @@ export function Step1AccountFields({
 
         <div>
           <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-            {t('auth.createPassword')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+            {t('auth.createPassword')} <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <div className="relative">
             <input
@@ -262,8 +262,8 @@ export function Step1AccountFields({
                 ))}
               </div>
               <p id="password-strength" className={`text-xs ${
-                passwordStrength.score <= 1 ? 'text-red-600 dark:text-red-400' :
-                passwordStrength.score === 2 ? 'text-yellow-600 dark:text-yellow-400' :
+                passwordStrength.score <= 1 ? 'text-status-danger-600 dark:text-status-danger-400' :
+                passwordStrength.score === 2 ? 'text-status-warning-600 dark:text-status-warning-400' :
                 'text-green-600 dark:text-green-400'
               }`}>
                 Password strength: {passwordStrength.label}
@@ -272,7 +272,7 @@ export function Step1AccountFields({
           )}
 
           {fieldErrors.password && touchedFields.password && (
-            <p id="password-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+            <p id="password-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
               {fieldErrors.password}
             </p>
           )}
@@ -286,10 +286,10 @@ export function Step1AccountFields({
         <div
           ref={errorRef}
           tabIndex={-1}
-          className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg"
+          className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-500 rounded-lg"
           role="alert"
         >
-          <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+          <p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p>
         </div>
       )}
 

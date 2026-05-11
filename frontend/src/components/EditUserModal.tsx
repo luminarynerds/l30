@@ -126,7 +126,7 @@ export default function EditUserModal({
         {/* Role */}
         <div>
           <label htmlFor="edit-user-role" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Role <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+            Role <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <select
             id="edit-user-role"
@@ -138,7 +138,7 @@ export default function EditUserModal({
             aria-describedby={form.errors.role ? 'edit-user-role-error' : undefined}
             className={`w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
               form.errors.role
-                ? 'border-red-500 dark:border-red-400'
+                ? 'border-status-danger-500 dark:border-status-danger-400'
                 : 'border-lsc-border dark:border-earth-700'
             }`}
           >
@@ -149,7 +149,7 @@ export default function EditUserModal({
             ))}
           </select>
           {form.errors.role && (
-            <p id="edit-user-role-error" role="alert" className="text-red-600 dark:text-red-400 text-sm mt-1">
+            <p id="edit-user-role-error" role="alert" className="text-status-danger-600 dark:text-status-danger-400 text-sm mt-1">
               {form.errors.role}
             </p>
           )}
@@ -200,8 +200,8 @@ export default function EditUserModal({
 
         {/* Submit Error */}
         {form.errors.submit && (
-          <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
-            <p className="text-red-700 dark:text-red-400 text-sm">
+          <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg" role="alert">
+            <p className="text-status-danger-700 dark:text-status-danger-400 text-sm">
               {form.errors.submit}
             </p>
           </div>

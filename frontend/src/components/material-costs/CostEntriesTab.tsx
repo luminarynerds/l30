@@ -235,7 +235,7 @@ export function CostEntriesTab({
                               setPendingAction(() => () => deleteMutation.mutate(cost.id))
                               setConfirmOpen(true)
                             }}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600"
+                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600"
                             title="Delete"
                           >
                             <Trash2 className="h-4 w-4" />

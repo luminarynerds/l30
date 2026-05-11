@@ -474,7 +474,7 @@ const HoursTab: React.FC = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Pending Hours</p>
-              <p className="text-3xl font-bold text-orange-600">{hourLogs?.pending_hours || 0}</p>
+              <p className="text-3xl font-bold text-status-warning-600">{hourLogs?.pending_hours || 0}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Status</p>
@@ -812,7 +812,7 @@ const StatCard: React.FC<{
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300',
-    orange: 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300',
+    orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
   };
 
   return (

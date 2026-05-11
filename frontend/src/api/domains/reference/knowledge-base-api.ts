@@ -81,8 +81,8 @@ export async function getReadAlikes(params?: {
   author?: string
 }): Promise<ReadAlikePaginatedResponse> {
   const searchParams = new URLSearchParams()
-  if (params?.title) searchParams.append('search', params.title)
-  if (params?.author) searchParams.append('search', params.author)
+  const searchParts = [params?.title, params?.author].filter(Boolean).join(' ')
+  if (searchParts) searchParams.append('search', searchParts)
   const qs = searchParams.toString()
   const result = await fetchApi<ReadAlike[] | ReadAlikePaginatedResponse>(`/knowledge/read-alikes${qs ? `?${qs}` : ''}`)
   if (Array.isArray(result)) {

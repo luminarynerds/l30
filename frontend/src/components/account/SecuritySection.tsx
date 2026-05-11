@@ -68,9 +68,9 @@ function calculatePasswordStrength(password: string): { score: number; label: st
   const normalizedScore = Math.min(4, Math.floor(score / 2))
 
   const levels = [
-    { label: 'Very Weak', color: 'bg-red-500' },
-    { label: 'Weak', color: 'bg-orange-500' },
-    { label: 'Fair', color: 'bg-yellow-500' },
+    { label: 'Very Weak', color: 'bg-status-danger-500' },
+    { label: 'Weak', color: 'bg-status-warning-500' },
+    { label: 'Fair', color: 'bg-status-warning-500' },
     { label: 'Good', color: 'bg-lime-500' },
     { label: 'Strong', color: 'bg-green-500' },
   ]
@@ -262,7 +262,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
         {/* Error state */}
         {overviewError && !overview && (
-          <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-xl text-sm text-red-700 dark:text-red-300 flex items-center justify-between">
+          <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl text-sm text-status-danger-700 dark:text-status-danger-300 flex items-center justify-between">
             <span>Unable to load security status.</span>
             <button onClick={() => { setOverviewError(false); fetchOverview() }} className="underline">Retry</button>
           </div>
@@ -421,7 +421,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 </button>
               </div>
               {passwordData.confirmPassword && passwordData.newPassword !== passwordData.confirmPassword && (
-                <p className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">Passwords do not match</p>
+                <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-1" role="alert">Passwords do not match</p>
               )}
             </div>
 
@@ -528,7 +528,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
             <div className="mb-4 p-3 bg-lsc-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <LogOut className="w-5 h-5 text-red-600" />
+                  <LogOut className="w-5 h-5 text-status-danger-600" />
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                     {sessions.filter(s => !s.is_current).length} other active session{sessions.filter(s => !s.is_current).length !== 1 ? 's' : ''}
                   </span>
@@ -536,7 +536,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 <button
                   onClick={() => setConfirmRevokeAll(true)}
                   disabled={isRevokingAllSessions}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition-colors disabled:opacity-50"
                 >
                   {isRevokingAllSessions ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -595,7 +595,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                         onClick={() => setConfirmRevokeSessionId(session.id)}
                         disabled={revokingSessionId === session.id}
                         aria-label={revokingSessionId === session.id ? 'Revoking session...' : 'Revoke session'}
-                        className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
+                        className="ml-4 px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50 text-sm"
                       >
                         {revokingSessionId === session.id ? (
                           <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />

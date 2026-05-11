@@ -250,32 +250,32 @@ function getBannerConfig(health: HealthLevel): BannerConfig {
   switch (health) {
     case 'outage':
       return {
-        bg: 'bg-red-50 dark:bg-red-900/20',
-        border: 'border-red-200 dark:border-red-800',
+        bg: 'bg-status-danger-50 dark:bg-status-danger-900/20',
+        border: 'border-status-danger-200 dark:border-status-danger-800',
         icon: WifiOff,
-        iconColor: 'text-red-600',
-        textColor: 'text-red-800 dark:text-red-300',
-        subtextColor: 'text-red-700 dark:text-red-300',
+        iconColor: 'text-status-danger-600',
+        textColor: 'text-status-danger-800 dark:text-status-danger-300',
+        subtextColor: 'text-status-danger-700 dark:text-status-danger-300',
         label: 'Service Disruption',
       }
     case 'slow':
       return {
-        bg: 'bg-yellow-50 dark:bg-yellow-900/20',
-        border: 'border-yellow-200 dark:border-yellow-800',
+        bg: 'bg-status-warning-50 dark:bg-status-warning-900/20',
+        border: 'border-status-warning-200 dark:border-status-warning-800',
         icon: Clock,
-        iconColor: 'text-yellow-600',
-        textColor: 'text-yellow-800 dark:text-yellow-300',
-        subtextColor: 'text-yellow-700 dark:text-yellow-300',
+        iconColor: 'text-status-warning-600',
+        textColor: 'text-status-warning-800 dark:text-status-warning-300',
+        subtextColor: 'text-status-warning-700 dark:text-status-warning-300',
         label: 'Running Slow',
       }
     case 'degraded':
       return {
-        bg: 'bg-orange-50 dark:bg-orange-900/20',
-        border: 'border-orange-200 dark:border-orange-800',
+        bg: 'bg-status-warning-50 dark:bg-status-warning-900/20',
+        border: 'border-status-warning-200 dark:border-status-warning-800',
         icon: AlertTriangle,
-        iconColor: 'text-orange-600',
-        textColor: 'text-orange-800 dark:text-orange-300',
-        subtextColor: 'text-orange-700 dark:text-orange-300',
+        iconColor: 'text-status-warning-600',
+        textColor: 'text-status-warning-800 dark:text-status-warning-300',
+        subtextColor: 'text-status-warning-700 dark:text-status-warning-300',
         label: 'Degraded Performance',
       }
     default:

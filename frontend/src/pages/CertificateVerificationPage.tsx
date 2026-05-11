@@ -167,14 +167,14 @@ export default function CertificateVerificationPage(): React.ReactElement {
                 </div>
               </div>
             ) : (
-              <div className="bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800 p-6">
+              <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg border border-status-danger-200 dark:border-status-danger-800 p-6">
                 <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-full bg-red-100 dark:bg-red-900/40">
-                    <XCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
+                  <div className="p-3 rounded-full bg-status-danger-100 dark:bg-status-danger-900/40">
+                    <XCircle className="w-8 h-8 text-status-danger-600 dark:text-status-danger-400" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-xl font-bold text-red-800 dark:text-red-200 mb-2">Certificate Not Found</h3>
-                    <p className="text-red-700 dark:text-red-300">
+                    <h3 className="font-serif text-xl font-bold text-status-danger-800 dark:text-status-danger-200 mb-2">Certificate Not Found</h3>
+                    <p className="text-status-danger-700 dark:text-status-danger-300">
                       {verificationResult?.message || 'No certificate found with this number. Please check the number and try again.'}
                     </p>
                   </div>

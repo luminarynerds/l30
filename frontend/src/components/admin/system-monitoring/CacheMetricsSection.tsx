@@ -166,13 +166,13 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
   const getHitRateColor = (rate: number): string => {
     if (rate >= 80) return 'text-green-600 dark:text-green-400'
     if (rate >= 50) return 'text-amber-600 dark:text-amber-400'
-    return 'text-red-600 dark:text-red-400'
+    return 'text-status-danger-600 dark:text-status-danger-400'
   }
 
   const getHitRateBgColor = (rate: number): string => {
     if (rate >= 80) return 'bg-green-500'
     if (rate >= 50) return 'bg-amber-500'
-    return 'bg-red-500'
+    return 'bg-status-danger-500'
   }
 
   const getTotalStats = () => {
@@ -223,7 +223,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
             <button
               onClick={() => handleClearCache()}
               disabled={clearingCache !== null}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50"
             >
               {clearingCache === 'all' ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Trash2 className="w-4 h-4" />}
               Clear All Caches
@@ -276,7 +276,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                 <>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-3">
-                      {stats.redis_stats.connected ? <CheckCircle className="w-5 h-5 text-green-500" /> : <XCircle className="w-5 h-5 text-red-500" />}
+                      {stats.redis_stats.connected ? <CheckCircle className="w-5 h-5 text-green-500" /> : <XCircle className="w-5 h-5 text-status-danger-500" />}
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">Redis {stats.redis_stats.connected ? 'Connected' : 'Disconnected'}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -298,8 +298,8 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Served from cache</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><XCircle className="w-4 h-4 text-red-500" /><span className="text-xs uppercase">Keyspace Misses</span></div>
-                      <p className="text-2xl font-bold text-red-600 dark:text-red-400">{totalStats.misses.toLocaleString()}</p>
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><XCircle className="w-4 h-4 text-status-danger-500" /><span className="text-xs uppercase">Keyspace Misses</span></div>
+                      <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">{totalStats.misses.toLocaleString()}</p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Not found in cache</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
@@ -379,11 +379,11 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                           </div>
                         </div>
                       ) : totalStats.total > 0 ? (
-                        <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                          <TrendingDown className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
+                        <div className="flex items-start gap-3 p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg">
+                          <TrendingDown className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 mt-0.5" />
                           <div>
-                            <p className="font-medium text-red-800 dark:text-red-300">Low cache performance</p>
-                            <p className="text-sm text-red-700 dark:text-red-400">Most requests are missing the cache. Review cache key patterns and TTL configuration.</p>
+                            <p className="font-medium text-status-danger-800 dark:text-status-danger-300">Low cache performance</p>
+                            <p className="text-sm text-status-danger-700 dark:text-status-danger-400">Most requests are missing the cache. Review cache key patterns and TTL configuration.</p>
                           </div>
                         </div>
                       ) : (
@@ -424,7 +424,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                                     <p className="font-mono text-sm font-medium text-lsc-dark dark:text-lsc-cream">{prefix}</p>
                                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                       {total.toLocaleString()} total requests
-                                      {data.errors > 0 && <span className="ml-2 text-red-500">({data.errors} errors)</span>}
+                                      {data.errors > 0 && <span className="ml-2 text-status-danger-500">({data.errors} errors)</span>}
                                     </p>
                                   </div>
                                   <div className="text-right">
@@ -438,7 +438,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                                 </div>
                                 <div className="flex items-center justify-between mt-2 text-xs">
                                   <span className="text-green-600 dark:text-green-400">{data.hits.toLocaleString()} hits</span>
-                                  <span className="text-red-600 dark:text-red-400">{data.misses.toLocaleString()} misses</span>
+                                  <span className="text-status-danger-600 dark:text-status-danger-400">{data.misses.toLocaleString()} misses</span>
                                 </div>
                               </div>
                             )
@@ -539,9 +539,9 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                         <div><p className="font-medium text-amber-800 dark:text-amber-300">Acceptable latency</p><p className="text-sm text-amber-700 dark:text-amber-400">Average read latency is between 5-50ms. Monitor for increases.</p></div>
                       </div>
                     ) : (
-                      <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                        <TrendingDown className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
-                        <div><p className="font-medium text-red-800 dark:text-red-300">High latency</p><p className="text-sm text-red-700 dark:text-red-400">Average read latency exceeds 50ms. Check Redis server load and network conditions.</p></div>
+                      <div className="flex items-start gap-3 p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg">
+                        <TrendingDown className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 mt-0.5" />
+                        <div><p className="font-medium text-status-danger-800 dark:text-status-danger-300">High latency</p><p className="text-sm text-status-danger-700 dark:text-status-danger-400">Average read latency exceeds 50ms. Check Redis server load and network conditions.</p></div>
                       </div>
                     )}
                   </div>

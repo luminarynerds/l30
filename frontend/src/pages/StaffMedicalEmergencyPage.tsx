@@ -70,7 +70,7 @@ export default function StaffMedicalEmergencyPage() {
                 onClick={() => setActiveTab(tab)}
                 className={`px-4 py-2 font-semibold border-b-2 transition ${
                   activeTab === tab
-                    ? 'border-red-600 text-red-600'
+                    ? 'border-status-danger-600 text-status-danger-600'
                     : 'border-transparent text-earth-600 hover:text-lsc-dark dark:text-lsc-cream dark:hover:text-earth-100'
                 }`}
               >

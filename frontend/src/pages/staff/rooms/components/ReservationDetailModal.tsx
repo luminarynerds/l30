@@ -121,11 +121,11 @@ export function ReservationDetailModal({
 
           {/* Internal Notes */}
           {reservation.internal_notes && (
-            <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-3">
-              <p className="text-sm font-medium text-yellow-800 dark:text-yellow-400 mb-1">
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg p-3">
+              <p className="text-sm font-medium text-status-warning-800 dark:text-status-warning-400 mb-1">
                 Internal Notes
               </p>
-              <p className="text-sm text-yellow-700 dark:text-yellow-300">
+              <p className="text-sm text-status-warning-700 dark:text-status-warning-300">
                 {reservation.internal_notes}
               </p>
             </div>
@@ -145,7 +145,7 @@ export function ReservationDetailModal({
                 <button
                   onClick={onReject}
                   disabled={isApproving}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg text-sm disabled:opacity-50"
                 >
                   <X className="w-4 h-4" /> Reject
                 </button>
@@ -164,7 +164,7 @@ export function ReservationDetailModal({
                 <button
                   onClick={onCancel}
                   disabled={isCancelling}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg text-sm disabled:opacity-50"
                 >
                   <XCircle className="w-4 h-4" /> Cancel
                 </button>
@@ -176,7 +176,7 @@ export function ReservationDetailModal({
               <button
                 onClick={onCancel}
                 disabled={isCancelling}
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-sm disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 py-1.5 border border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg text-sm disabled:opacity-50"
               >
                 <XCircle className="w-4 h-4" /> Cancel Reservation
               </button>

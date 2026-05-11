@@ -255,7 +255,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
             <button
               onClick={handleCancel}
               disabled={isLoading}
-              className="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white rounded font-medium flex items-center justify-center gap-2 transition disabled:opacity-50"
+              className="flex-1 py-3 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded font-medium flex items-center justify-center gap-2 transition disabled:opacity-50"
             >
               <X className="w-5 h-5" />
               {isLoading ? 'Cancelling...' : `Cancel ${selectedEvents.length} Event(s)`}

@@ -104,9 +104,9 @@ export default function ParentConnectionGroupsPage() {
   if (error) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
-          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-          <p className="text-red-700 dark:text-red-300">{t('Failed to load connection groups')}</p>
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" />
+          <p className="text-status-danger-700 dark:text-status-danger-300">{t('Failed to load connection groups')}</p>
         </div>
       </div>
     )
@@ -256,7 +256,7 @@ export default function ParentConnectionGroupsPage() {
                   <button
                     onClick={() => leaveMutation.mutate(group.id)}
                     disabled={leaveMutation.isPending}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-900/20 dark:hover:text-red-400 dark:hover:border-red-800 transition-colors disabled:opacity-50"
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60 rounded-lg hover:bg-status-danger-50 hover:text-status-danger-600 hover:border-status-danger-200 dark:hover:bg-status-danger-900/20 dark:hover:text-status-danger-400 dark:hover:border-status-danger-800 transition-colors disabled:opacity-50"
                   >
                     {leaveMutation.isPending ? (
                       <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

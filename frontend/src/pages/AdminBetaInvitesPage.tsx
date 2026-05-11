@@ -25,7 +25,7 @@ interface Invite {
 const STATUS_STYLES: Record<InviteStatus, string> = {
   ACTIVE: 'bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200',
   USED: 'bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-200',
-  REVOKED: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
+  REVOKED: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200',
   EXPIRED: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200',
 }
 
@@ -119,7 +119,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
           </div>
         )}
         {error && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
+          <div className="flex items-center gap-2 rounded-lg border border-status-danger-200 bg-status-danger-50 px-4 py-3 text-sm text-status-danger-800 dark:border-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-200">
             <AlertCircle className="h-4 w-4" />{error}
           </div>
         )}
@@ -289,7 +289,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
                         <button
                           onClick={() => handleRevoke(inv.id)}
                           title="Revoke invite"
-                          className="rounded p-1.5 text-lsc-dark/70 hover:bg-red-50 hover:text-red-600 dark:text-lsc-cream/60 dark:hover:bg-red-900/30"
+                          className="rounded p-1.5 text-lsc-dark/70 hover:bg-status-danger-50 hover:text-status-danger-600 dark:text-lsc-cream/60 dark:hover:bg-status-danger-900/30"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

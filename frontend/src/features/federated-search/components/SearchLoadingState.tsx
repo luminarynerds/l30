@@ -89,7 +89,7 @@ export function SearchLoadingState({
           )}
           {status === 'error' && (
             <>
-              <AlertCircle className="w-4 h-4 text-red-600" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 text-status-danger-600" aria-hidden="true" />
               <span>Search error</span>
             </>
           )}
@@ -133,7 +133,7 @@ export function SearchLoadingState({
           <span>
             <span className="text-green-600 dark:text-green-400 font-medium">{successCount}</span> completed,{' '}
             <span className="text-lsc-rose dark:text-lsc-rose-light font-medium">{loadingCount}</span> loading,{' '}
-            <span className="text-red-600 dark:text-red-400 font-medium">{errorCount}</span> failed
+            <span className="text-status-danger-600 dark:text-status-danger-400 font-medium">{errorCount}</span> failed
           </span>
         </div>
       </div>
@@ -159,16 +159,16 @@ export function SearchLoadingState({
       )}
 
       {status === 'error' && errorCount > 0 && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
-          <p className="text-xs text-red-700 dark:text-red-300">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-3">
+          <p className="text-xs text-status-danger-700 dark:text-status-danger-300">
             Some sources failed to respond. Showing results from available sources.
           </p>
         </div>
       )}
 
       {status === 'cancelled' && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
-          <p className="text-xs text-yellow-700 dark:text-yellow-300">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-3">
+          <p className="text-xs text-status-warning-700 dark:text-status-warning-300">
             Search was cancelled. Partial results may be displayed.
           </p>
         </div>
@@ -201,7 +201,7 @@ function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.Rea
           {formatSourceName(source.source)}
         </div>
         {source.status === 'error' && source.error && (
-          <div className="text-xs text-red-600 dark:text-red-400 mt-0.5">{source.error}</div>
+          <div className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-0.5">{source.error}</div>
         )}
       </div>
 
@@ -263,7 +263,7 @@ function getStatusColor(status: SourceSearchStatus['status']): {
     case 'success':
       return { icon: 'text-green-600', text: 'text-green-600 dark:text-green-400' }
     case 'error':
-      return { icon: 'text-red-600', text: 'text-red-600 dark:text-red-400' }
+      return { icon: 'text-status-danger-600', text: 'text-status-danger-600 dark:text-status-danger-400' }
     case 'cancelled':
       return { icon: 'text-earth-600', text: 'text-lsc-dark/70 dark:text-lsc-cream/70' }
     default:

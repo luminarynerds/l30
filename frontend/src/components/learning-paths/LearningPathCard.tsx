@@ -64,8 +64,8 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
 }) => {
   const difficultyColors = {
     beginner: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400",
-    intermediate: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
-    advanced: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300",
+    intermediate: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300",
+    advanced: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300",
   };
 
   const defaultColor = "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream";

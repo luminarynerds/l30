@@ -22,7 +22,7 @@ export const REVIEW_TYPE_ICONS: Record<ReviewType, React.ReactNode> = {
 export const STATUS_COLORS: Record<ModerationStatus, string> = {
   'pending': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   'approved': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  'rejected': 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  'rejected': 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
 }
 
 export function StarRating({ rating }: { rating: number }): React.ReactElement {

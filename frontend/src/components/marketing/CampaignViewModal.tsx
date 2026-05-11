@@ -90,7 +90,7 @@ export function CampaignViewModal({ campaign, onClose }: CampaignViewModalProps)
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Click Rate</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                  <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
                     {campaign.stats.unsubscribe_rate.toFixed(2)}%
                   </p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Unsubscribe</p>

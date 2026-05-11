@@ -50,7 +50,7 @@ interface Props {
   volunteerRecognition: VolunteerRecognition | undefined
 }
 
-const RANK_COLORS = ['bg-yellow-500', 'bg-earth-400', 'bg-amber-700', 'bg-lsc-rose']
+const RANK_COLORS = ['bg-status-warning-500', 'bg-earth-400', 'bg-amber-700', 'bg-lsc-rose']
 
 export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volunteerRecognition }: Props) {
   const { t } = useTranslation()
@@ -169,7 +169,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
                     <td className="px-4 py-3">
                       {v.average_rating ? (
                         <span className="flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 text-yellow-500" />
+                          <Star className="w-3.5 h-3.5 text-status-warning-500" />
                           {v.average_rating.toFixed(1)}
                         </span>
                       ) : '—'}

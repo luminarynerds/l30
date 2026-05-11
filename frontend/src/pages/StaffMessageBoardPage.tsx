@@ -33,7 +33,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   library_happenings: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   state_news: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
   general: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  tips_tricks: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
+  tips_tricks: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   professional_dev: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
 }
 
@@ -274,7 +274,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
 
         <div className="space-y-6">
             {error && (
-              <div className="bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 p-3 rounded-lg text-sm">
+              <div className="bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 p-3 rounded-lg text-sm">
                 {error}
                 <button onClick={() => setError(null)} className="ml-2 underline">dismiss</button>
               </div>
@@ -399,7 +399,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                         <button onClick={() => openEditForm(selectedPost)} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60" aria-label={t('aria.staffMessageBoard.editPost')}>
                           <Edit3 className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDeletePost(selectedPost.id)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-red-500" aria-label={t('aria.staffMessageBoard.deletePost')}>
+                        <button onClick={() => handleDeletePost(selectedPost.id)} className="p-1.5 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/30 text-status-danger-500" aria-label={t('aria.staffMessageBoard.deletePost')}>
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -432,7 +432,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                             <span>{formatDate(reply.created_at)}</span>
                           </div>
                           {(isAdmin || (user && reply.author?.id === user.id)) && (
-                            <button onClick={() => handleDeleteReply(reply.id)} className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-400" aria-label={t('aria.staffMessageBoard.deleteReply')}>
+                            <button onClick={() => handleDeleteReply(reply.id)} className="p-1 rounded hover:bg-status-danger-50 dark:hover:bg-status-danger-900/30 text-status-danger-400" aria-label={t('aria.staffMessageBoard.deleteReply')}>
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}

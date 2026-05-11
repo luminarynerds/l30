@@ -178,10 +178,10 @@ function StatusOverview({
 function getStatusConfig(level: SystemStatusLevel): { border: string; bg: string; dot: string; text: string; subtext: string; label: string } {
   const configs: Record<SystemStatusLevel, { border: string; bg: string; dot: string; text: string; subtext: string; label: string }> = {
     operational: { border: 'border-green-300 dark:border-green-700', bg: 'bg-green-50 dark:bg-green-900/20', dot: 'bg-green-500', text: 'text-green-800', subtext: 'text-green-700 dark:text-green-300', label: 'All Systems Operational' },
-    slow: { border: 'border-yellow-300 dark:border-yellow-700', bg: 'bg-yellow-50 dark:bg-yellow-900/20', dot: 'bg-yellow-500', text: 'text-yellow-800', subtext: 'text-yellow-700 dark:text-yellow-300', label: 'Running Slow Today' },
-    degraded: { border: 'border-orange-300 dark:border-orange-700', bg: 'bg-orange-50 dark:bg-orange-900/20', dot: 'bg-orange-500', text: 'text-orange-800 dark:text-orange-300', subtext: 'text-orange-700', label: 'Degraded Performance' },
-    partial_outage: { border: 'border-orange-400', bg: 'bg-orange-50 dark:bg-orange-900/20', dot: 'bg-orange-600', text: 'text-orange-900 dark:text-orange-200', subtext: 'text-orange-700', label: 'Partial Outage' },
-    major_outage: { border: 'border-red-400', bg: 'bg-red-50 dark:bg-red-900/20', dot: 'bg-red-600', text: 'text-red-900', subtext: 'text-red-700 dark:text-red-300', label: 'Major Outage' },
+    slow: { border: 'border-status-warning-300 dark:border-status-warning-700', bg: 'bg-status-warning-50 dark:bg-status-warning-900/20', dot: 'bg-status-warning-500', text: 'text-status-warning-800', subtext: 'text-status-warning-700 dark:text-status-warning-300', label: 'Running Slow Today' },
+    degraded: { border: 'border-status-warning-300 dark:border-status-warning-700', bg: 'bg-status-warning-50 dark:bg-status-warning-900/20', dot: 'bg-status-warning-500', text: 'text-status-warning-800 dark:text-status-warning-300', subtext: 'text-status-warning-700', label: 'Degraded Performance' },
+    partial_outage: { border: 'border-status-warning-400', bg: 'bg-status-warning-50 dark:bg-status-warning-900/20', dot: 'bg-status-warning-600', text: 'text-status-warning-900 dark:text-status-warning-200', subtext: 'text-status-warning-700', label: 'Partial Outage' },
+    major_outage: { border: 'border-status-danger-400', bg: 'bg-status-danger-50 dark:bg-status-danger-900/20', dot: 'bg-status-danger-600', text: 'text-status-danger-900', subtext: 'text-status-danger-700 dark:text-status-danger-300', label: 'Major Outage' },
     maintenance: { border: 'border-lsc-border dark:border-earth-600', bg: 'bg-earth-50 dark:bg-earth-800/20', dot: 'bg-earth-500', text: 'text-earth-800', subtext: 'text-lsc-rose dark:text-lsc-rose-light', label: 'Scheduled Maintenance' },
   }
   return configs[level] ?? configs.operational
@@ -332,16 +332,16 @@ function DegradationSection({ degradation }: { degradation: { degraded_features?
           </div>
         )}
         {degradedFeatures.length > 0 && (
-          <div className="border rounded-lg p-4 bg-orange-50 dark:bg-orange-900/20">
-            <h3 className="font-medium text-orange-800 dark:text-orange-300 flex items-center gap-2">
+          <div className="border rounded-lg p-4 bg-status-warning-50 dark:bg-status-warning-900/20">
+            <h3 className="font-medium text-status-warning-800 dark:text-status-warning-300 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4" aria-hidden="true" /> Affected
             </h3>
-            <ul className="mt-2 space-y-1 text-sm text-orange-700 dark:text-orange-300">
+            <ul className="mt-2 space-y-1 text-sm text-status-warning-700 dark:text-status-warning-300">
               {degradedFeatures.map((f) => (
                 <li key={f}>
                   {f}
                   {alternatives[f] && (
-                    <span className="text-orange-600"> - Alternative: {alternatives[f]}</span>
+                    <span className="text-status-warning-600"> - Alternative: {alternatives[f]}</span>
                   )}
                 </li>
               ))}
@@ -828,7 +828,7 @@ function ReportIssueSection({ token }: { token: string }) {
 
           <div className="flex gap-2">
             <button
-              className="px-4 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700 disabled:opacity-50"
+              className="px-4 py-2 bg-status-danger-600 text-white text-sm rounded hover:bg-status-danger-700 disabled:opacity-50"
               onClick={() => mutation.mutate()}
               disabled={!form.title.trim() || !form.description.trim()}
             >

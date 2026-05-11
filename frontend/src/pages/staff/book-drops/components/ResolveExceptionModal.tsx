@@ -39,21 +39,21 @@ export const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
           </button>
         </div>
         <div className="p-4 space-y-4">
-          <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-3">
-            <p className="font-medium text-red-700 dark:text-red-400">
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg p-3">
+            <p className="font-medium text-status-danger-700 dark:text-status-danger-400">
               {getExceptionTypeLabel(exception.exception_type)}
             </p>
-            <p className="text-sm text-red-600 dark:text-red-300">
+            <p className="text-sm text-status-danger-600 dark:text-status-danger-300">
               Barcode: {exception.barcode}
             </p>
-            <p className="text-sm text-red-600/80 dark:text-red-300/80 mt-1">
+            <p className="text-sm text-status-danger-600/80 dark:text-status-danger-300/80 mt-1">
               {exception.message}
             </p>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Action Taken <span className="text-red-500">*</span>
+              Action Taken <span className="text-status-danger-500">*</span>
             </label>
             <textarea
               value={resolveAction}

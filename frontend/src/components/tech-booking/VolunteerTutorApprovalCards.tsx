@@ -77,7 +77,7 @@ export function VolunteerTutorApprovalCards({
       key={tutor.id}
       className={
         tutor.approval_status === 'pending'
-          ? 'border-yellow-300 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-900/20'
+          ? 'border-status-warning-300 dark:border-status-warning-700 bg-status-warning-50 dark:bg-status-warning-900/20'
           : 'border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20'
       }
     >
@@ -162,7 +162,7 @@ export function VolunteerTutorApprovalCards({
               <div className="font-bold text-lg">{tutor.total_sessions}</div>
             </div>
             <div className="flex items-center gap-1">
-              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+              <Star className="w-4 h-4 fill-yellow-400 text-status-warning-400" />
               <span className="font-semibold">
                 {tutor.average_rating.toFixed(1)}
               </span>
@@ -252,7 +252,7 @@ export function VolunteerTutorApprovalCards({
       {/* Pending Tutors */}
       {pendingTutors.length > 0 && (
         <div>
-          <h3 className="font-serif text-lg font-semibold text-yellow-900 dark:text-yellow-100 mb-3 flex items-center gap-2">
+          <h3 className="font-serif text-lg font-semibold text-status-warning-900 dark:text-status-warning-100 mb-3 flex items-center gap-2">
             <BadgeIcon className="w-5 h-5" />
             Pending Approval ({pendingTutors.length})
           </h3>

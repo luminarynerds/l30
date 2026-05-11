@@ -118,7 +118,7 @@ export function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_T
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs rounded-full">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 text-xs rounded-full">
         <XCircle className="w-3 h-3" />
         Failed
       </span>
@@ -148,7 +148,7 @@ export function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_T
         <div className="space-y-2">
           <ProgressBar
             percent={progress.progress.progress_percent}
-            color={progress.status === 'failed' ? 'bg-red-500' : 'bg-lsc-rose'}
+            color={progress.status === 'failed' ? 'bg-status-danger-500' : 'bg-lsc-rose'}
           />
           <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 tabular-nums">
             <span>
@@ -157,7 +157,7 @@ export function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_T
             <span>{progress.progress.progress_percent.toFixed(1)}%</span>
           </div>
           {progress.progress.failed_count > 0 && (
-            <p className="text-xs text-red-600 dark:text-red-400">
+            <p className="text-xs text-status-danger-600 dark:text-status-danger-400">
               {progress.progress.failed_count} failed
             </p>
           )}

@@ -267,12 +267,12 @@ export default function AdminLegalPage(): React.ReactElement {
         )}
       </div>
 
-      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-red-800 dark:text-red-200 text-sm">Emergency Legal Services</p>
-            <p className="text-xs text-red-700 dark:text-red-300 mt-1">
+            <p className="font-semibold text-status-danger-800 dark:text-status-danger-200 text-sm">Emergency Legal Services</p>
+            <p className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-1">
               For emergency legal situations, patrons should be directed to the Legal Aid Hotline (1-800-555-5555) or the Emergency Legal Services page.
               Ensure all clinic and provider information is current.
             </p>
@@ -383,7 +383,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {provider.is_active ? (
                       <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Active</span>
                     ) : (
-                      <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs">Inactive</span>
+                      <span className="px-2 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded text-xs">Inactive</span>
                     )}
                   </div>
                   <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -462,7 +462,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-mono text-xs">{form.form_number || '-'}</td>
                   <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/70">{form.jurisdiction}</td>
                   <td className="py-3 px-3">
-                    <span className={`px-2 py-0.5 rounded text-xs ${form.difficulty_level === 'simple' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : form.difficulty_level === 'moderate' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs ${form.difficulty_level === 'simple' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : form.difficulty_level === 'moderate' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300' : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'}`}>
                       {form.difficulty_level}
                     </span>
                   </td>
@@ -586,7 +586,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {court.is_active ? (
                       <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Active</span>
                     ) : (
-                      <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs">Inactive</span>
+                      <span className="px-2 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded text-xs">Inactive</span>
                     )}
                   </div>
                   <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

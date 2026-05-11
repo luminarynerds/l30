@@ -61,9 +61,9 @@ interface LifecycleEvent {
 const CONDITION_COLORS: Record<string, string> = {
   new: "bg-emerald-500",
   good: "bg-green-400",
-  fair: "bg-yellow-400",
-  poor: "bg-orange-400",
-  damaged: "bg-red-500",
+  fair: "bg-status-warning-400",
+  poor: "bg-status-warning-400",
+  damaged: "bg-status-danger-500",
 }
 
 const CONDITION_LABELS: Record<string, string> = {
@@ -319,14 +319,14 @@ export default function CollectionDashboardPage() {
                 label="Shelf reads overdue"
                 count={intel?.overdue_shelf_reads ?? 0}
                 href="/staff/shelf-reading"
-                color="text-yellow-500"
+                color="text-status-warning-500"
               />
               <AlertRow
                 icon={Leaf}
                 label="Weeding candidates awaiting review"
                 count={weedingPending}
                 href="/staff/weeding"
-                color="text-orange-500"
+                color="text-status-warning-500"
               />
               <AlertRow
                 icon={ClipboardCheck}
@@ -339,7 +339,7 @@ export default function CollectionDashboardPage() {
                 label="Sections over capacity"
                 count={weeding?.sections_over_capacity ?? 0}
                 href="/staff/weeding"
-                color="text-red-500"
+                color="text-status-danger-500"
               />
               {(intel?.overdue_shelf_reads ?? 0) === 0 &&
                 weedingPending === 0 &&

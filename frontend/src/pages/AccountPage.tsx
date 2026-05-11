@@ -576,7 +576,7 @@ export default function AccountPage(): React.ReactElement {
                   {'badge' in tab && tab.badge != null && (
                     <span className={`text-xs font-semibold min-w-4 h-4 px-1 rounded-full flex items-center justify-center ${
                       'alert' in tab && tab.alert
-                        ? 'bg-red-600 text-white'
+                        ? 'bg-status-danger-600 text-white'
                         : isActive
                           ? 'bg-lsc-rose text-white'
                           : 'bg-lsc-dark/[.08] dark:bg-lsc-cream/10'
@@ -605,7 +605,7 @@ export default function AccountPage(): React.ReactElement {
                   {(dueSoonCount > 0 || overdueCount > 0) && (
                     <p className="text-xs font-semibold mt-0.5 flex items-center gap-1">
                       {overdueCount > 0 ? (
-                        <span className="text-red-600 dark:text-red-400 flex items-center gap-1">
+                        <span className="text-status-danger-600 dark:text-status-danger-400 flex items-center gap-1">
                           <AlertCircle className="w-3 h-3" />
                           {t('account.itemsOverdue', { count: overdueCount })}
                         </span>
@@ -646,7 +646,7 @@ export default function AccountPage(): React.ReactElement {
                           {'badge' in tab && tab.badge != null && (
                             <span className={`text-xs font-semibold min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center ${
                               'alert' in tab && tab.alert
-                                ? 'bg-red-600 text-white'
+                                ? 'bg-status-danger-600 text-white'
                                 : isActive
                                   ? 'bg-lsc-rose text-white'
                                   : 'bg-lsc-dark/[.08] dark:bg-lsc-cream/10 text-lsc-dark/70 dark:text-lsc-cream/60'
@@ -654,7 +654,7 @@ export default function AccountPage(): React.ReactElement {
                               {tab.badge}
                             </span>
                           )}
-                          {'alert' in tab && tab.alert && <span className="w-1.5 h-1.5 rounded-full bg-red-600 flex-shrink-0" role="status" aria-label={t('account.ariaCheckoutsOverdue', { count: overdueCount })} />}
+                          {'alert' in tab && tab.alert && <span className="w-1.5 h-1.5 rounded-full bg-status-danger-600 flex-shrink-0" role="status" aria-label={t('account.ariaCheckoutsOverdue', { count: overdueCount })} />}
                           {'dot' in tab && tab.dot && <span className="w-1.5 h-1.5 rounded-full bg-lsc-rose flex-shrink-0" role="status" aria-label={t('account.ariaHoldsReady', { count: holdsReadyCount })} />}
                         </button>
                       )

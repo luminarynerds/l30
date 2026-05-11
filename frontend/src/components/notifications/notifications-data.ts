@@ -30,14 +30,14 @@ export interface Notification {
 export const notificationConfig: Record<string, { icon: React.ElementType; colorClass: string; bgClass: string; label: string }> = {
   goal_risk: {
     icon: AlertTriangle,
-    colorClass: 'text-yellow-600 dark:text-yellow-400',
-    bgClass: 'bg-yellow-100 dark:bg-yellow-900/30',
+    colorClass: 'text-status-warning-600 dark:text-status-warning-400',
+    bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
     label: 'Goal Risk',
   },
   deadline: {
     icon: Clock,
-    colorClass: 'text-orange-600 dark:text-orange-400',
-    bgClass: 'bg-orange-100 dark:bg-orange-900/30',
+    colorClass: 'text-status-warning-600 dark:text-status-warning-400',
+    bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
     label: 'Deadline',
   },
   milestone: {

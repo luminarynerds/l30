@@ -26,14 +26,14 @@ export function ExpiredHoldsSectionView({
   if (expiredHolds.length === 0) return null
 
   return (
-    <div className="mt-8 rounded-lg border border-red-200 dark:border-red-900/50 overflow-hidden bg-lsc-white dark:bg-earth-800">
-      <div className="bg-red-50 dark:bg-red-900/20 px-6 py-4 border-b border-red-200 dark:border-red-900/50 flex items-center gap-3">
-        <AlertTriangle className="h-5 w-5 text-red-600" />
+    <div className="mt-8 rounded-lg border border-status-danger-200 dark:border-status-danger-900/50 overflow-hidden bg-lsc-white dark:bg-earth-800">
+      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 px-6 py-4 border-b border-status-danger-200 dark:border-status-danger-900/50 flex items-center gap-3">
+        <AlertTriangle className="h-5 w-5 text-status-danger-600" />
         <div>
-          <h3 className="font-serif font-semibold text-red-900 dark:text-red-200">
+          <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-200">
             Expired Holds ({expiredHolds.length})
           </h3>
-          <p className="text-sm text-red-800 dark:text-red-300 mt-0.5">
+          <p className="text-sm text-status-danger-800 dark:text-status-danger-300 mt-0.5">
             These holds are past their pickup deadline and need to be cleared from the shelf
           </p>
         </div>
@@ -41,7 +41,7 @@ export function ExpiredHoldsSectionView({
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-lsc-border dark:border-earth-700 bg-red-50/50 dark:bg-red-900/10">
+            <tr className="border-b border-lsc-border dark:border-earth-700 bg-status-danger-50/50 dark:bg-status-danger-900/10">
               <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                 Slot
               </th>
@@ -63,11 +63,11 @@ export function ExpiredHoldsSectionView({
             {expiredHolds.map((item) => (
               <tr
                 key={item.hold_id}
-                className="border-b border-lsc-border dark:border-earth-700 bg-red-50/30 dark:bg-red-900/5 hover:bg-red-50 dark:hover:bg-red-900/10"
+                className="border-b border-lsc-border dark:border-earth-700 bg-status-danger-50/30 dark:bg-status-danger-900/5 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/10"
               >
                 <td className="px-4 py-4">
                   {item.shelf_slot ? (
-                    <span className="inline-block bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 px-2 py-1 rounded font-mono font-bold text-sm">
+                    <span className="inline-block bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-200 px-2 py-1 rounded font-mono font-bold text-sm">
                       {item.shelf_slot}
                     </span>
                   ) : (
@@ -76,8 +76,8 @@ export function ExpiredHoldsSectionView({
                 </td>
                 <td className="px-4 py-4">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
-                      <span className="text-sm font-bold text-red-600">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-status-danger-100 dark:bg-status-danger-900/30">
+                      <span className="text-sm font-bold text-status-danger-600">
                         {item.patron_initials}
                       </span>
                     </div>
@@ -102,7 +102,7 @@ export function ExpiredHoldsSectionView({
                   )}
                 </td>
                 <td className="px-4 py-4">
-                  <span className="text-sm font-bold text-red-600">
+                  <span className="text-sm font-bold text-status-danger-600">
                     {item.days_until_expiry !== null
                       ? `${Math.abs(item.days_until_expiry)} day${Math.abs(item.days_until_expiry) !== 1 ? "s" : ""} ago`
                       : "Unknown"}
@@ -122,7 +122,7 @@ export function ExpiredHoldsSectionView({
                     <button
                       onClick={() => onMarkNotPickedUp(item.hold_id)}
                       disabled={processingHoldId === item.hold_id}
-                      className="flex items-center gap-1 px-2 py-1 text-xs bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1 px-2 py-1 text-xs bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded hover:bg-status-danger-100 transition-colors disabled:opacity-50"
                       title="Remove from shelf and advance queue"
                     >
                       {processingHoldId === item.hold_id ? (

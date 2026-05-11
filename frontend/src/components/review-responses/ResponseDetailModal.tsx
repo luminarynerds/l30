@@ -112,7 +112,7 @@ export function ResponseDetailModal({
           </button>
           <button
             onClick={onDelete}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
+            className="flex items-center gap-1.5 px-3 py-2 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded-lg"
           >
             <Trash2 className="w-4 h-4" />
             Delete
@@ -123,7 +123,7 @@ export function ResponseDetailModal({
               <button
                 onClick={onReject}
                 disabled={isProcessing}
-                className="flex items-center gap-1.5 px-4 py-2 text-sm border border-red-300 text-red-600 dark:border-red-800 dark:text-red-400 rounded-lg hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 disabled:opacity-50"
+                className="flex items-center gap-1.5 px-4 py-2 text-sm border border-status-danger-300 text-status-danger-600 dark:border-status-danger-800 dark:text-status-danger-400 rounded-lg hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 disabled:opacity-50"
               >
                 <XCircle className="w-4 h-4" />
                 Reject

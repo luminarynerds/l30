@@ -95,7 +95,7 @@ export default function StickyFilterBar({
         <button
           type="button"
           onClick={handleClear}
-          className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600 dark:hover:text-red-400 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1 rounded-lg px-1 py-0.5"
+          className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-danger-600 dark:hover:text-status-danger-400 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1 rounded-lg px-1 py-0.5"
           aria-label={t('aria.catalog.clearAllFilters')}
         >
           <X className="w-3 h-3" aria-hidden="true" />

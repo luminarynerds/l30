@@ -312,7 +312,7 @@ function ProgramPlansTab() {
                           r.value === 'excellent' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
                           r.value === 'good' ? 'bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80' :
                           r.value === 'fair' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200' :
-                          'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
+                          'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200'
                         }`}>{r.value}</span>
                       ) : (
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">---</span>
@@ -334,7 +334,7 @@ function ProgramPlansTab() {
                   <div className="bg-earth-50 dark:bg-earth-700 rounded-lg p-3">
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Budget Variance</p>
                     <p className={`text-sm font-medium ${
-                      plan.evaluation.budget_variance > 0 ? 'text-red-600' :
+                      plan.evaluation.budget_variance > 0 ? 'text-status-danger-600' :
                       plan.evaluation.budget_variance < 0 ? 'text-green-600' :
                       'text-lsc-dark dark:text-lsc-cream'
                     }`}>
@@ -379,7 +379,7 @@ function ProgramPlansTab() {
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                       plan.evaluation.recommend_repeat
                         ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
-                        : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
+                        : 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200'
                     }`}>
                       {plan.evaluation.recommend_repeat ? 'Yes' : 'No'}
                     </span>

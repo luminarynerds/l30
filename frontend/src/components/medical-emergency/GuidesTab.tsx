@@ -91,10 +91,10 @@ function AEDGuideSection() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-6">
+    <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between w-full font-semibold text-lg text-yellow-900 hover:text-yellow-700 dark:text-yellow-300"
+        className="flex items-center justify-between w-full font-semibold text-lg text-status-warning-900 hover:text-status-warning-700 dark:text-status-warning-300"
       >
         <div className="flex items-center gap-3">
           <Zap className="w-6 h-6" />
@@ -106,8 +106,8 @@ function AEDGuideSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">{t('staffMedicalEmergency.stepRetrieveTheAed')}</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
+            <h4 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-200 mb-2">{t('staffMedicalEmergency.stepRetrieveTheAed')}</h4>
+            <ul className="list-disc list-inside space-y-1 text-status-warning-800 dark:text-status-warning-300">
               <li>{t('staffMedicalEmergency.locateNearestAedSeeLocations')}</li>
               <li>{t('staffMedicalEmergency.checkSignagePublicAedsAre')}</li>
               <li>{t('staffMedicalEmergency.ifLockedBreakGlassOr')}</li>
@@ -115,8 +115,8 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">{t('staffMedicalEmergency.stepPrepareThePerson')}</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
+            <h4 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-200 mb-2">{t('staffMedicalEmergency.stepPrepareThePerson')}</h4>
+            <ul className="list-disc list-inside space-y-1 text-status-warning-800 dark:text-status-warning-300">
               <li>{t('staffMedicalEmergency.removeClothingFromChestCut')}</li>
               <li>{t('staffMedicalEmergency.dryChestIfWetSweaty')}</li>
               <li>{t('staffMedicalEmergency.removeAnyMedicationPatchesOr')}</li>
@@ -125,8 +125,8 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 3: Apply Pads</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
+            <h4 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-200 mb-2">STEP 3: Apply Pads</h4>
+            <ul className="list-disc list-inside space-y-1 text-status-warning-800 dark:text-status-warning-300">
               <li>{t('staffMedicalEmergency.turnOnAedOpensAutomatically')}</li>
               <li>{t('staffMedicalEmergency.removePadBackingAndApply')}</li>
               <li>{t('staffMedicalEmergency.rightPadUpperRightChest')}</li>
@@ -136,8 +136,8 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 4: Analyze & Shock</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
+            <h4 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-200 mb-2">STEP 4: Analyze & Shock</h4>
+            <ul className="list-disc list-inside space-y-1 text-status-warning-800 dark:text-status-warning-300">
               <li>{t('staffMedicalEmergency.donTTouchPersonWhile')}</li>
               <li>{t('staffMedicalEmergency.ifShockAdvisedDisplayed')}</li>
               <li>{t('staffMedicalEmergency.sayClearEnsureNoOne')}</li>
@@ -147,8 +147,8 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 5: Continue Protocol</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
+            <h4 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-200 mb-2">STEP 5: Continue Protocol</h4>
+            <ul className="list-disc list-inside space-y-1 text-status-warning-800 dark:text-status-warning-300">
               <li>{t('staffMedicalEmergency.followAedVoicePrompts')}</li>
               <li>{t('staffMedicalEmergency.continueCprBetweenShocksMinutes')}</li>
               <li>{t('staffMedicalEmergency.aedWillPromptToCheck')}</li>
@@ -156,9 +156,9 @@ function AEDGuideSection() {
             </ul>
           </div>
 
-          <div className="bg-yellow-100 dark:bg-yellow-900/30 p-3 rounded border-l-4 border-yellow-600 mt-4">
-            <p className="font-semibold text-yellow-900 dark:text-yellow-200">⚡ Critical Points:</p>
-            <ul className="list-disc list-inside mt-2 text-yellow-800 dark:text-yellow-300 text-xs space-y-1">
+          <div className="bg-status-warning-100 dark:bg-status-warning-900/30 p-3 rounded border-l-4 border-status-warning-600 mt-4">
+            <p className="font-semibold text-status-warning-900 dark:text-status-warning-200">⚡ Critical Points:</p>
+            <ul className="list-disc list-inside mt-2 text-status-warning-800 dark:text-status-warning-300 text-xs space-y-1">
               <li>{t('staffMedicalEmergency.aedIsEasyToUse')}</li>
               <li>{t('staffMedicalEmergency.doesnTHarmIfPerson')}</li>
               <li>{t('staffMedicalEmergency.shouldNotBeUsedOn')}</li>
@@ -271,12 +271,12 @@ function FirstAidBasicsSection() {
 export default function GuidesTab() {
   return (
     <div className="space-y-6">
-      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 mb-6">
-        <h3 className="font-serif text-lg font-bold text-red-900 dark:text-red-200 flex items-center gap-2 mb-2">
+      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-6 mb-6">
+        <h3 className="font-serif text-lg font-bold text-status-danger-900 dark:text-status-danger-200 flex items-center gap-2 mb-2">
           <AlertTriangle className="w-6 h-6" />
           Critical: Always Call 911 First
         </h3>
-        <p className="text-red-800 dark:text-red-300">
+        <p className="text-status-danger-800 dark:text-status-danger-300">
           In any serious medical emergency, immediately call 911. These guides are supplementary tools
           while waiting for emergency responders. Professional medical care is always the priority.
         </p>

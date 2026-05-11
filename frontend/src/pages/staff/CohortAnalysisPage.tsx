@@ -147,14 +147,14 @@ function buildEngagementTiers(
       range: '1-2 checkouts/quarter',
       count: lowCount,
       percentage: Math.round((lowCount / total) * 100),
-      color: 'bg-yellow-500',
+      color: 'bg-status-warning-500',
     },
     {
       label: 'Inactive',
       range: '0 checkouts',
       count: inactiveCount,
       percentage: Math.round((inactiveCount / total) * 100),
-      color: 'bg-red-400',
+      color: 'bg-status-danger-400',
     },
   ]
 }
@@ -476,14 +476,14 @@ function CohortPanel({
           value={formatCurrency(metrics.avgFines)}
           icon={<TrendingDown className="w-5 h-5" aria-hidden="true" />}
           subtext="per patron"
-          color="text-red-500"
+          color="text-status-danger-500"
         />
         <StatCard
           label="Retention"
           value={`${metrics.retentionRate}%`}
           icon={<Clock className="w-5 h-5" aria-hidden="true" />}
           subtext={`${metrics.churnedRate}% churned`}
-          color={metrics.retentionRate > 50 ? 'text-green-600' : 'text-red-500'}
+          color={metrics.retentionRate > 50 ? 'text-green-600' : 'text-status-danger-500'}
         />
       </div>
 
@@ -784,7 +784,7 @@ export default function CohortAnalysisPage() {
       {/* No token */}
       {!token && !isLoading && (
         <div className="flex flex-col items-center justify-center h-48 gap-3">
-          <AlertTriangle className="w-8 h-8 text-red-500" />
+          <AlertTriangle className="w-8 h-8 text-status-danger-500" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Authentication required
           </p>

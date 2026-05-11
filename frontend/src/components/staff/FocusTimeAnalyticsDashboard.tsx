@@ -45,22 +45,22 @@ const MetricCard: React.FC<{
   const bgColor = {
     green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
     blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700',
-    orange: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
-    red: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
+    orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800',
+    red: 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800',
   }[color]
 
   const textColor = {
     green: 'text-green-900 dark:text-green-200',
     blue: 'text-earth-900 dark:text-lsc-rose-light/80',
-    orange: 'text-orange-900 dark:text-orange-200',
-    red: 'text-red-900 dark:text-red-200',
+    orange: 'text-status-warning-900 dark:text-status-warning-200',
+    red: 'text-status-danger-900 dark:text-status-danger-200',
   }[color]
 
   const iconColor = {
     green: 'text-green-600',
     blue: 'text-lsc-rose dark:text-lsc-rose-light',
-    orange: 'text-orange-600',
-    red: 'text-red-600',
+    orange: 'text-status-warning-600',
+    red: 'text-status-danger-600',
   }[color]
 
   return (
@@ -233,13 +233,13 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
               <div>
                 <div className="flex justify-between mb-2">
                   <span className="text-sm font-semibold">Interruption Rate</span>
-                  <span className="text-sm font-bold text-orange-600">
+                  <span className="text-sm font-bold text-status-warning-600">
                     {metrics.interruptionRate.toFixed(1)}%
                   </span>
                 </div>
                 <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
                   <div
-                    className="bg-orange-600 h-3 rounded-full transition-all duration-300"
+                    className="bg-status-warning-600 h-3 rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(metrics.interruptionRate, 100)}%` }}
                   />
                 </div>
@@ -341,9 +341,9 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                 )}
 
                 {metrics.interruptionRate > 30 && (
-                  <div className="flex gap-3 p-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded">
-                    <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-orange-900 dark:text-orange-200">
+                  <div className="flex gap-3 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded">
+                    <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-status-warning-900 dark:text-status-warning-200">
                       <strong>High interruption rate:</strong> {metrics.interruptionRate.toFixed(0)}
                       % of your blocks are interrupted. Consider scheduling during slower periods
                       or extending advance notice to managers.

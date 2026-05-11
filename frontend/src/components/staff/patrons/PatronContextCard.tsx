@@ -103,14 +103,14 @@ interface PatronContextCardData {
 
 const severityColors: Record<string, { bg: string; border: string; icon: React.ReactNode }> = {
   critical: {
-    bg: "bg-red-50 dark:bg-red-900/20",
-    border: "border-red-200 dark:border-red-800",
-    icon: <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400" />,
+    bg: "bg-status-danger-50 dark:bg-status-danger-900/20",
+    border: "border-status-danger-200 dark:border-status-danger-800",
+    icon: <AlertTriangle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" />,
   },
   warning: {
-    bg: "bg-yellow-50 dark:bg-yellow-900/20",
-    border: "border-yellow-200 dark:border-yellow-800",
-    icon: <AlertCircle className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />,
+    bg: "bg-status-warning-50 dark:bg-status-warning-900/20",
+    border: "border-status-warning-200 dark:border-status-warning-800",
+    icon: <AlertCircle className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400" />,
   },
   info: {
     bg: "bg-earth-50 dark:bg-earth-800/20",
@@ -120,8 +120,8 @@ const severityColors: Record<string, { bg: string; border: string; icon: React.R
 }
 
 const priorityColors: Record<string, string> = {
-  urgent: "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700",
-  high: "bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 border border-orange-300 dark:border-orange-700",
+  urgent: "bg-status-danger-100 dark:bg-status-danger-900 text-status-danger-800 dark:text-status-danger-200 border border-status-danger-300 dark:border-status-danger-700",
+  high: "bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200 border border-status-warning-300 dark:border-status-warning-700",
   normal: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-rose-light/80 border border-lsc-border dark:border-earth-600",
   low: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-earth-200 border border-lsc-border dark:border-earth-700",
 }
@@ -172,7 +172,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
 
   if (error || !data) {
     return (
-      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-red-700 dark:text-red-400">
+      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-status-danger-700 dark:text-status-danger-400">
         <p className="font-medium">{t('components.staff.patronContextCard.errorLoadingPatronContext')}</p>
         <p className="text-sm mt-1">{error || "Patron not found"}</p>
       </div>
@@ -184,9 +184,9 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
     data.patron_status === "active"
       ? "text-green-600 dark:text-green-400"
       : data.patron_status === "blocked"
-        ? "text-red-600 dark:text-red-400"
+        ? "text-status-danger-600 dark:text-status-danger-400"
         : data.patron_status === "suspended"
-          ? "text-yellow-600 dark:text-yellow-400"
+          ? "text-status-warning-600 dark:text-status-warning-400"
           : "text-lsc-dark/70 dark:text-lsc-cream/70"
 
   const frequencyEmoji =
@@ -300,13 +300,13 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
               <span className="font-medium">{data.checkouts.active_count}</span>
             </div>
             {data.checkouts.overdue_count > 0 && (
-              <div className="flex justify-between text-sm text-red-600 dark:text-red-400">
+              <div className="flex justify-between text-sm text-status-danger-600 dark:text-status-danger-400">
                 <span>Overdue</span>
                 <span className="font-medium">{data.checkouts.overdue_count}</span>
               </div>
             )}
             {data.checkouts.due_soon_count > 0 && (
-              <div className="flex justify-between text-sm text-yellow-600 dark:text-yellow-400">
+              <div className="flex justify-between text-sm text-status-warning-600 dark:text-status-warning-400">
                 <span>Due Soon (3 days)</span>
                 <span className="font-medium">{data.checkouts.due_soon_count}</span>
               </div>
@@ -316,9 +316,9 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
               <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 space-y-2">
                 <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Due Soon:</p>
                 {data.checkouts.due_soon_items.slice(0, 3).map((item) => (
-                  <div key={item.id} className="text-xs bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded border border-yellow-200 dark:border-yellow-800">
+                  <div key={item.id} className="text-xs bg-status-warning-50 dark:bg-status-warning-900/20 p-2 rounded border border-status-warning-200 dark:border-status-warning-800">
                     <p className="font-medium truncate" title={item.title}>{item.title}</p>
-                    <p className="text-yellow-700 dark:text-yellow-300">
+                    <p className="text-status-warning-700 dark:text-status-warning-300">
                       Due: {new Date(item.due_date).toLocaleDateString()}
                     </p>
                   </div>
@@ -365,15 +365,15 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
 
       {/* Fines */}
       {data.fines && data.fines.total_owed > 0 && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
-            <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
-            <h3 className="font-serif font-semibold text-red-900 dark:text-red-100">Outstanding Fines</h3>
+            <AlertTriangle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
+            <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-100">Outstanding Fines</h3>
           </div>
-          <p className="text-lg font-bold text-red-700 dark:text-red-300">
+          <p className="text-lg font-bold text-status-danger-700 dark:text-status-danger-300">
             ${Number(data.fines.total_owed).toFixed(2)}
           </p>
-          <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+          <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">
             {data.fines.unpaid_count} unpaid fine(s)
           </p>
         </div>

@@ -227,7 +227,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
   if (!isStaff) {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Staff Only
         </h1>
@@ -347,7 +347,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
                 </button>
                 <button
                   onClick={() => setShowRejectionModal(true)}
-                  className="px-3 py-1.5 text-sm text-red-600 dark:text-red-400 border border-red-300 dark:border-red-800 rounded-lg hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20"
+                  className="px-3 py-1.5 text-sm text-status-danger-600 dark:text-status-danger-400 border border-status-danger-300 dark:border-status-danger-800 rounded-lg hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20"
                 >
                   Reject Selected
                 </button>

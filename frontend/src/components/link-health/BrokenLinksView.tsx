@@ -71,7 +71,7 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
                       </span>
                     )}
                     {link.last_http_status && (
-                      <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded">
+                      <span className="px-2 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400 rounded">
                         HTTP {link.last_http_status}
                       </span>
                     )}
@@ -80,7 +80,7 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
                     </span>
                   </div>
                   {link.last_error_message && (
-                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                    <p className="mt-1 text-xs text-status-danger-600 dark:text-status-danger-400">
                       {link.last_error_message}
                     </p>
                   )}

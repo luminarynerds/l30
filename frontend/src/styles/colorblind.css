@@ -47,10 +47,10 @@
   filter: hue-rotate(45deg);
 }
 
-.theme-deuteranopia .text-red-500,
-.theme-deuteranopia .text-red-600,
-.theme-deuteranopia .bg-red-500,
-.theme-deuteranopia .bg-red-600 {
+.theme-deuteranopia .text-status-danger-500,
+.theme-deuteranopia .text-status-danger-600,
+.theme-deuteranopia .bg-status-danger-500,
+.theme-deuteranopia .bg-status-danger-600 {
   /* Add pattern/texture indicator for red */
   text-decoration: underline;
   text-decoration-style: dotted;
@@ -72,10 +72,10 @@
 }
 
 /* Enhanced color adjustments for protanopia */
-.theme-protanopia .text-red-500,
-.theme-protanopia .text-red-600,
-.theme-protanopia .bg-red-500,
-.theme-protanopia .bg-red-600 {
+.theme-protanopia .text-status-danger-500,
+.theme-protanopia .text-status-danger-600,
+.theme-protanopia .bg-status-danger-500,
+.theme-protanopia .bg-status-danger-600 {
   /* Shift red to yellow for visibility */
   filter: hue-rotate(30deg) saturate(1.5);
 }
@@ -104,10 +104,10 @@
   filter: hue-rotate(-30deg);
 }
 
-.theme-tritanopia .text-yellow-500,
-.theme-tritanopia .text-yellow-600,
-.theme-tritanopia .bg-yellow-500,
-.theme-tritanopia .bg-yellow-600 {
+.theme-tritanopia .text-status-warning-500,
+.theme-tritanopia .text-status-warning-600,
+.theme-tritanopia .bg-status-warning-500,
+.theme-tritanopia .bg-status-warning-600 {
   /* Add texture indicator for yellow */
   background-image: repeating-linear-gradient(
     45deg,
@@ -147,8 +147,8 @@
 }
 
 .theme-achromatopsia .status-error,
-.theme-achromatopsia .bg-red-500,
-.theme-achromatopsia .bg-red-600 {
+.theme-achromatopsia .bg-status-danger-500,
+.theme-achromatopsia .bg-status-danger-600 {
   background-image: repeating-linear-gradient(
     -45deg,
     transparent,
@@ -159,8 +159,8 @@
 }
 
 .theme-achromatopsia .status-warning,
-.theme-achromatopsia .bg-yellow-500,
-.theme-achromatopsia .bg-yellow-600 {
+.theme-achromatopsia .bg-status-warning-500,
+.theme-achromatopsia .bg-status-warning-600 {
   background-image: repeating-linear-gradient(
     0deg,
     transparent,

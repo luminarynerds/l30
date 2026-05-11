@@ -326,7 +326,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
       case "received":
         return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
       case "rejected":
-        return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
+        return "text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30"
       default:
         return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
     }

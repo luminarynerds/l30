@@ -320,7 +320,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                         <button
                           onClick={() => handleRemoveBook(entry.catalog_item_id)}
                           aria-label={`Remove ${item.title} from shelves`}
-                          className="text-xs text-red-500/70 hover:text-red-600 dark:text-red-400/70 dark:hover:text-red-400 transition-colors ml-auto"
+                          className="text-xs text-status-danger-500/70 hover:text-status-danger-600 dark:text-status-danger-400/70 dark:hover:text-status-danger-400 transition-colors ml-auto"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span className="sr-only">Remove</span>

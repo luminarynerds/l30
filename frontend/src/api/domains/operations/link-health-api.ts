@@ -454,7 +454,7 @@ export function getStatusColor(status: string): string {
     case 'degraded':
       return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
     case 'broken':
-      return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
+      return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
     case 'unknown':
     case 'unchecked':
       return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
@@ -469,13 +469,13 @@ export function getStatusColor(status: string): string {
 export function getSeverityColor(severity: AlertSeverity): string {
   switch (severity) {
     case 'critical':
-      return 'text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
+      return 'text-status-danger-700 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
     case 'high':
-      return 'text-orange-700 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/30'
+      return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
     case 'medium':
       return 'text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
     case 'low':
-      return 'text-yellow-700 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/30'
+      return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
     default:
       return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
   }

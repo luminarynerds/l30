@@ -153,13 +153,13 @@ export default function FinancialReportsPage(): React.ReactElement {
           </div>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-red-500">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-status-danger-500">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium">Total Expenses</p>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${totalExpenses.toLocaleString()}</p>
             </div>
-            <TrendingDown className="w-12 h-12 text-red-500 opacity-20" />
+            <TrendingDown className="w-12 h-12 text-status-danger-500 opacity-20" />
           </div>
         </div>
 

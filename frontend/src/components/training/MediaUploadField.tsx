@@ -100,9 +100,9 @@ export default function MediaUploadField({
             type="button"
             onClick={() => onChange('')}
             className="
-              p-2 rounded-lg text-red-600 dark:text-red-400
-              hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/20
-              focus:outline-none focus:ring-2 focus:ring-red-500
+              p-2 rounded-lg text-status-danger-600 dark:text-status-danger-400
+              hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/20
+              focus:outline-none focus:ring-2 focus:ring-status-danger-500
             "
             aria-label="Clear"
           >

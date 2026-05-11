@@ -24,7 +24,7 @@ export function DashboardTab({ dashboardStats }: Props) {
           <div className="mt-2 flex gap-2 text-xs">
             <span className="text-green-600">{dashboardStats.readers_online} online</span>
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{dashboardStats.readers_offline} offline</span>
-            {dashboardStats.readers_error > 0 && <span className="text-red-600">{dashboardStats.readers_error} error</span>}
+            {dashboardStats.readers_error > 0 && <span className="text-status-danger-600">{dashboardStats.readers_error} error</span>}
           </div>
         </div>
         <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
@@ -49,7 +49,7 @@ export function DashboardTab({ dashboardStats }: Props) {
         </div>
         <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-500/10 rounded-lg"><AlertTriangle className="w-5 h-5 text-red-500" /></div>
+            <div className="p-2 bg-status-danger-500/10 rounded-lg"><AlertTriangle className="w-5 h-5 text-status-danger-500" /></div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{dashboardStats.unresolved_alerts}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Open Alerts</p>
@@ -88,9 +88,9 @@ export function DashboardTab({ dashboardStats }: Props) {
           ) : (
             <div className="space-y-2">
               {dashboardStats.recent_alerts.slice(0, 5).map((alert) => (
-                <div key={alert.id} className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                <div key={alert.id} className="flex items-center justify-between p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg">
                   <div>
-                    <p className="font-medium text-sm text-red-700 dark:text-red-300">{alert.alert_type.replace(/_/g, " ")}</p>
+                    <p className="font-medium text-sm text-status-danger-700 dark:text-status-danger-300">{alert.alert_type.replace(/_/g, " ")}</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{alert.item_title || alert.tag_id || "Unknown"}</p>
                   </div>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{alert.reader_location}</p>

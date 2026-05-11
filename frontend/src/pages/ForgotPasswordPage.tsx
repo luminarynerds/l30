@@ -80,7 +80,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
           {error && (
             <div
               id="forgot-password-error"
-              className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg text-red-800 dark:text-red-200 text-sm"
+              className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-500 rounded-lg text-status-danger-800 dark:text-status-danger-200 text-sm"
               role="alert"
               aria-live="polite"
             >
@@ -90,7 +90,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              {t('auth.emailAddress')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+              {t('auth.emailAddress')} <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <input
               id="email"

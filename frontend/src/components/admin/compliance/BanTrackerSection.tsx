@@ -207,7 +207,7 @@ function TabContent({
               icon={ShieldAlert}
               label="Total Reports"
               value={stats.total_reports.toLocaleString()}
-              color="text-red-600 dark:text-red-400"
+              color="text-status-danger-600 dark:text-status-danger-400"
             />
             <StatCard
               icon={MapPin}
@@ -225,7 +225,7 @@ function TabContent({
               icon={AlertTriangle}
               label={`Top: ${stats.top_ban_type}`}
               value={stats.top_ban_type_count.toLocaleString()}
-              color="text-yellow-600 dark:text-yellow-400"
+              color="text-status-warning-600 dark:text-status-warning-400"
             />
           </>
         ) : (
@@ -315,7 +315,7 @@ function TabContent({
                     </span>
                   )}
                   {syncStatus.status === 'failed' && (
-                    <span className="ml-2 text-red-600 dark:text-red-400">
+                    <span className="ml-2 text-status-danger-600 dark:text-status-danger-400">
                       Failed: {syncStatus.error_message}
                     </span>
                   )}

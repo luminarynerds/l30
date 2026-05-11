@@ -266,8 +266,8 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {submitError && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-red-700 dark:text-red-300 text-sm">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4">
+          <div className="flex items-center gap-2 text-status-danger-700 dark:text-status-danger-300 text-sm">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />
             <span>{submitError}</span>
           </div>
@@ -276,7 +276,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
 
       <div>
         <label htmlFor="commenter_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-          Your Name <span className="text-red-600" aria-hidden="true">*</span>
+          Your Name <span className="text-status-danger-600" aria-hidden="true">*</span>
         </label>
         <input
           type="text"
@@ -322,7 +322,7 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
 
       <div>
         <label htmlFor="comment_text" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-          Your Comment <span className="text-red-600" aria-hidden="true">*</span>
+          Your Comment <span className="text-status-danger-600" aria-hidden="true">*</span>
         </label>
         <textarea
           id="comment_text"
@@ -432,10 +432,10 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
         >
           <ChevronLeft className="h-4 w-4" /> Back to Meetings
         </Link>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6">
           <div className="flex items-center gap-3">
-            <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
-            <p className="text-red-700 dark:text-red-300">{error || 'Meeting not found'}</p>
+            <AlertCircle className="h-6 w-6 text-status-danger-600 dark:text-status-danger-400" />
+            <p className="text-status-danger-700 dark:text-status-danger-300">{error || 'Meeting not found'}</p>
           </div>
         </div>
       </div>

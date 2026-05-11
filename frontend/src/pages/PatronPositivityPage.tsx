@@ -57,7 +57,7 @@ export default function PatronPositivityPage(): React.ReactElement {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('patronPositivity.hadAPositiveExperienceAt')}</p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
-          {error && <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 p-3"><p className="text-sm text-red-800 dark:text-red-200">{error}</p></div>}
+          {error && <div className="mb-4 rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20 p-3"><p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p></div>}
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('patronPositivity.whatKindOfExperience')}<select value={entryType} onChange={e => setEntryType(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2">{entryTypeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('patronPositivity.tellUsAboutIt')}<textarea required minLength={10} value={text} onChange={e => setText(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 min-h-[120px]" placeholder={t('patronPositivity.whatHappenedHowDidThe')} /></label>

@@ -141,7 +141,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               type="button"
               onClick={() => setShowRemoveConfirm(true)}
               disabled={loading}
-              className="text-sm text-red-600 dark:text-red-400 hover:underline flex items-center gap-1"
+              className="text-sm text-status-danger-600 dark:text-status-danger-400 hover:underline flex items-center gap-1"
             >
               <Trash2 className="w-3 h-3" aria-hidden="true" />
               {t('accountSecurity.recovery.remove')}
@@ -267,7 +267,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
         </div>
       )}
 
-      {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
+      {error && <p className="mt-3 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">{error}</p>}
       {success && <p className="mt-3 text-sm text-green-600 dark:text-green-400" role="status">{success}</p>}
 
       <ConfirmDialog

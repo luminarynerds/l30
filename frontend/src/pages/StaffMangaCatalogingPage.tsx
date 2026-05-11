@@ -702,7 +702,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                           </div>
                         </div>
                         <button onClick={() => handleDeleteTemplate(t.id)}
-                          className="text-red-500 hover:text-red-700 dark:text-red-300 p-1">
+                          className="text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300 p-1">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -753,7 +753,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                         placeholder={t('placeholder.acquisition.isbn')}
                         className="col-span-4 px-2 py-1 border rounded text-sm" />
                       <button onClick={() => removeBatchRow(i)}
-                        className="col-span-1 text-red-400 hover:text-red-600 flex items-center justify-center"
+                        className="col-span-1 text-status-danger-400 hover:text-status-danger-600 flex items-center justify-center"
                         disabled={batchVolumes.length <= 1}>
                         <X className="w-4 h-4" />
                       </button>

@@ -116,7 +116,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Submit error */}
         {errors.submit && (
-          <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
+          <div className="rounded-xl border border-status-danger-300 bg-status-danger-50 p-4 text-status-danger-700 dark:border-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-200">
             {errors.submit}
           </div>
         )}
@@ -136,14 +136,14 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             placeholder={t('placeholder.training.egReferenceInterviewTechniques')}
             className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 ${
               touched.name && errors.name
-                ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
+                ? 'border-status-danger-300 bg-status-danger-50 dark:border-status-danger-700 dark:bg-status-danger-900'
                 : 'border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-lsc-brown'
             }`}
             aria-invalid={touched.name && !!errors.name}
             aria-describedby={touched.name && errors.name ? 'name-error' : undefined}
           />
           {touched.name && errors.name && (
-            <p id="name-error" className="mt-1 text-sm text-red-600 dark:text-red-400">
+            <p id="name-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400">
               {errors.name}
             </p>
           )}
@@ -180,14 +180,14 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             placeholder={t('placeholder.training.egCirculationReferenceTechnical')}
             className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 ${
               touched.category && errors.category
-                ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
+                ? 'border-status-danger-300 bg-status-danger-50 dark:border-status-danger-700 dark:bg-status-danger-900'
                 : 'border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-lsc-brown'
             }`}
             aria-invalid={touched.category && !!errors.category}
             aria-describedby={touched.category && errors.category ? 'category-error' : undefined}
           />
           {touched.category && errors.category && (
-            <p id="category-error" className="mt-1 text-sm text-red-600 dark:text-red-400">
+            <p id="category-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400">
               {errors.category}
             </p>
           )}
@@ -204,7 +204,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
                 key={level}
                 className={`flex items-center gap-3 rounded-xl border p-4 transition-colors cursor-pointer ${
                   touched.proficiency_levels && errors.proficiency_levels
-                    ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
+                    ? 'border-status-danger-300 bg-status-danger-50 dark:border-status-danger-700 dark:bg-status-danger-900'
                     : formData.proficiency_levels.includes(level)
                     ? 'border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-dark/20'
                     : 'border-lsc-border hover:bg-lsc-cream dark:border-earth-700 dark:hover:bg-lsc-brown'
@@ -226,7 +226,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             ))}
           </div>
           {touched.proficiency_levels && errors.proficiency_levels && (
-            <p id="proficiency_levels-error" className="mt-2 text-sm text-red-600 dark:text-red-400">
+            <p id="proficiency_levels-error" className="mt-2 text-sm text-status-danger-600 dark:text-status-danger-400">
               {errors.proficiency_levels}
             </p>
           )}

@@ -230,7 +230,7 @@ export default function MotionsSection({
       case 'passed':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
       case 'failed':
-        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+        return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
       case 'under_discussion':
       case 'called_to_vote':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
@@ -255,7 +255,7 @@ export default function MotionsSection({
       case 'superseded':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
       case 'rescinded':
-        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+        return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
       default:
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     }
@@ -349,9 +349,9 @@ export default function MotionsSection({
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg flex gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-900/50 rounded-lg flex gap-3">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</p>
         </div>
       )}
 
@@ -420,7 +420,7 @@ export default function MotionsSection({
                         {motion.votes_for !== undefined && motion.votes_for !== null && (
                           <div className="flex items-center gap-2">
                             <span className="text-green-600 dark:text-green-400">Yes: {motion.votes_for}</span>
-                            <span className="text-red-600 dark:text-red-400">No: {motion.votes_against || 0}</span>
+                            <span className="text-status-danger-600 dark:text-status-danger-400">No: {motion.votes_against || 0}</span>
                             {motion.votes_abstain !== undefined && motion.votes_abstain > 0 && (
                               <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Abstain: {motion.votes_abstain}</span>
                             )}
@@ -458,7 +458,7 @@ export default function MotionsSection({
                             </button>
                             <button
                               onClick={() => setActionConfirm({ type: 'withdraw', motion })}
-                              className="w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-b-lg text-red-600 dark:text-red-400"
+                              className="w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-b-lg text-status-danger-600 dark:text-status-danger-400"
                             >
                               Withdraw
                             </button>

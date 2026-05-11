@@ -83,7 +83,7 @@ export function ReportsTab({
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
-              <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{formatCurrency(financialSummary.total_outstanding)}</p>
+              <p className="text-xl font-bold text-status-warning-600 dark:text-status-warning-400">{formatCurrency(financialSummary.total_outstanding)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Waived</p>
@@ -116,11 +116,11 @@ export function ReportsTab({
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Lost</p>
-              <p className="text-xl font-bold text-red-600 dark:text-red-400">{inventorySummary.total_lost}</p>
+              <p className="text-xl font-bold text-status-danger-600 dark:text-status-danger-400">{inventorySummary.total_lost}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Damaged</p>
-              <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{inventorySummary.total_damaged}</p>
+              <p className="text-xl font-bold text-status-warning-600 dark:text-status-warning-400">{inventorySummary.total_damaged}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">In Mending</p>
@@ -191,8 +191,8 @@ export function ReportsTab({
                     <td className="px-4 py-2 text-sm">{formatCurrency(patron.total_charges)}</td>
                     <td className="px-4 py-2">
                       <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
-                        patron.risk_score >= 8 ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" :
-                        patron.risk_score >= 5 ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400" :
+                        patron.risk_score >= 8 ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400" :
+                        patron.risk_score >= 5 ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400" :
                         "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
                       }`}>
                         {patron.risk_score.toFixed(1)}

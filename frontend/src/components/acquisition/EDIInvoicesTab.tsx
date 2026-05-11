@@ -59,12 +59,12 @@ const STATUS_OPTIONS: { value: string; label: string }[] = [
 
 const STATUS_STYLES: Record<EDIInvoiceStatus, string> = {
   pending:
-    "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+    "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   matched:
     "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
   partial_match:
     "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
-  disputed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  disputed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   approved:
     "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
   paid: "bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70",
@@ -227,12 +227,12 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4">
-          <div className="flex items-center gap-2 text-sm text-yellow-600 dark:text-yellow-400">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl p-4">
+          <div className="flex items-center gap-2 text-sm text-status-warning-600 dark:text-status-warning-400">
             <FileText aria-hidden="true" className="w-4 h-4" />
             Pending
           </div>
-          <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300 mt-1">
+          <p className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-300 mt-1">
             {pendingCount}
           </p>
         </div>
@@ -245,12 +245,12 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
             {formatMoney(pendingAmount)}
           </p>
         </div>
-        <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4">
-          <div className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4">
+          <div className="flex items-center gap-2 text-sm text-status-danger-600 dark:text-status-danger-400">
             <AlertTriangle aria-hidden="true" className="w-4 h-4" />
             Variance Alerts
           </div>
-          <p className="text-2xl font-bold text-red-700 dark:text-red-300 mt-1">
+          <p className="text-2xl font-bold text-status-danger-700 dark:text-status-danger-300 mt-1">
             {varianceCount}
           </p>
         </div>
@@ -375,7 +375,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                         <span
                           className={
                             hasVariance
-                              ? "text-red-600 dark:text-red-400 font-medium"
+                              ? "text-status-danger-600 dark:text-status-danger-400 font-medium"
                               : "text-lsc-dark/70 dark:text-lsc-cream/50"
                           }
                         >
@@ -419,7 +419,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                           <button
                             onClick={() => handleOpenDispute(invoice)}
                             title="Dispute"
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600"
+                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-danger-600"
                           >
                             <AlertTriangle className="w-4 h-4" />
                           </button>
@@ -589,7 +589,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                         <p
                           className={`font-medium mt-0.5 ${
                             (detailInvoice.variance_amount ?? 0) > 0
-                              ? "text-red-600 dark:text-red-400"
+                              ? "text-status-danger-600 dark:text-status-danger-400"
                               : "text-green-600 dark:text-green-400"
                           }`}
                         >
@@ -671,8 +671,8 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                                     item.match_status === "matched"
                                       ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
                                       : item.match_status === "unmatched"
-                                        ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                                        : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
+                                        ? "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400"
+                                        : "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400"
                                   }`}
                                 >
                                   {item.match_status}
@@ -718,7 +718,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                     setDetailInvoice(null)
                     handleOpenDispute(detailInvoice)
                   }}
-                  className="flex items-center gap-2 px-4 py-2 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 border border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-xl text-sm font-medium"
                 >
                   <AlertTriangle className="w-4 h-4" />
                   Dispute
@@ -793,7 +793,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                 <button
                   onClick={handleSubmitDispute}
                   disabled={!disputeReason.trim() || isSubmittingDispute}
-                  className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmittingDispute ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

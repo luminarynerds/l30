@@ -55,11 +55,11 @@ export function PatronHistoryTab({
       case "renewal":
         return <RefreshCcw aria-hidden="true" className="w-4 h-4 text-purple-600 dark:text-purple-400" />
       case "fine_created":
-        return <DollarSign aria-hidden="true" className="w-4 h-4 text-red-600 dark:text-red-400" />
+        return <DollarSign aria-hidden="true" className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" />
       case "fine_paid":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "fine_waived":
-        return <XCircle aria-hidden="true" className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+        return <XCircle aria-hidden="true" className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400" />
       case "hold_placed":
         return <Bookmark aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
       case "hold_fulfilled":
@@ -67,9 +67,9 @@ export function PatronHistoryTab({
       case "hold_cancelled":
         return <XCircle aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
       case "hold_expired":
-        return <Clock aria-hidden="true" className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
+        return <Clock aria-hidden="true" className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400" />
       case "account_blocked":
-        return <Ban aria-hidden="true" className="w-4 h-4 text-red-600 dark:text-red-400" />
+        return <Ban aria-hidden="true" className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" />
       case "account_unblocked":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "account_created":
@@ -94,13 +94,13 @@ export function PatronHistoryTab({
         return "bg-green-100 dark:bg-green-900/30"
       case "fine_created":
       case "account_blocked":
-        return "bg-red-100 dark:bg-red-900/30"
+        return "bg-status-danger-100 dark:bg-status-danger-900/30"
       case "fine_waived":
-        return "bg-orange-100 dark:bg-orange-900/30"
+        return "bg-status-warning-100 dark:bg-status-warning-900/30"
       case "renewal":
         return "bg-purple-100 dark:bg-purple-900/30"
       case "hold_expired":
-        return "bg-yellow-100 dark:bg-yellow-900/30"
+        return "bg-status-warning-100 dark:bg-status-warning-900/30"
       default:
         return "bg-earth-100 dark:bg-earth-800"
     }

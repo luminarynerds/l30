@@ -38,7 +38,7 @@ interface UpgradeRequest {
 const TIER_COLORS: { [key: string]: string } = {
   BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200',
   SILVER: 'bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream',
-  GOLD: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-900 dark:text-yellow-200',
+  GOLD: 'bg-status-warning-100 dark:bg-status-warning-900/30 border-status-warning-300 dark:border-status-warning-700 text-status-warning-900 dark:text-status-warning-200',
   PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-200',
 }
 
@@ -216,7 +216,7 @@ export default function PartnershipTierManagementPage() {
           >
             Upgrade Requests
             {upgradeRequests.filter((r) => r.status === 'pending').length > 0 && (
-              <span className="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+              <span className="absolute top-0 right-0 bg-status-danger-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                 {upgradeRequests.filter((r) => r.status === 'pending').length}
               </span>
             )}
@@ -367,10 +367,10 @@ export default function PartnershipTierManagementPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold ${
                               request.status === 'pending'
-                                ? 'bg-yellow-200 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
+                                ? 'bg-status-warning-200 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
                                 : request.status === 'approved'
                                   ? 'bg-green-200 dark:bg-green-900/40 text-green-900 dark:text-green-200'
-                                  : 'bg-red-200 dark:bg-red-900/30 text-red-900 dark:text-red-200'
+                                  : 'bg-status-danger-200 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
                             }`}
                           >
                             {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
@@ -387,7 +387,7 @@ export default function PartnershipTierManagementPage() {
                               </button>
                               <button
                                 onClick={() => handleRejectRequest(request)}
-                                className="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm"
+                                className="px-3 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition text-sm"
                               >
                                 Reject
                               </button>

@@ -39,11 +39,11 @@ export function StatsBar({ pullList, onWayCount, noShowCount }: StatsBarProps) {
       </div>
       <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expiring Today</div>
-        <div className="text-2xl font-bold mt-1 text-red-600">{expiringTodayCount}</div>
+        <div className="text-2xl font-bold mt-1 text-status-danger-600">{expiringTodayCount}</div>
       </div>
       <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Critical (&le;1 day)</div>
-        <div className="text-2xl font-bold mt-1 text-red-600">{criticalCount}</div>
+        <div className="text-2xl font-bold mt-1 text-status-danger-600">{criticalCount}</div>
       </div>
       <div className="rounded-lg bg-lsc-white dark:bg-earth-800 p-4 border border-lsc-border dark:border-earth-700">
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
@@ -55,7 +55,7 @@ export function StatsBar({ pullList, onWayCount, noShowCount }: StatsBarProps) {
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
           <UserX className="h-3 w-3" /> No-Shows
         </div>
-        <div className="text-2xl font-bold mt-1 text-orange-600">{noShowCount}</div>
+        <div className="text-2xl font-bold mt-1 text-status-warning-600">{noShowCount}</div>
       </div>
     </div>
   )

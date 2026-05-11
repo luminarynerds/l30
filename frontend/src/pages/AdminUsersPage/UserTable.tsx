@@ -187,14 +187,14 @@ const UserTable: React.FC<UserTableProps> = ({
                         className={`w-2 h-2 rounded-full ${
                           user.is_active
                             ? 'bg-green-500'
-                            : 'bg-red-500'
+                            : 'bg-status-danger-500'
                         }`}
                       />
                       <span
                         className={`${
                           user.is_active
                             ? 'text-green-700 dark:text-green-400'
-                            : 'text-red-700 dark:text-red-400'
+                            : 'text-status-danger-700 dark:text-status-danger-400'
                         }`}
                       >
                         {user.is_active
@@ -273,7 +273,7 @@ const UserTable: React.FC<UserTableProps> = ({
                             `${user.first_name} ${user.last_name}`.trim() || user.email,
                           )
                         }
-                        className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400"
+                        className="p-2 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors text-status-danger-600 dark:text-status-danger-400"
                         aria-label={`Delete user ${user.first_name || ''} ${user.last_name || user.email}`.trim()}
                       >
                         <Trash2 className="w-5 h-5" aria-hidden="true" />
@@ -317,14 +317,14 @@ const UserTable: React.FC<UserTableProps> = ({
                   <div
                     aria-hidden="true"
                     className={`w-2 h-2 rounded-full ${
-                      user.is_active ? 'bg-green-500' : 'bg-red-500'
+                      user.is_active ? 'bg-green-500' : 'bg-status-danger-500'
                     }`}
                   />
                   <span
                     className={`${
                       user.is_active
                         ? 'text-green-700 dark:text-green-400'
-                        : 'text-red-700 dark:text-red-400'
+                        : 'text-status-danger-700 dark:text-status-danger-400'
                     }`}
                   >
                     {user.is_active ? 'Active' : 'Inactive'}
@@ -400,7 +400,7 @@ const UserTable: React.FC<UserTableProps> = ({
                       `${user.first_name} ${user.last_name}`.trim() || user.email,
                     )
                   }
-                  className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400 text-sm font-medium flex items-center justify-center gap-2"
+                  className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors text-status-danger-600 dark:text-status-danger-400 text-sm font-medium flex items-center justify-center gap-2"
                 >
                   <Trash2 className="w-4 h-4" />
                   Delete

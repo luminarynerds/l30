@@ -98,9 +98,9 @@ function DownloadStatsTab() {
 // ── Tab 2: Anomalies ──
 
 const ANOMALY_COLORS: Record<string, string> = {
-  rapid_downloads: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-  multiple_ips: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-  excessive_volume: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+  rapid_downloads: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',
+  multiple_ips: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+  excessive_volume: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
 }
 
 function AnomaliesTab() {
@@ -237,7 +237,7 @@ function WatermarkTraceTab() {
         onDrop={onDrop}
         className={`border-2 border-dashed rounded-lg p-10 text-center transition-colors ${
           dragOver
-            ? 'border-lsc-rose bg-orange-50 dark:bg-orange-900/10'
+            ? 'border-lsc-rose bg-status-warning-50 dark:bg-status-warning-900/10'
             : 'border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800'
         }`}
       >
@@ -245,7 +245,7 @@ function WatermarkTraceTab() {
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
           {t('monitoring.dropFile', 'Drag & drop a file here, or click to browse')}
         </p>
-        <label className="inline-block cursor-pointer text-sm px-4 py-2 rounded bg-lsc-rose text-white hover:bg-orange-600">
+        <label className="inline-block cursor-pointer text-sm px-4 py-2 rounded bg-lsc-rose text-white hover:bg-status-warning-600">
           {t('monitoring.browseFiles', 'Browse Files')}
           <input type="file" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]) }} />
         </label>
@@ -253,7 +253,7 @@ function WatermarkTraceTab() {
 
       {traceMutation.isPending && <Loading />}
       {traceMutation.isError && (
-        <div className="text-sm text-red-600 dark:text-red-400">
+        <div className="text-sm text-status-danger-600 dark:text-status-danger-400">
           {t('monitoring.traceFailed', 'Watermark trace failed. Please try again.')}
         </div>
       )}
@@ -289,21 +289,21 @@ function WatermarkTraceTab() {
 // ── Tab 4: Accessibility ──
 
 function scoreColor(score: number) {
-  if (score < 50) return 'text-red-500'
-  if (score < 80) return 'text-yellow-500'
+  if (score < 50) return 'text-status-danger-500'
+  if (score < 80) return 'text-status-warning-500'
   return 'text-green-500'
 }
 
 function scoreBg(score: number) {
-  if (score < 50) return 'bg-red-500'
-  if (score < 80) return 'bg-yellow-500'
+  if (score < 50) return 'bg-status-danger-500'
+  if (score < 80) return 'bg-status-warning-500'
   return 'bg-green-500'
 }
 
 const SEVERITY_BADGE: Record<string, string> = {
-  critical: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-  serious: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-  minor: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+  critical: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',
+  serious: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+  minor: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
 }
 
 function AccessibilityTab() {
@@ -385,7 +385,7 @@ function AccessibilityTab() {
                 <button
                   onClick={() => recheckMutation.mutate()}
                   disabled={recheckMutation.isPending}
-                  className="text-xs px-3 py-1.5 rounded bg-lsc-rose text-white hover:bg-orange-600 disabled:opacity-50"
+                  className="text-xs px-3 py-1.5 rounded bg-lsc-rose text-white hover:bg-status-warning-600 disabled:opacity-50"
                 >
                   {recheckMutation.isPending ? t('monitoring.rechecking', 'Rechecking...') : t('monitoring.recheck', 'Recheck')}
                 </button>
@@ -422,7 +422,7 @@ function AccessibilityTab() {
               <button
                 onClick={() => overrideMutation.mutate()}
                 disabled={overrideMutation.isPending || !overrideScore || !overrideReason}
-                className="text-xs px-3 py-1.5 rounded bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                className="text-xs px-3 py-1.5 rounded bg-status-danger-600 text-white hover:bg-status-danger-700 disabled:opacity-50"
               >
                 {t('monitoring.confirmOverride', 'Confirm Override')}
               </button>

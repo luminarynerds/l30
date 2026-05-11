@@ -48,9 +48,9 @@ const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string;
   },
   error: {
     icon: <XCircle className="w-3.5 h-3.5" />,
-    bgClass: 'bg-red-100 dark:bg-red-900/30',
-    textClass: 'text-red-800 dark:text-red-200',
-    borderClass: 'border-red-200 dark:border-red-800',
+    bgClass: 'bg-status-danger-100 dark:bg-status-danger-900/30',
+    textClass: 'text-status-danger-800 dark:text-status-danger-200',
+    borderClass: 'border-status-danger-200 dark:border-status-danger-800',
   },
   info: {
     icon: <AlertCircle className="w-3.5 h-3.5" />,

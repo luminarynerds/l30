@@ -116,7 +116,7 @@ export function GroupsView({
                   </button>
                   <button
                     onClick={() => onDeleteGroup(selectedGroup)}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                     title="Delete group"
                   >
                     <Trash2 className="w-4 h-4" />

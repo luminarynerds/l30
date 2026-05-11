@@ -179,10 +179,10 @@ export function AgentsSection({ onBack }: AgentsSectionProps) {
           return (
             <div className="space-y-4">
               {globalError && (
-                <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
+                <div className="bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                   {globalError}
-                  <button onClick={() => setGlobalError(null)} className="ml-auto text-red-400 hover:text-red-600" aria-label="Dismiss error">
+                  <button onClick={() => setGlobalError(null)} className="ml-auto text-status-danger-400 hover:text-status-danger-600" aria-label="Dismiss error">
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -212,7 +212,7 @@ export function AgentsSection({ onBack }: AgentsSectionProps) {
                       ))}
                     </div>
                   ) : agentsError ? (
-                    <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
+                    <div className="bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400 text-sm px-4 py-3 rounded-xl">
                       {agentsError}
                     </div>
                   ) : (

@@ -93,7 +93,7 @@ const BookingTab: React.FC<BookingTabProps> = ({
                 ))}
               </select>
               {selectedEquipment && !hasResourceCertification(selectedEquipment as number) && (
-                <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                <p className="text-xs text-status-danger-500 mt-1 flex items-center gap-1">
                   <AlertCircle className="w-3 h-3" />
                   You need certification for this equipment. Visit the Certifications tab to enroll.
                 </p>

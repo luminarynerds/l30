@@ -277,7 +277,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                       <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white transition-transform ${rule.active ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                     <span className="flex-1 text-sm text-lsc-dark dark:text-lsc-cream">{rule.description}</span>
-                    <button onClick={() => deleteRule(rule.id)} className="text-red-500 hover:text-red-700 p-1" aria-label={`Delete rule: ${rule.description}`}>
+                    <button onClick={() => deleteRule(rule.id)} className="text-status-danger-500 hover:text-status-danger-700 p-1" aria-label={`Delete rule: ${rule.description}`}>
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>

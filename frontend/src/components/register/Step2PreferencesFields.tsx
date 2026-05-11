@@ -41,7 +41,7 @@ function fieldClass(
 ): string {
   const hasError = fieldErrors[fieldName] && touchedFields[fieldName]
   const isValid = validFields[fieldName] && touchedFields[fieldName]
-  if (hasError) return 'border-red-500 dark:border-red-500'
+  if (hasError) return 'border-status-danger-500 dark:border-status-danger-500'
   if (isValid) return 'border-green-500 dark:border-green-500'
   return 'border-lsc-border dark:border-earth-700'
 }
@@ -127,7 +127,7 @@ export function Step2PreferencesFields({
               )}
             </div>
             {fieldErrors.phone && touchedFields.phone && (
-              <p id="phone-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+              <p id="phone-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
                 {fieldErrors.phone}
               </p>
             )}
@@ -175,22 +175,22 @@ export function Step2PreferencesFields({
           ref={errorRef}
           id="register-error"
           tabIndex={-1}
-          className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg"
+          className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-500 rounded-lg"
           role="alert"
         >
-          <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+          <p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p>
           {error.toLowerCase().includes('already exists') && (
             <div className="mt-3 flex flex-wrap gap-2 justify-center">
               <a
                 href="/login"
-                className="text-sm text-red-700 dark:text-red-300 font-medium hover:underline"
+                className="text-sm text-status-danger-700 dark:text-status-danger-300 font-medium hover:underline"
               >
                 Log in instead
               </a>
-              <span className="text-red-600 dark:text-red-400">|</span>
+              <span className="text-status-danger-600 dark:text-status-danger-400">|</span>
               <a
                 href="/forgot-password"
-                className="text-sm text-red-700 dark:text-red-300 font-medium hover:underline"
+                className="text-sm text-status-danger-700 dark:text-status-danger-300 font-medium hover:underline"
               >
                 Forgot password?
               </a>

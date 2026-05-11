@@ -73,15 +73,15 @@ export default function AddRoleModal({
           <form onSubmit={handleFormSubmit} className="space-y-4">
             {/* Submit Error */}
             {form.errors.submit && (
-              <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
-                <p className="text-sm text-red-800 dark:text-red-300">{form.errors.submit}</p>
+              <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg" role="alert">
+                <p className="text-sm text-status-danger-800 dark:text-status-danger-300">{form.errors.submit}</p>
               </div>
             )}
 
             {/* Role Name */}
             <div>
               <label htmlFor="add-role-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Role Name <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                Role Name <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <input
                 id="add-role-name"
@@ -95,14 +95,14 @@ export default function AddRoleModal({
                 aria-describedby={form.errors.name ? 'add-role-name-error' : undefined}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 ${
                   form.errors.name
-                    ? 'border-red-500 dark:border-red-500'
+                    ? 'border-status-danger-500 dark:border-status-danger-500'
                     : 'border-lsc-border dark:border-earth-700'
                 }`}
                 disabled={form.loading}
                 maxLength={100}
               />
               {form.errors.name && (
-                <p id="add-role-name-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{form.errors.name}</p>
+                <p id="add-role-name-error" role="alert" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400">{form.errors.name}</p>
               )}
             </div>
 
@@ -122,7 +122,7 @@ export default function AddRoleModal({
                 aria-describedby={form.errors.description ? 'add-role-desc-error' : 'add-role-desc-count'}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none ${
                   form.errors.description
-                    ? 'border-red-500 dark:border-red-500'
+                    ? 'border-status-danger-500 dark:border-status-danger-500'
                     : 'border-lsc-border dark:border-earth-700'
                 }`}
                 disabled={form.loading}
@@ -132,7 +132,7 @@ export default function AddRoleModal({
                 {form.formData.description.length}/500
               </p>
               {form.errors.description && (
-                <p id="add-role-desc-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{form.errors.description}</p>
+                <p id="add-role-desc-error" role="alert" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400">{form.errors.description}</p>
               )}
             </div>
 

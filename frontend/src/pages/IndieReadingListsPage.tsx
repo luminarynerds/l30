@@ -144,7 +144,7 @@ export default function IndieReadingListsPage() {
               </div>
               <button
                 onClick={() => { if (confirm("Delete this list?")) deleteMutation.mutate(list.id) }}
-                className="p-2 text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-red-500 transition-colors"
+                className="p-2 text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-status-danger-500 transition-colors"
                 aria-label={`Delete ${list.name}`}
               >
                 <Trash2 className="w-4 h-4" />

@@ -144,7 +144,7 @@ export function ProfileEditSection() {
                   id="email-change-error"
                   tabIndex={-1}
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm text-status-danger-600 dark:text-status-danger-400"
                 >
                   {emailChangeError}
                 </p>

@@ -109,7 +109,7 @@ export default function StreamingAvailability({
   if (error) {
     return (
       <div
-        className={`text-sm text-red-600 ${compact ? 'text-xs' : ''}`}
+        className={`text-sm text-status-danger-600 ${compact ? 'text-xs' : ''}`}
         role="status"
         aria-live="polite"
       >
@@ -193,7 +193,7 @@ export default function StreamingAvailability({
                     Available now
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1 text-sm text-orange-600 mt-1">
+                  <div className="flex items-center gap-1 text-sm text-status-warning-600 mt-1">
                     <AlertCircle className="w-3.5 h-3.5" />
                     Currently unavailable
                   </div>

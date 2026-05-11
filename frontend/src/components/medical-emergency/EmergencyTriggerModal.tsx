@@ -66,7 +66,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 flex items-center gap-2"
+        className="bg-status-danger-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-status-danger-700 flex items-center gap-2"
       >
         <Plus className="w-5 h-5" />
         Trigger Medical Emergency
@@ -88,7 +88,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
         aria-labelledby="emergency-trigger-modal-title"
       >
         <div className="flex justify-between items-center mb-4">
-          <h3 id="emergency-trigger-modal-title" className="font-serif text-lg font-semibold text-red-700 dark:text-red-300">{t('staffMedicalEmergency.triggerMedicalEmergencyAlert')}</h3>
+          <h3 id="emergency-trigger-modal-title" className="font-serif text-lg font-semibold text-status-danger-700 dark:text-status-danger-300">{t('staffMedicalEmergency.triggerMedicalEmergencyAlert')}</h3>
           <button
             onClick={() => setIsOpen(false)}
             className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"
@@ -190,7 +190,7 @@ export default function EmergencyTriggerModal({ onSuccess }: EmergencyTriggerFor
             <button
               onClick={() => triggerMutation.mutate()}
               disabled={!location || triggerMutation.isPending}
-              className="flex-1 bg-red-600 text-white py-2 rounded font-semibold hover:bg-red-700 disabled:opacity-50"
+              className="flex-1 bg-status-danger-600 text-white py-2 rounded font-semibold hover:bg-status-danger-700 disabled:opacity-50"
             >
               {triggerMutation.isPending ? (
                 <>

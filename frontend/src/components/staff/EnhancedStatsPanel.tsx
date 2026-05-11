@@ -29,7 +29,7 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
 
   const getChangeColor = (percent: number) => {
     if (percent > 0) return 'text-green-600 dark:text-green-400'
-    if (percent < 0) return 'text-red-600 dark:text-red-400'
+    if (percent < 0) return 'text-status-danger-600 dark:text-status-danger-400'
     return 'text-lsc-dark/70 dark:text-lsc-cream/70'
   }
 
@@ -245,11 +245,11 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.active_patrons_30d}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active (30d)</p>
           </div>
-          <div className={`rounded-lg p-4 ${stats.overdue_count > 20 ? 'bg-red-50 dark:bg-red-900/20' : 'bg-lsc-cream dark:bg-lsc-brown/50'}`}>
-            <p className={`text-2xl font-bold ${stats.overdue_count > 20 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+          <div className={`rounded-lg p-4 ${stats.overdue_count > 20 ? 'bg-status-danger-50 dark:bg-status-danger-900/20' : 'bg-lsc-cream dark:bg-lsc-brown/50'}`}>
+            <p className={`text-2xl font-bold ${stats.overdue_count > 20 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
               {stats.overdue_count}
             </p>
-            <p className={`text-sm ${stats.overdue_count > 20 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
+            <p className={`text-sm ${stats.overdue_count > 20 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
               Overdue Items
             </p>
           </div>

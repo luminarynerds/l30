@@ -42,7 +42,7 @@ export function ListModal({ isEditing, form, onFormChange, onSave, onClose, isSa
         <div className="p-4 space-y-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Title <span className="text-red-500">*</span>
+              Title <span className="text-status-danger-500">*</span>
             </label>
             <input
               type="text"

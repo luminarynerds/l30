@@ -74,7 +74,7 @@ function AccessLevelBadge({ level }: { level: string }) {
     admin: {
       icon: ShieldAlert,
       label: 'Admin',
-      classes: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      classes: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     },
   }[level] || {
     icon: Users,
@@ -101,7 +101,7 @@ function DifficultyBadge({ difficulty }: { difficulty?: string }) {
   const config = {
     beginner: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     intermediate: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-    advanced: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    advanced: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   }[difficulty] || 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300';
 
   return (
@@ -374,10 +374,10 @@ export default function AdminCoursesPage() {
                           className="
                             inline-flex items-center justify-center
                             w-11 h-11 rounded-lg
-                            text-red-600 dark:text-red-400
-                            hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/20
+                            text-status-danger-600 dark:text-status-danger-400
+                            hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/20
                             motion-safe:transition-colors
-                            focus:outline-none focus:ring-2 focus:ring-red-500
+                            focus:outline-none focus:ring-2 focus:ring-status-danger-500
                           "
                           aria-label={`Delete course: ${course.title}`}
                         >

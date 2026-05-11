@@ -111,9 +111,9 @@ export default function AdminHomeDeliverySettingsPage() {
           </h1>
         </div>
 
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 flex gap-3">
-          <Info className="w-5 h-5 text-yellow-700 dark:text-yellow-300 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-yellow-800 dark:text-yellow-200">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4 flex gap-3">
+          <Info className="w-5 h-5 text-status-warning-700 dark:text-status-warning-300 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-status-warning-800 dark:text-status-warning-200">
             Configure home delivery service parameters including checkout periods, delivery limits,
             and route optimization. These settings affect the volunteer delivery program.
           </p>

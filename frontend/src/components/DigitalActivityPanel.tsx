@@ -98,7 +98,7 @@ export default function DigitalActivityPanel(): React.ReactElement | null {
                         <span className={clsx(
                           'text-xs font-medium whitespace-nowrap',
                           urgent
-                            ? 'text-red-600 dark:text-red-400'
+                            ? 'text-status-danger-600 dark:text-status-danger-400'
                             : 'text-lsc-dark/70 dark:text-lsc-cream/70',
                         )}>
                           {days === 0 ? 'Due today' : `Due ${formatDate(co.due_date)}`}
@@ -140,7 +140,7 @@ export default function DigitalActivityPanel(): React.ReactElement | null {
                         <div
                           className={clsx(
                             'h-full rounded-full transition-all',
-                            pct >= 80 ? 'bg-red-500' : pct >= 60 ? 'bg-lsc-rose' : 'bg-lsc-green',
+                            pct >= 80 ? 'bg-status-danger-500' : pct >= 60 ? 'bg-lsc-rose' : 'bg-lsc-green',
                           )}
                           style={{ width: `${pct}%` }}
                         />

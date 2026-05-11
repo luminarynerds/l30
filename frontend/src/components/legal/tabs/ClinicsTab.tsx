@@ -109,7 +109,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
                   className={`px-3 py-1 rounded-full text-xs font-medium ${
                     clinic.spots_available > 0
                       ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-                      : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
+                      : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'
                   }`}
                 >
                   {clinic.spots_available > 0
@@ -139,11 +139,11 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
 
 
       <EligibilityChecker />
-      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
-        <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-2">
+      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6">
+        <h3 className="font-serif font-semibold text-status-danger-800 dark:text-status-danger-200 mb-2">
           {t('legalResources.needImmediateLegalHelp')}
         </h3>
-        <p className="text-red-700 dark:text-red-300 text-sm mb-4">
+        <p className="text-status-danger-700 dark:text-status-danger-300 text-sm mb-4">
           If you're facing an emergency legal situation, contact these resources:
         </p>
         <div className="flex flex-wrap gap-4">
@@ -151,14 +151,14 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
             href="https://www.lsc.gov/about-lsc/what-legal-aid/get-legal-help"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl text-sm font-medium transition-colors"
           >
             <Phone aria-hidden="true" className="w-4 h-4" />
             Find Legal Aid Near You (LSC)
           </a>
           <a
             href="tel:211"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl text-sm font-medium transition-colors"
           >
             <Phone aria-hidden="true" className="w-4 h-4" />
             Dial 211 for local crisis and referral help

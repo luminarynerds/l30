@@ -159,9 +159,9 @@ export function ConfirmationDialog({
     switch (type) {
       case 'destructive':
         return {
-          icon: 'bg-red-100 dark:bg-red-900/30',
-          iconColor: 'text-red-600 dark:text-red-400',
-          button: 'bg-red-600 hover:bg-red-700 text-white',
+          icon: 'bg-status-danger-100 dark:bg-status-danger-900/30',
+          iconColor: 'text-status-danger-600 dark:text-status-danger-400',
+          button: 'bg-status-danger-600 hover:bg-status-danger-700 text-white',
         }
       case 'important':
         return {
@@ -219,8 +219,8 @@ export function ConfirmationDialog({
 
         {/* Dangerous action warning */}
         {isDangerous && type === 'destructive' && (
-          <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-            <p className="text-xs font-medium text-red-700 dark:text-red-400">
+          <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg border border-status-danger-200 dark:border-status-danger-800">
+            <p className="text-xs font-medium text-status-danger-700 dark:text-status-danger-400">
               This action cannot be undone.
             </p>
           </div>

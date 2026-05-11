@@ -19,13 +19,13 @@ export const READER_TYPE_LABELS: Record<string, string> = {
 export const STATUS_COLORS: Record<string, string> = {
   online: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   offline: "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200",
-  error: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
-  maintenance: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300",
+  error: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
+  maintenance: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300",
 }
 
 export const CONNECTION_STATUS_CONFIG: Record<ConnectionState, { color: string; bgColor: string; icon: typeof Wifi; label: string }> = {
-  connecting: { color: "text-yellow-600", bgColor: "bg-yellow-100 dark:bg-yellow-900/30", icon: PlugZap, label: "Connecting..." },
+  connecting: { color: "text-status-warning-600", bgColor: "bg-status-warning-100 dark:bg-status-warning-900/30", icon: PlugZap, label: "Connecting..." },
   connected: { color: "text-green-600", bgColor: "bg-green-100 dark:bg-green-900/30", icon: Wifi, label: "Connected" },
   disconnected: { color: "text-earth-600 dark:text-earth-300", bgColor: "bg-earth-100 dark:bg-earth-700", icon: WifiOff, label: "Disconnected" },
-  reconnecting: { color: "text-orange-600", bgColor: "bg-orange-100 dark:bg-orange-900/30", icon: RefreshCcw, label: "Reconnecting" },
+  reconnecting: { color: "text-status-warning-600", bgColor: "bg-status-warning-100 dark:bg-status-warning-900/30", icon: RefreshCcw, label: "Reconnecting" },
 }

@@ -381,7 +381,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         {/* Account Deletion */}
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-            <ShieldAlert className="w-5 h-5 text-red-600" />
+            <ShieldAlert className="w-5 h-5 text-status-danger-600" />
             Delete Account
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
@@ -391,13 +391,13 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
           {!showDeleteSection ? (
             <button
               onClick={() => setShowDeleteSection(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors"
             >
               <Trash2 className="w-5 h-5" />
               Delete My Account
             </button>
           ) : (
-            <div className="space-y-4 mt-4 p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border-2 border-red-200 dark:border-red-900">
+            <div className="space-y-4 mt-4 p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border-2 border-status-danger-200 dark:border-status-danger-900">
               {eligibilityLoading ? (
                 <div className="flex justify-center py-8">
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -454,20 +454,20 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               ) : !eligibility?.eligible ? (
                 // Show blockers
                 <div className="space-y-4">
-                  <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+                  <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl">
                     <div className="flex items-start gap-3">
-                      <XCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+                      <XCircle className="w-6 h-6 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-red-800 dark:text-red-200">
+                        <p className="font-medium text-status-danger-800 dark:text-status-danger-200">
                           Cannot Delete Account
                         </p>
-                        <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                        <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1">
                           Please resolve the following before requesting account deletion:
                         </p>
-                        <ul className="mt-2 space-y-1 text-sm text-red-700 dark:text-red-300">
+                        <ul className="mt-2 space-y-1 text-sm text-status-danger-700 dark:text-status-danger-300">
                           {eligibility?.blockers.map((blocker, i) => (
                             <li key={i} className="flex items-center gap-2">
-                              <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+                              <span className="w-1.5 h-1.5 bg-status-danger-500 rounded-full" />
                               {blocker.description}
                               {blocker.count && ` (${blocker.count})`}
                               {blocker.total_amount && ` ($${blocker.total_amount.toFixed(2)})`}
@@ -528,7 +528,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                           value={deletePassword}
                           onChange={(e) => setDeletePassword(e.target.value)}
                           placeholder={t('placeholder.authModals.enterYourPassword')}
-                          className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                          className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-status-danger-500 focus:border-transparent"
                           required
                         />
                         <button
@@ -554,7 +554,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                         value={deleteConfirmText}
                         onChange={(e) => setDeleteConfirmText(e.target.value)}
                         placeholder={t('placeholder.account.typeDelete')}
-                        className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                        className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-status-danger-500 focus:border-transparent"
                         required
                       />
                     </div>
@@ -563,7 +563,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       <button
                         type="submit"
                         disabled={isDeleting || deleteConfirmText !== 'DELETE' || !deletePassword}
-                        className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50"
                       >
                         {isDeleting ? (
                           <>

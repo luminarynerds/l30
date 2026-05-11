@@ -44,9 +44,9 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
   }
 
   const metrics = [
-    { label: 'Overall Rating', value: satisfactionData.overall_ratings.overall, icon: <Star className="w-5 h-5 text-yellow-500" /> },
+    { label: 'Overall Rating', value: satisfactionData.overall_ratings.overall, icon: <Star className="w-5 h-5 text-status-warning-500" /> },
     { label: 'Item Satisfaction', value: satisfactionData.overall_ratings.item_satisfaction, icon: <Package className="w-5 h-5 text-earth-600" /> },
-    { label: 'Volunteer Rating', value: satisfactionData.overall_ratings.volunteer_rating, icon: <Heart className="w-5 h-5 text-red-500" /> },
+    { label: 'Volunteer Rating', value: satisfactionData.overall_ratings.volunteer_rating, icon: <Heart className="w-5 h-5 text-status-danger-500" /> },
     { label: 'Timeliness', value: satisfactionData.overall_ratings.timeliness_rating, icon: <Clock className="w-5 h-5 text-green-500" /> },
   ]
 
@@ -100,7 +100,7 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
                   {month.average_rating ? (
                     <>
                       <div className="flex-1 bg-lsc-border dark:bg-earth-700 rounded-full h-2">
-                        <div className="bg-yellow-500 h-2 rounded-full" style={{ width: `${(month.average_rating / 5) * 100}%` }} />
+                        <div className="bg-status-warning-500 h-2 rounded-full" style={{ width: `${(month.average_rating / 5) * 100}%` }} />
                       </div>
                       <span className="w-8 text-right font-medium text-lsc-dark dark:text-lsc-cream">{month.average_rating.toFixed(1)}</span>
                     </>
@@ -116,12 +116,12 @@ export function SatisfactionTab({ satisfactionData, satisfactionLoading }: Props
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-yellow-500" />
+          <AlertTriangle className="w-4 h-4 text-status-warning-500" />
           Follow-up Status
         </h3>
         <div className="grid grid-cols-2 gap-4">
-          <div className="text-center p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-            <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-400">{satisfactionData.follow_up_stats.pending_follow_up}</p>
+          <div className="text-center p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
+            <p className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-400">{satisfactionData.follow_up_stats.pending_follow_up}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Follow-up</p>
           </div>
           <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">

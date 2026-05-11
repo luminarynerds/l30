@@ -79,7 +79,7 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
           <div className="flex items-center gap-2 mt-2">
             {book.average_rating && (
               <span className="flex items-center gap-1 text-xs">
-                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" aria-hidden="true" />
+                <Star className="w-3 h-3 text-status-warning-500 fill-yellow-500" aria-hidden="true" />
                 <span className="sr-only">{book.average_rating.toFixed(1)} out of 5 stars</span>
                 <span aria-hidden="true">{book.average_rating.toFixed(1)}</span>
               </span>
@@ -113,7 +113,7 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
         <div className="flex items-center gap-2 mt-1">
           {book.average_rating && (
             <span className="flex items-center gap-0.5 text-xs">
-              <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" aria-hidden="true" />
+              <Star className="w-3 h-3 text-status-warning-500 fill-yellow-500" aria-hidden="true" />
               <span className="sr-only">{book.average_rating.toFixed(1)} out of 5 stars</span>
               <span aria-hidden="true">{book.average_rating.toFixed(1)}</span>
             </span>
@@ -194,7 +194,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
   if (error || !data) {
     return (
       <div className="text-center py-16">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" aria-hidden="true" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Unable to Load
         </h1>
@@ -391,7 +391,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
               href={getRssFeedUrl()}
               className="px-6 py-3 border border-lsc-border dark:border-earth-700 rounded-xl font-medium hover:bg-lsc-cream/50 dark:hover:bg-earth-700 flex items-center gap-2"
             >
-              <Rss className="w-4 h-4 text-orange-500" aria-hidden="true" />
+              <Rss className="w-4 h-4 text-status-warning-500" aria-hidden="true" />
               RSS Feed
             </a>
           </div>

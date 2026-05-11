@@ -32,7 +32,7 @@ function ImpactStats({ banStats }: { banStats: BanStats }): React.ReactElement {
   return (
     <section aria-labelledby="ban-stats-heading" className="mb-8">
       <div className="flex items-center gap-2 mb-4">
-        <ShieldAlert className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
+        <ShieldAlert className="w-5 h-5 text-status-danger-500 dark:text-status-danger-400" aria-hidden="true" />
         <h2 id="ban-stats-heading" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
           The Scale of the Problem
         </h2>
@@ -40,7 +40,7 @@ function ImpactStats({ banStats }: { banStats: BanStats }): React.ReactElement {
       <div className="grid grid-cols-3 gap-4">
         <StatCard
           icon={<ShieldAlert className="w-5 h-5" aria-hidden="true" />}
-          iconClass="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
+          iconClass="bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400"
           value={banStats.total_reports.toLocaleString()}
           label="Ban Reports"
         />
@@ -88,7 +88,7 @@ function MostTargetedBooks({ mostBanned }: { mostBanned: MostBannedBook[] }): Re
     <section aria-labelledby="most-targeted-heading" className="mb-8">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
+          <Flame className="w-5 h-5 text-status-danger-500 dark:text-status-danger-400" aria-hidden="true" />
           <h2 id="most-targeted-heading" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
             Most Targeted Books
           </h2>
@@ -108,7 +108,7 @@ function MostTargetedBooks({ mostBanned }: { mostBanned: MostBannedBook[] }): Re
             className="flex-shrink-0 w-56 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4"
           >
             <div className="flex items-start gap-3">
-              <span className="flex-shrink-0 w-7 h-7 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs font-bold flex items-center justify-center">
+              <span className="flex-shrink-0 w-7 h-7 rounded-full bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 text-xs font-bold flex items-center justify-center">
                 {idx + 1}
               </span>
               <div className="min-w-0">
@@ -118,7 +118,7 @@ function MostTargetedBooks({ mostBanned }: { mostBanned: MostBannedBook[] }): Re
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5 truncate" title={book.author}>
                   {book.author}
                 </p>
-                <p className="text-xs text-red-600 dark:text-red-400 font-semibold mt-1.5">
+                <p className="text-xs text-status-danger-600 dark:text-status-danger-400 font-semibold mt-1.5">
                   {book.report_count} report{book.report_count !== 1 ? 's' : ''} &middot; {book.state_count} state
                   {book.state_count !== 1 ? 's' : ''}
                 </p>

@@ -94,7 +94,7 @@ const roleOrder: Record<string, number> = {
 
 const statusColors: Record<string, string> = {
   active: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
-  inactive: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
+  inactive: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300",
   dissolved: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 };
 
@@ -203,8 +203,8 @@ export default function BoardCommitteeDetail() {
         >
           <ChevronLeft className="h-4 w-4" /> Back to Committees
         </Link>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
-          <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6">
+          <div className="flex items-center gap-2 text-status-danger-700 dark:text-status-danger-300">
             <AlertCircle className="h-5 w-5" />
             <span>{error || "Committee not found"}</span>
           </div>
@@ -594,7 +594,7 @@ function MeetingCard({
       <div className="flex justify-between items-start">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{meeting.title}</h3>
         {meeting.is_cancelled && (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300">
             Cancelled
           </span>
         )}

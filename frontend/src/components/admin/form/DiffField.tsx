@@ -79,7 +79,7 @@ export function DiffField({
         <div className="mb-3 p-2 bg-earth-100 dark:bg-earth-700/50 rounded text-xs space-y-1">
           <div className="flex justify-between">
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Before:</span>
-            <span className="font-semibold text-red-600 dark:text-red-400">
+            <span className="font-semibold text-status-danger-600 dark:text-status-danger-400">
               {format(beforeValue)}
             </span>
           </div>

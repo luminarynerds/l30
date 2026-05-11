@@ -197,7 +197,7 @@ export function SMSSection({ onBack }: SMSSectionProps) {
                           className={`flex items-center gap-2 ${
                             config.provider_enabled
                               ? 'text-green-600 dark:text-green-400'
-                              : 'text-red-600 dark:text-red-400'
+                              : 'text-status-danger-600 dark:text-status-danger-400'
                           }`}
                         >
                           {config.provider_enabled ? (

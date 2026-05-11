@@ -251,7 +251,7 @@ export function DetailPanel({
                             {item.name}
                           </p>
                           {item.required && (
-                            <span className="px-2 py-1 text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded">
+                            <span className="px-2 py-1 text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded">
                               Required
                             </span>
                           )}

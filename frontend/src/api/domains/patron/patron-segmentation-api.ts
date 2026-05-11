@@ -674,10 +674,10 @@ export function getTagColorClasses(color: string): string {
   const colorMap: Record<string, string> = {
     blue: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     green: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    yellow: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    red: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    yellow: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+    red: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
-    orange: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
+    orange: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     pink: 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-400',
     gray: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
   }
@@ -690,10 +690,10 @@ export function getTagColorClasses(color: string): string {
 export const TAG_COLORS: { value: TagColor; label: string; classes: string }[] = [
   { value: 'blue', label: 'Blue', classes: 'bg-earth-500' },
   { value: 'green', label: 'Green', classes: 'bg-green-500' },
-  { value: 'yellow', label: 'Yellow', classes: 'bg-yellow-500' },
-  { value: 'red', label: 'Red', classes: 'bg-red-500' },
+  { value: 'yellow', label: 'Yellow', classes: 'bg-status-warning-500' },
+  { value: 'red', label: 'Red', classes: 'bg-status-danger-500' },
   { value: 'purple', label: 'Purple', classes: 'bg-purple-500' },
-  { value: 'orange', label: 'Orange', classes: 'bg-orange-500' },
+  { value: 'orange', label: 'Orange', classes: 'bg-status-warning-500' },
   { value: 'pink', label: 'Pink', classes: 'bg-pink-500' },
   { value: 'gray', label: 'Gray', classes: 'bg-earth-500' },
 ]

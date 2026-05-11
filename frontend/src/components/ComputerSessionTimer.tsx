@@ -55,19 +55,19 @@ export function ComputerSessionTimer({
   };
 
   const bgColor = isExpired
-    ? "bg-red-50 dark:bg-red-900/20"
+    ? "bg-status-danger-50 dark:bg-status-danger-900/20"
     : isWarning
-      ? "bg-yellow-50 dark:bg-yellow-900/20"
+      ? "bg-status-warning-50 dark:bg-status-warning-900/20"
       : "bg-earth-50 dark:bg-earth-800/20";
   const borderColor = isExpired
-    ? "border-red-200 dark:border-red-800"
+    ? "border-status-danger-200 dark:border-status-danger-800"
     : isWarning
-      ? "border-yellow-200 dark:border-yellow-800"
+      ? "border-status-warning-200 dark:border-status-warning-800"
       : "border-lsc-border dark:border-earth-700";
   const textColor = isExpired
-    ? "text-red-700 dark:text-red-300"
+    ? "text-status-danger-700 dark:text-status-danger-300"
     : isWarning
-      ? "text-yellow-700 dark:text-yellow-300"
+      ? "text-status-warning-700 dark:text-status-warning-300"
       : "text-lsc-rose dark:text-lsc-rose-light";
 
   return (
@@ -80,18 +80,18 @@ export function ComputerSessionTimer({
 
       {/* Warning Message */}
       {isWarning && !isExpired && (
-        <div className="flex items-center gap-2 mb-3 p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded border border-yellow-300 dark:border-yellow-700">
-          <AlertTriangle className="w-4 h-4 text-yellow-700 dark:text-yellow-300" />
-          <span className="text-sm text-yellow-700 dark:text-yellow-300">
+        <div className="flex items-center gap-2 mb-3 p-3 bg-status-warning-100 dark:bg-status-warning-900/30 rounded border border-status-warning-300 dark:border-status-warning-700">
+          <AlertTriangle className="w-4 h-4 text-status-warning-700 dark:text-status-warning-300" />
+          <span className="text-sm text-status-warning-700 dark:text-status-warning-300">
             5 minutes remaining! Consider extending your session.
           </span>
         </div>
       )}
 
       {isExpired && (
-        <div className="flex items-center gap-2 mb-3 p-3 bg-red-100 dark:bg-red-900/30 rounded border border-red-300 dark:border-red-700">
-          <AlertTriangle className="w-4 h-4 text-red-700 dark:text-red-300" />
-          <span className="text-sm text-red-700 dark:text-red-300">
+        <div className="flex items-center gap-2 mb-3 p-3 bg-status-danger-100 dark:bg-status-danger-900/30 rounded border border-status-danger-300 dark:border-status-danger-700">
+          <AlertTriangle className="w-4 h-4 text-status-danger-700 dark:text-status-danger-300" />
+          <span className="text-sm text-status-danger-700 dark:text-status-danger-300">
             Your session has expired. Please log off.
           </span>
         </div>
@@ -108,7 +108,7 @@ export function ComputerSessionTimer({
       {/* Progress Bar */}
       <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2 mb-4 overflow-hidden">
         <div
-          className={`h-full ${isExpired ? "bg-red-500" : isWarning ? "bg-yellow-500" : "bg-earth-500"} rounded-full transition-all`}
+          className={`h-full ${isExpired ? "bg-status-danger-500" : isWarning ? "bg-status-warning-500" : "bg-earth-500"} rounded-full transition-all`}
           style={{ width: `${Math.min(100, getProgressPercentage())}%` }}
         />
       </div>
@@ -155,7 +155,7 @@ export function ComputerSessionTimer({
       {isExpired && onLogoff && (
         <button
           onClick={onLogoff}
-          className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2 rounded-lg transition-colors"
+          className="w-full bg-status-danger-600 hover:bg-status-danger-700 text-white font-medium py-2 rounded-lg transition-colors"
         >
           Log Off Now
         </button>

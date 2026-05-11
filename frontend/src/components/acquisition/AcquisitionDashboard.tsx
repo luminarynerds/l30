@@ -137,10 +137,10 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
     switch (status) {
       case "critical":
         return {
-          dot: "bg-red-500",
-          bg: "bg-red-50 dark:bg-red-900/10",
-          border: "border-red-200 dark:border-red-800",
-          text: "text-red-700 dark:text-red-300",
+          dot: "bg-status-danger-500",
+          bg: "bg-status-danger-50 dark:bg-status-danger-900/10",
+          border: "border-status-danger-200 dark:border-status-danger-800",
+          text: "text-status-danger-700 dark:text-status-danger-300",
         }
       case "warning":
         return {
@@ -325,7 +325,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                       <div className="flex-1 h-1.5 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
-                            budgetStatus === "critical" ? "bg-red-500" : budgetStatus === "warning" ? "bg-amber-500" : "bg-green-500"
+                            budgetStatus === "critical" ? "bg-status-danger-500" : budgetStatus === "warning" ? "bg-amber-500" : "bg-green-500"
                           }`}
                           style={{ width: `${spentPct}%` }}
                         />
@@ -407,13 +407,13 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                   key={index}
                   className={`flex items-start gap-3 p-3 rounded-xl border ${
                     isCritical
-                      ? "border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10"
+                      ? "border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/10"
                       : "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/10"
                   }`}
                 >
                   <AlertTriangle
                     className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
-                      isCritical ? "text-red-500" : "text-amber-500"
+                      isCritical ? "text-status-danger-500" : "text-amber-500"
                     }`}
                   />
                   <div className="flex-1 min-w-0">
@@ -425,7 +425,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                         <span
                           className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${
                             isCritical
-                              ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                              ? "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300"
                               : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
                           }`}
                         >

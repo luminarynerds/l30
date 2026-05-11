@@ -98,7 +98,7 @@ export function CreateStorytimeSeriesModal({ onClose, onCreated, editing }: Prop
     <Modal isOpen={true} onClose={onClose} title={isEdit ? "Edit Storytime Series" : "New Storytime Series"} size="lg">
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 text-sm bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded-lg">
+          <div className="p-3 text-sm bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded-lg">
             {error}
           </div>
         )}

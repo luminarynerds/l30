@@ -23,12 +23,12 @@ interface PrintJob {
 type Tab = 'jobs' | 'guide'
 
 const STATUS_STYLES: Record<string, string> = {
-  queued: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-  submitted: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
+  queued: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
+  submitted: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   printing: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
   completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  held: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
-  failed: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  held: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
+  failed: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
   cancelled: 'bg-gray-100 text-gray-600 dark:bg-gray-800/30 dark:text-gray-400',
 }
 
@@ -109,7 +109,7 @@ export default function MyPrintJobsPage() {
           )}
 
           {error && !loading && (
-            <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-800 dark:text-red-300 flex items-center gap-2">
+            <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg text-sm text-status-danger-800 dark:text-status-danger-300 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 flex-shrink-0" />
               {error}
             </div>
@@ -160,12 +160,12 @@ export default function MyPrintJobsPage() {
                   </div>
 
                   {job.status === 'held' && job.release_code && (
-                    <div className="mt-3 p-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg">
-                      <p className="text-sm text-orange-800 dark:text-orange-300">
+                    <div className="mt-3 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg">
+                      <p className="text-sm text-status-warning-800 dark:text-status-warning-300">
                         <span className="font-medium">Release code:</span>{' '}
                         <code className="font-mono text-base font-bold">{job.release_code}</code>
                       </p>
-                      <p className="text-xs text-orange-700/80 dark:text-orange-400/80 mt-1">
+                      <p className="text-xs text-status-warning-700/80 dark:text-status-warning-400/80 mt-1">
                         Enter this code at a release station to print your job.
                       </p>
                     </div>
@@ -179,7 +179,7 @@ export default function MyPrintJobsPage() {
                   )}
 
                   {job.status === 'failed' && (
-                    <div className="mt-2 flex items-center gap-1 text-sm text-red-700 dark:text-red-400">
+                    <div className="mt-2 flex items-center gap-1 text-sm text-status-danger-700 dark:text-status-danger-400">
                       <AlertTriangle className="w-4 h-4" />
                       Print failed -- ask at the circulation desk for help.
                     </div>

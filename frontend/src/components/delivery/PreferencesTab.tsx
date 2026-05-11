@@ -157,7 +157,7 @@ export function PreferencesTab({
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Excluded Genres</p>
                     <div className="flex flex-wrap gap-1">
                       {readingPrefs.excluded_genres.map((g) => (
-                        <span key={g} className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 rounded text-xs">{g}</span>
+                        <span key={g} className="px-2 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300 rounded text-xs">{g}</span>
                       ))}
                     </div>
                   </div>

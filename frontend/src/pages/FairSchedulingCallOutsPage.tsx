@@ -45,18 +45,18 @@ interface CreateCalloutForm {
 }
 
 const URGENCY_BADGE: Record<string, string> = {
-  emergency: 'bg-red-600 text-white',
-  high: 'bg-orange-500 text-white',
-  medium: 'bg-yellow-500 text-white',
+  emergency: 'bg-status-danger-600 text-white',
+  high: 'bg-status-warning-500 text-white',
+  medium: 'bg-status-warning-500 text-white',
   low: 'bg-earth-400 text-white',
 }
 
 const STATUS_BADGE: Record<string, string> = {
   open: 'bg-blue-500 text-white',
-  searching: 'bg-yellow-500 text-white',
+  searching: 'bg-status-warning-500 text-white',
   covered: 'bg-lsc-green text-white',
-  partial: 'bg-orange-500 text-white',
-  uncovered: 'bg-red-600 text-white',
+  partial: 'bg-status-warning-500 text-white',
+  uncovered: 'bg-status-danger-600 text-white',
   cancelled: 'bg-earth-400 text-white',
 }
 

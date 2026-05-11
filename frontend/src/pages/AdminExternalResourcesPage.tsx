@@ -268,7 +268,7 @@ export default function AdminExternalResourcesPage() {
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
                       resource.difficulty === "beginner" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" :
                       resource.difficulty === "intermediate" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" :
-                      "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                      "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400"
                     }`}>
                       {resource.difficulty}
                     </span>
@@ -310,7 +310,7 @@ export default function AdminExternalResourcesPage() {
                       </button>
                       <button
                         onClick={() => setDeleteConfirm({ id: resource.id, title: resource.title })}
-                        className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-600"
+                        className="p-2 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-status-danger-600"
                         title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />

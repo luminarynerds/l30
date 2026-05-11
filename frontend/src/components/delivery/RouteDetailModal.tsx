@@ -130,7 +130,7 @@ export function RouteDetailModal({ routeId, onClose, onRouteUpdated }: RouteDeta
               <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : error ? (
-            <p className="text-red-600 dark:text-red-400 text-sm py-8 text-center">Failed to load route details.</p>
+            <p className="text-status-danger-600 dark:text-status-danger-400 text-sm py-8 text-center">Failed to load route details.</p>
           ) : route ? (
             <div className="space-y-5">
               {/* Route info */}

@@ -114,7 +114,7 @@ export function CheckoutsTab({
                       {formatDate(checkout.due_date)}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
+                      <span className="px-2 py-1 text-xs font-medium rounded-full bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400">
                         {checkout.days_overdue} days
                       </span>
                     </td>

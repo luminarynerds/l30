@@ -110,9 +110,9 @@ export default function WeedingScheduleSettings({ token, onRunAnalysis }: {
         </h3>
       </div>
 
-      <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 flex gap-3">
-        <Info className="w-4 h-4 text-yellow-700 dark:text-yellow-300 flex-shrink-0 mt-0.5" />
-        <p className="text-xs text-yellow-800 dark:text-yellow-200">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-3 flex gap-3">
+        <Info className="w-4 h-4 text-status-warning-700 dark:text-status-warning-300 flex-shrink-0 mt-0.5" />
+        <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
           Configure automatic CREW analysis runs. The system will scan your collection
           on the configured schedule and optionally auto-approve low-risk candidates.
         </p>

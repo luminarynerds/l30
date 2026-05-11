@@ -75,7 +75,7 @@ export function SecurityTab({
           <button
             onClick={onSimulateSecurityAlert}
             disabled={!selectedReader}
-            className="px-6 py-2 bg-red-600 hover:bg-red-700 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
+            className="px-6 py-2 bg-status-danger-600 hover:bg-status-danger-700 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
           >
             <AlertTriangle className="w-4 h-4" />Trigger Alert
           </button>
@@ -87,11 +87,11 @@ export function SecurityTab({
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Simulated Alerts</h3>
           <div className="space-y-2">
             {securityAlerts.slice(0, 10).map((alert, idx) => (
-              <div key={idx} className="border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-xl p-3">
+              <div key={idx} className="border border-status-danger-200 dark:border-status-danger-800 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-red-600" />
-                    <span className="font-medium text-red-700 dark:text-red-300">{alert.alert_type.replace(/_/g, " ")}</span>
+                    <AlertTriangle className="w-4 h-4 text-status-danger-600" />
+                    <span className="font-medium text-status-danger-700 dark:text-status-danger-300">{alert.alert_type.replace(/_/g, " ")}</span>
                   </div>
                   <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(alert.timestamp).toLocaleString()}</span>
                 </div>

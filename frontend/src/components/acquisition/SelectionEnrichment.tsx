@@ -104,7 +104,7 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
     const priority = enrichment?.suggested_priority || item.priority
     const source = enrichment?.priority_source
     const priorityColors: Record<string, string> = {
-      high: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+      high: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300",
       medium: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
       low: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
     }

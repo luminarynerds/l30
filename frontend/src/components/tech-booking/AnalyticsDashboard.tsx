@@ -217,7 +217,7 @@ export function AnalyticsDashboard({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-yellow-600">
+            <div className="text-3xl font-bold text-status-warning-600">
               {stats.avgSatisfaction}
             </div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">/ 5 Stars</p>
@@ -332,7 +332,7 @@ export function AnalyticsDashboard({
                         +{staff.avgGain}
                       </td>
                       <td className="text-center py-3 px-3">
-                        <span className="text-yellow-600 font-semibold">
+                        <span className="text-status-warning-600 font-semibold">
                           {staff.avgRating}
                         </span>
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> / 5</span>

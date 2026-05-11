@@ -43,7 +43,7 @@ export function DepositsTab({
         <button
           onClick={onForfeit}
           disabled={selectedDeposits.length === 0}
-          className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-earth-400 text-white rounded-lg text-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 disabled:bg-earth-400 text-white rounded-lg text-sm"
         >
           Forfeit Selected
         </button>
@@ -53,13 +53,13 @@ export function DepositsTab({
         <div className="grid md:grid-cols-2 gap-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-              <XCircle className="w-4 h-4 text-red-500" />
+              <XCircle className="w-4 h-4 text-status-danger-500" />
               Expired Deposits
             </h4>
             {depositSummary.expired_deposits.length > 0 ? (
               <div className="space-y-2">
                 {depositSummary.expired_deposits.map((dep) => (
-                  <div key={dep.deposit_id} className="flex items-center justify-between p-2 bg-red-50 dark:bg-red-900/20 rounded">
+                  <div key={dep.deposit_id} className="flex items-center justify-between p-2 bg-status-danger-50 dark:bg-status-danger-900/20 rounded">
                     <div className="flex items-center gap-2">
                       <input
                         type="checkbox"
@@ -78,7 +78,7 @@ export function DepositsTab({
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{dep.days_expired} days expired</p>
                       </div>
                     </div>
-                    <span className="font-medium text-red-600 dark:text-red-400">{formatCurrency(dep.remaining)}</span>
+                    <span className="font-medium text-status-danger-600 dark:text-status-danger-400">{formatCurrency(dep.remaining)}</span>
                   </div>
                 ))}
               </div>
@@ -89,18 +89,18 @@ export function DepositsTab({
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-yellow-500" />
+              <AlertCircle className="w-4 h-4 text-status-warning-500" />
               Expiring Within 30 Days
             </h4>
             {depositSummary.expiring_within_30_days.length > 0 ? (
               <div className="space-y-2">
                 {depositSummary.expiring_within_30_days.map((dep) => (
-                  <div key={dep.deposit_id} className="flex items-center justify-between p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded">
+                  <div key={dep.deposit_id} className="flex items-center justify-between p-2 bg-status-warning-50 dark:bg-status-warning-900/20 rounded">
                     <div>
                       <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{dep.partner_name}</p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{dep.days_until_expiry} days left</p>
                     </div>
-                    <span className="font-medium text-yellow-600 dark:text-yellow-400">{formatCurrency(dep.remaining)}</span>
+                    <span className="font-medium text-status-warning-600 dark:text-status-warning-400">{formatCurrency(dep.remaining)}</span>
                   </div>
                 ))}
               </div>

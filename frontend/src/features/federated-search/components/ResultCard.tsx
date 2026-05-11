@@ -125,7 +125,7 @@ export function ResultCard({
                   result.availability === 'available'
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
                     : result.availability === 'checked-out'
-                      ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300'
+                      ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300'
                       : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                 )}
                 aria-label={`Availability: ${result.availability}`}
@@ -158,7 +158,7 @@ export function ResultCard({
                     className={clsx(
                       'w-3.5 h-3.5',
                       i < Math.round(result.rating!)
-                        ? 'text-yellow-400 fill-yellow-400 dark:text-yellow-300 dark:fill-yellow-300'
+                        ? 'text-status-warning-400 fill-yellow-400 dark:text-status-warning-300 dark:fill-yellow-300'
                         : 'text-earth-300 dark:text-earth-300'
                     )}
                     aria-hidden="true"

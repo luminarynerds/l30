@@ -289,7 +289,7 @@ export default function ReadToReducePage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "approved": return <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-xs font-medium"><CheckCircle className="w-3 h-3" /> Approved!</span>
-      case "rejected": return <span className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-full text-xs font-medium"><XCircle className="w-3 h-3" /> Not Approved</span>
+      case "rejected": return <span className="inline-flex items-center gap-1 px-2 py-1 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-full text-xs font-medium"><XCircle className="w-3 h-3" /> Not Approved</span>
       default: return <span className="inline-flex items-center gap-1 px-2 py-1 bg-lsc-cream text-lsc-rose rounded-full text-xs font-medium"><Clock className="w-3 h-3" /> Waiting</span>
     }
   }
@@ -317,8 +317,8 @@ export default function ReadToReducePage(): React.ReactElement {
 
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-lsc-dark/20 rounded-xl p-4 text-center border border-orange-100 dark:border-orange-800">
-            <div className="flex items-center justify-center gap-1 mb-1"><Flame className="w-5 h-5 text-orange-500" /><span className="text-2xl font-bold text-orange-600">{stats.streak}</span></div>
+          <div className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-lsc-dark/20 rounded-xl p-4 text-center border border-status-warning-100 dark:border-status-warning-800">
+            <div className="flex items-center justify-center gap-1 mb-1"><Flame className="w-5 h-5 text-status-warning-500" /><span className="text-2xl font-bold text-status-warning-600">{stats.streak}</span></div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Day Streak</p>
           </div>
           <div className="bg-gradient-to-br from-purple-50 to-lsc-rose/10 dark:from-purple-900/20 dark:to-lsc-rose/20 rounded-xl p-4 text-center border border-purple-100 dark:border-purple-800">

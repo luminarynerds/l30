@@ -62,7 +62,7 @@ export function CreateDeliveryModalFull({
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Patron <span className="text-red-500">*</span>
+                Patron <span className="text-status-danger-500">*</span>
               </label>
               <select
                 value={enrollmentId ?? ''}
@@ -78,7 +78,7 @@ export function CreateDeliveryModalFull({
 
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Delivery Date <span className="text-red-500">*</span>
+                Delivery Date <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="date"

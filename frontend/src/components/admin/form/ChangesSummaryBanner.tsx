@@ -30,7 +30,7 @@ export function ChangesSummaryBanner({
         {entries.map(([key, { before, after }]) => (
           <div key={key} className="flex items-center gap-2 font-mono text-xs flex-wrap">
             <span className="font-semibold">{fieldLabels?.[key] ?? key}:</span>
-            <span className="text-red-700 dark:text-red-300">{before}</span>
+            <span className="text-status-danger-700 dark:text-status-danger-300">{before}</span>
             <span aria-hidden="true">→</span>
             <span className="text-green-700 dark:text-green-300">{after}</span>
           </div>

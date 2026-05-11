@@ -357,7 +357,7 @@ export default function StaffBlogPage(): React.ReactElement {
           </button>
           <button
             onClick={() => setBulkDeleteConfirm(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl bg-red-500 text-white hover:bg-red-600 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl bg-status-danger-500 text-white hover:bg-status-danger-600 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             Delete selected
@@ -505,7 +505,7 @@ export default function StaffBlogPage(): React.ReactElement {
                       )}
                       <button
                         onClick={() => setDeleteConfirm(post)}
-                        className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-red-500"
+                        className="p-1.5 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors text-status-danger-500"
                         aria-label={`Delete ${post.title}`}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -570,7 +570,7 @@ export default function StaffBlogPage(): React.ReactElement {
               </button>
               <button
                 onClick={handleDelete}
-                className="px-4 py-2 text-sm rounded-xl bg-red-500 text-white hover:bg-red-600"
+                className="px-4 py-2 text-sm rounded-xl bg-status-danger-500 text-white hover:bg-status-danger-600"
               >
                 Delete
               </button>
@@ -595,7 +595,7 @@ export default function StaffBlogPage(): React.ReactElement {
               </button>
               <button
                 onClick={handleBulkDelete}
-                className="px-4 py-2 text-sm rounded-xl bg-red-500 text-white hover:bg-red-600"
+                className="px-4 py-2 text-sm rounded-xl bg-status-danger-500 text-white hover:bg-status-danger-600"
               >
                 Delete all
               </button>

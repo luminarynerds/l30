@@ -38,13 +38,13 @@ const channelConfig: Record<
   },
   checkouts: {
     icon: Clock,
-    colorClass: 'text-orange-600 dark:text-orange-400',
-    bgClass: 'bg-orange-100 dark:bg-orange-900/30',
+    colorClass: 'text-status-warning-600 dark:text-status-warning-400',
+    bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
   },
   fines: {
     icon: DollarSign,
-    colorClass: 'text-red-600 dark:text-red-400',
-    bgClass: 'bg-red-100 dark:bg-red-900/30',
+    colorClass: 'text-status-danger-600 dark:text-status-danger-400',
+    bgClass: 'bg-status-danger-100 dark:bg-status-danger-900/30',
   },
   programs: {
     icon: Award,
@@ -259,7 +259,7 @@ export default function NotificationCenter({
         >
           <Bell aria-hidden="true" className="h-5 w-5" />
           {unreadCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
+            <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-status-danger-500 text-xs font-bold text-white">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}

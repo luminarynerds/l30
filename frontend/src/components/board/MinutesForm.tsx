@@ -174,7 +174,7 @@ export default function MinutesForm({
             {!minutes && (
               <div>
                 <label htmlFor="minutes-meeting-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Meeting <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                  Meeting <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <select
                   ref={firstInputRef}
@@ -188,7 +188,7 @@ export default function MinutesForm({
                   aria-describedby={errors.meeting_id ? 'meeting-id-error' : undefined}
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.meeting_id
-                      ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                      ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                       : 'border-lsc-border dark:border-earth-700'
                   } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
                 >
@@ -200,7 +200,7 @@ export default function MinutesForm({
                   ))}
                 </select>
                 {errors.meeting_id && (
-                  <p id="meeting-id-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.meeting_id}</p>
+                  <p id="meeting-id-error" role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.meeting_id}</p>
                 )}
               </div>
             )}

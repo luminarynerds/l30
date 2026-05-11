@@ -22,7 +22,7 @@ export function FormError({ id, error, className = '' }: FormErrorProps): React.
       id={id}
       role="alert"
       aria-live="polite"
-      className={`mt-2 flex items-start gap-2 text-sm text-red-600 dark:text-red-400 ${className}`}
+      className={`mt-2 flex items-start gap-2 text-sm text-status-danger-600 dark:text-status-danger-400 ${className}`}
     >
       <AlertCircle
         className="w-4 h-4 flex-shrink-0 mt-0.5"

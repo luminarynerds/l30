@@ -45,7 +45,7 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
     generated: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
     emailed: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
     draft: "bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300",
-    revoked: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+    revoked: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300",
   }
 
   return (

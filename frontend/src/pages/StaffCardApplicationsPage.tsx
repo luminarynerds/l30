@@ -22,10 +22,10 @@ import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 function StatusBadge({ status }: { status: CardApplicationStatus }) {
   const styles = {
-    pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    denied: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   }
 
   const labels = {
@@ -194,10 +194,10 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       {/* Stats */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatCard title="Pending" value={stats.total_pending} icon={Clock} color="bg-yellow-500" />
+          <StatCard title="Pending" value={stats.total_pending} icon={Clock} color="bg-status-warning-500" />
           <StatCard title="Under Review" value={stats.total_under_review} icon={Eye} color="bg-earth-500" />
           <StatCard title="Approved" value={stats.total_approved} icon={CheckCircle} color="bg-green-500" />
-          <StatCard title="Denied" value={stats.total_denied} icon={XCircle} color="bg-red-500" />
+          <StatCard title="Denied" value={stats.total_denied} icon={XCircle} color="bg-status-danger-500" />
         </div>
       )}
 
@@ -245,9 +245,9 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
 
       {/* Error */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
-          <p className="text-red-700 dark:text-red-400">{error}</p>
+        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-center gap-3">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
+          <p className="text-status-danger-700 dark:text-status-danger-400">{error}</p>
         </div>
       )}
 
@@ -466,8 +466,8 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                   </div>
 
                   {reviewError && (
-                    <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                      <p className="text-sm text-red-700 dark:text-red-400">{reviewError}</p>
+                    <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+                      <p className="text-sm text-status-danger-700 dark:text-status-danger-400">{reviewError}</p>
                     </div>
                   )}
 
@@ -493,7 +493,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                     <button
                       onClick={() => handleReview('denied')}
                       disabled={isReviewing}
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white rounded-lg transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-status-danger-500 hover:bg-status-danger-600 disabled:bg-status-danger-300 text-white rounded-lg transition-colors"
                     >
                       <XCircle className="w-4 h-4" />
                       Deny

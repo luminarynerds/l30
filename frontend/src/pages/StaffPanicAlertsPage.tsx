@@ -52,7 +52,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
     return (
       <div className="min-h-screen flex items-center justify-center bg-cream-50 dark:bg-earth-900">
         <div className="text-center">
-          <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+          <AlertTriangle className="w-12 h-12 text-status-danger-500 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff-Only Area</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPanicAlerts.youDoNotHavePermission')}</p>
         </div>
@@ -128,7 +128,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <Bell className="w-8 h-8 text-red-600" />
+              <Bell className="w-8 h-8 text-status-danger-600" />
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Panic Alerts Management
               </h1>
@@ -158,11 +158,11 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Active Alerts</p>
-                <p className="text-3xl font-bold text-red-600">
+                <p className="text-3xl font-bold text-status-danger-600">
                   {activeAlerts.length}
                 </p>
               </div>
-              <AlertCircle className="w-10 h-10 text-red-500 opacity-20" />
+              <AlertCircle className="w-10 h-10 text-status-danger-500 opacity-20" />
             </div>
           </div>
 
@@ -236,7 +236,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                       {/* Status Badge */}
                       <div className="mt-1" aria-hidden="true">
                         {alert.status === 'active' && (
-                          <div className="w-3 h-3 rounded-full bg-red-500 motion-safe:animate-pulse" />
+                          <div className="w-3 h-3 rounded-full bg-status-danger-500 motion-safe:animate-pulse" />
                         )}
                         {alert.status === 'acknowledged' && (
                           <div className="w-3 h-3 rounded-full bg-amber-500" />
@@ -251,7 +251,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                           </h3>
                           <span className={`px-2 py-1 text-xs font-semibold rounded-full capitalize ${
                             alert.status === "active"
-                              ? "bg-red-200 text-red-800 dark:bg-red-900/40 dark:text-red-300"
+                              ? "bg-status-danger-200 text-status-danger-800 dark:bg-status-danger-900/40 dark:text-status-danger-300"
                               : "bg-amber-200 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
                           }`}>
                             {alert.status}

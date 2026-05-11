@@ -49,7 +49,7 @@ export function CreateRequestModal({
         <div className="p-4 space-y-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Requesting Agency <span className="text-red-500">*</span>
+              Requesting Agency <span className="text-status-danger-500">*</span>
             </label>
             <input
               type="text"
@@ -62,7 +62,7 @@ export function CreateRequestModal({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Date Received <span className="text-red-500">*</span>
+                Date Received <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="date"
@@ -90,7 +90,7 @@ export function CreateRequestModal({
           </div>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Data Requested <span className="text-red-500">*</span>
+              Data Requested <span className="text-status-danger-500">*</span>
             </label>
             <textarea
               value={newRequest.data_requested}

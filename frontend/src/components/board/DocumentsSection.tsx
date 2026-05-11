@@ -341,9 +341,9 @@ export default function DocumentsSection({
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg flex gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-900/50 rounded-lg flex gap-3">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</p>
         </div>
       )}
 
@@ -461,10 +461,10 @@ export default function DocumentsSection({
                         {isAdmin && (
                           <button
                             onClick={() => setDeleteConfirm({ id: doc.id, title: doc.title })}
-                            className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors"
                             aria-label={`Delete ${doc.title}`}
                           >
-                            <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+                            <Trash2 className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
                           </button>
                         )}
                       </div>
@@ -647,11 +647,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               onChange={handleChange}
               disabled={loading}
               className={`w-full px-4 py-2 rounded-lg border ${
-                errors.title ? 'border-red-500' : 'border-lsc-border dark:border-earth-700'
+                errors.title ? 'border-status-danger-500' : 'border-lsc-border dark:border-earth-700'
               } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
               placeholder={t('placeholder.board.documentTitle')}
             />
-            {errors.title && <p className="text-sm text-red-600 mt-1">{errors.title}</p>}
+            {errors.title && <p className="text-sm text-status-danger-600 mt-1">{errors.title}</p>}
           </div>
 
           <div>
@@ -682,11 +682,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               onChange={handleChange}
               disabled={loading}
               className={`w-full px-4 py-2 rounded-lg border ${
-                errors.filename ? 'border-red-500' : 'border-lsc-border dark:border-earth-700'
+                errors.filename ? 'border-status-danger-500' : 'border-lsc-border dark:border-earth-700'
               } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
               placeholder={t('placeholder.board.documentpdf')}
             />
-            {errors.filename && <p className="text-sm text-red-600 mt-1">{errors.filename}</p>}
+            {errors.filename && <p className="text-sm text-status-danger-600 mt-1">{errors.filename}</p>}
           </div>
 
           <div>
@@ -701,11 +701,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               onChange={handleChange}
               disabled={loading}
               className={`w-full px-4 py-2 rounded-lg border ${
-                errors.file_path ? 'border-red-500' : 'border-lsc-border dark:border-earth-700'
+                errors.file_path ? 'border-status-danger-500' : 'border-lsc-border dark:border-earth-700'
               } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
               placeholder={t('placeholder.board.documentsboard2026documentpdfOrHttps')}
             />
-            {errors.file_path && <p className="text-sm text-red-600 mt-1">{errors.file_path}</p>}
+            {errors.file_path && <p className="text-sm text-status-danger-600 mt-1">{errors.file_path}</p>}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

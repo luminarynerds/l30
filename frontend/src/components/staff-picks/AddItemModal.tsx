@@ -98,7 +98,7 @@ export function AddItemModal({
                 </div>
                 <button
                   onClick={onClearItem}
-                  className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600"
+                  className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600"
                 >
                   <X className="w-4 h-4" />
                 </button>

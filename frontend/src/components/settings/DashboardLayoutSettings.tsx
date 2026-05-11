@@ -90,7 +90,7 @@ export function DashboardLayoutSettings() {
           <button
             type="button"
             onClick={() => setDraft([])}
-            className="px-3 py-2 text-sm rounded border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20"
+            className="px-3 py-2 text-sm rounded border border-status-danger-300 dark:border-status-danger-700 text-status-danger-700 dark:text-status-danger-300 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20"
           >
             Clear layout
           </button>
@@ -168,7 +168,7 @@ export function DashboardLayoutSettings() {
                 </div>
                 <button
                   onClick={() => handleRemoveWidget(widget.id)}
-                  className="ml-4 px-3 py-1 text-sm bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-100 rounded hover:bg-red-200 dark:hover:bg-red-800 transition-colors"
+                  className="ml-4 px-3 py-1 text-sm bg-status-danger-100 dark:bg-status-danger-900 text-status-danger-700 dark:text-status-danger-100 rounded hover:bg-status-danger-200 dark:hover:bg-status-danger-800 transition-colors"
                 >
                   Remove
                 </button>

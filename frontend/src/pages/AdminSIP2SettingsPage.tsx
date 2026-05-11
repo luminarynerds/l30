@@ -176,7 +176,7 @@ export default function AdminSIP2SettingsPage() {
             <div className="flex items-center gap-2">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  config.sip2_enabled ? 'bg-green-500' : 'bg-red-500'
+                  config.sip2_enabled ? 'bg-green-500' : 'bg-status-danger-500'
                 }`}
                 aria-hidden="true"
               />

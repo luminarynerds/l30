@@ -85,7 +85,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
               key={checkout.id}
               className={`p-4 rounded-xl border-2 ${
                 isOverdue(checkout.due_date)
-                  ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
+                  ? 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/20'
                   : 'border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800'
               }`}
             >
@@ -107,7 +107,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
                     <div
                       className={`flex items-center gap-1 ${
                         isOverdue(checkout.due_date)
-                          ? 'text-red-600 font-semibold'
+                          ? 'text-status-danger-600 font-semibold'
                           : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                     >

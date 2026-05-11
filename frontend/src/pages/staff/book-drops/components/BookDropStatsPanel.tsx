@@ -94,7 +94,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
                 <AlertCircle className="w-4 h-4" />
                 <span className="text-xs uppercase">Exceptions</span>
               </div>
-              <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+              <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
                 {summary.exceptions_total.toLocaleString()}
               </p>
             </div>

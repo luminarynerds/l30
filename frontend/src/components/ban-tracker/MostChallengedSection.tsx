@@ -29,7 +29,7 @@ export function MostChallengedSection({
     <section aria-labelledby="most-challenged-heading">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
         <div className="flex items-center gap-2 mb-5">
-          <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
+          <Flame className="w-5 h-5 text-status-danger-500 dark:text-status-danger-400" aria-hidden="true" />
           <h2
             id="most-challenged-heading"
             className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
@@ -68,7 +68,7 @@ export function MostChallengedSection({
 
                 {/* Stats */}
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300">
                     <Hash className="w-3 h-3" aria-hidden="true" />
                     {book.report_count} {book.report_count === 1 ? 'report' : 'reports'}
                   </span>

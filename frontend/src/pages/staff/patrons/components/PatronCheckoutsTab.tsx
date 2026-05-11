@@ -54,8 +54,8 @@ const statusConfig: Record<DueStatus, {
   overdue: {
     label: "Overdue",
     icon: AlertCircle,
-    dotClass: "bg-red-500",
-    badgeClass: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+    dotClass: "bg-status-danger-500",
+    badgeClass: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300",
   },
   "due-soon": {
     label: "Due Soon",
@@ -111,8 +111,8 @@ export function PatronCheckoutsTab({ checkouts, onRenew, onCheckIn }: PatronChec
           {checkouts.length} item{checkouts.length !== 1 ? "s" : ""} checked out
         </span>
         {overdueCount > 0 && (
-          <span className="flex items-center gap-1 text-red-600 dark:text-red-400">
-            <span className="w-2 h-2 rounded-full bg-red-500 inline-block" aria-hidden="true" />
+          <span className="flex items-center gap-1 text-status-danger-600 dark:text-status-danger-400">
+            <span className="w-2 h-2 rounded-full bg-status-danger-500 inline-block" aria-hidden="true" />
             {overdueCount} overdue
           </span>
         )}
@@ -177,7 +177,7 @@ export function PatronCheckoutsTab({ checkouts, onRenew, onCheckIn }: PatronChec
                     {config.label}
                   </span>
                   {dueStatus === "overdue" && (
-                    <span className="text-xs text-red-500 dark:text-red-400 font-medium">
+                    <span className="text-xs text-status-danger-500 dark:text-status-danger-400 font-medium">
                       {getDaysOverdue(checkout.due_date)} day{getDaysOverdue(checkout.due_date) !== 1 ? "s" : ""} overdue
                     </span>
                   )}

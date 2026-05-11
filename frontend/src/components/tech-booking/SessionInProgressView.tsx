@@ -139,7 +139,7 @@ export function SessionInProgressView({
 
         {/* Time Warnings */}
         {elapsed > (totalMinutes * 60 * 0.8) && (
-          <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-500 dark:border-yellow-700 rounded text-sm text-yellow-900 dark:text-yellow-100">
+          <div className="p-3 bg-status-warning-100 dark:bg-status-warning-900/30 border border-status-warning-500 dark:border-status-warning-700 rounded text-sm text-status-warning-900 dark:text-status-warning-100">
             <Clock className="w-4 h-4 inline mr-2" />
             Session ending soon. Remember to save your notes!
           </div>

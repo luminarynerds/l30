@@ -180,7 +180,7 @@ function TransactionForm({
               onClick={() => setDirection("outflow")}
               className={`flex-1 py-2 rounded text-sm font-medium transition ${
                 direction === "outflow"
-                  ? "bg-red-600 text-white"
+                  ? "bg-status-danger-600 text-white"
                   : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
               }`}
             >
@@ -587,10 +587,10 @@ export default function CashDrawerPage() {
                     </div>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
-                    <div className="text-xs font-medium text-red-600 dark:text-red-400 uppercase tracking-wider flex items-center gap-1">
+                    <div className="text-xs font-medium text-status-danger-600 dark:text-status-danger-400 uppercase tracking-wider flex items-center gap-1">
                       <ArrowDownCircle size={12} /> Outflows
                     </div>
-                    <div className="text-xl font-bold text-red-700 dark:text-red-400 mt-1">
+                    <div className="text-xl font-bold text-status-danger-700 dark:text-status-danger-400 mt-1">
                       ${num(summary?.total_outflows).toFixed(2)}
                     </div>
                   </div>
@@ -638,7 +638,7 @@ export default function CashDrawerPage() {
                         className={`px-3 py-1.5 rounded text-xs font-medium transition ${
                           dir === "inflow"
                             ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200"
-                            : "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 hover:bg-red-200"
+                            : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300 hover:bg-status-danger-200"
                         }`}
                       >
                         {dir === "inflow" ? "+" : "-"} {CATEGORY_LABELS[cat]}
@@ -675,7 +675,7 @@ export default function CashDrawerPage() {
                           {txn.direction === "inflow" ? (
                             <ArrowUpCircle size={16} className="text-green-600" />
                           ) : (
-                            <ArrowDownCircle size={16} className="text-red-600" />
+                            <ArrowDownCircle size={16} className="text-status-danger-600" />
                           )}
                           <div>
                             <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -691,7 +691,7 @@ export default function CashDrawerPage() {
                             className={`font-mono font-semibold text-sm ${
                               txn.direction === "inflow"
                                 ? "text-green-700 dark:text-green-400"
-                                : "text-red-700 dark:text-red-400"
+                                : "text-status-danger-700 dark:text-status-danger-400"
                             }`}
                           >
                             {txn.direction === "inflow" ? "+" : "-"}$
@@ -705,7 +705,7 @@ export default function CashDrawerPage() {
                                   txnId: txn.id,
                                 })
                               }
-                              className="text-earth-600 hover:text-red-600 transition"
+                              className="text-earth-600 hover:text-status-danger-600 transition"
                               title="Void transaction"
                             >
                               <X size={14} />
@@ -784,7 +784,7 @@ export default function CashDrawerPage() {
                         className={`p-3 rounded text-sm font-medium ${
                           Math.abs(parseFloat(countedTotal) - (currentBalance ?? 0)) <= num(selectedDrawer?.discrepancy_threshold || 5)
                             ? "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300"
-                            : "bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300"
+                            : "bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300"
                         }`}
                       >
                         Discrepancy: $
@@ -810,7 +810,7 @@ export default function CashDrawerPage() {
                     <button
                       onClick={() => closeMutation.mutate()}
                       disabled={!countedTotal || parseFloat(countedTotal) < 0 || closeMutation.isPending}
-                      className="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 disabled:opacity-50 transition"
+                      className="w-full bg-status-danger-600 text-white py-3 rounded-lg font-semibold hover:bg-status-danger-700 disabled:opacity-50 transition"
                     >
                       {closeMutation.isPending ? "Closing..." : "Close Session"}
                     </button>
@@ -861,7 +861,7 @@ export default function CashDrawerPage() {
                         <span
                           className={`font-mono font-medium ${
                             s.discrepancy && num(s.discrepancy) !== 0
-                              ? "text-red-600 dark:text-red-400"
+                              ? "text-status-danger-600 dark:text-status-danger-400"
                               : "text-green-600 dark:text-green-400"
                           }`}
                         >

@@ -70,7 +70,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-lg">
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400 text-sm px-4 py-3 rounded-lg">
               {error}
             </div>
           )}
@@ -115,7 +115,7 @@ export function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
               {form.tags?.map(t => (
                 <span key={t} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {t}
-                  <button type="button" onClick={() => setForm(p => ({ ...p, ...(p.tags ? { tags: p.tags.filter(x => x !== t) } : {}) }))} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
+                  <button type="button" onClick={() => setForm(p => ({ ...p, ...(p.tags ? { tags: p.tags.filter(x => x !== t) } : {}) }))} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-danger-600" aria-label={`Remove tag: ${t}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>

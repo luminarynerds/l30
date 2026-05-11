@@ -194,7 +194,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                         {meeting.completed_at ? (
                           <CheckCircle2 className="w-5 h-5 text-green-600" />
                         ) : (
-                          <Clock className="w-5 h-5 text-orange-600" />
+                          <Clock className="w-5 h-5 text-status-warning-600" />
                         )}
                       </div>
                     </div>
@@ -226,7 +226,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                     {item.status === 'completed' ? (
                       <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
                     ) : (
-                      <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0" />
+                      <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                     )}
                     <div className="flex-1">
                       <p className="font-medium">{item.title}</p>

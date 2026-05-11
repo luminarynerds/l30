@@ -57,7 +57,7 @@ export function OverviewTab({
         </div>
         <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-500/10 rounded-lg"><AlertTriangle className="w-5 h-5 text-red-500" /></div>
+            <div className="p-2 bg-status-danger-500/10 rounded-lg"><AlertTriangle className="w-5 h-5 text-status-danger-500" /></div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{securityAlerts.length}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Test Alerts</p>
@@ -87,18 +87,18 @@ export function OverviewTab({
             onClick={onGoToSecurity}
             className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
           >
-            <AlertTriangle className="w-5 h-5 text-red-500" />
+            <AlertTriangle className="w-5 h-5 text-status-danger-500" />
             <span className="font-medium text-lsc-dark dark:text-lsc-cream">Test Security Alert</span>
           </button>
         </div>
       </div>
 
-      <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5" />
+          <AlertTriangle className="w-5 h-5 text-status-warning-600 mt-0.5" />
           <div>
-            <p className="font-semibold text-yellow-800 dark:text-yellow-300">Development/Testing Only</p>
-            <p className="text-sm text-yellow-700 dark:text-yellow-400 mt-1">
+            <p className="font-semibold text-status-warning-800 dark:text-status-warning-300">Development/Testing Only</p>
+            <p className="text-sm text-status-warning-700 dark:text-status-warning-400 mt-1">
               The RFID simulator is only available in development and testing environments. It allows you to test RFID workflows without physical hardware.
             </p>
           </div>

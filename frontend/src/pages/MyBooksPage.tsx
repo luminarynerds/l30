@@ -222,7 +222,7 @@ function BookCard({
           {days !== null && (
             <span className={clsx(
               'flex items-center gap-1 text-xs',
-              overdue ? 'text-red-600 dark:text-red-400 font-medium'
+              overdue ? 'text-status-danger-600 dark:text-status-danger-400 font-medium'
                 : urgent ? 'text-amber-600 dark:text-amber-400 font-medium'
                 : 'text-earth-600 dark:text-earth-400'
             )}>

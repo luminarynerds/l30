@@ -36,7 +36,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
             key={result.id || idx}
             className={`p-4 flex items-center justify-between ${
               result.status === "exception" || result.status === "not_found"
-                ? "bg-red-50/50 dark:bg-red-900/10"
+                ? "bg-status-danger-50/50 dark:bg-status-danger-900/10"
                 : result.status === "hold_triggered"
                 ? "bg-earth-50/50 dark:bg-earth-800/10"
                 : result.status === "transit"
@@ -53,7 +53,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                     ? "bg-earth-100 dark:bg-earth-800/30"
                     : result.status === "transit"
                     ? "bg-purple-100 dark:bg-purple-900/30"
-                    : "bg-red-100 dark:bg-red-900/30"
+                    : "bg-status-danger-100 dark:bg-status-danger-900/30"
                 }`}
               >
                 {result.status === "success" ? (
@@ -63,7 +63,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                 ) : result.status === "transit" ? (
                   <ArrowRight className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                  <XCircle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" />
                 )}
               </div>
               <div>
@@ -85,7 +85,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                     ? "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light"
                     : result.status === "transit"
                     ? "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400"
-                    : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+                    : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
                 }`}
               >
                 {getResultStatusLabel(result.status)}
@@ -101,7 +101,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                 </p>
               )}
               {result.exception_message && (
-                <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-1">
                   {result.exception_message}
                 </p>
               )}

@@ -224,7 +224,7 @@ export default function AuthorUpdateCard({
 
       {/* Draft / rejection info */}
       {update.is_draft && (
-        <span className="inline-block text-xs px-2 py-1 rounded bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200">
+        <span className="inline-block text-xs px-2 py-1 rounded bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200">
           Draft
         </span>
       )}
@@ -234,7 +234,7 @@ export default function AuthorUpdateCard({
         </span>
       )}
       {update.rejection_note && (
-        <div className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded p-2">
+        <div className="text-xs text-status-danger-600 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20 rounded p-2">
           Rejected: {update.rejection_note}
         </div>
       )}
@@ -253,8 +253,8 @@ export default function AuthorUpdateCard({
           className={clsx(
             'flex items-center gap-1.5 text-sm transition-colors',
             reacted
-              ? 'text-red-500'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-500'
+              ? 'text-status-danger-500'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-danger-500'
           )}
           aria-label={reacted ? 'Remove reaction' : 'React with heart'}
         >

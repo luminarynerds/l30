@@ -197,12 +197,12 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             <div className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">{statistics?.total_items || 0}</div>
           </div>
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-yellow-200 dark:border-yellow-800 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-warning-200 dark:border-status-warning-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200">Pending</h3>
-              <AlertCircle className="w-5 h-5 text-yellow-600" />
+              <h3 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-200">Pending</h3>
+              <AlertCircle className="w-5 h-5 text-status-warning-600" />
             </div>
-            <div className="text-3xl font-bold text-yellow-600">{statusCounts.pending}</div>
+            <div className="text-3xl font-bold text-status-warning-600">{statusCounts.pending}</div>
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
@@ -213,12 +213,12 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             <div className="text-3xl font-bold text-green-600">{statusCounts.synced}</div>
           </div>
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-red-200 dark:border-red-800 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-danger-200 dark:border-status-danger-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-serif font-semibold text-red-900 dark:text-red-200">Failed</h3>
-              <XCircle className="w-5 h-5 text-red-600" />
+              <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-200">Failed</h3>
+              <XCircle className="w-5 h-5 text-status-danger-600" />
             </div>
-            <div className="text-3xl font-bold text-red-600">{statusCounts.failed}</div>
+            <div className="text-3xl font-bold text-status-danger-600">{statusCounts.failed}</div>
           </div>
         </div>
 
@@ -318,10 +318,10 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                   key={item.id}
                   className={`p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors ${
                     item.status === "pending"
-                      ? "border-l-4 border-yellow-400"
+                      ? "border-l-4 border-status-warning-400"
                       : item.status === "synced"
                         ? "border-l-4 border-green-400"
-                        : "border-l-4 border-red-400"
+                        : "border-l-4 border-status-danger-400"
                   }`}
                 >
                   <div
@@ -331,12 +331,12 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3 flex-1">
                         {item.status === "pending" && (
-                          <AlertCircle className="w-5 h-5 text-yellow-600" />
+                          <AlertCircle className="w-5 h-5 text-status-warning-600" />
                         )}
                         {item.status === "synced" && (
                           <CheckCircle2 className="w-5 h-5 text-green-600" />
                         )}
-                        {item.status === "failed" && <XCircle className="w-5 h-5 text-red-600" />}
+                        {item.status === "failed" && <XCircle className="w-5 h-5 text-status-danger-600" />}
                         {item.status === "processing" && (
                           <Loader2 className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-spin" />
                         )}
@@ -395,9 +395,9 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                       </div>
 
                       {item.last_error && (
-                        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-3">
-                          <label className="font-semibold text-red-900 dark:text-red-200">Last Error:</label>
-                          <p className="text-sm text-red-800 dark:text-red-300 mt-1 font-mono break-all">
+                        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded p-3">
+                          <label className="font-semibold text-status-danger-900 dark:text-status-danger-200">Last Error:</label>
+                          <p className="text-sm text-status-danger-800 dark:text-status-danger-300 mt-1 font-mono break-all">
                             {item.last_error}
                           </p>
                         </div>

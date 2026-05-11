@@ -117,7 +117,7 @@ export default function SavedEventsSection({
                 </h3>
                 <button
                   onClick={() => pastEvents.forEach(e => onToggleBookmark(e.id))}
-                  className="flex items-center gap-1 text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
+                  className="flex items-center gap-1 text-xs text-status-danger-600 dark:text-status-danger-400 hover:text-status-danger-700 dark:hover:text-status-danger-300"
                 >
                   <Trash2 aria-hidden="true" className="w-3 h-3" />
                   Clear past
@@ -143,7 +143,7 @@ export default function SavedEventsSection({
                     </div>
                     <button
                       onClick={() => onToggleBookmark(event.id)}
-                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400 transition-colors"
                       aria-label={`Remove ${event.title} from saved`}
                     >
                       <Trash2 aria-hidden="true" className="w-4 h-4" />

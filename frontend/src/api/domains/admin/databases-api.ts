@@ -529,8 +529,8 @@ export function getCategoryDisplayName(category: DatabaseCategory): string {
 export function getStatusColor(status: SubscriptionStatus): string {
   const colors: Record<SubscriptionStatus, string> = {
     active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-    expiring_soon: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-    expired: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+    expiring_soon: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900 dark:text-status-warning-200',
+    expired: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900 dark:text-status-danger-200',
     cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-200',
     pending: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-rose-light/80',
     trial: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',

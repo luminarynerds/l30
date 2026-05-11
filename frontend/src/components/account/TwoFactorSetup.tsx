@@ -166,13 +166,13 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
         <button
           type="button"
           onClick={() => setStep('disabling')}
-          className="mt-4 text-sm text-red-600 dark:text-red-400 hover:underline"
+          className="mt-4 text-sm text-status-danger-600 dark:text-status-danger-400 hover:underline"
         >
           {simplifiedView ? 'Disable extra login security' : t('accountSecurity.twoFactor.disable')}
         </button>
 
         {error && (
-          <p className="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>
+          <p className="mt-2 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">{error}</p>
         )}
       </div>
     )
@@ -221,13 +221,13 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             />
           </div>
           {error && (
-            <p className="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>
+            <p className="text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">{error}</p>
           )}
           <div className="flex gap-3">
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50 flex items-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {t('accountSecurity.twoFactor.disable2FA')}
@@ -343,7 +343,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             />
           </div>
           {error && (
-            <p className="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>
+            <p className="text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">{error}</p>
           )}
           <div className="flex gap-3">
             <button
@@ -413,7 +413,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
         </div>
       </div>
       {error && (
-        <p className="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>
+        <p className="mt-2 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">{error}</p>
       )}
     </div>
   )

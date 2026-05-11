@@ -101,7 +101,7 @@ export default function PrintJobDetailPanel({
 
       {/* Error Alert */}
       {error && (
-        <div className="bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-300 px-4 py-3 rounded mb-4">
+        <div className="bg-status-danger-100 dark:bg-status-danger-900/30 border border-status-danger-400 text-status-danger-700 dark:text-status-danger-300 px-4 py-3 rounded mb-4">
           {error}
         </div>
       )}
@@ -196,7 +196,7 @@ export default function PrintJobDetailPanel({
         )}
 
         {isFailed && (
-          <div className="w-full px-6 py-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-lg text-center font-semibold">
+          <div className="w-full px-6 py-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 text-status-danger-700 dark:text-status-danger-300 rounded-lg text-center font-semibold">
             Job failed - contact staff
           </div>
         )}

@@ -6316,7 +6316,8 @@
     "tabs": {
       "allArticles": "Tous les articles",
       "faqs": "FAQ",
-      "readAlikes": "Lectures similaires"
+      "readAlikes": "Lectures similaires",
+      "troubleshooting": "Dépannage"
     },
     "entryType": {
       "faq": "FAQ",

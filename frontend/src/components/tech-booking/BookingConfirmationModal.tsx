@@ -131,7 +131,7 @@ Skill Level: ${booking.skill_level}
           </div>
 
           {/* Reminder Preference */}
-          <div className="flex items-center space-x-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+          <div className="flex items-center space-x-2 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg border border-status-warning-200 dark:border-status-warning-800">
             <Checkbox
               id="reminder"
               checked={wantReminder}

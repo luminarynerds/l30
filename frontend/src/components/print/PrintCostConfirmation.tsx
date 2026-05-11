@@ -69,7 +69,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
         <h2 id="print-cost-modal-title" className="text-2xl font-serif font-bold mb-4 text-lsc-dark dark:text-lsc-cream">Confirm Print Payment</h2>
 
         {error && (
-          <div className="bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-300 px-4 py-3 rounded mb-4">
+          <div className="bg-status-danger-100 dark:bg-status-danger-900/30 border border-status-danger-400 text-status-danger-700 dark:text-status-danger-300 px-4 py-3 rounded mb-4">
             {error}
           </div>
         )}

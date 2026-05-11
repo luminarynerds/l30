@@ -106,7 +106,7 @@ function MarketingRemindersTab() {
                   >
                     {reminder.completed && <Check className="w-3 h-3" />}
                   </button>
-                  <div aria-hidden="true" className={`w-2 h-2 rounded-full flex-shrink-0 ${isOverdue ? 'bg-red-500' : 'bg-amber-500'}`} />
+                  <div aria-hidden="true" className={`w-2 h-2 rounded-full flex-shrink-0 ${isOverdue ? 'bg-status-danger-500' : 'bg-amber-500'}`} />
                   <div className="flex-1 min-w-0">
                     <p className={`text-sm font-medium text-lsc-dark dark:text-lsc-cream ${reminder.completed ? 'line-through' : ''}`}>
                       {reminder.description}
@@ -132,7 +132,7 @@ function MarketingRemindersTab() {
                     reminder.completed
                       ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
                       : isOverdue
-                        ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
+                        ? 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200'
                         : 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
                   }`}>
                     {reminder.completed ? 'Done' : isOverdue ? 'Overdue' : 'Upcoming'}

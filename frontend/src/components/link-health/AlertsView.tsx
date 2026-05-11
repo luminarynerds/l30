@@ -51,7 +51,7 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
                     </span>
                     <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                       alert.status === "active"
-                        ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+                        ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
                         : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
                     }`}>
                       {alert.status}

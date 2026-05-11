@@ -106,7 +106,7 @@ const latencyColor = (ms: number | undefined): string => {
   if (ms === undefined) return 'text-lsc-dark/70 dark:text-lsc-cream/70'
   if (ms < 50) return 'text-green-600 dark:text-green-400'
   if (ms < 200) return 'text-amber-600 dark:text-amber-400'
-  return 'text-red-600 dark:text-red-400'
+  return 'text-status-danger-600 dark:text-status-danger-400'
 }
 
 function MetricRow({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
@@ -155,7 +155,7 @@ function DependencyCard({
         />
       )}
       {check.error && (
-        <div className="mt-2 p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-xs text-red-700 dark:text-red-300 break-all">
+        <div className="mt-2 p-2 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded text-xs text-status-danger-700 dark:text-status-danger-300 break-all">
           {check.error}
         </div>
       )}
@@ -274,13 +274,13 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
           </div>
 
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 flex gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4 flex gap-3">
+              <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-semibold text-red-900 dark:text-red-100">
+                <p className="font-semibold text-status-danger-900 dark:text-status-danger-100">
                   {t('admin.adminSystemHealth.failedToLoadHealthData')}
                 </p>
-                <p className="text-sm text-red-800 dark:text-red-200 mt-1">{error}</p>
+                <p className="text-sm text-status-danger-800 dark:text-status-danger-200 mt-1">{error}</p>
               </div>
             </div>
           )}
@@ -381,7 +381,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                       />
                     </div>
                     {data.checks.cache.error && (
-                      <div className="p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-xs text-red-700 dark:text-red-300">
+                      <div className="p-2 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded text-xs text-status-danger-700 dark:text-status-danger-300">
                         {data.checks.cache.error}
                       </div>
                     )}

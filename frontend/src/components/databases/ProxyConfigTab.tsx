@@ -89,7 +89,7 @@ export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabPr
                 </button>
                 <button
                   type="button"
-                  className="text-sm text-red-600 hover:text-red-700 dark:text-red-300"
+                  className="text-sm text-status-danger-600 hover:text-status-danger-700 dark:text-status-danger-300"
                 >
                   Delete
                 </button>

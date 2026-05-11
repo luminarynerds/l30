@@ -77,7 +77,7 @@ export function ComposeResponseModal({
 
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Your Response <span className="text-red-500">*</span>
+              Your Response <span className="text-status-danger-500">*</span>
             </label>
             <textarea
               value={content}
@@ -95,7 +95,7 @@ export function ComposeResponseModal({
               </span>
               <span className={clsx(
                 'text-xs',
-                content.length < 10 ? 'text-red-500' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                content.length < 10 ? 'text-status-danger-500' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
               )}>
                 {content.length}/2000
               </span>

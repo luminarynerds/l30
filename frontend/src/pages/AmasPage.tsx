@@ -66,7 +66,7 @@ function getStatusBadge(status: AmaSessionStatus) {
       return {
         label: 'Live Now',
         className:
-          'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800',
+          'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400 border border-status-danger-200 dark:border-status-danger-800',
         dot: true,
       }
     case 'upcoming':
@@ -114,7 +114,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
     <Link
       to={`/amas/${session.id}`}
       className={`group block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-all border border-lsc-border dark:border-earth-700 overflow-hidden ${
-        isLive ? 'ring-2 ring-red-400/50 dark:ring-red-500/40' : ''
+        isLive ? 'ring-2 ring-status-danger-400/50 dark:ring-status-danger-500/40' : ''
       }`}
       aria-label={`${session.title} with ${authorName} — ${badge.label}`}
     >
@@ -126,8 +126,8 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
           >
             {badge.dot && (
               <span className="relative flex h-2 w-2" aria-hidden="true">
-                <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
+                <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-status-danger-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-status-danger-500" />
               </span>
             )}
             {badge.label}
@@ -305,7 +305,7 @@ function AmasPageContent() {
               <Icon className="w-4 h-4" aria-hidden="true" />
               {label}
               {value === 'live' && liveCount > 0 && (
-                <span className="inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-500 text-white min-w-[18px] leading-none">
+                <span className="inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-status-danger-500 text-white min-w-[18px] leading-none">
                   {liveCount}
                 </span>
               )}
@@ -339,7 +339,7 @@ function AmasPageContent() {
           role="alert"
         >
           <AlertCircle
-            className="w-12 h-12 text-red-400 dark:text-red-500 mx-auto mb-4"
+            className="w-12 h-12 text-status-danger-400 dark:text-status-danger-500 mx-auto mb-4"
             aria-hidden="true"
           />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg mb-1">

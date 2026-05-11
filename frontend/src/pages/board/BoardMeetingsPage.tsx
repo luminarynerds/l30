@@ -224,12 +224,12 @@ export default function BoardMeetingsPage() {
   );
 
   const MeetingCard = ({ meeting }: { meeting: BoardMeeting }) => (
-    <div className={"bg-lsc-white dark:bg-earth-800 rounded-xl shadow " + (density === "compact" ? "p-4 " : density === "spacious" ? "p-8 " : "p-6 ") + (meeting.is_cancelled ? "bg-red-50/30 dark:bg-red-900/10 border border-red-200/50 dark:border-red-800/30" : "")}>
+    <div className={"bg-lsc-white dark:bg-earth-800 rounded-xl shadow " + (density === "compact" ? "p-4 " : density === "spacious" ? "p-8 " : "p-6 ") + (meeting.is_cancelled ? "bg-status-danger-50/30 dark:bg-status-danger-900/10 border border-status-danger-200/50 dark:border-status-danger-800/30" : "")}>
       <div className="pb-2">
         <div className="flex justify-between items-start">
           <h3 className={"font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream" + (meeting.is_cancelled ? " line-through decoration-red-400/60" : "")}>{meeting.title}</h3>
           {meeting.is_cancelled && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300" aria-label="Status: Cancelled">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300" aria-label="Status: Cancelled">
               <XCircle className="h-3 w-3" aria-hidden="true" />
               Cancelled
             </span>

@@ -44,8 +44,8 @@ interface PayrollExport {
 const statusBadgeClass: Record<string, string> = {
   exported: 'bg-lsc-green text-white',
   confirmed: 'bg-blue-500 text-white',
-  pending: 'bg-yellow-500 text-white',
-  error: 'bg-red-600 text-white',
+  pending: 'bg-status-warning-500 text-white',
+  error: 'bg-status-danger-600 text-white',
 }
 
 export default function FairSchedulingPayrollPage(): React.ReactElement {
@@ -268,9 +268,9 @@ export default function FairSchedulingPayrollPage(): React.ReactElement {
 
         {/* Approve Confirmation Dialog */}
         {showApproveConfirm && (
-          <div className="rounded-xl p-6 bg-lsc-white dark:bg-earth-800 border-2 border-red-400 dark:border-red-600">
+          <div className="rounded-xl p-6 bg-lsc-white dark:bg-earth-800 border-2 border-status-danger-400 dark:border-status-danger-600">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+              <AlertTriangle className="h-5 w-5 text-status-danger-600 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                   Confirm Payroll Approval
@@ -282,7 +282,7 @@ export default function FairSchedulingPayrollPage(): React.ReactElement {
                 <div className="flex gap-3 mt-4">
                   <button
                     onClick={handleApprove}
-                    className="bg-red-600 hover:bg-red-700 text-white rounded-lg px-4 py-2 text-sm"
+                    className="bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg px-4 py-2 text-sm"
                   >
                     Yes, Approve
                   </button>
@@ -422,7 +422,7 @@ export default function FairSchedulingPayrollPage(): React.ReactElement {
                 </p>
               )}
               {exportResult.error_message && (
-                <p className="text-xs text-red-600 mt-2 flex items-center gap-1">
+                <p className="text-xs text-status-danger-600 mt-2 flex items-center gap-1">
                   <AlertTriangle className="h-3 w-3" />
                   {exportResult.error_message}
                 </p>

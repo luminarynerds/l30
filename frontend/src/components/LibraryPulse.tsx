@@ -109,9 +109,9 @@ export default function LibraryPulse({
           <Link
             key={announcement.id}
             to="/announcements"
-            className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 motion-safe:transition-all duration-300 hover:translate-x-1 text-lsc-dark dark:text-lsc-cream no-underline"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/30 border border-status-danger-200 dark:border-status-danger-800/50 motion-safe:transition-all duration-300 hover:translate-x-1 text-lsc-dark dark:text-lsc-cream no-underline"
           >
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <span className="text-sm font-semibold">{announcement.title}</span>
             </div>

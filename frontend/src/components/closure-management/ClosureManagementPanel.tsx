@@ -132,11 +132,11 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
               <AlertCircle className="w-6 h-6" />
               <h2 className="text-2xl font-serif font-bold">Closure Management</h2>
             </div>
-            <p className="text-red-100">{closure.reason}</p>
+            <p className="text-status-danger-100">{closure.reason}</p>
           </div>
           <button
             onClick={onClose}
-            className="text-white hover:bg-red-700 p-2 rounded"
+            className="text-white hover:bg-status-danger-700 p-2 rounded"
           >
             <X className="w-6 h-6" />
           </button>
@@ -161,7 +161,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                   }
                   className={`px-4 py-3 font-medium capitalize border-b-2 transition ${
                     activeTab === tab
-                      ? 'border-red-600 text-red-600'
+                      ? 'border-status-danger-600 text-status-danger-600'
                       : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800 dark:hover:text-earth-200'
                   }`}
                 >
@@ -230,7 +230,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                   {item.completed ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
                   ) : (
-                    <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                    <Clock className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                   )}
                 </div>
               ))}
@@ -252,7 +252,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                   {item.completed ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
                   ) : (
-                    <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                    <Clock className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                   )}
                 </div>
               ))}
@@ -274,7 +274,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                   {item.completed ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
                   ) : (
-                    <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                    <Clock className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                   )}
                 </div>
               ))}
@@ -293,8 +293,8 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded p-4">
-                  <p className="text-yellow-800 dark:text-yellow-300">
+                <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded p-4">
+                  <p className="text-status-warning-800 dark:text-status-warning-300">
                     No reopening announcement scheduled yet.
                   </p>
                 </div>

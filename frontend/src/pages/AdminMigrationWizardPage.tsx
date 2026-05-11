@@ -39,9 +39,9 @@ export default function AdminMigrationWizardPage() {
       case 'completed':
         return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'
       case 'failed':
-        return 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
+        return 'bg-status-danger-100 dark:bg-status-danger-900 text-status-danger-800 dark:text-status-danger-200'
       case 'rolled_back':
-        return 'bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200'
+        return 'bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200'
       case 'running':
       case 'executing':
         return 'bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-rose-light/80'
@@ -58,7 +58,7 @@ export default function AdminMigrationWizardPage() {
           <div></div>
           <button
             onClick={() => (window.location.href = '/onboarding/migration')}
-            className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600 flex items-center gap-2"
+            className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600 flex items-center gap-2"
           >
             <Plus className="w-5 h-5" />
             Start New Migration
@@ -67,8 +67,8 @@ export default function AdminMigrationWizardPage() {
 
         {/* Error Alert */}
         {error && (
-          <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-700 p-4 rounded-lg">
-            <p className="text-red-800 dark:text-red-200">Error: {error}</p>
+          <div className="bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-700 p-4 rounded-lg">
+            <p className="text-status-danger-800 dark:text-status-danger-200">Error: {error}</p>
           </div>
         )}
 
@@ -140,7 +140,7 @@ export default function AdminMigrationWizardPage() {
                           {item.failed_rows > 0 && (
                             <>
                               {' '}
-                              / <span className="text-red-600 dark:text-red-400">{item.failed_rows} failed</span>
+                              / <span className="text-status-danger-600 dark:text-status-danger-400">{item.failed_rows} failed</span>
                             </>
                           )}
                           <br />
@@ -302,7 +302,7 @@ function TemplateCard({ title, description, requiredFields, optionalFields, samp
           <span className="text-xs font-medium text-lsc-dark/70 dark:text-earth-400 uppercase tracking-wide">Required</span>
           <div className="flex flex-wrap gap-1 mt-1">
             {requiredFields.map((f) => (
-              <span key={f} className="px-2 py-0.5 text-xs rounded bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300 font-mono">
+              <span key={f} className="px-2 py-0.5 text-xs rounded bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-300 font-mono">
                 {f}
               </span>
             ))}

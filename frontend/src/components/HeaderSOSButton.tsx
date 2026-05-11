@@ -124,11 +124,11 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
         <button
           onClick={handleCancel}
           disabled={state === 'cancelling'}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-500/20 text-red-900 dark:text-red-100 hover:bg-red-500/30 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-status-danger-500/20 text-status-danger-900 dark:text-status-danger-100 hover:bg-status-danger-500/30 transition-colors"
           aria-label={t('components.headerSOSButton.cancelAlertFalseAlarm')}
         >
           {state === 'cancelling' ? (
-            <span className="w-3.5 h-3.5 border-2 border-red-300 border-t-transparent rounded-full motion-safe:animate-spin" />
+            <span className="w-3.5 h-3.5 border-2 border-status-danger-300 border-t-transparent rounded-full motion-safe:animate-spin" />
           ) : (
             <X className="w-3.5 h-3.5" />
           )}
@@ -165,8 +165,8 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
           aria-label={t('aria.headerSOSButton.emergencyAlert')}
         >
           <div className="flex items-center gap-2 mb-3">
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/40">
-              <ShieldAlert className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-status-danger-100 dark:bg-status-danger-900/40">
+              <ShieldAlert className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{t('components.headerSOSButton.needHelp')}</h3>
@@ -177,7 +177,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
           {/* Reason chips — tap to trigger immediately */}
           {(state as State) === 'sending' ? (
             <div className="flex items-center justify-center gap-2 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              <span className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full motion-safe:animate-spin" />
+              <span className="w-4 h-4 border-2 border-status-danger-500 border-t-transparent rounded-full motion-safe:animate-spin" />
               {t('components.headerSOSButton.sendingAlert')}
             </div>
           ) : (
@@ -186,7 +186,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
                 <button
                   key={labelKey}
                   onClick={() => handleTrigger(note)}
-                  className="w-full text-left rounded-lg border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-300 dark:hover:border-red-800 transition-colors"
+                  className="w-full text-left rounded-lg border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 hover:border-status-danger-300 dark:hover:border-status-danger-800 transition-colors"
                 >
                   {t(labelKey)}
                 </button>
@@ -195,7 +195,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
               {/* Generic fallback */}
               <button
                 onClick={() => handleTrigger()}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2.5 mt-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-status-danger-600 hover:bg-status-danger-700 text-white text-sm font-medium px-4 py-2.5 mt-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-danger-500 focus-visible:ring-offset-2"
               >
                 <ShieldAlert className="w-4 h-4" aria-hidden="true" />
                 {t('components.headerSOSButton.otherSendAlert')}

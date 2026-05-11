@@ -38,7 +38,7 @@ export function QuickActionCard({
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{description}</p>
       </div>
       {badge != null && (
-        <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
+        <span className="absolute top-2 right-2 bg-status-danger-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
           {badge}
         </span>
       )}

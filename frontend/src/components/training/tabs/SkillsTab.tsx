@@ -32,7 +32,7 @@ export function SkillsTab(): React.ReactElement {
       });
     } else {
       toast.error(message, {
-        icon: <XCircle aria-hidden="true" className="w-5 h-5 text-red-600" />,
+        icon: <XCircle aria-hidden="true" className="w-5 h-5 text-status-danger-600" />,
       });
     }
   };

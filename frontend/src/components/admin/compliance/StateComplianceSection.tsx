@@ -177,7 +177,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
       case 'moderate':
         return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
       case 'weak':
-        return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
+        return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
       default:
         return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
@@ -186,9 +186,9 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
   const getPriorityColor = (priority: string) => {
     switch (priority.toLowerCase()) {
       case 'critical':
-        return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
+        return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
       case 'high':
-        return 'text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/30'
+        return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
       case 'medium':
         return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
       default:
@@ -275,7 +275,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                   <AlertCircle className="w-4 h-4" />
                   <span className="text-xs uppercase">Unresolved Alerts</span>
                 </div>
-                <p className={`text-2xl font-bold ${alerts.length > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+                <p className={`text-2xl font-bold ${alerts.length > 0 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-green-600 dark:text-green-400'}`}>
                   {alerts.length}
                 </p>
               </div>
@@ -426,7 +426,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                       <div className="text-right">
                         <p className={`font-medium ${
                           deadline.days_until_due <= 7
-                            ? 'text-red-600 dark:text-red-400'
+                            ? 'text-status-danger-600 dark:text-status-danger-400'
                             : deadline.days_until_due <= 30
                             ? 'text-amber-600 dark:text-amber-400'
                             : 'text-lsc-dark dark:text-lsc-cream'
@@ -464,9 +464,9 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                       <div className="flex items-start gap-3">
                         <AlertTriangle className={`w-5 h-5 mt-0.5 ${
                           alert.priority === 'critical'
-                            ? 'text-red-500'
+                            ? 'text-status-danger-500'
                             : alert.priority === 'high'
-                            ? 'text-orange-500'
+                            ? 'text-status-warning-500'
                             : 'text-amber-500'
                         }`} />
                         <div>

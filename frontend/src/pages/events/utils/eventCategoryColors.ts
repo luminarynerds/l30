@@ -110,9 +110,9 @@ const categoryColors: Record<string, CategoryColorConfig> = {
     headerBgDark: 'dark:from-teal-800 dark:to-teal-900',
   },
   'Crafts and maker events': {
-    bg: 'bg-orange-100 dark:bg-orange-900/30',
-    text: 'text-orange-700 dark:text-orange-300',
-    border: 'border-orange-300 dark:border-orange-700',
+    bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+    text: 'text-status-warning-700 dark:text-status-warning-300',
+    border: 'border-status-warning-300 dark:border-status-warning-700',
     headerBg: 'from-amber-500 to-orange-600',
     headerBgDark: 'dark:from-amber-700 dark:to-orange-800',
   },

@@ -81,7 +81,7 @@ const EMPTY_FORM: FormState = {
 const STATUS_CLASSES: Record<AuthorityStatus, string> = {
   provisional: "bg-lsc-cream text-lsc-dark",
   active: "bg-lsc-green text-white",
-  deprecated: "bg-red-600 text-white",
+  deprecated: "bg-status-danger-600 text-white",
 }
 
 function humanType(t: AuthorityType): string {
@@ -375,7 +375,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                         <button
                           type="button"
                           onClick={() => deleteRecord(record)}
-                          className="p-2 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                          className="p-2 rounded-lg text-status-danger-600 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20"
                           aria-label={`Delete ${record.label}`}
                         >
                           <Trash2 className="w-4 h-4" />

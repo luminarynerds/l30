@@ -71,8 +71,8 @@ export const BookDropExceptionsPanel: React.FC<BookDropExceptionsPanelProps> = (
                 className="p-4 flex items-center justify-between hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors"
               >
                 <div className="flex items-center gap-4">
-                  <div className="p-2 rounded-lg bg-red-100 dark:bg-red-900/30">
-                    <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
+                  <div className="p-2 rounded-lg bg-status-danger-100 dark:bg-status-danger-900/30">
+                    <AlertTriangle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                   </div>
                   <div>
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">

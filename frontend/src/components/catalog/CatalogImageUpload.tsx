@@ -144,7 +144,7 @@ export default function CatalogImageUpload({
                   type="button"
                   onClick={() => handleDelete(img.id)}
                   disabled={deletingId === img.id}
-                  className="p-1.5 bg-lsc-white/90 rounded-full text-red-600 hover:bg-lsc-white transition-colors disabled:opacity-50"
+                  className="p-1.5 bg-lsc-white/90 rounded-full text-status-danger-600 hover:bg-lsc-white transition-colors disabled:opacity-50"
                   title="Delete image"
                   aria-label={t('aria.catalog.deleteImage')}
                 >
@@ -203,7 +203,7 @@ export default function CatalogImageUpload({
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+        <p className="text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
           {error}
         </p>
       )}

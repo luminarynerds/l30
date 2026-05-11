@@ -354,9 +354,9 @@ export default function MinutesSection({
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg flex gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-900/50 rounded-lg flex gap-3">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</p>
         </div>
       )}
 
@@ -464,10 +464,10 @@ export default function MinutesSection({
                             title: `Meeting #${minutesItem.meeting_id}`,
                           })
                         }
-                        className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                        className="p-2 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors"
                         aria-label={t('aria.board.deleteMinutes')}
                       >
-                        <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+                        <Trash2 className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
                       </button>
                     </>
                   )}
@@ -567,10 +567,10 @@ export default function MinutesSection({
                                       title: minutesItem.meeting_title || `Meeting #${minutesItem.meeting_id}`,
                                     })
                                   }
-                                  className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                                  className="p-2 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors"
                                   aria-label={t('aria.board.deleteMinutes')}
                                 >
-                                  <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+                                  <Trash2 className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
                                 </button>
                               </>
                             )}

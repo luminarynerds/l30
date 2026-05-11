@@ -416,11 +416,11 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
     <div className="space-y-6">
       {/* AI Status Banner */}
       {aiStatus && !aiStatus.available && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-medium text-yellow-800 dark:text-yellow-200">AI Service Unavailable</p>
-            <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
+            <p className="font-medium text-status-warning-800 dark:text-status-warning-200">AI Service Unavailable</p>
+            <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-1">
               The AI service is not currently running. Content generation requires Ollama to be active.
             </p>
           </div>
@@ -740,7 +740,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
               {result.success ? (
                 <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+                <AlertCircle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
               )}
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {result.success ? 'Generated Content' : 'Generation Failed'}
@@ -798,7 +798,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 {result.generated_text}
               </div>
             ) : (
-              <p className="text-red-600 dark:text-red-400">{result.error}</p>
+              <p className="text-status-danger-600 dark:text-status-danger-400">{result.error}</p>
             )}
           </div>
         </div>

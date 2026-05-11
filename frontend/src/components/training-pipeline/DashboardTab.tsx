@@ -58,7 +58,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
                       <td className="py-2 pr-4 font-medium text-lsc-dark dark:text-lsc-cream capitalize">{domain}</td>
                       <td className="py-2 pr-4 text-right text-green-600 dark:text-green-400">{d.approved}</td>
                       <td className="py-2 pr-4 text-right text-amber-600 dark:text-amber-400">{d.review}</td>
-                      <td className="py-2 pr-4 text-right text-red-600 dark:text-red-400">{d.rejected}</td>
+                      <td className="py-2 pr-4 text-right text-status-danger-600 dark:text-status-danger-400">{d.rejected}</td>
                       <td className="py-2 text-right font-medium text-lsc-dark dark:text-lsc-cream">{d.total}</td>
                     </tr>
                   )

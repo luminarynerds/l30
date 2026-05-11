@@ -121,23 +121,23 @@ export default function ReadingGamificationPage(): React.ReactElement {
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-6">
                 <div className="text-center">
-                  <p className="text-orange-200 text-sm">Minutes Logged</p>
+                  <p className="text-status-warning-200 text-sm">Minutes Logged</p>
                   <p className="text-3xl font-bold">{balance?.minutes_logged?.toLocaleString() ?? 0}</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-orange-200 text-sm">Balance Owed</p>
+                  <p className="text-status-warning-200 text-sm">Balance Owed</p>
                   <p className="text-3xl font-bold">{balance?.balance?.toLocaleString() ?? 0}</p>
                 </div>
                 {(balance?.pending_logs ?? 0) > 0 && (
                   <div className="text-center">
-                    <p className="text-orange-200 text-sm">Pending Logs</p>
+                    <p className="text-status-warning-200 text-sm">Pending Logs</p>
                     <p className="text-3xl font-bold">{balance?.pending_logs ?? 0}</p>
                   </div>
                 )}
               </div>
               <button
                 onClick={() => setShowLogModal(true)}
-                className="flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-rose rounded-lg font-semibold hover:bg-orange-100 transition-colors"
+                className="flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-rose rounded-lg font-semibold hover:bg-status-warning-100 transition-colors"
               >
                 <Clock className="w-5 h-5" />
                 Log Reading
@@ -206,8 +206,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-full bg-orange-100 dark:bg-orange-900/30">
-                        <Flame className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                      <div className="p-2 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30">
+                        <Flame className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />
                       </div>
                       <div>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Current Streak</p>
@@ -308,7 +308,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     className="p-4 flex items-center gap-4"
                   >
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-                      index === 0 ? 'bg-yellow-500 text-yellow-900 dark:text-yellow-200' :
+                      index === 0 ? 'bg-status-warning-500 text-status-warning-900 dark:text-status-warning-200' :
                       index === 1 ? 'bg-earth-400 text-lsc-dark dark:text-lsc-cream' :
                       index === 2 ? 'bg-amber-600 text-amber-100' :
                       'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
@@ -411,8 +411,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Minutes This Month</p>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5 text-center">
-                    <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 mx-auto mb-3 flex items-center justify-center">
-                      <Users className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+                    <div className="w-12 h-12 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 mx-auto mb-3 flex items-center justify-center">
+                      <Users className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" />
                     </div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{community?.active_readers_this_month ?? 0}</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Readers This Month</p>

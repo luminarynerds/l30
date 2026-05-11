@@ -357,7 +357,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           )}
 
           {wsError && connectionState === "disconnected" && (
-            <div className="flex items-center gap-1 text-xs text-red-600" title={wsError}>
+            <div className="flex items-center gap-1 text-xs text-status-danger-600" title={wsError}>
               <AlertTriangle className="w-3 h-3" />
               <span className="hidden sm:inline max-w-32 truncate">{wsError}</span>
             </div>

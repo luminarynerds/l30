@@ -145,7 +145,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">AI Confidence Score</span>
               <span className={`text-sm font-bold ${
-                flag.confidence_score >= 90 ? "text-red-600 dark:text-red-400" :
+                flag.confidence_score >= 90 ? "text-status-danger-600 dark:text-status-danger-400" :
                 flag.confidence_score >= 70 ? "text-amber-600 dark:text-amber-400" :
                 "text-green-600 dark:text-green-400"
               }`}>
@@ -155,7 +155,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
             <div className="h-3 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all ${
-                  flag.confidence_score >= 90 ? "bg-red-500" :
+                  flag.confidence_score >= 90 ? "bg-status-danger-500" :
                   flag.confidence_score >= 70 ? "bg-amber-500" :
                   "bg-green-500"
                 }`}
@@ -204,7 +204,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     </span>
                   )}
                   {flag.review_content?.is_removed === 1 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 text-xs">
                       Removed
                     </span>
                   )}
@@ -274,7 +274,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   type="button"
                   onClick={() => handleModerationAction("remove")}
                   disabled={isActionSubmitting}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500 text-white text-sm font-medium hover:bg-red-600 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-status-danger-500 text-white text-sm font-medium hover:bg-status-danger-600 disabled:opacity-50"
                 >
                   <XCircle className="w-4 h-4" />
                   Remove
@@ -351,12 +351,12 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     onClick={() => { setResolution("false_negative"); setIsCorrectFlag(false); }}
                     className={`p-3 rounded-xl border-2 transition-colors text-left ${
                       resolution === "false_negative"
-                        ? "border-red-500 bg-red-50 dark:bg-red-900/20"
+                        ? "border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20"
                         : "border-lsc-border dark:border-earth-700 hover:border-lsc-rose"
                     }`}
                   >
-                    <AlertOctagon className={`w-5 h-5 mb-1 ${resolution === "false_negative" ? "text-red-600 dark:text-red-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
-                    <p className={`text-sm font-medium ${resolution === "false_negative" ? "text-red-700 dark:text-red-300" : "text-lsc-dark dark:text-lsc-cream"}`}>False Negative</p>
+                    <AlertOctagon className={`w-5 h-5 mb-1 ${resolution === "false_negative" ? "text-status-danger-600 dark:text-status-danger-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "false_negative" ? "text-status-danger-700 dark:text-status-danger-300" : "text-lsc-dark dark:text-lsc-cream"}`}>False Negative</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Missed issue</p>
                   </button>
                 </div>

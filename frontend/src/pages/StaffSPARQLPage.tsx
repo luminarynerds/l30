@@ -249,12 +249,12 @@ LIMIT 10`)
 
           {/* Error Message */}
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl p-4">
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/30 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-500 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-status-danger-500 mt-0.5" />
                 <div>
-                  <p className="font-medium text-red-800 dark:text-red-300">Query Error</p>
-                  <p className="text-sm text-red-700 dark:text-red-400 mt-1">{error}</p>
+                  <p className="font-medium text-status-danger-800 dark:text-status-danger-300">Query Error</p>
+                  <p className="text-sm text-status-danger-700 dark:text-status-danger-400 mt-1">{error}</p>
                 </div>
               </div>
             </div>

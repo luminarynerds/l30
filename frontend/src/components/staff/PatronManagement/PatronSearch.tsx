@@ -179,7 +179,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
                     <span
                       className={`w-2 h-2 rounded-full ${
                         activeAlertFilter === "overdue"
-                          ? "bg-red-500"
+                          ? "bg-status-danger-500"
                           : activeAlertFilter === "fines"
                             ? "bg-amber-500"
                             : "bg-earth-500"
@@ -367,7 +367,7 @@ const PatronRow: React.FC<PatronRowProps> = ({
       >
         <div
           className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-            patron.is_active ? "bg-lsc-cream dark:bg-lsc-brown/30" : "bg-red-100 dark:bg-red-900/30"
+            patron.is_active ? "bg-lsc-cream dark:bg-lsc-brown/30" : "bg-status-danger-100 dark:bg-status-danger-900/30"
           }`}
         >
           {/* User icon would go here */}
@@ -377,7 +377,7 @@ const PatronRow: React.FC<PatronRowProps> = ({
             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={`${patron.first_name} ${patron.last_name}`}>
               {patron.first_name} {patron.last_name}
             </p>
-            {!patron.is_active && <Ban className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0" />}
+            {!patron.is_active && <Ban className="w-4 h-4 text-status-danger-500 dark:text-status-danger-400 flex-shrink-0" />}
           </div>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email}>
             {patron.email}

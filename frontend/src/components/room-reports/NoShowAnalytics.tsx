@@ -18,13 +18,13 @@ export function NoShowAnalytics({ noShows, onExport }: NoShowAnalyticsProps): Re
     <div className="grid md:grid-cols-2 gap-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-          <AlertCircle className="w-5 h-5 text-red-500" aria-hidden="true" />
+          <AlertCircle className="w-5 h-5 text-status-danger-500" aria-hidden="true" />
           No-Show Statistics
         </h2>
         <div className="space-y-4">
           <div className="flex justify-between items-center p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">No-Show Rate</span>
-            <span className="text-2xl font-bold text-red-600 dark:text-red-400">
+            <span className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
               {noShows.summary.no_show_rate.toFixed(1)}%
             </span>
           </div>
@@ -64,7 +64,7 @@ export function NoShowAnalytics({ noShows, onExport }: NoShowAnalyticsProps): Re
               key={patron.patron_id}
               className="flex items-center gap-3 p-3 bg-lsc-cream/30 dark:bg-earth-700/30 rounded-lg"
             >
-              <span className="w-6 h-6 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full flex items-center justify-center text-xs font-medium">
+              <span className="w-6 h-6 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400 rounded-full flex items-center justify-center text-xs font-medium">
                 {idx + 1}
               </span>
               <div className="flex-1 min-w-0">
@@ -81,7 +81,7 @@ export function NoShowAnalytics({ noShows, onExport }: NoShowAnalyticsProps): Re
                   {patron.patron_email || "No email"}
                 </p>
               </div>
-              <span className="text-sm font-semibold text-red-600 dark:text-red-400">
+              <span className="text-sm font-semibold text-status-danger-600 dark:text-status-danger-400">
                 {patron.no_show_count} no-shows
               </span>
             </div>

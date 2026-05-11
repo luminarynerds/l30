@@ -120,7 +120,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <h3 className="font-serif font-bold text-lg mb-3 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-orange-600" />
+              <AlertTriangle className="w-5 h-5 text-status-warning-600" />
               Initial Assessment (First 24hrs)
             </h3>
             <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 list-disc list-inside">

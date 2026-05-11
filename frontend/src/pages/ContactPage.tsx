@@ -180,7 +180,7 @@ export default function ContactPage(): React.ReactElement {
             {/* Name */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                {t('contact.nameLabel')} <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
+                {t('contact.nameLabel')} <span className="text-status-danger-500 dark:text-status-danger-400 dark:text-status-danger-400">*</span>
               </label>
               <input
                 type="text"
@@ -199,7 +199,7 @@ export default function ContactPage(): React.ReactElement {
             {/* Email */}
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                {t('contact.emailLabel')} <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
+                {t('contact.emailLabel')} <span className="text-status-danger-500 dark:text-status-danger-400 dark:text-status-danger-400">*</span>
               </label>
               <input
                 type="email"
@@ -219,7 +219,7 @@ export default function ContactPage(): React.ReactElement {
           {/* Subject */}
           <div>
             <label htmlFor="subject" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              {t('contact.subjectLabel')} <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
+              {t('contact.subjectLabel')} <span className="text-status-danger-500 dark:text-status-danger-400 dark:text-status-danger-400">*</span>
             </label>
             <select
               id="subject"
@@ -243,7 +243,7 @@ export default function ContactPage(): React.ReactElement {
           {/* Message */}
           <div>
             <label htmlFor="message" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              {t('contact.messageLabel')} <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
+              {t('contact.messageLabel')} <span className="text-status-danger-500 dark:text-status-danger-400 dark:text-status-danger-400">*</span>
             </label>
             <textarea
               id="message"
@@ -280,9 +280,9 @@ export default function ContactPage(): React.ReactElement {
               id="contact-status"
               tabIndex={-1}
               role="alert"
-              className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl"
+              className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl"
             >
-              <p className="text-red-700 dark:text-red-400 font-medium">
+              <p className="text-status-danger-700 dark:text-status-danger-400 font-medium">
                 {t('contact.errorMessage')}
               </p>
             </div>

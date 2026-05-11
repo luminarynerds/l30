@@ -247,7 +247,7 @@ export default function AdminAboutUsPage() {
                 </button>
                 <button
                   onClick={() => setDeleteConfirm({ id: bio.id, name: bio.staff_name })}
-                  className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-red-600"
+                  className="p-2 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-status-danger-600"
                   title="Delete"
                 >
                   <Trash2 className="w-4 h-4" />

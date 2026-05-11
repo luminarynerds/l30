@@ -36,7 +36,7 @@ export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
               {config.monitoring_enabled ? (
                 <span className="text-green-600 dark:text-green-400">Enabled</span>
               ) : (
-                <span className="text-red-600 dark:text-red-400">Disabled</span>
+                <span className="text-status-danger-600 dark:text-status-danger-400">Disabled</span>
               )}
             </p>
           </div>
@@ -126,7 +126,7 @@ export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Maintenance</h4>
           <button
             onClick={onCleanup}
-            className="flex items-center gap-2 px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50"
+            className="flex items-center gap-2 px-4 py-2 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400 rounded-lg hover:bg-status-danger-200 dark:hover:bg-status-danger-900/50"
           >
             <Trash2 className="w-4 h-4" />
             Cleanup Old Data

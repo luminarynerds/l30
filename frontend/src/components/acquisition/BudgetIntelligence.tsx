@@ -83,10 +83,10 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
     switch (status) {
       case "critical":
         return {
-          badge: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
-          bar: "bg-red-500",
-          border: "border-red-300 dark:border-red-700",
-          bg: "bg-red-50 dark:bg-red-900/10",
+          badge: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300",
+          bar: "bg-status-danger-500",
+          border: "border-status-danger-300 dark:border-status-danger-700",
+          bg: "bg-status-danger-50 dark:bg-status-danger-900/10",
         }
       case "warning":
         return {
@@ -151,7 +151,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                 <AlertTriangle
                   className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
                     fund.status === "critical"
-                      ? "text-red-500"
+                      ? "text-status-danger-500"
                       : "text-amber-500"
                   }`}
                 />
@@ -300,7 +300,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                     allocChange > 0
                       ? "text-green-600 dark:text-green-400"
                       : allocChange < 0
-                        ? "text-red-600 dark:text-red-400"
+                        ? "text-status-danger-600 dark:text-status-danger-400"
                         : "text-lsc-dark/70 dark:text-lsc-cream/60"
 
                   return (

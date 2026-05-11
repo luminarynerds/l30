@@ -195,8 +195,8 @@ export const RubricAssessment: React.FC<Props> = ({
 
   const getScoreColor = (pct: number) => {
     if (pct >= 75) return 'text-green-600 dark:text-green-400';
-    if (pct >= 50) return 'text-yellow-600 dark:text-yellow-400';
-    return 'text-red-600 dark:text-red-400';
+    if (pct >= 50) return 'text-status-warning-600 dark:text-status-warning-400';
+    return 'text-status-danger-600 dark:text-status-danger-400';
   };
 
   return (
@@ -261,7 +261,7 @@ export const RubricAssessment: React.FC<Props> = ({
         <div className="mt-3 w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
           <div
             className={`h-2 rounded-full transition-all duration-300 ${
-              percentage >= 75 ? 'bg-green-500' : percentage >= 50 ? 'bg-yellow-500' : 'bg-red-500'
+              percentage >= 75 ? 'bg-green-500' : percentage >= 50 ? 'bg-status-warning-500' : 'bg-status-danger-500'
             }`}
             style={{ width: `${percentage}%` }}
           />
@@ -313,7 +313,7 @@ export const RubricAssessment: React.FC<Props> = ({
 
       {/* Error Message */}
       {error && (
-        <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-center gap-2 text-red-700 dark:text-red-300">
+        <div className="mt-4 p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg flex items-center gap-2 text-status-danger-700 dark:text-status-danger-300">
           <AlertCircle className="h-5 w-5 flex-shrink-0" />
           {error}
         </div>

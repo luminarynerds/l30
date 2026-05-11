@@ -102,7 +102,7 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
             <summary className="cursor-pointer text-lsc-dark/70 dark:text-lsc-cream/70 font-medium hover:text-lsc-rose dark:hover:text-lsc-rose">
               Technical details (for advanced users)
             </summary>
-            <pre className="mt-3 text-red-600 dark:text-red-400 whitespace-pre-wrap break-words p-3 bg-lsc-white dark:bg-earth-900 rounded border border-red-200 dark:border-red-800">
+            <pre className="mt-3 text-status-danger-600 dark:text-status-danger-400 whitespace-pre-wrap break-words p-3 bg-lsc-white dark:bg-earth-900 rounded border border-status-danger-200 dark:border-status-danger-800">
               {error.message}
             </pre>
           </details>

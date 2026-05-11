@@ -111,7 +111,7 @@ export default function ShelfStatusPicker({
             <button
               onClick={() => { onRemove(); onClose() }}
               className={clsx(
-                'w-full flex items-center gap-3 px-4 py-3 text-sm text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors',
+                'w-full flex items-center gap-3 px-4 py-3 text-sm text-status-danger-500 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors',
                 isSheet ? 'rounded-xl' : '',
               )}
             >

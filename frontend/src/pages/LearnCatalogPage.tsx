@@ -33,7 +33,7 @@ type ContentTypeFilter = 'all' | 'article' | 'video' | 'quiz' | 'mixed';
 const ACCESS_BADGES = {
   patron: { label: 'Public', icon: Users, color: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light' },
   staff: { label: 'Staff Only', icon: Briefcase, color: 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light' },
-  admin: { label: 'Admin Only', icon: Shield, color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
+  admin: { label: 'Admin Only', icon: Shield, color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300' },
 };
 
 const DIFFICULTY_OPTIONS: { value: DifficultyFilter; label: string; icon: typeof Zap }[] = [
@@ -315,8 +315,8 @@ export default function LearnCatalogPage() {
               const BadgeIcon = badge.icon;
               const difficultyColors = {
                 beginner: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-                intermediate: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300',
-                advanced: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+                intermediate: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300',
+                advanced: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300',
               };
               return (
                 <Link key={course.id} to={`/learn/course/${course.id}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-1 transition-all overflow-hidden group">

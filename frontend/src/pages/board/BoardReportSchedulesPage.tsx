@@ -186,7 +186,7 @@ export default function BoardReportSchedulesPage() {
                     className={`px-3 py-1 rounded-full text-xs font-medium ${
                       schedule.is_active
                         ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                        : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                        : "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900 dark:text-status-danger-200"
                     }`}
                   >
                     {schedule.is_active ? "Active" : "Inactive"}
@@ -244,7 +244,7 @@ export default function BoardReportSchedulesPage() {
                     onClick={() => deleteSchedule(schedule.id)}
                     disabled={deleting === schedule.id}
                     aria-label={`Delete schedule: ${schedule.name}`}
-                    className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
+                    className="flex items-center gap-1 px-3 py-2 text-sm bg-status-danger-500 text-white rounded hover:bg-status-danger-600 disabled:opacity-50 transition-colors"
                   >
                     {deleting === schedule.id ? (
                       <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
@@ -490,7 +490,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                     <button
                       type="button"
                       onClick={() => removeEmail(email)}
-                      className="ml-1 hover:text-red-600"
+                      className="ml-1 hover:text-status-danger-600"
                     >
                       ✕
                     </button>

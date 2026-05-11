@@ -102,8 +102,8 @@ const StatCard: React.FC<StatCardProps> = ({
   const colorMap = {
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-lsc-border dark:border-earth-700',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800',
-    red: 'bg-red-50 dark:bg-red-900/20 text-red-600 border-red-200 dark:border-red-800',
-    yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 border-yellow-200 dark:border-yellow-800',
+    red: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 border-status-danger-200 dark:border-status-danger-800',
+    yellow: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 border-status-warning-200 dark:border-status-warning-800',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 border-purple-200 dark:border-purple-800',
   }
 
@@ -131,7 +131,7 @@ const StatCard: React.FC<StatCardProps> = ({
             <p
               className={clsx(
                 'text-xs font-medium mt-2',
-                trend.direction === 'up' ? 'text-green-600' : 'text-red-600'
+                trend.direction === 'up' ? 'text-green-600' : 'text-status-danger-600'
               )}
             >
               {trend.direction === 'up' ? '↑' : '↓'} {Math.abs(trend.value)}%
@@ -695,7 +695,7 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
             </div>
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Outstanding</p>
-              <p className="text-2xl font-bold text-red-600">
+              <p className="text-2xl font-bold text-status-danger-600">
                 {formatCurrency(fineTrends?.total_outstanding || 0)}
               </p>
             </div>
@@ -740,7 +740,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
-          <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
+          <Lock className="w-16 h-16 text-status-danger-600 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff-Only Area</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
         </div>

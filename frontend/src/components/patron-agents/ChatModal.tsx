@@ -140,7 +140,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                     </button>
                     <button
                       onClick={() => void handleFeedback(idx, false)}
-                      className="text-earth-300 hover:text-red-600 transition-colors p-0.5"
+                      className="text-earth-300 hover:text-status-danger-600 transition-colors p-0.5"
                       aria-label={'Mark response as not helpful'}
                       title="Not helpful"
                     >
@@ -193,7 +193,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
 
         {error && (
           <div className="flex justify-center">
-            <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm px-4 py-2 rounded-xl border border-red-200 dark:border-red-800">
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400 text-sm px-4 py-2 rounded-xl border border-status-danger-200 dark:border-status-danger-800">
               {error}
             </div>
           </div>

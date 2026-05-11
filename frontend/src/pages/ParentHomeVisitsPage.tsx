@@ -31,7 +31,7 @@ function formatDate(d: string): string {
 
 const STATUS_CONFIG: Record<HomeVisitStatus, { color: string; icon: React.ReactNode }> = {
   scheduled: {
-    color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    color: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     icon: <Calendar className="w-3.5 h-3.5" />,
   },
   confirmed: {
@@ -43,7 +43,7 @@ const STATUS_CONFIG: Record<HomeVisitStatus, { color: string; icon: React.ReactN
     icon: <CheckCircle className="w-3.5 h-3.5" />,
   },
   cancelled: {
-    color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    color: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     icon: <XCircle className="w-3.5 h-3.5" />,
   },
   rescheduled: {
@@ -88,12 +88,12 @@ export default function ParentHomeVisitsPage() {
   if (error) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
-          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-          <p className="text-red-700 dark:text-red-300">{t('Failed to load home visits')}</p>
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" />
+          <p className="text-status-danger-700 dark:text-status-danger-300">{t('Failed to load home visits')}</p>
           <button
             onClick={() => refetch()}
-            className="mt-3 px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm"
+            className="mt-3 px-4 py-2 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-lg text-sm"
           >
             {t('Retry')}
           </button>

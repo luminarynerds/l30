@@ -20,7 +20,7 @@ interface SupportTicket {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  open: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200',
+  open: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200',
   in_progress: 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200',
   resolved: 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200',
   closed: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream',
@@ -28,9 +28,9 @@ const STATUS_COLORS: Record<string, string> = {
 
 const SEVERITY_COLORS: Record<string, string> = {
   low: 'text-green-600 dark:text-green-400',
-  medium: 'text-yellow-600 dark:text-yellow-400',
-  high: 'text-orange-600 dark:text-orange-400',
-  critical: 'text-red-600 dark:text-red-400',
+  medium: 'text-status-warning-600 dark:text-status-warning-400',
+  high: 'text-status-warning-600 dark:text-status-warning-400',
+  critical: 'text-status-danger-600 dark:text-status-danger-400',
 }
 
 export default function SupportTicketsPage() {

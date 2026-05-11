@@ -117,7 +117,7 @@ export function OverviewView({
         ) : (
           <div className="space-y-2">
             {brokenLinks.slice(0, 5).map((link) => (
-              <div key={link.id} className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+              <div key={link.id} className="flex items-center justify-between p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg">
                 <div className="flex-1 min-w-0 mr-4">
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={link.url}>
                     {link.url}

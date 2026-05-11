@@ -82,13 +82,13 @@ export default function LibraryStatusBanner({
                   'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium',
                   isOpen
                     ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                    : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+                    : 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400'
                 )}
               >
                 <span
                   className={clsx(
                     'w-1.5 h-1.5 rounded-full',
-                    isOpen ? 'bg-green-500' : 'bg-red-500'
+                    isOpen ? 'bg-green-500' : 'bg-status-danger-500'
                   )}
                   aria-hidden="true"
                 />

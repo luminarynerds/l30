@@ -79,8 +79,8 @@ export function DeliveriesTab({
               <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{deliveryAnalytics.total_items_delivered}</p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Items Delivered</p>
             </div>
-            <div className="text-center p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-              <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-400">
+            <div className="text-center p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
+              <p className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-400">
                 {deliveryAnalytics.average_rating?.toFixed(1) ?? 'N/A'}
               </p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Avg Rating</p>
@@ -137,12 +137,12 @@ export function DeliveriesTab({
                     <td className="px-4 py-2 font-medium text-lsc-dark dark:text-lsc-cream">{report.period}</td>
                     <td className="px-4 py-2 text-lsc-dark/80 dark:text-lsc-cream/80">{report.total_deliveries}</td>
                     <td className="px-4 py-2 text-green-600 dark:text-green-400">{report.completed_deliveries}</td>
-                    <td className="px-4 py-2 text-red-600 dark:text-red-400">{report.failed_deliveries}</td>
+                    <td className="px-4 py-2 text-status-danger-600 dark:text-status-danger-400">{report.failed_deliveries}</td>
                     <td className="px-4 py-2 text-lsc-dark/80 dark:text-lsc-cream/80">{report.total_items_delivered}</td>
                     <td className="px-4 py-2">
                       {report.average_rating ? (
                         <span className="flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 text-yellow-500" />
+                          <Star className="w-3.5 h-3.5 text-status-warning-500" />
                           {report.average_rating.toFixed(1)}
                         </span>
                       ) : '—'}

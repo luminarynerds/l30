@@ -57,7 +57,7 @@ export function OfflineBanner({ isOffline, isDeparted = false }: OfflineBannerPr
       )}
 
       {conflictCount > 0 && (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-semibold bg-red-200 dark:bg-red-800 text-red-900 dark:text-red-100">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-semibold bg-status-danger-200 dark:bg-status-danger-800 text-status-danger-900 dark:text-status-danger-100">
           <AlertTriangle className="w-3 h-3" />
           {conflictCount} conflicts
         </span>

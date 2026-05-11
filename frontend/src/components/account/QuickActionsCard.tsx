@@ -104,7 +104,7 @@ function QuickAction({
           {status === 'success' ? (
             <Check className="w-6 h-6 text-green-500" />
           ) : status === 'error' ? (
-            <AlertCircle className="w-6 h-6 text-red-500" />
+            <AlertCircle className="w-6 h-6 text-status-danger-500" />
           ) : (
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{icon}</span>
           )}
@@ -130,7 +130,7 @@ function QuickAction({
                 : status === 'success'
                 ? 'bg-green-500 text-white'
                 : status === 'error'
-                ? 'bg-red-500 text-white'
+                ? 'bg-status-danger-500 text-white'
                 : 'bg-lsc-rose text-white hover:bg-lsc-rose/90'
               }
               focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2

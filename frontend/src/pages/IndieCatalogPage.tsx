@@ -208,7 +208,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
           {/* Stats */}
           <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             <span className="flex items-center gap-1">
-              <Star aria-hidden="true" className={clsx('w-3 h-3', ebook.average_rating ? 'text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
+              <Star aria-hidden="true" className={clsx('w-3 h-3', ebook.average_rating ? 'text-status-warning-500 dark:text-status-warning-400 fill-yellow-500 dark:fill-yellow-400' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
               {ebook.average_rating
                 ? <>{ebook.average_rating.toFixed(1)} ({ebook.rating_count})</>
                 : <span className="text-lsc-dark/70 dark:text-lsc-cream/50">No ratings yet</span>
@@ -938,7 +938,7 @@ export default function IndieCatalogPage(): React.ReactElement {
 
       {error && (
         <div className="text-center py-8">
-          <AlertCircle className="w-12 h-12 mx-auto mb-4 text-red-500" />
+          <AlertCircle className="w-12 h-12 mx-auto mb-4 text-status-danger-500" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             Unable to load eBooks right now.
           </p>

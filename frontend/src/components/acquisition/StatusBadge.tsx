@@ -59,10 +59,10 @@ const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   },
   rejected: {
     label: 'Rejected',
-    bgColor: 'bg-red-100 dark:bg-red-900/30',
-    textColor: 'text-red-700 dark:text-red-300',
-    darkBgColor: 'dark:bg-red-900/30',
-    darkTextColor: 'dark:text-red-400',
+    bgColor: 'bg-status-danger-100 dark:bg-status-danger-900/30',
+    textColor: 'text-status-danger-700 dark:text-status-danger-300',
+    darkBgColor: 'dark:bg-status-danger-900/30',
+    darkTextColor: 'dark:text-status-danger-400',
     icon: XCircle
   },
   submitted: {

@@ -42,7 +42,7 @@ function TemplateCard({
         </span>
         <button
           onClick={onDelete}
-          className="text-lsc-dark/70 hover:text-red-500 dark:text-lsc-cream/70 dark:hover:text-red-400 transition-colors"
+          className="text-lsc-dark/70 hover:text-status-danger-500 dark:text-lsc-cream/70 dark:hover:text-status-danger-400 transition-colors"
           aria-label={`Deactivate ${template.name}`}
         >
           <Trash2 className="w-4 h-4" />

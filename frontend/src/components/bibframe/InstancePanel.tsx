@@ -26,7 +26,7 @@ function CirculationBadge({ status }: { status: string | null }): React.ReactEle
     },
     lost: {
       label: 'Lost',
-      className: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+      className: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/40 dark:text-status-danger-300',
       icon: <XCircle className="w-3 h-3" aria-hidden="true" />,
     },
   }

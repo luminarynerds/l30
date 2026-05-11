@@ -190,7 +190,7 @@ export default function StaffManagementPage(): React.ReactElement {
                           <button onClick={() => openEditForm(member)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors" aria-label={`Edit staff member ${member.first_name} ${member.last_name}`}>
                             <Edit2 className="w-4 h-4" aria-hidden="true" />
                           </button>
-                          <button onClick={() => setDeleteStaffConfirm({ id: member.id, name: `${member.first_name} ${member.last_name}` })} className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-xl transition-colors" aria-label={`Delete staff member ${member.first_name} ${member.last_name}`}>
+                          <button onClick={() => setDeleteStaffConfirm({ id: member.id, name: `${member.first_name} ${member.last_name}` })} className="p-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded-xl transition-colors" aria-label={`Delete staff member ${member.first_name} ${member.last_name}`}>
                             <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>

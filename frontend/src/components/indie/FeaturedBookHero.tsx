@@ -38,7 +38,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
           key={i}
           className={`h-4 w-4 ${
             i <= rounded
-              ? 'text-yellow-400 fill-yellow-400'
+              ? 'text-status-warning-400 fill-yellow-400'
               : 'text-lsc-dark/30 dark:text-lsc-cream/60'
           }`}
           aria-hidden="true"

@@ -146,7 +146,7 @@ function SearchResultCard({
             {result.is_available ? (
               <span className="text-xs text-green-600 font-medium">Available</span>
             ) : (
-              <span className="text-xs text-red-500 font-medium">Checked Out</span>
+              <span className="text-xs text-status-danger-500 font-medium">Checked Out</span>
             )}
           </div>
 
@@ -278,7 +278,7 @@ function AutocompleteDropdown({
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <span className={`text-xs px-1.5 py-0.5 rounded ${
               s.match_type === 'prefix' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-              : s.match_type === 'fuzzy' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'
+              : s.match_type === 'fuzzy' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300'
               : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}>
               {s.match_type === 'prefix' ? 'exact' : `${Math.round(s.similarity_score * 100)}%`}
@@ -564,7 +564,7 @@ export function SemanticSearch() {
 
       {/* Error */}
       {error && (
-        <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg text-sm text-red-700 dark:text-red-300">
+        <div className="mt-4 p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-900/50 rounded-lg text-sm text-status-danger-700 dark:text-status-danger-300">
           {error}
         </div>
       )}

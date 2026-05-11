@@ -197,7 +197,7 @@ export function PostSessionImpactForm({
               </Select>
               <span className="text-xl">
                 {[...Array(parseInt(satisfactionRating))].map((_, i) => (
-                  <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400 inline" />
+                  <Star key={i} className="w-5 h-5 fill-yellow-400 text-status-warning-400 inline" />
                 ))}
               </span>
             </div>

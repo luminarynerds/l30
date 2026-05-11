@@ -94,7 +94,7 @@ export function RoomList({
               className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border transition-colors ${
                 room.is_active
                   ? "border-lsc-border dark:border-earth-700"
-                  : "border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-900/10"
+                  : "border-status-danger-200 dark:border-status-danger-900/50 bg-status-danger-50/50 dark:bg-status-danger-900/10"
               }`}
             >
               <div className="flex justify-between items-start mb-2">
@@ -110,7 +110,7 @@ export function RoomList({
                   className={`px-2 py-0.5 rounded text-xs font-medium ${
                     room.is_active
                       ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                      : "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400"
                   }`}
                 >
                   {room.is_active ? "Active" : "Inactive"}
@@ -167,7 +167,7 @@ export function RoomList({
 
               <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
                 {room.requires_approval && (
-                  <span className="px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400 rounded">
+                  <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-400 rounded">
                     Requires Approval
                   </span>
                 )}
@@ -187,7 +187,7 @@ export function RoomList({
                   <button
                     onClick={() => onToggleActivation(room)}
                     disabled={isDeactivating}
-                    className="flex items-center gap-1 px-2 py-1 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                    className="flex items-center gap-1 px-2 py-1 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded"
                   >
                     <XCircle className="w-3 h-3" /> Deactivate
                   </button>

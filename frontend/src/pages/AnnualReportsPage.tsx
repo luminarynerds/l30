@@ -144,11 +144,11 @@ export default function AnnualReportsPage(): React.ReactElement {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Needs Review</p>
-                <p className="text-3xl font-bold text-yellow-600">
+                <p className="text-3xl font-bold text-status-warning-600">
                   {reports.filter((r) => !r.is_validated).length}
                 </p>
               </div>
-              <AlertCircle className="w-8 h-8 text-yellow-600" />
+              <AlertCircle className="w-8 h-8 text-status-warning-600" />
             </div>
           </div>
         </div>

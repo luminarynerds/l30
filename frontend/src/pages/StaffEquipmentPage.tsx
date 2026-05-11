@@ -408,11 +408,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checked Out</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{summaryData.maintenance_count}</p>
+              <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{summaryData.maintenance_count}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">In Maintenance</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-2xl font-bold text-red-600 dark:text-red-400">{summaryData.overdue_checkouts}</p>
+              <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">{summaryData.overdue_checkouts}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
@@ -437,7 +437,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 {tab.icon}
                 <span className="font-medium">{tab.label}</span>
                 {tab.id === "alerts" && alertsData && alertsData.total > 0 && (
-                  <span className="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">{alertsData.total}</span>
+                  <span className="bg-status-danger-500 text-white text-xs rounded-full px-2 py-0.5">{alertsData.total}</span>
                 )}
               </button>
             ))}
@@ -503,19 +503,19 @@ export default function StaffEquipmentPage(): React.ReactElement {
             </div>
 
             {maintenanceDueData && maintenanceDueData.length > 0 && (
-              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
-                <div className="flex items-center gap-2 text-yellow-800 dark:text-yellow-400 mb-2">
+              <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
+                <div className="flex items-center gap-2 text-status-warning-800 dark:text-status-warning-400 mb-2">
                   <AlertTriangle className="w-5 h-5" />
                   <span className="font-medium">Equipment Due for Maintenance ({maintenanceDueData.length})</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {maintenanceDueData.slice(0, 5).map((eq) => (
-                    <span key={eq.id} className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 rounded text-sm text-yellow-800 dark:text-yellow-400">
+                    <span key={eq.id} className="px-2 py-1 bg-status-warning-100 dark:bg-status-warning-900/30 rounded text-sm text-status-warning-800 dark:text-status-warning-400">
                       {eq.name}
                     </span>
                   ))}
                   {maintenanceDueData.length > 5 && (
-                    <span className="text-sm text-yellow-700 dark:text-yellow-500">+{maintenanceDueData.length - 5} more</span>
+                    <span className="text-sm text-status-warning-700 dark:text-status-warning-500">+{maintenanceDueData.length - 5} more</span>
                   )}
                 </div>
               </div>
@@ -604,7 +604,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                                   setMaintenanceForm({ ...maintenanceForm, equipment_id: equipment.id })
                                   setShowMaintenanceForm(true)
                                 }}
-                                className="p-1.5 text-yellow-600 hover:bg-yellow-100 dark:bg-yellow-900/30 dark:hover:bg-yellow-900/30 rounded"
+                                className="p-1.5 text-status-warning-600 hover:bg-status-warning-100 dark:bg-status-warning-900/30 dark:hover:bg-status-warning-900/30 rounded"
                                 title="Schedule Maintenance"
                               >
                                 <Wrench className="w-4 h-4" />
@@ -612,7 +612,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                               {equipment.status !== "retired" && (
                                 <button
                                   onClick={() => { setPendingRetireId(equipment.id); setRetirementNotes(""); setConfirmOpen(true) }}
-                                  className="p-1.5 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded"
+                                  className="p-1.5 text-status-danger-600 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded"
                                   title="Retire"
                                 >
                                   <Trash2 className="w-4 h-4" />
@@ -768,22 +768,22 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     key={alert.id}
                     className={`p-4 rounded-xl border ${
                       alert.priority === "high"
-                        ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
+                        ? "bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800"
                         : alert.priority === "medium"
-                        ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800"
+                        ? "bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800"
                         : "bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3">
                         <div className={`p-2 rounded-lg ${
-                          alert.priority === "high" ? "bg-red-100 dark:bg-red-900/40" :
-                          alert.priority === "medium" ? "bg-yellow-100 dark:bg-yellow-900/40" :
+                          alert.priority === "high" ? "bg-status-danger-100 dark:bg-status-danger-900/40" :
+                          alert.priority === "medium" ? "bg-status-warning-100 dark:bg-status-warning-900/40" :
                           "bg-earth-100 dark:bg-earth-800/40"
                         }`}>
                           <AlertCircle className={`w-5 h-5 ${
-                            alert.priority === "high" ? "text-red-600 dark:text-red-400" :
-                            alert.priority === "medium" ? "text-yellow-600 dark:text-yellow-400" :
+                            alert.priority === "high" ? "text-status-danger-600 dark:text-status-danger-400" :
+                            alert.priority === "medium" ? "text-status-warning-600 dark:text-status-warning-400" :
                             "text-lsc-rose dark:text-lsc-rose-light"
                           }`} />
                         </div>
@@ -863,7 +863,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Pending Maintenance</span>
-                      <span className="font-medium text-yellow-600 dark:text-yellow-400">{summaryData.pending_maintenance}</span>
+                      <span className="font-medium text-status-warning-600 dark:text-status-warning-400">{summaryData.pending_maintenance}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Retired Items</span>

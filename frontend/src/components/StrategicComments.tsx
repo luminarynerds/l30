@@ -278,7 +278,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                             content: comment.content.substring(0, 50) + (comment.content.length > 50 ? "..." : ""),
                           })
                         }
-                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400 transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete

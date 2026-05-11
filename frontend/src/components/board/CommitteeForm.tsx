@@ -180,7 +180,7 @@ export default function CommitteeForm({
             {/* Name */}
             <div>
               <label htmlFor="committee-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Committee Name <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                Committee Name <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <input
                 ref={nameInputRef}
@@ -195,13 +195,13 @@ export default function CommitteeForm({
                 aria-describedby={errors.name ? 'committee-name-error' : undefined}
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.name
-                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                     : 'border-lsc-border dark:border-earth-700'
                 } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
                 placeholder={t('placeholder.board.financeCommittee')}
               />
               {errors.name && (
-                <p id="committee-name-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.name}</p>
+                <p id="committee-name-error" role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.name}</p>
               )}
             </div>
 
@@ -209,7 +209,7 @@ export default function CommitteeForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="committee-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Committee Type <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                  Committee Type <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <select
                   id="committee-type"
@@ -313,13 +313,13 @@ export default function CommitteeForm({
                   min="1"
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.min_members
-                      ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                      ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                       : 'border-lsc-border dark:border-earth-700'
                   } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
                   placeholder={t('placeholder.volunteerManagement.3')}
                 />
                 {errors.min_members && (
-                  <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.min_members}</p>
+                  <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.min_members}</p>
                 )}
               </div>
 

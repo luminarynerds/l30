@@ -67,7 +67,7 @@ export default function MilestonesTab({ milestones, onAdd, onEdit, onDelete }: P
                 </button>
                 <button
                   onClick={() => onDelete(milestone.id!, milestone.title)}
-                  className="p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded"
+                  className="p-2 text-status-danger-600 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 rounded"
                   aria-label={`Delete milestone ${milestone.title}`}
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />

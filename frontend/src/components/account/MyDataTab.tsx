@@ -357,7 +357,7 @@ export function MyDataTab(): React.ReactElement {
           </div>
           <a
             href="/account?tab=settings"
-            className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400 hover:underline"
+            className="flex items-center gap-2 text-sm text-status-danger-600 dark:text-status-danger-400 hover:underline"
           >
             <Trash2 className="w-4 h-4" />
             Account deletion

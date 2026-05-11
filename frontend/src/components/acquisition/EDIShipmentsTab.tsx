@@ -174,7 +174,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                             "px-2 py-0.5 text-xs font-medium rounded " +
                             (shipment.is_processed
                               ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                              : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400")
+                              : "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400")
                           }
                         >
                           {shipment.is_processed ? "Processed" : "Pending"}
@@ -318,7 +318,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                       "px-2 py-0.5 text-xs font-medium rounded " +
                       (selectedShipment.is_processed
                         ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                        : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400")
+                        : "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400")
                     }
                   >
                     {selectedShipment.is_processed ? "Processed" : "Pending"}

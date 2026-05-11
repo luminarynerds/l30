@@ -176,16 +176,16 @@ const SharingAnalyticsDashboard: React.FC = () => {
   if (error) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-        <div className="flex items-start gap-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+        <div className="flex items-start gap-4 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-semibold text-sm text-red-900 dark:text-red-200">Error Loading Data</h3>
-            <p className="text-sm mt-1 text-red-800 dark:text-red-300">
+            <h3 className="font-semibold text-sm text-status-danger-900 dark:text-status-danger-200">Error Loading Data</h3>
+            <p className="text-sm mt-1 text-status-danger-800 dark:text-status-danger-300">
               {error instanceof Error ? error.message : 'Failed to load sharing analytics'}
             </p>
             <button
               onClick={() => refetch()}
-              className="mt-3 px-3 py-2 text-xs font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors"
+              className="mt-3 px-3 py-2 text-xs font-medium rounded-lg bg-status-danger-600 text-white hover:bg-status-danger-700 transition-colors"
             >
               Try Again
             </button>
@@ -276,7 +276,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
             {selectedResourceTypes.length > 0 && (
               <button
                 onClick={clearResourceFilter}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors"
               >
                 Clear
               </button>
@@ -683,7 +683,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
       case 'up':
         return isDarkMode ? 'text-green-400' : 'text-green-600';
       case 'down':
-        return isDarkMode ? 'text-red-400' : 'text-red-600';
+        return isDarkMode ? 'text-status-danger-400' : 'text-status-danger-600';
       default:
         return isDarkMode ? 'text-lsc-cream/60' : 'text-lsc-dark/70 dark:text-lsc-cream/60';
     }

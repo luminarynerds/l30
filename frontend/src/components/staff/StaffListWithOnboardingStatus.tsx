@@ -61,9 +61,9 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
       case 'in_progress':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/20 dark:text-lsc-rose-light';
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300';
+        return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/20 dark:text-status-warning-300';
       case 'on_hold':
-        return 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-300';
+        return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/20 dark:text-status-danger-300';
       default:
         return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100';
     }
@@ -74,11 +74,11 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
       case 'passed':
         return 'text-green-600';
       case 'failed':
-        return 'text-red-600';
+        return 'text-status-danger-600';
       case 'active':
         return 'text-lsc-rose dark:text-lsc-rose-light';
       case 'extended':
-        return 'text-orange-600';
+        return 'text-status-warning-600';
       default:
         return 'text-lsc-dark/70 dark:text-lsc-cream/70';
     }
@@ -151,7 +151,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                     onboarding.all_policies_acknowledged ? (
                       <span title="All policies acknowledged"><CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" /></span>
                     ) : (
-                      <span title="Pending policies"><AlertCircle className="w-5 h-5 text-orange-600 mx-auto" /></span>
+                      <span title="Pending policies"><AlertCircle className="w-5 h-5 text-status-warning-600 mx-auto" /></span>
                     )
                   ) : (
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
@@ -162,7 +162,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                     onboarding.all_systems_provisioned ? (
                       <span title="All systems provisioned"><CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" /></span>
                     ) : (
-                      <span title="Pending system access"><AlertCircle className="w-5 h-5 text-orange-600 mx-auto" /></span>
+                      <span title="Pending system access"><AlertCircle className="w-5 h-5 text-status-warning-600 mx-auto" /></span>
                     )
                   ) : (
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">-</span>

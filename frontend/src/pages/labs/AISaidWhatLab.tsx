@@ -251,7 +251,7 @@ export default function AISaidWhatLab() {
                     revealed
                       ? claim.isReal
                         ? 'border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20'
-                        : 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
+                        : 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/20'
                       : 'border-lsc-border dark:border-earth-700 bg-lsc-cream dark:bg-lsc-brown/50'
                   )}
                 >
@@ -282,7 +282,7 @@ export default function AISaidWhatLab() {
                               'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
                               isSelected
                                 ? option === 'real' ? 'bg-green-500 text-white' :
-                                  option === 'fake' ? 'bg-red-500 text-white' :
+                                  option === 'fake' ? 'bg-status-danger-500 text-white' :
                                   'bg-lsc-rose text-white'
                                 : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-rose'
                             )}
@@ -297,12 +297,12 @@ export default function AISaidWhatLab() {
                       {claim.isReal ? (
                         <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                       ) : (
-                        <XCircle aria-hidden="true" className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                        <XCircle aria-hidden="true" className="w-5 h-5 text-status-danger-600 flex-shrink-0 mt-0.5" />
                       )}
                       <div>
                         <p className={clsx(
                           'font-medium text-sm',
-                          claim.isReal ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'
+                          claim.isReal ? 'text-green-700 dark:text-green-300' : 'text-status-danger-700 dark:text-status-danger-300'
                         )}>
                           {claim.isReal ? 'This is real!' : 'AI made this up!'}
                         </p>

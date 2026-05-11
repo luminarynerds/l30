@@ -186,10 +186,10 @@ export default function InventoryManagementPage(): React.ReactElement {
     const colors: Record<string, string> = {
       available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       checked_out: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-      on_hold: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+      on_hold: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
       in_transit: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
-      in_repair: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-      lost: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      in_repair: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+      lost: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
       withdrawn: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
     }
     return colors[status] || colors.available
@@ -199,9 +199,9 @@ export default function InventoryManagementPage(): React.ReactElement {
     const colors: Record<string, string> = {
       new: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       good: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-      fair: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-      poor: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-      damaged: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      fair: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+      poor: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+      damaged: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
       withdrawn: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
     }
     return colors[condition] || colors.good
@@ -298,7 +298,7 @@ export default function InventoryManagementPage(): React.ReactElement {
               </div>
             ) : copiesError ? (
               <div className="text-center py-12">
-                <XCircle className="w-10 h-10 mx-auto mb-3 text-red-400" />
+                <XCircle className="w-10 h-10 mx-auto mb-3 text-status-danger-400" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('inventory.loadError', 'Unable to load inventory data.')}</p>
                 <button
                   onClick={() => refetchCopies()}
@@ -360,7 +360,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                             {copy.status !== 'withdrawn' && (
                               <button
                                 onClick={() => { setSelectedCopy(copy); setShowWithdrawConfirm(true) }}
-                                className="p-1 text-red-500 hover:text-red-700 dark:text-red-300"
+                                className="p-1 text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300"
                                 title="Withdraw"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -442,13 +442,13 @@ export default function InventoryManagementPage(): React.ReactElement {
                     <p className="text-sm text-green-600 dark:text-green-400">Scanned</p>
                     <p className="text-2xl font-bold text-green-700 dark:text-green-300">{auditDetail?.items_found ?? 0}</p>
                   </div>
-                  <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                    <p className="text-sm text-red-600 dark:text-red-400">Missing</p>
-                    <p className="text-2xl font-bold text-red-700 dark:text-red-300">{auditDetail?.items_missing ?? 0}</p>
+                  <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg">
+                    <p className="text-sm text-status-danger-600 dark:text-status-danger-400">Missing</p>
+                    <p className="text-2xl font-bold text-status-danger-700 dark:text-status-danger-300">{auditDetail?.items_missing ?? 0}</p>
                   </div>
-                  <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-                    <p className="text-sm text-yellow-600 dark:text-yellow-400">Misplaced</p>
-                    <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{auditDetail?.items_misplaced ?? 0}</p>
+                  <div className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
+                    <p className="text-sm text-status-warning-600 dark:text-status-warning-400">Misplaced</p>
+                    <p className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-300">{auditDetail?.items_misplaced ?? 0}</p>
                   </div>
                 </div>
 
@@ -557,9 +557,9 @@ export default function InventoryManagementPage(): React.ReactElement {
             </form>
 
             {lookupError && (
-              <div className="mt-6 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg text-center">
-                <XCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-                <p className="text-red-700 dark:text-red-400">{lookupError}</p>
+              <div className="mt-6 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg text-center">
+                <XCircle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" />
+                <p className="text-status-danger-700 dark:text-status-danger-400">{lookupError}</p>
               </div>
             )}
 

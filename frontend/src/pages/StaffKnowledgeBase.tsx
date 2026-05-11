@@ -116,7 +116,7 @@ export default function StaffKnowledgeBase() {
                 {stats.pendingFlags > 0 && isStaff && (
                   <button
                     onClick={() => setActiveTab('flags')}
-                    className="flex items-center gap-2 px-3 py-1.5 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-900/30 transition"
+                    className="flex items-center gap-2 px-3 py-1.5 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg text-sm text-status-warning-700 dark:text-status-warning-300 hover:bg-status-warning-100 dark:hover:bg-status-warning-900/30 transition"
                   >
                     <Flag className="w-4 h-4" />
                     {stats.pendingFlags} flags pending
@@ -162,7 +162,7 @@ export default function StaffKnowledgeBase() {
                   <Icon className="w-4 h-4" />
                   {tab.label}
                   {badge !== undefined && badge > 0 && (
-                    <span className="ml-1 px-1.5 py-0.5 bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] text-center">
+                    <span className="ml-1 px-1.5 py-0.5 bg-status-danger-500 text-white text-xs font-bold rounded-full min-w-[20px] text-center">
                       {badge}
                     </span>
                   )}

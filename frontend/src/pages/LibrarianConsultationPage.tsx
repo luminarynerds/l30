@@ -221,11 +221,11 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
           <div className="flex items-center gap-2">
             <div className="w-32 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
               <div
-                className={`h-full transition ${isFull ? 'bg-red-500' : 'bg-green-500'}`}
+                className={`h-full transition ${isFull ? 'bg-status-danger-500' : 'bg-green-500'}`}
                 style={{ width: `${Math.min((slot.current_participants / slot.max_participants) * 100, 100)}%` }}
               ></div>
             </div>
-            <span className={`text-xs font-semibold ${isFull ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+            <span className={`text-xs font-semibold ${isFull ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-green-600 dark:text-green-400'}`}>
               {spotsLeft > 0 ? `${spotsLeft} spot${spotsLeft !== 1 ? 's' : ''}` : 'Full'}
             </span>
           </div>
@@ -310,7 +310,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
           <div className="text-right">
             <button
               onClick={() => setShowConfirmation(true)}
-              className="px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition text-sm font-medium"
+              className="px-4 py-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg transition text-sm font-medium"
             >
               Cancel Booking
             </button>
@@ -345,7 +345,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
               </button>
               <button
                 onClick={handleConfirmCancel}
-                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium"
+                className="flex-1 px-4 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition font-medium"
               >
                 Yes, Cancel
               </button>
@@ -700,7 +700,7 @@ export default function LibrarianConsultationPage() {
               >
                 My Bookings
                 {userRegistrations.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
+                  <span className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
                     {userRegistrations.length}
                   </span>
                 )}

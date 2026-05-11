@@ -31,7 +31,7 @@ function getAvailabilityBadge(status: string): { label: string; className: strin
     case 'available':
       return { label: 'Available', className: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' }
     case 'checked_out':
-      return { label: 'Checked Out', className: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' }
+      return { label: 'Checked Out', className: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' }
     case 'on_hold':
       return { label: 'On Hold', className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200' }
     default:

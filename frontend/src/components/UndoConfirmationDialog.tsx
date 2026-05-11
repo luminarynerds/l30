@@ -49,7 +49,7 @@ export function UndoConfirmationDialog({
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">
             {isDestructive ? (
-              <AlertTriangle className="text-orange-600" size={24} />
+              <AlertTriangle className="text-status-warning-600" size={24} />
             ) : (
               <CheckCircle className="text-lsc-rose dark:text-lsc-rose-light" size={24} />
             )}
@@ -73,8 +73,8 @@ export function UndoConfirmationDialog({
 
           {/* Destructive Warning */}
           {isDestructive && (
-            <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded p-3">
-              <p className="text-sm text-orange-900 dark:text-orange-200">
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded p-3">
+              <p className="text-sm text-status-warning-900 dark:text-status-warning-200">
                 <span className="font-semibold">⚠️ Warning:</span> This action
                 reverses a destructive operation. It may affect patron accounts,
                 financial records, or other critical data. Please review
@@ -97,13 +97,13 @@ export function UndoConfirmationDialog({
             <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
               <div
                 className={`h-2 rounded-full transition-all duration-1000 ${
-                  isExpired ? 'bg-red-600' : 'bg-lsc-rose'
+                  isExpired ? 'bg-status-danger-600' : 'bg-lsc-rose'
                 }`}
                 style={{ width: `${percentRemaining}%` }}
               />
             </div>
             {isExpired && (
-              <p className="text-xs text-red-600 font-semibold mt-2">
+              <p className="text-xs text-status-danger-600 font-semibold mt-2">
                 ⏰ Undo window has expired
               </p>
             )}
@@ -134,7 +134,7 @@ export function UndoConfirmationDialog({
             disabled={isLoading || isExpired}
             className={`px-4 py-2 text-sm font-medium rounded-lg text-white ${
               isDestructive
-                ? 'bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400'
+                ? 'bg-status-warning-600 hover:bg-status-warning-700 disabled:bg-status-warning-400'
                 : 'bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400'
             } disabled:opacity-50 disabled:cursor-not-allowed`}
           >

@@ -69,10 +69,10 @@ export function RoomStatsPanel({
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-2">
-            <Clock className="w-4 h-4 text-yellow-500" />
+            <Clock className="w-4 h-4 text-status-warning-500" />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending</span>
           </div>
-          <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.pendingCount}</p>
+          <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{stats.pendingCount}</p>
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">awaiting review</p>
         </div>
 
@@ -173,8 +173,8 @@ export function RoomStatsPanel({
                                     report.utilization_rate > 70
                                       ? "bg-green-500"
                                       : report.utilization_rate > 40
-                                        ? "bg-yellow-500"
-                                        : "bg-red-500"
+                                        ? "bg-status-warning-500"
+                                        : "bg-status-danger-500"
                                   }`}
                                   style={{ width: `${Math.min(100, report.utilization_rate)}%` }}
                                 />
@@ -184,8 +184,8 @@ export function RoomStatsPanel({
                                   report.utilization_rate > 70
                                     ? "text-green-600"
                                     : report.utilization_rate > 40
-                                      ? "text-yellow-600"
-                                      : "text-red-600"
+                                      ? "text-status-warning-600"
+                                      : "text-status-danger-600"
                                 }`}
                               >
                                 {report.utilization_rate.toFixed(1)}%
@@ -276,7 +276,7 @@ export function RoomStatsPanel({
           {reportTab === "no-shows" && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-orange-500" />
+                <AlertTriangle className="w-5 h-5 text-status-warning-500" />
                 No-Show Analysis
               </h3>
 
@@ -294,13 +294,13 @@ export function RoomStatsPanel({
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Reservations</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
-                      <p className="text-3xl font-bold text-orange-600 dark:text-orange-400">
+                      <p className="text-3xl font-bold text-status-warning-600 dark:text-status-warning-400">
                         {noShowReport.no_show_count}
                       </p>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No-Shows</p>
                     </div>
                     <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
-                      <p className="text-3xl font-bold text-red-600 dark:text-red-400">
+                      <p className="text-3xl font-bold text-status-danger-600 dark:text-status-danger-400">
                         {noShowReport.no_show_rate.toFixed(1)}%
                       </p>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No-Show Rate</p>
@@ -316,13 +316,13 @@ export function RoomStatsPanel({
                         {noShowReport.repeat_no_show_patrons.slice(0, 5).map((patron, idx) => (
                           <div
                             key={idx}
-                            className="flex items-center justify-between p-2 bg-red-50 dark:bg-red-900/20 rounded-lg"
+                            className="flex items-center justify-between p-2 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg"
                           >
                             <div>
                               <p className="font-medium text-lsc-dark dark:text-lsc-cream">{patron.name}</p>
                               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{patron.email}</p>
                             </div>
-                            <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 rounded text-sm font-medium">
+                            <span className="px-2 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-400 rounded text-sm font-medium">
                               {patron.no_show_count} no-shows
                             </span>
                           </div>

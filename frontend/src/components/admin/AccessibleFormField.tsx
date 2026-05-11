@@ -67,7 +67,7 @@ export default function AccessibleFormField({
         {label}
         {required && (
           <span
-            className="text-red-600 dark:text-red-400 ml-1"
+            className="text-status-danger-600 dark:text-status-danger-400 ml-1"
             aria-hidden="true"
           >
             *
@@ -95,7 +95,7 @@ export default function AccessibleFormField({
           id={errorId}
           role="alert"
           aria-live="polite"
-          className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400"
+          className="flex items-center gap-2 text-sm text-status-danger-600 dark:text-status-danger-400"
         >
           <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <span>{error}</span>

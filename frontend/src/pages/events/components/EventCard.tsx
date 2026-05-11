@@ -139,7 +139,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   <div
                     className={`inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
                       isUrgent
-                        ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 motion-safe:animate-pulse'
+                        ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse'
                         : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
                     }`}
                     role="timer"
@@ -252,9 +252,9 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                     <span
                       className={`text-xs px-2 py-1 rounded font-medium flex items-center gap-1 ${
                         capacityInfo.level === 'critical'
-                          ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-bold motion-safe:animate-pulse'
+                          ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 font-bold motion-safe:animate-pulse'
                           : capacityInfo.level === 'urgent'
-                          ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-semibold'
+                          ? 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300 font-semibold'
                           : capacityInfo.level === 'full'
                           ? 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold'
                           : 'bg-lsc-cream dark:bg-earth-700/50 text-lsc-dark/70 dark:text-lsc-cream/70'

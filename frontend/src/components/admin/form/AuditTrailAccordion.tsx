@@ -74,7 +74,7 @@ export function AuditTrailAccordion({
                     <span className="font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {fieldLabelMap?.[change.field] ?? change.field}:
                     </span>
-                    <span className="text-red-600 dark:text-red-400">{change.before}</span>
+                    <span className="text-status-danger-600 dark:text-status-danger-400">{change.before}</span>
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true">
                       →
                     </span>

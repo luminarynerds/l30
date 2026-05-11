@@ -139,7 +139,7 @@ export default function BoardReportTemplatesPage() {
                     )}
                   </div>
                   {template.is_default && (
-                    <Star className="w-5 h-5 text-yellow-500 fill-current ml-2" />
+                    <Star className="w-5 h-5 text-status-warning-500 fill-current ml-2" />
                   )}
                 </div>
 
@@ -169,7 +169,7 @@ export default function BoardReportTemplatesPage() {
                     className={`px-2 py-1 rounded text-xs font-medium ${
                       template.is_active
                         ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                        : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                        : "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900 dark:text-status-danger-200"
                     }`}
                   >
                     {template.is_active ? "Active" : "Inactive"}
@@ -193,7 +193,7 @@ export default function BoardReportTemplatesPage() {
                     onClick={() => deleteTemplate(template.id)}
                     disabled={deleting === template.id}
                     aria-label={`Delete template: ${template.name}`}
-                    className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
+                    className="flex items-center gap-1 px-3 py-2 text-sm bg-status-danger-500 text-white rounded hover:bg-status-danger-600 disabled:opacity-50 transition-colors"
                   >
                     {deleting === template.id ? (
                       <Loader2 className="w-3 h-3 motion-safe:animate-spin" />

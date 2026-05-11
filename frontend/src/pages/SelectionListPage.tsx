@@ -241,18 +241,18 @@ export default function SelectionListPage(): React.ReactElement {
     const colors: Record<string, string> = {
       low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-      high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-      urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      high: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+      urgent: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     }
     return colors[priority] || colors.normal
   }
 
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
-      pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+      pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
       approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       ordered: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-      rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      rejected: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     }
     return colors[status] || colors.pending
   }
@@ -464,7 +464,7 @@ export default function SelectionListPage(): React.ReactElement {
                       <td className="py-3 px-4 text-right">
                         <button
                           onClick={() => setDeleteConfirm(item)}
-                          className="p-1 text-red-500 hover:text-red-700 dark:text-red-300"
+                          className="p-1 text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

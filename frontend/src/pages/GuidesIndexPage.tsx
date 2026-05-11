@@ -82,14 +82,14 @@ const guides: Guide[] = [
     description: 'Forgot your password? Learn how to reset it for email, library accounts, and more.',
     href: '/guides/password-reset',
     icon: <KeyRound className="w-6 h-6" />,
-    color: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400',
+    color: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400',
   },
   {
     title: 'Recognizing Scams',
     description: 'Learn to spot phishing emails, fake websites, and phone scams before they trick you.',
     href: '/guides/scam-recognition',
     icon: <ShieldAlert className="w-6 h-6" />,
-    color: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400',
+    color: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400',
   },
 ]
 

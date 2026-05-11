@@ -98,9 +98,9 @@ export function OverviewTab({
               <div className="text-sm">
                 <div className="flex justify-between mb-1">
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Failed</span>
-                  <span className="text-red-600 dark:text-red-400">{serviceAnalytics.delivery_analytics.failed_deliveries}</span>
+                  <span className="text-status-danger-600 dark:text-status-danger-400">{serviceAnalytics.delivery_analytics.failed_deliveries}</span>
                 </div>
-                <ProgressBar value={serviceAnalytics.delivery_analytics.failed_deliveries} max={serviceAnalytics.delivery_analytics.total_deliveries} color="bg-red-500" />
+                <ProgressBar value={serviceAnalytics.delivery_analytics.failed_deliveries} max={serviceAnalytics.delivery_analytics.total_deliveries} color="bg-status-danger-500" />
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Items Delivered</span>
@@ -165,7 +165,7 @@ export function OverviewTab({
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Paused</span>
-                <span className="font-medium text-yellow-600 dark:text-yellow-400">{serviceAnalytics.patron_metrics.paused_patrons}</span>
+                <span className="font-medium text-status-warning-600 dark:text-status-warning-400">{serviceAnalytics.patron_metrics.paused_patrons}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">New Enrollments (Period)</span>

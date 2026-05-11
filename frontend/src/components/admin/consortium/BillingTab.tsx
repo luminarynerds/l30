@@ -158,7 +158,7 @@ function BillingTab({
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Disputed</p>
-            <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+            <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
               ${parseFloat(financialSummary.total_disputed || '0').toLocaleString()}
             </p>
           </div>

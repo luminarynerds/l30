@@ -23,7 +23,7 @@ const EVENT_CONFIG: Record<string, { icon: typeof BookOpen; color: string }> = {
   return: { icon: RotateCcw, color: 'text-green-600 dark:text-green-400' },
   rated: { icon: Star, color: 'text-lsc-rose dark:text-lsc-rose-light' },
   shelf: { icon: Bookmark, color: 'text-purple-500 dark:text-purple-400' },
-  favorite: { icon: Heart, color: 'text-red-500 dark:text-red-400' },
+  favorite: { icon: Heart, color: 'text-status-danger-500 dark:text-status-danger-400' },
   list: { icon: List, color: 'text-teal-500 dark:text-teal-400' },
 }
 

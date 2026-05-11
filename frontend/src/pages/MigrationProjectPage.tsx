@@ -68,11 +68,11 @@ function phaseStatusIcon(status: string) {
       return <RefreshCw className="w-5 h-5 text-lsc-rose motion-safe:animate-spin" />
     case 'validated':
     case 'dry_run':
-      return <CheckCircle className="w-5 h-5 text-yellow-500" />
+      return <CheckCircle className="w-5 h-5 text-status-warning-500" />
     case 'completed':
       return <CheckCircle className="w-5 h-5 text-green-500" />
     case 'failed':
-      return <XCircle className="w-5 h-5 text-red-500" />
+      return <XCircle className="w-5 h-5 text-status-danger-500" />
     case 'rolled_back':
       return <RefreshCw className="w-5 h-5 text-lsc-dark/70" />
     default:
@@ -83,9 +83,9 @@ function phaseStatusIcon(status: string) {
 function phaseStatusColor(status: string): string {
   switch (status) {
     case 'completed': return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'
-    case 'failed': return 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
-    case 'executing': return 'bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200'
-    case 'validated': return 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200'
+    case 'failed': return 'bg-status-danger-100 dark:bg-status-danger-900 text-status-danger-800 dark:text-status-danger-200'
+    case 'executing': return 'bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200'
+    case 'validated': return 'bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200'
     case 'ready': return 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200'
     default: return 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
   }
@@ -272,13 +272,13 @@ export default function MigrationProjectPage() {
       <div className="space-y-6">
         {/* Error Alert */}
         {error && (
-          <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-700 p-4 rounded-lg flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <div className="bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-700 p-4 rounded-lg flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-red-800 dark:text-red-200 font-medium">Error</p>
-              <p className="text-red-700 dark:text-red-300 text-sm mt-1">{error}</p>
+              <p className="text-status-danger-800 dark:text-status-danger-200 font-medium">Error</p>
+              <p className="text-status-danger-700 dark:text-status-danger-300 text-sm mt-1">{error}</p>
             </div>
-            <button onClick={() => setError(null)} className="text-red-600 dark:text-red-400 hover:underline text-sm">
+            <button onClick={() => setError(null)} className="text-status-danger-600 dark:text-status-danger-400 hover:underline text-sm">
               Dismiss
             </button>
           </div>
@@ -291,7 +291,7 @@ export default function MigrationProjectPage() {
               <div></div>
               <button
                 onClick={() => setShowCreate(true)}
-                className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600 flex items-center gap-2"
+                className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600 flex items-center gap-2"
               >
                 <Plus className="w-5 h-5" />
                 New Migration
@@ -365,7 +365,7 @@ export default function MigrationProjectPage() {
                   </div>
                 </div>
                 <div className="flex gap-3 pt-2">
-                  <button onClick={handleCreate} className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600">
+                  <button onClick={handleCreate} className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600">
                     Create Project
                   </button>
                   <button onClick={() => setShowCreate(false)} className="px-6 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700">
@@ -463,8 +463,8 @@ export default function MigrationProjectPage() {
                           isActive ? 'ring-2 ring-lsc-rose ring-offset-2 dark:ring-offset-gray-800' : ''
                         } ${
                           status === 'completed' ? 'bg-green-100 dark:bg-green-900' :
-                          status === 'failed' ? 'bg-red-100 dark:bg-red-900' :
-                          status !== 'locked' ? 'bg-orange-100 dark:bg-orange-900' :
+                          status === 'failed' ? 'bg-status-danger-100 dark:bg-status-danger-900' :
+                          status !== 'locked' ? 'bg-status-warning-100 dark:bg-status-warning-900' :
                           'bg-lsc-cream dark:bg-earth-700'
                         }`}>
                           {phaseStatusIcon(status)}
@@ -500,7 +500,7 @@ export default function MigrationProjectPage() {
                 {(currentPhase.status === 'ready' || currentPhase.status === 'rolled_back' || currentPhase.status === 'failed') && (
                   <div className="space-y-4">
                     {currentPhase.status === 'failed' && currentPhase.error_records > 0 && (
-                      <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-700 p-3 rounded-lg text-sm text-red-700 dark:text-red-300">
+                      <div className="bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-700 p-3 rounded-lg text-sm text-status-danger-700 dark:text-status-danger-300">
                         Previous attempt failed with {currentPhase.error_records} errors. Upload a corrected file to retry.
                       </div>
                     )}
@@ -545,7 +545,7 @@ export default function MigrationProjectPage() {
                     <button
                       onClick={handleUpload}
                       disabled={!file || uploading}
-                      className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                      className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
                       {uploading ? <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> : <Upload className="w-4 h-4" />}
                       {uploading ? 'Uploading & Validating...' : 'Upload & Validate'}
@@ -563,11 +563,11 @@ export default function MigrationProjectPage() {
                         </div>
                         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Records</div>
                       </div>
-                      <div className="bg-red-50 dark:bg-red-900 p-4 rounded-lg">
-                        <div className="text-2xl font-bold text-red-700 dark:text-red-300">
+                      <div className="bg-status-danger-50 dark:bg-status-danger-900 p-4 rounded-lg">
+                        <div className="text-2xl font-bold text-status-danger-700 dark:text-status-danger-300">
                           {currentPhase.error_records}
                         </div>
-                        <div className="text-sm text-red-600 dark:text-red-400">Errors</div>
+                        <div className="text-sm text-status-danger-600 dark:text-status-danger-400">Errors</div>
                       </div>
                       <div className="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
                         <div className="text-2xl font-bold text-green-700 dark:text-green-300">
@@ -587,7 +587,7 @@ export default function MigrationProjectPage() {
                       <button
                         onClick={handleExecute}
                         disabled={executing}
-                        className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 flex items-center gap-2"
+                        className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600 disabled:opacity-50 flex items-center gap-2"
                       >
                         {executing ? <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> : null}
                         Execute Import
@@ -620,7 +620,7 @@ export default function MigrationProjectPage() {
                       </div>
                       <div>
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Errors:</span>
-                        <div className="font-bold text-red-600 dark:text-red-400">{currentPhase.error_records}</div>
+                        <div className="font-bold text-status-danger-600 dark:text-status-danger-400">{currentPhase.error_records}</div>
                       </div>
                       <div>
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Skipped:</span>
@@ -658,7 +658,7 @@ export default function MigrationProjectPage() {
                           <p>Readiness: <span className="font-medium">{String(project.assessment_report.readiness_score || 'unknown')}</span></p>
                         </div>
                         {Array.isArray(project.assessment_report.warnings) && (project.assessment_report.warnings as string[]).length > 0 && (
-                          <div className="text-sm text-yellow-700 dark:text-yellow-300">
+                          <div className="text-sm text-status-warning-700 dark:text-status-warning-300">
                             <p className="font-medium">Warnings:</p>
                             <ul className="list-disc pl-5">
                               {(project.assessment_report.warnings as string[]).map((w, i) => (
@@ -672,7 +672,7 @@ export default function MigrationProjectPage() {
 
                     <button
                       onClick={handleRollback}
-                      className="text-sm text-red-600 dark:text-red-400 hover:underline"
+                      className="text-sm text-status-danger-600 dark:text-status-danger-400 hover:underline"
                     >
                       Rollback this phase
                     </button>

@@ -121,12 +121,12 @@ export function PatronsTab({ token, dateRange }: Props) {
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" aria-hidden="true" />
+            <div className="w-10 h-10 bg-status-danger-100 dark:bg-status-danger-900/30 rounded-xl flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
             </div>
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Blocked</p>
-              <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+              <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
                 {formatNumber(data.blockedPatrons)}
               </p>
             </div>

@@ -30,9 +30,9 @@ interface FatigueRecord {
 }
 
 const FATIGUE_BADGE: Record<FatigueRecord['fatigue_level'], string> = {
-  critical: 'bg-red-600 text-white',
-  high: 'bg-orange-500 text-white',
-  moderate: 'bg-yellow-500 text-white',
+  critical: 'bg-status-danger-600 text-white',
+  high: 'bg-status-warning-500 text-white',
+  moderate: 'bg-status-warning-500 text-white',
   low: 'bg-lsc-green text-white',
 }
 
@@ -89,7 +89,7 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
   const trendIcon = (trend: string | null) => {
     if (!trend) return null
     if (trend.toLowerCase().includes('up') || trend.toLowerCase().includes('increas'))
-      return <TrendingUp className="h-4 w-4 text-red-500 inline ml-1" />
+      return <TrendingUp className="h-4 w-4 text-status-danger-500 inline ml-1" />
     if (trend.toLowerCase().includes('down') || trend.toLowerCase().includes('decreas'))
       return <TrendingDown className="h-4 w-4 text-lsc-green inline ml-1" />
     return null
@@ -120,8 +120,8 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
 
         {/* Alerts */}
         {alerts.length > 0 && (
-          <div className="border-l-4 border-red-600 bg-red-50 dark:bg-red-900/20 rounded-xl p-4 space-y-2">
-            <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-semibold text-sm">
+          <div className="border-l-4 border-status-danger-600 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4 space-y-2">
+            <div className="flex items-center gap-2 text-status-danger-700 dark:text-status-danger-400 font-semibold text-sm">
               <AlertTriangle className="h-5 w-5" />
               Fatigue Alerts ({alerts.length})
             </div>
@@ -245,8 +245,8 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
                       <DetailStat icon={<Activity className="h-4 w-4" />} label="Weekend Shifts (30d)" value={staffDetail.weekend_shifts_last_30_days} />
                     </div>
                     {staffDetail.alert_message && (
-                      <div className="mt-4 border-l-4 border-red-600 bg-red-50 dark:bg-red-900/20 rounded p-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        <AlertTriangle className="h-4 w-4 inline mr-1 text-red-600" />
+                      <div className="mt-4 border-l-4 border-status-danger-600 bg-status-danger-50 dark:bg-status-danger-900/20 rounded p-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <AlertTriangle className="h-4 w-4 inline mr-1 text-status-danger-600" />
                         {staffDetail.alert_message}
                       </div>
                     )}

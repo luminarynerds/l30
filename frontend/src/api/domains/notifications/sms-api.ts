@@ -709,9 +709,9 @@ export function getSMSDeliveryStatusColor(status: SMSDeliveryStatus): string {
       return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
     case 'failed':
     case 'undelivered':
-      return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+      return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
     case 'cancelled':
-      return 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
+      return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     default:
       return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
   }

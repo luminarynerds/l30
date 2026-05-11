@@ -175,9 +175,9 @@ export const PTOManagementPage: React.FC = () => {
 
       {/* Success/Error Messages */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg flex gap-3">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-status-danger-700 dark:text-status-danger-300">{error}</p>
         </div>
       )}
       {success && (
@@ -262,7 +262,7 @@ export const PTOManagementPage: React.FC = () => {
                       </div>
                       <button
                         onClick={() => handleCancelRequest(req.id)}
-                        className="text-xs px-2 py-1 text-red-600 hover:text-red-700 dark:text-red-400"
+                        className="text-xs px-2 py-1 text-status-danger-600 hover:text-status-danger-700 dark:text-status-danger-400"
                       >
                         Cancel
                       </button>
@@ -296,8 +296,8 @@ export const PTOManagementPage: React.FC = () => {
 
             {/* Denied Requests */}
             {deniedRequests.length > 0 && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-                <h3 className="font-serif font-bold text-red-900 dark:text-red-100 mb-3">
+              <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4">
+                <h3 className="font-serif font-bold text-status-danger-900 dark:text-status-danger-100 mb-3">
                   Not Approved ({deniedRequests.length})
                 </h3>
                 <div className="space-y-2">

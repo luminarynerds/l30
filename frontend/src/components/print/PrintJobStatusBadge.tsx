@@ -78,9 +78,9 @@ export default function PrintJobStatusBadge({
     },
     failed: {
       label: 'Failed',
-      color: 'text-red-700 dark:text-red-300',
-      bgColor: 'bg-red-50 dark:bg-red-900/20',
-      borderColor: 'border-red-200 dark:border-red-800',
+      color: 'text-status-danger-700 dark:text-status-danger-300',
+      bgColor: 'bg-status-danger-50 dark:bg-status-danger-900/20',
+      borderColor: 'border-status-danger-200 dark:border-status-danger-800',
       icon: '✕',
       description: 'Print job failed',
     },

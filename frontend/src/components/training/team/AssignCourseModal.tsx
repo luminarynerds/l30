@@ -169,7 +169,7 @@ function AssignCourseForm({
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-3 py-2 text-sm text-red-800 dark:text-red-200"
+          className="rounded-lg border border-status-danger-300 dark:border-status-danger-800 bg-status-danger-50 dark:bg-status-danger-900/20 px-3 py-2 text-sm text-status-danger-800 dark:text-status-danger-200"
         >
           {errorMessage}
         </div>

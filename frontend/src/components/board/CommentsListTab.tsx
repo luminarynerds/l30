@@ -114,7 +114,7 @@ export function CommentsListTab({
                   )}
 
                   {comment.rejection_reason && (
-                    <div className="mt-2 p-2 bg-red-50 dark:bg-red-900/20 rounded text-xs text-red-700 dark:text-red-300">
+                    <div className="mt-2 p-2 bg-status-danger-50 dark:bg-status-danger-900/20 rounded text-xs text-status-danger-700 dark:text-status-danger-300">
                       <strong>Rejection reason:</strong> {comment.rejection_reason}
                     </div>
                   )}
@@ -148,7 +148,7 @@ export function CommentsListTab({
                       </button>
                       <button
                         onClick={() => onModerateAction('reject', comment)}
-                        className="flex items-center gap-1 px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg transition-colors"
+                        className="flex items-center gap-1 px-3 py-1 text-sm bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300 hover:bg-status-danger-200 dark:hover:bg-status-danger-900/50 rounded-lg transition-colors"
                       >
                         <XCircle className="w-4 h-4" />
                         Reject
@@ -179,7 +179,7 @@ export function CommentsListTab({
 
                   <button
                     onClick={() => onModerateAction('delete', comment)}
-                    className="flex items-center gap-1 px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg transition-colors"
+                    className="flex items-center gap-1 px-3 py-1 text-sm bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300 hover:bg-status-danger-200 dark:hover:bg-status-danger-900/50 rounded-lg transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

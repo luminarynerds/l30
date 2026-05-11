@@ -65,7 +65,7 @@ export function PatronsTab({ patronReports, patronReportsLoading }: Props) {
                       <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
                         patron.enrollment_status === 'active'
                           ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                          : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+                          : 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400'
                       }`}>
                         {patron.enrollment_status}
                       </span>
@@ -81,7 +81,7 @@ export function PatronsTab({ patronReports, patronReportsLoading }: Props) {
                     <td className="px-4 py-3">
                       {patron.average_rating ? (
                         <span className="flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 text-yellow-500" />
+                          <Star className="w-3.5 h-3.5 text-status-warning-500" />
                           {patron.average_rating.toFixed(1)}
                         </span>
                       ) : '—'}

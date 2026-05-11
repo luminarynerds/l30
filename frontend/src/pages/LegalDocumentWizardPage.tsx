@@ -264,7 +264,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                     <div className="flex items-center gap-3 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {form.form_number && <span className="font-mono">{form.form_number}</span>}
                       {form.jurisdiction && <span>{form.jurisdiction}</span>}
-                      <span className={`px-1.5 py-0.5 rounded ${form.difficulty_level === 'simple' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : form.difficulty_level === 'moderate' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'}`}>
+                      <span className={`px-1.5 py-0.5 rounded ${form.difficulty_level === 'simple' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : form.difficulty_level === 'moderate' ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300' : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'}`}>
                         {form.difficulty_level}
                       </span>
                       {form.filing_fee !== null && form.filing_fee !== undefined && (
@@ -712,8 +712,8 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
 
         {/* Error State */}
         {wizardStatus === 'error' && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-8 text-center">
-            <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-8 text-center">
+            <AlertCircle className="w-12 h-12 mx-auto text-status-danger-500 mb-4" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">We hit a snag</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{t('legalDocumentWizard.weWereUnableToStart')}</p>
             <div className="flex gap-3 justify-center">

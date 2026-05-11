@@ -45,9 +45,9 @@ const STATUS_STYLES: Record<string, string> = {
   confirmed: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
   checked_in: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
   completed: 'bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70',
-  cancelled: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
-  no_show: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400',
-  rejected: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+  cancelled: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
+  no_show: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400',
+  rejected: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -463,7 +463,7 @@ export default function RoomBookingPage() {
                           </p>
                         )}
                         {booking.rejection_reason && (
-                          <p className="text-red-600 dark:text-red-400">
+                          <p className="text-status-danger-600 dark:text-status-danger-400">
                             Reason: {booking.rejection_reason}
                           </p>
                         )}
@@ -502,7 +502,7 @@ export default function RoomBookingPage() {
                         <button
                           onClick={() => handleCancel(booking.id)}
                           disabled={cancellingId === booking.id}
-                          className="px-3 py-1.5 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 text-sm font-medium rounded-lg hover:bg-red-50 dark:hover:bg-red-950/20 disabled:opacity-50 transition flex items-center gap-1"
+                          className="px-3 py-1.5 border border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 dark:text-status-danger-400 text-sm font-medium rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 disabled:opacity-50 transition flex items-center gap-1"
                         >
                           {cancellingId === booking.id ? (
                             <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
@@ -533,8 +533,8 @@ export default function RoomBookingPage() {
           )}
 
           {roomsError && !roomsLoading && (
-            <div className="bg-red-50 dark:bg-red-950/20 rounded-xl p-4 border border-red-200 dark:border-red-900/30 mb-6 flex items-center justify-between">
-              <span className="text-red-700 dark:text-red-300 text-sm">{roomsError}</span>
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4 border border-status-danger-200 dark:border-status-danger-900/30 mb-6 flex items-center justify-between">
+              <span className="text-status-danger-700 dark:text-status-danger-300 text-sm">{roomsError}</span>
               <button
                 onClick={() => fetchRooms()}
                 className="text-sm font-medium text-lsc-rose hover:underline ml-4 shrink-0"
@@ -715,12 +715,12 @@ export default function RoomBookingPage() {
                   )}
 
                   {!loadingAvailability && availabilityError && (
-                    <div className="bg-red-50 dark:bg-red-950/20 rounded-lg p-4 border border-red-200 dark:border-red-900/30">
+                    <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg p-4 border border-status-danger-200 dark:border-status-danger-900/30">
                       <div className="flex gap-3">
-                        <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+                        <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
                         <div className="flex-1">
-                          <p className="text-sm text-red-700 dark:text-red-300 font-medium">Unable to load time slots</p>
-                          <p className="text-sm text-red-600 dark:text-red-400 mt-1">{availabilityError}</p>
+                          <p className="text-sm text-status-danger-700 dark:text-status-danger-300 font-medium">Unable to load time slots</p>
+                          <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{availabilityError}</p>
                           <button
                             type="button"
                             onClick={() => { setAvailabilityError(null); setRetryAvailabilityKey(k => k + 1) }}
@@ -789,7 +789,7 @@ export default function RoomBookingPage() {
                   className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 />
                 {selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity && (
-                  <p id="room-guests-error" role="alert" className="text-sm text-red-600 mt-2">Exceeds room capacity of {selectedRoomData.capacity}</p>
+                  <p id="room-guests-error" role="alert" className="text-sm text-status-danger-600 mt-2">Exceeds room capacity of {selectedRoomData.capacity}</p>
                 )}
               </div>
 
@@ -868,7 +868,7 @@ export default function RoomBookingPage() {
                   id="room-form-error"
                   tabIndex={-1}
                   role="alert"
-                  className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-500 dark:border-red-700 rounded-xl text-sm text-red-700 dark:text-red-300"
+                  className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-500 dark:border-status-danger-700 rounded-xl text-sm text-status-danger-700 dark:text-status-danger-300"
                 >
                   {formError}
                 </div>

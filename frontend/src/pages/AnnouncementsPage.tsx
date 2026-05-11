@@ -166,8 +166,8 @@ export default function AnnouncementsPage(): React.ReactElement {
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
       normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-      important: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-      urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      important: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+      urgent: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     }
     return colors[priority] || colors.normal
   }
@@ -280,7 +280,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                         onClick={() => toggleMutation.mutate(announcement.id)}
                         className={`p-2 rounded-lg ${
                           announcement.active
-                            ? 'text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20'
+                            ? 'text-status-warning-600 hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20'
                             : 'text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20'
                         }`}
                         title={announcement.active ? t('announcements.deactivate') : t('announcements.activate')}
@@ -300,7 +300,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                       </button>
                       <button
                         onClick={() => setDeleteConfirm(announcement)}
-                        className="p-2 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
+                        className="p-2 text-status-danger-500 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded-lg"
                         title={t('common.delete')}
                       >
                         <Trash2 className="w-4 h-4" />

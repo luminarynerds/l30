@@ -131,7 +131,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
   const statCards = [
     { label: t('patronReports.activeCheckouts', 'Active Checkouts'), value: stats?.active_checkouts ?? 0, icon: BookOpen, color: 'text-blue-600' },
     { label: t('patronReports.totalHolds', 'Holds'), value: stats?.total_holds ?? 0, icon: Clock, color: 'text-amber-600' },
-    { label: t('patronReports.overdue', 'Overdue'), value: stats?.overdue_count ?? 0, icon: Clock, color: 'text-red-600' },
+    { label: t('patronReports.overdue', 'Overdue'), value: stats?.overdue_count ?? 0, icon: Clock, color: 'text-status-danger-600' },
     { label: t('patronReports.booksThisYear', 'Books This Year'), value: readingSummary?.books_read_this_year ?? 0, icon: TrendingUp, color: 'text-green-600' },
   ]
 

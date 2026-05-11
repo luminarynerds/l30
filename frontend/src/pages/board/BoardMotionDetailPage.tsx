@@ -87,12 +87,12 @@ const statusLabels: Record<string, string> = {
 
 const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
-  pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+  pending: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   seconded: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
-  called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
+  called_to_vote: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-  failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  failed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   referred: "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light",
   withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
@@ -299,8 +299,8 @@ export default function BoardMotionDetailPage() {
         <Link to="/board/motions" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
           <ChevronLeft className="h-4 w-4" /> Back to Motions
         </Link>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
-          <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6">
+          <div className="flex items-center gap-2 text-status-danger-700 dark:text-status-danger-300">
             <AlertCircle className="h-5 w-5" />
             <span>{error || "Motion not found"}</span>
           </div>
@@ -378,7 +378,7 @@ export default function BoardMotionDetailPage() {
             {motion.amended_text && (
               <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Amended Text</h3>
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg">
+                <p className="text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap bg-status-warning-50 dark:bg-status-warning-900/20 p-4 rounded-lg">
                   {motion.amended_text}
                 </p>
               </div>

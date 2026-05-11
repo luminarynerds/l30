@@ -94,7 +94,7 @@ export default function KidsProgramCapacity({ programs, nextProgram, onCountUpda
     }
     switch (status) {
       case 'full':
-        return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
+        return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'
       case 'almost_full':
         return 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
       default:

@@ -90,7 +90,7 @@ export default function FrontDeskHandoff() {
               {submitting ? 'Saving...' : 'Save note'}
             </button>
           </div>
-          {err && <p className="text-xs text-red-600">{err}</p>}
+          {err && <p className="text-xs text-status-danger-600">{err}</p>}
         </div>
       )}
     </div>

@@ -117,7 +117,7 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
                   <button
                     type="button"
                     onClick={() => removeEmail(email)}
-                    className="ml-1 hover:text-red-600"
+                    className="ml-1 hover:text-status-danger-600"
                   >
                     <X className="w-3 h-3" />
                   </button>

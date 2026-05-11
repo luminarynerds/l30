@@ -147,7 +147,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
               htmlFor="bio"
               className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2"
             >
-              Why do you want to be a mentor? <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}> *</span>
+              Why do you want to be a mentor? <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}> *</span>
             </label>
             <textarea
               id="bio"

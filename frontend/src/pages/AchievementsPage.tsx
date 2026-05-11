@@ -43,11 +43,11 @@ const CATEGORY_ICONS: Record<string, typeof Award> = {
 const CATEGORY_COLORS: Record<string, string> = {
   course: 'text-lsc-rose bg-lsc-cream dark:bg-lsc-dark/30',
   exploration: 'text-earth-600 bg-earth-100 dark:bg-earth-800/30',
-  streak: 'text-orange-500 bg-orange-100 dark:bg-orange-900/30',
+  streak: 'text-status-warning-500 bg-status-warning-100 dark:bg-status-warning-900/30',
   lab: 'text-lsc-rose bg-lsc-cream dark:bg-earth-800/30',
   secret: 'text-purple-500 bg-purple-100 dark:bg-purple-900/30',
   milestone: 'text-green-500 bg-green-100 dark:bg-green-900/30',
-  mastery: 'text-yellow-500 bg-yellow-100 dark:bg-yellow-900/30',
+  mastery: 'text-status-warning-500 bg-status-warning-100 dark:bg-status-warning-900/30',
   community: 'text-pink-500 bg-pink-100 dark:bg-pink-900/30',
   completionist: 'text-lsc-rose bg-lsc-rose/10 dark:bg-lsc-rose/20',
 };

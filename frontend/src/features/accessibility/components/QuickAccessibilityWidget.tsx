@@ -212,7 +212,7 @@ function ProfileCard({ profile, isBuiltIn, onApply, onDelete }: ProfileCardProps
       {!isBuiltIn && onDelete && (
         <button
           onClick={onDelete}
-          className="p-1.5 text-earth-400 hover:text-red-500 dark:text-earth-500 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+          className="p-1.5 text-earth-400 hover:text-status-danger-500 dark:text-earth-500 dark:hover:text-status-danger-400 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors"
           aria-label={`Delete ${profile.name} profile`}
         >
           <Trash2 className="w-3.5 h-3.5" />

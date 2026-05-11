@@ -96,7 +96,7 @@ export default function BibframeWorkDetail({
 
   if (error || !work) {
     return (
-      <div className={`p-8 text-center text-red-600 dark:text-red-400 ${className}`}>
+      <div className={`p-8 text-center text-status-danger-600 dark:text-status-danger-400 ${className}`}>
         {error || 'Work not found'}
       </div>
     )

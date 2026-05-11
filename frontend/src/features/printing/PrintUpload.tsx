@@ -109,7 +109,7 @@ export function PrintUpload() {
               </p>
               <button
                 onClick={(e) => { e.stopPropagation(); handleClear() }}
-                className="text-sm text-red-500 hover:text-red-700 mt-1"
+                className="text-sm text-status-danger-500 hover:text-status-danger-700 mt-1"
               >
                 Remove file
               </button>
@@ -123,7 +123,7 @@ export function PrintUpload() {
           )}
         </div>
 
-        {error && <div className="text-red-600 dark:text-red-400 text-sm mt-2">{error}</div>}
+        {error && <div className="text-status-danger-600 dark:text-status-danger-400 text-sm mt-2">{error}</div>}
 
         {result && (
           <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 mt-3">

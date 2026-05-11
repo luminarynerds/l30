@@ -189,12 +189,12 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             <div className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">{stats.total}</div>
           </div>
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-yellow-200 dark:border-yellow-800 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-warning-200 dark:border-status-warning-800 p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-serif font-semibold text-yellow-900 dark:text-yellow-200">Pending Sync</h3>
-              <AlertCircle className="w-5 h-5 text-yellow-600" />
+              <h3 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-200">Pending Sync</h3>
+              <AlertCircle className="w-5 h-5 text-status-warning-600" />
             </div>
-            <div className="text-3xl font-bold text-yellow-600">{stats.pending}</div>
+            <div className="text-3xl font-bold text-status-warning-600">{stats.pending}</div>
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
@@ -302,7 +302,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                           {submission.synced ? (
                             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
                           ) : (
-                            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                            <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                           )}
 
                           <div className="flex-1">
@@ -319,7 +319,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                           className={`px-3 py-1 rounded-full text-xs font-bold ${
                             submission.synced
                               ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300"
-                              : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300"
+                              : "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300"
                           }`}
                         >
                           {submission.synced ? "SYNCED" : "pending"}

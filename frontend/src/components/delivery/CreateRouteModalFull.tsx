@@ -60,7 +60,7 @@ export function CreateRouteModalFull({
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Route Name <span className="text-red-500">*</span>
+                Route Name <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="text"
@@ -73,7 +73,7 @@ export function CreateRouteModalFull({
 
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Date <span className="text-red-500">*</span>
+                Date <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="date"

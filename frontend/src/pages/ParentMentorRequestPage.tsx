@@ -124,7 +124,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               htmlFor="babyAge"
               className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2"
             >
-              Baby&apos;s age <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}> *</span>
+              Baby&apos;s age <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}> *</span>
             </label>
             <select
               id="babyAge"
@@ -172,7 +172,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               htmlFor="needs"
               className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2"
             >
-              What do you need most? <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}> *</span>
+              What do you need most? <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}> *</span>
             </label>
             <textarea
               id="needs"

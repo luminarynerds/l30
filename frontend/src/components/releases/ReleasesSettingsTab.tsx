@@ -54,7 +54,7 @@ export function ReleasesSettingsTab({
                     )}
                   </button>
                 ) : (
-                  <p className="mt-4 text-sm text-yellow-600 dark:text-yellow-400">
+                  <p className="mt-4 text-sm text-status-warning-600 dark:text-status-warning-400">
                     Admin access required for this operation.
                   </p>
                 )}

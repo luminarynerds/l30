@@ -65,25 +65,25 @@ interface DashboardData {
 
 const GENERATION_STATUS_COLORS: Record<string, string> = {
   optimal: 'bg-lsc-green text-white',
-  feasible: 'bg-yellow-500 text-white',
+  feasible: 'bg-status-warning-500 text-white',
   pending: 'bg-blue-500 text-white',
   running: 'bg-blue-500 text-white',
-  infeasible: 'bg-red-600 text-white',
-  timeout: 'bg-red-600 text-white',
-  failed: 'bg-red-600 text-white',
+  infeasible: 'bg-status-danger-600 text-white',
+  timeout: 'bg-status-danger-600 text-white',
+  failed: 'bg-status-danger-600 text-white',
 }
 
 const URGENCY_COLORS: Record<string, string> = {
-  emergency: 'bg-red-600 text-white',
+  emergency: 'bg-status-danger-600 text-white',
   high: 'bg-lsc-rose text-white',
-  medium: 'bg-yellow-500 text-white',
+  medium: 'bg-status-warning-500 text-white',
   low: 'bg-gray-400 dark:bg-gray-500 text-white',
 }
 
 const FATIGUE_COLORS: Record<string, string> = {
-  critical: 'bg-red-600 text-white',
+  critical: 'bg-status-danger-600 text-white',
   high: 'bg-lsc-rose text-white',
-  moderate: 'bg-yellow-500 text-white',
+  moderate: 'bg-status-warning-500 text-white',
   low: 'bg-lsc-green text-white',
 }
 

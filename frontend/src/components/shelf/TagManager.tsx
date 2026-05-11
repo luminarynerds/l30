@@ -107,12 +107,12 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                     </>
                   ) : confirmDelete === tag ? (
                     <>
-                      <span className="flex-1 text-sm text-red-600 dark:text-red-400">
+                      <span className="flex-1 text-sm text-status-danger-600 dark:text-status-danger-400">
                         Delete &quot;{tag}&quot;?
                       </span>
                       <button
                         onClick={() => handleDeleteConfirm(tag)}
-                        className="text-xs font-medium px-2 py-1 rounded bg-red-500 text-white hover:bg-red-600 transition-colors"
+                        className="text-xs font-medium px-2 py-1 rounded bg-status-danger-500 text-white hover:bg-status-danger-600 transition-colors"
                       >
                         Yes
                       </button>
@@ -138,7 +138,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                       <button
                         onClick={() => setConfirmDelete(tag)}
                         aria-label={`Delete tag ${tag}`}
-                        className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                        className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-danger-500 dark:hover:text-status-danger-400 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

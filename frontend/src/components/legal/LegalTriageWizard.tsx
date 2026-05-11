@@ -163,11 +163,11 @@ export default function LegalTriageWizard({
       {step === 'result' && (
         <div className="space-y-4">
           {selectedUrgency === 'today' && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
-              <h3 className="font-medium text-red-800 dark:text-red-200 mb-2">Contact these resources now:</h3>
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
+              <h3 className="font-medium text-status-danger-800 dark:text-status-danger-200 mb-2">Contact these resources now:</h3>
               <ul className="space-y-2">
                 {(filteredProviders.length > 0 ? filteredProviders : providers).map((p) => (
-                  <li key={p.id} className="flex items-center gap-2 text-sm text-red-700 dark:text-red-300">
+                  <li key={p.id} className="flex items-center gap-2 text-sm text-status-danger-700 dark:text-status-danger-300">
                     <Scale aria-hidden="true" className="w-4 h-4 flex-shrink-0" />
                     <span className="font-medium">{p.name}</span>
                     {p.phone && (
@@ -178,7 +178,7 @@ export default function LegalTriageWizard({
               </ul>
               <button
                 onClick={handleGoToClinics}
-                className="mt-3 text-sm text-red-700 dark:text-red-300 underline hover:no-underline"
+                className="mt-3 text-sm text-status-danger-700 dark:text-status-danger-300 underline hover:no-underline"
               >
                 See upcoming free legal clinics
               </button>

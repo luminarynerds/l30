@@ -38,9 +38,9 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
       case 'in_progress':
         return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light';
       case 'pending':
-        return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300';
+        return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300';
       case 'on_hold':
-        return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300';
+        return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300';
       default:
         return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100';
     }
@@ -51,7 +51,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
       case 'passed':
         return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300';
       case 'failed':
-        return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300';
+        return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300';
       case 'active':
         return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light';
       default:
@@ -98,7 +98,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
             {onboarding.all_policies_acknowledged ? (
               <CheckCircle2 className="w-4 h-4 text-green-600" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-orange-600" />
+              <AlertCircle className="w-4 h-4 text-status-warning-600" />
             )}
             <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Policies</span>
           </div>
@@ -106,7 +106,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
             {onboarding.all_systems_provisioned ? (
               <CheckCircle2 className="w-4 h-4 text-green-600" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-orange-600" />
+              <AlertCircle className="w-4 h-4 text-status-warning-600" />
             )}
             <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Systems</span>
           </div>
@@ -121,7 +121,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
           <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Clock className="w-4 h-4 flex-shrink-0" />
             <span>Due: {new Date(onboarding.expected_completion_date).toLocaleDateString()}</span>
-            {isOverdue && <span className="text-red-600 font-semibold">(Overdue)</span>}
+            {isOverdue && <span className="text-status-danger-600 font-semibold">(Overdue)</span>}
           </div>
         </div>
 

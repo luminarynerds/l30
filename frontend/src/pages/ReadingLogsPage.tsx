@@ -75,8 +75,8 @@ export default function ReadingLogsPage(): React.ReactElement {
               </div>
             ) : registrationsError ? (
               <div className="py-6 text-center space-y-3" role="alert">
-                <AlertCircle className="w-8 h-8 text-red-500 mx-auto" aria-hidden="true" />
-                <p className="text-sm text-red-600 dark:text-red-400">
+                <AlertCircle className="w-8 h-8 text-status-danger-500 mx-auto" aria-hidden="true" />
+                <p className="text-sm text-status-danger-600 dark:text-status-danger-400">
                   Failed to load reading programs. Please refresh or try again later.
                 </p>
                 <button
@@ -128,16 +128,16 @@ export default function ReadingLogsPage(): React.ReactElement {
         <div className="lg:col-span-2 space-y-6">
           {/* Progress error state */}
           {progressError && selectedRegistrationId && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-center gap-3" role="alert">
-              <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" aria-hidden="true" />
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 flex items-center gap-3" role="alert">
+              <AlertCircle className="w-5 h-5 text-status-danger-500 flex-shrink-0" aria-hidden="true" />
               <div className="flex-1">
-                <p className="text-sm text-red-700 dark:text-red-300">
+                <p className="text-sm text-status-danger-700 dark:text-status-danger-300">
                   Failed to load program progress. Please try again.
                 </p>
               </div>
               <button
                 onClick={() => refetchProgress()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-status-danger-700 dark:text-status-danger-300 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
                 Retry
@@ -291,7 +291,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                                 {entry.rating && (
                                   <span className="ml-2 inline-flex items-center" aria-label={`Rating: ${entry.rating} out of 5 stars`}>
                                     {Array.from({ length: entry.rating }).map((_, i) => (
-                                      <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" aria-hidden="true" />
+                                      <Star key={i} className="w-3 h-3 fill-yellow-400 text-status-warning-400" aria-hidden="true" />
                                     ))}
                                   </span>
                                 )}

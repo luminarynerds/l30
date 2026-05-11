@@ -175,7 +175,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
 
   if (!certificate) {
     return (
-      <Alert className="bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800">
+      <Alert className="bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800">
         <AlertDescription>
           Certificate not yet issued. Complete all lessons in the course to earn your certificate.
         </AlertDescription>

@@ -31,7 +31,7 @@ export function ExecuteCascadeModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full mx-4 p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
-            <AlertTriangle className="w-6 h-6 text-red-600" />
+            <AlertTriangle className="w-6 h-6 text-status-danger-600" />
             Execute Cascade
           </h2>
           <button onClick={onCancel}>
@@ -50,13 +50,13 @@ export function ExecuteCascadeModal({
               value={triggerReason}
               onChange={(e) => onChangeReason(e.target.value)}
               placeholder={t('emergencyOperationsCascade.describeTheEmergencySituation')}
-              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-red-500 outline-none"
+              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-status-danger-500 outline-none"
               rows={3}
             />
           </div>
 
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
-            <p className="text-sm text-yellow-900 dark:text-yellow-200">
+          <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-2 border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4">
+            <p className="text-sm text-status-warning-900 dark:text-status-warning-200">
               <strong>Warning:</strong> All contacts will be notified immediately. This action cannot be undone.
             </p>
           </div>
@@ -72,7 +72,7 @@ export function ExecuteCascadeModal({
             <button
               onClick={onSubmit}
               disabled={isSaving}
-              className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex-1 px-4 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Send className="w-4 h-4" />}
               Execute Now

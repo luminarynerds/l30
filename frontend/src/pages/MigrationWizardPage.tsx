@@ -174,7 +174,7 @@ export default function MigrationWizardPage() {
               onClick={() => setSourceSystem(sys.value)}
               className={`p-4 border-2 rounded-lg transition ${
                 sourceSystem === sys.value
-                  ? 'border-lsc-rose bg-orange-50 dark:bg-orange-950'
+                  ? 'border-lsc-rose bg-status-warning-50 dark:bg-status-warning-900'
                   : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border'
               }`}
             >
@@ -194,7 +194,7 @@ export default function MigrationWizardPage() {
       <button
         onClick={handleUpload}
         disabled={!file}
-        className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Upload & Analyze
       </button>
@@ -244,7 +244,7 @@ export default function MigrationWizardPage() {
 
           <button
             onClick={handleContinueMapping}
-            className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+            className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600"
           >
             Continue to Preview
           </button>
@@ -273,12 +273,12 @@ export default function MigrationWizardPage() {
           </div>
 
           {analysis.warnings.length > 0 && (
-            <div className="bg-yellow-50 dark:bg-yellow-950 border border-yellow-200 dark:border-yellow-700 p-4 rounded-lg">
-              <h4 className="font-medium text-yellow-800 dark:text-yellow-200 mb-2 flex items-center gap-2">
+            <div className="bg-status-warning-50 dark:bg-status-warning-900 border border-status-warning-200 dark:border-status-warning-700 p-4 rounded-lg">
+              <h4 className="font-medium text-status-warning-800 dark:text-status-warning-200 mb-2 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 Warnings
               </h4>
-              <ul className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
+              <ul className="text-sm text-status-warning-700 dark:text-status-warning-300 space-y-1">
                 {analysis.warnings.map((w, i) => (
                   <li key={i}>• {w}</li>
                 ))}
@@ -288,7 +288,7 @@ export default function MigrationWizardPage() {
 
           <button
             onClick={handleDryRun}
-            className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+            className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600"
           >
             Run Dry-Run Test
           </button>
@@ -323,12 +323,12 @@ export default function MigrationWizardPage() {
           </div>
 
           {dryRunResult.validation_errors.length > 0 && (
-            <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-700 p-4 rounded-lg">
-              <h4 className="font-medium text-red-800 dark:text-red-200 mb-2 flex items-center gap-2">
+            <div className="bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-700 p-4 rounded-lg">
+              <h4 className="font-medium text-status-danger-800 dark:text-status-danger-200 mb-2 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 Validation Errors ({dryRunResult.validation_errors.length})
               </h4>
-              <p className="text-sm text-red-700 dark:text-red-300">
+              <p className="text-sm text-status-danger-700 dark:text-status-danger-300">
                 Please review the mappings and try again.
               </p>
             </div>
@@ -336,7 +336,7 @@ export default function MigrationWizardPage() {
 
           <button
             onClick={handleExecute}
-            className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+            className="bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600"
           >
             Execute Import
           </button>
@@ -371,7 +371,7 @@ export default function MigrationWizardPage() {
             </div>
             <div>
               <span className="text-lsc-dark/70 dark:text-earth-400">Failed:</span>
-              <div className="font-bold text-red-600 dark:text-red-400">{job.failed_rows}</div>
+              <div className="font-bold text-status-danger-600 dark:text-status-danger-400">{job.failed_rows}</div>
             </div>
           </div>
 
@@ -413,7 +413,7 @@ export default function MigrationWizardPage() {
 
           <button
             onClick={() => window.location.href = '/staff/admin'}
-            className="w-full bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+            className="w-full bg-lsc-rose text-white px-6 py-2 rounded-lg hover:bg-status-warning-600"
           >
             Return to Admin Dashboard
           </button>
@@ -452,14 +452,14 @@ export default function MigrationWizardPage() {
 
         {/* Error Alert */}
         {error && (
-          <div className="mb-6 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-700 p-4 rounded-lg flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <div className="mb-6 bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-700 p-4 rounded-lg flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-red-800 dark:text-red-200 font-medium">Error</p>
-              <p className="text-red-700 dark:text-red-300 text-sm mt-1">{error}</p>
+              <p className="text-status-danger-800 dark:text-status-danger-200 font-medium">Error</p>
+              <p className="text-status-danger-700 dark:text-status-danger-300 text-sm mt-1">{error}</p>
               <button
                 onClick={clearError}
-                className="text-sm text-red-600 dark:text-red-400 hover:underline mt-2"
+                className="text-sm text-status-danger-600 dark:text-status-danger-400 hover:underline mt-2"
               >
                 Dismiss
               </button>
@@ -533,7 +533,7 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
       onDrop={handleDrop}
       className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition ${
         dragActive
-          ? 'border-lsc-rose bg-orange-50 dark:bg-orange-950'
+          ? 'border-lsc-rose bg-status-warning-50 dark:bg-status-warning-900'
           : 'border-lsc-border dark:border-earth-600 hover:border-earth-400'
       }`}
       onClick={() => inputRef.current?.click()}

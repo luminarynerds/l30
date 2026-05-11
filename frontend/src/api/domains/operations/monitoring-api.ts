@@ -415,9 +415,9 @@ export async function updateAlertThreshold(
  */
 export function getSeverityColor(severity: string): string {
   const colors: Record<string, string> = {
-    critical: 'bg-red-100 text-red-800 border-red-200',
-    high: 'bg-orange-100 text-orange-800 border-orange-200',
-    medium: 'bg-yellow-100 text-yellow-800 border-yellow-200',
+    critical: 'bg-status-danger-100 text-status-danger-800 border-status-danger-200',
+    high: 'bg-status-warning-100 text-status-warning-800 border-status-warning-200',
+    medium: 'bg-status-warning-100 text-status-warning-800 border-status-warning-200',
     low: 'bg-earth-100 text-earth-800 border-earth-200',
   }
   return colors[severity.toLowerCase()] || 'bg-earth-100 text-earth-800 dark:text-earth-100 border-earth-200'
@@ -429,8 +429,8 @@ export function getSeverityColor(severity: string): string {
 export function getHealthStatusColor(status: string): string {
   const colors: Record<string, string> = {
     healthy: 'bg-green-100 text-green-800 border-green-200',
-    degraded: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-    unhealthy: 'bg-red-100 text-red-800 border-red-200',
+    degraded: 'bg-status-warning-100 text-status-warning-800 border-status-warning-200',
+    unhealthy: 'bg-status-danger-100 text-status-danger-800 border-status-danger-200',
   }
   return colors[status.toLowerCase()] || 'bg-earth-100 text-earth-800 dark:text-earth-100 border-earth-200'
 }

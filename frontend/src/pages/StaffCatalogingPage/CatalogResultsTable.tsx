@@ -33,7 +33,7 @@ const getStatusBadge = (status: string) => {
   const c = group === "Available" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
     : group === "Circulation" ? "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light"
     : group === "Acquisitions" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-    : group === "Lost" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+    : group === "Lost" ? "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400"
     : group === "Collection" ? "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light"
     : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
   return <span className={`px-2 py-0.5 text-xs font-medium rounded ${c}`}>{label}</span>
@@ -121,7 +121,7 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
                     <button onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`} className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-lsc-rose dark:text-lsc-cream/70 dark:hover:text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl">
                       <Edit aria-hidden="true" className="w-4 h-4" />
                     </button>
-                    <button onClick={() => onDelete(item)} aria-label={`Delete ${item.title}`} className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-xl">
+                    <button onClick={() => onDelete(item)} aria-label={`Delete ${item.title}`} className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-status-danger-600 dark:text-lsc-cream/70 dark:hover:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded-xl">
                       <Trash2 aria-hidden="true" className="w-4 h-4" />
                     </button>
                   </div>

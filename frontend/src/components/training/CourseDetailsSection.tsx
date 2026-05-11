@@ -49,7 +49,7 @@ export default function CourseDetailsSection({ formData, errors, onUpdate }: Pro
             type="text"
             value={formData.title}
             onChange={(e) => onUpdate('title', e.target.value)}
-            className={`${inputClasses} ${errors.title ? 'border-red-500 dark:border-red-400' : ''}`}
+            className={`${inputClasses} ${errors.title ? 'border-status-danger-500 dark:border-status-danger-400' : ''}`}
             placeholder={t('placeholder.adminCourseForm.egIntroductionToDigital')}
             maxLength={200}
           />
@@ -124,7 +124,7 @@ export default function CourseDetailsSection({ formData, errors, onUpdate }: Pro
               type="number"
               value={formData.estimated_minutes}
               onChange={(e) => onUpdate('estimated_minutes', e.target.value)}
-              className={`${inputClasses} ${errors.estimated_minutes ? 'border-red-500 dark:border-red-400' : ''}`}
+              className={`${inputClasses} ${errors.estimated_minutes ? 'border-status-danger-500 dark:border-status-danger-400' : ''}`}
               placeholder={t('placeholder.adminCourseForm.60')}
               min="0"
             />
@@ -140,7 +140,7 @@ export default function CourseDetailsSection({ formData, errors, onUpdate }: Pro
               type="number"
               value={formData.quiz_passing_threshold}
               onChange={(e) => onUpdate('quiz_passing_threshold', e.target.value)}
-              className={`${inputClasses} ${errors.quiz_passing_threshold ? 'border-red-500 dark:border-red-400' : ''}`}
+              className={`${inputClasses} ${errors.quiz_passing_threshold ? 'border-status-danger-500 dark:border-status-danger-400' : ''}`}
               min="0"
               max="100"
             />

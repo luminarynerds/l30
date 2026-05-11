@@ -33,7 +33,7 @@ interface CareCoordinatorPanelProps {
 const RISK_STYLES: Record<RiskLevel, { bg: string; text: string; label: string }> = {
   low: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400', label: 'Low' },
   medium: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-400', label: 'Medium' },
-  high: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'High' },
+  high: { bg: 'bg-status-danger-100 dark:bg-status-danger-900/30', text: 'text-status-danger-700 dark:text-status-danger-400', label: 'High' },
 }
 
 const METHOD_ICON: Record<string, typeof Phone> = {
@@ -265,7 +265,7 @@ function DetailItem({
     <div className="flex items-start gap-2">
       <Icon
         className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
-          highlight ? 'text-red-500' : 'text-earth-600 dark:text-earth-600'
+          highlight ? 'text-status-danger-500' : 'text-earth-600 dark:text-earth-600'
         }`}
       />
       <div>
@@ -273,7 +273,7 @@ function DetailItem({
         <p
           className={`text-sm font-medium ${
             highlight
-              ? 'text-red-600 dark:text-red-400'
+              ? 'text-status-danger-600 dark:text-status-danger-400'
               : 'text-earth-800 dark:text-earth-200'
           } ${capitalize ? 'capitalize' : ''}`}
         >

@@ -277,7 +277,7 @@ export default function MobileAuditPage(): React.ReactElement {
             <button
               onClick={syncQueue}
               disabled={syncing || !isOnline}
-              className="flex items-center gap-1 px-2 py-1 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded-lg disabled:opacity-50"
+              className="flex items-center gap-1 px-2 py-1 text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded-lg disabled:opacity-50"
               aria-label="Sync offline scans"
             >
               <RefreshCw className={`w-3 h-3 ${syncing ? 'motion-safe:animate-spin' : ''}`} />
@@ -287,7 +287,7 @@ export default function MobileAuditPage(): React.ReactElement {
           {isOnline ? (
             <Wifi className="w-5 h-5 text-green-500" aria-label="Online" />
           ) : (
-            <WifiOff className="w-5 h-5 text-red-500" aria-label="Offline" />
+            <WifiOff className="w-5 h-5 text-status-danger-500" aria-label="Offline" />
           )}
         </div>
       </header>
@@ -312,14 +312,14 @@ export default function MobileAuditPage(): React.ReactElement {
               <p className="text-sm text-green-700/70 dark:text-green-300/70 mt-1 truncate">{lastTitle}</p>
             </div>
           ) : lastStatus === 'out_of_order' ? (
-            <div className="rounded-2xl bg-red-50 dark:bg-red-900/20 border-2 border-red-400 dark:border-red-700 p-6 text-center">
-              <p className="text-3xl font-bold text-red-600 dark:text-red-400">MISPLACED</p>
-              <p className="text-sm text-red-700/70 dark:text-red-300/70 mt-1 truncate">{lastTitle}</p>
+            <div className="rounded-2xl bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-400 dark:border-status-danger-700 p-6 text-center">
+              <p className="text-3xl font-bold text-status-danger-600 dark:text-status-danger-400">MISPLACED</p>
+              <p className="text-sm text-status-danger-700/70 dark:text-status-danger-300/70 mt-1 truncate">{lastTitle}</p>
             </div>
           ) : lastStatus === 'not_found' ? (
-            <div className="rounded-2xl bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-400 dark:border-yellow-700 p-6 text-center">
-              <p className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">NOT FOUND</p>
-              <p className="text-sm text-yellow-700/70 dark:text-yellow-300/70 mt-1 truncate">{lastTitle}</p>
+            <div className="rounded-2xl bg-status-warning-50 dark:bg-status-warning-900/20 border-2 border-status-warning-400 dark:border-status-warning-700 p-6 text-center">
+              <p className="text-3xl font-bold text-status-warning-600 dark:text-status-warning-400">NOT FOUND</p>
+              <p className="text-sm text-status-warning-700/70 dark:text-status-warning-300/70 mt-1 truncate">{lastTitle}</p>
             </div>
           ) : (
             <div className="rounded-2xl bg-earth-100 dark:bg-earth-700/50 border-2 border-earth-300 dark:border-earth-600 p-6 text-center">
@@ -384,14 +384,14 @@ export default function MobileAuditPage(): React.ReactElement {
 
         {/* Offline queue banner */}
         {offlineQueue.length > 0 && (
-          <div className="flex items-center justify-between bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-xl px-4 py-3 flex-shrink-0">
-            <span className="text-sm font-medium text-yellow-700 dark:text-yellow-300">
+          <div className="flex items-center justify-between bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-300 dark:border-status-warning-700 rounded-xl px-4 py-3 flex-shrink-0">
+            <span className="text-sm font-medium text-status-warning-700 dark:text-status-warning-300">
               {offlineQueue.length} scan{offlineQueue.length !== 1 ? 's' : ''} queued offline
             </span>
             <button
               onClick={syncQueue}
               disabled={syncing || !isOnline}
-              className="flex items-center gap-1 px-3 py-2 bg-yellow-200 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200 rounded-lg text-sm font-medium disabled:opacity-50 active:bg-yellow-300"
+              className="flex items-center gap-1 px-3 py-2 bg-status-warning-200 dark:bg-status-warning-800 text-status-warning-800 dark:text-status-warning-200 rounded-lg text-sm font-medium disabled:opacity-50 active:bg-status-warning-300"
             >
               <RefreshCw className={`w-4 h-4 ${syncing ? 'motion-safe:animate-spin' : ''}`} />
               Sync Now

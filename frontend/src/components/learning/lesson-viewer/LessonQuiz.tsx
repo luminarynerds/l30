@@ -89,7 +89,7 @@ function QuizQuestionRow({ question, index, selected, submitted, result, onAnswe
                 showCorrect
                   ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
                   : showWrong
-                  ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                  ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                   : isSelected
                   ? 'border-earth-500 bg-lsc-cream dark:bg-earth-800/20'
                   : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-500'

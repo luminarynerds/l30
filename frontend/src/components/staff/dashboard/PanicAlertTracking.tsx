@@ -55,14 +55,14 @@ export default function PanicAlertTracking(): React.ReactElement {
 
   if (error) {
     return (
-      <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
-        <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
+      <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800">
+        <div className="flex items-center gap-2 text-status-danger-700 dark:text-status-danger-300">
           <AlertTriangle aria-hidden="true" className="w-5 h-5" />
           <span className="text-sm">{error}</span>
         </div>
         <button
           onClick={fetchStats}
-          className="px-3 py-1.5 text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg"
+          className="px-3 py-1.5 text-sm font-medium text-status-danger-700 dark:text-status-danger-300 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/40 rounded-lg"
         >
           Retry
         </button>
@@ -102,18 +102,18 @@ export default function PanicAlertTracking(): React.ReactElement {
           to="/staff/panic-alerts?status=active"
           className={`rounded-xl p-4 border transition-colors ${
             hasActive
-              ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/30'
+              ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30'
               : 'bg-lsc-cream dark:bg-earth-900 border-lsc-border dark:border-earth-700'
           }`}
         >
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle
               aria-hidden="true"
-              className={`w-4 h-4 ${hasActive ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/60'}`}
+              className={`w-4 h-4 ${hasActive ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-lsc-dark/70 dark:text-lsc-cream/60'}`}
             />
             <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Active</p>
           </div>
-          <p className={`text-3xl font-bold ${hasActive ? 'text-red-700 dark:text-red-300' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+          <p className={`text-3xl font-bold ${hasActive ? 'text-status-danger-700 dark:text-status-danger-300' : 'text-lsc-dark dark:text-lsc-cream'}`}>
             {stats.active_alerts}
           </p>
         </Link>

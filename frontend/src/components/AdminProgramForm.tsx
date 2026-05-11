@@ -253,7 +253,7 @@ export default function AdminProgramForm({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="start_date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              Start Date <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+              Start Date <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <input
               type="date"
@@ -272,7 +272,7 @@ export default function AdminProgramForm({
 
           <div>
             <label htmlFor="end_date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              End Date <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+              End Date <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <input
               type="date"
@@ -352,9 +352,9 @@ export default function AdminProgramForm({
 
       {/* Error */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/30 rounded-xl flex gap-3">
-          <AlertCircle className="w-5 h-5 text-red-700 dark:text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-red-700 dark:text-red-400 text-sm">{error}</p>
+        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/30 rounded-xl flex gap-3">
+          <AlertCircle className="w-5 h-5 text-status-danger-700 dark:text-status-danger-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-status-danger-700 dark:text-status-danger-400 text-sm">{error}</p>
         </div>
       )}
 

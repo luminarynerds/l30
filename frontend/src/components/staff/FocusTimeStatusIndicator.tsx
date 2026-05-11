@@ -19,12 +19,12 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
   cataloging: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light',
   programming: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
   writing: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
-  analysis: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',
+  analysis: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300',
   research: 'bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light',
   strategic_planning: 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300',
   collection_development: 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-800 dark:text-cyan-300',
-  training: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
-  system_maintenance: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  training: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300',
+  system_maintenance: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300',
   content_creation: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300',
   other: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
 }
@@ -43,8 +43,8 @@ const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => 
 
   return (
     <div className="flex items-center gap-1">
-      <div className="w-2 h-2 bg-red-600 rounded-full motion-safe:animate-pulse" />
-      <span className="text-xs font-semibold text-red-600">In Focus Time</span>
+      <div className="w-2 h-2 bg-status-danger-600 rounded-full motion-safe:animate-pulse" />
+      <span className="text-xs font-semibold text-status-danger-600">In Focus Time</span>
       <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">({minutesLeft}m)</span>
     </div>
   )
@@ -71,10 +71,10 @@ const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
   const workType = status.block?.work_type || 'Focus Work'
 
   return (
-    <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg space-y-2">
+    <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-300 dark:border-status-danger-700 rounded-lg space-y-2">
       <div className="flex items-center gap-2">
-        <div className="w-3 h-3 bg-red-600 rounded-full motion-safe:animate-pulse" />
-        <span className="font-bold text-red-900 dark:text-red-200">IN FOCUS TIME</span>
+        <div className="w-3 h-3 bg-status-danger-600 rounded-full motion-safe:animate-pulse" />
+        <span className="font-bold text-status-danger-900 dark:text-status-danger-200">IN FOCUS TIME</span>
       </div>
       <div className="text-sm space-y-1">
         <div className="flex items-center gap-2">
@@ -83,7 +83,7 @@ const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
           </Badge>
         </div>
         {endTime && (
-          <div className="flex items-center gap-1 text-red-800 dark:text-red-300">
+          <div className="flex items-center gap-1 text-status-danger-800 dark:text-status-danger-300">
             <Clock className="w-4 h-4" />
             <span>
               {minutesLeft > 60 ? `${Math.floor(minutesLeft / 60)}h ` : ''}
@@ -114,7 +114,7 @@ const DoorSignIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
   const workType = status.block?.work_type || 'Focus Work'
 
   return (
-    <div className="w-full p-6 bg-red-600 rounded-lg text-center text-white motion-safe:animate-pulse">
+    <div className="w-full p-6 bg-status-danger-600 rounded-lg text-center text-white motion-safe:animate-pulse">
       <div className="text-4xl font-black mb-2">🚫</div>
       <div className="text-xl font-bold mb-2">IN FOCUS TIME</div>
       <div className="text-sm mb-1 opacity-90">{workType}</div>
@@ -138,13 +138,13 @@ const StatusLight: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
       <div
         className={`w-6 h-6 rounded-full ${
           status.in_focus_time
-            ? 'bg-red-600 shadow-lg shadow-red-600/50 motion-safe:animate-pulse'
+            ? 'bg-status-danger-600 shadow-lg shadow-red-600/50 motion-safe:animate-pulse'
             : 'bg-green-600 shadow-lg shadow-green-600/50'
         }`}
       />
       <div
         className={`absolute -bottom-1 -right-1 w-2 h-2 rounded-full ${
-          status.in_focus_time ? 'bg-red-800' : 'bg-green-800'
+          status.in_focus_time ? 'bg-status-danger-800' : 'bg-green-800'
         }`}
       />
     </div>

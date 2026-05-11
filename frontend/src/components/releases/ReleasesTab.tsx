@@ -49,7 +49,7 @@ function getLibraryStatusBadge(status: string) {
       )
     case 'on_order':
       return (
-        <span className="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
+        <span className="px-2 py-1 text-xs rounded-full bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400">
           On Order
         </span>
       )

@@ -52,7 +52,7 @@ export function statusBadge(status: string): string {
     case 'cancelled':
     case 'terminated':
     case 'suspended':
-      return `${base} bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300`
+      return `${base} bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300`
     case 'waitlisted':
     case 'paused':
     case 'packed':

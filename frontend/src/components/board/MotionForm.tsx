@@ -148,7 +148,7 @@ export default function MotionForm({
             {/* Title */}
             <div>
               <label htmlFor="motion-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Motion Title <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                Motion Title <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <input
                 ref={titleInputRef}
@@ -163,20 +163,20 @@ export default function MotionForm({
                 aria-describedby={errors.title ? 'motion-title-error' : undefined}
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.title
-                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                     : 'border-earth-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
                 placeholder={t('components.board.motionForm.motionToApproveBudgetAmendment')}
               />
               {errors.title && (
-                <p id="motion-title-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
+                <p id="motion-title-error" role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.title}</p>
               )}
             </div>
 
             {/* Motion Type */}
             <div>
               <label htmlFor="motion-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Motion Type <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                Motion Type <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <select
                 id="motion-type"
@@ -220,7 +220,7 @@ export default function MotionForm({
             {/* Motion Text */}
             <div>
               <label htmlFor="motion-text" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Motion Text <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                Motion Text <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <textarea
                 id="motion-text"
@@ -234,7 +234,7 @@ export default function MotionForm({
                 aria-describedby={errors.motion_text ? 'motion-text-error' : 'motion-text-hint'}
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.motion_text
-                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                     : 'border-earth-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
                 placeholder={t('components.board.motionForm.iMoveThatTheBoard')}
@@ -243,7 +243,7 @@ export default function MotionForm({
                 The exact language of the motion as it will be recorded in the minutes.
               </p>
               {errors.motion_text && (
-                <p id="motion-text-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.motion_text}</p>
+                <p id="motion-text-error" role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.motion_text}</p>
               )}
             </div>
 

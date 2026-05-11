@@ -188,7 +188,7 @@ function getStatusColor(status: string) {
     case 'SCHEDULED':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
     case 'cancelled':
-      return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+      return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
     default:
       return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
   }

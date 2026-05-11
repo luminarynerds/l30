@@ -125,8 +125,8 @@ export default function GuideFeedback({
           aria-pressed={helpful === false}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg motion-safe:transition-colors ${
             helpful === false
-              ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
-              : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-orange-50 dark:hover:bg-orange-900/20'
+              ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
+              : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20'
           }`}
         >
           <ThumbsDown aria-hidden="true" className="w-4 h-4" />

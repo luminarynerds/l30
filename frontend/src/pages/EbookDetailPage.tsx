@@ -156,7 +156,7 @@ export default function EbookDetailPage(): React.ReactElement {
   if (error || !ebook) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-16 text-center">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           eBook Not Found
         </h1>
@@ -337,10 +337,10 @@ export default function EbookDetailPage(): React.ReactElement {
               </span>
             )}
             {ebook.average_rating && (
-              <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200 font-medium">
+              <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200 font-medium">
                 <Star className="w-3.5 h-3.5 fill-current" />
                 {ebook.average_rating.toFixed(1)}
-                <span className="text-yellow-600 dark:text-yellow-300">({ebook.total_ratings})</span>
+                <span className="text-status-warning-600 dark:text-status-warning-300">({ebook.total_ratings})</span>
               </span>
             )}
           </div>

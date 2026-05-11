@@ -29,9 +29,9 @@ export function SummaryStatsCards({ summary }: SummaryStatsCardsProps): React.Re
       <StatCard
         label="No-Shows"
         value={summary.no_show_reservations}
-        icon={<XCircle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />}
-        iconBg="bg-red-100 dark:bg-red-900/30"
-        valueClassName="text-red-600 dark:text-red-400"
+        icon={<XCircle aria-hidden="true" className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />}
+        iconBg="bg-status-danger-100 dark:bg-status-danger-900/30"
+        valueClassName="text-status-danger-600 dark:text-status-danger-400"
       />
       <StatCard
         label="Hours Booked"

@@ -72,11 +72,11 @@ export function BulkOperationsTab({
       </div>
 
       {/* Instructions */}
-      <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-6">
-        <h4 className="font-medium text-yellow-800 dark:text-yellow-400 mb-2 flex items-center gap-2">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-6">
+        <h4 className="font-medium text-status-warning-800 dark:text-status-warning-400 mb-2 flex items-center gap-2">
           <AlertCircle className="w-5 h-5" /> Bulk Operations Guidelines
         </h4>
-        <ul className="text-sm text-yellow-700 dark:text-yellow-500 space-y-1 list-disc list-inside">
+        <ul className="text-sm text-status-warning-700 dark:text-status-warning-500 space-y-1 list-disc list-inside">
           <li>{t('components.staffLostDamaged.bulkOperationsTab.alwaysPreviewChangesBeforeExecuting')}</li>
           <li>{t('components.staffLostDamaged.bulkOperationsTab.bulkWriteOffsArePermanent')}</li>
           <li>{t('components.staffLostDamaged.bulkOperationsTab.autoConvertUsesADry')}</li>

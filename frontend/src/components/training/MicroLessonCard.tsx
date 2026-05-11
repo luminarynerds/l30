@@ -32,8 +32,8 @@ interface MicroLessonCardProps {
 
 const difficultyColors = {
   beginner: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  intermediate: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-  advanced: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  intermediate: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
+  advanced: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
 };
 
 const categoryIcons: Record<string, React.ReactNode> = {

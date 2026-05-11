@@ -24,10 +24,10 @@ const defaultIcons: Record<StatusVariant, LucideIcon> = {
 }
 
 const variantClasses: Record<StatusVariant, string> = {
-  success: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200',
-  warning: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200',
-  danger:  'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
-  info:    'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-200',
+  success: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-200',
+  warning: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-200',
+  danger:  'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300',
+  info:    'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-200',
   neutral: 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80',
 }
 

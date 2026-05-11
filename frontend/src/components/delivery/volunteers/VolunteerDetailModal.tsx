@@ -58,7 +58,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
                 {volunteer.background_check_completed ? (
                   <CheckCircle className="w-4 h-4 text-green-500" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-red-500" />
+                  <XCircle className="w-4 h-4 text-status-danger-500" />
                 )}
                 <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                   Background check
@@ -69,7 +69,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
                 {volunteer.training_completed ? (
                   <CheckCircle className="w-4 h-4 text-green-500" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-red-500" />
+                  <XCircle className="w-4 h-4 text-status-danger-500" />
                 )}
                 <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                   Training completed
@@ -80,7 +80,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
                 {volunteer.has_vehicle ? (
                   <CheckCircle className="w-4 h-4 text-green-500" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-red-500" />
+                  <XCircle className="w-4 h-4 text-status-danger-500" />
                 )}
                 <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                   Has vehicle {volunteer.vehicle_type ? `(${volunteer.vehicle_type})` : ''}
@@ -109,9 +109,9 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
             )}
 
             {volunteer.emergency_contact_name && (
-              <div className="p-3 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-lg">
-                <p className="text-xs font-medium text-red-700 dark:text-red-400 mb-1">Emergency Contact</p>
-                <p className="text-sm text-red-800 dark:text-red-300">
+              <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/10 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+                <p className="text-xs font-medium text-status-danger-700 dark:text-status-danger-400 mb-1">Emergency Contact</p>
+                <p className="text-sm text-status-danger-800 dark:text-status-danger-300">
                   {volunteer.emergency_contact_name}: {volunteer.emergency_contact_phone}
                 </p>
               </div>
@@ -123,7 +123,7 @@ export function VolunteerDetailModal({ volunteer, onClose }: VolunteerDetailModa
                 <div className="space-y-1">
                   {volunteer.achievements.map((ach, i) => (
                     <div key={i} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      <Star className="w-3.5 h-3.5 text-yellow-500" />
+                      <Star className="w-3.5 h-3.5 text-status-warning-500" />
                       <span>{ach.name}</span>
                       <span className="text-xs">({formatDate(ach.date)})</span>
                     </div>

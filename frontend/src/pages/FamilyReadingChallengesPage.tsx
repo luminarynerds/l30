@@ -206,7 +206,7 @@ export default function FamilyReadingChallengesPage() {
               >
                 My Challenges
                 {registrations.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  <span className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                     {registrations.length}
                   </span>
                 )}
@@ -383,7 +383,7 @@ export default function FamilyReadingChallengesPage() {
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                           : reg.progressPercentage >= 75
                             ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
-                            : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
+                            : 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
                       }`}
                     >
                       {reg.progressPercentage.toFixed(0)}%

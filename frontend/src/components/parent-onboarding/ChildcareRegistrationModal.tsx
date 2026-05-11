@@ -80,7 +80,7 @@ export default function ChildcareRegistrationModal({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-            Child Name <span className="text-red-500">*</span>
+            Child Name <span className="text-status-danger-500">*</span>
           </label>
           <input
             type="text"
@@ -94,7 +94,7 @@ export default function ChildcareRegistrationModal({
 
         <div>
           <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-            Age (months) <span className="text-red-500">*</span>
+            Age (months) <span className="text-status-danger-500">*</span>
           </label>
           <input
             type="number"
@@ -123,7 +123,7 @@ export default function ChildcareRegistrationModal({
 
         <div>
           <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-            Emergency Contact Name <span className="text-red-500">*</span>
+            Emergency Contact Name <span className="text-status-danger-500">*</span>
           </label>
           <input
             type="text"
@@ -137,7 +137,7 @@ export default function ChildcareRegistrationModal({
 
         <div>
           <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-            Emergency Contact Phone <span className="text-red-500">*</span>
+            Emergency Contact Phone <span className="text-status-danger-500">*</span>
           </label>
           <input
             type="tel"

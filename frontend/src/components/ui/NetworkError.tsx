@@ -124,7 +124,7 @@ export function NetworkError({
   if (variant === 'banner') {
     return (
       <div
-        className={`fixed top-0 left-0 right-0 z-50 bg-red-600 text-white py-3 px-4 shadow-lg ${className}`}
+        className={`fixed top-0 left-0 right-0 z-50 bg-status-danger-600 text-white py-3 px-4 shadow-lg ${className}`}
         role="alert"
         aria-live="assertive"
       >
@@ -134,7 +134,7 @@ export function NetworkError({
             <div>
               <span className="font-semibold">{content.title}</span>
               {' - '}
-              <span className="text-red-100">{content.message}</span>
+              <span className="text-status-danger-100">{content.message}</span>
             </div>
           </div>
           {onRetry && !isRetrying && (
@@ -148,7 +148,7 @@ export function NetworkError({
             </button>
           )}
           {isRetrying && (
-            <div className="flex items-center gap-2 text-red-100">
+            <div className="flex items-center gap-2 text-status-danger-100">
               <RefreshCw className="w-4 h-4 motion-safe:animate-spin" />
               Reconnecting...
             </div>
@@ -165,8 +165,8 @@ export function NetworkError({
         <div className="max-w-md w-full text-center">
           {/* Icon */}
           <div className="mb-6 flex justify-center">
-            <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
-              <Icon className="w-8 h-8 text-red-600 dark:text-red-400" aria-hidden="true" />
+            <div className="w-16 h-16 bg-status-danger-100 dark:bg-status-danger-900/30 rounded-full flex items-center justify-center">
+              <Icon className="w-8 h-8 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
             </div>
           </div>
 
@@ -192,9 +192,9 @@ export function NetworkError({
             <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${
               isOnline
                 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-                : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
+                : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'
             }`}>
-              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-green-600' : 'bg-red-600'}`} />
+              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-green-600' : 'bg-status-danger-600'}`} />
               {isOnline ? 'Connected' : 'Offline'}
             </span>
           </div>
@@ -219,23 +219,23 @@ export function NetworkError({
   // Inline variant (default)
   return (
     <div
-      className={`bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 ${className}`}
+      className={`bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 ${className}`}
       role="alert"
       aria-live="polite"
     >
       <div className="flex items-start gap-3">
         {/* Icon */}
-        <Icon className="w-5 h-5 flex-shrink-0 mt-0.5 text-red-600 dark:text-red-400" aria-hidden="true" />
+        <Icon className="w-5 h-5 flex-shrink-0 mt-0.5 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif font-semibold text-red-900 dark:text-red-100 mb-1">
+          <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-100 mb-1">
             {content.title}
           </h3>
-          <p className="text-sm text-red-800 dark:text-red-200 mb-2">
+          <p className="text-sm text-status-danger-800 dark:text-status-danger-200 mb-2">
             {content.message}
           </p>
-          <p className="text-xs text-red-700 dark:text-red-300 mb-3">
+          <p className="text-xs text-status-danger-700 dark:text-status-danger-300 mb-3">
             {content.tip}
           </p>
 
@@ -245,7 +245,7 @@ export function NetworkError({
               <button
                 onClick={handleRetry}
                 disabled={isRetrying}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-danger-600"
                 aria-label={t('aria.ui.retryConnection')}
               >
                 <RefreshCw className={`w-4 h-4 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
@@ -254,8 +254,8 @@ export function NetworkError({
             )}
 
             {/* Connection status */}
-            <span className="text-xs text-red-600/70 dark:text-red-400/70 inline-flex items-center gap-1.5">
-              <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-green-600' : 'bg-red-600'}`} />
+            <span className="text-xs text-status-danger-600/70 dark:text-status-danger-400/70 inline-flex items-center gap-1.5">
+              <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-green-600' : 'bg-status-danger-600'}`} />
               {isOnline ? 'Online' : 'Offline'}
             </span>
           </div>
@@ -289,7 +289,7 @@ export function OfflineIndicator({ className = '' }: { className?: string }) {
 
   return (
     <div
-      className={`bg-red-600 text-white py-2 px-4 text-sm flex items-center justify-center gap-2 ${className}`}
+      className={`bg-status-danger-600 text-white py-2 px-4 text-sm flex items-center justify-center gap-2 ${className}`}
       role="alert"
       aria-live="polite"
     >

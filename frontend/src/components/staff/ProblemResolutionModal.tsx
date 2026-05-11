@@ -74,9 +74,9 @@ export default function ProblemResolutionModal({
   // Determine severity styling
   const severityColors = {
     info: { bg: "bg-earth-50 dark:bg-earth-800/20", border: "border-lsc-border dark:border-earth-700", text: "text-lsc-rose dark:text-lsc-rose-light" },
-    warning: { bg: "bg-yellow-50 dark:bg-yellow-900/20", border: "border-yellow-200 dark:border-yellow-800", text: "text-yellow-700 dark:text-yellow-300" },
-    error: { bg: "bg-red-50 dark:bg-red-900/20", border: "border-red-200 dark:border-red-800", text: "text-red-700 dark:text-red-300" },
-    critical: { bg: "bg-red-100 dark:bg-red-900/30", border: "border-red-300 dark:border-earth-700", text: "text-red-800 dark:text-red-300" },
+    warning: { bg: "bg-status-warning-50 dark:bg-status-warning-900/20", border: "border-status-warning-200 dark:border-status-warning-800", text: "text-status-warning-700 dark:text-status-warning-300" },
+    error: { bg: "bg-status-danger-50 dark:bg-status-danger-900/20", border: "border-status-danger-200 dark:border-status-danger-800", text: "text-status-danger-700 dark:text-status-danger-300" },
+    critical: { bg: "bg-status-danger-100 dark:bg-status-danger-900/30", border: "border-status-danger-300 dark:border-earth-700", text: "text-status-danger-800 dark:text-status-danger-300" },
   }
   const colors = severityColors[problem.severity as keyof typeof severityColors] || severityColors.warning
 
