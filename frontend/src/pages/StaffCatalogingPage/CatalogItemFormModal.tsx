@@ -441,6 +441,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                 <input type="text" name="subjects" value={formData.subjects} onChange={onFormChange}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   placeholder={t('placeholder.catalogItemFormModal.fictionMysteryThrillerCommaseparated')} />
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/40 mt-1">Mood browse tips: quiet (nature, gardening, poetry, cooking) · funny (humor, comedy) · feel good (romance, community, family, friendship) · gripping (mystery, thriller, suspense, noir) · surprising (science fiction, fantasy, cyberpunk) · understood (memoir, identity, immigration, mental health, neurodivergence)</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Description</label>

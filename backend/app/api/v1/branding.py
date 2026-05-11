@@ -97,7 +97,7 @@ async def get_setup_status(db: AsyncSession = Depends(get_db)):
     from ...models.multi_branch import SystemSettings
     from ...models.user import User, UserRole
 
-    result = await db.execute(select(SystemSettings.setup_complete).limit(1))
+    result = await db.execute(select(SystemSettings.setup_complete).order_by(SystemSettings.id.desc()).limit(1))
     setup_complete = result.scalar_one_or_none() or False
 
     result = await db.execute(
@@ -147,7 +147,7 @@ async def create_first_admin(data: FirstAdminCreate, db: AsyncSession = Depends(
 async def complete_setup(db: AsyncSession = Depends(get_db)):
     from ...models.multi_branch import SystemSettings
 
-    result = await db.execute(select(SystemSettings).limit(1))
+    result = await db.execute(select(SystemSettings).order_by(SystemSettings.id.desc()).limit(1))
     settings = result.scalar_one_or_none()
     if settings:
         settings.setup_complete = True

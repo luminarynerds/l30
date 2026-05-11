@@ -157,6 +157,11 @@ class PanicAlertService:
             user_id=acknowledged_by_user_id,
         )
 
+        # Notify the staff member who triggered the alert
+        await PanicAlertService._notify_triggerer_acknowledged(
+            session, alert, acknowledged_by_user_id
+        )
+
         return PanicAlertResponse.model_validate(alert)
 
     @staticmethod
@@ -529,6 +534,44 @@ class PanicAlertService:
                 "sms_count": sms_count,
                 "in_app_count": in_app_count,
             }
+        )
+
+    @staticmethod
+    async def _notify_triggerer_acknowledged(
+        session: AsyncSession, alert: PanicAlert, acknowledged_by_user_id: int
+    ) -> None:
+        """Notify the staff member who triggered the alert that it has been acknowledged."""
+        # Get acknowledger name
+        ack_result = await session.execute(
+            select(User).where(User.id == acknowledged_by_user_id)
+        )
+        acknowledger = ack_result.scalar_one_or_none()
+        ack_name = acknowledger.full_name if acknowledger else "A manager"
+
+        alert_number = f"PA-{alert.id:06d}"
+
+        session.add(
+            Notification(
+                user_id=alert.triggered_by_user_id,
+                notification_type=NotificationType.PANIC_ALERT,
+                status=NotificationStatus.SENT,
+                subject=f"Alert #{alert_number} acknowledged",
+                message=f"{ack_name} has acknowledged your alert. Help is on the way.",
+                context_data={
+                    "alert_id": alert.id,
+                    "alert_number": alert_number,
+                    "acknowledged_by_user_id": acknowledged_by_user_id,
+                    "acknowledged_by_name": ack_name,
+                    "priority": "HIGH",
+                },
+                sent_at=utc_now(),
+            )
+        )
+        await session.flush()
+
+        logger.info(
+            f"Notified triggerer (user {alert.triggered_by_user_id}) that alert {alert_number} was acknowledged",
+            extra={"alert_id": alert.id, "acknowledged_by": acknowledged_by_user_id},
         )
 
     @staticmethod
