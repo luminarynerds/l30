@@ -6,8 +6,8 @@ import { useEffect, useState, useRef, useMemo, useCallback } from "react"
 import { useParams, Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import {
-  ArrowLeft, ArrowUp, Calendar, Clock, User, ChevronLeft, ChevronRight, BookOpen, Focus,
-  Link2, Share2, Mail,
+  ArrowLeft, ArrowUp, Calendar, Clock, User, ChevronLeft, ChevronRight,
+  Link2, Share2, Mail, Focus,
 } from "lucide-react"
 import DOMPurify from "dompurify"
 import { getBlogPost, getBlogSeries } from "@/services/blog-api"
@@ -37,6 +37,10 @@ export default function BlogDetailPage(): React.ReactElement {
     queryFn: () => getBlogSeries(post!.series_name!),
     enabled: !!post?.series_name,
   })
+
+  const minutesLeft = post?.read_time_minutes
+    ? Math.max(0, Math.ceil(post.read_time_minutes * (1 - readProgress / 100)))
+    : 0
 
   // SEO meta
   usePageMeta({
@@ -111,6 +115,7 @@ export default function BlogDetailPage(): React.ReactElement {
     })
   }, [headings, post])
 
+
   // Focus mode: Escape to exit
   useEffect(() => {
     if (!focusMode) return
@@ -120,7 +125,6 @@ export default function BlogDetailPage(): React.ReactElement {
     window.addEventListener("keydown", handleKey)
     return () => window.removeEventListener("keydown", handleKey)
   }, [focusMode])
-
   const shareUrl = typeof window !== "undefined" ? window.location.href : ""
   const shareTitle = post?.title || ""
 
@@ -216,6 +220,7 @@ export default function BlogDetailPage(): React.ReactElement {
             <span className="flex items-center gap-1.5">
               <User className="w-4 h-4" aria-hidden="true" />
               {post.author_name}
+              {post.author_role && `, ${post.author_role}`}
             </span>
             {publishedDate && (
               <span className="flex items-center gap-1.5">
@@ -225,7 +230,7 @@ export default function BlogDetailPage(): React.ReactElement {
             )}
             <span className="flex items-center gap-1.5">
               <Clock className="w-4 h-4" aria-hidden="true" />
-              {post.read_time_minutes} min read
+              {minutesLeft > 0 ? `${minutesLeft} min left` : 'Almost done'}
             </span>
             <button
               onClick={() => setFocusMode(f => !f)}
@@ -253,47 +258,26 @@ export default function BlogDetailPage(): React.ReactElement {
             </div>
           )}
 
-
+          {/* Series indicator */}
+          {post.series_name && (
+            <div className="px-4 py-3 bg-lsc-cream dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 text-sm">
+              Part of the series: <strong>{post.series_name}</strong>
+              {post.series_order != null && ` (Part ${post.series_order})`}
+            </div>
+          )}
         </header>
 
-        {/* Series chapter navigation */}
-        {post.series_name && seriesPosts && seriesPosts.length > 1 && (
-          <div className="mb-8 bg-lsc-cream/30 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
-            {/* Catalog card header */}
-            <div className="px-5 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/30">
-              <span className="font-serif text-sm font-semibold text-lsc-dark dark:text-lsc-cream tracking-wide uppercase">
-                Series: {post.series_name}
-              </span>
-            </div>
-            {/* Chapter list */}
-            <nav aria-label="Series navigation">
-              <ol className="divide-y divide-lsc-border/50 dark:divide-earth-700/50">
-                {seriesPosts.map((sp, idx) => {
-                  const isCurrent = sp.slug === post.slug
-                  return (
-                    <li key={sp.slug}>
-                      {isCurrent ? (
-                        <div className="flex items-center gap-3 px-5 py-3 bg-lsc-rose/5 dark:bg-lsc-rose/10 border-l-3 border-lsc-rose">
-                          <span className="text-xs font-mono text-lsc-dark/40 dark:text-lsc-cream/40 w-6">{idx + 1}.</span>
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{sp.title}</span>
-                          <span className="ml-auto text-xs bg-lsc-rose/10 text-lsc-rose px-2 py-0.5 rounded-full">Reading</span>
-                        </div>
-                      ) : (
-                        <Link
-                          to={`/blog/${sp.slug}`}
-                          className="flex items-center gap-3 px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-800 transition-colors text-sm no-underline"
-                        >
-                          <span className="text-xs font-mono text-lsc-dark/40 dark:text-lsc-cream/40 w-6">{idx + 1}.</span>
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">{sp.title}</span>
-                        </Link>
-                      )}
-                    </li>
-                  )
-                })}
-              </ol>
-            </nav>
-          </div>
-        )}
+        {/* Sticky reading progress bar */}
+        <div
+          className="sticky top-0 z-10 bg-lsc-cream/90 dark:bg-lsc-dark/90 backdrop-blur-sm border-b border-lsc-border dark:border-earth-700 px-4 py-2 -mx-4 flex items-center justify-between text-sm text-lsc-dark/60 dark:text-lsc-cream/60"
+          data-print-hide
+        >
+          <span className="font-serif text-xs truncate max-w-[60%]">{post.title}</span>
+          <span className="flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            {minutesLeft > 0 ? `${minutesLeft} min left` : 'Finished'}
+          </span>
+        </div>
 
         {/* Share buttons */}
         <div className="flex flex-wrap items-center gap-2" data-print-hide>
@@ -441,33 +425,48 @@ export default function BlogDetailPage(): React.ReactElement {
               border-left: 4px solid !important;
             }
           }
+          /* Focus mode */
+          .blog-focus-active > *:not(article) {
+            opacity: 0.08;
+            pointer-events: none;
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+          }
+          .blog-focus-active article {
+            max-width: 65ch;
+            margin-inline: auto;
+          }
+          .blog-focus-active article > *:not(.prose):not(style) {
+            opacity: 0.15;
+            pointer-events: none;
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+          }
+          .blog-focus-active article > header .flex {
+            opacity: 1;
+            pointer-events: auto;
+          }
+          .blog-focus-active article > .prose {
+            opacity: 1;
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .blog-focus-active > *,
+            .blog-focus-active article > * {
+              transition: none;
+            }
+          }
         `}</style>
 
-        {/* Librarian's Signature */}
-        <div className="mt-12 pt-8 border-t border-lsc-border dark:border-earth-700">
-          <div className="flex items-start gap-5">
-            {/* Stamp/seal */}
-            <div className="flex-shrink-0 w-16 h-16 rounded-full bg-lsc-cream dark:bg-earth-800 border-2 border-lsc-rose/30 flex items-center justify-center">
-              <BookOpen className="w-7 h-7 text-lsc-rose/60" />
-            </div>
-            <div className="flex-1">
-              {/* Handwritten-style name */}
-              <p className="font-serif text-xl italic text-lsc-dark dark:text-lsc-cream mb-1">
-                {post.author_name}
-              </p>
-              {post.author_role && (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
-                  {post.author_role}
-                </p>
-              )}
-              {/* Institutional stamp */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lsc-cream/50 dark:bg-earth-800/50 border border-lsc-border/50 dark:border-earth-700/50">
-                <div className="w-1.5 h-1.5 rounded-full bg-lsc-rose/40" />
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 font-medium tracking-wider uppercase">
-                  L/30 Library Staff
-                </span>
-              </div>
-            </div>
+        {/* Author bio card */}
+        <div className="flex items-start gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-earth-800 border border-lsc-border dark:border-earth-700">
+          <div className="w-14 h-14 rounded-full bg-lsc-rose/20 flex items-center justify-center flex-shrink-0">
+            <User className="w-7 h-7 text-lsc-rose" />
+          </div>
+          <div>
+            <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{post.author_name}</p>
+            {post.author_role && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{post.author_role}</p>}
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+              Director of the Little Schitt Creek Library. Writing about library technology, digital literacy, and building better community spaces.
+            </p>
           </div>
         </div>
 
