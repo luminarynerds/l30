@@ -1310,8 +1310,8 @@
     "strategySubjectDesc": "Match by subject tags only",
     "strategyType": "By Type",
     "strategyTypeDesc": "Match by item type only",
-      "allCheckedOut": "Similar titles (all currently checked out)",
-      "availableHighlighted": "Available items are highlighted",
+    "allCheckedOut": "Similar titles (all currently checked out)",
+    "availableHighlighted": "Available items are highlighted",
     "subjects": "Subjects",
     "viewImage": "View image {number}",
     "year": "Year",
@@ -5700,7 +5700,11 @@
       "guideStep2": "Search or browse for a book",
       "guideStep3": "Download in your preferred format. It is yours to keep.",
       "dataRemoval": "No account is created. Nothing to remove."
-    }
+    },
+    "tryItNow": "Try It Now",
+    "closePreview": "Close Preview",
+    "loadingPreview": "Loading preview...",
+    "inLibraryOnlyNote": "This resource is only available on library computers. Visit us to try it."
   },
   "ebookDetail": {
     "yourDownloadIsReady": "Your download is ready",
