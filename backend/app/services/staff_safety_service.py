@@ -89,6 +89,18 @@ class StaffSafetyService:
         alert.responder_id = responder_id
         alert.acknowledged_at = datetime.now(timezone.utc)
         alert.status = StaffPanicAlertStatus.ACKNOWLEDGED
+
+        # Notify the staff member who triggered the alert
+        responder = await self.db.get(User, responder_id)
+        responder_name = responder.full_name if responder else "A manager"
+        notification = Notification(
+            user_id=alert.staff_id,
+            notification_type=NotificationType.PANIC_ALERT,
+            subject="Your panic alert has been acknowledged",
+            message=f"{responder_name} has acknowledged your panic alert. Help is on the way.",
+        )
+        self.db.add(notification)
+
         await self.db.commit()
         return alert
 
