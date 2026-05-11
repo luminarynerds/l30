@@ -152,6 +152,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     nudges = _lazy_import("app.api.v1.nudges")
     app.include_router(nudges.router, prefix="/api/v1")
 
+    # --- Accessibility analytics (no toggle) ---
+    a11y_analytics = _lazy_import("app.api.v1.accessibility_analytics")
+    app.include_router(a11y_analytics.router, prefix="/api/v1")
+
     # --- Events ---
     events = _lazy_import('app.api.v1.events')
     app.include_router(events.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
