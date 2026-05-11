@@ -156,6 +156,23 @@ export default function YouthCodingTracksPage(): React.ReactElement {
         </div>
 
         {/* Tracks Grid */}
+        {filteredTracks.length === 0 ? (
+          <div className="text-center py-16">
+            <Code2 aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
+            <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+              No tracks match this difficulty level
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              Try selecting a different difficulty or browse all tracks
+            </p>
+            <button
+              onClick={() => setDifficultyFilter('all')}
+              className="px-4 py-2 rounded-xl text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
+            >
+              Show all tracks
+            </button>
+          </div>
+        ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredTracks.map((track) => (
             <div
@@ -200,6 +217,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
             </div>
           ))}
         </div>
+        )}
       </div>
     </div>
   )
