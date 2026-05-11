@@ -121,7 +121,7 @@ async def find_applicable_policy(
     Returns:
         The best matching FinePolicy, or None if no policies exist
     """
-    item_type = item.item_type
+    item_type = item.item_type.value if hasattr(item.item_type, 'value') else str(item.item_type)
 
     # Use cached policies if provided (batch optimization), otherwise fetch from DB
     if cached_policies is not None:
@@ -154,17 +154,25 @@ async def find_applicable_policy(
             role_match = True
         else:
             roles = [r.strip() for r in policy.applies_to_user_roles.split(",")]
-            role_match = str(user.role) in roles
+            user_role_str = user.role.value if hasattr(user.role, 'value') else str(user.role)
+            role_match = user_role_str in roles
 
-        # Calculate score (higher score = more specific match)
-        if item_type_match and role_match:
-            score = 3
-        elif item_type_match:
-            score = 2
-        elif role_match:
-            score = 1
-        else:
+        # Calculate score (higher = more specific match)
+        # Specific matches beat generic 'all' matches
+        if not item_type_match or not role_match:
             continue
+
+        item_specific = policy.applies_to_item_types != "all"
+        role_specific = policy.applies_to_user_roles != "all"
+
+        if item_specific and role_specific:
+            score = 4  # Most specific: explicit item + explicit role
+        elif item_specific:
+            score = 3  # Specific item type, any role
+        elif role_specific:
+            score = 3  # Any item, specific role
+        else:
+            score = 1  # Generic fallback (all/all)
 
         if score > best_score:
             best_score = score
