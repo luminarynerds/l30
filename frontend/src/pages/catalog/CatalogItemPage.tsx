@@ -30,11 +30,15 @@ import { ItemActions } from './components/ItemActions'
 import { ItemReviews } from './components/ItemReviews'
 import { PlaceHoldModal } from './components/PlaceHoldModal'
 import { WayfindingModal } from './components/WayfindingModal'
+import { BranchAvailability } from './components/BranchAvailability'
 import { t } from '@/i18n'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { searchCatalog } from '@/api'
 import type { CatalogItem } from '@/api'
 import { RelatedItems } from './components/RelatedItems'
+import { ReadingTimeline } from './components/ReadingTimeline'
+import { NotifyWhenAvailable } from './components/NotifyWhenAvailable'
+import { ShelfNotes } from './components/ShelfNotes'
 import { useChallengeNotice } from './hooks/useChallengeNotice'
 
 // Text-to-Speech utilities
@@ -56,6 +60,30 @@ function stopSpeaking(): void {
 }
 
 // eslint-disable-next-line complexity
+
+function HoldQueueInfo({ itemId, status }: { itemId: number; status: string }) {
+  const [info, setInfo] = useState<{ queue_size: number; estimated_wait_days: number } | null>(null)
+
+  useEffect(() => {
+    if (status !== 'checked_out' && status !== 'on_hold') return
+    fetch(`/api/v1/catalog/items/${itemId}/hold-queue`)
+      .then(r => r.ok ? r.json() : null)
+      .then(setInfo)
+      .catch(() => {})
+  }, [itemId, status])
+
+  if (!info || info.queue_size === 0) {
+    return <p className="text-xs text-green-600 dark:text-green-400 mt-1">No wait -- you would be first in line!</p>
+  }
+
+  const weeks = Math.ceil(info.estimated_wait_days / 7)
+  return (
+    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+      {info.queue_size} {info.queue_size === 1 ? 'person' : 'people'} waiting -- ~{weeks} {weeks === 1 ? 'week' : 'weeks'} estimated
+    </p>
+  )
+}
+
 export default function CatalogItemPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -534,6 +562,14 @@ export default function CatalogItemPage(): React.ReactElement {
           />
         </div>
 
+
+        {/* Branch availability */}
+        <div className="border-t border-lsc-border dark:border-earth-700" />
+        <div className="p-6 md:p-8">
+          <BranchAvailability itemId={item.id} />
+          <NotifyWhenAvailable itemId={item.id} itemStatus={item.status} />
+          <HoldQueueInfo itemId={item.id} status={item.status} />
+        </div>
         {/* Reading Status + Rating */}
         {user && token && item && (
           <>
@@ -665,6 +701,10 @@ export default function CatalogItemPage(): React.ReactElement {
 
         {/* Divider */}
         <div className="border-t border-lsc-border dark:border-earth-700" />
+
+                {/* Personal reading activity timeline */}
+        {user && item && <ReadingTimeline itemId={item.id} />}
+        {item && <ShelfNotes itemId={item.id} />}
 
         {/* Secondary actions (favorite, share, lists) */}
         <div className="p-6 md:p-8">

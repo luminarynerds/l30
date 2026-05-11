@@ -13,6 +13,8 @@ export interface FormatVariant {
   location: string | null
   label: string
   isCurrent: boolean
+  page_count: number | null
+  runtime_minutes: number | null
 }
 
 const FORMAT_LABELS: Record<string, string> = {
@@ -59,6 +61,8 @@ export function useRelatedFormats(item: CatalogItem | undefined) {
       location: item.location,
       label: FORMAT_LABELS[item.item_type] || item.item_type,
       isCurrent: true,
+      page_count: currentItem.page_count ?? null,
+      runtime_minutes: currentItem.runtime_minutes ?? null,
     })
 
     if (data && hasAuthor) {

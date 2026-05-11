@@ -242,7 +242,7 @@ vi.mock('@/pages/catalog/hooks/useItemReviews', () => ({
     similarItems: { items: [] },
     isLoading: false,
     handlePreferenceChange: vi.fn(),
-    similarAvailableNow: [],
+    availableCount: 0,
   }),
 }))
 

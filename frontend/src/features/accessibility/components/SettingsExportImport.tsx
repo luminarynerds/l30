@@ -11,12 +11,13 @@ import * as Sentry from "@sentry/browser"
  * and import settings from a file or shared link.
  */
 
-import { useState, useCallback, useRef } from 'react';
-import { Download, Upload, Check, AlertCircle, Share2 } from 'lucide-react';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
+import { Download, Upload, Check, AlertCircle, Share2, QrCode, X } from 'lucide-react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
-import { COPY_FEEDBACK_DURATION_MS, SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
+import { COPY_FEEDBACK_DURATION_MS, SUCCESS_FEEDBACK_DURATION_MS, TOAST_DURATION_MS } from '@/constants/timeouts';
 import { t } from '@/i18n'
 
 interface SettingsExportImportProps {
@@ -126,6 +127,7 @@ export function SettingsExportImport({
   const [importError, setImportError] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   /**
@@ -255,6 +257,22 @@ export function SettingsExportImport({
             aria-label={t('aria.accessibility.importAccessibilitySettingsFile')}
           />
         </label>
+
+        <button
+          onClick={() => setShowQr(true)}
+          className="flex items-center gap-2 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-800 hover:bg-earth-200 dark:hover:bg-earth-700 rounded-lg transition-colors"
+          aria-label="Show QR code for settings transfer"
+        >
+          <QrCode className="w-4 h-4" aria-hidden="true" />
+          QR Code
+        </button>
+
+        {showQr && (
+          <QrModal
+            url={generateShareableUrl(settings)}
+            onClose={() => setShowQr(false)}
+          />
+        )}
       </div>
     );
   }
@@ -312,7 +330,25 @@ export function SettingsExportImport({
             </>
           )}
         </button>
+
+        {/* QR code button */}
+        <button
+          onClick={() => setShowQr(true)}
+          className="flex items-center gap-2 px-4 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 rounded-lg transition-colors text-sm font-medium"
+          aria-label="Show QR code for settings transfer"
+        >
+          <QrCode className="w-4 h-4" aria-hidden="true" />
+          Show QR Code
+        </button>
       </div>
+
+      {/* QR code modal */}
+      {showQr && (
+        <QrModal
+          url={generateShareableUrl(settings)}
+          onClose={() => setShowQr(false)}
+        />
+      )}
 
       {/* Status messages */}
       {importError && (
@@ -336,6 +372,78 @@ export function SettingsExportImport({
       )}
     </div>
   );
+}
+
+/**
+ * QR code modal overlay
+ */
+function QrModal({ url, onClose }: { url: string; onClose: () => void }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="QR code for accessibility settings"
+    >
+      <div className="relative bg-white dark:bg-earth-900 rounded-2xl p-8 shadow-xl max-w-sm w-full mx-4">
+        <button
+          onClick={onClose}
+          className="absolute top-3 right-3 p-1 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-lg transition-colors"
+          aria-label="Close QR code"
+        >
+          <X className="w-5 h-5" aria-hidden="true" />
+        </button>
+
+        <div className="flex flex-col items-center gap-4">
+          <QRCodeSVG
+            value={url}
+            size={220}
+            level="M"
+            className="rounded-lg"
+          />
+          <p className="text-sm text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+            Scan with your phone to apply these settings
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Hook to auto-import accessibility settings from URL on page load.
+ * Parses the ?a11y= parameter, applies settings, shows feedback,
+ * and cleans up the URL.
+ */
+export function useUrlSettingsImport() {
+  const { updateSetting } = useUnifiedAccessibility();
+  const [banner, setBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    const parsed = parseSettingsFromUrl();
+    if (!parsed) return;
+
+    Object.entries(parsed).forEach(([key, value]) => {
+      if (key in DEFAULT_SETTINGS) {
+        updateSetting(key as keyof AccessibilitySettings, value as never);
+      }
+    });
+
+    setBanner('Accessibility settings applied from shared link');
+
+    // Clean the URL
+    const url = new URL(window.location.href);
+    url.searchParams.delete('a11y');
+    window.history.replaceState({}, document.title, url.toString());
+
+    const timer = setTimeout(() => setBanner(null), TOAST_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return banner;
 }
 
 // Export utility functions
