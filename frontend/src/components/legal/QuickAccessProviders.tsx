@@ -20,9 +20,9 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
           Quick Access to Legal Help
         </h2>
       </div>
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <ul className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 list-none p-0 m-0" role="list" aria-label="Legal service providers">
         {providers.slice(0, 4).map((provider) => (
-          <div
+          <li
             key={provider.id}
             className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
           >
@@ -32,10 +32,13 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
             </div>
             <div className="space-y-2 text-sm">
               {provider.phone && (
-                <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                <a
+                  href={`tel:${provider.phone.replace(/[^\d+]/g, '')}`}
+                  className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                >
                   <Phone aria-hidden="true" className="w-4 h-4" />
                   {provider.phone}
-                </p>
+                </a>
               )}
               {provider.city && (
                 <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -44,14 +47,14 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
                 </p>
               )}
               {provider.virtual_services && (
-                <span className="inline-block px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">
-                  Virtual Available
+                <span className="inline-block px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs" title="Phone and video consultations available">
+                  Phone & Video Available
                 </span>
               )}
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

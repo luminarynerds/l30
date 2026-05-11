@@ -8,11 +8,14 @@ including listing, searching, viewing, and CRUD operations.
 """
 
 from typing import Optional
+from datetime import date as date_type
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import and_, select
 
 from ....core.database import get_db
+from ....models.legal.eligibility import LegalEligibilityThreshold
 from ....models.user import User
 from ....schemas.legal import (
     LegalServiceProviderCreate, LegalServiceProviderUpdate,
@@ -175,3 +178,62 @@ def _provider_to_response(provider) -> dict:
         "updated_at": getattr(provider, "updated_at", None),
         "created_by_id": provider.created_by_id
     }
+
+
+# ============================================================================
+# Eligibility Check
+# ============================================================================
+
+@router.get("/eligibility/check")
+async def check_eligibility(
+    household_size: int = Query(..., ge=1, le=8),
+    income: int = Query(..., ge=0),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check income eligibility against legal service providers.
+
+    Returns providers with eligibility status:
+    - likely_eligible: income at or below limit
+    - may_be_eligible: income within 10% above limit
+    - over_limit: income more than 10% above limit
+    """
+    today = date_type.today()
+    stmt = (
+        select(LegalEligibilityThreshold)
+        .where(
+            and_(
+                LegalEligibilityThreshold.household_size == min(household_size, 8),
+                LegalEligibilityThreshold.effective_date <= today,
+                (LegalEligibilityThreshold.expires_date.is_(None))
+                | (LegalEligibilityThreshold.expires_date >= today),
+            )
+        )
+    )
+    result = await db.execute(stmt)
+    thresholds = result.scalars().all()
+
+    results = []
+    for t in thresholds:
+        limit = t.income_limit
+        buffer = int(limit * 0.10)
+        if income <= limit:
+            status = "likely_eligible"
+        elif income <= limit + buffer:
+            status = "may_be_eligible"
+        else:
+            status = "over_limit"
+
+        await db.refresh(t, ["provider"])
+        provider = t.provider
+        results.append({
+            "provider_id": provider.id,
+            "provider_name": provider.name,
+            "phone": provider.phone,
+            "virtual_services": provider.virtual_services,
+            "status": status,
+            "income_limit": limit,
+            "percentage_of_fpl": t.percentage_of_fpl,
+        })
+
+    return {"results": results, "household_size": household_size, "income": income}

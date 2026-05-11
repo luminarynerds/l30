@@ -10,7 +10,7 @@ registration, cancellation, and CRUD operations.
 from datetime import date
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
@@ -24,6 +24,24 @@ from ....schemas.legal import (
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
 from .helpers import paginated_response, require_resource
+
+from ....services.geocoding import geocode_address
+
+
+async def _geocode_clinic(clinic_id: int) -> None:
+    """Background task: geocode a clinic location field."""
+    from ....core.database import get_async_session
+    from sqlalchemy import select
+    from ....models.legal.providers import LegalClinic
+
+    async with get_async_session() as db:
+        result = await db.execute(select(LegalClinic).where(LegalClinic.id == clinic_id))
+        clinic = result.scalar_one_or_none()
+        if not clinic or not clinic.location or (clinic.latitude and clinic.longitude):
+            return
+        coords = await geocode_address(clinic.location)
+        if coords:
+            clinic.latitude, clinic.longitude = coords
 
 router = APIRouter(prefix="/legal", tags=["legal-resources"])
 
@@ -202,6 +220,7 @@ async def cancel_registration(
 @router.post("/clinics", response_model=LegalClinicResponse, status_code=status.HTTP_201_CREATED)
 async def create_clinic(
     clinic_data: LegalClinicCreate,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -209,6 +228,7 @@ async def create_clinic(
     clinic = await legal_service.create_clinic(
         db, clinic_data.model_dump(), created_by_id=current_user.id
     )
+    background_tasks.add_task(_geocode_clinic, clinic.id)
     return _clinic_to_response(clinic)
 
 
@@ -231,7 +251,9 @@ def _clinic_to_summary(clinic) -> dict:
         "current_registrations": clinic.current_registrations,
         "capacity": clinic.capacity,
         "spots_available": spots_available,
-        "topic_name": clinic.topic.name if clinic.topic else None
+        "topic_name": clinic.topic.name if clinic.topic else None,
+        "latitude": clinic.latitude,
+        "longitude": clinic.longitude,
     }
 
 
@@ -278,7 +300,9 @@ def _clinic_to_response(clinic) -> dict:
         "created_by_id": clinic.created_by_id,
         "topic_name": clinic.topic.name if clinic.topic else None,
         "provider_name": clinic.provider.name if clinic.provider else None,
-        "spots_available": spots_available
+        "spots_available": spots_available,
+        "latitude": clinic.latitude,
+        "longitude": clinic.longitude,
     }
 
 

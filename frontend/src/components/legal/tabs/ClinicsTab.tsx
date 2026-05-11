@@ -2,9 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Calendar, Clock, Loader2, MapPin, Phone } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
+import { Calendar, Clock, List, Loader2, Map as MapIcon, MapPin, Phone } from 'lucide-react'
 import type { LegalClinicSummary } from '@/api/legal-api'
 import { useTranslation } from '@/i18n'
+import EligibilityChecker from '../EligibilityChecker'
+
+const ClinicMapView = lazy(() => import('../ClinicMapView'))
 
 interface ClinicsTabProps {
   clinics: LegalClinicSummary[]
@@ -28,9 +32,41 @@ const formatTime = (timeStr: string): string => {
 
 export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): React.ReactElement {
   const { t } = useTranslation()
+  const [view, setView] = useState<'list' | 'map'>('list')
 
   return (
     <div role="tabpanel" id="tabpanel-clinics" aria-labelledby="tab-clinics" className="space-y-6">
+      <div className="flex gap-2 mb-4">
+        <button
+          onClick={() => setView('list')}
+          className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+            view === 'list'
+              ? 'bg-lsc-orange text-white'
+              : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80'
+          }`}
+          aria-pressed={view === 'list'}
+        >
+          <List aria-hidden="true" className="w-4 h-4" /> List
+        </button>
+        <button
+          onClick={() => setView('map')}
+          className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+            view === 'map'
+              ? 'bg-lsc-orange text-white'
+              : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80'
+          }`}
+          aria-pressed={view === 'map'}
+        >
+          <MapIcon aria-hidden="true" className="w-4 h-4" /> Map
+        </button>
+      </div>
+      {view === 'map' && (
+        <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>}>
+          <ClinicMapView clinics={clinics} />
+        </Suspense>
+      )}
+      {view === 'list' && (
+        <>
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
@@ -98,7 +134,11 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
           </p>
         </div>
       )}
+        </>
+      )}
 
+
+      <EligibilityChecker />
       <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
         <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-2">
           {t('legalResources.needImmediateLegalHelp')}

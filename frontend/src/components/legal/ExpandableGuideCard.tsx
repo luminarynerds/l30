@@ -19,9 +19,10 @@ interface CostBreakdownItem {
 
 
 const READING_LEVEL_LABELS: Record<string, string> = {
-  middle_school: 'Middle school (grades 6–8)',
-  adult: 'Adult',
-  general_audience: 'General audience',
+  elementary: 'Elementary (grades 3-5)',
+  middle_school: 'Middle school (grades 6-8)',
+  high_school: 'High school (grades 9-12)',
+  college: 'College level',
 }
 
 const formatReadingLevel = (readingLevel: string): string => {
@@ -100,7 +101,7 @@ export default function ExpandableGuideCard({
                 {guide.topic_name}
               </span>
             )}
-            {guide.reading_level && guide.reading_level !== 'high_school' && (
+            {guide.reading_level && (
               <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-700 dark:text-lsc-orange-light rounded text-xs">
                 Reading level: {formatReadingLevel(guide.reading_level)}
               </span>
