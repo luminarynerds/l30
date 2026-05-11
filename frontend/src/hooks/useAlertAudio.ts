@@ -41,13 +41,13 @@ export const ALERT_SOUND_OPTIONS: AlertSoundOption[] = [
   {
     id: 'two_tone',
     label: 'Two-tone alarm',
-    description: 'Classic two-tone alternating square wave',
+    description: 'Alternating two-tone, moderate attention',
     intensity: 4,
   },
   {
     id: 'urgent_siren',
     label: 'Urgent siren',
-    description: 'Sweeping siren — most attention-grabbing',
+    description: 'Rising tone sweep, most noticeable',
     intensity: 5,
   },
 ]
@@ -69,24 +69,33 @@ function buildPresetConfig(preset: AlertSoundPreset): PresetConfig {
     case 'gentle_chime':
       return {
         type: 'sine',
-        gain: 0.18,
-        schedule: (osc) => {
-          const tones: [number, number] = [880, 660]
-          let i: 0 | 1 = 0
-          osc.frequency.value = tones[i]
-          const id = setInterval(() => {
-            i = i === 0 ? 1 : 0
-            osc.frequency.value = tones[i]
-          }, 900)
+        gain: 0.08,
+        schedule: (osc, ctx) => {
+          const tones = [392, 523]
+          let i = 0
+          const master = (ctx as AudioContext & { _alertMaster?: GainNode })._alertMaster
+          if (!master) return () => {}
+          const baseGain = master.gain.value
+          const chime = () => {
+            const now = ctx.currentTime
+            osc.frequency.setValueAtTime(tones[i % 2], now)
+            master.gain.cancelScheduledValues(now)
+            master.gain.setValueAtTime(0.0, now)
+            master.gain.linearRampToValueAtTime(baseGain, now + 0.15)
+            master.gain.linearRampToValueAtTime(0.0, now + 0.8)
+            i++
+          }
+          chime()
+          const id = setInterval(chime, 3000)
           return () => clearInterval(id)
         },
       }
     case 'soft_pulse':
       return {
         type: 'sine',
-        gain: 0.22,
+        gain: 0.10,
         schedule: (osc, ctx) => {
-          osc.frequency.value = 520
+          osc.frequency.value = 340
           const master = (ctx as AudioContext & { _alertMaster?: GainNode })._alertMaster
           if (!master) return () => {}
           const baseGain = master.gain.value
@@ -94,50 +103,50 @@ function buildPresetConfig(preset: AlertSoundPreset): PresetConfig {
             const now = ctx.currentTime
             master.gain.cancelScheduledValues(now)
             master.gain.setValueAtTime(0.0, now)
-            master.gain.linearRampToValueAtTime(baseGain, now + 0.25)
-            master.gain.linearRampToValueAtTime(0.0, now + 0.75)
+            master.gain.linearRampToValueAtTime(baseGain, now + 0.4)
+            master.gain.linearRampToValueAtTime(0.0, now + 1.2)
           }
           pulse()
-          const id = setInterval(pulse, 1100)
+          const id = setInterval(pulse, 3500)
           return () => clearInterval(id)
         },
       }
     case 'warble':
       return {
         type: 'triangle',
-        gain: 0.22,
+        gain: 0.12,
         schedule: (osc) => {
-          osc.frequency.value = 700
+          osc.frequency.value = 440
           let high = true
           const id = setInterval(() => {
             high = !high
-            osc.frequency.value = high ? 720 : 660
-          }, 180)
+            osc.frequency.value = high ? 460 : 430
+          }, 300)
           return () => clearInterval(id)
         },
       }
     case 'two_tone':
       return {
-        type: 'square',
-        gain: 0.3,
+        type: 'triangle',
+        gain: 0.15,
         schedule: (osc) => {
-          osc.frequency.value = 800
+          osc.frequency.value = 520
           let high = true
           const id = setInterval(() => {
             high = !high
-            osc.frequency.value = high ? 800 : 600
-          }, 500)
+            osc.frequency.value = high ? 520 : 440
+          }, 800)
           return () => clearInterval(id)
         },
       }
     case 'urgent_siren':
       return {
-        type: 'sawtooth',
-        gain: 0.32,
+        type: 'triangle',
+        gain: 0.20,
         schedule: (osc, ctx) => {
-          const startFreq = 500
-          const endFreq = 1100
-          const sweepMs = 700
+          const startFreq = 440
+          const endFreq = 660
+          const sweepMs = 1200
           osc.frequency.value = startFreq
           const sweep = () => {
             const now = ctx.currentTime
@@ -155,15 +164,24 @@ function buildPresetConfig(preset: AlertSoundPreset): PresetConfig {
       // Unknown preset from backend -- fall back to gentle chime
       return {
         type: "sine" as OscillatorType,
-        gain: 0.18,
-        schedule: (osc: OscillatorNode) => {
-          const tones: [number, number] = [880, 660]
-          let i: 0 | 1 = 0
-          osc.frequency.value = tones[i]
-          const id = setInterval(() => {
-            i = i === 0 ? 1 : 0
-            osc.frequency.value = tones[i]
-          }, 900)
+        gain: 0.08,
+        schedule: (osc: OscillatorNode, ctx: AudioContext) => {
+          const tones = [392, 523]
+          let i = 0
+          const master = (ctx as AudioContext & { _alertMaster?: GainNode })._alertMaster
+          if (!master) return () => {}
+          const baseGain = master.gain.value
+          const chime = () => {
+            const now = ctx.currentTime
+            osc.frequency.setValueAtTime(tones[i % 2], now)
+            master.gain.cancelScheduledValues(now)
+            master.gain.setValueAtTime(0.0, now)
+            master.gain.linearRampToValueAtTime(baseGain, now + 0.15)
+            master.gain.linearRampToValueAtTime(0.0, now + 0.8)
+            i++
+          }
+          chime()
+          const id = setInterval(chime, 3000)
           return () => clearInterval(id)
         },
       }
