@@ -75,7 +75,7 @@ async def create_shift_session(
     session = ShiftChecklistSession(
         organization_id=(current_user.home_library_system_id or 1),
         staff_id=current_user.id,
-        shift_date=utc_now(),
+        shift_date=utc_now().replace(tzinfo=None),
     )
     db.add(session)
     await db.flush()
