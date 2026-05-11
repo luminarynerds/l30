@@ -33,7 +33,7 @@ import {
 import {
   User, LogOut, Book, Clock,
   Loader2, Settings, Bell, Shield, History,
-  Heart, List, BookMarked, AlertCircle,
+  Heart, List, BookMarked, AlertCircle, Database,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
@@ -57,13 +57,14 @@ import { HoldsTab } from '../components/account/HoldsTab'
 import { FavoritesTab } from '../components/account/FavoritesTab'
 import { HistoryTab } from '../components/account/HistoryTab'
 import { SettingsTab } from '../components/account/SettingsTab'
+import { MyDataTab } from '../components/account/MyDataTab'
 import { Link } from 'react-router-dom'
 
 type UnifiedCheckoutItem =
   | { type: 'library'; data: Checkout }
   | { type: 'indie'; data: EbookBorrow }
 
-type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'author-dashboard'
+type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'favorites' | 'lists' | 'history' | 'my-data' | 'settings' | 'notifications' | 'security' | 'author-dashboard'
 
 interface OnboardingStatus {
   preferred_genres?: string[]
@@ -76,7 +77,7 @@ export default function AccountPage(): React.ReactElement {
   const { user, token, isLoading, isAuthenticated, logout } = useAuth()
   const [searchParams] = useSearchParams()
   const initialTab = searchParams.get('tab') as AccountTab | null
-  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'favorites', 'lists', 'history', 'settings', 'notifications', 'security', 'author-dashboard'].includes(initialTab) ? initialTab : 'overview')
+  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'favorites', 'lists', 'history', 'my-data', 'settings', 'notifications', 'security', 'author-dashboard'].includes(initialTab) ? initialTab : 'overview')
 
   const accountTracker = useJourneyTracker({ journeyType: "account_self_service" })
   const renewalTracker = useJourneyTracker({ journeyType: "renewal" })
@@ -510,6 +511,7 @@ export default function AccountPage(): React.ReactElement {
     {
       label: t('account.navAccount'),
       items: [
+        { id: 'my-data' as const, label: 'My Data', icon: Database },
         { id: 'settings' as const, label: t('account.tabSettings'), icon: Settings },
         { id: 'notifications' as const, label: t('account.tabNotifications'), icon: Bell },
         { id: 'security' as const, label: t('account.tabSecurity'), icon: Shield },
@@ -765,6 +767,8 @@ export default function AccountPage(): React.ReactElement {
                   />
                 )
               )}
+
+              {activeTab === 'my-data' && <MyDataTab />}
 
               {activeTab === 'settings' && <SettingsTab />}
 
