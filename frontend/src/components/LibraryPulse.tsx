@@ -109,9 +109,9 @@ export default function LibraryPulse({
           <Link
             key={announcement.id}
             to="/announcements"
-            className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 motion-safe:transition-all duration-300 hover:translate-x-1 text-lsc-dark dark:text-lsc-cream no-underline"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/30 border border-status-danger-200 dark:border-status-danger-800/50 motion-safe:transition-all duration-300 hover:translate-x-1 text-lsc-dark dark:text-lsc-cream no-underline"
           >
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <span className="text-sm font-semibold">{announcement.title}</span>
             </div>
@@ -130,8 +130,8 @@ export default function LibraryPulse({
           <div className="p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div className="flex items-center gap-4">
-                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${open ? 'bg-forest-50 dark:bg-forest-900/20' : 'bg-amber-50 dark:bg-amber-900/20'} transition-colors duration-500`}>
-                  <Clock className={`w-7 h-7 ${open ? 'text-forest-600 dark:text-forest-400' : 'text-amber-600 dark:text-amber-400'}`} />
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${open ? 'bg-forest-50 dark:bg-forest-900/20' : 'bg-status-warning-50 dark:bg-status-warning-900/20'} transition-colors duration-500`}>
+                  <Clock className={`w-7 h-7 ${open ? 'text-forest-600 dark:text-forest-400' : 'text-status-warning-600 dark:text-status-warning-400'}`} />
                 </div>
                 <div>
                   <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
