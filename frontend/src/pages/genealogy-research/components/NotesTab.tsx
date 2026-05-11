@@ -188,7 +188,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
     hypothesis: 'border-l-amber-400',
     brick_wall: 'border-l-red-500',
     breakthrough: 'border-l-green-500',
-    question: 'border-l-purple-400',
+    question: 'border-l-category-400',
     todo: 'border-l-earth-400',
   }
 

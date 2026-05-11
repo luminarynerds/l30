@@ -18,15 +18,15 @@ interface StatCardProps {
   title: string
   value: string
   icon: React.ElementType
-  color: 'orange' | 'blue' | 'green' | 'purple'
+  color: 'warning' | 'accent' | 'success' | 'category'
 }
 
 function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.ReactElement {
   const colorClasses = {
-    orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-lsc-rose',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
-    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400',
-    purple: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-lsc-rose',
+    accent: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400',
+    category: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400',
   }
 
   return (
@@ -81,25 +81,25 @@ export function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps
           title="Recommendations Served"
           value={stats.total_recommendations_served.toLocaleString()}
           icon={Sparkles}
-          color="orange"
+          color="warning"
         />
         <StatCard
           title="Unique Users"
           value={stats.unique_users_served.toLocaleString()}
           icon={Users}
-          color="blue"
+          color="accent"
         />
         <StatCard
           title="Click-Through Rate"
           value={`${(stats.click_through_rate * 100).toFixed(1)}%`}
           icon={MousePointerClick}
-          color="green"
+          color="success"
         />
         <StatCard
           title="Avg Items Shown"
           value={stats.average_items_shown.toFixed(1)}
           icon={BookOpen}
-          color="purple"
+          color="category"
         />
       </div>
 

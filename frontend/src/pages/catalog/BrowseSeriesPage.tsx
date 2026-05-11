@@ -148,7 +148,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200"
               >
                 {/* Cover Image */}
-                <div className="w-full h-40 rounded-lg flex-shrink-0 overflow-hidden shadow-sm mb-4 bg-gradient-to-br from-blue-700 to-purple-700">
+                <div className="w-full h-40 rounded-lg flex-shrink-0 overflow-hidden shadow-sm mb-4 bg-gradient-to-br from-blue-700 to-category-700">
                   {series.cover_url ? (
                     <img
                       src={series.cover_url}
@@ -157,7 +157,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                       loading="lazy"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-700 to-purple-700">
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-700 to-category-700">
                       <BookOpen aria-hidden="true" className="w-12 h-12 text-white/70" />
                     </div>
                   )}

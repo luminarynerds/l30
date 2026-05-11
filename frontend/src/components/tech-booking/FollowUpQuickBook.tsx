@@ -93,7 +93,7 @@ export function FollowUpQuickBook({
     return null
 
   return (
-    <Card className="border-category-500 bg-gradient-to-r from-purple-50 to-lsc-rose/10 dark:from-purple-900/20 dark:to-lsc-rose/20">
+    <Card className="border-category-500 bg-gradient-to-r from-category-50 to-lsc-rose/10 dark:from-category-900/20 dark:to-lsc-rose/20">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">

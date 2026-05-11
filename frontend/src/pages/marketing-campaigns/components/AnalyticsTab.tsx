@@ -64,26 +64,26 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
           title="Total Subscribers"
           value={analytics.total_subscribers.toLocaleString()}
           icon={Users}
-          color="blue"
+          color="accent"
         />
         <StatCard
           title="Active Subscribers"
           value={analytics.active_subscribers.toLocaleString()}
           icon={CheckCircle}
-          color="green"
+          color="success"
         />
         <StatCard
           title="New This Month"
           value={`+${analytics.new_subscribers_this_month}`}
           icon={TrendingUp}
-          color="orange"
+          color="warning"
           trend={analytics.subscriber_growth_rate}
         />
         <StatCard
           title="Unsubscribed"
           value={analytics.unsubscribed_this_month}
           icon={TrendingDown}
-          color="red"
+          color="danger"
         />
       </div>
 

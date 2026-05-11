@@ -161,25 +161,25 @@ export const VolunteerDashboard: React.FC = () => {
           title="Total Hours"
           value={profile?.total_hours || 0}
           icon={<Clock className="h-4 w-4" />}
-          color="blue"
+          color="accent"
         />
         <StatCard
           title="Shifts Completed"
           value={profile?.total_shifts || 0}
           icon={<Calendar className="h-4 w-4" />}
-          color="green"
+          color="success"
         />
         <StatCard
           title="Status"
           value={profile?.status || 'Unknown'}
           icon={<CheckCircle2 className="h-4 w-4" />}
-          color="purple"
+          color="category"
         />
         <StatCard
           title="Pending Hours"
           value={hoursSummary?.pending_hours || 0}
           icon={<AlertCircle className="h-4 w-4" />}
-          color="orange"
+          color="warning"
         />
       </div>
 

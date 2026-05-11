@@ -23,10 +23,10 @@ export function AuditTab({ usageLogs, usageSummary, onRefresh }: AuditTabProps) 
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Last {usageSummary.period_days} Days Summary</h3>
           <div className="grid md:grid-cols-5 gap-3">
             <AIStatCard value={usageSummary.total_requests} label="Total Requests" color="default" />
-            <AIStatCard value={usageSummary.successful} label="Successful" color="green" />
-            <AIStatCard value={usageSummary.blocked} label="Blocked" color="orange" />
-            <AIStatCard value={usageSummary.failed} label="Failed" color="red" />
-            <AIStatCard value={`${usageSummary.block_rate}%`} label="Block Rate" color="blue" />
+            <AIStatCard value={usageSummary.successful} label="Successful" color="success" />
+            <AIStatCard value={usageSummary.blocked} label="Blocked" color="warning" />
+            <AIStatCard value={usageSummary.failed} label="Failed" color="danger" />
+            <AIStatCard value={`${usageSummary.block_rate}%`} label="Block Rate" color="accent" />
           </div>
           {Object.keys(usageSummary.tool_usage).length > 0 && (
             <div className="mt-4">

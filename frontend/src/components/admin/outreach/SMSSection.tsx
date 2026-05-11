@@ -359,20 +359,20 @@ export function SMSSection({ onBack }: SMSSectionProps) {
           {activeTab === 'stats' &&
             (stats ? (
               <StatGrid columns={5}>
-                <StatCard title="Sent Today" value={stats.messages_sent_today} icon={Send} color="blue" />
+                <StatCard title="Sent Today" value={stats.messages_sent_today} icon={Send} color="accent" />
                 <StatCard
                   title="This Month"
                   value={stats.messages_sent_this_month}
                   icon={BarChart3}
-                  color="blue"
+                  color="accent"
                 />
                 <StatCard
                   title="Delivery Rate"
                   value={`${stats.delivery_rate_percent.toFixed(1)}%`}
                   icon={CheckCircle}
-                  color="green"
+                  color="success"
                 />
-                <StatCard title="Opted In" value={stats.opt_in_count} icon={Bell} color="green" />
+                <StatCard title="Opted In" value={stats.opt_in_count} icon={Bell} color="success" />
                 <StatCard title="Opted Out" value={stats.opt_out_count} icon={AlertTriangle} color="amber" />
               </StatGrid>
             ) : (

@@ -143,7 +143,7 @@ export default function FixThisPromptLab() {
         </Link>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
-          <div className="bg-gradient-to-r from-purple-500 to-violet-500 px-6 py-4">
+          <div className="bg-gradient-to-r from-category-500 to-violet-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="font-serif text-xl font-bold">Fix This Prompt</h1>
               <span className="text-category-100">Round {currentRound + 1} of {ROUNDS.length}</span>

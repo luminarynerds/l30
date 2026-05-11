@@ -66,7 +66,7 @@ const categoryColors: Record<string, string> = {
   "Technology": "from-blue-500 to-cyan-500",
   "Collections": "from-lsc-rose to-orange-500",
   "Programs": "from-green-500 to-emerald-500",
-  "Facilities": "from-purple-500 to-violet-500",
+  "Facilities": "from-category-500 to-violet-500",
   default: "from-earth-500 to-earth-600",
 };
 

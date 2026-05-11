@@ -331,9 +331,9 @@ export default function AdminSocialSharingPage(): React.ReactElement {
           (stats ? (
             <div className="space-y-6">
               <StatGrid columns={3}>
-                <StatCard title="Today" value={stats.total_shares_today} icon={Share2} color="blue" />
-                <StatCard title="This Week" value={stats.total_shares_week} icon={Share2} color="blue" />
-                <StatCard title="This Month" value={stats.total_shares_month} icon={Share2} color="blue" />
+                <StatCard title="Today" value={stats.total_shares_today} icon={Share2} color="accent" />
+                <StatCard title="This Week" value={stats.total_shares_week} icon={Share2} color="accent" />
+                <StatCard title="This Month" value={stats.total_shares_month} icon={Share2} color="accent" />
               </StatGrid>
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">

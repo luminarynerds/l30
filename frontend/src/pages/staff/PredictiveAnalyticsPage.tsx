@@ -284,7 +284,7 @@ const PredictiveAnalyticsPage: React.FC = () => {
                 value={projection.projected.toLocaleString()}
                 subtitle={`${projection.daysElapsed} of ${projection.daysInMonth} days elapsed`}
                 icon={TrendingUp}
-                color="green"
+                color="success"
               />
             )}
             <StatCard
@@ -307,7 +307,7 @@ const PredictiveAnalyticsPage: React.FC = () => {
                 value={circulationQuery.data.avg_daily_checkouts}
                 subtitle={`${circulationQuery.data.unique_patrons} unique patrons`}
                 icon={Activity}
-                color="blue"
+                color="accent"
               />
             )}
           </div>

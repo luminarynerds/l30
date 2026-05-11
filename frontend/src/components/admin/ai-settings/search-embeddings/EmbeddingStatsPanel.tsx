@@ -45,7 +45,7 @@ export function EmbeddingStatsPanel({ expanded, onToggle }: Props) {
               <span className="text-xs text-earth-600 dark:text-earth-300 tabular-nums">{stats.embedding_coverage_percent}%</span>
             </div>
             <div className="w-full bg-earth-100 dark:bg-earth-700 rounded-full h-3 overflow-hidden">
-              <div className="h-3 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-700" style={{ width: `${stats.embedding_coverage_percent}%` }} />
+              <div className="h-3 rounded-full bg-gradient-to-r from-indigo-500 to-category-500 transition-all duration-700" style={{ width: `${stats.embedding_coverage_percent}%` }} />
             </div>
           </div>
           <div className="grid md:grid-cols-3 gap-3">

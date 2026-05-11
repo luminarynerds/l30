@@ -203,7 +203,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                     key={profile.id}
                     className={`bg-lsc-white dark:bg-earth-800 rounded-xl border p-5 cursor-pointer transition-all hover:shadow-md ${
                       selectedProfile?.id === profile.id
-                        ? 'border-category-400 ring-2 ring-purple-200 dark:ring-purple-800'
+                        ? 'border-category-400 ring-2 ring-category-200 dark:ring-category-800'
                         : 'border-lsc-border dark:border-earth-700'
                     }`}
                     onClick={() => selectProfile(profile)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => selectProfile(profile))(); } }}
@@ -643,7 +643,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm resize-none" />
           </div>
           <label className="flex items-start gap-3 p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 cursor-pointer">
-            <input type="checkbox" checked={formData.consent_given} onChange={e => setFormData(p => ({ ...p, consent_given: e.target.checked }))} className="mt-0.5 accent-purple-500" />
+            <input type="checkbox" checked={formData.consent_given} onChange={e => setFormData(p => ({ ...p, consent_given: e.target.checked }))} className="mt-0.5 accent-category-500" />
             <div>
               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Privacy Consent Given</p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{t('genealogyDNA.thePersonWhoseDnaWas')}</p>
@@ -765,7 +765,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
             </label>
             <input type="range" min="0" max="1" step="0.05" value={formData.confidence_level}
               onChange={e => setFormData(p => ({ ...p, confidence_level: e.target.value }))}
-              className="w-full accent-purple-500" />
+              className="w-full accent-category-500" />
           </div>
           <div>
             <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notes</label>

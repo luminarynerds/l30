@@ -158,25 +158,25 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
           icon={Play}
           label="Checkouts This Month"
           value={stats.total_checkouts_this_month?.toLocaleString() || '0'}
-          color="blue"
+          color="accent"
         />
         <StatCard
           icon={DollarSign}
           label="Cost This Month"
           value={`$${parseFloat(stats.total_cost_this_month).toFixed(2)}`}
-          color="green"
+          color="success"
         />
         <StatCard
           icon={Users}
           label="Unique Patrons"
           value={stats.unique_patrons_this_month.toLocaleString()}
-          color="purple"
+          color="category"
         />
         <StatCard
           icon={TrendingUp}
           label="Avg Cost per Checkout"
           value={`$${parseFloat(stats.average_cost_per_checkout).toFixed(2)}`}
-          color="orange"
+          color="warning"
         />
       </div>
 

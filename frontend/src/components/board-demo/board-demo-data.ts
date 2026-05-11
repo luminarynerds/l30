@@ -44,7 +44,7 @@ export const SCENES: DemoScene[] = [
     subtitle: 'Efficient Workflow, Happy Patrons',
     icon: BookMarked,
     color: 'text-violet-600',
-    bgGradient: 'from-violet-50 to-purple-50 dark:from-violet-950/30 dark:to-purple-950/30',
+    bgGradient: 'from-violet-50 to-category-50 dark:from-violet-950/30 dark:to-category-900/30',
     durationMinutes: 3,
     talkingPoints: [
       'When a popular book comes in, staff can place a hold in 2 clicks.',

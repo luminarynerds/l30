@@ -27,7 +27,7 @@ export function WowScene() {
       title: 'RFID Inventory Scanning',
       detail: 'Walk down a shelf with an RFID reader. Entire section inventoried in 30 seconds. Missing items flagged automatically.',
       icon: Layers,
-      gradient: 'from-purple-400 to-violet-500',
+      gradient: 'from-category-400 to-violet-500',
     },
     {
       title: 'AI Reading Recommendations',

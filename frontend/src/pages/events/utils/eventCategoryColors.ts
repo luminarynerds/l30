@@ -22,8 +22,8 @@ const categoryColors: Record<string, CategoryColorConfig> = {
     bg: 'bg-category-100 dark:bg-category-900/30',
     text: 'text-category-700 dark:text-category-300',
     border: 'border-category-300 dark:border-category-700',
-    headerBg: 'from-purple-600 to-purple-700',
-    headerBgDark: 'dark:from-purple-800 dark:to-purple-900',
+    headerBg: 'from-category-600 to-category-700',
+    headerBgDark: 'dark:from-category-800 dark:to-category-900',
   },
   'Workshop': {
     bg: 'bg-status-success-100 dark:bg-status-success-900/30',
@@ -92,8 +92,8 @@ const categoryColors: Record<string, CategoryColorConfig> = {
     bg: 'bg-violet-100 dark:bg-violet-900/30',
     text: 'text-violet-700 dark:text-violet-300',
     border: 'border-violet-300 dark:border-violet-700',
-    headerBg: 'from-violet-600 to-purple-700',
-    headerBgDark: 'dark:from-violet-800 dark:to-purple-900',
+    headerBg: 'from-violet-600 to-category-700',
+    headerBgDark: 'dark:from-violet-800 dark:to-category-900',
   },
   "Children's programs": {
     bg: 'bg-rose-100 dark:bg-rose-900/30',

@@ -43,7 +43,7 @@ const LABS = [
     subtitle: 'Prompt Makeover',
     description: 'Bad prompts = confused AI. Learn to ask better questions.',
     icon: Wand2,
-    color: 'from-purple-500 to-violet-500',
+    color: 'from-category-500 to-violet-500',
     bgColor: 'bg-category-50 dark:bg-category-900/20',
     time: '5 min',
     difficulty: 'Easy',

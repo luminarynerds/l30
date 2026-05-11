@@ -121,26 +121,26 @@ export function AnalyticsTab({ token }: { token: string }): React.ReactElement {
               title="Total subscribers"
               value={analytics.total_subscribers.toLocaleString()}
               icon={Users}
-              color="blue"
+              color="accent"
             />
             <StatCard
               title="Active subscribers"
               value={analytics.active_subscribers.toLocaleString()}
               icon={CheckCircle}
-              color="green"
+              color="success"
             />
             <StatCard
               title="New this month"
               value={`+${analytics.new_subscribers_this_month.toLocaleString()}`}
               icon={TrendingUp}
-              color="orange"
+              color="warning"
               trend={analytics.subscriber_growth_rate}
             />
             <StatCard
               title="Avg open rate"
               value={`${analytics.average_open_rate.toFixed(1)}%`}
               icon={Mail}
-              color="blue"
+              color="accent"
             />
           </div>
 

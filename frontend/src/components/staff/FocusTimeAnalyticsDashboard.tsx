@@ -183,26 +183,26 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
               icon={<Target className="w-6 h-6" />}
               label="Total Blocks"
               value={metrics.totalBlocks}
-              color="blue"
+              color="accent"
             />
             <MetricCard
               icon={<CheckCircle2 className="w-6 h-6" />}
               label="Completed"
               value={metrics.completedBlocks}
-              color="green"
+              color="success"
             />
             <MetricCard
               icon={<AlertCircle className="w-6 h-6" />}
               label="Interrupted"
               value={metrics.overriddenBlocks}
-              color="orange"
+              color="warning"
             />
             <MetricCard
               icon={<Clock className="w-6 h-6" />}
               label="Total Hours"
               value={metrics.totalHours.toFixed(1)}
               unit="h"
-              color="blue"
+              color="accent"
             />
           </div>
 

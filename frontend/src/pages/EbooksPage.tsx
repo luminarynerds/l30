@@ -59,7 +59,7 @@ function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'n
             onError={() => setCoverFailed(true)}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-rose/20 to-purple-500/20">
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-rose/20 to-category-500/20">
             <BookOpen className="w-10 h-10 text-white/30" />
           </div>
         )}
