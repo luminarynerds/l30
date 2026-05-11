@@ -246,6 +246,9 @@ export function AccessibilityOnboarding({
   className = '',
 }: AccessibilityOnboardingProps) {
   const { updateSetting } = useAccessibility();
+  const prefersReducedMotion = typeof window !== 'undefined'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    : false;
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [selections, setSelections] = useState<Record<string, number>>({});
 
@@ -332,7 +335,7 @@ export function AccessibilityOnboarding({
       {/* Progress bar */}
       <div className="h-1 bg-earth-100 dark:bg-earth-800">
         <div
-          className="h-full bg-amber-500 transition-all duration-300"
+          className={`h-full bg-amber-500 ${prefersReducedMotion ? '' : 'transition-all duration-300'}`}
           style={{ width: `${progress}%` }}
           role="progressbar"
           aria-valuenow={progress}
@@ -416,7 +419,7 @@ export function AccessibilityOnboarding({
                         key={index}
                         onClick={() => handleSelect(question.id, index, option.settings)}
                         className={`
-                          p-3 rounded-xl border-2 text-left transition-all
+                          p-3 rounded-xl border-2 text-left ${prefersReducedMotion ? '' : 'transition-all'}
                           ${isSelected
                             ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
                             : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
@@ -497,7 +500,7 @@ export function AccessibilityOnboarding({
     return (
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       <div
-        className="fixed inset-0 z-[10002] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+        className={`fixed inset-0 z-[10002] flex items-center justify-center p-4 ${prefersReducedMotion ? 'bg-black/60' : 'bg-black/50 backdrop-blur-sm'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
