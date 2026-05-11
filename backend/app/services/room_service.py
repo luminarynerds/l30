@@ -845,31 +845,32 @@ async def get_room_availability_slots(
     )
     reservations = list(result.scalars().all())
 
-    # Build list of available slots
-    available_slots = []
+    # Collect free gaps between reservations
+    gaps = []
     current_time = day_start
 
     for reservation in reservations:
-        # Add slot before this reservation if there's a gap
         if reservation.start_time > current_time:
-            gap_minutes = (reservation.start_time - current_time).total_seconds() / 60
-            if gap_minutes >= room.min_duration_minutes:
-                available_slots.append({
-                    "start_time": current_time,
-                    "end_time": reservation.start_time,
-                    "duration_minutes": int(gap_minutes),
-                })
+            gaps.append((current_time, reservation.start_time))
         current_time = max(current_time, reservation.end_time)
 
-    # Add slot after last reservation if there's time remaining
     if current_time < day_end:
-        gap_minutes = (day_end - current_time).total_seconds() / 60
-        if gap_minutes >= room.min_duration_minutes:
+        gaps.append((current_time, day_end))
+
+    # Subdivide each gap into bookable slots
+    slot_delta = timedelta(minutes=slot_duration_minutes)
+    available_slots = []
+
+    for gap_start, gap_end in gaps:
+        slot_start = gap_start
+        while slot_start + slot_delta <= gap_end:
+            slot_end = slot_start + slot_delta
             available_slots.append({
-                "start_time": current_time,
-                "end_time": day_end,
-                "duration_minutes": int(gap_minutes),
+                "start_time": slot_start,
+                "end_time": slot_end,
+                "duration_minutes": slot_duration_minutes,
             })
+            slot_start += slot_delta
 
     return available_slots
 
