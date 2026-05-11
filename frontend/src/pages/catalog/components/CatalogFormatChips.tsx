@@ -37,10 +37,10 @@ export default function CatalogFormatChips({ activeFormat, onSelect }: CatalogFo
             onClick={() => onSelect(isActive ? '' : type)}
             className={clsx(
               'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors',
-              'border-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
+              'border-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
               isActive
-                ? 'bg-lsc-orange text-white border-lsc-orange'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                ? 'bg-lsc-rose text-white border-lsc-rose'
+                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
             )}
             aria-pressed={isActive}
           >

@@ -111,7 +111,7 @@ export function WaiveFineModal({
             </h2>
             <button
               onClick={onClose}
-              className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               aria-label={t('aria.staff.closeWaiveModal')}
             >
               <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -151,7 +151,7 @@ export function WaiveFineModal({
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Amount to Waive</p>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                   ${Number(balance).toFixed(2)}
                 </p>
               </div>
@@ -164,7 +164,7 @@ export function WaiveFineModal({
                   id="waive-reason"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
                   rows={4}
                   placeholder={t('placeholder.staff.egCustomerDisputeResolved')}
                   required

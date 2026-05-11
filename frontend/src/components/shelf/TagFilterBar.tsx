@@ -30,7 +30,7 @@ export default function TagFilterBar({
           <button
             onClick={onOpenManager}
             aria-label={t('aria.shelf.manageTags')}
-            className="shrink-0 w-7 h-7 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:border-lsc-orange transition-colors"
+            className="shrink-0 w-7 h-7 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:border-lsc-rose transition-colors"
           >
             <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -46,8 +46,8 @@ export default function TagFilterBar({
               aria-pressed={isActive}
               className={`shrink-0 text-xs px-3 py-1.5 min-h-[44px] sm:min-h-0 sm:py-1 rounded-full border transition-colors whitespace-nowrap flex items-center ${
                 isActive
-                  ? 'bg-lsc-orange text-white border-lsc-orange'
-                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-600 hover:border-lsc-orange dark:hover:border-lsc-orange-light'
+                  ? 'bg-lsc-rose text-white border-lsc-rose'
+                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-600 hover:border-lsc-rose dark:hover:border-lsc-rose-light'
               }`}
             >
               {tag}

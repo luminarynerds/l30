@@ -45,7 +45,7 @@ export function AuthorsTab({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -123,7 +123,7 @@ export function AuthorsTab({
                       href={author.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-lsc-orange hover:underline flex items-center gap-1 mt-1"
+                      className="text-xs text-lsc-rose hover:underline flex items-center gap-1 mt-1"
                     >
                       <ExternalLink className="w-3 h-3" />
                       Website

@@ -28,7 +28,7 @@ function ProgramCard({ program }: { program: YouthProgram }) {
       className="group rounded-xl border border-lsc-border bg-lsc-white p-5 transition hover:border-earth-400 hover:shadow-sm dark:border-earth-700 dark:bg-earth-800"
     >
       <div className="flex items-center justify-between">
-        <span className="inline-flex rounded-lg bg-lsc-cream p-2 text-lsc-orange dark:bg-lsc-brown/40 dark:text-lsc-orange-light">
+        <span className="inline-flex rounded-lg bg-lsc-cream p-2 text-lsc-rose dark:bg-lsc-brown/40 dark:text-lsc-rose-light">
           {program.icon}
         </span>
         <span className="rounded-full bg-lsc-cream px-2.5 py-1 text-xs font-medium text-lsc-dark dark:bg-lsc-brown/50 dark:text-lsc-cream">
@@ -39,7 +39,7 @@ function ProgramCard({ program }: { program: YouthProgram }) {
       <h3 className="mt-4 font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">{program.title}</h3>
       <p className="mt-2 text-sm text-lsc-dark/75 dark:text-lsc-cream/75">{program.description}</p>
 
-      <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+      <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light">
         Explore program
         <ArrowRight aria-hidden="true" className="h-4 w-4 transition group-hover:translate-x-0.5" />
       </div>
@@ -53,7 +53,7 @@ function ReadingProgramBanner({ programs }: { programs: ActiveReadingProgram[] }
   return (
     <section className="mb-10">
       <div className="flex items-center gap-3 mb-4">
-        <Trophy aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+        <Trophy aria-hidden="true" className="h-6 w-6 text-lsc-rose" />
         <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
           Active Reading Programs
         </h2>
@@ -71,7 +71,7 @@ function ReadingProgramBanner({ programs }: { programs: ActiveReadingProgram[] }
           return (
             <div
               key={program.id}
-              className="rounded-xl border border-lsc-orange/30 bg-gradient-to-br from-lsc-cream to-lsc-white p-5 dark:border-lsc-orange/20 dark:from-earth-800 dark:to-earth-900"
+              className="rounded-xl border border-lsc-rose/30 bg-gradient-to-br from-lsc-cream to-lsc-white p-5 dark:border-lsc-rose/20 dark:from-earth-800 dark:to-earth-900"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -85,7 +85,7 @@ function ReadingProgramBanner({ programs }: { programs: ActiveReadingProgram[] }
                   )}
                 </div>
                 {program.age_group && (
-                  <span className="shrink-0 rounded-full bg-lsc-orange/10 px-2.5 py-1 text-xs font-medium text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light">
+                  <span className="shrink-0 rounded-full bg-lsc-rose/10 px-2.5 py-1 text-xs font-medium text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light">
                     {program.age_group}
                   </span>
                 )}
@@ -116,7 +116,7 @@ function ReadingProgramBanner({ programs }: { programs: ActiveReadingProgram[] }
                 </div>
                 <div className="h-2 w-full rounded-full bg-earth-200 dark:bg-earth-700">
                   <div
-                    className="h-2 rounded-full bg-lsc-orange transition-all"
+                    className="h-2 rounded-full bg-lsc-rose transition-all"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -124,7 +124,7 @@ function ReadingProgramBanner({ programs }: { programs: ActiveReadingProgram[] }
 
               <Link
                 to="/programs"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange-light/80"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 dark:text-lsc-rose-light dark:hover:text-lsc-rose-light/80"
               >
                 Sign up
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -168,7 +168,7 @@ function UpcomingEvents({ events }: { events: UpcomingYouthEvent[] }) {
   return (
     <section className="mb-10">
       <div className="flex items-center gap-3 mb-4">
-        <Calendar aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+        <Calendar aria-hidden="true" className="h-6 w-6 text-lsc-rose" />
         <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
           Upcoming Events
         </h2>
@@ -214,7 +214,7 @@ function UpcomingEvents({ events }: { events: UpcomingYouthEvent[] }) {
       <div className="mt-4 text-center">
         <Link
           to="/events"
-          className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange-light/80"
+          className="inline-flex items-center gap-2 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 dark:text-lsc-rose-light dark:hover:text-lsc-rose-light/80"
         >
           View all events
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -241,22 +241,22 @@ function MyReadingProgress() {
   return (
     <section className="mb-10">
       <div className="flex items-center gap-3 mb-4">
-        <BookOpen aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+        <BookOpen aria-hidden="true" className="h-6 w-6 text-lsc-rose" />
         <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
           My Reading
         </h2>
       </div>
 
-      <div className="rounded-xl border border-lsc-orange/30 bg-gradient-to-br from-lsc-cream to-lsc-white p-5 dark:border-lsc-orange/20 dark:from-earth-800 dark:to-earth-900">
+      <div className="rounded-xl border border-lsc-rose/30 bg-gradient-to-br from-lsc-cream to-lsc-white p-5 dark:border-lsc-rose/20 dark:from-earth-800 dark:to-earth-900">
         {/* Stats row */}
         <div className="flex flex-wrap gap-6 mb-5">
           <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            <BookOpen aria-hidden="true" className="h-4 w-4 text-lsc-orange" />
+            <BookOpen aria-hidden="true" className="h-4 w-4 text-lsc-rose" />
             <span className="font-semibold text-lsc-dark dark:text-earth-50">{data.books_read_count}</span>
             <span>{data.books_read_count === 1 ? 'book logged' : 'books logged'}</span>
           </div>
           <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            <Clock aria-hidden="true" className="h-4 w-4 text-lsc-orange" />
+            <Clock aria-hidden="true" className="h-4 w-4 text-lsc-rose" />
             <span className="font-semibold text-lsc-dark dark:text-earth-50">{data.total_reading_minutes}</span>
             <span>minutes read</span>
           </div>
@@ -292,7 +292,7 @@ function MyReadingProgress() {
                       </div>
                       <div className="h-2.5 w-full rounded-full bg-earth-200 dark:bg-earth-700">
                         <div
-                          className="h-2.5 rounded-full bg-lsc-orange transition-all"
+                          className="h-2.5 rounded-full bg-lsc-rose transition-all"
                           style={{ width: `${progressPct}%` }}
                         />
                       </div>
@@ -307,7 +307,7 @@ function MyReadingProgress() {
         {/* Log more reading link */}
         <Link
           to="/reading-logs"
-          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange-light/80"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 dark:text-lsc-rose-light dark:hover:text-lsc-rose-light/80"
         >
           Log more reading
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -361,7 +361,7 @@ function ParentQuickLinks() {
   return (
     <section className="mt-12">
       <div className="flex items-center gap-3 mb-2">
-        <ShieldCheck aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+        <ShieldCheck aria-hidden="true" className="h-6 w-6 text-lsc-rose" />
         <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
           For Parents & Guardians
         </h2>
@@ -376,7 +376,7 @@ function ParentQuickLinks() {
             to={link.href}
             className="group rounded-xl border border-lsc-border bg-lsc-white p-5 transition hover:border-earth-400 hover:shadow-sm dark:border-earth-700 dark:bg-earth-800"
           >
-            <span className="inline-flex rounded-lg bg-lsc-cream p-2 text-lsc-orange dark:bg-lsc-brown/40 dark:text-lsc-orange-light">
+            <span className="inline-flex rounded-lg bg-lsc-cream p-2 text-lsc-rose dark:bg-lsc-brown/40 dark:text-lsc-rose-light">
               {link.icon}
             </span>
             <h3 className="mt-4 font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
@@ -385,7 +385,7 @@ function ParentQuickLinks() {
             <p className="mt-2 text-sm text-lsc-dark/75 dark:text-lsc-cream/75">
               {link.description}
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+            <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light">
               Learn more
               <ArrowRight aria-hidden="true" className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </div>
@@ -470,7 +470,7 @@ export default function YouthPage(): React.ReactElement {
 
       <section className="mb-12">
         <div className="flex items-center gap-3 mb-2">
-          <Baby aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+          <Baby aria-hidden="true" className="h-6 w-6 text-lsc-rose" />
           <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
             Kids (Ages 5-12)
           </h2>
@@ -487,7 +487,7 @@ export default function YouthPage(): React.ReactElement {
 
       <section>
         <div className="flex items-center gap-3 mb-2">
-          <Users aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+          <Users aria-hidden="true" className="h-6 w-6 text-lsc-rose" />
           <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
             Teens (Ages 13-17)
           </h2>

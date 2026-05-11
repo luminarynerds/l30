@@ -110,7 +110,7 @@ const MyShiftsTile: React.FC = () => {
         </p>
         <Link
           to="/staff/fair-scheduling"
-          className="mt-3 inline-block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          className="mt-3 inline-block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
         >
           View full schedule
         </Link>
@@ -129,7 +129,7 @@ const MyShiftsTile: React.FC = () => {
               key={shift.shift_id}
               className={`rounded-lg border p-3 ${
                 live
-                  ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                  ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
                   : 'border-lsc-border dark:border-earth-700'
               }`}
             >
@@ -143,7 +143,7 @@ const MyShiftsTile: React.FC = () => {
                       {formatTime(shift.scheduled_start)} – {formatTime(shift.scheduled_end)}
                     </span>
                     {live && (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-lsc-orange text-white">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-lsc-rose text-white">
                         On now
                       </span>
                     )}
@@ -158,7 +158,7 @@ const MyShiftsTile: React.FC = () => {
                     <span aria-hidden="true">·</span>
                     <span>{shift.scheduled_hours}h</span>
                     {shift.has_open_swap && (
-                      <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
+                      <span className="text-lsc-rose dark:text-lsc-rose-light font-medium">
                         · open swap
                       </span>
                     )}
@@ -172,7 +172,7 @@ const MyShiftsTile: React.FC = () => {
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <Link
                     to={`/staff/shift-swap?shift_id=${shift.shift_id}`}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-earth-700"
                     aria-label="Swap this shift"
                   >
                     <ArrowLeftRight aria-hidden="true" className="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ const MyShiftsTile: React.FC = () => {
       <div className="flex justify-end">
         <Link
           to="/staff/fair-scheduling"
-          className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
         >
           View full schedule
         </Link>

@@ -88,7 +88,7 @@ function PublicBoardLayout() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-12">
             <div className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <Building2 className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
               <span className="font-semibold text-sm">Board of Trustees</span>
             </div>
             <button
@@ -107,7 +107,7 @@ function PublicBoardLayout() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${active ? 'border-lsc-orange text-white' : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/30'}`}>
+                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${active ? 'border-lsc-rose text-white' : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/30'}`}>
                   <Icon className="w-4 h-4" aria-hidden="true" />
                   {item.label}
                 </Link>
@@ -125,7 +125,7 @@ function PublicBoardLayout() {
                   key={item.path}
                   to={item.path}
                   onClick={() => setMobileNavOpen(false)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-lsc-orange/20 text-white font-medium' : 'text-white/70 hover:bg-lsc-white/10 hover:text-white'}`}>
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'bg-lsc-rose/20 text-white font-medium' : 'text-white/70 hover:bg-lsc-white/10 hover:text-white'}`}>
                   <Icon className="w-4 h-4" aria-hidden="true" />
                   {item.label}
                 </Link>

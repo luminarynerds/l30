@@ -23,7 +23,7 @@ export function InProgressCourses({ courses }: InProgressCoursesProps) {
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={course.description}>{course.description}</p>
                 </div>
                 <div className="flex-shrink-0 w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center">
-                  <span className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{Math.round(progress_percentage)}%</span>
+                  <span className="text-lg font-bold text-lsc-rose dark:text-lsc-rose-light">{Math.round(progress_percentage)}%</span>
                 </div>
               </div>
               <div className="mt-4">
@@ -32,7 +32,7 @@ export function InProgressCourses({ courses }: InProgressCoursesProps) {
                   {course.estimated_minutes && <span>~{course.estimated_minutes} min total</span>}
                 </div>
                 <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
-                  <div className="h-full bg-lsc-orange rounded-full transition-all" style={{ width: `${progress_percentage}%` }} />
+                  <div className="h-full bg-lsc-rose rounded-full transition-all" style={{ width: `${progress_percentage}%` }} />
                 </div>
               </div>
             </div>

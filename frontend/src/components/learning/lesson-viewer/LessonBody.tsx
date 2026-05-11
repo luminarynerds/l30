@@ -96,7 +96,7 @@ function VideoBody({ content, title }: { content: VideoContent | null; title: st
       )}
       {content?.transcript && (
         <details className="mt-6">
-          <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium">
+          <summary className="cursor-pointer text-lsc-rose dark:text-lsc-rose-light font-medium">
             View Transcript
           </summary>
           <div className="mt-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl text-sm whitespace-pre-wrap">

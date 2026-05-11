@@ -30,7 +30,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
             type="date"
             value={dateRange.start}
             onChange={(e) => onDateRangeChange({ ...dateRange, start: e.target.value })}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -39,12 +39,12 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
             type="date"
             value={dateRange.end}
             onChange={(e) => onDateRangeChange({ ...dateRange, end: e.target.value })}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
         </div>
         <button
           onClick={onUpdate}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
         >
           <BarChart3 className="w-4 h-4" />
           Update
@@ -53,7 +53,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
         </div>
       ) : summary ? (
         <div className="space-y-6">
@@ -76,7 +76,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
                 <Users className="w-4 h-4" />
                 <span className="text-xs uppercase">Holds Trapped</span>
               </div>
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                 {summary.holds_trapped_total.toLocaleString()}
               </p>
             </div>

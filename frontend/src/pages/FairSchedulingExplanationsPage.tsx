@@ -43,7 +43,7 @@ type ViewMode = 'generation' | 'staff'
 function getTypeBadgeClasses(type: string): string {
   const t = type.toLowerCase()
   if (t.includes('preference')) return 'bg-lsc-green text-white'
-  if (t.includes('coverage')) return 'bg-lsc-orange text-white'
+  if (t.includes('coverage')) return 'bg-lsc-rose text-white'
   if (t.includes('fairness')) return 'bg-blue-500 text-white'
   return 'bg-earth-600 text-white'
 }
@@ -185,7 +185,7 @@ export default function FairSchedulingExplanationsPage(): React.ReactElement {
           onClick={() => setActiveView('generation')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             activeView === 'generation'
-              ? 'bg-lsc-orange text-white'
+              ? 'bg-lsc-rose text-white'
               : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
           }`}
         >
@@ -196,7 +196,7 @@ export default function FairSchedulingExplanationsPage(): React.ReactElement {
           onClick={() => setActiveView('staff')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             activeView === 'staff'
-              ? 'bg-lsc-orange text-white'
+              ? 'bg-lsc-rose text-white'
               : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
           }`}
         >
@@ -228,13 +228,13 @@ export default function FairSchedulingExplanationsPage(): React.ReactElement {
 
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : selectedGenerationId ? (
             <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
               <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <Info className="h-4 w-4 text-lsc-orange" />
+                  <Info className="h-4 w-4 text-lsc-rose" />
                   {explanations.length} explanation{explanations.length !== 1 ? 's' : ''} for Generation #{selectedGenerationId}
                 </h3>
               </div>
@@ -264,7 +264,7 @@ export default function FairSchedulingExplanationsPage(): React.ReactElement {
               <button
                 onClick={lookUpStaff}
                 disabled={loading}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 <Search className="h-4 w-4" />
                 Look Up
@@ -274,14 +274,14 @@ export default function FairSchedulingExplanationsPage(): React.ReactElement {
 
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : staffExplanation ? (
             <div className="space-y-4">
               {/* Staff summary card */}
               <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
                 <div className="flex items-start gap-3 mb-4">
-                  <User className="h-5 w-5 text-lsc-orange mt-0.5" />
+                  <User className="h-5 w-5 text-lsc-rose mt-0.5" />
                   <div>
                     <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {staffExplanation.staff_name}
@@ -329,7 +329,7 @@ export default function FairSchedulingExplanationsPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
                 <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
                   <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-lsc-orange" />
+                    <FileText className="h-4 w-4 text-lsc-rose" />
                     {staffExplanation.explanations.length} shift explanation{staffExplanation.explanations.length !== 1 ? 's' : ''}
                   </h3>
                 </div>

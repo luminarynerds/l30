@@ -343,13 +343,13 @@ export default function RoomBookingPage() {
           <div className="flex gap-3 justify-center mt-6">
             <button
               onClick={() => { resetForm(); setActiveTab('reservations') }}
-              className="px-6 py-2 border-2 border-lsc-orange text-lsc-orange font-semibold rounded-lg hover:bg-lsc-orange/10 transition"
+              className="px-6 py-2 border-2 border-lsc-rose text-lsc-rose font-semibold rounded-lg hover:bg-lsc-rose/10 transition"
             >
               View My Reservations
             </button>
             <button
               onClick={resetForm}
-              className="px-6 py-2 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 transition"
+              className="px-6 py-2 bg-lsc-rose text-white font-semibold rounded-lg hover:bg-lsc-rose/90 transition"
             >
               Book Another Room
             </button>
@@ -365,8 +365,8 @@ export default function RoomBookingPage() {
       {/* Header */}
       <div className="mb-8">
         <div className="inline-flex items-center gap-3 mb-4">
-          <div className="p-3 bg-lsc-orange/10 rounded-full">
-            <Calendar className="w-8 h-8 text-lsc-orange" />
+          <div className="p-3 bg-lsc-rose/10 rounded-full">
+            <Calendar className="w-8 h-8 text-lsc-rose" />
           </div>
           <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Book a Room</h1>
         </div>
@@ -385,7 +385,7 @@ export default function RoomBookingPage() {
           onClick={() => setActiveTab('book')}
           className={`px-6 py-3 font-semibold text-sm transition border-b-2 -mb-px ${
             activeTab === 'book'
-              ? 'border-lsc-orange text-lsc-orange'
+              ? 'border-lsc-rose text-lsc-rose'
               : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
@@ -399,7 +399,7 @@ export default function RoomBookingPage() {
           onClick={() => setActiveTab('reservations')}
           className={`px-6 py-3 font-semibold text-sm transition border-b-2 -mb-px ${
             activeTab === 'reservations'
-              ? 'border-lsc-orange text-lsc-orange'
+              ? 'border-lsc-rose text-lsc-rose'
               : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
@@ -412,7 +412,7 @@ export default function RoomBookingPage() {
         <div role="tabpanel" id="tabpanel-reservations" aria-labelledby="tab-reservations">
           {loadingBookings && (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange mx-auto mb-2" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose mx-auto mb-2" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading your reservations...</p>
             </div>
           )}
@@ -424,7 +424,7 @@ export default function RoomBookingPage() {
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">Book a room to see your reservations here.</p>
               <button
                 onClick={() => setActiveTab('book')}
-                className="mt-4 px-6 py-2 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 transition"
+                className="mt-4 px-6 py-2 bg-lsc-rose text-white font-semibold rounded-lg hover:bg-lsc-rose/90 transition"
               >
                 Book a Room
               </button>
@@ -527,7 +527,7 @@ export default function RoomBookingPage() {
           {/* Loading / Error states */}
           {roomsLoading && (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange mx-auto mb-2" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose mx-auto mb-2" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading available rooms...</p>
             </div>
           )}
@@ -537,7 +537,7 @@ export default function RoomBookingPage() {
               <span className="text-red-700 dark:text-red-300 text-sm">{roomsError}</span>
               <button
                 onClick={() => fetchRooms()}
-                className="text-sm font-medium text-lsc-orange hover:underline ml-4 shrink-0"
+                className="text-sm font-medium text-lsc-rose hover:underline ml-4 shrink-0"
               >
                 Try again
               </button>
@@ -584,8 +584,8 @@ export default function RoomBookingPage() {
                       key={room.id}
                       className={`p-4 rounded-lg border-2 cursor-pointer transition ${
                         selectedRoom === room.id
-                          ? 'border-lsc-orange bg-lsc-orange/5'
-                          : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                          ? 'border-lsc-rose bg-lsc-rose/5'
+                          : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
                       }`}
                     >
                       {room.image_url && (
@@ -658,7 +658,7 @@ export default function RoomBookingPage() {
                     {selectedRoomData.amenities.map(amenity => (
                       <span
                         key={amenity}
-                        className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium"
+                        className="px-3 py-1 bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full text-sm font-medium"
                       >
                         ✓ {amenity}
                       </span>
@@ -709,7 +709,7 @@ export default function RoomBookingPage() {
 
                   {loadingAvailability && (
                     <div className="text-center py-6">
-                      <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange mx-auto mb-2" />
+                      <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose mx-auto mb-2" />
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checking availability...</p>
                     </div>
                   )}
@@ -724,7 +724,7 @@ export default function RoomBookingPage() {
                           <button
                             type="button"
                             onClick={() => { setAvailabilityError(null); setRetryAvailabilityKey(k => k + 1) }}
-                            className="text-sm font-medium text-lsc-orange hover:underline mt-2"
+                            className="text-sm font-medium text-lsc-rose hover:underline mt-2"
                           >
                             Try again
                           </button>
@@ -742,8 +742,8 @@ export default function RoomBookingPage() {
                           onClick={() => setSelectedSlot(slot)}
                           className={`p-3 rounded-lg border-2 text-center transition text-sm ${
                             selectedSlot?.start_time === slot.start_time
-                              ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-orange font-semibold'
-                              : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50 text-lsc-dark dark:text-lsc-cream'
+                              ? 'border-lsc-rose bg-lsc-rose/10 text-lsc-rose font-semibold'
+                              : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50 text-lsc-dark dark:text-lsc-cream'
                           }`}
                         >
                           <div className="font-medium">{formatSlotTime(slot.start_time)}</div>
@@ -753,7 +753,7 @@ export default function RoomBookingPage() {
                       ))}
                     </div>
                     {selectedSlot && (
-                      <div className="mt-4 p-3 bg-lsc-orange/5 border border-lsc-orange/20 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream">
+                      <div className="mt-4 p-3 bg-lsc-rose/5 border border-lsc-rose/20 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream">
                         <strong>Selected:</strong> {formatSlotTime(selectedSlot.start_time)} &mdash; {formatSlotTime(selectedSlot.end_time)} ({selectedSlot.duration_minutes} minutes)
                       </div>
                     )}
@@ -884,7 +884,7 @@ export default function RoomBookingPage() {
 
               {/* Reservation Policy */}
               <div className="bg-earth-50 dark:bg-earth-900/20 rounded-xl p-4 border border-lsc-border dark:border-earth-800/30 flex gap-3">
-                <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
                 <p className="text-sm text-earth-900 dark:text-earth-200">
                   <strong>Reservation Policy:</strong> Please arrive on time. Check in within 15 minutes of your start time or the reservation may be marked as a no-show.
                 </p>
@@ -900,7 +900,7 @@ export default function RoomBookingPage() {
                     aria-disabled={!isFormReady}
                     className={`w-full py-3 px-6 font-semibold rounded-lg transition flex items-center justify-center gap-2 ${
                       isFormReady
-                        ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90 cursor-pointer'
+                        ? 'bg-lsc-rose text-white hover:bg-lsc-rose/90 cursor-pointer'
                         : 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                     }`}
                   >
@@ -927,9 +927,9 @@ export default function RoomBookingPage() {
               Questions about room reservations?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              Contact us at <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline font-semibold">{branding.contact_email}</a> for help with room reservations.
+              Contact us at <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline font-semibold">{branding.contact_email}</a> for help with room reservations.
             </p>
-            <a href="/contact" className="text-lsc-orange hover:text-lsc-orange/80 font-semibold">
+            <a href="/contact" className="text-lsc-rose hover:text-lsc-rose/80 font-semibold">
               Contact us &rarr;
             </a>
           </div>

@@ -6,7 +6,7 @@ import { FileText, Video, HelpCircle, Code, Beaker } from 'lucide-react';
 import { Lesson } from './training-types';
 
 const lessonTypeConfig = {
-  article: { icon: FileText, label: 'Article', color: 'text-lsc-orange dark:text-lsc-orange-light' },
+  article: { icon: FileText, label: 'Article', color: 'text-lsc-rose dark:text-lsc-rose-light' },
   video: { icon: Video, label: 'Video', color: 'text-purple-600 dark:text-purple-400' },
   quiz: { icon: HelpCircle, label: 'Quiz', color: 'text-amber-600 dark:text-amber-400' },
   sandbox: { icon: Code, label: 'Sandbox', color: 'text-green-600 dark:text-green-400' },

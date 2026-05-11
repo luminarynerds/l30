@@ -80,7 +80,7 @@ export function LifecycleStatsView({ timeline, alerts, onViewAllEvents }: Props)
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <BarChart3 className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           Lifecycle Statistics
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
@@ -93,7 +93,7 @@ export function LifecycleStatsView({ timeline, alerts, onViewAllEvents }: Props)
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Stages</p>
           </div>
           <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl text-center">
-            <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.circulation}</p>
+            <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">{stats.circulation}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Circulation Events</p>
           </div>
           <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl text-center">
@@ -131,7 +131,7 @@ export function LifecycleStatsView({ timeline, alerts, onViewAllEvents }: Props)
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <Clock className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           Recent Events
         </h3>
         <div className="space-y-3">
@@ -174,7 +174,7 @@ export function LifecycleStatsView({ timeline, alerts, onViewAllEvents }: Props)
         {timeline.events.length > 5 && (
           <button
             onClick={onViewAllEvents}
-            className="w-full mt-4 py-2 text-center text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            className="w-full mt-4 py-2 text-center text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
           >
             View all {timeline.total_events} events
           </button>

@@ -84,12 +84,12 @@ export function CurrentCheckoutsList({
           <button
             onClick={onRenewAllClick}
             disabled={isRenewingAll}
-            className="flex items-center gap-2 px-2 md:px-3 py-1.5 text-xs md:text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-lg transition-colors"
+            className="flex items-center gap-2 px-2 md:px-3 py-1.5 text-xs md:text-sm font-medium bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-lg transition-colors"
             aria-label={t('staffCirculation.renewAllEligibleItemsR')}
             title={`Keyboard shortcut: ${renewKeyLabel}`}
           >
             {isRenewingAll ? <Loader2 className="w-3 h-3 motion-safe:animate-spin" aria-hidden="true" /> : <span>Renew All</span>}
-            <kbd className="hidden md:inline-block px-1 py-0.5 text-xs font-mono bg-lsc-orange/30 rounded">{renewKeyLabel}</kbd>
+            <kbd className="hidden md:inline-block px-1 py-0.5 text-xs font-mono bg-lsc-rose/30 rounded">{renewKeyLabel}</kbd>
           </button>
         )}
       </div>
@@ -131,7 +131,7 @@ export function CurrentCheckoutsList({
         </div>
       )}
       {loadingCheckouts ? (
-        <div className="flex items-center justify-center py-6 md:py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
+        <div className="flex items-center justify-center py-6 md:py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" /></div>
       ) : patronCheckouts.length === 0 ? (
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-6 md:py-8 text-sm md:text-base">{t('staffCirculation.noItemsCheckedOut')}</p>
       ) : (

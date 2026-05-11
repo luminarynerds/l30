@@ -36,7 +36,7 @@ export function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
     semantic: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
     keyword: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-    both: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
+    both: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
   }
   return (
     <span
@@ -115,7 +115,7 @@ export function SearchResultCard({
 
           {result.author && (
             <button
-              className="text-xs text-lsc-orange hover:underline mt-0.5 text-left"
+              className="text-xs text-lsc-rose hover:underline mt-0.5 text-left"
               onClick={() => onAuthorExplore?.(result.author!)}
               title="Find similar authors"
             >
@@ -160,7 +160,7 @@ export function SearchResultCard({
             {onFindSimilar && (
               <button
                 onClick={() => onFindSimilar(result)}
-                className="inline-flex items-center gap-1 text-xs text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange-light font-medium"
+                className="inline-flex items-center gap-1 text-xs text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-lsc-rose-light font-medium"
               >
                 <Sparkles className="w-3 h-3" />
                 More like this
@@ -178,8 +178,8 @@ export function SearchResultCard({
           </div>
 
           {showExplanation && (
-            <div className="mt-2 p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-lg">
-              <p className="text-xs text-lsc-orange dark:text-lsc-orange-light leading-relaxed">
+            <div className="mt-2 p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 border border-lsc-rose/30 dark:border-lsc-rose/30 rounded-lg">
+              <p className="text-xs text-lsc-rose dark:text-lsc-rose-light leading-relaxed">
                 {relevanceReason}
               </p>
             </div>

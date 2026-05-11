@@ -37,7 +37,7 @@ export default function RoleSwitcher({ functions, active, onSwitch }: Props) {
               title={meta.label}
               className={`w-full flex flex-col items-center gap-1 py-2.5 px-1 rounded-xl transition-colors ${
                 isActive
-                  ? 'text-lsc-orange dark:text-lsc-orange-light bg-lsc-cream dark:bg-lsc-brown/30'
+                  ? 'text-lsc-rose dark:text-lsc-rose-light bg-lsc-cream dark:bg-lsc-brown/30'
                   : 'text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20'
               }`}
             >

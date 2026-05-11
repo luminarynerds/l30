@@ -40,7 +40,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
       {/* Level & XP */}
       <div className="flex items-center gap-4 mb-6">
         <div className="w-16 h-16 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center">
-          <span className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+          <span className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
             {stats.level}
           </span>
         </div>
@@ -50,7 +50,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stats.total_xp} XP</span>
           </div>
           <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
-            <div className="h-full bg-lsc-orange rounded-full transition-all" style={{ width: `${xpProgress}%` }} />
+            <div className="h-full bg-lsc-rose rounded-full transition-all" style={{ width: `${xpProgress}%` }} />
           </div>
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             {nextLevelXp - currentLevelXp} XP to level {stats.level + 1}
@@ -61,7 +61,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-          <Flame aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <Flame aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.current_streak}</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">day streak</p>
@@ -69,7 +69,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
         </div>
 
         <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-          <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.lessons_completed}</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">lessons</p>
@@ -77,7 +77,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
         </div>
 
         <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-          <Trophy aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <Trophy aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.courses_completed}</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">courses</p>
@@ -85,7 +85,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
         </div>
 
         <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-          <Beaker aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <Beaker aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.labs_completed}</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">labs</p>

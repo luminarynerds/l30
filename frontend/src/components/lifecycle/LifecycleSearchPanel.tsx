@@ -36,7 +36,7 @@ export function LifecycleSearchPanel({
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
       <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <Search className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
         Search Items
       </h2>
       <div className="flex flex-col sm:flex-row gap-4">
@@ -47,7 +47,7 @@ export function LifecycleSearchPanel({
               onClick={() => onSearchTypeChange(type)}
               className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                 searchType === type
-                  ? "bg-lsc-orange text-white"
+                  ? "bg-lsc-rose text-white"
                   : "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/50"
               }`}
             >
@@ -58,7 +58,7 @@ export function LifecycleSearchPanel({
         <div className="flex-1 flex gap-2">
           {searchType === "scan" ? (
             <div className="relative flex-1">
-              <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+              <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
               <input
                 ref={scanInputRef}
                 type="text"
@@ -67,10 +67,10 @@ export function LifecycleSearchPanel({
                 onChange={(e) => onSearchIdChange(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && searchId.trim()) { onBarcodeScan(searchId); } }}
                 placeholder="Scan or type barcode..."
-                className="w-full pl-10 pr-4 py-2 border-2 border-lsc-orange/50 dark:border-lsc-orange/40 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono"
+                className="w-full pl-10 pr-4 py-2 border-2 border-lsc-rose/50 dark:border-lsc-rose/40 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono"
               />
-              {!isLoading && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-pulse">Waiting for scan...</span>}
-              {isLoading && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-lsc-orange" />}
+              {!isLoading && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-pulse">Waiting for scan...</span>}
+              {isLoading && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-lsc-rose" />}
             </div>
           ) : (
             <>
@@ -82,13 +82,13 @@ export function LifecycleSearchPanel({
                   onChange={(e) => onSearchIdChange(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && onSearch()}
                   placeholder={searchType === "keyword" ? "Search by title, author, barcode, ISBN, or call number..." : searchType === "copy" ? "Enter item copy ID..." : "Enter catalog item ID..."}
-                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               <button
                 onClick={onSearch}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -122,7 +122,7 @@ export function LifecycleSearchPanel({
                 )}
                 <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Copy #{result.copy_id}</span>
               </div>
-              <ArrowRight className="w-4 h-4 text-lsc-orange shrink-0" />
+              <ArrowRight className="w-4 h-4 text-lsc-rose shrink-0" />
             </button>
           ))}
         </div>

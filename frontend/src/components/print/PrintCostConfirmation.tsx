@@ -86,7 +86,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
           <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
             <div className="flex justify-between items-center">
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Total Cost:</span>
-              <span className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">${totalCost.toFixed(2)}</span>
+              <span className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">${totalCost.toFixed(2)}</span>
             </div>
           </div>
         </div>
@@ -133,10 +133,10 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
         </div>
 
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-3 mb-6">
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+          <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">
             <strong>Your Release Code:</strong> <span className="font-mono font-bold text-lg">{releaseCode}</span>
           </p>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-2">
+          <p className="text-sm text-lsc-rose dark:text-lsc-rose-light mt-2">
             Save this code to collect your prints at any print release station.
           </p>
         </div>
@@ -152,7 +152,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
           <button
             onClick={handlePayment}
             disabled={loading}
-            className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:bg-earth-400"
+            className="flex-1 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:bg-earth-400"
           >
             {loading ? 'Processing...' : `Pay $${totalCost.toFixed(2)}`}
           </button>

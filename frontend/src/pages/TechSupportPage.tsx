@@ -29,10 +29,10 @@ import { useTranslation} from '@/i18n'
 type TabId = 'resources' | 'classes' | 'help'
 
 const sectionIconMap: Record<string, React.ReactNode> = {
-  'Internet & WiFi': <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-  'Devices': <Laptop aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-  'Learning': <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-  'Printing & Scanning': <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+  'Internet & WiFi': <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />,
+  'Devices': <Laptop aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />,
+  'Learning': <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />,
+  'Printing & Scanning': <Printer aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />,
 }
 
 const categories = [
@@ -145,7 +145,7 @@ export default function TechSupportPage(): React.ReactElement {
         )}
         {/* Interactive Guides CTA */}
         <Link to="/guides" className="block mb-8">
-          <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
+          <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-rose/5 dark:from-lsc-rose/20 dark:to-lsc-rose/10 border-2 border-lsc-rose/40 dark:border-lsc-rose/30 rounded-xl p-6 hover:border-lsc-rose/60 dark:hover:border-lsc-rose/50 transition-colors">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">
@@ -154,13 +154,13 @@ export default function TechSupportPage(): React.ReactElement {
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                   Need help with password resets, WiFi, printing, or email? Try our interactive step-by-step guides first-most problems can be solved in 10-15 minutes without waiting for staff help.
                 </p>
-                <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light font-medium">
+                <div className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light font-medium">
                   Browse All Guides
                   <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </div>
               </div>
-              <div className="p-3 bg-lsc-orange/20 dark:bg-lsc-orange/30 rounded-xl flex-shrink-0">
-                <HelpCircle aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <div className="p-3 bg-lsc-rose/20 dark:bg-lsc-rose/30 rounded-xl flex-shrink-0">
+                <HelpCircle aria-hidden="true" className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
               </div>
             </div>
           </div>
@@ -169,7 +169,7 @@ export default function TechSupportPage(): React.ReactElement {
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light dark:text-lsc-cream/70" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
               Quick Access to Tech Resources
             </h2>
@@ -244,7 +244,7 @@ export default function TechSupportPage(): React.ReactElement {
                     placeholder={t('placeholder.techSupport.searchTechResources')} aria-label={t('aria.techSupport.searchTechResources')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
               </div>
@@ -259,7 +259,7 @@ export default function TechSupportPage(): React.ReactElement {
                   aria-pressed={activeCategory === cat.id}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
                     activeCategory === cat.id
-                      ? 'bg-lsc-orange text-white border-earth-600'
+                      ? 'bg-lsc-rose text-white border-earth-600'
                       : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
                   }`}
                 >
@@ -294,20 +294,20 @@ export default function TechSupportPage(): React.ReactElement {
             {/* Printer Locations */}
             <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
               <div className="flex items-center gap-2 mb-4">
-                <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <Printer aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Printer Locations</h3>
               </div>
               <div className="grid sm:grid-cols-2 gap-4 mb-4">
                 <div className="bg-lsc-cream dark:bg-earth-800/30 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <MapPin aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                    <MapPin aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
                     <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">Main Floor Computer Lab</h4>
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">B&W and color printing available. Use library computers or bring your own device via WiFi.</p>
                 </div>
                 <div className="bg-lsc-cream dark:bg-earth-800/30 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <MapPin aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                    <MapPin aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
                     <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">Second Floor Reference Area</h4>
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">B&W printing only.</p>
@@ -324,7 +324,7 @@ export default function TechSupportPage(): React.ReactElement {
                   <a
                     key={resource.title}
                     href={resource.href}
-                    className="block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-orange/40 transition-colors"
+                    className="block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-rose/40 transition-colors"
                   >
                     <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{resource.title}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{resource.description}</p>
@@ -352,7 +352,7 @@ export default function TechSupportPage(): React.ReactElement {
         {activeTab === 'classes' && (
           <div id="tabpanel-classes" role="tabpanel" aria-labelledby="tab-classes" className="space-y-4">
             <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6">
-              <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
+              <p className="text-sm text-lsc-dark dark:text-lsc-rose-light/50">
                 <strong>{t('techSupport.allClassesAreFree')}</strong> Registration is recommended but not required. Drop-ins welcome if space is available.
               </p>
             </div>
@@ -371,7 +371,7 @@ export default function TechSupportPage(): React.ReactElement {
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                             cls.level === 'Beginner'
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                              : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                              : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
                           }`}>
                             {cls.level}
                           </span>
@@ -392,7 +392,7 @@ export default function TechSupportPage(): React.ReactElement {
                           </span>
                         </div>
                       </div>
-                      <Link to="/events" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap inline-block text-center">
+                      <Link to="/events" className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap inline-block text-center">
                         Register
                       </Link>
                     </div>
@@ -423,7 +423,7 @@ export default function TechSupportPage(): React.ReactElement {
                     className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center"
                   >
                     <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl mb-4">
-                      <div className="text-lsc-orange dark:text-lsc-orange-light">{helpOptionIconMap[option.title]}</div>
+                      <div className="text-lsc-rose dark:text-lsc-rose-light">{helpOptionIconMap[option.title]}</div>
                     </div>
                     <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{option.description}</p>
@@ -446,11 +446,11 @@ export default function TechSupportPage(): React.ReactElement {
                       )}
                     </div>
                     {option.title === 'Tech Help Hotline' && option.phone ? (
-                      <a href={`tel:${option.phone.replace(/[^\d+]/g, '')}`} className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors block text-center">
+                      <a href={`tel:${option.phone.replace(/[^\d+]/g, '')}`} className="mt-4 w-full px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors block text-center">
                         Call Now
                       </a>
                     ) : (
-                      <Link to={option.title === 'Tech Appointments' ? '/events' : '/guides'} className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors block text-center" aria-label={`Learn more about ${option.title}`}>
+                      <Link to={option.title === 'Tech Appointments' ? '/events' : '/guides'} className="mt-4 w-full px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors block text-center" aria-label={`Learn more about ${option.title}`}>
                         {option.title === 'Tech Appointments' ? 'Book Appointment' : 'Learn More'}
                       </Link>
                     )}

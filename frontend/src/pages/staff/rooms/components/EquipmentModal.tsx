@@ -105,7 +105,7 @@ export function EquipmentModal({
                 type="checkbox"
                 checked={formData.requires_checkout}
                 onChange={e => setFormData(prev => ({ ...prev, requires_checkout: e.target.checked }))}
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">Requires Checkout</span>
             </label>
@@ -115,7 +115,7 @@ export function EquipmentModal({
                 type="checkbox"
                 checked={formData.is_active}
                 onChange={e => setFormData(prev => ({ ...prev, is_active: e.target.checked }))}
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">Active</span>
             </label>
@@ -132,7 +132,7 @@ export function EquipmentModal({
             <button
               type="submit"
               disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {equipment ? "Update" : "Create"}

@@ -74,7 +74,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
             type="checkbox"
             checked={showUnprocessedOnly}
             onChange={(e) => setShowUnprocessedOnly(e.target.checked)}
-            className="w-4 h-4 rounded border-lsc-border text-lsc-orange"
+            className="w-4 h-4 rounded border-lsc-border text-lsc-rose"
           />
           Show unprocessed only
         </label>
@@ -87,7 +87,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
       {/* Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12">
@@ -151,7 +151,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                               href={trackingUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-lsc-orange hover:underline font-mono"
+                              className="inline-flex items-center gap-1 text-lsc-rose hover:underline font-mono"
                             >
                               {shipment.tracking_number}
                               <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -228,7 +228,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <div className="min-w-0">
                 <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <Package aria-hidden="true" className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+                  <Package aria-hidden="true" className="w-5 h-5 text-lsc-rose flex-shrink-0" />
                   <span className="truncate" title={selectedShipment.shipment_number || "Shipment"}>{selectedShipment.shipment_number || "Shipment"}</span>
                 </h2>
                 {selectedShipment.vendor_name && (
@@ -272,7 +272,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-medium font-mono text-lsc-orange hover:underline inline-flex items-center gap-1"
+                          className="font-medium font-mono text-lsc-rose hover:underline inline-flex items-center gap-1"
                         >
                           {selectedShipment.tracking_number}
                           <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -301,7 +301,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
 
               {/* Items shipped */}
               <div className="flex items-center gap-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl px-4 py-3">
-                <Package aria-hidden="true" className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+                <Package aria-hidden="true" className="w-5 h-5 text-lsc-rose flex-shrink-0" />
                 <div>
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     {selectedShipment.total_items_shipped} item{selectedShipment.total_items_shipped !== 1 ? "s" : ""} shipped

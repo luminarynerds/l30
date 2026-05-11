@@ -197,7 +197,7 @@ export default function PurchaseOrderTimeline({
                   `}>
                     {step.label}
                     {stepStatus === 'current' && (
-                      <span className="ml-2 text-xs font-normal bg-lsc-orange/10 text-lsc-orange px-2 py-0.5 rounded-full">
+                      <span className="ml-2 text-xs font-normal bg-lsc-rose/10 text-lsc-rose px-2 py-0.5 rounded-full">
                         Current
                       </span>
                     )}
@@ -278,7 +278,7 @@ export default function PurchaseOrderTimeline({
                       relative z-10 flex items-center justify-center w-10 h-10 rounded-full
                       transition-all duration-200
                       ${stepStatus === 'completed' ? 'bg-green-500 shadow-green-200 shadow-md' : ''}
-                      ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-lsc-orange` : ''}
+                      ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-lsc-rose` : ''}
                       ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-lsc-border dark:border-earth-700' : ''}
                       ${stepStatus === 'rejected' ? 'bg-red-500 shadow-red-200 shadow-md' : ''}
                       ${stepStatus === 'cancelled' ? 'bg-earth-400' : ''}

@@ -67,7 +67,7 @@ export function CreateDeliveryModalFull({
               <select
                 value={enrollmentId ?? ''}
                 onChange={(e) => onEnrollmentChange(Number(e.target.value) || null)}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="">Select patron...</option>
                 {enrollments.filter((e) => e.status === 'active').map((e) => (
@@ -84,7 +84,7 @@ export function CreateDeliveryModalFull({
                 type="date"
                 value={date}
                 onChange={(e) => onDateChange(e.target.value)}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
 
@@ -95,7 +95,7 @@ export function CreateDeliveryModalFull({
                   type="time"
                   value={timeStart}
                   onChange={(e) => onTimeStartChange(e.target.value)}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
               <div>
@@ -104,7 +104,7 @@ export function CreateDeliveryModalFull({
                   type="time"
                   value={timeEnd}
                   onChange={(e) => onTimeEndChange(e.target.value)}
-                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 />
               </div>
             </div>
@@ -114,7 +114,7 @@ export function CreateDeliveryModalFull({
               <select
                 value={routeId ?? ''}
                 onChange={(e) => onRouteChange(Number(e.target.value) || null)}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="">No route</option>
                 {routes.filter((r) => ['draft', 'planned'].includes(r.status)).map((r) => (
@@ -130,7 +130,7 @@ export function CreateDeliveryModalFull({
                 onChange={(e) => onNotesChange(e.target.value)}
                 rows={2}
                 placeholder={t('homeDelivery.internalNotesForStaff')}
-                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none"
               />
             </div>
           </div>
@@ -145,7 +145,7 @@ export function CreateDeliveryModalFull({
             <button
               onClick={onSubmit}
               disabled={isPending}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium"
             >
               {isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Schedule

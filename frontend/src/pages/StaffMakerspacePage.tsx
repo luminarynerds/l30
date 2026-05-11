@@ -261,7 +261,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           <button
             onClick={() => completeJobMutation.mutate(job.id)}
             disabled={completeJobMutation.isPending}
-            className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
+            className="flex items-center gap-1 px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm"
           >
             <CheckCircle className="w-3 h-3" /> Complete
           </button>
@@ -294,7 +294,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -307,7 +307,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-                <Cpu className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                <Cpu className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
               </div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Makerspace Management
@@ -330,7 +330,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
+                      ? "border-lsc-rose text-lsc-rose dark:text-lsc-rose-light"
                       : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   }`}
                 >
@@ -351,7 +351,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
 
                 {queueLoading ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
                   </div>
                 ) : queueData?.items && queueData.items.length > 0 ? (
                   <div className="overflow-x-auto">
@@ -423,14 +423,14 @@ export default function StaffMakerspacePage(): React.ReactElement {
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Equipment & Resources
                 </h3>
-                <button onClick={() => setShowResourceModal(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm">
+                <button onClick={() => setShowResourceModal(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm">
                   <Plus className="w-4 h-4" /> Add Resource
                 </button>
               </div>
 
               {resourcesLoading ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
                 </div>
               ) : resourcesData?.items && resourcesData.items.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -460,7 +460,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         </p>
                       )}
                       <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 flex justify-between items-center">
-                        <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+                        <span className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light">
                           ${resource.hourly_cost}/hr
                         </span>
                         {resource.requires_certification && (
@@ -568,7 +568,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
 
                 {certsLoading ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
                   </div>
                 ) : certsData?.items && certsData.items.length > 0 ? (
                   <div className="overflow-x-auto">
@@ -739,7 +739,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Consumables Inventory
                 </h3>
-                <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm">
+                <button className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm">
                   <Plus className="w-4 h-4" /> Add Item
                 </button>
               </div>
@@ -911,7 +911,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                 </label>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowResourceModal(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
-                  <button type="submit" disabled={savingResource} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50">
+                  <button type="submit" disabled={savingResource} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">
                     {savingResource ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add Resource'}
                   </button>
                 </div>

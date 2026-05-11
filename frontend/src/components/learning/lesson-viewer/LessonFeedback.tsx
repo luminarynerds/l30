@@ -54,7 +54,7 @@ export function LessonFeedback({ submitted, onSubmit }: Props) {
             </button>
             <button
               onClick={() => setShowReport(true)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
               title="Report an issue"
             >
               <Flag className="w-4 h-4" />

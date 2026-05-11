@@ -275,7 +275,7 @@ export default function MinutesSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -299,7 +299,7 @@ export default function MinutesSection({
               setEditingMinutes(null)
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Minutes
@@ -316,7 +316,7 @@ export default function MinutesSection({
               onClick={() => setFilterStatus(status)}
               className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 filterStatus === status
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
               }`}
             >
@@ -454,7 +454,7 @@ export default function MinutesSection({
                         className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                         aria-label={t('aria.board.editMinutes')}
                       >
-                        <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                        <Edit2 className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                       </button>
                       <button
                         onClick={() =>
@@ -492,11 +492,11 @@ export default function MinutesSection({
                 <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                   {monthYear}
                 </h3>
-                <div className="relative border-l-2 border-lsc-orange/30 ml-4 space-y-6">
+                <div className="relative border-l-2 border-lsc-rose/30 ml-4 space-y-6">
                   {items.map((minutesItem) => (
                     <div key={minutesItem.id} className="relative pl-8">
                       {/* Timeline dot */}
-                      <div className="absolute left-[-7px] top-3 w-3 h-3 rounded-full bg-lsc-orange" />
+                      <div className="absolute left-[-7px] top-3 w-3 h-3 rounded-full bg-lsc-rose" />
                       {/* Card */}
                       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md transition-shadow">
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
@@ -557,7 +557,7 @@ export default function MinutesSection({
                                   className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                                   aria-label={t('aria.board.editMinutes')}
                                 >
-                                  <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                                  <Edit2 className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                                 </button>
                                 <button
                                   onClick={() =>

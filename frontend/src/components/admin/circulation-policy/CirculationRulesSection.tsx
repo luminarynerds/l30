@@ -207,7 +207,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                 </div>
               </div>
               <button onClick={() => save()} disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 font-semibold">
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 font-semibold">
                 <Save className="h-4 w-4" /> {saving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
@@ -247,7 +247,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                                 </div>
                               ) : (
                                 <button onClick={() => handleCellClick(mat, pat)}
-                                  className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange cursor-pointer"
+                                  className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose cursor-pointer"
                                   aria-label={`Edit ${mat} for ${pat}: ${cell?.loanDays ?? 0}d / ${cell?.renewalLimit ?? 0}r`}>
                                   {cell?.loanDays ?? 0}d / {cell?.renewalLimit ?? 0}r
                                 </button>
@@ -261,7 +261,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                 </table>
               </div>
               <button onClick={() => save()} disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 font-semibold">
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 font-semibold">
                 <Save className="h-4 w-4" /> {saving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
@@ -273,7 +273,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                 {config.special_rules.map((rule) => (
                   <div key={rule.id} className="flex items-center gap-3 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3">
                     <button type="button" role="switch" aria-checked={rule.active} onClick={() => toggleRule(rule.id)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${rule.active ? 'bg-lsc-orange' : 'bg-earth-200 dark:bg-earth-700'}`}>
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${rule.active ? 'bg-lsc-rose' : 'bg-earth-200 dark:bg-earth-700'}`}>
                       <span className={`inline-block h-4 w-4 transform rounded-full bg-lsc-white transition-transform ${rule.active ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                     <span className="flex-1 text-sm text-lsc-dark dark:text-lsc-cream">{rule.description}</span>
@@ -288,12 +288,12 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                   placeholder="Describe a new special rule..."
                   className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm" />
                 <button onClick={handleAddRule} disabled={!newRuleDesc.trim()}
-                  className="flex items-center gap-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 text-sm font-medium">
+                  className="flex items-center gap-1 px-3 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 text-sm font-medium">
                   <Plus className="w-4 h-4" /> Add
                 </button>
               </div>
               <button onClick={() => save()} disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 font-semibold">
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 font-semibold">
                 <Save className="h-4 w-4" /> {saving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
@@ -358,7 +358,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                 </table>
               </div>
               <button onClick={() => save()} disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 font-semibold">
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 font-semibold">
                 <Save className="h-4 w-4" /> {saving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>

@@ -34,7 +34,7 @@ export function ToolsTab({
       </div>
 
       {editingTool && (
-        <SectionCard className="border-2 border-lsc-orange">
+        <SectionCard className="border-2 border-lsc-rose">
           <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Editing: {editingTool.name}</h4>
           <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
@@ -154,7 +154,7 @@ export function ToolsTab({
         <SectionCard key={tool.tool_id}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Bot className="h-5 w-5 text-lsc-orange" />
+              <Bot className="h-5 w-5 text-lsc-rose" />
               <div>
                 <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{tool.name}</h4>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 font-mono">{tool.tool_id}</p>

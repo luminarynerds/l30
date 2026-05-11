@@ -346,10 +346,10 @@ export default function CheckoutModal({
                   placeholder={t('components.circulation.checkout.enterPatronEmailOrName')}
                   autoComplete="off"
                   disabled={isSearching}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 transition-all"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent disabled:opacity-50 transition-all"
                 />
                 {isSearching && (
-                  <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+                  <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
                 )}
               </div>
             </div>
@@ -362,7 +362,7 @@ export default function CheckoutModal({
                     <button
                       key={patron.id}
                       onClick={() => selectPatron(patron)}
-                      className="w-full px-4 py-3 text-left hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors border-b border-lsc-border dark:border-earth-700 last:border-b-0"
+                      className="w-full px-4 py-3 text-left hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors border-b border-lsc-border dark:border-earth-700 last:border-b-0"
                     >
                       <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                         {patron.first_name} {patron.last_name}
@@ -409,7 +409,7 @@ export default function CheckoutModal({
                     loadingFines: false,
                   })
                 }
-                className="px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-lg transition-colors"
+                className="px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/30 rounded-lg transition-colors"
               >
                 Change Patron
               </button>
@@ -447,7 +447,7 @@ export default function CheckoutModal({
               <div
                 className={`p-3 rounded-lg border ${
                   totalFines > 0
-                    ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 border-lsc-orange'
+                    ? 'bg-lsc-rose/10 dark:bg-lsc-rose/20 border-lsc-rose'
                     : 'bg-lsc-cream/50 dark:bg-earth-900/50 border-lsc-border dark:border-earth-700'
                 }`}
               >
@@ -457,7 +457,7 @@ export default function CheckoutModal({
                 <div
                   className={`text-lg font-bold mt-1 ${
                     totalFines > 0
-                      ? 'text-lsc-orange'
+                      ? 'text-lsc-rose'
                       : 'text-lsc-dark dark:text-lsc-cream'
                   }`}
                 >
@@ -489,14 +489,14 @@ export default function CheckoutModal({
                     placeholder={t('placeholder.circulation.scanBarcode')}
                     autoComplete="off"
                     disabled={isCheckingOut}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 transition-all"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent disabled:opacity-50 transition-all"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={!barcode.trim() || isCheckingOut}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
               >
                 {isCheckingOut ? (
                   <>
@@ -576,7 +576,7 @@ export default function CheckoutModal({
             {/* Last 5 Items Checked Out */}
             {patronState.loadingCheckouts ? (
               <div className="flex items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+                <Loader2 className="w-5 h-5 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
                 <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Loading checkouts...
                 </span>
@@ -622,7 +622,7 @@ export default function CheckoutModal({
                       <button
                         onClick={() => handlePlaceHold(checkout.item_id)}
                         disabled={isPlacingHold || holdItemId === checkout.item_id}
-                        className="mt-2 w-full text-xs px-2 py-1 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded transition-colors disabled:cursor-not-allowed"
+                        className="mt-2 w-full text-xs px-2 py-1 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded transition-colors disabled:cursor-not-allowed"
                       >
                         {isPlacingHold && holdItemId === checkout.item_id ? (
                           <span className="flex items-center justify-center gap-1">
@@ -646,15 +646,15 @@ export default function CheckoutModal({
             {/* Fines Section */}
             {patronState.loadingFines ? (
               <div className="flex items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+                <Loader2 className="w-5 h-5 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
                 <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Loading fines...
                 </span>
               </div>
             ) : patronState.fines.length > 0 ? (
-              <div className="space-y-2 p-3 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl border border-lsc-orange/30">
+              <div className="space-y-2 p-3 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-xl border border-lsc-rose/30">
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="w-5 h-5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                  <AlertCircle className="w-5 h-5 text-lsc-rose flex-shrink-0" aria-hidden="true" />
                   <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                     Outstanding Fines ({patronState.fines.length})
                   </h4>
@@ -679,18 +679,18 @@ export default function CheckoutModal({
                         </p>
                       </div>
                       <div className="ml-2 flex-shrink-0 text-right">
-                        <div className="font-bold text-lsc-orange">
+                        <div className="font-bold text-lsc-rose">
                           ${parseFloat(String(fine.amount)).toFixed(2)}
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-lsc-orange/30">
+                <div className="flex items-center justify-between pt-2 border-t border-lsc-rose/30">
                   <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                     Total Outstanding
                   </span>
-                  <span className="font-bold text-lg text-lsc-orange">
+                  <span className="font-bold text-lg text-lsc-rose">
                     ${totalFines.toFixed(2)}
                   </span>
                 </div>

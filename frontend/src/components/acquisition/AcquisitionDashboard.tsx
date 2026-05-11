@@ -194,7 +194,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
     },
     approved: {
       label: "Approved",
-      color: "bg-lsc-orange",
+      color: "bg-lsc-rose",
       icon: <CheckCircle className="w-4 h-4" />,
     },
     submitted: {
@@ -212,7 +212,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -250,7 +250,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       label: "Active Orders",
       value: String(activeOrders),
       icon: <ShoppingCart className="w-5 h-5" />,
-      color: "text-lsc-orange",
+      color: "text-lsc-rose",
       onClick: () => onNavigateTab("orders"),
     },
     {
@@ -288,7 +288,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {card.value}
             </p>
-            <span className="text-xs text-lsc-orange opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity inline-flex items-center gap-1 mt-1">
+            <span className="text-xs text-lsc-rose opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity inline-flex items-center gap-1 mt-1">
               View details <ArrowRight className="w-3 h-3" />
             </span>
           </button>
@@ -453,7 +453,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border/50 dark:divide-earth-700/50 bg-lsc-white dark:bg-earth-800">
             {data.recent_activity.map((item, index) => (
               <div key={item.entity_id ?? index} className="flex items-start gap-3 p-3">
-                <span className="mt-0.5 text-lsc-orange">{getActivityIcon(item.entity_type)}</span>
+                <span className="mt-0.5 text-lsc-rose">{getActivityIcon(item.entity_type)}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                     {item.description}

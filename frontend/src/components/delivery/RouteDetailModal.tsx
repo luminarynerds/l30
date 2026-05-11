@@ -127,7 +127,7 @@ export function RouteDetailModal({ routeId, onClose, onRouteUpdated }: RouteDeta
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : error ? (
             <p className="text-red-600 dark:text-red-400 text-sm py-8 text-center">Failed to load route details.</p>
@@ -164,7 +164,7 @@ export function RouteDetailModal({ routeId, onClose, onRouteUpdated }: RouteDeta
                   <button
                     onClick={() => optimizeMutation.mutate()}
                     disabled={optimizeMutation.isPending || route.total_stops < 2}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg disabled:opacity-50"
                   >
                     {optimizeMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Route className="w-4 h-4" />}
                     Optimize Route
@@ -199,7 +199,7 @@ export function RouteDetailModal({ routeId, onClose, onRouteUpdated }: RouteDeta
                         key={delivery.id}
                         className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg"
                       >
-                        <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-lsc-orange/20 text-lsc-orange text-xs font-bold">
+                        <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-lsc-rose/20 text-lsc-rose text-xs font-bold">
                           {idx + 1}
                         </span>
                         <div className="flex-1 min-w-0">

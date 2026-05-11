@@ -67,7 +67,7 @@ export default function BetaFeedbackPage() {
           </p>
           <button
             onClick={() => { setSubmitted(false); setType(''); setSubject(''); setDescription(''); }}
-            className="px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="px-6 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
           >
             Submit Another
           </button>
@@ -93,12 +93,12 @@ export default function BetaFeedbackPage() {
                   onClick={() => setType(ft.value)}
                   className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center ${
                     selected
-                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                      ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
+                      : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
                   }`}
                 >
-                  <Icon className={`w-6 h-6 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/50'}`} />
-                  <span className={`text-sm font-medium ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                  <Icon className={`w-6 h-6 ${selected ? 'text-lsc-rose' : 'text-lsc-dark/70 dark:text-lsc-cream/50'}`} />
+                  <span className={`text-sm font-medium ${selected ? 'text-lsc-rose' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                     {ft.label}
                   </span>
                   <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{ft.description}</span>
@@ -121,7 +121,7 @@ export default function BetaFeedbackPage() {
             placeholder={t('placeholder.betaFeedback.briefSummary')}
             maxLength={200}
             required
-            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
         </div>
 
@@ -138,7 +138,7 @@ export default function BetaFeedbackPage() {
             rows={5}
             required
             minLength={10}
-            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y"
+            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-y"
           />
         </div>
 
@@ -154,7 +154,7 @@ export default function BetaFeedbackPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t('placeholder.betaFeedback.youremailcom')}
-              className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
         )}
@@ -168,7 +168,7 @@ export default function BetaFeedbackPage() {
         <button
           type="submit"
           disabled={!type || !subject || !description || submitting}
-          className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+          className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
         >
           <Send className="w-4 h-4" />
           {submitting ? 'Submitting...' : 'Send Feedback'}

@@ -16,7 +16,7 @@ export function StaffReadersTab({ readers, onAddReader }: Props) {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">RFID Readers</h2>
-        <button onClick={onAddReader} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium">
+        <button onClick={onAddReader} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium">
           <Plus className="w-4 h-4" />Add Reader
         </button>
       </div>
@@ -36,7 +36,7 @@ export function StaffReadersTab({ readers, onAddReader }: Props) {
                     <div className="flex flex-wrap gap-2 mt-2">
                       <span className={"px-2 py-0.5 text-xs font-medium rounded " + (STATUS_COLORS[reader.status] || "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70")}>{reader.status}</span>
                       <span className="px-2 py-0.5 text-xs font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded">{READER_TYPE_LABELS[reader.reader_type] || reader.reader_type}</span>
-                      <span className="px-2 py-0.5 text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">{reader.protocol.toUpperCase()}</span>
+                      <span className="px-2 py-0.5 text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded">{reader.protocol.toUpperCase()}</span>
                     </div>
                   </div>
                 </div>

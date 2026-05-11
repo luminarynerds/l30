@@ -490,7 +490,7 @@ export default function BulkPatronOperations({
                   value={waiveFinesReason}
                   onChange={(e) => setWaiveFinesReason(e.target.value)}
                   placeholder={t('placeholder.staff.egAmnestyDaySystem')}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
 
@@ -550,7 +550,7 @@ export default function BulkPatronOperations({
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-earth-100 dark:bg-earth-800/30">
-                <Bell className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <Bell className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               </div>
               <div>
                 <h3
@@ -579,8 +579,8 @@ export default function BulkPatronOperations({
                       onClick={() => setNotificationData(prev => ({ ...prev, notificationType: type }))}
                       className={`px-3 py-2 rounded-xl border text-sm font-medium capitalize transition-colors ${
                         notificationData.notificationType === type
-                          ? 'bg-lsc-orange text-white border-lsc-orange'
-                          : 'bg-lsc-white dark:bg-lsc-brown border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange'
+                          ? 'bg-lsc-rose text-white border-lsc-rose'
+                          : 'bg-lsc-white dark:bg-lsc-brown border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:border-lsc-rose'
                       }`}
                     >
                       {type}
@@ -603,7 +603,7 @@ export default function BulkPatronOperations({
                   value={notificationData.subject}
                   onChange={(e) => setNotificationData(prev => ({ ...prev, subject: e.target.value }))}
                   placeholder={t('placeholder.staff.notificationSubject')}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
 
@@ -621,7 +621,7 @@ export default function BulkPatronOperations({
                   onChange={(e) => setNotificationData(prev => ({ ...prev, message: e.target.value }))}
                   placeholder={t('placeholder.staff.enterYourMessage')}
                   rows={4}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
                 />
               </div>
 
@@ -640,7 +640,7 @@ export default function BulkPatronOperations({
                 <button
                   onClick={() => handleBulkNotify(selectedIds)}
                   disabled={!notificationData.subject.trim() || !notificationData.message.trim()}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
                 >
                   <Mail className="w-4 h-4" aria-hidden="true" />
                   Send

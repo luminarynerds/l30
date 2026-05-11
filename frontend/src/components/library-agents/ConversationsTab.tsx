@@ -49,7 +49,7 @@ export function ConversationsTab({
             className={clsx(
               'px-3 py-1.5 rounded-lg text-sm transition-colors',
               currentFilter === f.value
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-lsc-rose text-white'
                 : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/80 dark:hover:bg-earth-700'
             )}
           >
@@ -77,7 +77,7 @@ export function ConversationsTab({
           >
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
+                <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
                   Agent #{conv.agent_id}
                 </span>
                 <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -129,7 +129,7 @@ export function ConversationsTab({
               </div>
               <div>
                 <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Agent responded:</p>
-                <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-lg px-3 py-2">
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-rose/5 dark:bg-lsc-rose/10 rounded-lg px-3 py-2">
                   {conv.agent_response}
                 </p>
               </div>

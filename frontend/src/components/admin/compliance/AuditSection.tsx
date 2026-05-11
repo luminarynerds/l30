@@ -50,8 +50,8 @@ const SEVERITY_COLORS: Record<string, string> = {
   major: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
   high: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
   medium: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200',
-  minor: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80',
-  low: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80',
+  minor: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light/80',
+  low: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light/80',
   near_miss: 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200',
 }
 
@@ -144,7 +144,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
     return (
       <div className="flex items-center justify-center py-24">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
+          <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-rose mx-auto mb-4" />
           <p className="text-lsc-dark dark:text-lsc-cream">
             Loading unified compliance dashboard...
           </p>
@@ -198,7 +198,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
             <button
               onClick={handleScan}
               disabled={isScanning}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:opacity-50 text-white rounded-lg transition-colors"
             >
               {isScanning ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -210,7 +210,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
             <button
               onClick={fetchDashboard}
               disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:opacity-50 text-white rounded-lg transition-colors"
             >
               <RefreshCw className={clsx('w-4 h-4', isLoading && 'motion-safe:animate-spin')} />
               Refresh
@@ -329,7 +329,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <Shield className="w-5 h-5 text-lsc-orange" />
+                    <Shield className="w-5 h-5 text-lsc-rose" />
                     Compliance by Regulation
                   </h2>
                   <div className="space-y-3">
@@ -371,7 +371,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                 {/* Upcoming Deadlines */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <CalendarDays className="w-5 h-5 text-lsc-orange" />
+                    <CalendarDays className="w-5 h-5 text-lsc-rose" />
                     Upcoming Deadlines
                   </h2>
                   {dashboard.upcoming_deadlines.length === 0 ? (
@@ -430,7 +430,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                     icon: Shield,
                     label: 'CIPA Compliance',
                     color: 'bg-earth-100 dark:bg-earth-800/30',
-                    iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+                    iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
                   },
                   {
                     to: '/staff/admin/law-enforcement',
@@ -450,14 +450,14 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                     to: '/staff/admin/state-compliance',
                     icon: ClipboardCheck,
                     label: 'State Compliance',
-                    color: 'bg-lsc-orange/10 dark:bg-lsc-orange/20',
-                    iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+                    color: 'bg-lsc-rose/10 dark:bg-lsc-rose/20',
+                    iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
                   },
                 ].map(({ to, icon: Icon, label, color, iconColor }) => (
                   <Link
                     key={to}
                     to={to}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md hover:border-lsc-orange/50 transition-all group"
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md hover:border-lsc-rose/50 transition-all group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -468,7 +468,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                           {label}
                         </span>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
+                      <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />
                     </div>
                   </Link>
                 ))}
@@ -485,7 +485,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 View and manage detected compliance violations. Run a scan to detect new violations.
               </p>
-              <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg opacity-60 cursor-not-allowed">
+              <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose/60 text-white rounded-lg opacity-60 cursor-not-allowed">
                 View All Violations <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -505,7 +505,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                   </span>
                 )}
               </p>
-              <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg opacity-60 cursor-not-allowed">
+              <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose/60 text-white rounded-lg opacity-60 cursor-not-allowed">
                 View All Incidents <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -514,7 +514,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
           {activeTab === 'audit-trail' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <ClipboardCheck className="w-5 h-5 text-lsc-orange" />
+                <ClipboardCheck className="w-5 h-5 text-lsc-rose" />
                 Immutable Audit Trail
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -522,7 +522,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                 Verify chain integrity to detect any unauthorized modifications.
               </p>
               <div className="flex gap-3">
-                <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg opacity-60 cursor-not-allowed">
+                <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose/60 text-white rounded-lg opacity-60 cursor-not-allowed">
                   Browse Audit Trail <ChevronRight className="w-4 h-4" />
                 </button>
                 <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600/60 text-white rounded-lg opacity-60 cursor-not-allowed">
@@ -542,7 +542,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                 Generate reports for regulators and board: CIPA E-Rate, law enforcement transparency,
                 board executive summary, staff access review, incident/violation summaries, and more.
               </p>
-              <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg opacity-60 cursor-not-allowed">
+              <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose/60 text-white rounded-lg opacity-60 cursor-not-allowed">
                 View & Generate Reports <ChevronRight className="w-4 h-4" />
               </button>
             </div>

@@ -138,7 +138,7 @@ function ApplicationStatus({
       )}
 
       {s === "waitlisted" && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light">
+        <div className="mt-4 flex items-center gap-2 text-sm text-lsc-rose dark:text-lsc-rose-light">
           <AlertCircle className="w-4 h-4" />
           <span>{t("patronHomeDelivery.youAreOnTheWaitlist")}</span>
         </div>

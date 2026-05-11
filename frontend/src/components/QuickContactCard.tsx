@@ -30,7 +30,7 @@ export default function QuickContactCard({ variant = 'full' }: QuickContactCardP
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
       <div className="flex items-center gap-2 mb-4">
-        <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <Phone aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
         <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">Quick Numbers</h2>
       </div>
 
@@ -42,7 +42,7 @@ export default function QuickContactCard({ variant = 'full' }: QuickContactCardP
             className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors group"
           >
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
-            <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light group-hover:underline">{number}</span>
+            <span className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light group-hover:underline">{number}</span>
           </a>
         ))}
       </div>

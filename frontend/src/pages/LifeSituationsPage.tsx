@@ -45,7 +45,7 @@ interface CommunityQuickSection {
 const hardcodedQuickAccess: CommunityQuickSection[] = [
   {
     title: 'Family Services',
-    icon: <Baby aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <Baby aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />,
     links: [
       { name: 'Parent Mentors Program', url: '/parent-mentors' },
     ],
@@ -207,10 +207,10 @@ export default function LifeSituationsPage(): React.ReactElement {
                     >
                       <ArrowRight
                         aria-hidden="true"
-                        className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5 group-hover:translate-x-0.5 transition-transform"
+                        className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5 group-hover:translate-x-0.5 transition-transform"
                       />
                       <div>
-                        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+                        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">
                           {label}
                         </span>
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">
@@ -225,7 +225,7 @@ export default function LifeSituationsPage(): React.ReactElement {
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
                     <Phone aria-hidden="true" className="w-4 h-4" />
                     Not sure where to start? Call us at{' '}
-                    {branding.phone && <a href={`tel:${branding.phone.replace(/\D/g, '')}`} className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
+                    {branding.phone && <a href={`tel:${branding.phone.replace(/\D/g, '')}`} className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline">
                       {branding.phone}
                     </a>}
                   </p>
@@ -293,7 +293,7 @@ export default function LifeSituationsPage(): React.ReactElement {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                      className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-lsc-rose flex items-center gap-1"
                     >
                       {link.name}
                       <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -317,7 +317,7 @@ export default function LifeSituationsPage(): React.ReactElement {
                   <li key={link.name}>
                     <a
                       href={link.url}
-                      className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                      className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-lsc-rose flex items-center gap-1"
                     >
                       {link.name}
                       <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -353,7 +353,7 @@ export default function LifeSituationsPage(): React.ReactElement {
                   {service.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs"
+                      className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-rose dark:text-lsc-rose-light rounded-full text-xs"
                     >
                       {tag}
                     </span>
@@ -373,7 +373,7 @@ export default function LifeSituationsPage(): React.ReactElement {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/ask-librarian"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors"
           >
             Chat with a Librarian
           </Link>

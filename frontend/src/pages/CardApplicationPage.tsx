@@ -40,7 +40,7 @@ const ID_TYPES = [
 function StatusBadge({ status }: { status: string }) {
   const styles = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   }
@@ -160,7 +160,7 @@ export default function CardApplicationPage(): React.ReactElement {
       <section className="text-center py-6">
         <div className="flex items-center justify-center gap-3 mb-4">
           <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
-            <CreditCard aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+            <CreditCard aria-hidden="true" className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Library Card Application
@@ -175,7 +175,7 @@ export default function CardApplicationPage(): React.ReactElement {
       <section className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-full bg-earth-100 dark:bg-earth-800/50 flex items-center justify-center flex-shrink-0">
-            <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <Clock aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Application Review Process</h2>
@@ -203,7 +203,7 @@ export default function CardApplicationPage(): React.ReactElement {
             </ul>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               We recommend: apply for your card, then{' '}
-              <Link to="/register" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+              <Link to="/register" className="text-lsc-rose hover:text-lsc-rose/80 font-medium underline">
                 create your account
               </Link>{' '}
               right away. Once your card is approved, it will be linked automatically.
@@ -215,16 +215,16 @@ export default function CardApplicationPage(): React.ReactElement {
       {/* Cross-link: account login/register */}
       <div className="bg-earth-50 dark:bg-earth-800/30 border border-lsc-border dark:border-earth-700 rounded-lg p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         Already have an account?{' '}
-        <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+        <Link to="/login" className="text-lsc-rose hover:text-lsc-rose/80 font-medium underline">
           Sign in
         </Link>
         {' | '}
         Need to create an account first?{' '}
-        <Link to="/register" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+        <Link to="/register" className="text-lsc-rose hover:text-lsc-rose/80 font-medium underline">
           Register
         </Link>
         {' | '}
-        <Link to="/get-started" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+        <Link to="/get-started" className="text-lsc-rose hover:text-lsc-rose/80 font-medium underline">
           New patron? See the full getting started guide
         </Link>
       </div>
@@ -235,7 +235,7 @@ export default function CardApplicationPage(): React.ReactElement {
           onClick={() => setActiveTab('apply')}
           className={`px-6 py-3 font-medium text-sm transition-colors ${
             activeTab === 'apply'
-              ? 'border-b-2 border-lsc-orange text-lsc-orange'
+              ? 'border-b-2 border-lsc-rose text-lsc-rose'
               : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
@@ -245,7 +245,7 @@ export default function CardApplicationPage(): React.ReactElement {
           onClick={() => setActiveTab('check')}
           className={`px-6 py-3 font-medium text-sm transition-colors ${
             activeTab === 'check'
-              ? 'border-b-2 border-lsc-orange text-lsc-orange'
+              ? 'border-b-2 border-lsc-rose text-lsc-rose'
               : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
@@ -275,7 +275,7 @@ export default function CardApplicationPage(): React.ReactElement {
                   setSubmitStatus('idle')
                   setSubmittedApplication(null)
                 }}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors"
               >
                 Submit Another Application
               </button>
@@ -305,7 +305,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         required
                         value={formData.first_name}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                         placeholder={t('placeholder.cardApplication.mei')}
                       />
                     </div>
@@ -320,7 +320,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         required
                         value={formData.last_name}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                         placeholder={t('placeholder.cardApplication.chen')}
                       />
                     </div>
@@ -346,7 +346,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         required
                         value={formData.email}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                         placeholder={t('placeholder.cardApplication.meichenemailcom')}
                       />
                     </div>
@@ -360,7 +360,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         name="phone"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                       />
                     </div>
                     <div>
@@ -373,7 +373,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         name="date_of_birth"
                         value={formData.date_of_birth}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -398,7 +398,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         required
                         value={formData.address_line1}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                         placeholder={t('placeholder.cardApplication.123MainStreet')}
                       />
                     </div>
@@ -412,7 +412,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         name="address_line2"
                         value={formData.address_line2}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                         placeholder={t('placeholder.cardApplication.apt4b')}
                       />
                     </div>
@@ -428,7 +428,7 @@ export default function CardApplicationPage(): React.ReactElement {
                           required
                           value={formData.city}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                           placeholder={t('placeholder.cardApplication.yourCity')}
                         />
                       </div>
@@ -442,7 +442,7 @@ export default function CardApplicationPage(): React.ReactElement {
                           required
                           value={formData.state}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                         >
                           <option value="">Select...</option>
                           {US_STATES.map((s) => (
@@ -461,7 +461,7 @@ export default function CardApplicationPage(): React.ReactElement {
                           required
                           value={formData.zip_code}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                           placeholder={t('placeholder.cardApplication.12345')}
                         />
                       </div>
@@ -489,7 +489,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         name="id_type"
                         value={formData.id_type}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                       >
                         <option value="">Select...</option>
                         {ID_TYPES.map((t) => (
@@ -508,7 +508,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         maxLength={4}
                         value={formData.id_number_last4}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                         placeholder={t('placeholder.cardApplication.1234')}
                       />
                     </div>
@@ -527,7 +527,7 @@ export default function CardApplicationPage(): React.ReactElement {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white font-medium rounded-xl transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white font-medium rounded-xl transition-colors"
                 >
                   {isSubmitting ? (
                     <>
@@ -566,7 +566,7 @@ export default function CardApplicationPage(): React.ReactElement {
                 value={checkEmail}
                 onChange={(e) => setCheckEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 placeholder={t('cardApplication.enterTheEmailUsedIn')}
               />
             </div>
@@ -582,7 +582,7 @@ export default function CardApplicationPage(): React.ReactElement {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white font-medium rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white font-medium rounded-xl transition-colors"
             >
               {isSubmitting ? (
                 <>
@@ -658,7 +658,7 @@ export default function CardApplicationPage(): React.ReactElement {
       <section className="text-center py-4">
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Already have an account?{' '}
-          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
+          <Link to="/login" className="text-lsc-rose hover:text-lsc-rose/80 font-medium underline decoration-lsc-rose/30 hover:decoration-lsc-rose transition-colors">
             Sign in here
           </Link>
         </p>

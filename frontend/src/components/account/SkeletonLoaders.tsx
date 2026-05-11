@@ -201,7 +201,7 @@ export const SecuritySkeleton: React.FC = () => (
  */
 export const LoadingMessage: React.FC<{ message?: string }> = ({ message = 'Loading...' }) => (
   <div className="flex flex-col items-center justify-center py-12 gap-4" role="status" aria-live="polite">
-    <div className="w-12 h-12 rounded-full border-4 border-sage/20 border-t-lsc-orange motion-safe:animate-spin" />
+    <div className="w-12 h-12 rounded-full border-4 border-sage/20 border-t-lsc-rose motion-safe:animate-spin" />
     <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
       {message}
     </p>

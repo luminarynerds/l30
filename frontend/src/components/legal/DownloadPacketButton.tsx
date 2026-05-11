@@ -43,7 +43,7 @@ export default function DownloadPacketButton({
       <button
         onClick={handleDownload}
         disabled={loading}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+        className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
       >
         {loading ? (
           <>

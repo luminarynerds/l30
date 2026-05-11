@@ -96,7 +96,7 @@ function ProgressBar({ pct, className = '' }: { pct: number; className?: string 
   return (
     <div className={`h-3 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden ${className}`}>
       <div
-        className="h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-lsc-orange to-green-500"
+        className="h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-lsc-rose to-green-500"
         style={{ width: `${Math.min(100, pct)}%` }}
       />
     </div>
@@ -157,7 +157,7 @@ function SectionPicker({
           <button
             key={section.location}
             onClick={() => onSelect(section)}
-            className="flex items-center justify-between p-4 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors text-left"
+            className="flex items-center justify-between p-4 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors text-left"
           >
             <div>
               <p className="font-medium text-lsc-dark dark:text-lsc-cream">{section.location}</p>
@@ -405,7 +405,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -430,7 +430,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
             )}
             <div>
               <h1 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <ScanBarcode className="w-5 h-5 text-lsc-orange" />
+                <ScanBarcode className="w-5 h-5 text-lsc-rose" />
                 Inventory Scan
               </h1>
               {selectedSection && (
@@ -467,7 +467,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
             </p>
             {loadingSections ? (
               <div className="flex justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : (
               <SectionPicker
@@ -483,14 +483,14 @@ export default function MobileInventoryScanPage(): React.ReactElement {
           <div className="space-y-4">
             {loadingItems ? (
               <div className="flex justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : (
               <>
                 {/* Encouragement banner */}
                 {scanner.encouragement && (
-                  <div className="bg-gradient-to-r from-lsc-orange/10 to-green-500/10 border border-lsc-orange/20 rounded-lg p-3 flex items-center gap-3">
-                    <Trophy className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+                  <div className="bg-gradient-to-r from-lsc-rose/10 to-green-500/10 border border-lsc-rose/20 rounded-lg p-3 flex items-center gap-3">
+                    <Trophy className="w-5 h-5 text-lsc-rose flex-shrink-0" />
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       {scanner.encouragement}
                     </p>
@@ -551,7 +551,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                 {/* Barcode input */}
                 <form onSubmit={handleScan} className="space-y-2">
                   <div className="relative">
-                    <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 text-lsc-orange" />
+                    <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 text-lsc-rose" />
                     <input
                       ref={barcodeInputRef}
                       type="text"
@@ -560,7 +560,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                       placeholder={scanner.isPaused ? 'Paused — resume to scan' : 'Scan or type barcode...'}
                       disabled={scanner.isPaused}
                       autoFocus
-                      className="w-full pl-12 pr-4 py-4 rounded-lg border-2 border-lsc-orange/50 focus:border-lsc-orange bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-lg font-mono disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full pl-12 pr-4 py-4 rounded-lg border-2 border-lsc-rose/50 focus:border-lsc-rose bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-lg font-mono disabled:opacity-50 disabled:cursor-not-allowed"
                       aria-label={t('aria.mobileInventoryScan.barcodeInput')}
                     />
                   </div>
@@ -625,7 +625,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
         {viewState === 'results' && (
           <div className="space-y-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 text-center space-y-3">
-              <Trophy className="w-16 h-16 text-lsc-orange mx-auto" />
+              <Trophy className="w-16 h-16 text-lsc-rose mx-auto" />
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Section Complete!
               </h2>
@@ -676,7 +676,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                 setSelectedSection(null)
                 setActiveAuditId(null)
               }}
-              className="w-full px-4 py-3 rounded-lg bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90"
+              className="w-full px-4 py-3 rounded-lg bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90"
             >
               Scan Another Section
             </button>
@@ -710,7 +710,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
             {/* Complete */}
             <button
               onClick={handleComplete}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90"
             >
               <CheckCircle className="w-5 h-5" />
               Finish Section

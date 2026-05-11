@@ -22,7 +22,7 @@ export function DateRangeFilter({
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
       <div className="flex items-center gap-2 mb-4">
-        <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <Calendar className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Date Range Filter
         </h2>
@@ -40,7 +40,7 @@ export function DateRangeFilter({
             type="date"
             value={startDate}
             onChange={(e) => onStartDateChange(e.target.value)}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
         </div>
         <div>
@@ -55,13 +55,13 @@ export function DateRangeFilter({
             type="date"
             value={endDate}
             onChange={(e) => onEndDateChange(e.target.value)}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
         </div>
         <div className="flex items-end">
           <button
             onClick={onApply}
-            className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium"
+            className="w-full px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
           >
             Apply Filters
           </button>

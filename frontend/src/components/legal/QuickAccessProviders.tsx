@@ -15,7 +15,7 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
   return (
     <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
       <div className="flex items-center gap-2 mb-6">
-        <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
           Quick Access to Legal Help
         </h2>
@@ -27,14 +27,14 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
             className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
           >
             <div className="flex items-center gap-2 mb-3">
-              <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Scale aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h3 className="font-medium text-lsc-dark dark:text-earth-50 truncate" title={provider.name}>{provider.name}</h3>
             </div>
             <div className="space-y-2 text-sm">
               {provider.phone && (
                 <a
                   href={`tel:${provider.phone.replace(/[^\d+]/g, '')}`}
-                  className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
                 >
                   <Phone aria-hidden="true" className="w-4 h-4" />
                   {provider.phone}

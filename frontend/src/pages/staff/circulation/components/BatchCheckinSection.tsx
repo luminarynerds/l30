@@ -152,7 +152,7 @@ export function BatchCheckinSection({
       {/* Header row */}
       <div className="flex items-center justify-between mb-3 md:mb-4">
         <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Layers className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <Layers className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           Batch Check-In
         </h2>
         <button
@@ -180,9 +180,9 @@ export function BatchCheckinSection({
             onChange={(e) => setBarcode(e.target.value.toUpperCase())}
             placeholder="Scan barcode..."
             aria-label="Scan item barcode for batch check-in"
-            className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${
+            className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm md:text-base transition-colors ${
               isValidBarcodeFormat(barcode)
-                ? "border-lsc-orange/50"
+                ? "border-lsc-rose/50"
                 : "border-lsc-border dark:border-earth-700"
             }`}
             autoComplete="off"
@@ -190,14 +190,14 @@ export function BatchCheckinSection({
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
             {isProcessing ? (
               <Loader2
-                className="w-4 h-4 motion-safe:animate-spin text-lsc-orange"
+                className="w-4 h-4 motion-safe:animate-spin text-lsc-rose"
                 aria-hidden="true"
               />
             ) : barcode.length > 0 ? (
               <Barcode
                 className={`w-4 h-4 ${
                   isValidBarcodeFormat(barcode)
-                    ? "text-lsc-orange/70"
+                    ? "text-lsc-rose/70"
                     : "text-lsc-dark/30 dark:text-lsc-cream/60"
                 }`}
                 aria-hidden="true"
@@ -208,7 +208,7 @@ export function BatchCheckinSection({
         <button
           type="submit"
           disabled={isProcessing || !isValidBarcodeFormat(barcode)}
-          className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium text-sm md:text-base transition-colors"
+          className="px-3 md:px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium text-sm md:text-base transition-colors"
         >
           {isProcessing ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Scan"}
         </button>
@@ -426,7 +426,7 @@ export function BatchCheckinSection({
               <button
                 type="button"
                 onClick={handleCloseSummary}
-                className="w-full px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+                className="w-full px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
               >
                 Done
               </button>

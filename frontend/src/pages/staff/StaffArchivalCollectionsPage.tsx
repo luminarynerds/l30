@@ -104,7 +104,7 @@ function TreeNode({
       <div
         className={`flex items-center gap-1 py-1 pr-2 rounded-lg cursor-pointer ${
           isSelected
-            ? "bg-lsc-orange/10 text-lsc-dark dark:text-lsc-cream"
+            ? "bg-lsc-rose/10 text-lsc-dark dark:text-lsc-cream"
             : "hover:bg-lsc-cream dark:hover:bg-earth-700"
         }`}
         style={{ paddingLeft: `${depth * 14 + 6}px` }}
@@ -129,7 +129,7 @@ function TreeNode({
         ) : (
           <span className="w-5" />
         )}
-        <FolderTree className="w-4 h-4 text-lsc-orange" />
+        <FolderTree className="w-4 h-4 text-lsc-rose" />
         <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
           {node.title || node.name}
         </span>
@@ -167,7 +167,7 @@ function field<K extends keyof ArchivalCollectionCreate>(
 }
 
 const inputClass =
-  "w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+  "w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
 
 function CollectionForm({ draft, onChange }: CollectionFormProps) {
   const text = (
@@ -501,7 +501,7 @@ export default function StaffArchivalCollectionsPage() {
             <button
               type="button"
               onClick={() => openCreate(null)}
-              className="inline-flex items-center gap-1 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white px-3 py-1.5 text-sm"
+              className="inline-flex items-center gap-1 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white px-3 py-1.5 text-sm"
             >
               <Plus className="w-4 h-4" /> New top-level
             </button>
@@ -558,7 +558,7 @@ export default function StaffArchivalCollectionsPage() {
                 <button
                   type="button"
                   onClick={() => openCreate(selected.id)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white px-3 py-1.5 text-sm"
+                  className="inline-flex items-center gap-1 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white px-3 py-1.5 text-sm"
                 >
                   <FilePlus className="w-4 h-4" /> Add child
                 </button>
@@ -598,7 +598,7 @@ export default function StaffArchivalCollectionsPage() {
                   type="button"
                   onClick={onSave}
                   disabled={!draft || saving}
-                  className="inline-flex items-center gap-1 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white px-4 py-2 text-sm disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white px-4 py-2 text-sm disabled:opacity-60"
                 >
                   {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Save
@@ -613,7 +613,7 @@ export default function StaffArchivalCollectionsPage() {
                   <button
                     type="button"
                     onClick={() => setAddItemOpen(true)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white px-3 py-1.5 text-sm"
+                    className="inline-flex items-center gap-1 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white px-3 py-1.5 text-sm"
                   >
                     <Plus className="w-4 h-4" /> Assign item
                   </button>
@@ -677,7 +677,7 @@ export default function StaffArchivalCollectionsPage() {
               type="button"
               onClick={onCreate}
               disabled={saving || !createDraft.name.trim()}
-              className="inline-flex items-center gap-1 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white px-4 py-2 text-sm disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white px-4 py-2 text-sm disabled:opacity-60"
             >
               {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Create
@@ -706,7 +706,7 @@ export default function StaffArchivalCollectionsPage() {
               type="button"
               onClick={onAddItem}
               disabled={saving || !addItemId.trim()}
-              className="inline-flex items-center gap-1 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white px-4 py-2 text-sm disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white px-4 py-2 text-sm disabled:opacity-60"
             >
               {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Add

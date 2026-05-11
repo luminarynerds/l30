@@ -298,7 +298,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                 setAuthorForm({ name: '', google_id: '', image_url: '', bio: '', website: '' })
                 setShowForm(true)
               }}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors"
             >
               <Plus className="w-5 h-5" />
               Add Author
@@ -307,7 +307,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
           {activeTab === 'releases' && selectedReleases.size > 0 && (
             <button
               onClick={() => setShowPODialog(true)}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors"
             >
               <ShoppingCart className="w-5 h-5" />
               Create PO ({selectedReleases.size})
@@ -327,7 +327,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2 font-medium border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.id
-                  ? 'border-lsc-orange text-lsc-orange'
+                  ? 'border-lsc-rose text-lsc-rose'
                   : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >

@@ -233,7 +233,7 @@ export default function MotionsSection({
         return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
       case 'under_discussion':
       case 'called_to_vote':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'pending':
       case 'seconded':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
@@ -285,7 +285,7 @@ export default function MotionsSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -309,7 +309,7 @@ export default function MotionsSection({
               setEditingMotion(null)
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Submit Motion
@@ -323,7 +323,7 @@ export default function MotionsSection({
           onClick={() => setActiveTab('motions')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             activeTab === 'motions'
-              ? 'border-lsc-orange text-lsc-orange'
+              ? 'border-lsc-rose text-lsc-rose'
               : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
@@ -336,7 +336,7 @@ export default function MotionsSection({
           onClick={() => setActiveTab('resolutions')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             activeTab === 'resolutions'
-              ? 'border-lsc-orange text-lsc-orange'
+              ? 'border-lsc-rose text-lsc-rose'
               : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
@@ -366,7 +366,7 @@ export default function MotionsSection({
                 onClick={() => setFilterStatus(status)}
                 className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                   filterStatus === status
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-lsc-rose text-white'
                     : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
                 }`}
               >
@@ -472,7 +472,7 @@ export default function MotionsSection({
                           className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                           aria-label={`Edit motion ${motion.title}`}
                         >
-                          <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                          <Edit2 className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                         </button>
                       )}
                     </div>

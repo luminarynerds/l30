@@ -65,14 +65,14 @@ export function ReadingOrderTab() {
       <div className="flex justify-between items-center">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Reading Order Events</h2>
         <button onClick={() => setShowForm(!showForm)}
-          className={`px-4 py-2 rounded-lg flex items-center gap-2 ${showForm ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-lsc-orange text-white hover:bg-lsc-orange/90"}`}>
+          className={`px-4 py-2 rounded-lg flex items-center gap-2 ${showForm ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-lsc-rose text-white hover:bg-lsc-rose/90"}`}>
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? "Cancel" : "New Event"}
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-rose/30">
           <h3 className="font-serif font-semibold mb-4">Create Reading Order Event</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Reading order events group crossover storylines that span multiple series,
@@ -84,13 +84,13 @@ export function ReadingOrderTab() {
               <input type="text" value={form.event_name}
                 onChange={e => setForm(prev => ({ ...prev, event_name: e.target.value }))}
                 placeholder={t('placeholder.readingOrderTab.egSecretWarsCivil')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Event Type</label>
               <select value={form.event_type || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { event_type: e.target.value } : {}) }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose">
                 <option value="">Select type...</option>
                 <option value="crossover">Crossover Event</option>
                 <option value="mega_event">Mega Event</option>
@@ -105,21 +105,21 @@ export function ReadingOrderTab() {
               <input type="number" value={form.total_issues || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { total_issues: Number(e.target.value) } : {}) }))}
                 placeholder={t('placeholder.readingOrderTab.totalIssueCountAcross')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Start Date</label>
               <input type="text" value={form.start_date || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { start_date: e.target.value } : {}) }))}
                 placeholder={t('placeholder.readingOrderTab.yyyymmdd')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">End Date</label>
               <input type="text" value={form.end_date || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { end_date: e.target.value } : {}) }))}
                 placeholder={t('placeholder.readingOrderTab.yyyymmdd')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div className="col-span-2">
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Description</label>
@@ -127,11 +127,11 @@ export function ReadingOrderTab() {
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
                 placeholder={t('placeholder.readingOrderTab.overviewOfThisCrossover')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
           </div>
           <button onClick={handleCreate} disabled={isSaving}
-            className="mt-4 px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
+            className="mt-4 px-6 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2">
             {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
             Create Event
           </button>
@@ -154,7 +154,7 @@ export function ReadingOrderTab() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{event.event_name}</h3>
                     {event.event_type && (
-                      <span className="text-xs px-2 py-0.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-full capitalize">
+                      <span className="text-xs px-2 py-0.5 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full capitalize">
                         {event.event_type.replace(/_/g, " ")}
                       </span>
                     )}

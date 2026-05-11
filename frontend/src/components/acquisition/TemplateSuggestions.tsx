@@ -99,7 +99,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -148,7 +148,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Star className="w-4 h-4 text-lsc-orange flex-shrink-0" />
+                    <Star className="w-4 h-4 text-lsc-rose flex-shrink-0" />
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={suggestion.name}>
                       {suggestion.name}
                     </h4>
@@ -173,7 +173,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
                 {suggestion.items && suggestion.items.length > 0 && (
                   <button
                     onClick={() => setExpandedIndex(isExpanded ? null : index)}
-                    className="text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium mb-3 transition-colors"
+                    className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium mb-3 transition-colors"
                   >
                     {isExpanded ? "Hide items" : `View ${suggestion.items.length} items`}
                   </button>
@@ -207,7 +207,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
                 <button
                   onClick={() => createTemplate(suggestion, index)}
                   disabled={isCreating}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium text-sm hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium text-sm hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isCreating ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

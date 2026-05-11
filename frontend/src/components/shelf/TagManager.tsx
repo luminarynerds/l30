@@ -88,7 +88,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                         maxLength={30}
                         autoFocus
                         onKeyDown={(e) => { if (e.key === 'Enter') submitEdit(); if (e.key === 'Escape') setEditingTag(null) }}
-                        className="flex-1 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-2 py-1 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+                        className="flex-1 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-2 py-1 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
                       />
                       <button
                         onClick={submitEdit}
@@ -131,7 +131,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                       <button
                         onClick={() => startEdit(tag)}
                         aria-label={`Rename tag ${tag}`}
-                        className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                        className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

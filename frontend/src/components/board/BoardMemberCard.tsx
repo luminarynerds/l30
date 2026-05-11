@@ -29,7 +29,7 @@ const positionLabels: Record<string, string> = {
 
 const positionBadgeColors: Record<string, string> = {
   president: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  vice_president: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  vice_president: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   secretary: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   treasurer: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   member: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
@@ -90,10 +90,10 @@ export default function BoardMemberCard({
           />
         ) : (
           <div
-            className="w-24 h-24 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center ring-2 ring-lsc-cream dark:ring-earth-700"
+            className="w-24 h-24 rounded-full bg-lsc-rose/20 dark:bg-lsc-rose/30 flex items-center justify-center ring-2 ring-lsc-cream dark:ring-earth-700"
             aria-hidden="true"
           >
-            <span className="text-2xl font-bold text-lsc-orange">{initials}</span>
+            <span className="text-2xl font-bold text-lsc-rose">{initials}</span>
           </div>
         )}
       </div>
@@ -128,7 +128,7 @@ export default function BoardMemberCard({
               <Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
               <a
                 href={`mailto:${public_email}`}
-                className="text-lsc-orange hover:underline break-all"
+                className="text-lsc-rose hover:underline break-all"
               >
                 {public_email}
               </a>
@@ -147,7 +147,7 @@ export default function BoardMemberCard({
                 <Link
                   key={c.id}
                   to={`/board/committees/${c.id}`}
-                  className="text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80 px-2 py-0.5 rounded hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
+                  className="text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80 px-2 py-0.5 rounded hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/30 transition-colors"
                 >
                   {c.name}
                 </Link>

@@ -119,7 +119,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-lsc-cream dark:bg-lsc-brown/50 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Package className="w-5 h-5 text-lsc-orange" />
+            <Package className="w-5 h-5 text-lsc-rose" />
             <div>
               <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Receive Items</h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{po.po_number} - {po.vendor_name}</p>
@@ -142,10 +142,10 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
           ) : (
             <>
               <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
-                <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <AlertCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                 <div>
                   <p className="font-medium text-earth-900 dark:text-earth-200">{remainingItems.length} items awaiting delivery</p>
-                  <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">{t('components.acquisition.receiveItems.enterQuantitiesReceivedToUpdate')}</p>
+                  <p className="text-sm text-earth-800 dark:text-lsc-rose-light/80">{t('components.acquisition.receiveItems.enterQuantitiesReceivedToUpdate')}</p>
                 </div>
               </div>
 
@@ -153,7 +153,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                 <div className="flex items-center justify-between">
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Items to Receive</h3>
                   {remainingItems.length > 0 && (
-                    <button onClick={handleReceiveAll} className="text-sm px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors">
+                    <button onClick={handleReceiveAll} className="text-sm px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors">
                       Receive All
                     </button>
                   )}
@@ -213,7 +213,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.acquisition.receiveItems.costOfItemsBeingReceived')}</p>
-                      <p className="text-lg font-semibold text-lsc-orange">${totalReceiving.toFixed(2)}</p>
+                      <p className="text-lg font-semibold text-lsc-rose">${totalReceiving.toFixed(2)}</p>
                     </div>
                     <div className="text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <p>Budget Impact:</p>

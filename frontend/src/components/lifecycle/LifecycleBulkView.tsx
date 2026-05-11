@@ -50,7 +50,7 @@ export function LifecycleBulkView({
     <div className="space-y-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Layers className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <Layers className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           Bulk Lifecycle Events
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
@@ -59,7 +59,7 @@ export function LifecycleBulkView({
             <select
               value={bulkEventType}
               onChange={(e) => onBulkEventTypeChange(e.target.value as LifecycleEventType | "")}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">Select event type...</option>
               {Object.entries(LIFECYCLE_STAGES).map(([stageKey, stage]) => (
@@ -80,13 +80,13 @@ export function LifecycleBulkView({
               value={bulkDescription}
               onChange={(e) => onBulkDescriptionChange(e.target.value)}
               placeholder="Shared description for all events..."
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
         </div>
 
         <div className="relative">
-          <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+          <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
           <input
             ref={bulkScanRef}
             type="text"
@@ -94,7 +94,7 @@ export function LifecycleBulkView({
             onKeyDown={(e) => { if (e.key === "Enter" && e.currentTarget.value.trim()) { onBulkScan(e.currentTarget.value); } }}
             placeholder={bulkEventType ? "Scan barcode to add to queue..." : "Select an event type first..."}
             disabled={!bulkEventType}
-            className="w-full pl-10 pr-4 py-2 border-2 border-lsc-orange/50 dark:border-lsc-orange/40 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono disabled:opacity-50"
+            className="w-full pl-10 pr-4 py-2 border-2 border-lsc-rose/50 dark:border-lsc-rose/40 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono disabled:opacity-50"
           />
         </div>
       </div>
@@ -115,7 +115,7 @@ export function LifecycleBulkView({
               <button
                 onClick={onBulkSubmit}
                 disabled={bulkSubmitting || !bulkEventType || bulkQueue.every(q => q.status !== "queued")}
-                className="flex items-center gap-2 px-4 py-1.5 text-sm bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-1.5 text-sm bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 {bulkSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 Apply to All

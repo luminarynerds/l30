@@ -69,7 +69,7 @@ export function HoursTab({
             <select
               value={hoursVolunteerId ?? ''}
               onChange={(e) => onHoursVolunteerIdChange(Number(e.target.value) || null)}
-              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             >
               <option value="">Select volunteer...</option>
               {volunteers.filter((v) => v.status === 'active').map((v) => (
@@ -83,7 +83,7 @@ export function HoursTab({
               type="date"
               value={hoursDate}
               onChange={(e) => onHoursDateChange(e.target.value)}
-              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             />
           </div>
           <div>
@@ -96,7 +96,7 @@ export function HoursTab({
               value={hoursCount}
               onChange={(e) => onHoursCountChange(e.target.value)}
               placeholder={t('placeholder.homeDeliveryVolunteers.eg25')}
-              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             />
           </div>
           <div>
@@ -104,7 +104,7 @@ export function HoursTab({
             <select
               value={hoursActivityType}
               onChange={(e) => onHoursActivityTypeChange(e.target.value)}
-              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             >
               <option value="delivery">Delivery</option>
               <option value="packing">Packing</option>
@@ -122,7 +122,7 @@ export function HoursTab({
             value={hoursNotes}
             onChange={(e) => onHoursNotesChange(e.target.value)}
             placeholder={t('placeholder.staff.optionalNotes')}
-            className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
         <div className="mt-3 flex justify-end">
@@ -135,7 +135,7 @@ export function HoursTab({
               logHoursMutation.mutate();
             }}
             disabled={logHoursMutation.isPending}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm font-medium"
           >
             {logHoursMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <Plus className="w-4 h-4" />
@@ -152,7 +152,7 @@ export function HoursTab({
                 Hours for {volunteers.find((v) => v.id === hoursVolunteerId)?.user_name}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Total: <span className="font-bold text-lsc-orange">{hoursData.total_hours}h</span>
+                Total: <span className="font-bold text-lsc-rose">{hoursData.total_hours}h</span>
               </p>
             </div>
           </div>
@@ -251,7 +251,7 @@ export function HoursTab({
                     <td className="px-4 py-3">
                       <button
                         onClick={() => { onHoursVolunteerIdChange(volunteer.id); }}
-                        className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
+                        className="px-2 py-1 text-xs bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded"
                       >
                         View Hours
                       </button>

@@ -329,7 +329,7 @@ export default function BoardReportsPage() {
                                 report.status === "generated"
                                   ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                                   : report.status === "sent"
-                                    ? "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80"
+                                    ? "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-rose-light/80"
                                     : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
                               }`}
                             >
@@ -339,7 +339,7 @@ export default function BoardReportsPage() {
                           <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">
                             <div className="flex gap-1">
                               {report.file_powerpoint && (
-                                <span className="px-2 py-1 bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded text-xs">
+                                <span className="px-2 py-1 bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-rose-light/80 rounded text-xs">
                                   PPTX
                                 </span>
                               )}
@@ -375,7 +375,7 @@ export default function BoardReportsPage() {
                               {report.file_powerpoint && (
                                 <button
                                   onClick={() => downloadFile(report.id, "powerpoint")}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
+                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-earth-500 text-white rounded hover:bg-lsc-rose transition-colors"
                                   title="Download PowerPoint"
                                 >
                                   <Download className="w-3 h-3" />

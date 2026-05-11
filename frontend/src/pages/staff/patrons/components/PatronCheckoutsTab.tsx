@@ -210,7 +210,7 @@ export function PatronCheckoutsTab({ checkouts, onRenew, onCheckIn }: PatronChec
                     <button
                       onClick={() => handleAction(checkout.id, "checkin")}
                       disabled={!!loadingItems[checkout.id]}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-lsc-orange/10 text-lsc-orange hover:bg-lsc-orange/20 dark:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-lsc-rose/10 text-lsc-rose hover:bg-lsc-rose/20 dark:bg-lsc-rose/20 dark:hover:bg-lsc-rose/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {loadingItems[checkout.id] === "checkin" ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />

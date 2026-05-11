@@ -107,7 +107,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
                     toast.dismiss(t.id)
                     await executeUndo(config)
                   }}
-                  className="px-3 py-1 bg-lsc-orange text-lsc-dark dark:text-lsc-cream rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors flex-shrink-0"
+                  className="px-3 py-1 bg-lsc-rose text-lsc-dark dark:text-lsc-cream rounded-lg text-sm font-medium hover:bg-lsc-rose/90 transition-colors flex-shrink-0"
                 >
                   Undo
                 </button>

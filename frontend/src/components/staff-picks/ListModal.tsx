@@ -49,7 +49,7 @@ export function ListModal({ isEditing, form, onFormChange, onSave, onClose, isSa
               value={form.title}
               onChange={(e) => onFormChange({ ...form, title: e.target.value })}
               placeholder={t('placeholder.staffPicks.egSummerReadingPicks')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <div>
@@ -61,7 +61,7 @@ export function ListModal({ isEditing, form, onFormChange, onSave, onClose, isSa
               onChange={(e) => onFormChange({ ...form, description: e.target.value })}
               placeholder={t('staffPicks.aBriefDescriptionOfThis')}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           {isEditing && (
@@ -75,7 +75,7 @@ export function ListModal({ isEditing, form, onFormChange, onSave, onClose, isSa
                   value={form.display_order}
                   onChange={(e) => onFormChange({ ...form, display_order: parseInt(e.target.value) || 0 })}
                   min={0}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Lower numbers appear first. Set to 0 for featured.
@@ -87,7 +87,7 @@ export function ListModal({ isEditing, form, onFormChange, onSave, onClose, isSa
                   id="list-active"
                   checked={form.is_active}
                   onChange={(e) => onFormChange({ ...form, is_active: e.target.checked })}
-                  className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                  className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
                 />
                 <label htmlFor="list-active" className="text-sm text-lsc-dark dark:text-lsc-cream">
                   Published (visible to patrons)
@@ -106,7 +106,7 @@ export function ListModal({ isEditing, form, onFormChange, onSave, onClose, isSa
           <button
             onClick={onSave}
             disabled={isSaving || !form.title.trim()}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <Save className="w-4 h-4" />

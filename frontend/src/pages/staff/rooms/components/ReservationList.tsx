@@ -74,7 +74,7 @@ export function ReservationList({
                 </div>
                 <button
                   onClick={() => onViewReservation(res.id)}
-                  className="flex-shrink-0 flex items-center gap-1 px-3 py-1 text-sm text-lsc-orange hover:bg-lsc-orange/10 rounded-lg"
+                  className="flex-shrink-0 flex items-center gap-1 px-3 py-1 text-sm text-lsc-rose hover:bg-lsc-rose/10 rounded-lg"
                 >
                   <Eye className="w-3 h-3" /> Review
                 </button>
@@ -130,7 +130,7 @@ export function ReservationList({
               onDateFromChange("")
               onDateToChange("")
             }}
-            className="text-sm text-lsc-orange hover:underline"
+            className="text-sm text-lsc-rose hover:underline"
           >
             Clear filters
           </button>
@@ -140,7 +140,7 @@ export function ReservationList({
       {/* Reservations Table */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : !reservations || reservations.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -199,7 +199,7 @@ export function ReservationList({
                     <td className="py-3 px-4">
                       <button
                         onClick={() => onViewReservation(reservation.id)}
-                        className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+                        className="flex items-center gap-1 text-sm text-lsc-rose hover:underline"
                       >
                         <Eye className="w-3 h-3" /> View
                       </button>

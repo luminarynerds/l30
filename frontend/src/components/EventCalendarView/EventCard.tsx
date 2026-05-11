@@ -23,7 +23,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
     return (
       <button
         onClick={onClick}
-        className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-lsc-border dark:border-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+        className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-rose border border-lsc-border dark:border-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
         aria-label={`View event: ${event.title} at ${time}`}
       >
         <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={event.title}>
@@ -40,7 +40,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
   return (
     <button
       onClick={onClick}
-      className="w-full text-left p-2 rounded-lg bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange/80 border border-lsc-border dark:border-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+      className="w-full text-left p-2 rounded-lg bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-rose/80 border border-lsc-border dark:border-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
       aria-label={`View event: ${event.title} at ${time}`}
     >
       <div className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={event.title}>

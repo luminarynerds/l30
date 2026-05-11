@@ -67,7 +67,7 @@ export function AIDashboard({ onSelectSection }: AIDashboardProps) {
   }[] = [
     {
       id: 'tools',
-      icon: <Bot className="w-5 h-5 text-lsc-orange" />,
+      icon: <Bot className="w-5 h-5 text-lsc-rose" />,
       title: 'AI Tools & Chatbots',
       description: "AI assistants that run on your library's own server. No patron conversations leave the building.",
       locality: 'local',
@@ -77,7 +77,7 @@ export function AIDashboard({ onSelectSection }: AIDashboardProps) {
     },
     {
       id: 'agents',
-      icon: <Brain className="w-5 h-5 text-lsc-orange" />,
+      icon: <Brain className="w-5 h-5 text-lsc-rose" />,
       title: 'Library Agents',
       description: "Specialized AI personalities for your library -- reader's advisory, gardening help, etc. Fully private.",
       locality: 'local',
@@ -85,7 +85,7 @@ export function AIDashboard({ onSelectSection }: AIDashboardProps) {
     },
     {
       id: 'search',
-      icon: <Search className="w-5 h-5 text-lsc-orange" />,
+      icon: <Search className="w-5 h-5 text-lsc-rose" />,
       title: 'Search & Embeddings',
       description: 'Powers "search by meaning" in the catalog. Embedding generation currently uses a cloud API (OpenAI). Search queries stay on your server.',
       locality: 'cloud',
@@ -93,7 +93,7 @@ export function AIDashboard({ onSelectSection }: AIDashboardProps) {
     },
     {
       id: 'recommendations',
-      icon: <Sparkles className="w-5 h-5 text-lsc-orange" />,
+      icon: <Sparkles className="w-5 h-5 text-lsc-rose" />,
       title: 'Recommendations',
       description: 'Suggests similar books based on catalog data. Runs locally using your existing embeddings.',
       locality: 'local',
@@ -101,7 +101,7 @@ export function AIDashboard({ onSelectSection }: AIDashboardProps) {
     },
     {
       id: 'models',
-      icon: <Cpu className="w-5 h-5 text-lsc-orange" />,
+      icon: <Cpu className="w-5 h-5 text-lsc-rose" />,
       title: 'Models & Server',
       description: 'Manage the AI server and which models are available. Everything runs on hardware you control.',
       locality: 'local',
@@ -112,7 +112,7 @@ export function AIDashboard({ onSelectSection }: AIDashboardProps) {
     },
     {
       id: 'training',
-      icon: <GraduationCap className="w-5 h-5 text-lsc-orange" />,
+      icon: <GraduationCap className="w-5 h-5 text-lsc-rose" />,
       title: 'Training Pipeline',
       description: 'Review and approve training data before it is used. You control what the AI learns.',
       locality: 'local',

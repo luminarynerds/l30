@@ -123,7 +123,7 @@ export function CheckInTab({
   if (sessionLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
+        <Loader2 className="motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" size={24} />
       </div>
     )
   }
@@ -178,14 +178,14 @@ export function CheckInTab({
 
         {isOpen && (
           <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light text-sm">
+            <div className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light text-sm">
               <QrCode size={16} />
               <span className="font-medium">Self-Service QR Token:</span>
               <code className="bg-earth-100 dark:bg-earth-800 px-2 py-0.5 rounded text-xs font-mono">
                 {session.qr_code_token}
               </code>
             </div>
-            <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">
+            <p className="text-xs text-lsc-rose dark:text-lsc-rose-light mt-1">
               Display this token as a QR code at your event for attendees to self-check-in via the patron app.
             </p>
           </div>
@@ -205,7 +205,7 @@ export function CheckInTab({
                 onClick={() => setCheckInMode(mode.id)}
                 className={`flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border ${
                   checkInMode === mode.id
-                    ? 'bg-earth-50 border-lsc-border text-lsc-orange dark:bg-earth-800/30 dark:border-earth-600 dark:text-lsc-orange-light'
+                    ? 'bg-earth-50 border-lsc-border text-lsc-rose dark:bg-earth-800/30 dark:border-earth-600 dark:text-lsc-rose-light'
                     : 'border-lsc-border text-lsc-dark/70 hover:bg-lsc-cream dark:border-earth-600 dark:text-lsc-cream/70'
                 }`}
               >

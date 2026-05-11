@@ -77,7 +77,7 @@ function ReviewCard({ audiobook, onAction }: {
 
   const fileSizeMB = (audiobook.file_size_bytes / 1024 / 1024).toFixed(2)
   const qualityBadge = audiobook.ai_quality_score > 0.8 ? 'High' : audiobook.ai_quality_score > 0.6 ? 'Good' : 'Low'
-  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : audiobook.ai_quality_score > 0.6 ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light/80' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
+  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : audiobook.ai_quality_score > 0.6 ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light/80' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
 
   return (
     <Card className="mb-4">
@@ -141,14 +141,14 @@ function ReviewCard({ audiobook, onAction }: {
         <div className="bg-lsc-dark/5 dark:bg-earth-700 p-4 rounded-lg flex items-center gap-4">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
-            className="p-3 bg-lsc-orange text-white rounded-full hover:bg-lsc-orange/90 transition-colors"
+            className="p-3 bg-lsc-rose text-white rounded-full hover:bg-lsc-rose/90 transition-colors"
           >
             {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
           </button>
           <div className="flex-1 min-w-0">
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Preview audio quality</p>
             <div className="h-1 bg-lsc-dark/10 dark:bg-earth-700 rounded-full mt-2 overflow-hidden">
-              <div className="h-full w-1/4 bg-lsc-orange"></div>
+              <div className="h-full w-1/4 bg-lsc-rose"></div>
             </div>
           </div>
           <Volume2 className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -165,7 +165,7 @@ function ReviewCard({ audiobook, onAction }: {
           {!showActions ? (
             <Button
               onClick={() => setShowActions(true)}
-              className="w-full bg-lsc-orange hover:bg-lsc-orange/90 text-white"
+              className="w-full bg-lsc-rose hover:bg-lsc-rose/90 text-white"
             >
               Review This Audiobook
             </Button>
@@ -307,7 +307,7 @@ export default function StaffAudiobookReviewPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }

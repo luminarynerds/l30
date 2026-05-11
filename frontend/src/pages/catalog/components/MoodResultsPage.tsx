@@ -63,7 +63,7 @@ export default function MoodResultsPage() {
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4">
           {t('mood.notFoundDescription')}
         </p>
-        <Link to="/catalog" className="text-sm text-lsc-orange hover:underline">{t('mood.backToCatalog')}</Link>
+        <Link to="/catalog" className="text-sm text-lsc-rose hover:underline">{t('mood.backToCatalog')}</Link>
       </div>
     )
   }
@@ -74,14 +74,14 @@ export default function MoodResultsPage() {
       <div className="mb-6">
         <Link
           to="/catalog"
-          className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors mb-3"
+          className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose transition-colors mb-3"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to catalog
         </Link>
         {!quietMode && (
           <div className="flex items-center gap-3">
-            <MoodIcon name={mood.icon} className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+            <MoodIcon name={mood.icon} className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {mood.label}
@@ -102,7 +102,7 @@ export default function MoodResultsPage() {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-16">
-          <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin" />
+          <div className="w-8 h-8 border-2 border-lsc-rose border-t-transparent rounded-full motion-safe:animate-spin" />
         </div>
       )}
 
@@ -112,7 +112,7 @@ export default function MoodResultsPage() {
           <p className="text-sm text-red-600 dark:text-red-400 mb-3">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="text-sm text-lsc-orange hover:underline"
+            className="text-sm text-lsc-rose hover:underline"
           >
             Try again
           </button>
@@ -168,7 +168,7 @@ export default function MoodResultsPage() {
               <Link
                 key={m.slug}
                 to={`/catalog/mood/${m.slug}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/50 hover:text-lsc-orange transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose/50 hover:text-lsc-rose transition-colors"
               >
                 <MoodIcon name={m.icon} className="w-4 h-4" />
                 {m.label}

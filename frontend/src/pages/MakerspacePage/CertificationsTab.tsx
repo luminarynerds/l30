@@ -32,7 +32,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
       {/* Info Banner */}
       <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
         <div className="flex items-start gap-3">
-          <Award aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
+          <Award aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5" />
           <div>
             <p className="text-sm text-lsc-dark dark:text-lsc-cream">
               <strong>Certifications</strong> are required for certain equipment. Complete the training and get certified to unlock access!
@@ -48,7 +48,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
         </h3>
         {myCertsLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-rose mb-2" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading certifications...</p>
           </div>
         ) : myCertsData && myCertsData.length > 0 ? (
@@ -75,7 +75,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
                     </p>
                   </div>
                   {cert.status === 'active' && (
-                    <Award className="w-6 h-6 text-lsc-orange" />
+                    <Award className="w-6 h-6 text-lsc-rose" />
                   )}
                 </div>
               </div>
@@ -98,7 +98,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
         </h3>
         {certTypesLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-rose mb-2" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading certification types...</p>
           </div>
         ) : certTypesData && certTypesData.length > 0 ? (
@@ -127,7 +127,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
                     className={`w-full px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                       isEnrolled
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-not-allowed'
-                        : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                        : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white'
                     }`}
                   >
                     {isEnrolled ? 'Already Enrolled' : 'Enroll Now'}

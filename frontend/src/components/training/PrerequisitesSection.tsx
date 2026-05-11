@@ -52,7 +52,7 @@ export default function PrerequisitesSection({
       {loadingCourses ? (
         <div className="flex items-center justify-center py-8">
           <Loader2
-            className="w-6 h-6 motion-safe:animate-spin text-lsc-orange"
+            className="w-6 h-6 motion-safe:animate-spin text-lsc-rose"
             aria-hidden="true"
           />
           <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -72,7 +72,7 @@ export default function PrerequisitesSection({
         >
           {formData.prerequisite_course_ids.length > 0 && (
             <p
-              className="text-sm text-lsc-orange font-medium mb-3"
+              className="text-sm text-lsc-rose font-medium mb-3"
               aria-live="polite"
             >
               {formData.prerequisite_course_ids.length} prerequisite
@@ -91,11 +91,11 @@ export default function PrerequisitesSection({
                     className={`
                       w-full flex items-center gap-4 p-4 text-left
                       rounded-lg motion-safe:transition-colors
-                      focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-inset
+                      focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-inset
                       min-h-[52px]
                       ${
                         isSelected
-                          ? 'bg-lsc-orange/10 border-2 border-lsc-orange'
+                          ? 'bg-lsc-rose/10 border-2 border-lsc-rose'
                           : 'hover:bg-lsc-cream dark:hover:bg-earth-700 border-2 border-transparent'
                       }
                     `}
@@ -109,7 +109,7 @@ export default function PrerequisitesSection({
                         motion-safe:transition-all
                         ${
                           isSelected
-                            ? 'bg-lsc-orange border-lsc-orange'
+                            ? 'bg-lsc-rose border-lsc-rose'
                             : 'border-lsc-border dark:border-earth-700'
                         }
                       `}

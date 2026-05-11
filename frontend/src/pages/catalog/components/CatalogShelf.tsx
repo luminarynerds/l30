@@ -37,7 +37,7 @@ function ShelfCard({ item }: { item: ShelfItem }) {
     <Link
       to={catalogItemLink(item.id, item.title, item.source)}
       state={{ fromCatalog: true }}
-      className="flex-shrink-0 w-[65vw] sm:w-[160px] group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-xl"
+      className="flex-shrink-0 w-[65vw] sm:w-[160px] group focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded-xl"
     >
       <div className="w-full h-[220px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2 relative">
         {coverSrc ? (
@@ -58,7 +58,7 @@ function ShelfCard({ item }: { item: ShelfItem }) {
           </span>
         )}
       </div>
-      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-orange transition-colors" title={item.title}>
+      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-rose transition-colors" title={item.title}>
         {item.title}
       </h3>
       {item.author && (
@@ -92,7 +92,7 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
               key={item.id}
               to={catalogItemLink(item.id, item.title, item.source)}
               state={{ fromCatalog: true }}
-              className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             >
               {item.status === 'available' ? (
                 <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
@@ -135,7 +135,7 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
         }}
         role="region"
         aria-label={title}
-        className="flex overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+        className="flex overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
       >
         <div role="list" className="flex gap-4">
           {items.map(item => (

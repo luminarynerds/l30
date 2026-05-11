@@ -27,7 +27,7 @@ export function AvailabilityTab({ volunteers, availableOnDate, onAvailableDateCh
             type="date"
             value={availableOnDate}
             onChange={(e) => onAvailableDateChange(e.target.value)}
-            className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
         {availableOnDate && (

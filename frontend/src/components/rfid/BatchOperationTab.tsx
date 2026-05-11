@@ -47,7 +47,7 @@ export function BatchOperationTab({
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           {activeTab === "checkout" ? <><ShoppingCart className="w-5 h-5" />Batch Checkout</> : <><RotateCcw className="w-5 h-5" />Batch Checkin</>}
         </h2>
-        <button onClick={onClearAll} className="text-sm text-lsc-orange hover:underline">Clear All</button>
+        <button onClick={onClearAll} className="text-sm text-lsc-rose hover:underline">Clear All</button>
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
@@ -98,7 +98,7 @@ export function BatchOperationTab({
         {scannedTags.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-4">
             {scannedTags.map((tag) => (
-              <span key={tag} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm font-mono">
+              <span key={tag} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-rose/10 text-lsc-rose rounded-full text-sm font-mono">
                 {tag}
                 <button onClick={() => onRemoveTag(tag)} className="hover:text-red-600" aria-label={`Remove tag ${tag}`}><X aria-hidden="true" className="w-3 h-3" /></button>
               </span>
@@ -111,7 +111,7 @@ export function BatchOperationTab({
           <button
             onClick={onProcess}
             disabled={scannedTags.length === 0 || !selectedReader || (activeTab === "checkout" && !patronId)}
-            className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
+            className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
           >
             {activeTab === "checkout" ? <><ShoppingCart className="w-4 h-4" />Process Checkout</> : <><RotateCcw className="w-4 h-4" />Process Checkin</>}
           </button>
@@ -134,7 +134,7 @@ export function BatchOperationTab({
                 <p className={"text-sm " + (result.success ? "text-green-600" : "text-red-600")}>{result.message}</p>
                 {result.due_date && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Due: {new Date(result.due_date).toLocaleDateString()}</p>}
                 {result.fine_amount && <p className="text-xs text-red-600">Fine: ${result.fine_amount.toFixed(2)}</p>}
-                {result.next_hold_patron && <p className="text-xs text-lsc-orange">Hold for: {result.next_hold_patron}</p>}
+                {result.next_hold_patron && <p className="text-xs text-lsc-rose">Hold for: {result.next_hold_patron}</p>}
               </div>
             </div>
           ))}

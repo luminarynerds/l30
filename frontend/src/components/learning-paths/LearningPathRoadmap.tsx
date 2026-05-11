@@ -26,9 +26,9 @@ const STATUS_CONFIG = {
   },
   in_progress: {
     icon: ArrowRight,
-    iconClass: 'text-lsc-orange dark:text-lsc-orange-light',
-    lineClass: 'border-lsc-orange/30',
-    bgClass: 'ring-2 ring-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10',
+    iconClass: 'text-lsc-rose dark:text-lsc-rose-light',
+    lineClass: 'border-lsc-rose/30',
+    bgClass: 'ring-2 ring-lsc-rose/30 bg-lsc-rose/5 dark:bg-lsc-rose/10',
     label: 'In progress',
   },
   locked: {

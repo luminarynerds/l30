@@ -50,7 +50,7 @@ export function PatronSessionDetailsCard({
   return (
     <Card className="overflow-hidden">
       {/* Header */}
-      <CardHeader className="bg-gradient-to-r from-blue-50 to-lsc-orange/10 dark:from-blue-900/20 dark:to-lsc-orange/20 pb-3">
+      <CardHeader className="bg-gradient-to-r from-blue-50 to-lsc-rose/10 dark:from-blue-900/20 dark:to-lsc-rose/20 pb-3">
         <div className="flex items-start justify-between">
           <div>
             <CardTitle className="text-lg">
@@ -244,11 +244,11 @@ export function PatronSessionDetailsCard({
                 </div>
               )}
 
-              <div className="p-3 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded border border-lsc-orange/30 dark:border-lsc-orange/30">
+              <div className="p-3 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded border border-lsc-rose/30 dark:border-lsc-rose/30">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
                     <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Before</div>
-                    <div className="text-lg font-bold text-lsc-orange">
+                    <div className="text-lg font-bold text-lsc-rose">
                       {impact.confidence_before || '-'}/5
                     </div>
                   </div>
@@ -271,7 +271,7 @@ export function PatronSessionDetailsCard({
               )}
 
               {impact.interested_in_future_sessions && (
-                <Badge className="w-full justify-center bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light">
+                <Badge className="w-full justify-center bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light">
                   Interested in Future Sessions
                 </Badge>
               )}

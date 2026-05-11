@@ -88,7 +88,7 @@ function getStatusColor(status: ServiceStatus): string {
     case 'outage':
       return 'text-red-600 dark:text-red-400'
     case 'maintenance':
-      return 'text-lsc-orange dark:text-lsc-orange-light'
+      return 'text-lsc-rose dark:text-lsc-rose-light'
     default:
       return 'text-lsc-dark/70 dark:text-lsc-cream/70'
   }
@@ -340,7 +340,7 @@ export default function StatusPage(): React.ReactElement {
       <section className="text-center py-6">
         <div className="flex items-center justify-center gap-3 mb-4">
           <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
-            <Activity aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
+            <Activity aria-hidden="true" className="w-6 h-6 text-lsc-rose" />
           </div>
           <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             System Status
@@ -443,7 +443,7 @@ export default function StatusPage(): React.ReactElement {
       {/* Upcoming Maintenance */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
-          <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             Upcoming Maintenance
           </h2>
@@ -501,7 +501,7 @@ export default function StatusPage(): React.ReactElement {
       {/* Service Status List */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-6">
-          <Server aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <Server aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             Service Status
           </h2>
@@ -509,7 +509,7 @@ export default function StatusPage(): React.ReactElement {
         {statusFilter && (
           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-4">
             Showing {services.filter(s => s.status === statusFilter).length} of {services.length} services
-            <button onClick={() => setStatusFilter(null)} className="text-lsc-orange hover:underline ml-2">Clear filter</button>
+            <button onClick={() => setStatusFilter(null)} className="text-lsc-rose hover:underline ml-2">Clear filter</button>
           </p>
         )}
         <div className="space-y-4">
@@ -558,14 +558,14 @@ export default function StatusPage(): React.ReactElement {
               onClick={() => setStatusFilter(prev => prev === status ? null : status)}
               className={`flex items-center gap-2 px-2 py-1 rounded-lg transition-colors ${
                 statusFilter === status
-                  ? 'bg-lsc-cream dark:bg-earth-700 ring-2 ring-lsc-orange/50'
+                  ? 'bg-lsc-cream dark:bg-earth-700 ring-2 ring-lsc-rose/50'
                   : 'hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50'
               }`}
             >
               <div className={`w-3 h-3 rounded ${color}`} />
               <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
               {statusFilter === status && (
-                <span className="text-xs text-lsc-orange ml-1">{'\u2715'}</span>
+                <span className="text-xs text-lsc-rose ml-1">{'\u2715'}</span>
               )}
             </button>
           ))}
@@ -576,7 +576,7 @@ export default function StatusPage(): React.ReactElement {
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <Activity aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+            <Activity aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
             <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
               30-Day Uptime
             </h2>
@@ -630,7 +630,7 @@ export default function StatusPage(): React.ReactElement {
       {/* Recent Incidents */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-6">
-          <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <Clock aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             Recent Incidents
           </h2>
@@ -676,7 +676,7 @@ export default function StatusPage(): React.ReactElement {
       <section className="bg-lsc-cream dark:bg-earth-800/50 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-700 flex items-center justify-center flex-shrink-0">
-            <Info aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+            <Info aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           </div>
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -694,7 +694,7 @@ export default function StatusPage(): React.ReactElement {
                 <li><span className="text-green-600 dark:text-green-400 font-medium">Operational</span> - The service is working normally</li>
                 <li><span className="text-yellow-600 dark:text-yellow-400 font-medium">Degraded</span> - The service is working but may be slower than usual</li>
                 <li><span className="text-red-600 dark:text-red-400 font-medium">Outage</span> - The service is not available</li>
-                <li><span className="text-lsc-orange dark:text-lsc-orange-light font-medium">Maintenance</span> - Planned maintenance is in progress</li>
+                <li><span className="text-lsc-rose dark:text-lsc-rose-light font-medium">Maintenance</span> - Planned maintenance is in progress</li>
               </ul>
             </div>
           </div>
@@ -704,7 +704,7 @@ export default function StatusPage(): React.ReactElement {
       {/* Subscribe to Updates */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
-          <Bell aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <Bell aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             Subscribe to Updates
           </h2>
@@ -745,11 +745,11 @@ export default function StatusPage(): React.ReactElement {
                 onChange={(e) => setSubscribeEmail(e.target.value)}
                 placeholder="your@email.com"
                 required
-                className="flex-1 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+                className="flex-1 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
               />
               <button
                 type="submit"
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl transition-colors"
+                className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm font-medium rounded-xl transition-colors"
               >
                 Subscribe
               </button>
@@ -761,7 +761,7 @@ export default function StatusPage(): React.ReactElement {
       {/* Contact Support CTA */}
       <section className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-8 text-center">
         <div className="flex items-center justify-center gap-2 mb-4">
-          <HelpCircle aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
+          <HelpCircle aria-hidden="true" className="w-6 h-6 text-lsc-rose" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
             Still Having Issues?
           </h2>
@@ -773,7 +773,7 @@ export default function StatusPage(): React.ReactElement {
         <div className="flex flex-wrap justify-center gap-4">
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors"
           >
             Contact Support
             <ArrowRight className="w-4 h-4" />

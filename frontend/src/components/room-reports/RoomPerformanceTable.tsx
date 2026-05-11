@@ -74,6 +74,6 @@ export function RoomPerformanceTable({ rooms }: RoomPerformanceTableProps): Reac
 
 function utilizationColor(rate: number): string {
   if (rate >= 75) return "text-green-600 dark:text-green-400"
-  if (rate >= 50) return "text-lsc-orange"
+  if (rate >= 50) return "text-lsc-rose"
   return "text-red-600 dark:text-red-400"
 }

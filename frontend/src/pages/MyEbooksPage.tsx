@@ -53,7 +53,7 @@ function DownloadButton({ accessId, title }: { accessId: number; title: string }
     <button
       onClick={handleClick}
       disabled={loading}
-      className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+      className="flex items-center gap-1.5 px-3 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
     >
       {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}
       Download
@@ -80,13 +80,13 @@ function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibC
             onError={() => setCoverFailed(true)}
           />
         ) : (
-          <BookOpen className="w-6 h-6 text-lsc-orange/30" aria-hidden="true" />
+          <BookOpen className="w-6 h-6 text-lsc-rose/30" aria-hidden="true" />
         )}
       </div>
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <Link to={`/ebooks/${checkout.ebook_id}`} className="hover:text-lsc-orange transition-colors">
+        <Link to={`/ebooks/${checkout.ebook_id}`} className="hover:text-lsc-rose transition-colors">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={checkout.title}>
             {checkout.title}
           </h3>
@@ -157,7 +157,7 @@ export default function MyEbooksPage(): React.ReactElement {
         <p className="text-earth-600 dark:text-earth-400 mb-4">
           Sign in to view your borrowed eBooks.
         </p>
-        <Link to="/login" className="text-lsc-orange hover:underline">
+        <Link to="/login" className="text-lsc-rose hover:underline">
           Sign in
         </Link>
       </div>
@@ -170,13 +170,13 @@ export default function MyEbooksPage(): React.ReactElement {
       <div className="flex items-center justify-between mb-6">
         <div>
           <nav className="text-sm text-earth-600 dark:text-earth-400 mb-2">
-            <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-orange transition-colors">
+            <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-rose transition-colors">
               <ArrowLeft className="w-4 h-4" />
               eBooks
             </Link>
           </nav>
           <div className="flex items-center gap-3">
-            <Library className="w-7 h-7 text-lsc-orange" />
+            <Library className="w-7 h-7 text-lsc-rose" />
             <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               My eBooks
             </h1>
@@ -184,7 +184,7 @@ export default function MyEbooksPage(): React.ReactElement {
         </div>
         <Link
           to="/ebooks"
-          className="text-sm text-lsc-orange hover:underline"
+          className="text-sm text-lsc-rose hover:underline"
         >
           Browse more
         </Link>
@@ -193,7 +193,7 @@ export default function MyEbooksPage(): React.ReactElement {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+          <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
         </div>
       )}
 
@@ -232,7 +232,7 @@ export default function MyEbooksPage(): React.ReactElement {
           </p>
           <Link
             to="/ebooks"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
           >
             <BookOpen className="w-4 h-4" />
             Browse eBooks

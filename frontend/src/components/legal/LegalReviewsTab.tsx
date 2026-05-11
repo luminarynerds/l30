@@ -24,7 +24,7 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
         <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50 mb-3">Document Review Cycles</h3>
         {reviewsLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : reviewCycles.length > 0 ? (
           <div className="space-y-3">
@@ -39,7 +39,7 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
                       <span>{cycle.review_count} reviews</span>
                     </div>
                   </div>
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${cycle.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : cycle.status === 'in_progress' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'}`}>
+                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${cycle.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : cycle.status === 'in_progress' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light' : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'}`}>
                     {cycle.status.replace('_', ' ')}
                   </span>
                 </div>
@@ -57,7 +57,7 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
       <div>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50">Legal Glossary Terms ({glossaryData?.total ?? 0})</h3>
-          <button className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-xs font-medium">
+          <button className="flex items-center gap-1 px-3 py-1.5 bg-lsc-rose text-white rounded-lg text-xs font-medium">
             <Plus className="w-3 h-3" />
             Add Term
           </button>

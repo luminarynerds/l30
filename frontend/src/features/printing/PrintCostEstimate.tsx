@@ -37,7 +37,7 @@ export function PrintCostEstimate({ pages, copies, colorMode, doubleSided }: Pri
       <div className="text-sm font-medium text-earth-800">Cost Estimate</div>
       <div className="text-2xl font-bold text-earth-900">${estimate.total.toFixed(2)}</div>
       {estimate.discount > 0 && (
-        <div className="text-xs text-lsc-orange dark:text-lsc-orange-light">
+        <div className="text-xs text-lsc-rose dark:text-lsc-rose-light">
           Discount: -${estimate.discount.toFixed(2)}
         </div>
       )}

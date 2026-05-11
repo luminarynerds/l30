@@ -155,7 +155,7 @@ export function MyDataTab(): React.ReactElement {
   if (loading) {
     return (
       <div className="flex justify-center py-12" role="status">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         <span className="sr-only">Loading your data...</span>
       </div>
     )
@@ -165,7 +165,7 @@ export function MyDataTab(): React.ReactElement {
     return (
       <div className="text-center py-12">
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{error || 'Something went wrong.'}</p>
-        <button onClick={() => window.location.reload()} className="mt-4 text-lsc-orange hover:underline text-sm">
+        <button onClick={() => window.location.reload()} className="mt-4 text-lsc-rose hover:underline text-sm">
           Try again
         </button>
       </div>
@@ -184,7 +184,7 @@ export function MyDataTab(): React.ReactElement {
         <button
           onClick={handleDownload}
           disabled={downloading}
-          className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
         >
           {downloading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}
           Download all

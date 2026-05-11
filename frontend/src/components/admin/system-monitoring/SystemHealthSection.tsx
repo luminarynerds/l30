@@ -136,7 +136,7 @@ function DependencyCard({
     <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Icon className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <Icon className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
         </div>
         <HealthChip
@@ -370,7 +370,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
               {data.checks.cache && (
                 <div>
                   <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <HardDrive className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                    <HardDrive className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                     Cache Status
                   </h2>
                   <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
@@ -392,7 +392,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
               {data.checks.scheduler.jobs && data.checks.scheduler.jobs.length > 0 && (
                 <div>
                   <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                    <Clock className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                     Scheduled Jobs ({data.checks.scheduler.jobs.length})
                   </h2>
                   <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden shadow-sm">
@@ -426,7 +426,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
                 Object.keys(data.checks.websockets.patron.channel_subscriptions).length > 0 && (
                   <div>
                     <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                      <Wifi className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                      <Wifi className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                       WebSocket Channel Subscriptions
                     </h2>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -444,7 +444,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
 
           {loading && !data && (
             <div className="flex items-center justify-center h-64">
-              <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+              <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
             </div>
           )}
         </div>

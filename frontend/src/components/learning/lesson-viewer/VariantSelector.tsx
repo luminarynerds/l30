@@ -17,7 +17,7 @@ export function VariantSelector({ variants, activeVariant, onChange }: Props) {
   const buttonClass = (active: boolean) =>
     `inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
       active
-        ? 'bg-lsc-orange text-white'
+        ? 'bg-lsc-rose text-white'
         : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
     }`
 

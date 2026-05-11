@@ -32,7 +32,7 @@ export default function ShelverTaskList({ tasks }: Props) {
       case 'done':
         return <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" aria-hidden="true" />
       case 'in_progress':
-        return <CircleDot className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+        return <CircleDot className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" aria-hidden="true" />
       default:
         return <Circle className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 flex-shrink-0" aria-hidden="true" />
     }

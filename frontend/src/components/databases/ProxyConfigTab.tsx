@@ -17,7 +17,7 @@ export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabPr
     return (
       <div className="flex justify-center py-12">
         <RefreshCw
-          className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
+          className="h-8 w-8 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-spin"
           aria-hidden="true"
         />
       </div>
@@ -32,7 +32,7 @@ export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabPr
         <div className="flex justify-end">
           <button
             type="button"
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg flex items-center gap-2"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add Proxy Configuration
@@ -83,7 +83,7 @@ export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabPr
               <div className="mt-4 flex gap-2">
                 <button
                   type="button"
-                  className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light"
+                  className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light"
                 >
                   Edit
                 </button>

@@ -63,7 +63,7 @@ export default function DecisionTreeBrowser() {
               setSelectedTreeId(null);
               setCurrentNodeId('');
             }}
-            className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light mb-6 font-medium"
+            className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light mb-6 font-medium"
           >
             <ChevronLeft className="w-4 h-4" />
             Back to Trees
@@ -87,7 +87,7 @@ export default function DecisionTreeBrowser() {
             setSelectedTreeId(null);
             setCurrentNodeId('');
           }}
-          className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light mb-6 font-medium"
+          className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light mb-6 font-medium"
         >
           <ChevronLeft className="w-4 h-4" />
           Back to Trees
@@ -153,7 +153,7 @@ export default function DecisionTreeBrowser() {
     <div>
       {isLoading && (
         <div className="text-center py-12">
-          <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
+          <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-rose"></div>
         </div>
       )}
 

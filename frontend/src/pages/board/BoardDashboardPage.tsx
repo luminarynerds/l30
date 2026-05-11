@@ -78,7 +78,7 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; color
   referred: {
     label: "Referred",
     icon: <ArrowRight className="h-4 w-4" />,
-    color: "bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light",
+    color: "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light",
   },
   under_discussion: {
     label: "In Discussion",
@@ -233,7 +233,7 @@ export default function BoardDashboardPage() {
             {nextMeeting ? (
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <p className="text-sm font-medium text-lsc-orange uppercase tracking-wide mb-1">
+                  <p className="text-sm font-medium text-lsc-rose uppercase tracking-wide mb-1">
                     Next Meeting
                   </p>
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -259,7 +259,7 @@ export default function BoardDashboardPage() {
                 </div>
                 <Link
                   to={`/board/meetings/${nextMeeting.id}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors text-sm font-medium self-start"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors text-sm font-medium self-start"
                 >
                   View Details
                   <ArrowRight className="h-4 w-4" />
@@ -283,12 +283,12 @@ export default function BoardDashboardPage() {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md border border-lsc-border dark:border-earth-700 p-6 h-full">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <Gavel className="h-5 w-5 text-lsc-orange" />
+                  <Gavel className="h-5 w-5 text-lsc-rose" />
                   Recent Motions
                 </h2>
                 <Link
                   to="/board/motions"
-                  className="text-sm text-lsc-orange hover:underline"
+                  className="text-sm text-lsc-rose hover:underline"
                 >
                   View all
                 </Link>
@@ -312,7 +312,7 @@ export default function BoardDashboardPage() {
                           className="flex items-start justify-between gap-3 group"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange truncate">
+                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose truncate">
                               {motion.title}
                             </p>
                             <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">
@@ -339,7 +339,7 @@ export default function BoardDashboardPage() {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md border border-lsc-border dark:border-earth-700 p-6 h-full">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <MessageSquare className="h-5 w-5 text-lsc-orange" />
+                  <MessageSquare className="h-5 w-5 text-lsc-rose" />
                   Public Comment Periods
                 </h2>
               </div>
@@ -372,7 +372,7 @@ export default function BoardDashboardPage() {
                       )}
                       <Link
                         to="/board/public-comments"
-                        className="inline-block mt-2 text-xs text-lsc-orange hover:underline"
+                        className="inline-block mt-2 text-xs text-lsc-rose hover:underline"
                       >
                         Submit a comment
                       </Link>
@@ -394,9 +394,9 @@ export default function BoardDashboardPage() {
               <Link
                 key={to}
                 to={to}
-                className="flex flex-col items-center gap-2 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm hover:shadow-md hover:border-lsc-orange/50 transition-all text-center group"
+                className="flex flex-col items-center gap-2 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm hover:shadow-md hover:border-lsc-rose/50 transition-all text-center group"
               >
-                <Icon className="h-6 w-6 text-earth-500 dark:text-earth-300 group-hover:text-lsc-orange transition-colors" />
+                <Icon className="h-6 w-6 text-earth-500 dark:text-earth-300 group-hover:text-lsc-rose transition-colors" />
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   {label}
                 </span>

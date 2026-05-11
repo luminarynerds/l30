@@ -51,7 +51,7 @@ export default function FrontDeskHandoff() {
         <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Shift handoff</p>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="text-xs text-lsc-orange hover:text-lsc-orange/80"
+          className="text-xs text-lsc-rose hover:text-lsc-rose/80"
         >
           {showForm ? 'Cancel' : 'Leave a note'}
         </button>
@@ -78,14 +78,14 @@ export default function FrontDeskHandoff() {
             maxLength={500}
             rows={3}
             placeholder="Notes for the next shift..."
-            className="w-full rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
           />
           <div className="flex items-center justify-between">
             <span className="text-[11px] text-lsc-dark/40 dark:text-lsc-cream/40">{body.length}/500</span>
             <button
               onClick={handleSubmit}
               disabled={submitting || !body.trim()}
-              className="px-3 py-1.5 text-xs font-medium text-lsc-white bg-lsc-orange hover:bg-lsc-orange/90 rounded-lg disabled:opacity-50"
+              className="px-3 py-1.5 text-xs font-medium text-lsc-white bg-lsc-rose hover:bg-lsc-rose/90 rounded-lg disabled:opacity-50"
             >
               {submitting ? 'Saving...' : 'Save note'}
             </button>

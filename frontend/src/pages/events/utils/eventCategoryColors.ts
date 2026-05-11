@@ -13,7 +13,7 @@ type CategoryColorConfig = {
 const categoryColors: Record<string, CategoryColorConfig> = {
   'Business': {
     bg: 'bg-earth-100 dark:bg-earth-800/30',
-    text: 'text-lsc-orange dark:text-lsc-orange-light',
+    text: 'text-lsc-rose dark:text-lsc-rose-light',
     border: 'border-earth-300 dark:border-earth-600',
     headerBg: 'from-blue-600 to-blue-700',
     headerBgDark: 'dark:from-blue-800 dark:to-blue-900',
@@ -171,10 +171,10 @@ const categoryAliases: Record<string, string> = {
 
 const defaultCategoryColor: CategoryColorConfig = {
   bg: 'bg-lsc-cream dark:bg-earth-700/50',
-  text: 'text-lsc-orange dark:text-lsc-cream',
+  text: 'text-lsc-rose dark:text-lsc-cream',
   border: 'border-lsc-border dark:border-earth-600',
-  headerBg: 'from-lsc-orange to-lsc-orange',
-  headerBgDark: 'dark:from-lsc-orange dark:to-lsc-orange',
+  headerBg: 'from-lsc-rose to-lsc-rose',
+  headerBgDark: 'dark:from-lsc-rose dark:to-lsc-rose',
 }
 
 function resolveCategory(category: string): CategoryColorConfig {

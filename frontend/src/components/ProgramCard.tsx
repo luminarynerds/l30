@@ -55,7 +55,7 @@ export default function ProgramCard({
     <div
       className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-all cursor-pointer border ${
         isFeatured
-          ? 'border-lsc-orange dark:border-lsc-orange-light ring-2 ring-lsc-orange/20 dark:ring-lsc-orange-light/20'
+          ? 'border-lsc-rose dark:border-lsc-rose-light ring-2 ring-lsc-rose/20 dark:ring-lsc-rose-light/20'
           : 'border-lsc-border dark:border-earth-700'
       } ${isEndingSoon && !hasEnded ? 'border-l-4 border-l-amber-500' : ''}`}
       onClick={onClick}
@@ -69,7 +69,7 @@ export default function ProgramCard({
       <div className="space-y-3">
         {/* Featured badge */}
         {isFeatured && (
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-lsc-rose dark:text-lsc-rose-light">
             <Flame className="w-3.5 h-3.5" aria-hidden="true" />
             Popular Program
           </div>
@@ -115,7 +115,7 @@ export default function ProgramCard({
             </div>
             <div className="h-2.5 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-lsc-orange to-lsc-orange-light rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-lsc-rose to-lsc-rose-light rounded-full transition-all duration-500"
                 style={{ width: `${Math.min(progressPercentage, 100)}%` }}
               />
             </div>
@@ -138,15 +138,15 @@ export default function ProgramCard({
         {/* Compact meta row — replaces the old 4-cell grid */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className="flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Calendar className="w-3.5 h-3.5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             {formatDate(program.start_date)} – {formatDate(program.end_date)}
           </span>
           <span className="flex items-center gap-1">
-            <Users className="w-3.5 h-3.5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Users className="w-3.5 h-3.5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             {ageDisplay}
           </span>
           <span className="flex items-center gap-1">
-            <BookOpen className="w-3.5 h-3.5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <BookOpen className="w-3.5 h-3.5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             {program.registration_count} participant{program.registration_count !== 1 ? 's' : ''}
           </span>
         </div>

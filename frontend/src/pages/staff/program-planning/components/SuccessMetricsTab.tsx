@@ -279,7 +279,7 @@ function SuccessMetricsTab() {
                     {p.overall_rating ? (
                       <span className={`px-2 py-0.5 rounded-full text-xs ${
                         p.overall_rating === 'excellent' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
-                        p.overall_rating === 'good' ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80' :
+                        p.overall_rating === 'good' ? 'bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80' :
                         'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
                       }`}>
                         {p.overall_rating}

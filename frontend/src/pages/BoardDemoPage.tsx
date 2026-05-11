@@ -152,7 +152,7 @@ export default function BoardDemoPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <BookOpen className="w-5 h-5 text-lsc-orange" />
+              <BookOpen className="w-5 h-5 text-lsc-rose" />
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">
                 L30 Board Demo
               </span>
@@ -211,7 +211,7 @@ export default function BoardDemoPage(): React.ReactElement {
               onClick={() => setCurrentScene(i)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
                 i === currentScene
-                  ? 'bg-lsc-orange text-white shadow-sm scale-105'
+                  ? 'bg-lsc-rose text-white shadow-sm scale-105'
                   : i < currentScene
                   ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 hover:scale-[1.03]'
                   : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600 hover:scale-[1.03]'
@@ -288,7 +288,7 @@ export default function BoardDemoPage(): React.ReactElement {
           <button
             onClick={goNext}
             disabled={currentScene === SCENES.length - 1}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-lsc-rose text-white hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             Next
             <ChevronRight className="w-4 h-4" />

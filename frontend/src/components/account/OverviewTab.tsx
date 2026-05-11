@@ -97,14 +97,14 @@ export function OverviewTab({
   return (
     <div>
       {user?.onboarding_completed_at && (
-        <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-4 md:p-6 border border-lsc-orange/20 dark:border-lsc-orange/10 mb-6">
+        <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-4 md:p-6 border border-lsc-rose/20 dark:border-lsc-rose/10 mb-6">
           <div className="flex items-baseline justify-between mb-4">
             <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream">
               {t('home.welcome.greeting', { name: user.first_name })}
             </h2>
             <Link
               to="/account/preferences"
-              className="text-xs text-sage-800 dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
+              className="text-xs text-sage-800 dark:text-lsc-rose-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded px-2 py-1"
             >
               {t('home.welcome.customize')} →
             </Link>
@@ -113,9 +113,9 @@ export function OverviewTab({
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <button
               onClick={() => onSetTab('holds')}
-              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-all"
             >
-              <ClipboardList className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+              <ClipboardList className="w-4 h-4 text-sage-700 dark:text-lsc-rose flex-shrink-0" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {t('home.welcome.myHolds')}
               </span>
@@ -123,9 +123,9 @@ export function OverviewTab({
 
             <button
               onClick={() => onSetTab('checkouts')}
-              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-all"
             >
-              <RefreshCw className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+              <RefreshCw className="w-4 h-4 text-sage-700 dark:text-lsc-rose flex-shrink-0" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {t('home.welcome.renewItems')}
               </span>
@@ -135,9 +135,9 @@ export function OverviewTab({
               <Link
                 key={genre}
                 to={`/catalog?genre=${encodeURIComponent(genre)}`}
-                className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+                className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-all"
               >
-                <BookOpen className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                <BookOpen className="w-4 h-4 text-sage-700 dark:text-lsc-rose flex-shrink-0" aria-hidden="true" />
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={GENRE_LABELS[genre] || genre}>
                   {GENRE_LABELS[genre] || genre}
                 </span>
@@ -207,7 +207,7 @@ export function OverviewTab({
                       <button
                         onClick={() => onRenew(item.data.id)}
                         disabled={renewingId === item.data.id}
-                        className="flex-shrink-0 px-2.5 py-1 text-xs font-medium bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-1"
+                        className="flex-shrink-0 px-2.5 py-1 text-xs font-medium bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 flex items-center gap-1"
                       >
                         {renewingId === item.data.id ? (
                           <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
@@ -223,7 +223,7 @@ export function OverviewTab({
               {dueSoonItems.length > 4 && (
                 <button
                   onClick={() => onSetTab('checkouts')}
-                  className="text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                  className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium"
                 >
                   +{dueSoonItems.length - 4} more...
                 </button>
@@ -270,7 +270,7 @@ export function OverviewTab({
               )}
               <button
                 onClick={() => onSetTab('holds')}
-                className="text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium flex items-center gap-1"
+                className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium flex items-center gap-1"
               >
                 View all holds <ChevronRight className="w-3 h-3" />
               </button>
@@ -285,7 +285,7 @@ export function OverviewTab({
               </p>
               <button
                 onClick={() => onSetTab('holds')}
-                className="text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium flex items-center gap-1 mt-2"
+                className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium flex items-center gap-1 mt-2"
               >
                 View holds <ChevronRight className="w-3 h-3" />
               </button>
@@ -342,14 +342,14 @@ export function OverviewTab({
       <div className="mb-8">
         <button
           onClick={() => onSetTab('ebooks')}
-          className="flex items-center gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-xl border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors text-left w-full"
+          className="flex items-center gap-4 p-4 bg-lsc-rose/5 dark:bg-lsc-rose/10 rounded-xl border border-lsc-rose/20 hover:border-lsc-rose/40 transition-colors text-left w-full"
         >
-          <BookMarked className="w-8 h-8 text-lsc-orange flex-shrink-0" />
+          <BookMarked className="w-8 h-8 text-lsc-rose flex-shrink-0" />
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('account.myEbooks')}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{t('account.viewAllBorrowedEbooks')}</p>
           </div>
-          <ChevronRight className="w-5 h-5 text-lsc-orange/50 ml-auto" />
+          <ChevronRight className="w-5 h-5 text-lsc-rose/50 ml-auto" />
         </button>
       </div>
 
@@ -438,13 +438,13 @@ export function OverviewTab({
                       key={reg.id}
                       href={`/events/${reg.event_id}`}
                       className={`flex items-center gap-4 p-3 rounded-xl bg-lsc-cream/50 dark:bg-earth-700/50 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors ${
-                        isToday ? 'ring-2 ring-lsc-orange' : ''
+                        isToday ? 'ring-2 ring-lsc-rose' : ''
                       }`}
                     >
                       <div className={`text-center flex-shrink-0 rounded-xl p-2 min-w-[48px] ${
-                        isToday ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-earth-700'
+                        isToday ? 'bg-lsc-rose text-white' : 'bg-lsc-cream dark:bg-earth-700'
                       }`}>
-                        <span className={`text-xs font-medium ${isToday ? 'text-white/90' : 'text-lsc-orange'}`}>
+                        <span className={`text-xs font-medium ${isToday ? 'text-white/90' : 'text-lsc-rose'}`}>
                           {eventDate.toLocaleDateString('en-US', { month: 'short' })}
                         </span>
                         <span className={`block text-lg font-bold ${isToday ? 'text-white' : 'text-lsc-dark dark:text-lsc-cream'}`}>
@@ -467,7 +467,7 @@ export function OverviewTab({
                             </span>
                           )}
                           <span className={`px-2 py-0.5 rounded-full font-medium ${
-                            isToday ? 'bg-lsc-orange/20 text-lsc-orange' :
+                            isToday ? 'bg-lsc-rose/20 text-lsc-rose' :
                             isTomorrow ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' :
                             'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/60'
                           }`}>
@@ -484,7 +484,7 @@ export function OverviewTab({
             {myEvents.length > 4 && (
               <a
                 href="/events"
-                className="block text-center text-sm text-lsc-orange hover:text-lsc-orange/80 py-2"
+                className="block text-center text-sm text-lsc-rose hover:text-lsc-rose/80 py-2"
               >
                 {t('account.viewAllRegisteredEvents', { count: myEvents.length })}
               </a>

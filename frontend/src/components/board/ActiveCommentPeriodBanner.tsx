@@ -34,11 +34,11 @@ export default function ActiveCommentPeriodBanner() {
   }
 
   return (
-    <div className="bg-lsc-orange/10 dark:bg-lsc-orange/15 border border-lsc-orange/30 dark:border-lsc-orange/40 rounded-xl p-4 mb-6">
+    <div className="bg-lsc-rose/10 dark:bg-lsc-rose/15 border border-lsc-rose/30 dark:border-lsc-rose/40 rounded-xl p-4 mb-6">
       <div className="flex items-start gap-3">
-        <MessageSquare className="h-5 w-5 text-lsc-orange flex-shrink-0 mt-0.5" />
+        <MessageSquare className="h-5 w-5 text-lsc-rose flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <h2 className="font-serif font-semibold text-lsc-orange dark:text-lsc-orange-light">
+          <h2 className="font-serif font-semibold text-lsc-rose dark:text-lsc-rose-light">
             Public Comment Period Open
           </h2>
           <div className="mt-1 space-y-2">
@@ -57,7 +57,7 @@ export default function ActiveCommentPeriodBanner() {
           </div>
           <Link
             to="/board/public-comments"
-            className="inline-block mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            className="inline-block mt-3 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
           >
             Submit Comment &rarr;
           </Link>

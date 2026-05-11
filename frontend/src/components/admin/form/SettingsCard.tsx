@@ -21,7 +21,7 @@ export function SettingsCard({
     <section className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 space-y-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-start gap-2">
         {Icon && (
-          <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 shrink-0" aria-hidden="true" />
+          <Icon className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5 shrink-0" aria-hidden="true" />
         )}
         <div className="min-w-0">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h2>

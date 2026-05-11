@@ -96,7 +96,7 @@ export default function ParentConnectionGroupsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -133,7 +133,7 @@ export default function ParentConnectionGroupsPage() {
           onClick={() => setFilterType('')}
           className={`px-3 py-1.5 text-xs rounded-full transition-colors ${
             filterType === ''
-              ? 'bg-lsc-orange text-white'
+              ? 'bg-lsc-rose text-white'
               : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600'
           }`}
         >
@@ -145,7 +145,7 @@ export default function ParentConnectionGroupsPage() {
             onClick={() => setFilterType(type)}
             className={`px-3 py-1.5 text-xs rounded-full transition-colors ${
               filterType === type
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-lsc-rose text-white'
                 : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600'
             }`}
           >
@@ -239,7 +239,7 @@ export default function ParentConnectionGroupsPage() {
                     <button
                       onClick={() => joinMutation.mutate(group.id)}
                       disabled={joinMutation.isPending}
-                      className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                      className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
                     >
                       {joinMutation.isPending ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

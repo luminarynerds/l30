@@ -23,7 +23,7 @@ interface ExternalResourceProps {
 
 const DIFFICULTY_COLORS = {
   beginner: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-  intermediate: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  intermediate: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
   advanced: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
 };
 
@@ -39,7 +39,7 @@ const TOPIC_COLORS: Record<string, string> = {
   AI: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300', // WCAG AA: 6.19:1
   Ethics: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300', // WCAG AA: 5.14:1
   'Data Management': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300', // WCAG AA: 5.11:1
-  Governance: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light', // WCAG AA: 6.66:1
+  Governance: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light', // WCAG AA: 6.66:1
   Leadership: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300', // WCAG AA: 4.51:1
   'Data Visualization': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300', // WCAG AA: 5.30:1
   Privacy: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300', // WCAG AA: 4.76:1
@@ -168,8 +168,8 @@ export default function ExternalResourceCard({
           onClick={handleClick}
           className={`w-full py-2 px-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
             isHovered
-              ? 'bg-lsc-orange text-white dark:bg-earth-500'
-              : 'bg-earth-50 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/20 dark:text-lsc-orange-light'
+              ? 'bg-lsc-rose text-white dark:bg-earth-500'
+              : 'bg-earth-50 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/20 dark:text-lsc-rose-light'
           }`}
         >
           <ExternalLink className="w-4 h-4" />

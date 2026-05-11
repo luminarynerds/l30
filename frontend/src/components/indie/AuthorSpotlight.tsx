@@ -28,7 +28,7 @@ export default function AuthorSpotlight({
   return (
     <section aria-label="Author Spotlight">
       <div className="flex items-center gap-2 mb-4">
-        <User className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <User className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Author Spotlight
         </h2>
@@ -37,7 +37,7 @@ export default function AuthorSpotlight({
       <div className="bg-lsc-cream/50 dark:bg-earth-800 rounded-xl p-6 border border-lsc-border/30 dark:border-earth-700">
         <div className="flex items-start gap-4">
           {/* Author avatar */}
-          <div className="w-14 h-14 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
+          <div className="w-14 h-14 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
             {author.profile_image_url ? (
               <img
                 src={author.profile_image_url}
@@ -45,7 +45,7 @@ export default function AuthorSpotlight({
                 className="w-full h-full object-cover rounded-full"
               />
             ) : (
-              <User className="w-7 h-7 text-lsc-orange" aria-hidden="true" />
+              <User className="w-7 h-7 text-lsc-rose" aria-hidden="true" />
             )}
           </div>
 
@@ -67,7 +67,7 @@ export default function AuthorSpotlight({
 
             <Link
               to={`/indie/author/${authorSlug}`}
-              className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 hover:underline"
+              className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 hover:underline"
             >
               View all books by {author.pen_name}
               <ChevronRight className="w-4 h-4" aria-hidden="true" />

@@ -105,7 +105,7 @@ export function AutoScanTab({
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Active Auto-Scans</h3>
           <button
             onClick={onLoadAutoScanStatus}
-            className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+            className="text-sm text-lsc-rose hover:underline flex items-center gap-1"
           >
             <RefreshCw className="w-3 h-3" />Refresh
           </button>

@@ -87,7 +87,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
           </button>
           <button
             onClick={() => { setShowForm(!showForm); setEditSeries(null) }}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 flex items-center gap-2"
           >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             {showForm ? "Cancel" : "New Series"}
@@ -96,7 +96,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
       </div>
 
       {showForm && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-rose/30">
           <h3 className="font-serif font-semibold mb-4">{editSeries ? "Edit Series" : "Create New Series"}</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -104,34 +104,34 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
               <input type="text" value={form.title}
                 onChange={e => setForm(prev => ({ ...prev, title: e.target.value }))}
                 placeholder={t('placeholder.seriesTab.egTheAmazingSpiderman')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Sort Title</label>
               <input type="text" value={form.sort_title || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { sort_title: e.target.value } : {}) }))}
                 placeholder={t('placeholder.seriesTab.egAmazingSpidermanThe')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher *</label>
               <input type="text" value={form.publisher}
                 onChange={e => setForm(prev => ({ ...prev, publisher: e.target.value }))}
                 placeholder={t('placeholder.seriesTab.egMarvelComics')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher Imprint</label>
               <input type="text" value={form.publisher_imprint || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { publisher_imprint: e.target.value } : {}) }))}
                 placeholder={t('placeholder.seriesTab.egMaxVertigo')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Format</label>
               <select value={form.comic_format}
                 onChange={e => setForm(prev => ({ ...prev, comic_format: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose">
                 <option value="single_issue">Single Issue</option>
                 <option value="trade_paperback">Trade Paperback</option>
                 <option value="hardcover">Hardcover</option>
@@ -146,14 +146,14 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Original Language</label>
               <input type="text" value={form.original_language}
                 onChange={e => setForm(prev => ({ ...prev, original_language: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">First Publication Year</label>
               <input type="number" value={form.first_publication_year || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { first_publication_year: Number(e.target.value) } : {}) }))}
                 placeholder={t('placeholder.seriesTab.eg1963')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div className="flex flex-col gap-2 pt-2">
               <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -175,12 +175,12 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
                 placeholder={t('placeholder.seriesTab.briefDescriptionOfThe')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
           </div>
           <div className="flex gap-3 mt-4">
             <button onClick={handleSubmit} disabled={isSaving}
-              className="px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
+              className="px-6 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2">
               {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
               {editSeries ? "Update Series" : "Create Series"}
             </button>
@@ -196,7 +196,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
             onChange={e => setFilterPublisher(e.target.value)}
             placeholder={t('placeholder.seriesTab.filterByPublisher')}
             aria-label={t('aria.seriesTab.filterByPublisher')}
-            className="w-full pl-9 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange text-sm" />
+            className="w-full pl-9 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose text-sm" />
         </div>
         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 self-center">{filtered.length} series</span>
       </div>
@@ -237,7 +237,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
                 </div>
               </div>
               <button onClick={() => handleEdit(s)}
-                className="ml-4 px-3 py-1 text-sm text-lsc-orange border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-lg hover:bg-lsc-orange/10 dark:bg-lsc-orange/20 flex-shrink-0">
+                className="ml-4 px-3 py-1 text-sm text-lsc-rose border border-lsc-rose/30 dark:border-lsc-rose/30 rounded-lg hover:bg-lsc-rose/10 dark:bg-lsc-rose/20 flex-shrink-0">
                 Edit
               </button>
             </div>

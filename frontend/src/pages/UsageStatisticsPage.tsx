@@ -126,7 +126,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -147,7 +147,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
             </div>
             <button
               onClick={fetchData}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -159,7 +159,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
             <div className="grid md:grid-cols-4 gap-4">
               <div>
                 <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  <Calendar className="w-4 h-4 text-lsc-orange" />
+                  <Calendar className="w-4 h-4 text-lsc-rose" />
                   Start Date
                 </label>
                 <input
@@ -171,7 +171,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               </div>
               <div>
                 <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  <Calendar className="w-4 h-4 text-lsc-orange" />
+                  <Calendar className="w-4 h-4 text-lsc-rose" />
                   End Date
                 </label>
                 <input
@@ -218,7 +218,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <button
                 onClick={() => handleExport("csv")}
                 disabled={isExporting}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 Export CSV
@@ -226,7 +226,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <button
                 onClick={() => handleExport("xlsx")}
                 disabled={isExporting}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 Export Excel
@@ -234,7 +234,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <button
                 onClick={() => handleExport("pdf")}
                 disabled={isExporting}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 <FileText className="w-4 h-4" />
                 Export PDF
@@ -258,13 +258,13 @@ export default function UsageStatisticsPage(): React.ReactElement {
                   icon={BookOpen}
                   title="Total Checkouts"
                   value={formatNumber(dashboard.circulation.total_checkouts)}
-                  color="text-lsc-orange"
+                  color="text-lsc-rose"
                 />
                 <StatCard
                   icon={Users}
                   title="Registered Patrons"
                   value={formatNumber(dashboard.patron.total_registered)}
-                  color="text-lsc-orange dark:text-lsc-orange-light"
+                  color="text-lsc-rose dark:text-lsc-rose-light"
                 />
                 <StatCard
                   icon={Activity}
@@ -283,7 +283,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               {/* Circulation Statistics */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <BookOpen className="w-5 h-5 text-lsc-orange" />
+                  <BookOpen className="w-5 h-5 text-lsc-rose" />
                   Circulation Statistics
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4">
@@ -299,7 +299,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               {/* Collection Statistics */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <Package className="w-5 h-5 text-lsc-orange" />
+                  <Package className="w-5 h-5 text-lsc-rose" />
                   Collection Statistics
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4">
@@ -314,7 +314,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               {/* Patron Statistics */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <Users className="w-5 h-5 text-lsc-orange" />
+                  <Users className="w-5 h-5 text-lsc-rose" />
                   Patron Statistics
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4">
@@ -329,7 +329,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               {/* Program Statistics */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <Activity className="w-5 h-5 text-lsc-orange" />
+                  <Activity className="w-5 h-5 text-lsc-rose" />
                   Program Statistics
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4">
@@ -344,7 +344,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               {/* Computer & Technology Usage */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <Monitor className="w-5 h-5 text-lsc-orange" />
+                  <Monitor className="w-5 h-5 text-lsc-rose" />
                   Computer & Technology Usage
                 </h2>
                 <div className="grid md:grid-cols-4 gap-4">
@@ -363,7 +363,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                    <HelpCircle className="w-5 h-5 text-lsc-orange" />
+                    <HelpCircle className="w-5 h-5 text-lsc-rose" />
                     Reference Statistics
                   </h2>
                   <div className="space-y-3">
@@ -374,7 +374,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
 
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                    <DoorOpen className="w-5 h-5 text-lsc-orange" />
+                    <DoorOpen className="w-5 h-5 text-lsc-rose" />
                     Visit Statistics
                   </h2>
                   <div className="space-y-3">
@@ -391,7 +391,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-lsc-orange" />
+                <TrendingUp className="w-5 h-5 text-lsc-rose" />
                 Month-over-Month Trends
               </h2>
               <select
@@ -430,7 +430,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
           {/* Recent Reports */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-              <BarChart3 className="w-5 h-5 text-lsc-orange" />
+              <BarChart3 className="w-5 h-5 text-lsc-rose" />
               Recent Reports
             </h2>
             {reports.length > 0 ? (
@@ -446,7 +446,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
                     {report.status === "COMPLETED" && (
                       <button
                         onClick={() => handleDownloadReport(report.id)}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-rose hover:bg-lsc-rose/10 rounded-lg transition-colors"
                       >
                         <Download className="w-4 h-4" />
                         Download

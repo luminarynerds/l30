@@ -35,7 +35,7 @@ export default function EligibilityChecker(): React.ReactElement {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-2 mb-4">
-        <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+        <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
           Check if you may qualify for free legal help
         </h3>
@@ -74,7 +74,7 @@ export default function EligibilityChecker(): React.ReactElement {
           <button
             type="submit"
             disabled={!income || mutation.isPending}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {mutation.isPending ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -115,7 +115,7 @@ export default function EligibilityChecker(): React.ReactElement {
                 {r.phone && (
                   <a
                     href={`tel:${r.phone.replace(/[^\d+]/g, '')}`}
-                    className="inline-flex items-center gap-1 text-xs text-lsc-orange dark:text-lsc-orange-light mt-1 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs text-lsc-rose dark:text-lsc-rose-light mt-1 hover:underline"
                   >
                     <Phone aria-hidden="true" className="w-3 h-3" />
                     {r.phone}

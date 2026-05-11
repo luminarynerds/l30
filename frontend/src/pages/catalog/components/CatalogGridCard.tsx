@@ -79,7 +79,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
       className={clsx(
         'block rounded-xl motion-safe:transition-all motion-safe:duration-150',
         'hover:shadow-lg motion-safe:hover:-translate-y-0.5',
-        'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+        'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
         'dark:focus:ring-offset-lsc-dark',
         shelfStatus && 'border-t-[3px]',
         shelfBorderClass,

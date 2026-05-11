@@ -70,11 +70,11 @@ export default function ExpandableGuideCard({
       : null
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose transition-colors">
       {/* Header - Always visible */}
       <div className="flex items-start gap-4">
         <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg flex-shrink-0">
-          <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
         </div>
         <div className="flex-1 min-w-0">
           <button
@@ -83,7 +83,7 @@ export default function ExpandableGuideCard({
             aria-expanded={isExpanded}
             aria-controls={`guide-panel-${guide.id}`}
           >
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2 group-hover:text-lsc-orange transition-colors">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2 group-hover:text-lsc-rose transition-colors">
               {guide.title}
             </h3>
           </button>
@@ -102,7 +102,7 @@ export default function ExpandableGuideCard({
               </span>
             )}
             {guide.reading_level && (
-              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-700 dark:text-lsc-orange-light rounded text-xs">
+              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-700 dark:text-lsc-rose-light rounded text-xs">
                 Reading level: {formatReadingLevel(guide.reading_level)}
               </span>
             )}
@@ -146,7 +146,7 @@ export default function ExpandableGuideCard({
                 href={guide.video_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium inline-flex items-center gap-1"
+                className="text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium inline-flex items-center gap-1"
               >
                 Open video in new window
                 <span>→</span>

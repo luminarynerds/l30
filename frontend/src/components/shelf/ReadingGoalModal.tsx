@@ -71,7 +71,7 @@ export default function ReadingGoalModal({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 w-full max-w-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 id="reading-goal-modal-title" className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <Target className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <Target className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
               {currentTarget ? 'Edit' : 'Set'} Reading Goal
             </h2>
             <button
@@ -99,7 +99,7 @@ export default function ReadingGoalModal({
               value={value}
               onChange={(e) => setValue(e.target.value)}
               placeholder={t('placeholder.shelf.eg24')}
-              className="w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+              className="w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
             />
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
               No pressure — you can change or remove this anytime.
@@ -112,7 +112,7 @@ export default function ReadingGoalModal({
                 className={clsx(
                   'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-colors',
                   isValid
-                    ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+                    ? 'bg-lsc-rose text-white hover:bg-lsc-rose/90'
                     : 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60 cursor-not-allowed',
                 )}
               >

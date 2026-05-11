@@ -115,14 +115,14 @@ const severityColors: Record<string, { bg: string; border: string; icon: React.R
   info: {
     bg: "bg-earth-50 dark:bg-earth-800/20",
     border: "border-lsc-border dark:border-earth-700",
-    icon: <CheckCircle className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <CheckCircle className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />,
   },
 }
 
 const priorityColors: Record<string, string> = {
   urgent: "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700",
   high: "bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 border border-orange-300 dark:border-orange-700",
-  normal: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 border border-lsc-border dark:border-earth-600",
+  normal: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-rose-light/80 border border-lsc-border dark:border-earth-600",
   low: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-earth-200 border border-lsc-border dark:border-earth-700",
 }
 
@@ -165,7 +165,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -209,7 +209,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
               <img
                 src={data.photo_url}
                 alt={displayName}
-                className="w-24 h-24 rounded-full object-cover border-2 border-lsc-orange"
+                className="w-24 h-24 rounded-full object-cover border-2 border-lsc-rose"
               />
             </div>
           )}
@@ -291,7 +291,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         {/* Current Checkouts */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="w-5 h-5 text-lsc-orange" />
+            <BookOpen className="w-5 h-5 text-lsc-rose" />
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Checkouts</h3>
           </div>
           <div className="space-y-2">
@@ -331,7 +331,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         {/* Holds Ready for Pickup */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <Heart className="w-5 h-5 text-lsc-orange" />
+            <Heart className="w-5 h-5 text-lsc-rose" />
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Holds</h3>
           </div>
           <div className="space-y-2">
@@ -383,14 +383,14 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       {data.reading_preferences.length > 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="w-5 h-5 text-lsc-orange" />
+            <BookOpen className="w-5 h-5 text-lsc-rose" />
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Reading Preferences</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {data.reading_preferences.map((pref) => (
               <span
                 key={pref.genre}
-                className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange rounded-full text-sm font-medium"
+                className="px-3 py-1 bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose rounded-full text-sm font-medium"
               >
                 {pref.genre} ({pref.count})
               </span>
@@ -402,13 +402,13 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       {/* Loyalty Status */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
-          <Trophy className="w-5 h-5 text-lsc-orange" />
+          <Trophy className="w-5 h-5 text-lsc-rose" />
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Loyalty Status</h3>
         </div>
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Level</p>
-            <p className="text-lg font-bold text-lsc-orange">{data.loyalty_status.current_level}</p>
+            <p className="text-lg font-bold text-lsc-rose">{data.loyalty_status.current_level}</p>
           </div>
           <div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">XP</p>
@@ -443,7 +443,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       {data.staff_notes.length > 0 && (
         <div className="space-y-2">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-lsc-orange" />
+            <AlertCircle className="w-5 h-5 text-lsc-rose" />
             Staff Notes
           </h3>
           {data.staff_notes.map((note, idx) => (
@@ -473,24 +473,24 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Quick Info</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-start gap-2">
-              <Mail className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
+              <Mail className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" />
               <span className="truncate text-lsc-dark dark:text-lsc-cream" title={data.email}>{data.email}</span>
             </div>
             {data.phone && (
               <div className="flex items-start gap-2">
-                <Phone className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
+                <Phone className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" />
                 <span className="text-lsc-dark dark:text-lsc-cream">{data.phone}</span>
               </div>
             )}
             {data.language_preference && (
               <div className="flex items-start gap-2">
-                <Globe className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
+                <Globe className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" />
                 <span className="text-lsc-dark dark:text-lsc-cream">{data.language_preference}</span>
               </div>
             )}
             {data.accessibility_needs && (
               <div className="flex items-start gap-2">
-                <Accessibility className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
+                <Accessibility className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" />
                 <span className="text-lsc-dark dark:text-lsc-cream">{data.accessibility_needs}</span>
               </div>
             )}

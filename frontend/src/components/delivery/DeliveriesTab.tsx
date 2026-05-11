@@ -101,7 +101,7 @@ export function DeliveriesTab({
                     {delivery.status === 'scheduled' && (
                       <button
                         onClick={() => onUpdateStatus(delivery, 'items_selected')}
-                        className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm"
+                        className="text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light text-sm"
                       >
                         Select Items
                       </button>
@@ -109,7 +109,7 @@ export function DeliveriesTab({
                     {delivery.status === 'items_selected' && (
                       <button
                         onClick={() => onUpdateStatus(delivery, 'packed')}
-                        className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm"
+                        className="text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light text-sm"
                       >
                         Pack
                       </button>

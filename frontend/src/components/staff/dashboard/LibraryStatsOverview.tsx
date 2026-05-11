@@ -111,7 +111,7 @@ const LibraryStatsOverview: React.FC = () => {
   if (isLoading && !comparison) {
     return (
       <div className="flex items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     );
   }
@@ -131,7 +131,7 @@ const LibraryStatsOverview: React.FC = () => {
         <button
           onClick={fetchData}
           disabled={isLoading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-lg transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-lg transition-colors disabled:opacity-50"
         >
           <RefreshCw
             className={`h-4 w-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`}
@@ -147,7 +147,7 @@ const LibraryStatsOverview: React.FC = () => {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Today's Checkouts
             </h3>
-            <BookOpen className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <BookOpen className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
             {comparison?.checkouts_today || 0}
@@ -180,7 +180,7 @@ const LibraryStatsOverview: React.FC = () => {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Today's Returns
             </h3>
-            <BookOpen className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <BookOpen className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
             {comparison?.returns_today || 0}
@@ -283,7 +283,7 @@ const LibraryStatsOverview: React.FC = () => {
       {trending && trending.items.length > 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <TrendingUp className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" />
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
               Trending Now (This Week)
             </h3>
@@ -292,7 +292,7 @@ const LibraryStatsOverview: React.FC = () => {
             {trending.items.slice(0, 4).map((item) => (
               <div
                 key={item.item_id}
-                className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg border border-lsc-orange/20 dark:border-lsc-orange/30"
+                className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg border border-lsc-rose/20 dark:border-lsc-rose/30"
               >
                 <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={item.title}>
                   {item.title}

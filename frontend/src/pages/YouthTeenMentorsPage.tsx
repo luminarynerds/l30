@@ -19,7 +19,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Users aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <Users aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
@@ -37,12 +37,12 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
         {/* Info Banner */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
-            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
+              <p className="text-earth-800 dark:text-lsc-rose-light text-sm mb-3">
                 Our Teen Tech Mentors program pairs you with experienced youth mentors in tech and STEM fields. Get personalized guidance, build projects together, and grow your skills!
               </p>
-              <p className="text-earth-800 dark:text-lsc-orange-light text-sm">
+              <p className="text-earth-800 dark:text-lsc-rose-light text-sm">
                 Interested in mentoring others? Apply to become a mentor and earn volunteer hours!
               </p>
             </div>
@@ -51,7 +51,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
 
         {/* Coming Soon Card */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-12 border border-lsc-border dark:border-earth-700 text-center max-w-2xl mx-auto">
-          <Info aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-4" />
+          <Info aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-rose dark:text-lsc-rose-light mb-4" />
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
             Teen Tech Mentors -- Coming Soon
           </h2>
@@ -60,7 +60,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
           </p>
           <a
             href="mailto:library@littleschittcreek.org?subject=Teen%20Tech%20Mentors%20-%20Notify%20Me"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-semibold transition-colors"
           >
             <Mail aria-hidden="true" className="w-5 h-5" />
             Get notified when we launch

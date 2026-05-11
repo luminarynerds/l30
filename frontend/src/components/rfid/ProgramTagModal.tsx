@@ -47,7 +47,7 @@ export function ProgramTagModal({ form, onChange, readers, onSubmit, onClose }: 
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffRFID.placeABlankRfidTag')}</p>
           <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
             <button type="button" onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream rounded-xl font-medium">Cancel</button>
-            <button type="submit" disabled={!form.item_barcode || !form.reader_id} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 text-white rounded-xl font-medium flex items-center gap-2"><Tag className="w-4 h-4" />Program Tag</button>
+            <button type="submit" disabled={!form.item_barcode || !form.reader_id} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-300 text-white rounded-xl font-medium flex items-center gap-2"><Tag className="w-4 h-4" />Program Tag</button>
           </div>
         </form>
       </div>

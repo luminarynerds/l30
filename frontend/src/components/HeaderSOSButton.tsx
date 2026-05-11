@@ -146,7 +146,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
       <button
         ref={buttonRef}
         onClick={handleToggleMenu}
-        className="relative flex items-center justify-center w-9 h-9 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+        className="relative flex items-center justify-center w-9 h-9 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
         aria-expanded={state === 'menu'}
         aria-haspopup="true"
         aria-label={t('aria.discretePanicButton.help')}

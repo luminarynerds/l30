@@ -123,7 +123,7 @@ export default function CatalogImageUpload({
                 loading="lazy"
               />
               {img.is_primary && (
-                <span className="absolute top-1 left-1 bg-lsc-orange text-white text-xs px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+                <span className="absolute top-1 left-1 bg-lsc-rose text-white text-xs px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
                   <Star className="w-3 h-3" aria-hidden="true" />
                   Primary
                 </span>
@@ -133,7 +133,7 @@ export default function CatalogImageUpload({
                   <button
                     type="button"
                     onClick={() => handleSetPrimary(img.id)}
-                    className="p-1.5 bg-lsc-white/90 rounded-full text-lsc-orange hover:bg-lsc-white transition-colors"
+                    className="p-1.5 bg-lsc-white/90 rounded-full text-lsc-rose hover:bg-lsc-white transition-colors"
                     title="Set as primary"
                     aria-label={t('aria.catalog.setAsPrimaryImage')}
                   >
@@ -164,7 +164,7 @@ export default function CatalogImageUpload({
       <div
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
-        className="border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-xl p-4 text-center hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors cursor-pointer"
+        className="border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-xl p-4 text-center hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors cursor-pointer"
         onClick={() => fileInputRef.current?.click()}
         role="button"
         tabIndex={0}

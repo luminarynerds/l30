@@ -209,11 +209,11 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
 
       // Interaction helpers
       getButtonClass: (variant: 'primary' | 'secondary' | 'danger') => {
-        const base = 'px-4 py-2 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2'
+        const base = 'px-4 py-2 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2'
         const motion = reduceMotion ? '' : 'transition-all duration-200 hover:shadow-lg active:scale-95'
 
         const variants = {
-          primary: 'bg-lsc-orange text-white hover:bg-lsc-orange/90',
+          primary: 'bg-lsc-rose text-white hover:bg-lsc-rose/90',
           secondary: 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80',
           danger: 'bg-red-600 text-white hover:bg-red-700'
         }
@@ -232,7 +232,7 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
 
       getInputClass: () => {
         const base = 'px-4 py-2 rounded-xl border bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'
-        const focus = 'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+        const focus = 'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent'
         const border = simplifiedView ? 'border-2 border-lsc-border dark:border-earth-700' : 'border border-lsc-border dark:border-earth-700'
 
         return `${base} ${focus} ${border}`

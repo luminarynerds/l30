@@ -74,7 +74,7 @@ const statusLabels: Record<string, string> = {
 const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-  seconded: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+  seconded: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
   called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
@@ -343,7 +343,7 @@ export default function BoardMotionsPage() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <Gavel className="h-8 w-8 text-lsc-orange" />
+          <Gavel className="h-8 w-8 text-lsc-rose" />
           <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">Board Motions</h1>
         </div>
       </div>
@@ -403,7 +403,7 @@ export default function BoardMotionsPage() {
                     aria-label={t('aria.boardMotions.searchMotions')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   />
                 </div>
               </div>
@@ -415,7 +415,7 @@ export default function BoardMotionsPage() {
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
                   aria-label="Filter by status"
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 >
                   <option value="all">All Statuses</option>
                   {Object.entries(statusLabels).map(([value, label]) => (
@@ -431,7 +431,7 @@ export default function BoardMotionsPage() {
                 value={meetingFilter}
                 onChange={(e) => setMeetingFilter(e.target.value)}
                 aria-label="Filter by meeting"
-                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="all">All Meetings</option>
                 {meetings.map((meeting) => (
@@ -446,7 +446,7 @@ export default function BoardMotionsPage() {
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 aria-label="Filter by motion type"
-                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="all">All Types</option>
                 {Object.entries(motionTypeLabels).map(([value, label]) => (
@@ -461,7 +461,7 @@ export default function BoardMotionsPage() {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as "date" | "status" | "meeting")}
                 aria-label="Sort motions"
-                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="date">Sort by Date</option>
                 <option value="status">Sort by Status</option>
@@ -539,7 +539,7 @@ export default function BoardMotionsPage() {
                           <button
                             onClick={(e) => toggleMotionExpanded(motion.id, e)}
                             aria-expanded={expandedMotions.has(motion.id)}
-                            className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline mt-1 mb-2"
+                            className="text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline mt-1 mb-2"
                           >
                             {expandedMotions.has(motion.id) ? "Show less" : "Show more"}
                           </button>

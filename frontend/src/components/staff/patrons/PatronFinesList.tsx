@@ -23,7 +23,7 @@ function fineStatusBadgeClass(status: string): string {
     case 'partial':
       return 'bg-yellow-100 dark:bg-yellow-950 text-yellow-800 dark:text-yellow-200'
     case 'waived':
-      return 'bg-earth-100 dark:bg-earth-900 text-earth-800 dark:text-lsc-orange-light/80'
+      return 'bg-earth-100 dark:bg-earth-900 text-earth-800 dark:text-lsc-rose-light/80'
     case 'unpaid':
       return 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-200'
     default:
@@ -98,7 +98,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
   if (fines.length === 0) {
     return (
       <div className="text-center py-8">
-        <DollarSign className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-orange-light mx-auto mb-3 opacity-50" />
+        <DollarSign className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-rose-light mx-auto mb-3 opacity-50" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.patronFinesList.noFinesOnRecord')}</p>
       </div>
     )
@@ -146,7 +146,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
               </div>
               <div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Balance</p>
-                <p className={`font-semibold ${balance > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-green-600 dark:text-green-400'}`}>
+                <p className={`font-semibold ${balance > 0 ? 'text-lsc-rose dark:text-lsc-rose-light' : 'text-green-600 dark:text-green-400'}`}>
                   ${balance.toFixed(2)}
                 </p>
               </div>
@@ -157,7 +157,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
                 {isPayable && (
                   <button
                     onClick={() => onPayClick(fine.id, balance)}
-                    className="flex-1 px-3 py-2 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors font-medium"
+                    className="flex-1 px-3 py-2 text-sm bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors font-medium"
                   >
                     Pay ${balance.toFixed(2)}
                   </button>

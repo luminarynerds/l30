@@ -17,7 +17,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Back link */}
-      <Link to="/ebooks" className="inline-flex items-center gap-1.5 text-sm text-earth-600 dark:text-lsc-cream/50 hover:text-lsc-orange mb-6 transition-colors">
+      <Link to="/ebooks" className="inline-flex items-center gap-1.5 text-sm text-earth-600 dark:text-lsc-cream/50 hover:text-lsc-rose mb-6 transition-colors">
         <ArrowLeft className="w-4 h-4" />
         Back to Digital Library
       </Link>
@@ -35,7 +35,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+          <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
         </div>
       )}
 
@@ -54,8 +54,8 @@ export default function EbookCollectionsPage(): React.ReactElement {
               )}
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 rounded-xl bg-gradient-to-br from-lsc-orange/20 to-lsc-orange/5">
-                  <Library className="w-5 h-5 text-lsc-orange" />
+                <div className="p-2 rounded-xl bg-gradient-to-br from-lsc-rose/20 to-lsc-rose/5">
+                  <Library className="w-5 h-5 text-lsc-rose" />
                 </div>
                 <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                   {collection.title}
@@ -75,7 +75,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
           <BookOpen className="w-12 h-12 text-earth-300 dark:text-lsc-cream/10 mx-auto mb-4" />
           <h3 className="font-serif text-lg text-lsc-dark dark:text-lsc-cream/80 mb-1">No collections yet</h3>
           <p className="text-earth-600 dark:text-lsc-cream/40 mb-6">Curated collections are coming soon.</p>
-          <Link to="/ebooks" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90 transition-colors">
+          <Link to="/ebooks" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 transition-colors">
             Browse All eBooks
           </Link>
         </div>

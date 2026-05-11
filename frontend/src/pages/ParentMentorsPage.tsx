@@ -115,8 +115,8 @@ export default function ParentMentorsPage(): React.ReactElement {
                 className="p-6 rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700/30"
               >
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
-                    <step.icon className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                  <div className="w-10 h-10 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center">
+                    <step.icon className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                   </div>
                   <span className="font-mono text-xs tracking-wider text-earth-600 uppercase">
                     Step {i + 1}
@@ -144,7 +144,7 @@ export default function ParentMentorsPage(): React.ReactElement {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/parent-mentors/request"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold shadow-md hover:shadow-lg transition-all min-h-[48px]"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold shadow-md hover:shadow-lg transition-all min-h-[48px]"
             >
               <Heart className="w-5 h-5" aria-hidden="true" />
               I Need a Mentor

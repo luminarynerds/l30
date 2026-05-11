@@ -177,7 +177,7 @@ export default function LocImport({
                       searchType === type.value ? 'bg-lsc-cream dark:bg-lsc-brown' : ''
                     }`}
                   >
-                    <type.icon className="w-4 h-4 text-lsc-orange" />
+                    <type.icon className="w-4 h-4 text-lsc-rose" />
                     <span className="text-lsc-dark dark:text-lsc-cream">{type.label}</span>
                   </button>
                 ))}
@@ -191,14 +191,14 @@ export default function LocImport({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search by ${currentSearchType.label.toLowerCase()}...`}
-            className="flex-1 px-4 py-2 border border-l-0 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            className="flex-1 px-4 py-2 border border-l-0 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
           />
 
           {/* Search Button */}
           <button
             type="submit"
             disabled={loading || !query.trim()}
-            className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 disabled:cursor-not-allowed text-white rounded-r-lg font-medium flex items-center gap-2 transition-colors"
+            className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 disabled:cursor-not-allowed text-white rounded-r-lg font-medium flex items-center gap-2 transition-colors"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -217,7 +217,7 @@ export default function LocImport({
               type="checkbox"
               checked={importOptions.createWork}
               onChange={(e) => setImportOptions((prev) => ({ ...prev, createWork: e.target.checked }))}
-              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
             />
             <span className="text-lsc-dark dark:text-lsc-cream">{t('linkedData.work')}</span>
           </label>
@@ -226,7 +226,7 @@ export default function LocImport({
               type="checkbox"
               checked={importOptions.createInstance}
               onChange={(e) => setImportOptions((prev) => ({ ...prev, createInstance: e.target.checked }))}
-              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
             />
             <span className="text-lsc-dark dark:text-lsc-cream">{t('linkedData.instance')}</span>
           </label>
@@ -235,7 +235,7 @@ export default function LocImport({
               type="checkbox"
               checked={importOptions.linkAuthorities}
               onChange={(e) => setImportOptions((prev) => ({ ...prev, linkAuthorities: e.target.checked }))}
-              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
             />
             <span className="text-lsc-dark dark:text-lsc-cream">{t('linkedData.linkAuthorities')}</span>
           </label>
@@ -305,7 +305,7 @@ export default function LocImport({
                       href={result.uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 mt-2 text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                      className="inline-flex items-center gap-1 mt-2 text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline"
                     >
                       {result.uri}
                       <ExternalLink className="w-3 h-3" />
@@ -319,7 +319,7 @@ export default function LocImport({
                     className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors flex-shrink-0 ${
                       imported.has(result.uri)
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
-                        : 'bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white'
+                        : 'bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white'
                     }`}
                   >
                     {importing === result.uri ? (

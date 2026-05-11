@@ -127,7 +127,7 @@ export default function FinancialReportsPage(): React.ReactElement {
       <AdminShell title="Financial Reports">
         <div className="text-center py-12">
           <p className="text-earth-600 dark:text-earth-400">Unable to load financial data. Please try again later.</p>
-          <button onClick={loadFinancialData} className="mt-4 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90">
+          <button onClick={loadFinancialData} className="mt-4 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90">
             Retry
           </button>
         </div>
@@ -137,7 +137,7 @@ export default function FinancialReportsPage(): React.ReactElement {
 
   return (
     <AdminShell title="Financial Reports" subtitle={t('financialReports.revenueExpensesAndFundManagement')} loading={isLoading} actions={
-      <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
+      <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors">
         <Download className="w-5 h-5" />
         Export CSV
       </button>
@@ -163,13 +163,13 @@ export default function FinancialReportsPage(): React.ReactElement {
           </div>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-lsc-orange">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-lsc-rose">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium">Net Balance</p>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${(totalRevenue - totalExpenses).toLocaleString()}</p>
             </div>
-            <DollarSign className="w-12 h-12 text-lsc-orange opacity-20" />
+            <DollarSign className="w-12 h-12 text-lsc-rose opacity-20" />
           </div>
         </div>
       </div>
@@ -208,10 +208,10 @@ export default function FinancialReportsPage(): React.ReactElement {
               <div key={fund.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{fund.name}</h3>
-                  <span className="text-sm font-semibold text-lsc-orange">${fund.balance.toLocaleString()}</span>
+                  <span className="text-sm font-semibold text-lsc-rose">${fund.balance.toLocaleString()}</span>
                 </div>
                 <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
-                  <div className="bg-lsc-orange rounded-full h-2" style={{ width: `${Math.min((fund.balance / fund.budget) * 100, 100)}%` }} />
+                  <div className="bg-lsc-rose rounded-full h-2" style={{ width: `${Math.min((fund.balance / fund.budget) * 100, 100)}%` }} />
                 </div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Budget: ${fund.budget.toLocaleString()}</p>
               </div>

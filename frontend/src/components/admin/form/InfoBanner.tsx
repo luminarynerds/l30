@@ -11,7 +11,7 @@ const TONE_STYLES: Record<BannerTone, { wrap: string; icon: React.ElementType; i
   info: {
     wrap: 'bg-earth-50 dark:bg-earth-900/20 border-lsc-border dark:border-earth-800 text-earth-800 dark:text-earth-200',
     icon: Info,
-    iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+    iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
   },
   warning: {
     wrap: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200',

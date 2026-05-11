@@ -105,7 +105,7 @@ function ProgressRing({ progress, size = 60, strokeWidth = 6 }: { progress: numb
   return (
     <svg width={size} height={size} className="transform -rotate-90">
       <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeWidth={strokeWidth} className="text-lsc-border dark:text-lsc-cream/70" />
-      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" className="text-lsc-orange transition-all duration-500" />
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" className="text-lsc-rose transition-all duration-500" />
     </svg>
   )
 }
@@ -113,7 +113,7 @@ function ProgressRing({ progress, size = 60, strokeWidth = 6 }: { progress: numb
 function BadgeCard({ badge }: { badge: Achievement }) {
   return (
     <div className={`relative p-3 rounded-xl border-2 transition-all ${badge.earned ? "bg-gradient-to-br from-amber-50 to-amber-100 dark:from-lsc-dark/30 dark:to-lsc-dark/30 border-lsc-border dark:border-earth-700" : "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700 opacity-60"}`}>
-      <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 ${badge.earned ? "bg-lsc-cream dark:bg-lsc-orange-light text-lsc-orange dark:text-lsc-orange-light/50" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"}`}>
+      <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 ${badge.earned ? "bg-lsc-cream dark:bg-lsc-rose-light text-lsc-rose dark:text-lsc-rose-light/50" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"}`}>
         {ICON_MAP[badge.icon] || <Star className="w-6 h-6" />}
       </div>
       <p className={`text-xs font-medium text-center ${badge.earned ? "text-lsc-dark dark:text-lsc-cream" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`}>{badge.name}</p>
@@ -154,7 +154,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
         {!exportData ? (
           <div className="p-6">
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2"><Download className="w-5 h-5 text-lsc-orange" />Export Reading Report</h2>
+            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2"><Download className="w-5 h-5 text-lsc-rose" />Export Reading Report</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('readToReduce.generateAReportToShow')}</p>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -166,14 +166,14 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
             </div>
             <div className="flex justify-end gap-2 mt-6">
               <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-xl transition-colors">Cancel</button>
-              <button onClick={handleExport} disabled={isExporting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl transition-colors flex items-center gap-2">{isExporting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}Generate Report</button>
+              <button onClick={handleExport} disabled={isExporting} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose text-white rounded-xl transition-colors flex items-center gap-2">{isExporting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}Generate Report</button>
             </div>
           </div>
         ) : (
           <div className="print:p-0">
             <div className="p-6 print:p-8" id="reading-report">
               <div className="text-center mb-6 print:mb-8">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/30 rounded-full mb-2 print:bg-transparent"><Book className="w-5 h-5 text-lsc-orange" /><span className="font-medium text-lsc-orange dark:text-lsc-cream/70">{branding.library_short_name}</span></div>
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/30 rounded-full mb-2 print:bg-transparent"><Book className="w-5 h-5 text-lsc-rose" /><span className="font-medium text-lsc-rose dark:text-lsc-cream/70">{branding.library_short_name}</span></div>
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Reading Progress Report</h1>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-4 mb-6 print:border print:border-lsc-border">
@@ -185,19 +185,19 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-4 mb-6">
-                <div className="text-center p-4 bg-lsc-cream dark:bg-earth-800/20 rounded-xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.total_minutes}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Minutes Read</p></div>
-                <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.total_sessions}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Sessions</p></div>
-                <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.books_read?.length || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books</p></div>
+                <div className="text-center p-4 bg-lsc-cream dark:bg-earth-800/20 rounded-xl"><p className="text-3xl font-bold text-lsc-rose">{exportData.total_minutes}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Minutes Read</p></div>
+                <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl"><p className="text-3xl font-bold text-lsc-rose">{exportData.total_sessions}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Sessions</p></div>
+                <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl"><p className="text-3xl font-bold text-lsc-rose">{exportData.books_read?.length || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books</p></div>
               </div>
-              {exportData.badges_earned && exportData.badges_earned.length > 0 && <div className="mb-6"><h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-orange rounded-full text-sm">{b.name}</span>)}</div></div>}
+              {exportData.badges_earned && exportData.badges_earned.length > 0 && <div className="mb-6"><h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-rose rounded-full text-sm">{b.name}</span>)}</div></div>}
               <div className="flex items-center justify-between border-t border-lsc-border dark:border-earth-700 pt-4">
-                <div><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Verification Code</p><p className="font-mono font-bold text-lsc-orange">{exportData.verification_code}</p></div>
+                <div><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Verification Code</p><p className="font-mono font-bold text-lsc-rose">{exportData.verification_code}</p></div>
                 <div className="text-right"><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Scan to verify</p><div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70"><QrCode className="w-4 h-4" /><span className="text-xs">{branding.domain.replace('https://', '')}/reading/verify/{exportData.verification_code}</span></div></div>
               </div>
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2 print:hidden">
               <button onClick={() => setExportData(null)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-xl transition-colors">Back</button>
-              <button onClick={() => window.print()} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors flex items-center gap-2"><Printer className="w-4 h-4" />Print Report</button>
+              <button onClick={() => window.print()} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl transition-colors flex items-center gap-2"><Printer className="w-4 h-4" />Print Report</button>
             </div>
           </div>
         )}
@@ -290,19 +290,19 @@ export default function ReadToReducePage(): React.ReactElement {
     switch (status) {
       case "approved": return <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-xs font-medium"><CheckCircle className="w-3 h-3" /> Approved!</span>
       case "rejected": return <span className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-full text-xs font-medium"><XCircle className="w-3 h-3" /> Not Approved</span>
-      default: return <span className="inline-flex items-center gap-1 px-2 py-1 bg-lsc-cream text-lsc-orange rounded-full text-xs font-medium"><Clock className="w-3 h-3" /> Waiting</span>
+      default: return <span className="inline-flex items-center gap-1 px-2 py-1 bg-lsc-cream text-lsc-rose rounded-full text-xs font-medium"><Clock className="w-3 h-3" /> Waiting</span>
     }
   }
 
-  if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
   if (!isAuthenticated) return <div className="text-center py-12"><p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('readToReduce.pleaseLogInToUse')}</p></div>
   if (balance && balance.minutes_owed === 0) return (
     <div className="max-w-2xl mx-auto py-8 px-4">
       <div className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-sage-900/20 dark:to-earth-800 rounded-xl p-8 text-center shadow-lg border border-earth-100 dark:border-lsc-dark">
-        <div className="w-20 h-20 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" /></div>
+        <div className="w-20 h-20 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy className="w-10 h-10 text-lsc-rose dark:text-lsc-rose-light" /></div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('readToReduce.youReAllCaughtUp')}</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('readToReduce.youDonTHaveAny')}</p>
-        {achievements.filter(a => a.earned).length > 0 && <div className="mt-6"><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Your Badges</p><div className="flex justify-center gap-2">{achievements.filter(a => a.earned).map(badge => <div key={badge.slug} className="w-10 h-10 bg-lsc-cream rounded-full flex items-center justify-center text-lsc-orange">{ICON_MAP[badge.icon] || <Star className="w-5 h-5" />}</div>)}</div></div>}
+        {achievements.filter(a => a.earned).length > 0 && <div className="mt-6"><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Your Badges</p><div className="flex justify-center gap-2">{achievements.filter(a => a.earned).map(badge => <div key={badge.slug} className="w-10 h-10 bg-lsc-cream rounded-full flex items-center justify-center text-lsc-rose">{ICON_MAP[badge.icon] || <Star className="w-5 h-5" />}</div>)}</div></div>}
       </div>
     </div>
   )
@@ -310,7 +310,7 @@ export default function ReadToReducePage(): React.ReactElement {
   return (
     <div className="max-w-4xl mx-auto py-6 px-4 space-y-6">
       <div className="text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full mb-4"><Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="font-medium text-lsc-orange dark:text-lsc-orange-light">Read to Reduce</span></div>
+        <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full mb-4"><Sparkles className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" /><span className="font-medium text-lsc-rose dark:text-lsc-rose-light">Read to Reduce</span></div>
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('readToReduce.turnReadingTimeIntoFree')}</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xl mx-auto">{t('readToReduce.logYourReadingToClear')}</p>
       </div>
@@ -321,44 +321,44 @@ export default function ReadToReducePage(): React.ReactElement {
             <div className="flex items-center justify-center gap-1 mb-1"><Flame className="w-5 h-5 text-orange-500" /><span className="text-2xl font-bold text-orange-600">{stats.streak}</span></div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Day Streak</p>
           </div>
-          <div className="bg-gradient-to-br from-purple-50 to-lsc-orange/10 dark:from-purple-900/20 dark:to-lsc-orange/20 rounded-xl p-4 text-center border border-purple-100 dark:border-purple-800">
+          <div className="bg-gradient-to-br from-purple-50 to-lsc-rose/10 dark:from-purple-900/20 dark:to-lsc-rose/20 rounded-xl p-4 text-center border border-purple-100 dark:border-purple-800">
             <div className="flex items-center justify-center gap-2 mb-1"><div className="relative"><ProgressRing progress={((100 - stats.xp_to_next_level) / 100) * 100} size={40} strokeWidth={4} /><span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-purple-600">{stats.level}</span></div></div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Level ({stats.xp} XP)</p>
           </div>
           <div className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800/20 dark:to-sage-900/20 rounded-xl p-4 text-center border border-earth-100 dark:border-earth-700">
-            <span className="text-2xl font-bold text-lsc-orange">{balance?.balance || 0}</span>
+            <span className="text-2xl font-bold text-lsc-rose">{balance?.balance || 0}</span>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes to Go</p>
           </div>
           <div className="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-lsc-dark/20 dark:to-yellow-900/20 rounded-xl p-4 text-center border border-earth-100 dark:border-earth-800">
-            <span className="text-2xl font-bold text-lsc-orange">{achievements.filter(a => a.earned).length}/{achievements.length}</span>
+            <span className="text-2xl font-bold text-lsc-rose">{achievements.filter(a => a.earned).length}/{achievements.length}</span>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Badges Earned</p>
           </div>
         </div>
       )}
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
-        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Trophy className="w-5 h-5 text-lsc-orange" />Your Badges</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Trophy className="w-5 h-5 text-lsc-rose" />Your Badges</h2>
         <div className="grid grid-cols-5 gap-3">{achievements.map(badge => <BadgeCard key={badge.slug} badge={badge} />)}</div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
-          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Book className="w-5 h-5 text-lsc-orange" />Log Your Reading</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Book className="w-5 h-5 text-lsc-rose" />Log Your Reading</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">{t('readToReduce.howManyMinutesDidYou')}</label>
-              <div className="flex items-center gap-3"><input type="range" min={5} max={120} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-lsc-orange" /><span className="w-16 text-center text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{minutes} min</span></div>
+              <div className="flex items-center gap-3"><input type="range" min={5} max={120} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-lsc-rose" /><span className="w-16 text-center text-lg font-bold text-lsc-rose dark:text-lsc-rose-light">{minutes} min</span></div>
             </div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What book?</label><input type="text" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} placeholder={t('placeholder.readToReduce.egHarryPotter')} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500" /></div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">When?</label><input type="date" value={readingDate} onChange={(e) => setReadingDate(e.target.value)} max={new Date().toISOString().split("T")[0]} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What happened? (optional)</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('placeholder.readToReduce.favoritePart')} rows={2} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none" /></div>
-            <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-border text-white disabled:text-lsc-dark/70 dark:text-lsc-cream/50 font-medium rounded-xl flex items-center justify-center gap-2 transition-colors">{isSubmitting ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Send className="w-5 h-5" />}Log Reading</button>
+            <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 bg-lsc-rose hover:bg-lsc-rose disabled:bg-lsc-border text-white disabled:text-lsc-dark/70 dark:text-lsc-cream/50 font-medium rounded-xl flex items-center justify-center gap-2 transition-colors">{isSubmitting ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Send className="w-5 h-5" />}Log Reading</button>
           </form>
         </div>
 
         <div className="space-y-6">
           {community && (
-            <div className="bg-gradient-to-br from-lsc-orange to-lsc-orange dark:from-lsc-orange dark:to-earth-700 rounded-xl p-6 text-white shadow-lg">
+            <div className="bg-gradient-to-br from-lsc-rose to-lsc-rose dark:from-lsc-rose dark:to-earth-700 rounded-xl p-6 text-white shadow-lg">
               <div className="flex items-center gap-2 mb-3"><Users className="w-5 h-5" /><h3 className="font-serif font-semibold">Reading Together</h3></div>
               <p className="text-3xl font-bold mb-1">{community.total_minutes.toLocaleString()} minutes</p>
               <p className="text-lsc-border text-sm">read by our library community</p>
@@ -368,8 +368,8 @@ export default function ReadToReducePage(): React.ReactElement {
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Star className="w-5 h-5 text-lsc-orange" />Recent Activity</h2>
-              <button onClick={() => setShowExport(true)} className="text-sm text-lsc-orange hover:text-lsc-orange flex items-center gap-1"><Download className="w-4 h-4" />Export</button>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Star className="w-5 h-5 text-lsc-rose" />Recent Activity</h2>
+              <button onClick={() => setShowExport(true)} className="text-sm text-lsc-rose hover:text-lsc-rose flex items-center gap-1"><Download className="w-4 h-4" />Export</button>
             </div>
             {logs.length > 0 ? (
               <div className="space-y-3 max-h-[300px] overflow-y-auto">

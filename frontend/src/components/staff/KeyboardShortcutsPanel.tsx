@@ -100,7 +100,7 @@ export default function KeyboardShortcutsPanel({
             <input
               autoFocus
               readOnly
-              className="w-28 px-2 py-1 text-xs font-mono text-center bg-lsc-orange/10 dark:bg-lsc-orange/20 border-2 border-lsc-orange rounded animate-pulse focus:outline-none"
+              className="w-28 px-2 py-1 text-xs font-mono text-center bg-lsc-rose/10 dark:bg-lsc-rose/20 border-2 border-lsc-rose rounded animate-pulse focus:outline-none"
               placeholder="Press key..."
               onKeyDown={(e) => handleKeyCapture(e, action)}
               onBlur={() => setEditingAction(null)}
@@ -112,7 +112,7 @@ export default function KeyboardShortcutsPanel({
               </kbd>
               <button
                 onClick={() => { setEditingAction(action); setConflict(null) }}
-                className="px-2 py-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 rounded transition-colors"
+                className="px-2 py-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 rounded transition-colors"
               >
                 Edit
               </button>
@@ -133,7 +133,7 @@ export default function KeyboardShortcutsPanel({
         !isDefault ? (
           <button
             onClick={() => { onResetToDefaults(); setConflict(null) }}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors ml-auto"
+            className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors ml-auto"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Reset to Defaults
@@ -159,7 +159,7 @@ export default function KeyboardShortcutsPanel({
         {/* Navigation (fixed) */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Navigation className="w-4 h-4 text-earth-600 dark:text-lsc-orange-light" aria-hidden="true" />
+            <Navigation className="w-4 h-4 text-earth-600 dark:text-lsc-rose-light" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
               Navigation
             </h3>
@@ -205,7 +205,7 @@ export default function KeyboardShortcutsPanel({
 
         {/* Tip */}
         <div className="p-4 bg-earth-50 dark:bg-earth-800/20 rounded-xl border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
+          <p className="text-sm text-earth-800 dark:text-lsc-rose-light/80">
             <strong>Tip:</strong> Shortcuts only work when not typing in an input field.
             Press <kbd className="px-1.5 py-0.5 mx-0.5 text-xs font-mono bg-earth-100 dark:bg-earth-800 rounded">Escape</kbd> to
             unfocus inputs and enable shortcuts.

@@ -26,7 +26,7 @@ export function PresetSelector({ currentPreset, onSelect }: PresetSelectorProps)
   const { t } = useTranslation()
 
   return (
-    <div className="bg-gradient-to-r from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10 rounded-xl p-6">
+    <div className="bg-gradient-to-r from-lsc-rose/5 to-sage/5 dark:from-lsc-rose/10 dark:to-sage/10 rounded-xl p-6">
       <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
         Quick Setup
       </h3>
@@ -41,8 +41,8 @@ export function PresetSelector({ currentPreset, onSelect }: PresetSelectorProps)
             className={`
               flex items-start gap-3 p-4 rounded-xl border-2 transition-all text-left
               ${currentPreset === preset.id
-                ? 'border-lsc-orange bg-lsc-orange/10 dark:bg-lsc-orange/20'
-                : 'border-sage/20 dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                ? 'border-lsc-rose bg-lsc-rose/10 dark:bg-lsc-rose/20'
+                : 'border-sage/20 dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50'
               }
             `}
             aria-pressed={currentPreset === preset.id}
@@ -50,7 +50,7 @@ export function PresetSelector({ currentPreset, onSelect }: PresetSelectorProps)
             <div className={`
               flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center
               ${currentPreset === preset.id
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-lsc-rose text-white'
                 : 'bg-cream dark:bg-lsc-dark text-lsc-dark/70 dark:text-lsc-cream/70'
               }
             `}>
@@ -62,7 +62,7 @@ export function PresetSelector({ currentPreset, onSelect }: PresetSelectorProps)
                   {preset.name}
                 </span>
                 {currentPreset === preset.id && (
-                  <Check className="w-4 h-4 text-lsc-orange" aria-label={t('aria.account.currentlyActive')} />
+                  <Check className="w-4 h-4 text-lsc-rose" aria-label={t('aria.account.currentlyActive')} />
                 )}
               </div>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">

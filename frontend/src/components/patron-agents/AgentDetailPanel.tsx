@@ -78,7 +78,7 @@ export default function AgentDetailPanel({ agents, zone, onStartChat }: AgentDet
 
             <button
               onClick={() => onStartChat(agent)}
-              className="w-full py-3 rounded-xl font-semibold text-white transition-all bg-lsc-orange hover:bg-lsc-orange/90 active:scale-[0.98] flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl font-semibold text-white transition-all bg-lsc-rose hover:bg-lsc-rose/90 active:scale-[0.98] flex items-center justify-center gap-2"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
               Chat with {agent.name}

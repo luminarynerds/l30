@@ -23,7 +23,7 @@ export function SettingsToggle({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-5 h-5 rounded mt-1 flex-shrink-0 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+        className="w-5 h-5 rounded mt-1 flex-shrink-0 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
       />
       <div className="flex-1">
         <span className="text-lsc-dark dark:text-lsc-cream block">

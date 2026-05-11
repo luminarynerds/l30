@@ -84,7 +84,7 @@ export function CascadeCard({ cascade, onSelect, onExecute, onAddContact }: Prop
             e.stopPropagation()
             onAddContact(cascade)
           }}
-          className="flex-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-semibold flex items-center justify-center gap-2 text-sm"
+          className="flex-1 px-3 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-semibold flex items-center justify-center gap-2 text-sm"
         >
           <Plus className="w-4 h-4" />
           Add Contact

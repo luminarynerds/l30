@@ -199,7 +199,7 @@ export function OrganizationFeaturesSection({ onBack }: OrganizationFeaturesSect
 
           <div className="flex gap-3">
             <button onClick={handleSave} disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 font-semibold">
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 font-semibold">
               <Save className="h-4 w-4" /> {saving ? 'Saving...' : 'Save Features'}
             </button>
             <button onClick={() => void refresh()} disabled={saving}

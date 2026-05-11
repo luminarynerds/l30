@@ -68,7 +68,7 @@ export default function ParentResourcesPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -97,14 +97,14 @@ export default function ParentResourcesPage() {
         <div className="flex items-center justify-center gap-3 print:hidden">
           <button
             onClick={expandAll}
-            className="text-sm text-lsc-orange hover:text-lsc-orange/80 transition-colors"
+            className="text-sm text-lsc-rose hover:text-lsc-rose/80 transition-colors"
           >
             {t('Expand All')}
           </button>
           <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
           <button
             onClick={() => setExpandedSections(new Set())}
-            className="text-sm text-lsc-orange hover:text-lsc-orange/80 transition-colors"
+            className="text-sm text-lsc-rose hover:text-lsc-rose/80 transition-colors"
           >
             {t('Collapse All')}
           </button>
@@ -141,7 +141,7 @@ export default function ParentResourcesPage() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-lsc-cream dark:bg-earth-700/50 rounded-lg print:bg-transparent">
-                      {SECTION_ICONS[section.icon ?? ''] ?? <BookOpen className="w-5 h-5 text-lsc-orange" />}
+                      {SECTION_ICONS[section.icon ?? ''] ?? <BookOpen className="w-5 h-5 text-lsc-rose" />}
                     </div>
                     <div>
                       <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -185,7 +185,7 @@ export default function ParentResourcesPage() {
                               {item.phone && (
                                 <a
                                   href={`tel:${item.phone}`}
-                                  className="flex items-center gap-1 hover:text-lsc-orange transition-colors"
+                                  className="flex items-center gap-1 hover:text-lsc-rose transition-colors"
                                 >
                                   <Phone className="w-3.5 h-3.5" />
                                   {item.phone}
@@ -202,7 +202,7 @@ export default function ParentResourcesPage() {
                                   href={item.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex items-center gap-1 hover:text-lsc-orange transition-colors"
+                                  className="flex items-center gap-1 hover:text-lsc-rose transition-colors"
                                 >
                                   <ExternalLink className="w-3.5 h-3.5" />
                                   {t('Website')}

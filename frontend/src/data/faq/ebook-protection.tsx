@@ -29,7 +29,7 @@ export const ebookProtectionCategory: FAQCategory = {
             <li><strong>Privacy-respecting</strong> — no tracking or phoning home</li>
             <li><strong>Library-built</strong> — designed by libraries, for libraries</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
             <strong>Note:</strong> Open access books (Project Gutenberg, public domain) have <strong>no protection</strong> at all — they're free to download and keep forever. LCP only applies to indie author works where the author has opted in.
           </p>
         </div>
@@ -93,13 +93,13 @@ export const ebookProtectionCategory: FAQCategory = {
           <div className="grid gap-2 text-sm mt-2">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Website:</strong>{' '}
-              <a href="https://www.edrlab.org/readium-lcp/" className="text-lsc-orange hover:underline" target="_blank" rel="noopener noreferrer">
+              <a href="https://www.edrlab.org/readium-lcp/" className="text-lsc-rose hover:underline" target="_blank" rel="noopener noreferrer">
                 edrlab.org/readium-lcp
               </a>
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Email:</strong>{' '}
-              <a href="mailto:contact@edrlab.org" className="text-lsc-orange hover:underline">
+              <a href="mailto:contact@edrlab.org" className="text-lsc-rose hover:underline">
                 contact@edrlab.org
               </a>
             </div>
@@ -114,7 +114,7 @@ export const ebookProtectionCategory: FAQCategory = {
             <li><strong>Certificate issued</strong> — EDRLab provides your production certificate and private key</li>
             <li><strong>Install</strong> — replace the test certs on your LCP server</li>
           </ol>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
             <strong>Cost:</strong> EDRLab membership and LCP licensing fees apply. Libraries and non-profits may qualify for reduced rates. Contact them directly for current pricing.
           </p>
         </div>
@@ -157,7 +157,7 @@ export const ebookProtectionCategory: FAQCategory = {
             </div>
           </div>
           <p className="mt-4 text-sm">
-            Authors choose whether to enable protection when submitting to the <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog</Link>. We recommend it for paid content but never force it.
+            Authors choose whether to enable protection when submitting to the <Link to="/indie" className="text-lsc-rose hover:underline">Indie Catalog</Link>. We recommend it for paid content but never force it.
           </p>
         </div>
       ),

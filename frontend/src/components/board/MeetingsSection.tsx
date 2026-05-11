@@ -145,7 +145,7 @@ export default function MeetingsSection({
       case 'COMPLETED':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
       case 'IN_PROGRESS':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'SCHEDULED':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
       case 'cancelled':
@@ -161,7 +161,7 @@ export default function MeetingsSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -185,7 +185,7 @@ export default function MeetingsSection({
               setEditingMeeting(null)
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Schedule Meeting
@@ -202,7 +202,7 @@ export default function MeetingsSection({
               onClick={() => setFilterStatus(status)}
               className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 filterStatus === status
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
               }`}
             >
@@ -298,7 +298,7 @@ export default function MeetingsSection({
                         className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                         aria-label={`Edit meeting ${meeting.title}`}
                       >
-                        <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                        <Edit2 className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                       </button>
                       <button
                         onClick={() =>

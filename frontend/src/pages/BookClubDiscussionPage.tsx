@@ -18,7 +18,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
       {/* Back Link */}
       <Link
         to={`/book-clubs/${id}`}
-        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Club
@@ -55,7 +55,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
             </p>
             <Link
               to="/events"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90 transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 transition-colors"
             >
               <CalendarDays className="w-4 h-4" />
               View Events

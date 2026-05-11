@@ -40,7 +40,7 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
             placeholder={t('subscribersTab.searchByEmailOrName')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
         </div>
         <select
@@ -87,7 +87,7 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
       {/* Subscribers Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : subscribers.length === 0 ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">

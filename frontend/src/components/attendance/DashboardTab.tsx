@@ -19,7 +19,7 @@ export function DashboardTab() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" size={32} />
+        <Loader2 className="motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" size={32} />
       </div>
     )
   }

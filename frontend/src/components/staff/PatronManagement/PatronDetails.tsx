@@ -50,7 +50,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
             {!isEditing && (
               <button
                 onClick={() => setIsEditing(true)}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg flex items-center gap-2 transition-colors"
+                className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg flex items-center gap-2 transition-colors"
               >
                 <Edit3 className="w-4 h-4" />
                 Edit
@@ -97,7 +97,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
                   type="email"
                   value={editForm.email || ""}
                   onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               <div>
@@ -108,7 +108,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
                   type="tel"
                   value={editForm.phone || ""}
                   onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -120,7 +120,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
                     type="text"
                     value={editForm.first_name || ""}
                     onChange={(e) => setEditForm({ ...editForm, first_name: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
                 <div>
@@ -131,7 +131,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
                     type="text"
                     value={editForm.last_name || ""}
                     onChange={(e) => setEditForm({ ...editForm, last_name: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   />
                 </div>
               </div>
@@ -139,7 +139,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
                 <button
                   onClick={onSave}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
                   Save Changes

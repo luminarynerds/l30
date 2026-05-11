@@ -108,7 +108,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
   if (isLoading) {
     return (
       <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -181,7 +181,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             <button
               onClick={() => borrowMutation.mutate(book.id)}
               disabled={borrowMutation.isPending}
-              className="w-full py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {borrowMutation.isPending ? (
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -194,7 +194,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             <button
               onClick={() => holdMutation.mutate(book.catalog_item_id!)}
               disabled={holdMutation.isPending}
-              className="w-full py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {holdMutation.isPending ? (
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -207,7 +207,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             <button
               onClick={() => waitlistMutation.mutate(book.id)}
               disabled={waitlistMutation.isPending}
-              className="w-full py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 disabled:opacity-50"
+              className="w-full py-3 border-2 border-lsc-rose text-lsc-rose rounded-xl font-medium hover:bg-lsc-rose/10 disabled:opacity-50"
             >
               {t('indieBookDetail.placeHold')}
             </button>
@@ -233,7 +233,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             <button
               onClick={() => borrowMutation.mutate(book.id)}
               disabled={borrowMutation.isPending}
-              className="w-full py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {borrowMutation.isPending ? (
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -248,7 +248,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
                 <button
                   onClick={() => holdMutation.mutate(book.catalog_item_id!)}
                   disabled={holdMutation.isPending}
-                  className="w-full py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {holdMutation.isPending ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -261,7 +261,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
                 <button
                   onClick={() => waitlistMutation.mutate(book.id)}
                   disabled={waitlistMutation.isPending}
-                  className="w-full py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 disabled:opacity-50"
+                  className="w-full py-3 border-2 border-lsc-rose text-lsc-rose rounded-xl font-medium hover:bg-lsc-rose/10 disabled:opacity-50"
                 >
                   {t('indieBookDetail.placeHold')}
                 </button>
@@ -305,7 +305,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
               </button>
               <Link
                 to="/indie/vault/subscribe"
-                className="w-full mt-3 py-2.5 text-sm border border-lsc-orange text-lsc-orange rounded-xl font-medium text-center hover:bg-lsc-orange/10 block"
+                className="w-full mt-3 py-2.5 text-sm border border-lsc-rose text-lsc-rose rounded-xl font-medium text-center hover:bg-lsc-rose/10 block"
               >
                 {t('indieBookDetail.subscribeForAccess')}
               </Link>
@@ -313,7 +313,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
           ) : (
             <Link
               to="/login"
-              className="block w-full py-3 bg-lsc-orange text-white rounded-xl font-medium text-center hover:bg-lsc-orange/90"
+              className="block w-full py-3 bg-lsc-rose text-white rounded-xl font-medium text-center hover:bg-lsc-rose/90"
             >
               {t('indieBookDetail.signInToBorrow')}
             </Link>

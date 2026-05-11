@@ -100,7 +100,7 @@ export function StateMap({
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
       <div className="flex items-center gap-2 mb-4">
-        <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <MapPin className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
           Bans by State
         </h3>
@@ -211,11 +211,11 @@ export function StateMap({
       {selectedState && (
         <div className="mt-3 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <span>
-            Filtering by <span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{US_STATES_MAP[selectedState]}</span>
+            Filtering by <span className="font-semibold text-lsc-rose dark:text-lsc-rose-light">{US_STATES_MAP[selectedState]}</span>
           </span>
           <button
             onClick={() => onStateClick('')}
-            className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
             aria-label={t('aria.publicBanTracker.clearStateFilter')}
           >
             <X className="w-3 h-3" aria-hidden="true" />

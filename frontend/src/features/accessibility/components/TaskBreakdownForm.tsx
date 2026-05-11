@@ -268,7 +268,7 @@ export function TaskBreakdownForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-4 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="mt-4 px-6 py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isSubmitting ? 'Submitting...' : submitButtonText}
         </button>
@@ -295,8 +295,8 @@ export function TaskBreakdownForm({
                 disabled={!isClickable}
                 className={clsx(
                   'flex items-center justify-center w-10 h-10 rounded-full font-medium text-sm transition-all',
-                  'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
-                  isCurrent && 'bg-lsc-orange text-white ring-4 ring-lsc-orange/20',
+                  'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
+                  isCurrent && 'bg-lsc-rose text-white ring-4 ring-lsc-rose/20',
                   !isCurrent && isCompleted && 'bg-green-500 text-white',
                   !isCurrent && !isCompleted && 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
                   isClickable && 'cursor-pointer hover:scale-110',
@@ -322,7 +322,7 @@ export function TaskBreakdownForm({
           <div className="h-2 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
             <div
               className={clsx(
-                'h-full bg-lsc-orange transition-all',
+                'h-full bg-lsc-rose transition-all',
                 !settings.reduceMotion && 'duration-300 ease-out'
               )}
               style={{ width: `${((currentStepIndex + 1) / steps.length) * 100}%` }}
@@ -377,7 +377,7 @@ export function TaskBreakdownForm({
           disabled={isFirstStep}
           className={clsx(
             'flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium transition-colors',
-            'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+            'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
             isFirstStep
               ? 'invisible'
               : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
@@ -391,7 +391,7 @@ export function TaskBreakdownForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-6 py-2.5 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <span>{isSubmitting ? 'Submitting...' : submitButtonText}</span>
             <Check className="w-5 h-5" aria-hidden="true" />
@@ -400,7 +400,7 @@ export function TaskBreakdownForm({
           <button
             type="button"
             onClick={handleNext}
-            className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 transition-colors"
+            className="flex items-center gap-2 px-6 py-2.5 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 transition-colors"
           >
             <span>Next</span>
             <ChevronRight className="w-5 h-5" aria-hidden="true" />

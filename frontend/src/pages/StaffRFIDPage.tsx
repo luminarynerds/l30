@@ -315,7 +315,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     }
   }
 
-  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
   if (!user || user.role === "patron") return <></>
 
   const wsConfig = CONNECTION_STATUS_CONFIG[connectionState as ConnectionState]
@@ -326,7 +326,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-            <Radio className="w-7 h-7 text-lsc-orange" />
+            <Radio className="w-7 h-7 text-lsc-rose" />
             RFID Operations
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffRFID.manageRfidReadersTagsAnd')}</p>
@@ -348,7 +348,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           {(connectionState === "disconnected" || connectionState === "reconnecting") && (
             <button
               onClick={reconnect}
-              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-full text-sm font-medium transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-full text-sm font-medium transition-colors"
               title={t('staffRFID.reconnectToRealTimeUpdates')}
             >
               <RefreshCcw className="w-4 h-4" />
@@ -371,7 +371,7 @@ export default function StaffRFIDPage(): React.ReactElement {
             key={tab.id}
             onClick={() => { setActiveTab(tab.id); setCheckoutResults([]); setCheckinResults([]); }}
             className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " +
-              (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}
+              (activeTab === tab.id ? "border-earth-600 text-lsc-rose" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}
           >
             <tab.icon className="w-4 h-4" />{tab.label}
           </button>
@@ -380,7 +380,7 @@ export default function StaffRFIDPage(): React.ReactElement {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
         {isLoading ? (
-          <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+          <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
         ) : activeTab === "dashboard" && dashboardStats ? (
           <DashboardTab dashboardStats={dashboardStats} />
         ) : (activeTab === "checkout" || activeTab === "checkin") ? (

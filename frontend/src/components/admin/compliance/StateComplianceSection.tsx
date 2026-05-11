@@ -221,7 +221,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                 fetchDeadlines()
                 fetchAlerts()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -302,7 +302,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                 </div>
                 {isLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                   </div>
                 ) : states.length === 0 ? (
                   <div className="p-8 text-center">
@@ -391,7 +391,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                   </div>
                 ) : (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                   </div>
                 )}
               </div>
@@ -488,7 +488,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                       </div>
                       <button
                         onClick={() => handleResolveAlert(alert.id)}
-                        className="px-3 py-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors whitespace-nowrap"
+                        className="px-3 py-1.5 text-sm text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors whitespace-nowrap"
                       >
                         Resolve
                       </button>

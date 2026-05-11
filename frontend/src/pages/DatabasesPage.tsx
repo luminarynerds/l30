@@ -119,7 +119,7 @@ export default function DatabasesPage(): React.ReactElement {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-          <Database className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />
+          <Database className="h-8 w-8 text-lsc-rose dark:text-lsc-rose-light" />
           Research Databases
         </h1>
         <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -140,7 +140,7 @@ export default function DatabasesPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label={t('aria.databases.searchDatabases')}
-              className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
 
@@ -151,7 +151,7 @@ export default function DatabasesPage(): React.ReactElement {
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               aria-label={t('aria.training.filterByCategory')}
-              className="pl-10 pr-8 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer min-w-[200px]"
+              className="pl-10 pr-8 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent appearance-none cursor-pointer min-w-[200px]"
             >
               <option value="">All Categories</option>
               {data?.categories.map((cat) => (
@@ -169,7 +169,7 @@ export default function DatabasesPage(): React.ReactElement {
               type="checkbox"
               checked={showFeaturedOnly}
               onChange={(e) => setShowFeaturedOnly(e.target.checked)}
-              className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
+              className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-rose"
             />
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
               <Star className="h-4 w-4 text-yellow-500" />
@@ -234,7 +234,7 @@ export default function DatabasesPage(): React.ReactElement {
               disabled={!groupedDatabases[letter]}
               className={`w-8 h-8 rounded font-medium text-sm transition-colors ${
                 groupedDatabases[letter]
-                  ? 'bg-earth-100 dark:bg-earth-800 text-lsc-orange dark:text-lsc-orange-light/80 hover:bg-earth-200 dark:hover:bg-earth-800'
+                  ? 'bg-earth-100 dark:bg-earth-800 text-lsc-rose dark:text-lsc-rose-light/80 hover:bg-earth-200 dark:hover:bg-earth-800'
                   : 'bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
               }`}
             >
@@ -291,7 +291,7 @@ export default function DatabasesPage(): React.ReactElement {
           <Info className="h-5 w-5" />
           Need Help?
         </h2>
-        <div className="mt-3 text-earth-800 dark:text-lsc-orange-light/80 space-y-2">
+        <div className="mt-3 text-earth-800 dark:text-lsc-rose-light/80 space-y-2">
           <p>
             <strong>From home:</strong> You'll need your library account (email and
             password) to access these databases remotely.
@@ -346,7 +346,7 @@ function DatabaseCard({
           />
         ) : (
           <div className="w-12 h-12 bg-earth-100 dark:bg-earth-800 rounded flex items-center justify-center">
-            <BookOpen className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
+            <BookOpen className="h-6 w-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
         )}
         <div className="flex-1 min-w-0">
@@ -391,7 +391,7 @@ function DatabaseListItem({
           />
         ) : (
           <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800 rounded flex items-center justify-center mr-4">
-            <Globe className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <Globe className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
         )}
 
@@ -431,7 +431,7 @@ function DatabaseListItem({
           </button>
           <button
             onClick={onClick}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
           >
             Access
             <ExternalLink className="h-4 w-4" />
@@ -453,7 +453,7 @@ function DatabaseListItem({
                 href={database.help_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Help Guide
               </a>
@@ -463,7 +463,7 @@ function DatabaseListItem({
                 href={database.mobile_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Mobile Version
               </a>

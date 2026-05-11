@@ -271,7 +271,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
           <button
             onClick={() => setShowCreateForm(true)}
             disabled={showCreateForm || creating}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             <Plus className="w-5 h-5" />
             Create List
@@ -289,7 +289,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
 
       {/* Create List Form */}
       {showCreateForm && (
-        <div className="mb-6 p-6 rounded-xl border-2 border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10">
+        <div className="mb-6 p-6 rounded-xl border-2 border-lsc-rose/30 bg-lsc-rose/5 dark:bg-lsc-rose/10">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
               Create New List
@@ -319,7 +319,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 maxLength={200}
                 required
                 disabled={creating}
-                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent disabled:opacity-50"
               />
             </div>
             <div>
@@ -336,14 +336,14 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 placeholder={'What is this list about?'}
                 rows={2}
                 disabled={creating}
-                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 resize-none"
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent disabled:opacity-50 resize-none"
               />
             </div>
             <div className="flex items-center gap-3">
               <button
                 type="submit"
                 disabled={creating || !newListName.trim()}
-                className="flex items-center gap-2 px-6 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-6 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 {creating ? (
                   <>
@@ -441,7 +441,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                       }}
                       disabled={togglingPrivacy === list.id}
                       title={list.is_public ? 'Make private' : 'Make public'}
-                      className="px-3 py-2 bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30 dark:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 rounded-xl transition-colors disabled:opacity-50 flex items-center gap-1"
+                      className="px-3 py-2 bg-lsc-rose/20 text-lsc-rose hover:bg-lsc-rose/30 dark:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 rounded-xl transition-colors disabled:opacity-50 flex items-center gap-1"
                     >
                       {togglingPrivacy === list.id ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

@@ -118,7 +118,7 @@ export function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormMod
                 type="checkbox"
                 checked={form.is_featured}
                 onChange={e => setForm(f => ({ ...f, is_featured: e.target.checked }))}
-                className="w-4 h-4 accent-lsc-orange"
+                className="w-4 h-4 accent-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-earth-50">Featured</span>
             </label>
@@ -127,7 +127,7 @@ export function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormMod
                 type="checkbox"
                 checked={form.is_published}
                 onChange={e => setForm(f => ({ ...f, is_published: e.target.checked }))}
-                className="w-4 h-4 accent-lsc-orange"
+                className="w-4 h-4 accent-lsc-rose"
               />
               <span className="text-sm text-lsc-dark dark:text-earth-50">Publish immediately</span>
             </label>
@@ -143,7 +143,7 @@ export function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormMod
               topic_id: form.topic_id ? Number(form.topic_id) : null,
             })}
             disabled={saving || !form.title || !form.slug}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             Create Guide

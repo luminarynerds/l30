@@ -61,7 +61,7 @@ export function SettingsTab(): React.ReactElement {
                   setIsSavingPrivacy(false)
                 }
               }}
-              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-cream disabled:opacity-50"
+              className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-cream disabled:opacity-50"
             />
             <div className="flex items-center gap-2">
               <div>

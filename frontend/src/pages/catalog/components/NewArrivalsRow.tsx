@@ -48,7 +48,7 @@ export default function NewArrivalsRow({ showImages }: NewArrivalsRowProps) {
               to={catalogItemLink(item.id, item.title)}
               state={{ fromCatalog: true }}
               role="listitem"
-              className="flex-shrink-0 w-[130px] group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-xl"
+              className="flex-shrink-0 w-[130px] group focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded-xl"
             >
               {showImages ? (
                 <div className="w-full h-[180px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
@@ -71,7 +71,7 @@ export default function NewArrivalsRow({ showImages }: NewArrivalsRowProps) {
                 </div>
               )}
               <h3
-                className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-orange transition-colors"
+                className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-rose transition-colors"
                 title={item.title}
               >
                 {item.title}

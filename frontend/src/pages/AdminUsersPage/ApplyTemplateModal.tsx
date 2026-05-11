@@ -57,13 +57,13 @@ const ApplyTemplateModal: React.FC<ApplyTemplateModalProps> = ({
                 key={template.name}
                 onClick={() => onApply(template)}
                 disabled={isApplying}
-                className="w-full text-left p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
+                className="w-full text-left p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
               >
                 <div className="flex items-start gap-3">
                   {isApplying ? (
-                    <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin flex-shrink-0 mt-0.5" />
+                    <Loader2 className="w-5 h-5 text-lsc-rose motion-safe:animate-spin flex-shrink-0 mt-0.5" />
                   ) : (
-                    <Layers className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange flex-shrink-0 mt-0.5 transition-colors" />
+                    <Layers className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-rose flex-shrink-0 mt-0.5 transition-colors" />
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">

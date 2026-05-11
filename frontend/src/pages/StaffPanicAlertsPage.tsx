@@ -136,7 +136,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
             <button
               onClick={() => void loadActiveAlerts()}
               disabled={activeAlertsLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 text-white rounded-lg transition-colors"
             >
               {activeAlertsLoading ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -219,7 +219,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                 key={alert.id}
                 className={`rounded-lg border p-6 transition-all ${
                   expandedAlert === alert.id
-                    ? 'bg-lsc-white dark:bg-earth-800 border-lsc-orange'
+                    ? 'bg-lsc-white dark:bg-earth-800 border-lsc-rose'
                     : 'bg-lsc-white dark:bg-earth-800 border-lsc-border hover:border-lsc-border dark:border-earth-700'
                 }`}
               >
@@ -325,7 +325,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                                 [alert.id]: e.target.value,
                               }))
                             }
-                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                           />
                           <button
                             onClick={() => void handleResolve(alert.id)}

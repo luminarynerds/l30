@@ -155,7 +155,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -166,7 +166,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-rose">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div></div>
@@ -244,7 +244,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
             {/* Sync Statistics */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
               <h3 className="font-serif text-xl font-bold mb-4 flex items-center gap-2">
-                <RefreshCw className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <RefreshCw className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                 Data Synchronization Progress
               </h3>
 
@@ -258,7 +258,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                   </div>
                   <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3 overflow-hidden">
                     <div
-                      className="bg-lsc-orange h-full transition-all duration-300"
+                      className="bg-lsc-rose h-full transition-all duration-300"
                       style={{ width: `${100 - syncData.pending_percentage}%` }}
                     />
                   </div>
@@ -266,8 +266,8 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
                 <div className="grid grid-cols-2 gap-4 mt-4">
                   <div className="bg-earth-50 dark:bg-earth-800/20 p-3 rounded border border-lsc-border dark:border-earth-700">
-                    <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{syncData.synced}</div>
-                    <div className="text-sm text-earth-800 dark:text-lsc-orange-light">Synced</div>
+                    <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{syncData.synced}</div>
+                    <div className="text-sm text-earth-800 dark:text-lsc-rose-light">Synced</div>
                   </div>
                   <div className="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded border border-yellow-200 dark:border-yellow-800">
                     <div className="text-2xl font-bold text-yellow-600">{syncData.pending}</div>
@@ -285,7 +285,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
                 <button
                   onClick={() => navigate("/emergency-operations/data-sync")}
-                  className="w-full mt-4 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-semibold"
+                  className="w-full mt-4 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-semibold"
                 >
                   View Detailed Sync
                 </button>
@@ -314,7 +314,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                         key={branch}
                         className="flex items-center gap-3 p-2 bg-earth-50 dark:bg-earth-800/20 rounded border border-lsc-border dark:border-earth-700"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                        <CheckCircle2 className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
                         <span className="text-earth-800 dark:text-earth-100">Branch {branch}</span>
                       </div>
                     ))}
@@ -356,17 +356,17 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
             </div>
 
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded p-4">
-              <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-3">Quick Links</h4>
+              <h4 className="font-serif font-semibold text-earth-900 dark:text-lsc-rose-light/80 mb-3">Quick Links</h4>
               <div className="space-y-2">
                 <button
                   onClick={() => navigate("/emergency-operations/paper-backup")}
-                  className="w-full text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 hover:bg-earth-100 rounded border border-lsc-border dark:border-earth-600 transition-colors text-earth-900 dark:text-lsc-orange-light/80 font-semibold"
+                  className="w-full text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 hover:bg-earth-100 rounded border border-lsc-border dark:border-earth-600 transition-colors text-earth-900 dark:text-lsc-rose-light/80 font-semibold"
                 >
                   View Paper Forms
                 </button>
                 <button
                   onClick={() => navigate("/emergency-operations/recovery")}
-                  className="w-full text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 hover:bg-earth-100 rounded border border-lsc-border dark:border-earth-600 transition-colors text-earth-900 dark:text-lsc-orange-light/80 font-semibold"
+                  className="w-full text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 hover:bg-earth-100 rounded border border-lsc-border dark:border-earth-600 transition-colors text-earth-900 dark:text-lsc-rose-light/80 font-semibold"
                 >
                   View Pending Submissions
                 </button>
@@ -412,7 +412,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                   value={activateForm.reason}
                   onChange={(e) => setActivateForm({ ...activateForm, reason: e.target.value })}
                   placeholder={t('placeholder.emergencyOperationsOfflineMode.egPowerOutageInternet')}
-                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-orange outline-none"
+                  className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-rose outline-none"
                   rows={3}
                 />
               </div>
@@ -450,7 +450,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <select
                   value={activateForm.recovery_priority}
                   onChange={(e) => setActivateForm({ ...activateForm, recovery_priority: e.target.value })}
-                  className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-orange outline-none"
+                  className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-rose outline-none"
                 >
                   <option value="critical">Critical</option>
                   <option value="high">High</option>
@@ -465,7 +465,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                   type="datetime-local"
                   value={activateForm.estimated_restoration}
                   onChange={(e) => setActivateForm({ ...activateForm, estimated_restoration: e.target.value })}
-                  className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-orange outline-none"
+                  className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-lsc-rose outline-none"
                 />
               </div>
 

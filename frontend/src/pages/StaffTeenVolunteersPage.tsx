@@ -52,7 +52,7 @@ function StatusBadge({ status }: { status: string }) {
     pending_approval: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     inactive: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70',
-    on_leave: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    on_leave: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     suspended: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     completed: 'bg-earth-100 text-earth-700 dark:bg-earth-800/30 dark:text-earth-300',
   }
@@ -122,7 +122,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <GraduationCap className="w-6 h-6 text-lsc-orange" />
+              <GraduationCap className="w-6 h-6 text-lsc-rose" />
             </div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Teen Volunteer Program</h1>
@@ -140,7 +140,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
             {[
               { label: 'Total Volunteers', value: stats.total, icon: Users, color: 'bg-earth-600' },
               { label: 'Active', value: stats.active, icon: CheckCircle, color: 'bg-green-600' },
-              { label: 'Pending Approval', value: stats.pending, icon: AlertCircle, color: 'bg-lsc-orange' },
+              { label: 'Pending Approval', value: stats.pending, icon: AlertCircle, color: 'bg-lsc-rose' },
               { label: 'Total Service Hours', value: stats.total_hours.toFixed(1), icon: Clock, color: 'bg-earth-500' },
             ].map(stat => (
               <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
@@ -191,7 +191,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
           </div>
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : volunteers.length === 0 ? (
             <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
@@ -247,7 +247,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden border border-lsc-border dark:border-earth-700">
           <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <Award className="w-5 h-5 text-lsc-orange" /> Teen Advisory Board
+              <Award className="w-5 h-5 text-lsc-rose" /> Teen Advisory Board
             </h2>
           </div>
           {board.length === 0 ? (

@@ -94,7 +94,7 @@ const getDaysLabel = (days: number | null): string => {
 
 const getAgeIcon = (rating: string) => {
   if (rating === "child") return <Baby aria-hidden="true" className="w-4 h-4 text-green-600" />
-  if (rating === "teen") return <User aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+  if (rating === "teen") return <User aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
   return null
 }
 
@@ -261,7 +261,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
           onClick={() => handleMoodChange(mood)}
           className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
             moodFilter === mood
-              ? "bg-lsc-orange text-white"
+              ? "bg-lsc-rose text-white"
               : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/70 dark:hover:bg-lsc-brown/70"
           }`}
         >
@@ -290,7 +290,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
   /* Sub-component: Enhanced Release Card */
   const ReleaseCard = ({ item }: { item: ReleaseFeedItem }) => {
     const urgency = item.days_until_release !== null && item.days_until_release <= 7
-    const urgencyColor = urgency ? "bg-red-500 dark:bg-red-600" : "bg-lsc-orange dark:bg-lsc-orange-light"
+    const urgencyColor = urgency ? "bg-red-500 dark:bg-red-600" : "bg-lsc-rose dark:bg-lsc-rose-light"
 
     return (
       <div className="relative pl-16 pb-8">
@@ -396,11 +396,11 @@ export default function ReleaseRadarPage(): React.ReactElement {
           </div>
         </div>
         {isAlreadyFollowing ? (
-          <span className="text-xs font-medium text-lsc-orange">Already following</span>
+          <span className="text-xs font-medium text-lsc-rose">Already following</span>
         ) : (
           <button
             onClick={() => handleFollowAuthor(author)}
-            className="px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-xl flex items-center gap-1 transition-colors"
+            className="px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm rounded-xl flex items-center gap-1 transition-colors"
           >
             <Plus aria-hidden="true" className="w-3 h-3" />Follow
           </button>
@@ -412,7 +412,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -420,10 +420,10 @@ export default function ReleaseRadarPage(): React.ReactElement {
   if (!isAuthenticated) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-12 text-center">
-        <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
+        <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-rose mb-4" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{t('releaseRadar.trackUpcomingBookReleasesFrom')}</p>
-        <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
+        <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors">
           Sign in to get started
         </a>
       </div>
@@ -458,13 +458,13 @@ export default function ReleaseRadarPage(): React.ReactElement {
         <div className="inline-flex rounded-xl border border-lsc-border dark:border-earth-700">
           <button
             onClick={() => setActiveTab("timeline")}
-            className={"px-4 py-2 text-sm font-medium border-r border-lsc-border dark:border-earth-700 " + (activeTab === "timeline" ? "bg-lsc-orange text-white" : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown")}
+            className={"px-4 py-2 text-sm font-medium border-r border-lsc-border dark:border-earth-700 " + (activeTab === "timeline" ? "bg-lsc-rose text-white" : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown")}
           >
             <Calendar aria-hidden="true" className="w-4 h-4 inline mr-2" />Timeline
           </button>
           <button
             onClick={() => setActiveTab("authors")}
-            className={"px-4 py-2 text-sm font-medium " + (activeTab === "authors" ? "bg-lsc-orange text-white" : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown")}
+            className={"px-4 py-2 text-sm font-medium " + (activeTab === "authors" ? "bg-lsc-rose text-white" : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown")}
           >
             <Heart aria-hidden="true" className="w-4 h-4 inline mr-2" />Authors
           </button>
@@ -496,7 +496,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
               <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No upcoming releases</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('releaseRadar.followSomeAuthorsToSee')}</p>
-              <button onClick={() => setActiveTab("authors")} className="text-lsc-orange hover:text-lsc-orange-light font-medium">
+              <button onClick={() => setActiveTab("authors")} className="text-lsc-rose hover:text-lsc-rose-light font-medium">
                 Browse authors →
               </button>
             </div>
@@ -556,7 +556,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
               <button
                 onClick={handleSearchAuthors}
                 disabled={isSearching}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/70 text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
+                className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/70 text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
               >
                 {isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
                 Search

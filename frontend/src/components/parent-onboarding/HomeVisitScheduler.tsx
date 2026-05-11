@@ -31,7 +31,7 @@ const PURPOSE_OPTIONS: { value: HomeVisitPurpose; label: string }[] = [
 ]
 
 const INPUT_CLASSES =
-  'w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+  'w-full rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent'
 
 export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: HomeVisitSchedulerProps) {
   const [form, setForm] = useState<HomeVisitFormData>({
@@ -75,7 +75,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm p-5">
       <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <CalendarPlus className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <CalendarPlus className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         Schedule Home Visit
       </h3>
 
@@ -154,7 +154,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
         <button
           type="submit"
           disabled={!isValid || submitting}
-          className="w-full py-2 rounded-lg text-sm font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="w-full py-2 rounded-lg text-sm font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {submitting ? 'Scheduling...' : 'Schedule Visit'}
         </button>

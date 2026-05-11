@@ -154,7 +154,7 @@ export default function BoardReportTemplatesPage() {
                         included && (
                           <span
                             key={section}
-                            className="px-2 py-1 bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded text-xs"
+                            className="px-2 py-1 bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-rose-light/80 rounded text-xs"
                           >
                             {section.charAt(0).toUpperCase() + section.slice(1)}
                           </span>
@@ -184,7 +184,7 @@ export default function BoardReportTemplatesPage() {
                       setShowForm(true);
                     }}
                     aria-label={`Edit template: ${template.name}`}
-                    className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
+                    className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-lsc-rose transition-colors"
                   >
                     <Edit2 className="w-3 h-3" aria-hidden="true" />
                     Edit

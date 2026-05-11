@@ -68,7 +68,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
     }
   }
 
-  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" /></div>
 
   if (examples.length === 0) {
     return (
@@ -163,7 +163,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                     <input value={overrideReason} onChange={e => setOverrideReason(e.target.value)} placeholder={t('placeholder.adminTrainingPipeline.reasonForOverride')}
                       className="flex-1 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-1.5" />
                     <button onClick={() => handleOverride(ex.id)} disabled={!overrideReason.trim() || actionLoading === ex.id}
-                      className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-40">
+                      className="px-3 py-1.5 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-40">
                       Override
                     </button>
                     <button onClick={() => { setOverrideId(null); setOverrideReason('') }}
@@ -173,7 +173,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                   </div>
                 ) : (
                   <button onClick={() => setOverrideId(ex.id)}
-                    className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange">
+                    className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose">
                     Override bucket assignment...
                   </button>
                 )}

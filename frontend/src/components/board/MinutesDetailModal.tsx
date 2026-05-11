@@ -101,7 +101,7 @@ Generated on: ${new Date().toLocaleDateString()}
 
           {/* Plain Language Summary */}
           {minutes.plain_language_summary && (
-            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4 border-l-4 border-lsc-orange">
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4 border-l-4 border-lsc-rose">
               <h4 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">What This Means</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{minutes.plain_language_summary}</p>
             </div>
@@ -155,14 +155,14 @@ Generated on: ${new Date().toLocaleDateString()}
             </button>
             <button
               onClick={handleDownload}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg font-medium transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg font-medium transition-colors"
             >
               <Download className="w-4 h-4" />
               Download
             </button>
             <button
               onClick={handlePrint}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
             >
               <Printer className="w-4 h-4" />
               Print

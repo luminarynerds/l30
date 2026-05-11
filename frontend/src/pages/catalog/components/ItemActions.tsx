@@ -124,7 +124,7 @@ export function ItemActions({
               {lists.length === 0 ? (
                 <div className="p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
                   No lists yet.{' '}
-                  <a href="/account?tab=lists" className="text-lsc-orange hover:underline">Create one</a>
+                  <a href="/account?tab=lists" className="text-lsc-rose hover:underline">Create one</a>
                 </div>
               ) : (
                 <div className="py-2">
@@ -141,7 +141,7 @@ export function ItemActions({
                       >
                         <span className="text-lsc-dark dark:text-lsc-cream/80 truncate" title={list.name}>{list.name}</span>
                         {isInList && (
-                          <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+                          <Check aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
                         )}
                       </button>
                     )
@@ -161,7 +161,7 @@ export function ItemActions({
                       maxLength={200}
                       disabled={creatingList}
                       autoFocus
-                      className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                      className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent disabled:opacity-50"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && newListName.trim()) {
                           onCreateListSubmit()
@@ -197,7 +197,7 @@ export function ItemActions({
                     onClick={onCreateNewList}
                     data-list-item
                     role="menuitem"
-                    className="w-full flex items-center gap-2 px-4 py-2.5 text-left text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
+                    className="w-full flex items-center gap-2 px-4 py-2.5 text-left text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
                   >
                     <Plus aria-hidden="true" className="w-4 h-4" />
                     Create New List

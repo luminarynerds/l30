@@ -246,7 +246,7 @@ export default function DocumentsSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -267,7 +267,7 @@ export default function DocumentsSection({
         {canCreate && (
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add Document
@@ -285,7 +285,7 @@ export default function DocumentsSection({
             aria-label={t('aria.board.searchDocuments')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
 
@@ -295,8 +295,8 @@ export default function DocumentsSection({
             onClick={() => setFilterType('All')}
             className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
               filterType === 'All'
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20'
+                ? 'bg-lsc-rose text-white'
+                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/20'
             }`}
           >
             All ({documents.length})
@@ -307,8 +307,8 @@ export default function DocumentsSection({
               onClick={() => setFilterType(chip.type)}
               className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 filterType === chip.type
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20'
+                  ? 'bg-lsc-rose text-white'
+                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/20'
               }`}
             >
               {chip.label} ({chip.count})
@@ -329,8 +329,8 @@ export default function DocumentsSection({
               onClick={() => setStatusFilter(option.value)}
               className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 statusFilter === option.value
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20'
+                  ? 'bg-lsc-rose text-white'
+                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/20'
               }`}
             >
               {option.label}
@@ -386,7 +386,7 @@ export default function DocumentsSection({
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <FileIcon className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+                        <FileIcon className="w-5 h-5 text-lsc-rose flex-shrink-0" />
                         <div>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {doc.title}
@@ -438,7 +438,7 @@ export default function DocumentsSection({
                           className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                           aria-label={`Download ${doc.title}`}
                         >
-                          <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                          <Download className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
                         </button>
                         {isAdmin && doc.status === 'draft' && (
                           <button
@@ -749,7 +749,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               checked={formData.is_public}
               onChange={handleChange}
               disabled={loading}
-              className="w-4 h-4 text-lsc-orange rounded focus:ring-lsc-orange"
+              className="w-4 h-4 text-lsc-rose rounded focus:ring-lsc-rose"
             />
             <label htmlFor="is_public" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               Make document public when published
@@ -768,7 +768,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
             >
               {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Add Document

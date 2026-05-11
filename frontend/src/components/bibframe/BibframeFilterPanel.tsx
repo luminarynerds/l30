@@ -52,7 +52,7 @@ export function BibframeFilterPanel({
   onClearFilters: () => void
   hasFilters: boolean
 }): React.ReactElement {
-  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose"
   const labelClass = "block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1.5"
 
   return (
@@ -60,7 +60,7 @@ export function BibframeFilterPanel({
       id="bibframe-filter-panel"
       role="region"
       aria-label={t('aria.bibframeCatalog.bibframeSearchFilters')}
-      className="bg-lsc-cream/60 dark:bg-earth-800/60 rounded-xl border border-lsc-orange/20 dark:border-lsc-orange/10 p-5 space-y-4"
+      className="bg-lsc-cream/60 dark:bg-earth-800/60 rounded-xl border border-lsc-rose/20 dark:border-lsc-rose/10 p-5 space-y-4"
     >
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">
@@ -70,7 +70,7 @@ export function BibframeFilterPanel({
           <button
             type="button"
             onClick={onClearFilters}
-            className="text-xs text-lsc-orange hover:underline flex items-center gap-1"
+            className="text-xs text-lsc-rose hover:underline flex items-center gap-1"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
             Clear all filters

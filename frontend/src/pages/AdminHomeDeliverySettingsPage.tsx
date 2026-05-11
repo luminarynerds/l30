@@ -95,7 +95,7 @@ export default function AdminHomeDeliverySettingsPage() {
     return (
       <AdminShell title="Home Delivery Settings">
         <div className="flex items-center justify-center h-64">
-          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       </AdminShell>
     );
@@ -105,7 +105,7 @@ export default function AdminHomeDeliverySettingsPage() {
     <AdminShell title="Home Delivery Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
-          <Truck className="w-8 h-8 text-lsc-orange" />
+          <Truck className="w-8 h-8 text-lsc-rose" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Home Delivery Settings
           </h1>
@@ -122,7 +122,7 @@ export default function AdminHomeDeliverySettingsPage() {
         {/* Delivery Policies */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
-            <Package className="w-5 h-5 text-lsc-orange" />
+            <Package className="w-5 h-5 text-lsc-rose" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Delivery Policies
             </h2>
@@ -197,7 +197,7 @@ export default function AdminHomeDeliverySettingsPage() {
         {/* Route Optimization */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
-            <Clock className="w-5 h-5 text-lsc-orange" />
+            <Clock className="w-5 h-5 text-lsc-rose" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Route Estimates
             </h2>
@@ -242,7 +242,7 @@ export default function AdminHomeDeliverySettingsPage() {
         {/* Mapping Provider */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
-            <Map className="w-5 h-5 text-lsc-orange" />
+            <Map className="w-5 h-5 text-lsc-rose" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Mapping Provider
             </h2>
@@ -316,7 +316,7 @@ export default function AdminHomeDeliverySettingsPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
           >
             {saving ? <RefreshCw className="w-5 h-5 motion-safe:animate-spin" /> : <Save className="w-5 h-5" />}
             {saving ? 'Saving...' : 'Save Home Delivery Settings'}

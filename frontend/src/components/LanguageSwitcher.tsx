@@ -46,8 +46,8 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
             className={clsx(
               'px-3 py-2 min-h-[44px] rounded-lg text-sm font-medium transition-colors touch-manipulation',
               code === language
-                ? 'bg-lsc-orange/10 text-lsc-orange border border-lsc-orange/30'
-                : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
+                ? 'bg-lsc-rose/10 text-lsc-rose border border-lsc-rose/30'
+                : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10'
             )}
             aria-pressed={code === language}
           >
@@ -64,7 +64,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 px-2 py-2 rounded-lg text-sm text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+        className="flex items-center gap-1.5 px-2 py-2 rounded-lg text-sm text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={t('aria.languageSwitcher.changeLanguage')}
@@ -91,7 +91,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
               className={clsx(
                 'w-full flex items-center gap-2.5 px-3 py-2.5 text-sm transition-colors text-left',
                 code === language
-                  ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
+                  ? 'bg-lsc-rose/10 text-lsc-rose font-medium'
                   : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:hover:bg-earth-700/50'
               )}
             >

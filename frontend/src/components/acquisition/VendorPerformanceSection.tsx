@@ -58,8 +58,8 @@ function StatCard({ label, value, icon, accent = "default" }: StatCardProps) {
     green: "text-green-600 dark:text-green-400",
     red: "text-red-600 dark:text-red-400",
     amber: "text-amber-600 dark:text-amber-400",
-    blue: "text-lsc-orange dark:text-lsc-orange-light",
-    default: "text-lsc-orange",
+    blue: "text-lsc-rose dark:text-lsc-rose-light",
+    default: "text-lsc-rose",
   }
 
   return (
@@ -155,7 +155,7 @@ export default function VendorPerformanceSection({
       {/* Metrics Grid */}
       {loadingStats ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
+          <Loader2 className="w-5 h-5 text-lsc-rose motion-safe:animate-spin" />
           <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Loading metrics...
           </span>
@@ -224,7 +224,7 @@ export default function VendorPerformanceSection({
 
         {loadingResponses ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" />
+            <Loader2 className="w-5 h-5 text-lsc-rose motion-safe:animate-spin" />
             <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Loading responses...
             </span>
@@ -324,7 +324,7 @@ export default function VendorPerformanceSection({
                       </td>
                       <td className="px-4 py-3 text-center">
                         {response.items_substituted > 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light text-xs font-medium rounded-full">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light text-xs font-medium rounded-full">
                             {response.items_substituted}
                           </span>
                         ) : (

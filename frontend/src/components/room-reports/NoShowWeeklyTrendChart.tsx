@@ -28,7 +28,7 @@ export function NoShowWeeklyTrendChart({
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
       <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-        <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <TrendingUp className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         No-Show Trend by Week
       </h2>
       <div className="h-[300px]">

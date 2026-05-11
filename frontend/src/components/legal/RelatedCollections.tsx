@@ -42,7 +42,7 @@ export default function RelatedCollections({
                   {collection.description}
                 </p>
               </div>
-              <ArrowRight className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+              <ArrowRight className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
             </div>
           </button>
         ))}

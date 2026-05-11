@@ -160,7 +160,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
         aria-controls={`resource-details-${resourceId}`}
       >
         <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <resource.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <resource.icon className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -204,7 +204,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                   className={clsx(
                     'rounded-full px-2.5 py-1 text-xs font-medium',
                     resource.difficulty === 'easy' && 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200',
-                    resource.difficulty === 'medium' && 'bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light',
+                    resource.difficulty === 'medium' && 'bg-lsc-rose/15 text-lsc-rose dark:text-lsc-rose-light',
                     resource.difficulty === 'advanced' && 'bg-lsc-cream dark:bg-lsc-brown/40 text-lsc-dark dark:text-lsc-cream',
                   )}
                 >
@@ -256,10 +256,10 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
               onClick={(e) => { e.stopPropagation(); onToggleFavorite() }}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggleFavorite() } }}
               className={clsx(
-                'p-1.5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange',
+                'p-1.5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose',
                 isFavorite
-                  ? 'text-lsc-orange dark:text-lsc-orange-light'
-                  : 'text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-orange/70 dark:hover:text-lsc-orange-light/70'
+                  ? 'text-lsc-rose dark:text-lsc-rose-light'
+                  : 'text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-rose/70 dark:hover:text-lsc-rose-light/70'
               )}
               aria-label={isFavorite ? `Remove ${resource.name} from favorites` : `Add ${resource.name} to favorites`}
               aria-pressed={isFavorite}
@@ -289,7 +289,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
             {resource.link && (
               <Link
                 to={resource.link}
-                className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="inline-flex items-center gap-2 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 {t('digitalResources.explore', { name: resource.name })}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -301,7 +301,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
               <div className="space-y-3">
                 {resource.inLibraryOnly && (
                   <div className="flex items-start gap-2 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
-                    <Info className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Info className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {t('digitalResources.inLibraryOnlyNote')}
                     </p>
@@ -313,8 +313,8 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                     onClick={handleTryIt}
                     className={clsx(
                       'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                      'bg-lsc-orange text-lsc-white hover:bg-lsc-orange/90',
-                      'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800',
+                      'bg-lsc-rose text-lsc-white hover:bg-lsc-rose/90',
+                      'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800',
                     )}
                   >
                     <Play className="w-4 h-4" aria-hidden="true" />
@@ -339,7 +339,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                       {!iframeLoaded && (
                         <div className="absolute inset-0 flex items-center justify-center bg-lsc-white dark:bg-earth-800">
                           <div className="text-center space-y-2">
-                            <div className="w-6 h-6 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin mx-auto" />
+                            <div className="w-6 h-6 border-2 border-lsc-rose border-t-transparent rounded-full motion-safe:animate-spin mx-auto" />
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                               {t('digitalResources.loadingPreview')}
                             </p>
@@ -408,7 +408,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                 <ul className="space-y-1">
                   {resource.features.map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      <Zap className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                      <Zap className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -432,7 +432,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                       <a
                         href={resource.privacyPolicyUrl}
                         {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                        className="inline-flex items-center gap-1 text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
                       >
                         {t('digitalResources.readTheirPrivacyPolicy')}
                         {isExternal && <ExternalLink className="w-3 h-3" aria-hidden="true" />}
@@ -442,7 +442,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                       {t('digitalResources.dontLikeWhatYouSee')}{' '}
                       <a
                         href="/contact?subject=Vendor%20Privacy%20Concern"
-                        className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                        className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
                       >
                         {t('digitalResources.tellUs')}
                       </a>
@@ -750,7 +750,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       description: t('digitalResources.billionsOfGenealogyRecordsFor'),
       icon: ScrollText,
       badge: t('digitalResources.ancestryLibrary.badge'),
-      badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
+      badgeColor: 'text-lsc-rose dark:text-lsc-rose-light',
       details: t('digitalResources.ancestryLibrary.details'),
       timeEstimate: t('digitalResources.ancestryLibrary.timeEstimate'),
       difficulty: 'medium',
@@ -831,7 +831,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => openAndScrollTo(item.service)}
-                  className="hover:text-lsc-orange dark:hover:text-lsc-orange-light underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded"
+                  className="hover:text-lsc-rose dark:hover:text-lsc-rose-light underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
                 >
                   {item.service}
                 </button>
@@ -847,7 +847,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Start Here */}
       <section aria-labelledby="essentials-heading">
         <div className="flex items-center gap-2 mb-4">
-          <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 id="essentials-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('digitalResources.theEssentials')}
           </h2>
@@ -905,7 +905,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
       {/* Transparency note - streamlined */}
       <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 flex gap-3">
-        <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+        <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
         <div>
           <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">
             <strong>{t('digitalResources.aboutOurNumbers')}</strong> {t('digitalResources.aboutOurNumbersText')}
@@ -955,7 +955,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
             <p className="text-sm mt-2">
               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 italic mr-2">{t('digitalResources.completedMarch2026')}</span>
-              <Link to="/about/digital-transition" className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/about/digital-transition" className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline">
                 {t('digitalResources.readFullTransitionPlan')} &rarr;
               </Link>
             </p>
@@ -967,7 +967,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       <section aria-labelledby="faq-heading">
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             <h2 id="faq-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {t('digitalResources.faqHeading')}
             </h2>
@@ -985,7 +985,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             value={faqSearch}
             onChange={e => setFaqSearch(e.target.value)}
             placeholder={t('digitalResources.faqSearchPlaceholder')}
-            className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
         </div>
 
@@ -1017,7 +1017,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
                         {'linkHref' in faq && faq.linkHref && (
                           <>
                             {' '}
-                            <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium" aria-label={'linkText' in faq && faq.linkText ? undefined : `Learn more about ${faq.question}`}>
+                            <Link to={faq.linkHref} className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium" aria-label={'linkText' in faq && faq.linkText ? undefined : `Learn more about ${faq.question}`}>
                               {'linkText' in faq && faq.linkText ? faq.linkText : t('digitalResources.learnMore')} &rarr;
                             </Link>
                           </>
@@ -1039,7 +1039,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </h2>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           These services are new and we're happy to walk you through any of them. Stop by the reference desk, call us, or{' '}
-          <a href="/contact" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">
+          <a href="/contact" className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium">
             send us a message
           </a>.
           We also offer free one-on-one tutorials for any digital service.

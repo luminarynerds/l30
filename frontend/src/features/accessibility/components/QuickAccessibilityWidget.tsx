@@ -23,14 +23,16 @@ import {
   Settings,
   ChevronUp,
   Monitor,
+  Save,
+  Trash2,
   Keyboard,
   SlidersHorizontal,
   Check,
 } from 'lucide-react';
+import type { AccessibilityProfile, AccessibilitySettings } from '../types/accessibility.types';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { t } from '@/i18n'
 import FocusTrap from 'focus-trap-react'
-import type { AccessibilitySettings } from '../types/accessibility.types';
 
 interface QuickToggleProps {
   label: string;
@@ -176,6 +178,50 @@ const TOGGLE_REGISTRY: Record<string, {
 
 const DEFAULT_PINNED = ['focusMode', 'theme', 'readingGuide', 'anonymousMode'];
 
+const PROFILE_ICONS: Record<string, React.ReactNode> = {
+  BookOpen: <BookOpen className="w-4 h-4" />,
+  Monitor: <Monitor className="w-4 h-4" />,
+  Moon: <Moon className="w-4 h-4" />,
+  Save: <Save className="w-4 h-4" />,
+};
+
+function getProfileIcon(iconName?: string): React.ReactNode {
+  return (iconName && PROFILE_ICONS[iconName]) || <Settings className="w-4 h-4" />;
+}
+
+interface ProfileCardProps {
+  profile: AccessibilityProfile;
+  isBuiltIn: boolean;
+  onApply: () => void;
+  onDelete?: () => void;
+}
+
+function ProfileCard({ profile, isBuiltIn, onApply, onDelete }: ProfileCardProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        onClick={onApply}
+        className="flex items-center gap-2 flex-1 p-2 rounded-lg text-left text-sm transition-colors hover:bg-amber-50 dark:hover:bg-amber-900/20 text-lsc-dark/70 dark:text-lsc-cream/70 border border-earth-200 dark:border-earth-700"
+        aria-label={`Apply ${profile.name} profile`}
+      >
+        <div className="p-1.5 rounded-md bg-earth-100 dark:bg-earth-800">
+          {getProfileIcon(profile.icon)}
+        </div>
+        <span className="font-medium truncate">{profile.name}</span>
+      </button>
+      {!isBuiltIn && onDelete && (
+        <button
+          onClick={onDelete}
+          className="p-1.5 text-earth-400 hover:text-red-500 dark:text-earth-500 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+          aria-label={`Delete ${profile.name} profile`}
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 interface QuickAccessibilityWidgetProps {
   /** Position of the widget */
   position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
@@ -193,8 +239,64 @@ export function QuickAccessibilityWidget({
   const [announcement, setAnnouncement] = useState('');
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [isCustomizing, setIsCustomizing] = useState(false);
+  const [showSavePrompt, setShowSavePrompt] = useState(false);
+  const [newProfileName, setNewProfileName] = useState('');
   const widgetRef = useRef<HTMLDivElement>(null);
   const announcementTimerRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const allProfiles = [
+    ...(settings.builtInProfiles || []),
+    ...(settings.savedProfiles || []),
+  ];
+
+  const applyProfile = useCallback((profile: AccessibilityProfile) => {
+    const entries = Object.entries(profile.settings) as Array<[keyof typeof profile.settings, unknown]>;
+    for (const [key, value] of entries) {
+      if (key !== 'builtInProfiles' && key !== 'savedProfiles') {
+        (updateSetting as (k: string, v: unknown) => void)(key as string, value);
+      }
+    }
+  }, [updateSetting]);
+
+  const saveCurrentProfile = useCallback(() => {
+    const name = newProfileName.trim();
+    if (!name) return;
+
+    const newProfile: AccessibilityProfile = {
+      id: `custom-${Date.now()}`,
+      name,
+      icon: 'Save',
+      settings: {
+        focusMode: settings.focusMode,
+        dyslexiaFont: settings.dyslexiaFont,
+        lineSpacing: settings.lineSpacing,
+        fontSize: settings.fontSize,
+        reduceMotion: settings.reduceMotion,
+        highContrast: settings.highContrast,
+        theme: settings.theme,
+        mutedColors: settings.mutedColors,
+        readingGuide: settings.readingGuide,
+        lineFocusGuide: settings.lineFocusGuide,
+        bionicReading: settings.bionicReading,
+        quietMode: settings.quietMode,
+        enhancedFocus: settings.enhancedFocus,
+        colorBlindMode: settings.colorBlindMode,
+        contentDensity: settings.contentDensity,
+        fontWeight: settings.fontWeight,
+      },
+      createdAt: new Date().toISOString(),
+    };
+
+    const current = settings.savedProfiles || [];
+    updateSetting('savedProfiles', [...current, newProfile]);
+    setNewProfileName('');
+    setShowSavePrompt(false);
+  }, [newProfileName, settings, updateSetting]);
+
+  const deleteProfile = useCallback((profileId: string) => {
+    const current = settings.savedProfiles || [];
+    updateSetting('savedProfiles', current.filter((p: AccessibilityProfile) => p.id !== profileId));
+  }, [settings.savedProfiles, updateSetting]);
 
   // Position classes
   const positionClasses = {
@@ -238,6 +340,8 @@ export function QuickAccessibilityWidget({
       if (e.key === 'Escape' && isOpen) {
         if (isCustomizing) {
           setIsCustomizing(false);
+        } else if (showSavePrompt) {
+          setShowSavePrompt(false);
         } else {
           setIsOpen(false);
         }
@@ -310,7 +414,7 @@ export function QuickAccessibilityWidget({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isMinimized, isCustomizing, settings, toggleTheme, updateSetting, announce]);
+  }, [isOpen, isMinimized, isCustomizing, showSavePrompt, settings, toggleTheme, updateSetting, announce]);
 
   // Close on click outside
   useEffect(() => {
@@ -318,6 +422,7 @@ export function QuickAccessibilityWidget({
       if (widgetRef.current && !widgetRef.current.contains(e.target as Node)) {
         setIsOpen(false);
         setIsCustomizing(false);
+        setShowSavePrompt(false);
       }
     };
 
@@ -462,6 +567,64 @@ export function QuickAccessibilityWidget({
             {/* Quick toggles */}
             {!isMinimized && !isCustomizing && (
               <div className="p-2 space-y-1 max-h-[calc(70vh-8rem)] lg:max-h-96 overflow-y-auto">
+                {/* Profiles section */}
+                {allProfiles.length > 0 && (
+                  <div className="pb-2 mb-1 border-b border-earth-200 dark:border-earth-700">
+                    <div className="px-1 pb-1.5 flex items-center justify-between">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-earth-500 dark:text-earth-400">
+                        Profiles
+                      </span>
+                      <button
+                        onClick={() => setShowSavePrompt(!showSavePrompt)}
+                        className="text-xs text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 font-medium transition-colors"
+                        aria-label="Save current settings as profile"
+                      >
+                        + Save Current
+                      </button>
+                    </div>
+                    {showSavePrompt && (
+                      <div className="flex gap-1.5 px-1 pb-2">
+                        <input
+                          type="text"
+                          value={newProfileName}
+                          onChange={(e) => setNewProfileName(e.target.value)}
+                          onKeyDown={(e) => { if (e.key === 'Enter') saveCurrentProfile(); if (e.key === 'Escape') setShowSavePrompt(false); }}
+                          placeholder="Profile name..."
+                          className="flex-1 px-2 py-1 text-sm rounded-md border border-earth-300 dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                          autoFocus
+                        />
+                        <button
+                          onClick={saveCurrentProfile}
+                          disabled={!newProfileName.trim()}
+                          className="px-2 py-1 text-sm font-medium rounded-md bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    )}
+                    <div className="space-y-1 px-1">
+                      {(settings.builtInProfiles || []).map((profile: AccessibilityProfile) => (
+                        <ProfileCard
+                          key={profile.id}
+                          profile={profile}
+                          isBuiltIn={true}
+                          onApply={() => applyProfile(profile)}
+                        />
+                      ))}
+                      {(settings.savedProfiles || []).map((profile: AccessibilityProfile) => (
+                        <ProfileCard
+                          key={profile.id}
+                          profile={profile}
+                          isBuiltIn={false}
+                          onApply={() => applyProfile(profile)}
+                          onDelete={() => deleteProfile(profile.id)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Pinned toggles */}
                 {pinnedKeys.map(key => {
                   const toggle = TOGGLE_REGISTRY[key];
                   if (!toggle) return null;

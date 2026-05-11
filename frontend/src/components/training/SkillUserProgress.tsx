@@ -26,17 +26,17 @@ const PROFICIENCY_COLORS: Record<ProficiencyLevel, { bg: string; text: string; d
   beginner: {
     bg: 'bg-lsc-cream dark:bg-lsc-brown',
     text: 'text-lsc-dark dark:text-lsc-cream',
-    dot: 'bg-lsc-orange',
+    dot: 'bg-lsc-rose',
   },
   intermediate: {
     bg: 'bg-lsc-cream dark:bg-lsc-dark/30',
-    text: 'text-lsc-orange dark:text-lsc-orange-light',
-    dot: 'bg-lsc-orange',
+    text: 'text-lsc-rose dark:text-lsc-rose-light',
+    dot: 'bg-lsc-rose',
   },
   advanced: {
     bg: 'bg-lsc-cream dark:bg-lsc-brown/30',
-    text: 'text-lsc-orange dark:text-lsc-orange-light',
-    dot: 'bg-lsc-orange',
+    text: 'text-lsc-rose dark:text-lsc-rose-light',
+    dot: 'bg-lsc-rose',
   },
 };
 
@@ -131,7 +131,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
             aria-label={t('components.training.skillUserProgress.searchStaffByName2')}
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-            className="w-full rounded-xl border border-lsc-border bg-lsc-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="w-full rounded-xl border border-lsc-border bg-lsc-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
           />
         </div>
 
@@ -148,7 +148,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                 proficiency: e.target.value as FiltersState['proficiency'],
               }))
             }
-            className="flex-1 rounded-xl border border-lsc-border bg-lsc-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="flex-1 rounded-xl border border-lsc-border bg-lsc-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
           >
             <option value="">All Proficiency Levels</option>
             <option value="beginner">Beginner</option>
@@ -161,7 +161,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
       {/* Loading state */}
       {loading && (
         <div className="flex items-center justify-center p-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
         </div>
       )}
 
@@ -232,9 +232,9 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                             <div
                               className={`h-full ${
                                 progressPercent >= 80
-                                  ? 'bg-lsc-orange'
+                                  ? 'bg-lsc-rose'
                                   : progressPercent >= 50
-                                    ? 'bg-lsc-orange'
+                                    ? 'bg-lsc-rose'
                                     : 'bg-red-500'
                               }`}
                               style={{ width: `${progressPercent}%` }}
@@ -249,9 +249,9 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                           <div
                             className={`h-full ${
                               user.score >= 80
-                                ? 'bg-lsc-orange'
+                                ? 'bg-lsc-rose'
                                 : user.score >= 50
-                                  ? 'bg-lsc-orange'
+                                  ? 'bg-lsc-rose'
                                   : 'bg-red-500'
                             }`}
                             style={{ width: `${Math.min(user.score, 100)}%` }}

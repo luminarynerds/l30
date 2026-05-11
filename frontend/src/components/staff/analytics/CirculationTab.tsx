@@ -59,7 +59,7 @@ export function CirculationTab({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -79,7 +79,7 @@ export function CirculationTab({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             </div>
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Checkouts</p>
@@ -94,7 +94,7 @@ export function CirculationTab({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <CheckCircle className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <CheckCircle className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             </div>
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Returns</p>
@@ -109,7 +109,7 @@ export function CirculationTab({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <TrendingUp className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             </div>
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Daily Average</p>
@@ -139,7 +139,7 @@ export function CirculationTab({
       {/* Trend Chart */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Activity className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <Activity className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           Circulation Trends
         </h3>
         <AccessibleChartWrapper
@@ -193,7 +193,7 @@ export function CirculationTab({
       {/* Day of Week Analysis */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <BarChart3 className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           Activity by Day of Week
         </h3>
         <AccessibleChartWrapper

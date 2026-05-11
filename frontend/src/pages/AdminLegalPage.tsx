@@ -192,10 +192,10 @@ export default function AdminLegalPage(): React.ReactElement {
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Clinics Scheduled', value: clinicsData?.total ?? 0, icon: <Calendar className="w-5 h-5" />, color: 'text-lsc-orange dark:text-lsc-orange-light' },
+          { label: 'Clinics Scheduled', value: clinicsData?.total ?? 0, icon: <Calendar className="w-5 h-5" />, color: 'text-lsc-rose dark:text-lsc-rose-light' },
           { label: 'Service Providers', value: providersData?.total ?? 0, icon: <Users className="w-5 h-5" />, color: 'text-green-600' },
           { label: 'Legal Forms', value: formsData?.total ?? 0, icon: <FileText className="w-5 h-5" />, color: 'text-purple-600' },
-          { label: 'Guides Published', value: (guidesData?.guides || []).filter(g => g.is_published).length, icon: <BookOpen className="w-5 h-5" />, color: 'text-lsc-orange' },
+          { label: 'Guides Published', value: (guidesData?.guides || []).filter(g => g.is_published).length, icon: <BookOpen className="w-5 h-5" />, color: 'text-lsc-rose' },
         ].map(stat => (
           <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <div className={`${stat.color} mb-2`}>{stat.icon}</div>
@@ -210,14 +210,14 @@ export default function AdminLegalPage(): React.ReactElement {
         <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
           <button
             onClick={() => { setActiveTab('clinics'); setShowClinicModal(true) }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             Schedule Clinic
           </button>
           <button
             onClick={() => { setActiveTab('guides'); setShowGuideModal(true) }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             New Guide
@@ -242,11 +242,11 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Upcoming Clinics</h2>
-          <button onClick={() => setActiveTab('clinics')} className="text-sm text-lsc-orange hover:underline">View all</button>
+          <button onClick={() => setActiveTab('clinics')} className="text-sm text-lsc-rose hover:underline">View all</button>
         </div>
         {clinicsLoading ? (
           <div className="flex items-center justify-center py-6">
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : clinics.length > 0 ? (
           <div className="space-y-3">
@@ -256,7 +256,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{clinic.title}</p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{formatDate(clinic.date)} &bull; {clinic.spots_available} spots left</p>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${clinic.is_virtual ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'}`}>
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${clinic.is_virtual ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'}`}>
                   {clinic.is_virtual ? 'Virtual' : 'In-Person'}
                 </span>
               </div>
@@ -288,7 +288,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Aid Clinics ({clinicsData?.total ?? 0})</h2>
         <button
           onClick={() => setShowClinicModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           Schedule Clinic
@@ -296,7 +296,7 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
       {clinicsLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : clinics.length > 0 ? (
         <div className="space-y-3">
@@ -307,7 +307,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
                     {clinic.is_virtual && (
-                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">Virtual</span>
+                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded text-xs">Virtual</span>
                     )}
                     <span className={`px-2 py-0.5 rounded text-xs ${clinic.status === 'scheduled' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                       {clinic.status}
@@ -348,7 +348,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Service Providers ({providersData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/providers/new')}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           Add Provider
@@ -367,7 +367,7 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
       {providersLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : providers.length > 0 ? (
         <div className="grid gap-3">
@@ -418,7 +418,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Forms Library ({formsData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/forms/new')}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           Add Form
@@ -437,7 +437,7 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
       {formsLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : forms.length > 0 ? (
         <div className="overflow-x-auto">
@@ -497,7 +497,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Guides ({guidesData?.total ?? 0})</h2>
         <button
           onClick={() => setShowGuideModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           New Guide
@@ -505,7 +505,7 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
       {guidesLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : guides.length > 0 ? (
         <div className="space-y-3">
@@ -564,7 +564,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Court Locations ({courtsData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/courts/new')}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           Add Court
@@ -572,7 +572,7 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
       {courtsLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : courts.length > 0 ? (
         <div className="grid gap-3">
@@ -592,7 +592,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{court.city}, {court.state}</span>
                     {court.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{court.phone}</span>}
-                    {court.has_self_help_center && <span className="text-lsc-orange dark:text-lsc-orange-light">Self-Help Center</span>}
+                    {court.has_self_help_center && <span className="text-lsc-rose dark:text-lsc-rose-light">Self-Help Center</span>}
                     {court.e_filing_available && <span className="text-green-600 dark:text-green-400">E-Filing</span>}
                   </div>
                 </div>
@@ -629,7 +629,7 @@ export default function AdminLegalPage(): React.ReactElement {
     <AdminShell
       title="Legal Resource Admin"
       subtitle="Manage clinics, providers, forms, guides, and legal aid services"
-      icon={<Scale className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />}
+      icon={<Scale className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />}
     >
         <div className="flex gap-6">
           <nav className="hidden md:flex flex-col w-48 flex-shrink-0 gap-1">
@@ -639,7 +639,7 @@ export default function AdminLegalPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
                   activeTab === tab.id
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-lsc-rose text-white'
                     : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
                 }`}
               >
@@ -657,7 +657,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap flex-shrink-0 transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-lsc-orange text-white'
+                      ? 'bg-lsc-rose text-white'
                       : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700'
                   }`}
                 >

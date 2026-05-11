@@ -36,7 +36,7 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
       {processing.length > 0 && (
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
           <Loader className="w-4 h-4 motion-safe:animate-spin text-earth-600 flex-shrink-0" />
-          <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+          <p className="text-sm text-earth-800 dark:text-lsc-rose-light">
             {processing.length} document{processing.length !== 1 ? 's are' : ' is'} currently being processed by OCR. Results will appear shortly.
           </p>
         </div>
@@ -65,7 +65,7 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
                   <button
                     onClick={() => onTriggerOCR(doc.id)}
                     disabled={ocrLoading === doc.id}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm disabled:opacity-50"
                   >
                     {ocrLoading === doc.id ? <Loader className="w-3.5 h-3.5 motion-safe:animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                     Run OCR
@@ -123,7 +123,7 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
 function StatusSummary({ label, count, color }: { label: string; count: number; color: string }) {
   const colorClasses: Record<string, string> = {
     amber: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light',
     green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300',
   }
   return (

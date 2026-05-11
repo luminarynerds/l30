@@ -67,7 +67,7 @@ export default function ConsortiumManagementPage(): React.ReactElement {
     <AdminShell
       title="Consortium Management"
       subtitle={selectedConsortium ? undefined : 'Manage library consortiums, members, and shared resources'}
-      icon={<Building2 className="w-7 h-7 text-lsc-orange" />}
+      icon={<Building2 className="w-7 h-7 text-lsc-rose" />}
     >
       {/* Selected consortium indicator */}
       {selectedConsortium && (
@@ -78,7 +78,7 @@ export default function ConsortiumManagementPage(): React.ReactElement {
           </span>
           <button
             onClick={() => setSelectedConsortium(null)}
-            className="ml-2 text-lsc-orange hover:underline text-sm"
+            className="ml-2 text-lsc-rose hover:underline text-sm"
           >
             (change)
           </button>
@@ -96,7 +96,7 @@ export default function ConsortiumManagementPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 isActive
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >

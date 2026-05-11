@@ -313,7 +313,7 @@ export const FormExample: StoryObj<typeof Modal> = {
               </label>
               <input
                 type="text"
-                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 placeholder={t('placeholder.ui.enterBookTitle')}
               />
             </div>
@@ -323,7 +323,7 @@ export const FormExample: StoryObj<typeof Modal> = {
               </label>
               <input
                 type="text"
-                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 placeholder={t('placeholder.ui.enterAuthorName')}
               />
             </div>
@@ -333,7 +333,7 @@ export const FormExample: StoryObj<typeof Modal> = {
               </label>
               <input
                 type="text"
-                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 placeholder={t('placeholder.ui.enterIsbn')}
               />
             </div>

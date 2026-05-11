@@ -43,7 +43,7 @@ export function NotificationsFiltersBar({
               id="type-filter"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
-              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               {typeFilterOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -58,7 +58,7 @@ export function NotificationsFiltersBar({
             id="read-filter"
             value={readFilter}
             onChange={(e) => setReadFilter(e.target.value as ReadFilter)}
-            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           >
             {readFilterOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -83,7 +83,7 @@ export function NotificationsFiltersBar({
           {unreadCount > 0 && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="text-lsc-orange font-medium">{unreadCount} unread</span>
+              <span className="text-lsc-rose font-medium">{unreadCount} unread</span>
             </>
           )}
         </div>

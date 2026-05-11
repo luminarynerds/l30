@@ -244,7 +244,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <div></div>
-          <button onClick={() => { setShowForm(true); }} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
+          <button onClick={() => { setShowForm(true); }} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors">
             <Plus className="w-5 h-5" />
             Add New
           </button>
@@ -252,7 +252,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
 
         <div className="flex gap-2 mb-6 border-b border-lsc-border dark:border-earth-700">
           {(['vendors', 'orders', 'funds'] as const).map((tab) => (
-            <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 font-medium border-b-2 transition-colors ${activeTab === tab ? 'border-earth-600 text-lsc-orange' : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
+            <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 font-medium border-b-2 transition-colors ${activeTab === tab ? 'border-earth-600 text-lsc-rose' : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
             </button>
           ))}
@@ -260,7 +260,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
           </div>
         ) : activeTab === 'vendors' ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
@@ -286,7 +286,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{v.phone || '-'}</td>
                       <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>{v.status}</span></td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
-                        <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit vendor ${v.name}`}>
+                        <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose rounded-xl" aria-label={`Edit vendor ${v.name}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-red-600 hover:text-red-700 dark:text-red-300 rounded-xl" aria-label={`Delete vendor ${v.name}`}>
@@ -322,7 +322,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       <td className="px-4 py-3"><span className="px-2 py-1 text-xs rounded bg-lsc-cream text-lsc-dark dark:text-lsc-cream">{o.status}</span></td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(o.order_date).toLocaleDateString()}</td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
-                        <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit order ${o.po_number}`}>
+                        <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose rounded-xl" aria-label={`Edit order ${o.po_number}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-red-600 hover:text-red-700 dark:text-red-300 rounded-xl" aria-label={`Delete order ${o.po_number}`}>
@@ -342,7 +342,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 <div className="flex justify-between items-start mb-4">
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{f.name}</h3>
                   <div className="flex gap-2">
-                    <button onClick={() => openFundForm(f)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit fund ${f.name}`}>
+                    <button onClick={() => openFundForm(f)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose rounded-xl" aria-label={`Edit fund ${f.name}`}>
                       <Edit2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -354,11 +354,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                   </div>
                   <div>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allocated</p>
-                    <p className="text-2xl font-bold text-lsc-orange">${f.allocated.toLocaleString()}</p>
+                    <p className="text-2xl font-bold text-lsc-rose">${f.allocated.toLocaleString()}</p>
                   </div>
                 </div>
                 <div className="mt-4 w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
-                  <div className="bg-lsc-orange rounded-full h-2" style={{ width: `${Math.min((f.allocated / (f.balance + f.allocated)) * 100, 100)}%` }} />
+                  <div className="bg-lsc-rose rounded-full h-2" style={{ width: `${Math.min((f.allocated / (f.balance + f.allocated)) * 100, 100)}%` }} />
                 </div>
               </div>
             ))}
@@ -421,7 +421,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl disabled:opacity-50">
                   Cancel
                 </button>
-                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 disabled:opacity-50">
+                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 disabled:opacity-50">
                   {isSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />}
                   {isSubmitting ? 'Saving...' : 'Save'}
                 </button>

@@ -76,7 +76,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+        className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-rose hover:bg-lsc-rose/10 rounded-lg transition-colors"
       >
         <KeyRound className="w-4 h-4" />
         {t('resetPatronPassword.button')}
@@ -110,7 +110,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
                   <button
                     onClick={copyCode}
                     aria-label={t('resetPatronPassword.copyCode')}
-                    className="p-2 text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+                    className="p-2 text-lsc-rose hover:bg-lsc-rose/10 rounded-lg transition-colors"
                   >
                     {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   </button>
@@ -135,7 +135,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
 
                 <label className={`flex items-start gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
                   method === "email"
-                    ? "border-lsc-orange bg-lsc-orange/5"
+                    ? "border-lsc-rose bg-lsc-rose/5"
                     : "border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700"
                 }`}>
                   <input
@@ -144,7 +144,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
                     value="email"
                     checked={method === "email"}
                     onChange={() => setMethod("email")}
-                    className="mt-1 accent-lsc-orange"
+                    className="mt-1 accent-lsc-rose"
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -159,7 +159,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
 
                 <label className={`flex items-start gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
                   method === "temp_code"
-                    ? "border-lsc-orange bg-lsc-orange/5"
+                    ? "border-lsc-rose bg-lsc-rose/5"
                     : "border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700"
                 }`}>
                   <input
@@ -168,7 +168,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
                     value="temp_code"
                     checked={method === "temp_code"}
                     onChange={() => setMethod("temp_code")}
-                    className="mt-1 accent-lsc-orange"
+                    className="mt-1 accent-lsc-rose"
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -192,7 +192,7 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
                   <button
                     onClick={handleSubmit}
                     disabled={isSubmitting}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-lsc-rose rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
                   >
                     {isSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <KeyRound className="w-4 h-4" />}
                     {t('resetPatronPassword.confirm')}

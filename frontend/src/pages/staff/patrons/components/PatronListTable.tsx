@@ -125,7 +125,7 @@ export function PatronListTable({
               }}
               className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
                 isBulkMode
-                  ? "bg-lsc-orange text-white"
+                  ? "bg-lsc-rose text-white"
                   : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80"
               }`}
             >
@@ -180,7 +180,7 @@ export function PatronListTable({
                 onClick={() => onSortChange(field)}
                 className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg transition-colors ${
                   sortBy === field
-                    ? "bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light font-medium"
+                    ? "bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light font-medium"
                     : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
                 aria-label={t('patronListTable.sort.ariaLabel', { label, direction: sortBy === field ? (sortDirection === "asc" ? t('patronListTable.sort.ascending') : t('patronListTable.sort.descending')) : '' })}
@@ -195,7 +195,7 @@ export function PatronListTable({
 
       {isSearching && filteredPatrons.length === 0 ? (
         <div className="p-8 flex items-center justify-center">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
         </div>
       ) : filteredPatrons.length === 0 ? (
         <div className="p-8 text-center">
@@ -206,7 +206,7 @@ export function PatronListTable({
           {activeAlertFilter !== "none" && (
             <button
               onClick={onClearAlertFilter}
-              className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="mt-2 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
             >
               {t('patronListTable.clearFilter')}
             </button>
@@ -242,7 +242,7 @@ export function PatronListTable({
                     selectedPatron?.id === patron.id
                       ? "bg-lsc-cream dark:bg-lsc-brown/30"
                       : isBulkSelected(patron.id)
-                      ? "bg-lsc-orange/10 dark:bg-lsc-orange/20"
+                      ? "bg-lsc-rose/10 dark:bg-lsc-rose/20"
                       : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                   }`}
                 >
@@ -261,7 +261,7 @@ export function PatronListTable({
                     >
                       {isBulkSelected(patron.id) ? (
                         <CheckSquare
-                          className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+                          className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light"
                           aria-hidden="true"
                         />
                       ) : (
@@ -283,7 +283,7 @@ export function PatronListTable({
                       <User
                         className={`w-5 h-5 ${
                           patron.is_active
-                            ? "text-lsc-orange dark:text-lsc-orange-light"
+                            ? "text-lsc-rose dark:text-lsc-rose-light"
                             : "text-red-600 dark:text-red-400"
                         }`}
                       />
@@ -314,7 +314,7 @@ export function PatronListTable({
                         </span>
                       </div>
                       {patron.fines_balance > 0 && (
-                        <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
+                        <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
                           ${patron.fines_balance.toFixed(2)}
                         </span>
                       )}
@@ -335,7 +335,7 @@ export function PatronListTable({
                 selectedPatron?.id === patron.id
                   ? "bg-lsc-cream dark:bg-lsc-brown/30"
                   : isBulkSelected(patron.id)
-                  ? "bg-lsc-orange/10 dark:bg-lsc-orange/20"
+                  ? "bg-lsc-rose/10 dark:bg-lsc-rose/20"
                   : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
               }`}
             >
@@ -352,7 +352,7 @@ export function PatronListTable({
                 >
                   {isBulkSelected(patron.id) ? (
                     <CheckSquare
-                      className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+                      className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light"
                       aria-hidden="true"
                     />
                   ) : (
@@ -375,7 +375,7 @@ export function PatronListTable({
                   <User
                     className={`w-5 h-5 ${
                       patron.is_active
-                        ? "text-lsc-orange dark:text-lsc-orange-light"
+                        ? "text-lsc-rose dark:text-lsc-rose-light"
                         : "text-red-600 dark:text-red-400"
                     }`}
                   />
@@ -403,7 +403,7 @@ export function PatronListTable({
                     </span>
                   </div>
                   {patron.fines_balance > 0 && (
-                    <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
+                    <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
                       ${patron.fines_balance.toFixed(2)}
                     </span>
                   )}

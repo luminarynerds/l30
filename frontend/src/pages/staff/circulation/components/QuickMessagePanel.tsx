@@ -138,7 +138,7 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
         <select
           value={selectedTemplate.type}
           onChange={handleTemplateChange}
-          className="flex-1 px-2.5 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="flex-1 px-2.5 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           aria-label="Message template"
         >
           {TEMPLATES.map((t) => (
@@ -154,7 +154,7 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
             onClick={() => setChannel("email")}
             className={`px-2.5 py-1.5 text-sm flex items-center gap-1 transition-colors ${
               channel === "email"
-                ? "bg-lsc-orange text-white"
+                ? "bg-lsc-rose text-white"
                 : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
             }`}
             aria-label="Send via email"
@@ -168,7 +168,7 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
             onClick={() => setChannel("sms")}
             className={`px-2.5 py-1.5 text-sm flex items-center gap-1 transition-colors border-l border-lsc-border dark:border-earth-700 ${
               channel === "sms"
-                ? "bg-lsc-orange text-white"
+                ? "bg-lsc-rose text-white"
                 : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
             }`}
             aria-label="Send via SMS"
@@ -186,7 +186,7 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
         value={subject}
         onChange={(e) => setSubject(e.target.value)}
         placeholder="Subject"
-        className="w-full px-2.5 py-1.5 mb-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+        className="w-full px-2.5 py-1.5 mb-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         aria-label="Message subject"
       />
 
@@ -196,7 +196,7 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
         onChange={(e) => setBody(e.target.value)}
         placeholder="Message body..."
         rows={3}
-        className="w-full px-2.5 py-1.5 mb-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+        className="w-full px-2.5 py-1.5 mb-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
         aria-label="Message body"
       />
 
@@ -209,7 +209,7 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
         <button
           onClick={handleSend}
           disabled={sending || !subject.trim() || !body.trim()}
-          className="px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-lg font-medium text-sm flex items-center gap-1.5 transition-colors"
+          className="px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-lg font-medium text-sm flex items-center gap-1.5 transition-colors"
         >
           {sending ? (
             <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" aria-hidden="true" />

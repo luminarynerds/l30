@@ -103,7 +103,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
       <div className="flex justify-between items-center">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Creator Roles</h2>
         <button onClick={() => setShowForm(!showForm)} disabled={!selectedIssueId}
-          className={`px-4 py-2 rounded-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${showForm ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-lsc-orange text-white hover:bg-lsc-orange/90"}`}>
+          className={`px-4 py-2 rounded-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${showForm ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-lsc-rose text-white hover:bg-lsc-rose/90"}`}>
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? "Cancel" : "Add Creator"}
         </button>
@@ -115,7 +115,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
           <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series</label>
           <select value={selectedSeriesId}
             onChange={e => setSelectedSeriesId(e.target.value ? Number(e.target.value) : "")}
-            className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange text-sm">
+            className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose text-sm">
             <option value="">Select series...</option>
             {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
           </select>
@@ -128,7 +128,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
             ) : (
               <select value={selectedIssueId}
                 onChange={e => setSelectedIssueId(e.target.value ? Number(e.target.value) : "")}
-                className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange text-sm">
+                className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose text-sm">
                 <option value="">Select issue...</option>
                 {issues.map(i => (
                   <option key={i.id} value={i.id}>
@@ -142,7 +142,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
       </div>
 
       {showForm && selectedIssueId && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-orange/30">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-rose/30">
           <h3 className="font-serif font-semibold mb-4">Add Creator to Issue</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -150,13 +150,13 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
               <input type="text" value={form.creator_name}
                 onChange={e => setForm(prev => ({ ...prev, creator_name: e.target.value }))}
                 placeholder={t('placeholder.creatorsTab.egStanLee')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Role *</label>
               <select value={form.creator_role}
                 onChange={e => setForm(prev => ({ ...prev, creator_role: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose">
                 {CREATOR_ROLES.map(role => (
                   <option key={role} value={role}>{role.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}</option>
                 ))}
@@ -167,13 +167,13 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
               <input type="number" value={form.display_order}
                 onChange={e => setForm(prev => ({ ...prev, display_order: e.target.value }))}
                 placeholder={t('placeholder.creatorsTab.123')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Authority Source</label>
               <select value={form.creator_authority_source}
                 onChange={e => setForm(prev => ({ ...prev, creator_authority_source: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose">
                 <option value="">None</option>
                 <option value="LCNAF">LCNAF</option>
                 <option value="VIAF">VIAF</option>
@@ -187,12 +187,12 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
                 <input type="text" value={form.creator_authority_id}
                   onChange={e => setForm(prev => ({ ...prev, creator_authority_id: e.target.value }))}
                   placeholder={t('placeholder.creatorsTab.authorityRecordIdentifier')}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-orange" />
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
               </div>
             )}
           </div>
           <button onClick={handleAddCreator} disabled={isSaving}
-            className="mt-4 px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2">
+            className="mt-4 px-6 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2">
             {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Users className="w-4 h-4" />}
             Add Creator
           </button>

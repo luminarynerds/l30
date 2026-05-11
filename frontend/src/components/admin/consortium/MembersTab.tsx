@@ -109,7 +109,7 @@ function MembersTab({
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -125,7 +125,7 @@ function MembersTab({
             {selectedConsortium.name} - {members.length} member(s)
           </p>
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
+        <button className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors">
           <span>Add Member</span>
         </button>
       </div>
@@ -171,8 +171,8 @@ function MembersTab({
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-lsc-orange/10 rounded-lg flex items-center justify-center">
-                          <Building2 className="w-5 h-5 text-lsc-orange" />
+                        <div className="w-10 h-10 bg-lsc-rose/10 rounded-lg flex items-center justify-center">
+                          <Building2 className="w-5 h-5 text-lsc-rose" />
                         </div>
                         <div>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">

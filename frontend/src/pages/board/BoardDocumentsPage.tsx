@@ -17,7 +17,7 @@ export default function BoardDocumentsPage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Link
           to="/board"
-          className="inline-flex items-center gap-2 text-lsc-orange hover:text-lsc-orange/80 mb-6 transition-colors"
+          className="inline-flex items-center gap-2 text-lsc-rose hover:text-lsc-rose/80 mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Board

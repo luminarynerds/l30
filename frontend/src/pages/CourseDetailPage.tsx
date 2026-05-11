@@ -234,12 +234,12 @@ export default function CourseDetailPage() {
   if (notFound || (!loading && !course && !error)) return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
-        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
+        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
           <SearchX aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 dark:text-lsc-cream/50 opacity-50 mb-4" />
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Course not found</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">This course doesn't exist or may have been removed.</p>
-          <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-4 py-2 rounded-lg font-medium">
+          <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-4 py-2 rounded-lg font-medium">
             <BookOpen aria-hidden="true" className="w-4 h-4" />Browse courses
           </Link>
         </div>
@@ -250,7 +250,7 @@ export default function CourseDetailPage() {
   if (error) return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
-        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
+        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
         <div className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl">{error}</div>
       </div>
     </div>
@@ -261,14 +261,14 @@ export default function CourseDetailPage() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
-        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
+        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden mb-8">
-          <div className="h-48 bg-gradient-to-br from-lsc-orange to-lsc-orange flex items-center justify-center"><BookOpen aria-hidden="true" className="w-20 h-20 text-white/80" /></div>
+          <div className="h-48 bg-gradient-to-br from-lsc-rose to-lsc-rose flex items-center justify-center"><BookOpen aria-hidden="true" className="w-20 h-20 text-white/80" /></div>
           <div className="p-6 md:p-8">
             <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">{course.title}</h1>
             {course.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{course.description}</p>}
-            {course.sensory_warning && <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-xl mb-4"><AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5" /><div><strong>Sensory Note:</strong> {course.sensory_warning}</div></div>}
+            {course.sensory_warning && <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 text-lsc-rose dark:text-lsc-rose-light px-4 py-3 rounded-xl mb-4"><AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5" /><div><strong>Sensory Note:</strong> {course.sensory_warning}</div></div>}
 
             {/* Prerequisites Section - Accessible and neurodivergent-friendly */}
             {prerequisites && prerequisites.prerequisites.length > 0 && (
@@ -344,7 +344,7 @@ export default function CourseDetailPage() {
             {loadingPrereqs && (
               <div className="mb-6 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-                  <div className="w-4 h-4 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
+                  <div className="w-4 h-4 border-2 border-lsc-rose border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
                   <span>Checking prerequisites...</span>
                 </div>
               </div>
@@ -354,10 +354,10 @@ export default function CourseDetailPage() {
             {isEnrolled ? (
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-2 text-green-600 dark:text-green-400"><CheckCircle aria-hidden="true" className="w-5 h-5" />You're enrolled</span>
-                {course.modules[0]?.lessons[0] && <Link to={`/learn/course/${course.id}/lesson/${course.modules[0].lessons[0].id}`} className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-2.5 rounded-xl font-medium">Start Learning<ChevronRight aria-hidden="true" className="w-5 h-5" /></Link>}
+                {course.modules[0]?.lessons[0] && <Link to={`/learn/course/${course.id}/lesson/${course.modules[0].lessons[0].id}`} className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-6 py-2.5 rounded-xl font-medium">Start Learning<ChevronRight aria-hidden="true" className="w-5 h-5" /></Link>}
                 {hasCertificate && (
                   <>
-                    <button onClick={handleDownloadCertificate} className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-5 py-2.5 rounded-xl font-medium">
+                    <button onClick={handleDownloadCertificate} className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-5 py-2.5 rounded-xl font-medium">
                       <Download aria-hidden="true" className="w-4 h-4" />Download Certificate
                     </button>
                     <button onClick={handleShareCertificate} className="inline-flex items-center gap-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream px-5 py-2.5 rounded-xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80">
@@ -378,7 +378,7 @@ export default function CourseDetailPage() {
                 <button
                   onClick={handleEnroll}
                   disabled={enrolling || !!(prerequisites && !prerequisites.all_met)}
-                  className="bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-medium w-fit"
+                  className="bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-medium w-fit"
                   aria-disabled={!!(prerequisites && !prerequisites.all_met)}
                 >
                   {enrolling ? 'Enrolling...' : 'Enroll Now - Free'}
@@ -386,7 +386,7 @@ export default function CourseDetailPage() {
               </div>
             ) : (
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-8 py-3 rounded-xl font-medium">
+                <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-8 py-3 rounded-xl font-medium">
                   Sign In to Enroll - Free
                   <ChevronRight aria-hidden="true" className="w-5 h-5" />
                 </Link>
@@ -412,7 +412,7 @@ export default function CourseDetailPage() {
                           <Link to={`/learn/course/${course.id}/lesson/${lesson.id}`} className="flex items-center gap-3 py-3 hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-lsc-brown rounded-xl px-3 -mx-3 group">
                             <span className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center text-xs">{idx + 1}</span>
                             <FileText aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                            <span className="flex-1 text-lsc-dark dark:text-earth-300 group-hover:text-lsc-orange dark:text-lsc-orange-light">{lesson.title}</span>
+                            <span className="flex-1 text-lsc-dark dark:text-earth-300 group-hover:text-lsc-rose dark:text-lsc-rose-light">{lesson.title}</span>
                             {lesson.estimated_minutes && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{lesson.estimated_minutes} min</span>}
                           </Link>
                         ) : (
@@ -439,7 +439,7 @@ export default function CourseDetailPage() {
               {hasCertificate && !showReviewForm && (
                 <button
                   onClick={() => setShowReviewForm(true)}
-                  className="text-sm text-lsc-orange hover:underline"
+                  className="text-sm text-lsc-rose hover:underline"
                 >
                   Write a review
                 </button>
@@ -510,7 +510,7 @@ export default function CourseDetailPage() {
                   <button
                     onClick={handleSubmitReview}
                     disabled={submittingReview || userRating === 0}
-                    className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:brightness-90 disabled:opacity-50"
+                    className="px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium hover:brightness-90 disabled:opacity-50"
                   >
                     {submittingReview ? 'Submitting...' : 'Submit Review'}
                   </button>
@@ -531,8 +531,8 @@ export default function CourseDetailPage() {
                   <div key={review.id} className="pb-4 border-b border-lsc-border dark:border-earth-700 last:border-0">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-lsc-orange/20 flex items-center justify-center">
-                          <span className="text-sm font-medium text-lsc-orange">{review.user_name?.charAt(0) ?? '?'}</span>
+                        <div className="w-8 h-8 rounded-full bg-lsc-rose/20 flex items-center justify-center">
+                          <span className="text-sm font-medium text-lsc-rose">{review.user_name?.charAt(0) ?? '?'}</span>
                         </div>
                         <span className="font-medium text-lsc-dark dark:text-lsc-cream">{review.user_name}</span>
                       </div>

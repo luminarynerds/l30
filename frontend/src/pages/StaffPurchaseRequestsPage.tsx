@@ -35,9 +35,9 @@ const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
 function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
   const styles: Record<string, string> = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    ordered: 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light',
+    ordered: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
     received: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
     declined: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     cancelled: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70',
@@ -425,7 +425,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 italic">"{req.patron_notes}"</p>
                       )}
                       {req.staff_notes && (
-                        <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">Staff note: {req.staff_notes}</p>
+                        <p className="text-xs text-lsc-rose dark:text-lsc-rose-light mt-1">Staff note: {req.staff_notes}</p>
                       )}
                     </div>
 
@@ -457,7 +457,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => { setOrderLinkModal({ id: req.id, title: req.title }); setOrderLinkId('') }}
-                            className="inline-flex items-center px-3 py-1.5 text-xs bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
                           >
                             <Package className="w-3.5 h-3.5 mr-1" /> Link Order
                           </button>
@@ -519,9 +519,9 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               {[
                 { label: 'Total Requests', value: stats.total_requests, color: 'text-lsc-dark' },
                 { label: 'Pending', value: stats.pending_count, color: 'text-yellow-600' },
-                { label: 'Under Review', value: stats.under_review_count, color: 'text-lsc-orange dark:text-lsc-orange-light' },
+                { label: 'Under Review', value: stats.under_review_count, color: 'text-lsc-rose dark:text-lsc-rose-light' },
                 { label: 'Approved', value: stats.approved_count, color: 'text-green-600' },
-                { label: 'Ordered', value: stats.ordered_count, color: 'text-lsc-orange' },
+                { label: 'Ordered', value: stats.ordered_count, color: 'text-lsc-rose' },
                 { label: 'Received', value: stats.received_count, color: 'text-emerald-600' },
                 { label: 'Declined', value: stats.declined_count, color: 'text-red-600' },
                 { label: 'Cancelled', value: stats.cancelled_count, color: 'text-earth-600 dark:text-earth-400' },
@@ -600,7 +600,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                     {(declineModal || showBulkDecline) && (
                       <button
                         onClick={() => useTemplate(t.message)}
-                        className="px-3 py-1.5 text-xs bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                        className="px-3 py-1.5 text-xs bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
                       >
                         Use
                       </button>
@@ -739,7 +739,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               <button
                 onClick={handleLinkOrder}
                 disabled={!orderLinkId}
-                className="px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                className="px-4 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
               >
                 Link & Notify Patron
               </button>

@@ -217,7 +217,7 @@ export function BreakReminder({
             'fixed bottom-20 left-1/2 -translate-x-1/2 z-50',
             'max-w-md w-full mx-4',
             'bg-lsc-white dark:bg-earth-800',
-            'border-2 border-lsc-orange dark:border-lsc-orange-light',
+            'border-2 border-lsc-rose dark:border-lsc-rose-light',
             'rounded-xl shadow-lg',
             'p-6',
             // Respect reduceMotion setting
@@ -235,8 +235,8 @@ export function BreakReminder({
 
           {/* Icon and title */}
           <div className="flex items-start gap-4 mb-4">
-            <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-full flex items-center justify-center">
-              <Coffee className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <div className="flex-shrink-0 w-12 h-12 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-full flex items-center justify-center">
+              <Coffee className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             </div>
             <div className="flex-1 pt-1">
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -253,8 +253,8 @@ export function BreakReminder({
             <button
               onClick={handleTakeBreak}
               className={clsx(
-                'flex-1 px-4 py-2.5 bg-lsc-orange text-white rounded-xl font-medium',
-                'hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                'flex-1 px-4 py-2.5 bg-lsc-rose text-white rounded-xl font-medium',
+                'hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
                 'transition-colors'
               )}
             >
@@ -266,7 +266,7 @@ export function BreakReminder({
                 onClick={() => handleSnooze(5)}
                 className={clsx(
                   'flex-1 px-3 py-2.5 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium',
-                  'hover:bg-lsc-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                  'hover:bg-lsc-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
                   'transition-colors'
                 )}
                 aria-label={t('aria.accessibility.snoozeFor5Minutes')}
@@ -278,7 +278,7 @@ export function BreakReminder({
                 onClick={() => handleSnooze(10)}
                 className={clsx(
                   'flex-1 px-3 py-2.5 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium',
-                  'hover:bg-lsc-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                  'hover:bg-lsc-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
                   'transition-colors'
                 )}
                 aria-label={t('aria.accessibility.snoozeFor10Minutes')}

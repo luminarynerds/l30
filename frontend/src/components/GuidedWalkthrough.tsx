@@ -91,7 +91,7 @@ export default function GuidedWalkthrough({
               <button onClick={() => { setIsComplete(false); setCurrentStepIndex(0); setCompletedSteps(new Set()) }} className="px-4 py-2 text-sm font-medium rounded-lg border border-green-300 dark:border-green-600 text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800/30 motion-safe:transition-colors">
                 Start Over
               </button>
-              <a href="/help" className="px-4 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 motion-safe:transition-colors">
+              <a href="/help" className="px-4 py-2 text-sm font-medium rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 motion-safe:transition-colors">
                 Back to Help Center
               </a>
             </div>
@@ -116,7 +116,7 @@ export default function GuidedWalkthrough({
         <div className="max-w-3xl mx-auto px-4 py-12">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="text-center">
-              <Phone className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
+              <Phone className="w-16 h-16 mx-auto text-lsc-rose mb-4" />
               <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
                 Need Extra Help?
               </h2>
@@ -132,7 +132,7 @@ export default function GuidedWalkthrough({
 
               <button
                 onClick={handleRestart}
-                className="mt-6 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="mt-6 text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Back to Guide
               </button>
@@ -151,7 +151,7 @@ export default function GuidedWalkthrough({
           <div className="flex items-center justify-between mb-4">
             <button
               onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline"
             >
               <ChevronLeft className="w-4 h-4" />
               Back
@@ -191,7 +191,7 @@ export default function GuidedWalkthrough({
               aria-label="Guide progress"
             >
             <div
-              className="bg-lsc-orange h-2 rounded-full motion-safe:transition-all duration-300"
+              className="bg-lsc-rose h-2 rounded-full motion-safe:transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -208,7 +208,7 @@ export default function GuidedWalkthrough({
               aria-current={index === currentStepIndex ? "step" : undefined}
               className={`flex items-center gap-2 px-3 py-2 rounded-full whitespace-nowrap motion-safe:transition-colors flex-shrink-0 ${
                 index === currentStepIndex
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : completedSteps.has(step.id)
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                     : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700'
@@ -242,13 +242,13 @@ export default function GuidedWalkthrough({
           {currentStep.tips && currentStep.tips.length > 0 && (
             <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3 flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-lsc-orange" />
+                <HelpCircle className="w-4 h-4 text-lsc-rose" />
                 Helpful Tips
               </h3>
               <ul className="space-y-2">
                 {currentStep.tips.map((tip, index) => (
                   <li key={index} className="text-sm text-lsc-dark dark:text-lsc-cream flex gap-2">
-                    <span className="text-lsc-orange">&bull;</span>
+                    <span className="text-lsc-rose">&bull;</span>
                     <span>{tip}</span>
                   </li>
                 ))}
@@ -303,13 +303,13 @@ export default function GuidedWalkthrough({
           <div className="flex gap-3">
             <button
               onClick={() => setNeedsHelp(true)}
-              className="px-6 py-3 rounded-xl border border-lsc-orange dark:border-lsc-orange-light text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 motion-safe:transition-colors font-medium"
+              className="px-6 py-3 rounded-xl border border-lsc-rose dark:border-lsc-rose-light text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 motion-safe:transition-colors font-medium"
             >
               Need Help?
             </button>
             <button
               onClick={handleMarkComplete}
-              className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium motion-safe:transition-colors"
+              className="px-6 py-3 rounded-xl bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium motion-safe:transition-colors"
             >
               {isLastStep ? 'Complete' : 'Next Step'}
             </button>

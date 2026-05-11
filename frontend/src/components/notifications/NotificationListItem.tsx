@@ -61,7 +61,7 @@ export function NotificationListItem({
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3
                     className={clsx(
-                      'font-medium group-hover:text-lsc-orange transition-colors leading-snug',
+                      'font-medium group-hover:text-lsc-rose transition-colors leading-snug',
                       viewDensity === 'comfortable' ? 'text-base' : 'text-sm',
                       notification.is_read
                         ? 'text-lsc-dark/80 dark:text-lsc-cream/80'
@@ -71,7 +71,7 @@ export function NotificationListItem({
                     {notification.title}
                   </h3>
                   {!notification.is_read && (
-                    <span className="w-2 h-2 rounded-full bg-lsc-orange flex-shrink-0" aria-label={t('aria.notifications.unread')} />
+                    <span className="w-2 h-2 rounded-full bg-lsc-rose flex-shrink-0" aria-label={t('aria.notifications.unread')} />
                   )}
                 </div>
               </Button>

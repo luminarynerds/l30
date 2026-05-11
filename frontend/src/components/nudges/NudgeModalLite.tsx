@@ -51,7 +51,7 @@ export function NudgeModalLite({ nudge }: Props) {
               actOnNudge(nudge.id)
               if (nudge.content.cta_route) navigate(nudge.content.cta_route)
             }}
-            className="mt-4 inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white text-sm font-medium rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="mt-4 inline-flex items-center gap-1 px-4 py-2 bg-lsc-rose text-white text-sm font-medium rounded-lg hover:bg-lsc-rose/90 transition-colors"
           >
             {nudge.content.cta_label}
             <ArrowRight className="w-3.5 h-3.5" />

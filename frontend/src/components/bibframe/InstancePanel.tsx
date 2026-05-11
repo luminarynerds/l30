@@ -21,7 +21,7 @@ function CirculationBadge({ status }: { status: string | null }): React.ReactEle
     },
     on_hold: {
       label: 'On Hold',
-      className: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/40 dark:text-lsc-orange-light',
+      className: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/40 dark:text-lsc-rose-light',
       icon: <Clock className="w-3 h-3" aria-hidden="true" />,
     },
     lost: {
@@ -85,7 +85,7 @@ export function InstancePanel({ instance, index }: InstancePanelProps): React.Re
               {instance.title ?? `Edition ${index + 1}`}
             </span>
             {instance.instance_type && (
-              <span className="text-xs px-2 py-0.5 rounded bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light">
+              <span className="text-xs px-2 py-0.5 rounded bg-lsc-rose/10 text-lsc-rose dark:text-lsc-rose-light">
                 {instance.instance_type}
               </span>
             )}

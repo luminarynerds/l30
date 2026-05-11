@@ -82,8 +82,8 @@ export default function CertificateVerificationPage(): React.ReactElement {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-lsc-orange/20 mb-4">
-            <Shield className="w-8 h-8 text-lsc-orange" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-lsc-rose/20 mb-4">
+            <Shield className="w-8 h-8 text-lsc-rose" />
           </div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Certificate Verification</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('certificateVerification.verifyTheAuthenticityOfLearning')}</p>
@@ -105,7 +105,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
             <button
               type="submit"
               disabled={verifying || !certificateNumber.trim()}
-              className="px-6 py-3 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+              className="px-6 py-3 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2"
             >
               {verifying ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Search className="w-5 h-5" />}
               Verify
@@ -118,7 +118,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
           <div className="mb-8">
             {verifying ? (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-8 text-center">
-                <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
+                <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-rose mx-auto mb-4" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Verifying certificate...</p>
               </div>
             ) : verificationResult?.valid && verificationResult.certificate ? (
@@ -189,22 +189,22 @@ export default function CertificateVerificationPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <Award className="w-5 h-5 text-lsc-orange" />
+                <Award className="w-5 h-5 text-lsc-rose" />
                 My Certificates
               </h2>
             </div>
 
             {loadingMyCerts ? (
               <div className="flex items-center justify-center h-32">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : myCertificates && myCertificates.length > 0 ? (
               <div className="divide-y divide-earth-200 dark:divide-earth-700">
                 {myCertificates.map((cert) => (
                   <div key={cert.id} className="p-4 flex items-center justify-between hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
                     <div className="flex items-center gap-4">
-                      <div className="p-2 rounded-full bg-lsc-orange/20">
-                        <Award className="w-6 h-6 text-lsc-orange" />
+                      <div className="p-2 rounded-full bg-lsc-rose/20">
+                        <Award className="w-6 h-6 text-lsc-rose" />
                       </div>
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{cert.course_title}</p>
@@ -235,8 +235,8 @@ export default function CertificateVerificationPage(): React.ReactElement {
 
         {/* Info Box */}
         <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
-          <h4 className="font-medium text-earth-800 dark:text-lsc-orange-light/80 mb-2">About Certificate Verification</h4>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+          <h4 className="font-medium text-earth-800 dark:text-lsc-rose-light/80 mb-2">About Certificate Verification</h4>
+          <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">
             Each certificate issued by {branding.library_name} has a unique certificate number.
             Employers, institutions, or other parties can use this page to verify the authenticity
             of any certificate by entering its unique number.

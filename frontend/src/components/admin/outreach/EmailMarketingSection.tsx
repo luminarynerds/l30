@@ -63,7 +63,7 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
       >
         {() => (
           <div className="flex items-center justify-center h-64">
-            <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+            <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
           </div>
         )}
       </SectionShell>
@@ -171,7 +171,7 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
               type="button"
               onClick={() => void save()}
               disabled={saving}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors bg-lsc-orange hover:bg-lsc-orange/90 text-white disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors bg-lsc-rose hover:bg-lsc-rose/90 text-white disabled:opacity-50"
             >
               {saving ? (
                 <RefreshCw className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />

@@ -283,9 +283,9 @@ function getBannerConfig(health: HealthLevel): BannerConfig {
         bg: 'bg-earth-50 dark:bg-earth-800/20',
         border: 'border-lsc-border dark:border-earth-700',
         icon: Info,
-        iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
-        textColor: 'text-earth-800 dark:text-lsc-orange-light',
-        subtextColor: 'text-lsc-orange dark:text-lsc-orange-light',
+        iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
+        textColor: 'text-earth-800 dark:text-lsc-rose-light',
+        subtextColor: 'text-lsc-rose dark:text-lsc-rose-light',
         label: 'System Notice',
       }
   }

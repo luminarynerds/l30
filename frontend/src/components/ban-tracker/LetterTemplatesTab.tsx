@@ -33,7 +33,7 @@ function FormInput({
         onChange={(e) => onChange(e.target.value)}
         required={required}
         placeholder={placeholder}
-        className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
       />
     </div>
   )
@@ -58,7 +58,7 @@ function FormSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -119,7 +119,7 @@ export function LetterTemplatesTab({
         </p>
         <button
           onClick={onToggleForm}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors text-sm font-medium"
         >
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? 'Cancel' : 'Add Template'}
@@ -153,7 +153,7 @@ export function LetterTemplatesTab({
                 onChange={(e) => onFormChange({ ...form, body_template: e.target.value })}
                 rows={8}
                 required
-                className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 resize-y font-mono"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50 resize-y font-mono"
                 placeholder={t('admin.adminBanTracker.dearRecipientNameIAm')}
               />
             </div>
@@ -172,7 +172,7 @@ export function LetterTemplatesTab({
                   id="template-active"
                   checked={form.is_active}
                   onChange={(e) => onFormChange({ ...form, is_active: e.target.checked })}
-                  className="rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                  className="rounded border-lsc-border dark:border-earth-600 text-lsc-rose focus:ring-lsc-rose"
                 />
                 <label
                   htmlFor="template-active"
@@ -186,7 +186,7 @@ export function LetterTemplatesTab({
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors text-sm font-medium"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

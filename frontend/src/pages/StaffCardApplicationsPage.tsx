@@ -23,7 +23,7 @@ import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 function StatusBadge({ status }: { status: CardApplicationStatus }) {
   const styles = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   }
@@ -171,7 +171,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
-            <CreditCard className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+            <CreditCard className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -213,12 +213,12 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('staffCardApplications.searchByNameOrEmail')}
                 aria-label={t('staffCardApplications.searchByNameOrEmail2')}
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors"
             >
               Search
             </button>
@@ -231,7 +231,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                 setStatusFilter(e.target.value as CardApplicationStatus | '')
                 setOffset(0)
               }}
-              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -255,7 +255,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="p-8 text-center">
-            <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
+            <div className="w-8 h-8 border-2 border-lsc-rose border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading applications...</p>
           </div>
         ) : applications.length === 0 ? (
@@ -305,7 +305,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                       <td className="px-4 py-4 whitespace-nowrap">
                         <button
                           onClick={() => openReviewModal(app.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-lg transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm rounded-lg transition-colors"
                         >
                           <Eye className="w-4 h-4" />
                           Review
@@ -447,7 +447,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                       value={reviewNotes}
                       onChange={(e) => setReviewNotes(e.target.value)}
                       rows={3}
-                      className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                      className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
                       placeholder={t('staffCardApplications.addNotesAboutThisApplication')}
                     />
                   </div>
@@ -460,7 +460,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                       value={denialReason}
                       onChange={(e) => setDenialReason(e.target.value)}
                       rows={2}
-                      className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                      className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
                       placeholder={t('staffCardApplications.reasonForDenyingTheApplication')}
                     />
                   </div>
@@ -476,7 +476,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                       <button
                         onClick={() => handleReview('under_review')}
                         disabled={isReviewing}
-                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-earth-500 hover:bg-lsc-orange disabled:bg-earth-300 text-white rounded-lg transition-colors"
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-earth-500 hover:bg-lsc-rose disabled:bg-earth-300 text-white rounded-lg transition-colors"
                       >
                         <Eye className="w-4 h-4" />
                         Mark Under Review

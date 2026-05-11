@@ -19,7 +19,7 @@ export function LocationFilter({ pullList, selectedLocation, onLocationSelect }:
         onClick={() => onLocationSelect(null)}
         className={`px-4 py-2 rounded-lg font-medium transition-colors ${
           selectedLocation === null
-            ? "bg-lsc-orange text-white"
+            ? "bg-lsc-rose text-white"
             : "bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
         }`}
       >
@@ -31,7 +31,7 @@ export function LocationFilter({ pullList, selectedLocation, onLocationSelect }:
           onClick={() => onLocationSelect(loc.location)}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             selectedLocation === loc.location
-              ? "bg-lsc-orange text-white"
+              ? "bg-lsc-rose text-white"
               : "bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
           }`}
         >

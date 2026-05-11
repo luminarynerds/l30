@@ -127,12 +127,12 @@ function StatCard({
     <div
       className={`rounded-xl border p-5 flex items-start gap-4 transition-colors ${
         accent
-          ? "border-lsc-orange/40 bg-lsc-orange/5 dark:bg-lsc-orange/10"
+          ? "border-lsc-rose/40 bg-lsc-rose/5 dark:bg-lsc-rose/10"
           : "border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
-      } ${href ? "hover:border-lsc-orange/60 cursor-pointer" : ""}`}
+      } ${href ? "hover:border-lsc-rose/60 cursor-pointer" : ""}`}
     >
-      <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 p-2.5 rounded-lg flex-shrink-0">
-        <Icon className="w-5 h-5 text-lsc-orange" />
+      <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 p-2.5 rounded-lg flex-shrink-0">
+        <Icon className="w-5 h-5 text-lsc-rose" />
       </div>
       <div className="min-w-0">
         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream leading-none">
@@ -153,7 +153,7 @@ function AlertRow({
   label,
   count,
   href,
-  color = "text-lsc-orange",
+  color = "text-lsc-rose",
 }: {
   icon: React.ElementType
   label: string
@@ -165,7 +165,7 @@ function AlertRow({
   return (
     <Link
       to={href}
-      className="flex items-center justify-between px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50 transition-colors group"
+      className="flex items-center justify-between px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 transition-colors group"
     >
       <div className="flex items-center gap-3 min-w-0">
         <Icon className={`w-4 h-4 flex-shrink-0 ${color}`} />
@@ -175,7 +175,7 @@ function AlertRow({
         <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
           {count}
         </span>
-        <ArrowRight className="w-3.5 h-3.5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
+        <ArrowRight className="w-3.5 h-3.5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-rose transition-colors" />
       </div>
     </Link>
   )
@@ -252,11 +252,11 @@ export default function CollectionDashboardPage() {
     <AdminShell
       title="Collection Intelligence"
       subtitle="Cross-module health overview"
-      icon={<BarChart3 className="w-7 h-7 text-lsc-orange" />}
+      icon={<BarChart3 className="w-7 h-7 text-lsc-rose" />}
     >
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 animate-spin text-lsc-rose" />
           <span className="ml-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/50">
             Loading collection data...
           </span>

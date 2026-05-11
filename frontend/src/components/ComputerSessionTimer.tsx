@@ -68,7 +68,7 @@ export function ComputerSessionTimer({
     ? "text-red-700 dark:text-red-300"
     : isWarning
       ? "text-yellow-700 dark:text-yellow-300"
-      : "text-lsc-orange dark:text-lsc-orange-light";
+      : "text-lsc-rose dark:text-lsc-rose-light";
 
   return (
     <div className={`${bgColor} border ${borderColor} rounded-lg p-6`}>

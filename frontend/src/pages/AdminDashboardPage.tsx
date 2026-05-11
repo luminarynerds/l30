@@ -175,7 +175,7 @@ export default function AdminDashboardPage() {
     return (
       <AdminShell title="Admin Dashboard">
         <div className="flex items-center justify-center h-64">
-          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       </AdminShell>
     );
@@ -439,14 +439,14 @@ export default function AdminDashboardPage() {
                             <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{log.admin_email || 'System'}</td>
                             <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{log.action}</td>
                             <td className="px-4 py-3">
-                              <span className="inline-block bg-earth-50 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded text-xs">
+                              <span className="inline-block bg-earth-50 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light px-2 py-1 rounded text-xs">
                                 {log.old_value && log.new_value ? `${log.old_value} → ${log.new_value}` : 'Modified'}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-center">
                               <button
                                 onClick={() => setExpandedLogId(expandedLogId === log.id ? null : log.id)}
-                                className="text-lsc-orange hover:text-lsc-orange/70 font-medium"
+                                className="text-lsc-rose hover:text-lsc-rose/70 font-medium"
                               >
                                 {expandedLogId === log.id ? 'Hide' : 'Details'}
                               </button>
@@ -500,10 +500,10 @@ export default function AdminDashboardPage() {
                 <Link
                   key={item.label}
                   to={item.link}
-                  className="group p-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md dark:hover:shadow-orange-500/10 transition-all"
+                  className="group p-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-rose dark:hover:border-lsc-rose hover:shadow-md dark:hover:shadow-orange-500/10 transition-all"
                 >
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="text-lsc-orange group-hover:scale-110 transition-transform">{item.icon}</div>
+                    <div className="text-lsc-rose group-hover:scale-110 transition-transform">{item.icon}</div>
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{item.label}</h3>
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
@@ -518,7 +518,7 @@ export default function AdminDashboardPage() {
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">System Health</h2>
               <Link
                 to="/staff/admin/system-health"
-                className="text-sm font-medium text-lsc-orange hover:text-lsc-orange/70 transition-colors"
+                className="text-sm font-medium text-lsc-rose hover:text-lsc-rose/70 transition-colors"
               >
                 View full dashboard &rarr;
               </Link>
@@ -555,10 +555,10 @@ export default function AdminDashboardPage() {
           {/* Helpful Tips Banner */}
           <div className="bg-gradient-to-r from-blue-50 to-blue-50/50 dark:from-blue-900/20 dark:to-blue-900/10 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
             <div className="flex gap-4">
-              <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+              <Lightbulb className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-2">Quick Tips</h3>
-                <ul className="space-y-1 text-sm text-earth-800 dark:text-lsc-orange-light/80">
+                <ul className="space-y-1 text-sm text-earth-800 dark:text-lsc-rose-light/80">
                   <li>- Regularly review audit logs to track configuration changes</li>
                   <li>- Enable feature flags gradually to test new functionality</li>
                   <li>- Configure personalization options to match your library's branding</li>

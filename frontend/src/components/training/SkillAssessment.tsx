@@ -203,7 +203,7 @@ export const SkillAssessment: React.FC<Props> = ({
           onClick={() => setShowPreview(false)}
           className={`flex items-center gap-2 rounded-xl px-4 py-2.5 font-medium transition-colors ${
             !showPreview
-              ? 'bg-lsc-orange text-white dark:bg-lsc-orange-light'
+              ? 'bg-lsc-rose text-white dark:bg-lsc-rose-light'
               : 'border border-lsc-border text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/80 dark:hover:bg-lsc-brown'
           }`}
         >
@@ -214,7 +214,7 @@ export const SkillAssessment: React.FC<Props> = ({
           onClick={() => setShowPreview(true)}
           className={`flex items-center gap-2 rounded-xl px-4 py-2.5 font-medium transition-colors ${
             showPreview
-              ? 'bg-lsc-orange text-white dark:bg-lsc-orange-light'
+              ? 'bg-lsc-rose text-white dark:bg-lsc-rose-light'
               : 'border border-lsc-border text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/80 dark:hover:bg-lsc-brown'
           }`}
         >
@@ -240,7 +240,7 @@ export const SkillAssessment: React.FC<Props> = ({
               }
               placeholder={t('placeholder.training.enterTheQuestion')}
               rows={3}
-              className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
             />
             {errors.question && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.question}</p>
@@ -259,7 +259,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 setNewQuestion((prev) => ({ ...prev, correct_answer: e.target.value }))
               }
               placeholder={t('components.training.skillAssessment.enterTheCorrectAnswer')}
-              className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
             />
             {errors.correct_answer && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.correct_answer}</p>
@@ -278,7 +278,7 @@ export const SkillAssessment: React.FC<Props> = ({
               }
               placeholder={t('components.training.skillAssessment.explainWhyThisIsThe')}
               rows={3}
-              className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
             />
             {errors.explanation && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.explanation}</p>
@@ -288,7 +288,7 @@ export const SkillAssessment: React.FC<Props> = ({
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange disabled:opacity-50 dark:bg-sage-700 dark:hover:bg-lsc-orange transition-colors"
+            className="w-full rounded-xl bg-lsc-rose px-4 py-2.5 font-medium text-white hover:bg-lsc-rose disabled:opacity-50 dark:bg-sage-700 dark:hover:bg-lsc-rose transition-colors"
           >
             {loading ? 'Adding...' : 'Add Question'}
           </button>
@@ -298,7 +298,7 @@ export const SkillAssessment: React.FC<Props> = ({
       {/* Questions List */}
       {initialLoading && !showPreview && (
         <div className="flex items-center justify-center p-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
         </div>
       )}
 
@@ -369,7 +369,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 <div className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Question {index + 1} of {questions.length}
                 </div>
-                <span className="rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-orange dark:text-lsc-cream/70">
+                <span className="rounded-full bg-lsc-cream dark:bg-lsc-brown/30 px-3 py-1 text-xs font-medium text-lsc-rose dark:text-lsc-cream/70">
                   Short Answer
                 </span>
               </div>
@@ -386,7 +386,7 @@ export const SkillAssessment: React.FC<Props> = ({
               </div>
 
               <details className="mt-4">
-                <summary className="cursor-pointer font-medium text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange-light dark:hover:text-lsc-orange300">
+                <summary className="cursor-pointer font-medium text-lsc-rose hover:text-lsc-rose dark:text-lsc-rose-light dark:hover:text-lsc-rose-300">
                   Show Answer & Explanation
                 </summary>
                 <div className="mt-3 space-y-3 rounded-xl bg-lsc-white dark:bg-earth-800 p-4">
@@ -418,7 +418,7 @@ export const SkillAssessment: React.FC<Props> = ({
             onSuccess();
             onClose();
           }}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange dark:bg-lsc-orange-light dark:hover:bg-lsc-orange transition-colors"
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-lsc-rose px-4 py-2.5 font-medium text-white hover:bg-lsc-rose dark:bg-lsc-rose-light dark:hover:bg-lsc-rose transition-colors"
         >
           <Save aria-hidden="true" className="w-5 h-5" />
           Done

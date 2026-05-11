@@ -60,7 +60,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
                 p-4 rounded-lg border-2 transition-all text-left
                 ${isSelected
                   ? 'border-earth-600 bg-lsc-cream dark:bg-lsc-brown/30'
-                  : 'border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-lsc-orange'
+                  : 'border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-lsc-rose'
                 }
               `}
             >
@@ -72,7 +72,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
                     : 'bg-lsc-cream dark:bg-lsc-brown'
                   }
                 `}>
-                  {Icon && <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70" />}
+                  {Icon && <Icon className="w-5 h-5 text-lsc-rose dark:text-lsc-cream/70" />}
                 </div>
                 <div className="flex-1">
                   <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">

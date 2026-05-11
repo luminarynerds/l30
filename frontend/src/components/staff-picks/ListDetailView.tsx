@@ -39,7 +39,7 @@ export function ListDetailView({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
         <button
           onClick={onBack}
-          className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline mb-4 flex items-center gap-1"
+          className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline mb-4 flex items-center gap-1"
         >
           <ChevronDown className="w-4 h-4 rotate-90" />
           Back to lists
@@ -47,7 +47,7 @@ export function ListDetailView({
 
         {isLoadingList ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
           </div>
         ) : selectedList ? (
           <div>
@@ -163,7 +163,7 @@ export function ListDetailView({
             </h3>
             <button
               onClick={onAddItem}
-              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg hover:bg-lsc-orange/90 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-rose text-white text-sm rounded-lg hover:bg-lsc-rose/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add Item
@@ -190,7 +190,7 @@ export function ListDetailView({
                       <button
                         onClick={() => onMoveItem(item, "up")}
                         disabled={index === 0}
-                        className="p-1 hover:text-lsc-orange dark:hover:text-lsc-orange-light disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-1 hover:text-lsc-rose dark:hover:text-lsc-rose-light disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <ArrowUp className="w-4 h-4" />
                       </button>
@@ -198,7 +198,7 @@ export function ListDetailView({
                       <button
                         onClick={() => onMoveItem(item, "down")}
                         disabled={index === selectedList.items.length - 1}
-                        className="p-1 hover:text-lsc-orange dark:hover:text-lsc-orange-light disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-1 hover:text-lsc-rose dark:hover:text-lsc-rose-light disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <ArrowDown className="w-4 h-4" />
                       </button>
@@ -224,7 +224,7 @@ export function ListDetailView({
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => onEditItem(item)}
-                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                         title="Edit notes"
                       >
                         <Edit3 className="w-4 h-4" />

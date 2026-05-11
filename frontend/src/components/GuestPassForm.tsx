@@ -83,7 +83,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               setFormData({ ...formData, guest_name: e.target.value })
             }
             placeholder={t('placeholder.guestPassForm.fullName')}
-            className="w-full pl-10 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-earth-100"
+            className="w-full pl-10 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-700 dark:text-earth-100"
             required
           />
         </div>
@@ -104,7 +104,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               setFormData({ ...formData, guest_email: e.target.value })
             }
             placeholder={t('placeholder.guestPassForm.emailexamplecom')}
-            className="w-full pl-10 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-earth-100"
+            className="w-full pl-10 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-700 dark:text-earth-100"
           />
         </div>
       </div>
@@ -124,7 +124,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               setFormData({ ...formData, guest_phone: e.target.value })
             }
             placeholder={t('placeholder.guestPassForm.5551234567')}
-            className="w-full pl-10 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-earth-100"
+            className="w-full pl-10 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-700 dark:text-earth-100"
           />
         </div>
       </div>
@@ -143,7 +143,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               max_sessions: Number(e.target.value),
             })
           }
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-earth-100"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-700 dark:text-earth-100"
         >
           <option value={1}>1 session</option>
           <option value={3}>3 sessions</option>
@@ -166,7 +166,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               max_duration_minutes_per_session: Number(e.target.value),
             })
           }
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-earth-100"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-700 dark:text-earth-100"
         >
           <option value={30}>30 minutes</option>
           <option value={60}>1 hour</option>
@@ -187,7 +187,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
                 type="checkbox"
                 checked={selectedTypes.includes(type.value)}
                 onChange={() => handleToggleComputerType(type.value)}
-                className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light"
               />
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{type.label}</span>
             </label>
@@ -199,7 +199,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 dark:disabled:bg-earth-600 text-white font-medium py-2 rounded-lg transition-colors"
+        className="w-full bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 dark:disabled:bg-earth-600 text-white font-medium py-2 rounded-lg transition-colors"
       >
         {isLoading ? "Creating..." : "Create Guest Pass"}
       </button>

@@ -95,7 +95,7 @@ export default function StaffArchivalCollectionsPage(): React.ReactElement {
     <AdminShell
       title="Archival Collections"
       subtitle={`${total} finding aid${total === 1 ? '' : 's'}`}
-      icon={<Archive className="w-7 h-7 text-lsc-orange" />}
+      icon={<Archive className="w-7 h-7 text-lsc-rose" />}
       actions={
         <div className="flex gap-2">
           <button
@@ -107,7 +107,7 @@ export default function StaffArchivalCollectionsPage(): React.ReactElement {
           </button>
           <button
             onClick={() => setCreating(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             New collection
@@ -127,7 +127,7 @@ export default function StaffArchivalCollectionsPage(): React.ReactElement {
               setPage(1)
             }}
             placeholder="Search by identifier, title, or creator"
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
         </div>
         <select
@@ -214,7 +214,7 @@ export default function StaffArchivalCollectionsPage(): React.ReactElement {
                         </button>
                         <button
                           onClick={() => setEditing(coll)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded text-lsc-orange hover:bg-lsc-orange/10 text-sm"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded text-lsc-rose hover:bg-lsc-rose/10 text-sm"
                         >
                           <Edit3 className="w-3 h-3" />
                           Edit
@@ -373,7 +373,7 @@ function CollectionFormModal({ mode, collection, onClose, onSaved }: ModalProps)
     }
   }
 
-  const inputClass = 'w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+  const inputClass = 'w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent'
   const labelClass = 'block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1'
 
   return (
@@ -535,7 +535,7 @@ function CollectionFormModal({ mode, collection, onClose, onSaved }: ModalProps)
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
             >
               {saving ? 'Saving...' : mode === 'create' ? 'Create' : 'Save'}
             </button>
@@ -599,7 +599,7 @@ function ImportEAD3Modal({ onClose, onImported }: ImportProps): React.ReactEleme
     }
   }
 
-  const inputClass = 'w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+  const inputClass = 'w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent'
   const labelClass = 'block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1'
 
   return (
@@ -646,7 +646,7 @@ function ImportEAD3Modal({ onClose, onImported }: ImportProps): React.ReactEleme
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
             >
               {saving ? 'Importing...' : 'Import'}
             </button>

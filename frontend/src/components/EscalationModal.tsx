@@ -112,7 +112,7 @@ export default function EscalationModal({
       <div>
         <button
           onClick={() => setShowModal(true)}
-          className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+          className="px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
         >
           Contact Support
         </button>
@@ -155,12 +155,12 @@ export default function EscalationModal({
                 onClick={() => setSelectedMethod('email')}
                 className={`text-left p-4 rounded-xl border-2 transition-colors ${
                   selectedMethod === 'email'
-                    ? 'border-lsc-orange bg-lsc-cream dark:bg-lsc-brown/30'
-                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                    ? 'border-lsc-rose bg-lsc-cream dark:bg-lsc-brown/30'
+                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <Mail className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
+                  <Mail className="w-5 h-5 text-lsc-rose flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="font-medium text-lsc-dark dark:text-earth-50">Email Support</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -174,12 +174,12 @@ export default function EscalationModal({
                 onClick={() => setSelectedMethod('visit')}
                 className={`text-left p-4 rounded-xl border-2 transition-colors ${
                   selectedMethod === 'visit'
-                    ? 'border-lsc-orange bg-lsc-cream dark:bg-lsc-brown/30'
-                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                    ? 'border-lsc-rose bg-lsc-cream dark:bg-lsc-brown/30'
+                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
+                  <MapPin className="w-5 h-5 text-lsc-rose flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="font-medium text-lsc-dark dark:text-earth-50">Visit In Person</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -203,7 +203,7 @@ export default function EscalationModal({
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder={t('placeholder.escalationModal.yourName')}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
 
@@ -216,7 +216,7 @@ export default function EscalationModal({
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder={t('placeholder.authModals.youremailexamplecom')}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
 
@@ -229,7 +229,7 @@ export default function EscalationModal({
                   onChange={(e) => setFormData({ ...formData, issue: e.target.value })}
                   placeholder={t('components.escalation.pleaseDescribeWhatYouRe')}
                   rows={4}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
                 />
               </div>
 
@@ -257,7 +257,7 @@ export default function EscalationModal({
           <button
             onClick={handleSubmit}
             disabled={!selectedMethod || isSubmitting}
-            className="px-6 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-2 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Request'}
           </button>

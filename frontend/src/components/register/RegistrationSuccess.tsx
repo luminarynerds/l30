@@ -35,22 +35,22 @@ export function RegistrationSuccess({
           <p className="text-sm text-lsc-dark/70 dark:text-earth-300 mb-2">
             {t('auth.yourLibraryCardNumber')}
           </p>
-          <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono tracking-wider">
+          <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light font-mono tracking-wider">
             {libraryCard}
           </p>
         </div>
 
         <div className="bg-earth-50 dark:bg-earth-800/20 p-4 rounded-lg border border-earth-200 dark:border-earth-700">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <Mail className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-            <p className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">
+            <Mail className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
+            <p className="text-sm font-medium text-earth-800 dark:text-lsc-rose-light/80">
               Check your email
             </p>
           </div>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mb-2">
+          <p className="text-sm text-lsc-rose dark:text-lsc-rose-light mb-2">
             We've sent a verification link to <strong>{email}</strong>
           </p>
-          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mb-3">
+          <p className="text-xs text-lsc-rose dark:text-lsc-rose-light mb-3">
             Can't find it? Check your spam or junk folder.
           </p>
           {resendSuccess ? (
@@ -62,7 +62,7 @@ export function RegistrationSuccess({
               type="button"
               onClick={onResendVerification}
               disabled={resendingEmail}
-              className="text-sm text-[#9B4B4B] dark:text-lsc-orange-light hover:underline disabled:opacity-50"
+              className="text-sm text-[#9B4B4B] dark:text-lsc-rose-light hover:underline disabled:opacity-50"
             >
               {resendingEmail ? 'Sending...' : "Didn't receive it? Resend verification email"}
             </button>

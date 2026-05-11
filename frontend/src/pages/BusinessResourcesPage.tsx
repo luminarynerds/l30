@@ -32,7 +32,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
       {/* Library resources — always shown, real internal links */}
       <section className="mb-10">
         <div className="flex items-center gap-3 mb-5">
-          <div className="p-3 rounded-xl text-lsc-orange bg-lsc-orange/10">
+          <div className="p-3 rounded-xl text-lsc-rose bg-lsc-rose/10">
             <BookOpen aria-hidden="true" className="w-6 h-6" />
           </div>
           <div>
@@ -49,10 +49,10 @@ export default function BusinessResourcesPage(): React.ReactElement {
             >
               <ArrowRight
                 aria-hidden="true"
-                className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5 group-hover:translate-x-0.5 transition-transform"
+                className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5 group-hover:translate-x-0.5 transition-transform"
               />
               <div>
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">
                   {label}
                 </span>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">{description}</p>
@@ -88,7 +88,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline flex items-center gap-1"
+                        className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3 flex-shrink-0" />
@@ -123,9 +123,9 @@ export default function BusinessResourcesPage(): React.ReactElement {
               href={resource.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col gap-2 p-5 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+              className="flex flex-col gap-2 p-5 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors group"
             >
-              <span className="font-medium text-lsc-dark dark:text-earth-50 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors flex items-center gap-1">
+              <span className="font-medium text-lsc-dark dark:text-earth-50 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors flex items-center gap-1">
                 {resource.name}
                 <ExternalLink aria-hidden="true" className="w-3 h-3 flex-shrink-0" />
               </span>
@@ -142,7 +142,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
         </p>
         <Link
           to="/contact"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors"
         >
           Contact Us
         </Link>

@@ -182,7 +182,7 @@ export function NetworkError({
 
           {/* Tip */}
           <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
-            <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
+            <p className="text-sm text-earth-800 dark:text-lsc-rose-light/80">
               {content.tip}
             </p>
           </div>
@@ -204,7 +204,7 @@ export function NetworkError({
             <button
               onClick={handleRetry}
               disabled={isRetrying}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
               aria-label={t('aria.ui.retryConnection')}
             >
               <RefreshCw className={`w-5 h-5 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />

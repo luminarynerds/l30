@@ -74,7 +74,7 @@ export function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, o
           </span>
           {doc.status === 'pending' && (
             <button onClick={onOCR} disabled={ocrLoading}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm disabled:opacity-50">
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm disabled:opacity-50">
               {ocrLoading ? <Loader className="w-3.5 h-3.5 motion-safe:animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               Run OCR
             </button>
@@ -108,7 +108,7 @@ export function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, o
           <div className="mb-4">
             <button
               onClick={() => setShowOCR(!showOCR)}
-              className="flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mb-2"
+              className="flex items-center gap-2 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light mb-2"
             >
               <Eye className="w-4 h-4" />
               {showOCR ? 'Hide' : 'View'} OCR Text

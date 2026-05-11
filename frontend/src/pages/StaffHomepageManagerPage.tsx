@@ -344,9 +344,9 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
 
   // ─── Shared CSS helpers ──────────────────────────────────────
 
-  const inputCls = 'w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/50'
+  const inputCls = 'w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose/50'
   const labelCls = 'block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1'
-  const btnPrimary = 'flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 text-sm'
+  const btnPrimary = 'flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 text-sm'
   const btnSecondary = 'px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 rounded-lg transition-colors'
 
   // ─── Loading / error states ──────────────────────────────────
@@ -357,7 +357,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -385,7 +385,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
       {/* Header */}
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          <Home className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+          <Home className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
           Homepage Content
         </h1>
         <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
@@ -456,7 +456,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                       <tr key={link.id} className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50">
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-lsc-cream dark:bg-earth-600">
-                            <IconPreview name={link.icon} className="text-lsc-orange" />
+                            <IconPreview name={link.icon} className="text-lsc-rose" />
                           </div>
                         </td>
                         <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{link.label}</td>
@@ -546,7 +546,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700">
               <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                <Calendar className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                 Weekly Schedule
               </h2>
               <button
@@ -623,8 +623,8 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
               </table>
             </div>
             {hasWeeklyChanges && (
-              <div className="px-4 py-2 bg-lsc-orange/10 dark:bg-lsc-orange/5 border-t border-lsc-border dark:border-earth-700">
-                <p className="text-xs text-lsc-orange font-medium flex items-center gap-1">
+              <div className="px-4 py-2 bg-lsc-rose/10 dark:bg-lsc-rose/5 border-t border-lsc-border dark:border-earth-700">
+                <p className="text-xs text-lsc-rose font-medium flex items-center gap-1">
                   <ChevronRight className="w-3 h-3" />
                   Unsaved changes. Click "Save Weekly Hours" to apply.
                 </p>
@@ -636,7 +636,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700">
               <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                <Clock className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                 Date Overrides
               </h2>
               <button onClick={openOverrideCreate} className={btnPrimary}>
@@ -761,7 +761,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                   onClick={() => setIconPickerOpen(!iconPickerOpen)}
                   className={clsx(inputCls, 'flex items-center gap-2 text-left cursor-pointer')}
                 >
-                  <IconPreview name={qlForm.icon} className="text-lsc-orange" />
+                  <IconPreview name={qlForm.icon} className="text-lsc-rose" />
                   <span className="flex-1">{qlForm.icon}</span>
                   <ChevronRight className={clsx('w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60 transition-transform', iconPickerOpen && 'rotate-90')} />
                 </button>
@@ -776,7 +776,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                         className={clsx(
                           'flex flex-col items-center gap-1 p-2 rounded-lg transition-colors text-xs',
                           qlForm.icon === name
-                            ? 'bg-lsc-orange text-white'
+                            ? 'bg-lsc-rose text-white'
                             : 'hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70',
                         )}
                       >
@@ -805,7 +805,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                   type="checkbox"
                   checked={qlForm.is_active}
                   onChange={(e) => setQlForm({ ...qlForm, is_active: e.target.checked })}
-                  className="rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                  className="rounded border-lsc-border dark:border-earth-600 text-lsc-rose focus:ring-lsc-rose"
                 />
                 Active (visible on homepage)
               </label>

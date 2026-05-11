@@ -135,7 +135,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder={t('selectorDashboard.searchByTitleAuthorOr')}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <Button onClick={handleSearch} isLoading={isSearching} leftIcon={<Search className="w-4 h-4" />}>
@@ -170,7 +170,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
 
       {/* ─── Intelligence cards ──────────────────────────────── */}
       {!report ? (
-        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
+        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" /></div>
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -197,7 +197,7 @@ export function IntelligencePanel({ report }: { report: CollectionIntelligenceRe
                   <div className="flex items-center gap-3">
                     {expanded ? <ChevronDown className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" /> : <ChevronRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />}
                     <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{INSIGHT_LABELS[key] ?? key}</span>
-                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-lsc-orange/10 text-lsc-orange">
+                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-lsc-rose/10 text-lsc-rose">
                       {items.length}
                     </span>
                   </div>

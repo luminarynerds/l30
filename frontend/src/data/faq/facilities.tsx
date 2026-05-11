@@ -24,7 +24,7 @@ export function getFacilitiesCategory(branding: Branding): FAQCategory {
         <div className="space-y-3">
           <p className="font-medium">How to book:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>Online through our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link></li>
+            <li>Online through our <Link to="/events" className="text-lsc-rose hover:underline">Events page</Link></li>
             <li>Stop by the front desk</li>
           </ul>
           <p className="font-medium mt-4">Cost:</p>
@@ -44,11 +44,11 @@ export function getFacilitiesCategory(branding: Branding): FAQCategory {
           <div className="grid gap-2 text-sm">
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <p className="font-medium">Network: Library-Guest</p>
-              <p className="text-lsc-orange font-bold">No password needed</p>
+              <p className="text-lsc-rose font-bold">No password needed</p>
             </div>
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <p className="font-medium">Network: Library-Plus (faster)</p>
-              <p className="text-lsc-orange font-bold">Password: Your library card number</p>
+              <p className="text-lsc-rose font-bold">Password: Your library card number</p>
             </div>
           </div>
           <p className="text-sm mt-3">Free WiFi during all open hours.</p>
@@ -92,7 +92,7 @@ export function getFacilitiesCategory(branding: Branding): FAQCategory {
             </div>
           </div>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Print from your phone/laptop:</strong> Email your document to <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a>
+            <strong>Print from your phone/laptop:</strong> Email your document to <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline">{branding.contact_email}</a>
           </p>
         </div>
       ),
@@ -133,7 +133,7 @@ export function getFacilitiesCategory(branding: Branding): FAQCategory {
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Telescopes</div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">And more!</div>
           </div>
-          <p className="text-sm mt-3">Check our <Link to="/catalog" className="text-lsc-orange hover:underline">catalog</Link> for the full list.</p>
+          <p className="text-sm mt-3">Check our <Link to="/catalog" className="text-lsc-rose hover:underline">catalog</Link> for the full list.</p>
         </div>
       ),
     },
@@ -155,7 +155,7 @@ export function getFacilitiesCategory(branding: Branding): FAQCategory {
             <p><strong>Cost:</strong> Free with your library card</p>
             <p><strong>Orientations:</strong> Every Saturday at 10 AM</p>
           </div>
-          <p className="text-sm mt-3">Learn more on our <Link to="/makerspace" className="text-lsc-orange hover:underline">Makerspace page</Link>.</p>
+          <p className="text-sm mt-3">Learn more on our <Link to="/makerspace" className="text-lsc-rose hover:underline">Makerspace page</Link>.</p>
         </div>
       ),
     },
@@ -197,7 +197,7 @@ export function getFacilitiesCategory(branding: Branding): FAQCategory {
           </ul>
           <p className="font-medium mt-4">How to submit:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Bring your file on a USB drive, or email it to <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a></li>
+            <li>Bring your file on a USB drive, or email it to <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline">{branding.contact_email}</a></li>
             <li>Staff review your file and add it to the print queue</li>
             <li>You'll be notified when your print is ready for pickup</li>
           </ol>
@@ -227,7 +227,7 @@ export function getFacilitiesCategory(branding: Branding): FAQCategory {
             <li><strong>Study rooms</strong> - snacks allowed</li>
             <li><strong>Main library floor</strong> - no food please</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
             <strong>Medical needs:</strong> If you need to eat for medical reasons (diabetes, etc.), please do so! Your health comes first. Let staff know if you need a quiet spot.
           </p>
         </div>
@@ -249,7 +249,7 @@ export function getFacilitiesCategory(branding: Branding): FAQCategory {
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Keep noise to a reasonable level</li>
             <li>Leave spaces tidy for others</li>
-            <li>Follow our <Link to="/contact" className="text-lsc-orange hover:underline">code of conduct</Link></li>
+            <li>Follow our <Link to="/contact" className="text-lsc-rose hover:underline">code of conduct</Link></li>
           </ul>
         </div>
       ),

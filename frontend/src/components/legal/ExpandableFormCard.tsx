@@ -47,12 +47,12 @@ export default function ExpandableFormCard({
   const difficultyColor = difficultyColors[form.difficulty_level as keyof typeof difficultyColors] || difficultyColors.moderate
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose transition-colors">
       {/* Header */}
       <div className="p-6 border-b border-lsc-border dark:border-earth-700">
         <div className="flex items-start gap-4">
           <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg flex-shrink-0">
-            <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70" />
+            <FileText aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-cream/70" />
           </div>
           <div className="flex-1 min-w-0">
             <button
@@ -61,7 +61,7 @@ export default function ExpandableFormCard({
               aria-expanded={isExpanded}
               aria-controls={`form-panel-${form.id}`}
             >
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-rose transition-colors">
                 {form.plain_language_title || form.title}
               </h3>
             </button>
@@ -85,7 +85,7 @@ export default function ExpandableFormCard({
                 {form.difficulty_level}
               </span>
               {form.filing_fee !== null && form.filing_fee > 0 && (
-                <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
+                <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded text-xs">
                   Fee: ${form.filing_fee}
                 </span>
               )}
@@ -102,7 +102,7 @@ export default function ExpandableFormCard({
                 className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors"
                 title="Open form"
               >
-                <ExternalLink className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <ExternalLink className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               </a>
             )}
             <button
@@ -151,7 +151,7 @@ export default function ExpandableFormCard({
                 href={form.instructions_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
               >
                 Open form instructions
                 <ExternalLink className="w-3 h-3" />
@@ -211,7 +211,7 @@ export default function ExpandableFormCard({
             onToggle={() => toggleSection('tips')}
             className="bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700"
           >
-            <ul className="space-y-2 text-sm text-earth-900 dark:text-lsc-orange-light/80">
+            <ul className="space-y-2 text-sm text-earth-900 dark:text-lsc-rose-light/80">
               <li className="flex gap-2">
                 <span className="flex-shrink-0">•</span>
                 <span>{t('components.legal.expandableFormCard.fillOutAllRequiredFields')}</span>

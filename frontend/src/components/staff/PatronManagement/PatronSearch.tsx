@@ -118,7 +118,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('components.staff.patronSearch.searchByNameEmailOr')}
               aria-label={t('components.staff.patronSearch.searchByNameEmailOr2')}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <div className="flex gap-2">
@@ -130,7 +130,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
                   setStatusFilter(e.target.value as "all" | "active" | "blocked")
                   setCurrentPage(1)
                 }}
-                className="pl-9 pr-8 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
+                className="pl-9 pr-8 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent appearance-none cursor-pointer"
               >
                 <option value="all">All Patrons</option>
                 <option value="active">Active Only</option>
@@ -140,7 +140,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
             <button
               type="submit"
               disabled={isSearching}
-              className="px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
+              className="px-6 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
             >
               {isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
               Search
@@ -167,7 +167,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
                 }}
                 className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
                   isBulkMode
-                    ? "bg-lsc-orange text-white"
+                    ? "bg-lsc-rose text-white"
                     : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80"
                 }`}
               >
@@ -215,7 +215,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
 
         {isSearching && filteredPatrons.length === 0 ? (
           <div className="p-8 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
           </div>
         ) : filteredPatrons.length === 0 ? (
           <div className="p-8 text-center">
@@ -226,7 +226,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
             {activeAlertFilter !== "none" && (
               <button
                 onClick={() => setActiveAlertFilter("none")}
-                className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="mt-2 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Clear filter
               </button>
@@ -341,7 +341,7 @@ const PatronRow: React.FC<PatronRowProps> = ({
   virtualRow,
 }) => {
   const rowClass = `w-full flex items-center gap-3 p-4 text-left transition-colors ${
-    isSelected ? "bg-lsc-cream dark:bg-lsc-brown/30" : isBulkSelected ? "bg-lsc-orange/10 dark:bg-lsc-orange/20" : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+    isSelected ? "bg-lsc-cream dark:bg-lsc-brown/30" : isBulkSelected ? "bg-lsc-rose/10 dark:bg-lsc-rose/20" : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
   }`
 
   const content = (
@@ -353,7 +353,7 @@ const PatronRow: React.FC<PatronRowProps> = ({
           aria-label={isBulkSelected ? "Deselect patron" : "Select patron. Hold Shift to select range"}
         >
           {isBulkSelected ? (
-            <CheckSquare className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <CheckSquare className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           ) : (
             <Square className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           )}
@@ -395,7 +395,7 @@ const PatronRow: React.FC<PatronRowProps> = ({
             </span>
           </div>
           {patron.fines_balance > 0 && (
-            <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
+            <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
               ${patron.fines_balance.toFixed(2)}
             </span>
           )}

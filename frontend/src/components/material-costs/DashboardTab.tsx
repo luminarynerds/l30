@@ -111,7 +111,7 @@ export function DashboardTab(): React.ReactElement {
             href="/transparency/material-costs"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-100 dark:hover:bg-earth-800/30 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light rounded-lg hover:bg-earth-100 dark:hover:bg-earth-800/30 transition-colors"
           >
             <ExternalLink className="h-4 w-4" />
             View Public Page

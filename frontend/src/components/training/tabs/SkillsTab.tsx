@@ -28,7 +28,7 @@ export function SkillsTab(): React.ReactElement {
   const showSkillToast = (message: string, type: 'success' | 'error') => {
     if (type === 'success') {
       toast.success(message, {
-        icon: <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />,
+        icon: <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose" />,
       });
     } else {
       toast.error(message, {

@@ -440,7 +440,7 @@ export default function BlogFormPage(): React.ReactElement {
   if (loadingPost) {
     return (
       <div className="max-w-4xl mx-auto flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -451,7 +451,7 @@ export default function BlogFormPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <button
           onClick={() => navigate("/staff/blog")}
-          className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange"
+          className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to blog management
@@ -464,7 +464,7 @@ export default function BlogFormPage(): React.ReactElement {
                 if (!showVersions) loadVersions()
                 setSelectedVersion(null)
               }}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40"
+              className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose/40"
             >
               <History className="w-4 h-4" aria-hidden="true" />
               Versions
@@ -474,8 +474,8 @@ export default function BlogFormPage(): React.ReactElement {
             onClick={() => setFocusMode(!focusMode)}
             className={`flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl border transition-colors ${
               focusMode
-                ? "border-lsc-orange/40 bg-lsc-orange/10 text-lsc-orange"
-                : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40"
+                ? "border-lsc-rose/40 bg-lsc-rose/10 text-lsc-rose"
+                : "border-lsc-border dark:border-earth-700 hover:border-lsc-rose/40"
             }`}
             title={focusMode ? "Exit focus mode" : "Focus mode"}
           >
@@ -484,7 +484,7 @@ export default function BlogFormPage(): React.ReactElement {
           </button>
           <button
             onClick={() => setShowPreview(!showPreview)}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40"
+            className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose/40"
           >
             <Eye className="w-4 h-4" aria-hidden="true" />
             {showPreview ? "Edit" : "Preview"}
@@ -492,7 +492,7 @@ export default function BlogFormPage(): React.ReactElement {
           <button
             onClick={() => handleSave(false)}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 font-medium hover:border-lsc-orange/40"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 font-medium hover:border-lsc-rose/40"
           >
             {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
             Save draft
@@ -500,7 +500,7 @@ export default function BlogFormPage(): React.ReactElement {
           <button
             onClick={() => setShowPublishChecklist(true)}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90"
           >
             Publish now
           </button>
@@ -535,7 +535,7 @@ export default function BlogFormPage(): React.ReactElement {
 
           {loadingVersions ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : versions.length === 0 ? (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 py-4">No previous versions yet. Versions are created each time you save changes.</p>
@@ -545,13 +545,13 @@ export default function BlogFormPage(): React.ReactElement {
               <div className="flex items-center justify-between">
                 <button
                   onClick={() => setSelectedVersion(null)}
-                  className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange"
+                  className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose"
                 >
                   <ArrowLeft className="w-3 h-3" /> Back to list
                 </button>
                 <button
                   onClick={() => handleRestore(selectedVersion.id)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Restore this version
                 </button>
@@ -614,7 +614,7 @@ export default function BlogFormPage(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-8 space-y-6">
           <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{formData.title || "Untitled"}</h2>
           {formData.tldr && (
-            <aside className="px-5 py-4 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl border-l-4 border-lsc-orange">
+            <aside className="px-5 py-4 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl border-l-4 border-lsc-rose">
               <p className="text-sm font-medium mb-1">Quick version</p>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{formData.tldr}</p>
             </aside>
@@ -814,7 +814,7 @@ export default function BlogFormPage(): React.ReactElement {
                       onBlur={() => setTimeout(() => setShowCalloutPicker(false), 150)}
                       className={`flex items-center gap-1 p-2 rounded-lg transition-colors ${
                         editor.isActive("callout")
-                          ? "bg-lsc-orange/20 text-lsc-orange"
+                          ? "bg-lsc-rose/20 text-lsc-rose"
                           : "text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-700"
                       }`}
                       aria-label="Insert callout"
@@ -964,7 +964,7 @@ export default function BlogFormPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => handleAddTag()}
-                  className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 text-sm hover:border-lsc-orange/40"
+                  className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 text-sm hover:border-lsc-rose/40"
                 >
                   Add
                 </button>
@@ -1124,7 +1124,7 @@ export default function BlogFormPage(): React.ReactElement {
               <button
                 onClick={() => { setShowPublishChecklist(false); handleSave(true) }}
                 disabled={!formData.title.trim() || !formData.author_name.trim()}
-                className="px-4 py-2 text-sm rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90 disabled:opacity-50"
+                className="px-4 py-2 text-sm rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 disabled:opacity-50"
               >
                 Publish anyway
               </button>
@@ -1157,7 +1157,7 @@ function ToolbarButton({
       onClick={onClick}
       className={`p-2 rounded-lg transition-colors ${
         active
-          ? "bg-lsc-orange/20 text-lsc-orange"
+          ? "bg-lsc-rose/20 text-lsc-rose"
           : "text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-700"
       }`}
       aria-label={label}

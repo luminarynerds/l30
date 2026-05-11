@@ -25,7 +25,7 @@ export default function StaffMessages() {
           <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
           Staff messages
         </p>
-        <Link to="/staff/message-board" className="text-[11px] text-lsc-orange hover:underline">
+        <Link to="/staff/message-board" className="text-[11px] text-lsc-rose hover:underline">
           View all
         </Link>
       </div>
@@ -34,7 +34,7 @@ export default function StaffMessages() {
           <Link key={post.id} to={`/staff/message-board/${post.id}`} className="flex items-start gap-3 px-4 py-2.5 hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors">
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">
-                {post.pinned && <span className="text-lsc-orange mr-1">&#x25cf;</span>}
+                {post.pinned && <span className="text-lsc-rose mr-1">&#x25cf;</span>}
                 {post.title}
               </p>
               <p className="text-[11px] text-lsc-dark/40 dark:text-lsc-cream/40 mt-0.5">

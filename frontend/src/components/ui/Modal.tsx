@@ -103,7 +103,7 @@ export function Modal({
               {dismissible && (
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="p-2 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   aria-label={t('aria.addRoleModal.closeModal')}
                 >
                   <X aria-hidden="true" className="w-5 h-5" />

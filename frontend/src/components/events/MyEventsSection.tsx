@@ -71,14 +71,14 @@ export default function MyEventsSection({
   return (
     <section
       aria-labelledby="my-events-heading"
-      className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-4 sm:p-6"
+      className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-4 sm:p-6"
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-lsc-orange/20 dark:bg-lsc-orange/30 rounded-xl">
+          <div className="p-2 bg-lsc-rose/20 dark:bg-lsc-rose/30 rounded-xl">
             <CalendarCheck
               aria-hidden="true"
-              className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+              className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light"
             />
           </div>
           <div>
@@ -106,18 +106,18 @@ export default function MyEventsSection({
             <div
               key={registration.registrationId}
               className={`group bg-lsc-white dark:bg-earth-800 rounded-xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all ${
-                isToday ? 'ring-2 ring-lsc-orange' : ''
+                isToday ? 'ring-2 ring-lsc-rose' : ''
               }`}
             >
               <div className="flex items-start gap-3 sm:gap-4">
                 {/* Date badge */}
                 <div className={`text-center flex-shrink-0 ${
-                  isToday ? 'bg-lsc-orange text-white' :
-                  isTomorrow ? 'bg-lsc-orange/20 dark:bg-lsc-orange/30' :
+                  isToday ? 'bg-lsc-rose text-white' :
+                  isTomorrow ? 'bg-lsc-rose/20 dark:bg-lsc-rose/30' :
                   'bg-lsc-cream dark:bg-earth-700'
                 } rounded-xl p-2 min-w-[48px]`}>
                   <span className={`text-xs font-medium ${
-                    isToday ? 'text-white/90' : 'text-lsc-orange dark:text-lsc-orange-light'
+                    isToday ? 'text-white/90' : 'text-lsc-rose dark:text-lsc-rose-light'
                   }`}>
                     {new Date(registration.eventStartTime).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
@@ -134,7 +134,7 @@ export default function MyEventsSection({
                     <div className="min-w-0">
                       <button
                         onClick={() => event && onViewEvent(event)}
-                        className="text-left font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors line-clamp-1"
+                        className="text-left font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors line-clamp-1"
                         title={registration.eventTitle}
                       >
                         {registration.eventTitle}
@@ -142,7 +142,7 @@ export default function MyEventsSection({
 
                       <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium ${
-                          isToday ? 'bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light' :
+                          isToday ? 'bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light' :
                           isTomorrow ? 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80' :
                           'bg-lsc-cream/50 dark:bg-earth-700/50'
                         }`}>
@@ -174,7 +174,7 @@ export default function MyEventsSection({
                           </span>
                         )}
                         {registration.reminderRequested && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light">
                             Reminder set
                           </span>
                         )}
@@ -185,7 +185,7 @@ export default function MyEventsSection({
                     <div className="flex items-center gap-1 flex-shrink-0">
                       <button
                         onClick={() => event && onViewEvent(event)}
-                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
                         aria-label={`View details for ${registration.eventTitle}`}
                       >
                         <ChevronRight aria-hidden="true" className="w-4 h-4" />

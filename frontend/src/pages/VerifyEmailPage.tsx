@@ -89,7 +89,7 @@ export default function VerifyEmailPage(): React.ReactElement {
           </p>
           <Link
             to="/account"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+            className="inline-block px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl transition-colors"
           >
             Go to My Account
           </Link>
@@ -130,7 +130,7 @@ export default function VerifyEmailPage(): React.ReactElement {
                 value={resendEmail}
                 onChange={(e) => setResendEmail(e.target.value)}
                 placeholder={t('verifyEmail.enterYourEmailAddress')}
-                className="w-full px-4 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-800 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-earth-800 dark:text-earth-100 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 required
               />
               {resendError && (
@@ -139,7 +139,7 @@ export default function VerifyEmailPage(): React.ReactElement {
               <button
                 type="submit"
                 disabled={isResending || !resendEmail}
-                className="w-full px-4 py-2 text-sm bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white rounded-lg transition-colors"
+                className="w-full px-4 py-2 text-sm bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 text-white rounded-lg transition-colors"
               >
                 {isResending ? 'Sending...' : 'Resend Verification Email'}
               </button>

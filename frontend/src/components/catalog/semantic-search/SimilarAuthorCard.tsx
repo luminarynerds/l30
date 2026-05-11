@@ -30,7 +30,7 @@ export function SimilarAuthorCard({
           {author.shared_subjects.length > 0 && (
             <div className="mb-2">
               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Shared topics: </span>
-              <span className="text-xs text-lsc-orange dark:text-lsc-orange-light">
+              <span className="text-xs text-lsc-rose dark:text-lsc-rose-light">
                 {author.shared_subjects.slice(0, 4).join(', ')}
               </span>
             </div>

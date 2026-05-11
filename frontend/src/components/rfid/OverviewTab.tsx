@@ -30,7 +30,7 @@ export function OverviewTab({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-lsc-orange/10 rounded-lg"><Cpu className="w-5 h-5 text-lsc-orange" /></div>
+            <div className="p-2 bg-lsc-rose/10 rounded-lg"><Cpu className="w-5 h-5 text-lsc-rose" /></div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{readers.length}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Readers</p>
@@ -73,7 +73,7 @@ export function OverviewTab({
             onClick={onCreateReader}
             className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
           >
-            <Plus className="w-5 h-5 text-lsc-orange" />
+            <Plus className="w-5 h-5 text-lsc-rose" />
             <span className="font-medium text-lsc-dark dark:text-lsc-cream">Create Test Reader</span>
           </button>
           <button

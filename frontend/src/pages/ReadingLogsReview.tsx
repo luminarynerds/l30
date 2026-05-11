@@ -128,7 +128,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -149,7 +149,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
             </div>
             <button
               onClick={fetchData}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw aria-hidden="true" className="w-4 h-4" />
               Refresh
@@ -162,14 +162,14 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               onClick={() => setActiveTab("read-to-reduce")}
               className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors -mb-px ${
                 activeTab === "read-to-reduce"
-                  ? "border-b-2 border-lsc-orange text-lsc-orange font-semibold bg-lsc-orange/5 dark:bg-lsc-orange/10"
+                  ? "border-b-2 border-lsc-rose text-lsc-rose font-semibold bg-lsc-rose/5 dark:bg-lsc-rose/10"
                   : "border-b-2 border-transparent text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600"
               }`}
             >
               <Book aria-hidden="true" className="w-4 h-4" />
               Read to Reduce
               {stats && stats.pending_reviews > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-lsc-orange text-white rounded-full">
+                <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-lsc-rose text-white rounded-full">
                   {stats.pending_reviews}
                 </span>
               )}
@@ -178,7 +178,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               onClick={() => setActiveTab("programs")}
               className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors -mb-px ${
                 activeTab === "programs"
-                  ? "border-b-2 border-lsc-orange text-lsc-orange font-semibold bg-lsc-orange/5 dark:bg-lsc-orange/10"
+                  ? "border-b-2 border-lsc-rose text-lsc-rose font-semibold bg-lsc-rose/5 dark:bg-lsc-rose/10"
                   : "border-b-2 border-transparent text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600"
               }`}
             >
@@ -200,7 +200,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
-                        <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                        <Clock aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
                       </div>
                       <div>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Reviews</p>
@@ -211,7 +211,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-                        <Book aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                        <Book aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
                       </div>
                       <div>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Approved This Month</p>
@@ -222,7 +222,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-                        <User aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                        <User aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
                       </div>
                       <div>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Participants</p>
@@ -250,7 +250,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                           <div className="flex-1">
                             {log.patron_name && (
                               <p className="text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 flex items-center gap-1 mb-1">
-                                <User className="w-3.5 h-3.5 text-lsc-orange" aria-hidden="true" />
+                                <User className="w-3.5 h-3.5 text-lsc-rose" aria-hidden="true" />
                                 {log.patron_name}
                               </p>
                             )}
@@ -264,7 +264,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                             </div>
                             {log.book_title && (
                               <p className="text-lsc-dark dark:text-lsc-cream/80 flex items-center gap-1">
-                                <Book className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                                <Book className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                                 {log.book_title}
                                 {log.book_author && <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> by {log.book_author}</span>}
                               </p>
@@ -283,7 +283,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                             <button
                               onClick={() => handleReview(log.id, true)}
                               disabled={reviewingId === log.id}
-                              className="p-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown/30 dark:hover:bg-lsc-brown/50 text-lsc-orange dark:text-lsc-cream/70 rounded-xl transition-colors disabled:opacity-50"
+                              className="p-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown/30 dark:hover:bg-lsc-brown/50 text-lsc-rose dark:text-lsc-cream/70 rounded-xl transition-colors disabled:opacity-50"
                               title="Approve"
                             >
                               {reviewingId === log.id ? (
@@ -313,7 +313,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   </>
                 ) : (
                   <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <CheckCircle aria-hidden="true" className="w-12 h-12 mx-auto mb-2 text-lsc-orange" />
+                    <CheckCircle aria-hidden="true" className="w-12 h-12 mx-auto mb-2 text-lsc-rose" />
                     <p className="font-medium">All caught up!</p>
                     <p className="text-sm">{t('readingLogsReview.noPendingReadingLogsTo')}</p>
                   </div>
@@ -330,7 +330,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
-                        <Trophy aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                        <Trophy aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
                       </div>
                       <div>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Programs</p>
@@ -341,7 +341,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-                        <Users aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                        <Users aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
                       </div>
                       <div>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Registrations</p>
@@ -354,7 +354,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-                        <Book aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                        <Book aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
                       </div>
                       <div>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Minutes Read</p>

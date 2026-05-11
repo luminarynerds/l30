@@ -60,10 +60,10 @@ export default function SavedEventsSection({
         aria-controls="saved-events-content"
       >
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl">
+          <div className="p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-xl">
             <Bookmark
               aria-hidden="true"
-              className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+              className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light"
             />
           </div>
           <div className="text-left">

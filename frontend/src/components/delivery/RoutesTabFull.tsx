@@ -42,7 +42,7 @@ export function RoutesTabFull({
           value={statusFilter}
           onChange={(e) => onStatusFilterChange(e.target.value as RouteStatus | '')}
           aria-label={t('homeDelivery.filterRoutesByStatus')}
-          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
         >
           <option value="">All Statuses</option>
           <option value="draft">Draft</option>
@@ -53,7 +53,7 @@ export function RoutesTabFull({
         </select>
         <button
           onClick={onCreateRoute}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm font-medium"
         >
           <Plus className="w-4 h-4" /> Create Route
         </button>
@@ -61,7 +61,7 @@ export function RoutesTabFull({
 
       {loading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : routes.length > 0 ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -113,7 +113,7 @@ export function RoutesTabFull({
                 {route.total_stops > 0 && (
                   <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-1.5">
                     <div
-                      className="bg-lsc-orange h-1.5 rounded-full"
+                      className="bg-lsc-rose h-1.5 rounded-full"
                       style={{ width: `${Math.round((route.completed_stops / route.total_stops) * 100)}%` }}
                     />
                   </div>
@@ -132,7 +132,7 @@ export function RoutesTabFull({
                     <button
                       onClick={() => onOptimizeRoute(route.id)}
                       disabled={isOptimizing}
-                      className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
+                      className="px-2 py-1 text-xs bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded"
                     >
                       Optimize
                     </button>
@@ -173,7 +173,7 @@ export function RoutesTabFull({
           <p>No routes found</p>
           <button
             onClick={onCreateRoute}
-            className="mt-3 text-lsc-orange hover:text-lsc-orange/80 text-sm font-medium"
+            className="mt-3 text-lsc-rose hover:text-lsc-rose/80 text-sm font-medium"
           >
             Create your first route
           </button>

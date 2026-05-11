@@ -53,14 +53,14 @@ export function AllDeliveriesTab({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               aria-label={t('homeDelivery.searchDeliveriesByPatron')}
-              className="pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream text-sm"
+              className="pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose text-lsc-dark dark:text-lsc-cream text-sm"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => onStatusFilterChange(e.target.value as DeliveryStatus | '')}
             aria-label={t('homeDelivery.filterByDeliveryStatus')}
-            className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           >
             <option value="">All Statuses</option>
             <option value="scheduled">Scheduled</option>
@@ -84,7 +84,7 @@ export function AllDeliveriesTab({
                     e.target.value = '';
                   }
                 }}
-                className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg"
+                className="px-3 py-1.5 text-sm bg-lsc-rose text-white rounded-lg"
               >
                 <option value="">Assign to Route...</option>
                 {routes.filter((r) => ['draft', 'planned'].includes(r.status)).map((r) => (
@@ -99,7 +99,7 @@ export function AllDeliveriesTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : deliveries.length > 0 ? (
           <div className="overflow-x-auto">
@@ -121,7 +121,7 @@ export function AllDeliveriesTab({
                   <tr
                     key={delivery.id}
                     className={`hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors ${
-                      selectedDeliveryIds.includes(delivery.id) ? 'bg-lsc-orange/5' : ''
+                      selectedDeliveryIds.includes(delivery.id) ? 'bg-lsc-rose/5' : ''
                     }`}
                   >
                     <td className="px-4 py-3">
@@ -130,7 +130,7 @@ export function AllDeliveriesTab({
                           type="checkbox"
                           checked={selectedDeliveryIds.includes(delivery.id)}
                           onChange={() => onToggleSelection(delivery.id)}
-                          className="w-4 h-4 text-lsc-orange rounded border-lsc-border"
+                          className="w-4 h-4 text-lsc-rose rounded border-lsc-border"
                           aria-label={`Select delivery for ${delivery.patron_name}`}
                         />
                       )}
@@ -162,7 +162,7 @@ export function AllDeliveriesTab({
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => onViewDelivery(delivery)}
-                          className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange rounded"
+                          className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose rounded"
                           title="View details"
                         >
                           <Eye className="w-4 h-4" />
@@ -170,7 +170,7 @@ export function AllDeliveriesTab({
                         {delivery.status === 'scheduled' && (
                           <button
                             onClick={() => onUpdateStatus(delivery.id, 'items_selected')}
-                            className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
+                            className="px-2 py-1 text-xs bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded"
                           >
                             Select Items
                           </button>
@@ -178,7 +178,7 @@ export function AllDeliveriesTab({
                         {delivery.status === 'items_selected' && (
                           <button
                             onClick={() => onUpdateStatus(delivery.id, 'packed')}
-                            className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
+                            className="px-2 py-1 text-xs bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded"
                           >
                             Pack
                           </button>

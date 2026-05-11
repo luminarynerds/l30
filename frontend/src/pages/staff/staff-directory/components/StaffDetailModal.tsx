@@ -35,7 +35,7 @@ export function StaffDetailModal({ staff, isLoading, onClose }: StaffDetailModal
         <div className="p-6 space-y-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : (
             <>
@@ -72,7 +72,7 @@ export function StaffDetailModal({ staff, isLoading, onClose }: StaffDetailModal
                       </p>
                       <a
                         href={`mailto:${staff.email}`}
-                        className="text-lsc-orange hover:underline"
+                        className="text-lsc-rose hover:underline"
                       >
                         {staff.email}
                       </a>
@@ -139,7 +139,7 @@ export function StaffDetailModal({ staff, isLoading, onClose }: StaffDetailModal
                     {staff.permissions.map((perm) => (
                       <span
                         key={perm}
-                        className="inline-block px-2 py-1 bg-lsc-orange/20 dark:bg-lsc-orange/30 text-lsc-dark dark:text-lsc-cream text-xs rounded"
+                        className="inline-block px-2 py-1 bg-lsc-rose/20 dark:bg-lsc-rose/30 text-lsc-dark dark:text-lsc-cream text-xs rounded"
                       >
                         {perm}
                       </span>

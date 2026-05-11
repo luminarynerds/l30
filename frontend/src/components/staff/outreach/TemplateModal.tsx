@@ -120,7 +120,7 @@ export function TemplateModal({ selectedTemplate, templateForm, setTemplateForm,
             <button
               onClick={onSave}
               disabled={isPending}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg"
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg"
             >
               Save
             </button>

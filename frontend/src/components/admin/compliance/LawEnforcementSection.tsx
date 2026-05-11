@@ -328,7 +328,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
       case "rejected":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
-        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
+        return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
     }
   }
 
@@ -354,14 +354,14 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">
             <button
               onClick={() => { fetchRequests(); fetchStats() }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
             </button>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               New Request
@@ -389,7 +389,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
                   <Scale className="w-4 h-4" />
                   <span className="text-xs uppercase">In Progress</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.in_progress}</p>
+                <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{stats.in_progress}</p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -453,7 +453,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : requests.length === 0 ? (
               <div className="p-8 text-center">
@@ -493,7 +493,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
                         <td className="px-4 py-3 whitespace-nowrap">
                           <button
                             onClick={() => openDetailPanel(request)}
-                            className="text-lsc-orange dark:text-lsc-orange-light hover:underline text-sm flex items-center gap-1"
+                            className="text-lsc-rose dark:text-lsc-rose-light hover:underline text-sm flex items-center gap-1"
                           >
                             <Eye className="w-4 h-4" />
                             View Details

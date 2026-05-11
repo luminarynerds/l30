@@ -134,7 +134,7 @@ export function PatronOnboardingStatus({
             <button
               onClick={loadDetail}
               disabled={isLoadingDetail}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
             >
               {isLoadingDetail ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -146,7 +146,7 @@ export function PatronOnboardingStatus({
           {(completedAt || skipped) && !showConfirmReset && (
             <button
               onClick={() => setShowConfirmReset(true)}
-              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/50 hover:text-lsc-orange border border-lsc-dark/10 dark:border-lsc-cream/10 rounded-lg hover:border-lsc-orange/30 transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/50 hover:text-lsc-rose border border-lsc-dark/10 dark:border-lsc-cream/10 rounded-lg hover:border-lsc-rose/30 transition-colors"
             >
               <RotateCcw className="w-3 h-3" />
               Reset

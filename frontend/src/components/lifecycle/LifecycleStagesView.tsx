@@ -51,7 +51,7 @@ export function LifecycleStagesView({ timeline, alerts, onJumpToTimelineForStage
             <div
               key={stageKey}
               className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden ${
-                isCurrentStage ? `ring-2 ring-offset-2 dark:ring-offset-earth-900 ring-lsc-orange` : ""
+                isCurrentStage ? `ring-2 ring-offset-2 dark:ring-offset-earth-900 ring-lsc-rose` : ""
               }`}
             >
               <div className={`p-4 ${colors.bg} border-b ${colors.border}`}>
@@ -104,7 +104,7 @@ export function LifecycleStagesView({ timeline, alerts, onJumpToTimelineForStage
                     {stageEvents.length > 5 && (
                       <button
                         onClick={() => onJumpToTimelineForStage(stageKey)}
-                        className="w-full text-center text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline py-2"
+                        className="w-full text-center text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline py-2"
                       >
                         View all {stageEvents.length} events
                       </button>

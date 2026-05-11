@@ -31,7 +31,7 @@ export function AdminShell({
     return (
       <StaffLayout title={title}>
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       </StaffLayout>
     )

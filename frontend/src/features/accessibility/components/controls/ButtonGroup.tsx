@@ -105,15 +105,15 @@ export default function ButtonGroup<T extends string>({
             onClick={() => onChange(value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             title={label}
-            className={`px-2 sm:px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all relative focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-orange/50 truncate ${
+            className={`px-2 sm:px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all relative focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-rose/50 truncate ${
               isSelected
-                ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light'
+                ? 'border-lsc-rose/50 bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light'
                 : 'border-lsc-border dark:border-dark-border text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-border'
             }`}
           >
             {label}
             {isSelected && (
-              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-lsc-orange rounded-full flex items-center justify-center shadow-sm" aria-hidden="true">
+              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-lsc-rose rounded-full flex items-center justify-center shadow-sm" aria-hidden="true">
                 <span className="text-white text-xs leading-none">✓</span>
               </span>
             )}

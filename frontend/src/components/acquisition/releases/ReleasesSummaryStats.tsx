@@ -23,11 +23,11 @@ export default function ReleasesSummaryStats({ total, thisWeek, thisMonth, highD
         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{total}</p>
       </div>
       <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4">
-        <div className="flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light">
+        <div className="flex items-center gap-2 text-sm text-lsc-rose dark:text-lsc-rose-light">
           <Clock aria-hidden="true" className="w-4 h-4" />
           This Week
         </div>
-        <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">{thisWeek}</p>
+        <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light mt-1">{thisWeek}</p>
       </div>
       <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4">
         <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
@@ -37,11 +37,11 @@ export default function ReleasesSummaryStats({ total, thisWeek, thisMonth, highD
         <p className="text-2xl font-bold text-green-700 dark:text-green-300 mt-1">{thisMonth}</p>
       </div>
       <div className="bg-orange-50 dark:bg-orange-900/20 rounded-xl p-4">
-        <div className="flex items-center gap-2 text-sm text-lsc-orange">
+        <div className="flex items-center gap-2 text-sm text-lsc-rose">
           <TrendingUp aria-hidden="true" className="w-4 h-4" />
           High Demand
         </div>
-        <p className="text-2xl font-bold text-lsc-orange mt-1">{highDemand}</p>
+        <p className="text-2xl font-bold text-lsc-rose mt-1">{highDemand}</p>
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">{newOnly} not in library</p>
       </div>
     </div>

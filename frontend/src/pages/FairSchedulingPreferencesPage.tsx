@@ -151,7 +151,7 @@ export default function FairSchedulingPreferencesPage(): React.ReactElement {
             <button
               onClick={loadPreferences}
               disabled={loading}
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
+              className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -166,7 +166,7 @@ export default function FairSchedulingPreferencesPage(): React.ReactElement {
         {/* Trigger learning */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-            <Brain className="w-5 h-5 text-lsc-orange" />
+            <Brain className="w-5 h-5 text-lsc-rose" />
             Run Preference Learning
           </h2>
           <div className="flex flex-wrap items-end gap-4">
@@ -190,7 +190,7 @@ export default function FairSchedulingPreferencesPage(): React.ReactElement {
             <button
               onClick={runLearning}
               disabled={learning}
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
+              className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {learning ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -230,7 +230,7 @@ export default function FairSchedulingPreferencesPage(): React.ReactElement {
                       <button
                         onClick={() => confirmPreference(pref.id)}
                         disabled={confirmingId === pref.id}
-                        className="inline-flex items-center gap-1 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
+                        className="inline-flex items-center gap-1 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
                       >
                         {confirmingId === pref.id ? (
                           <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />

@@ -308,8 +308,8 @@ export default function NotificationsPage(): React.ReactElement {
         <div className="mb-8">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl flex items-center justify-center">
-                <Bell className="w-6 h-6 text-lsc-orange" />
+              <div className="w-12 h-12 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-xl flex items-center justify-center">
+                <Bell className="w-6 h-6 text-lsc-rose" />
               </div>
               <div>
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -365,11 +365,11 @@ export default function NotificationsPage(): React.ReactElement {
           </div>
 
           {!loading && unreadCount > 0 && (
-            <div className="mt-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 border border-lsc-orange/20 rounded-xl">
+            <div className="mt-4 p-4 bg-lsc-rose/5 dark:bg-lsc-rose/10 border border-lsc-rose/20 rounded-xl">
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-lsc-orange/20 rounded-lg flex items-center justify-center">
-                    <span className="text-lg font-bold text-lsc-orange">{unreadCount}</span>
+                  <div className="w-10 h-10 bg-lsc-rose/20 rounded-lg flex items-center justify-center">
+                    <span className="text-lg font-bold text-lsc-rose">{unreadCount}</span>
                   </div>
                   <div>
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">

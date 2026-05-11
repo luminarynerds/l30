@@ -296,7 +296,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
     }
   }
 
-  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
   if (!user || !['admin', 'super_admin'].includes(user.role)) return <></>
 
   return (
@@ -304,7 +304,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-                <FlaskConical className="w-7 h-7 text-lsc-orange" />
+                <FlaskConical className="w-7 h-7 text-lsc-rose" />
                 RFID Simulator
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('rFIDSimulator.testRfidFunctionalityWithoutPhysical')}</p>
@@ -323,7 +323,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " +
-                  (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}
+                  (activeTab === tab.id ? "border-earth-600 text-lsc-rose" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}
               >
                 <tab.icon className="w-4 h-4" />{tab.label}
               </button>
@@ -332,7 +332,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
             {isLoading && activeTab !== "results" ? (
-              <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
+              <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
             ) : activeTab === "overview" ? (
               <OverviewTab
                 readers={readers}

@@ -104,7 +104,7 @@ export default function WeedingScheduleSettings({ token, onRunAnalysis }: {
     <div className="space-y-5">
       {/* Section Header */}
       <div className="flex items-center gap-2">
-        <Calendar className="w-5 h-5 text-lsc-orange" />
+        <Calendar className="w-5 h-5 text-lsc-rose" />
         <h3 className="font-serif text-base font-semibold text-earth-800 dark:text-earth-100">
           Scheduled Analysis
         </h3>
@@ -121,7 +121,7 @@ export default function WeedingScheduleSettings({ token, onRunAnalysis }: {
       {/* Schedule Frequency */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700 space-y-4">
         <div className="flex items-center gap-2 mb-1">
-          <Clock className="w-4 h-4 text-lsc-orange" />
+          <Clock className="w-4 h-4 text-lsc-rose" />
           <h4 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Frequency</h4>
         </div>
 
@@ -176,7 +176,7 @@ export default function WeedingScheduleSettings({ token, onRunAnalysis }: {
       {/* Auto-Approve Settings */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700 space-y-4">
         <div className="flex items-center gap-2 mb-1">
-          <Shield className="w-4 h-4 text-lsc-orange" />
+          <Shield className="w-4 h-4 text-lsc-rose" />
           <h4 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Auto-Approve Rules</h4>
         </div>
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
@@ -238,7 +238,7 @@ export default function WeedingScheduleSettings({ token, onRunAnalysis }: {
       {/* Email Notifications */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700 space-y-4">
         <div className="flex items-center gap-2 mb-1">
-          <Mail className="w-4 h-4 text-lsc-orange" />
+          <Mail className="w-4 h-4 text-lsc-rose" />
           <h4 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">Email Notifications</h4>
         </div>
 
@@ -273,7 +273,7 @@ export default function WeedingScheduleSettings({ token, onRunAnalysis }: {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 text-sm font-medium"
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50 text-sm font-medium"
         >
           {saving ? <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? 'Saving...' : 'Save Schedule Settings'}

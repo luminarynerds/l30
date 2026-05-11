@@ -55,8 +55,8 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20">
-          <Shield className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <div className="p-2 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20">
+          <Shield className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
         </div>
         <div>
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -92,7 +92,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
                 type="button"
                 aria-describedby={`checklist-${item.section}-label`}
                 onClick={() => onScrollTo(item.section)}
-                className="flex items-center gap-1 text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                className="flex items-center gap-1 text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium"
               >
                 {item.action}
                 <ChevronRight className="w-3 h-3" aria-hidden="true" />

@@ -246,7 +246,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -274,14 +274,14 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   fetchStats()
                   fetchTransactions()
                 }}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
               </button>
               <button
                 onClick={handleProcessInbound}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90"
               >
                 <Download className="w-4 h-4" />
                 Process Inbound
@@ -357,7 +357,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   setEditingProfile(null)
                   setShowProfileModal(true)
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90"
               >
                 <Plus className="w-4 h-4" />
                 Add Profile
@@ -370,7 +370,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
                 </div>
               ) : profiles.length === 0 ? (
                 <div className="p-8 text-center">
@@ -401,17 +401,17 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                           </div>
                           <div className="flex flex-wrap items-center gap-2 mt-2">
                             {profile.supports_orders && (
-                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded">
                                 Orders
                               </span>
                             )}
                             {profile.supports_invoic && (
-                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded">
                                 Invoices
                               </span>
                             )}
                             {profile.supports_desadv && (
-                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded">
                                 Shipments
                               </span>
                             )}
@@ -511,7 +511,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                       {tx.status === "failed" && (
                         <button
                           onClick={() => handleRetryTransaction(tx.id)}
-                          className="px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                          className="px-3 py-1.5 text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
                         >
                           Retry
                         </button>
@@ -663,7 +663,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               <button onClick={() => setShowProfileModal(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                 Cancel
               </button>
-              <button onClick={handleSaveProfile} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg">
+              <button onClick={handleSaveProfile} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg">
                 <Save className="w-4 h-4" />
                 Save
               </button>

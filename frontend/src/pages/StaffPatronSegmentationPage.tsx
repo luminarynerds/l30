@@ -306,7 +306,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -327,7 +327,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
         <div className="flex items-center gap-3">
           <button
             onClick={() => viewMode === "tags" ? fetchTags() : fetchGroups()}
-            className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
@@ -337,7 +337,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
               if (viewMode === "tags") { resetTagForm(); setModalType("tag") }
               else { resetGroupForm(); setModalType("group") }
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             New {viewMode === "tags" ? "Tag" : "Group"}
@@ -378,7 +378,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
             placeholder={`Search ${viewMode}...`}
             value={viewMode === "tags" ? tagSearch : groupSearch}
             onChange={(e) => viewMode === "tags" ? setTagSearch(e.target.value) : setGroupSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
         </div>
         <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -386,7 +386,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
             type="checkbox"
             checked={viewMode === "tags" ? includeInactiveTags : includeInactiveGroups}
             onChange={(e) => viewMode === "tags" ? setIncludeInactiveTags(e.target.checked) : setIncludeInactiveGroups(e.target.checked)}
-            className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+            className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
           />
           Show inactive
         </label>

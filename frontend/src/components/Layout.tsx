@@ -63,9 +63,9 @@ const NavLink = memo(function NavLink({
       to={to}
       className={clsx(
         'flex items-center shrink-0 gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-all whitespace-normal',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
         isActive
-          ? 'bg-lsc-orange/10 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-b-2 border-lsc-orange'
+          ? 'bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-b-2 border-lsc-rose'
           : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
       )}
       aria-current={isActive ? 'page' : undefined}
@@ -242,19 +242,19 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       <div className="contents">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
         >
           {t('a11y.skipToContent', 'Skip to main content')}
         </a>
         <a
           href="#main-navigation"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-48 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-48 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
         >
           {t('navigation.skipToNavigation', 'Skip to navigation')}
         </a>
         <a
           href="#footer"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-80 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-80 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
         >
           {t('footer.skipToFooter', 'Skip to footer')}
         </a>
@@ -294,9 +294,9 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               {/* Library name — desktop only */}
               <Link
                 to="/"
-                className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-normal"
+                className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors whitespace-normal"
               >
-                <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                 {branding.library_short_name}
               </Link>
 
@@ -418,7 +418,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 {/* Donate CTA */}
                 <Link
                   to="/donate"
-                  className="hidden xl:flex items-center gap-1.5 px-3 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/10 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="hidden xl:flex items-center gap-1.5 px-3 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/10 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
                 >
                   <Heart aria-hidden="true" className="w-4 h-4" />
                   {t('footer.donate')}
@@ -428,7 +428,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 {!isAuthenticated && (
                   <button
                     onClick={handleOpenRegister}
-                    className="hidden xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="hidden xl:flex items-center gap-2 px-3 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
                   >
                     <CreditCard aria-hidden="true" className="w-4 h-4" />
                     {t('home.quickLinks.libraryCard.title')}
@@ -459,7 +459,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                           <div className="py-1">
                             <Link
                               to="/account"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                             >
                               <span className="flex items-center gap-3">
                                 <User aria-hidden="true" className="w-4 h-4" />
@@ -470,7 +470,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
 
                             <Link
                               to="/account?tab=ebooks"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                             >
                               <span className="flex items-center gap-3">
                                 <BookMarked aria-hidden="true" className="w-4 h-4" />
@@ -481,7 +481,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
 
                             <Link
                               to="/my-shelf"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                             >
                               <span className="flex items-center gap-3">
                                 <BookOpen aria-hidden="true" className="w-4 h-4" />
@@ -492,7 +492,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
 
                             <Link
                               to="/account/notifications"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                             >
                               <span className="flex items-center gap-3">
                                 <Bell aria-hidden="true" className="w-4 h-4" />
@@ -504,7 +504,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                             {user?.indie_author && isFeatureEnabled('indie_platform_enabled') && (
                               <Link
                                 to="/indie/dashboard"
-                                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                               >
                                 <span className="flex items-center gap-3">
                                   <Feather aria-hidden="true" className="w-4 h-4" />
@@ -519,7 +519,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                                 {/* Staff links */}
                                 <Link
                                   to="/staff"
-                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                                 >
                                   <span className="flex items-center gap-3">
                                     <Briefcase aria-hidden="true" className="w-4 h-4" />
@@ -529,7 +529,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                                 </Link>
                                 <Link
                                   to="/staff/circulation"
-                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                                 >
                                   <span className="flex items-center gap-3">
                                     <ArrowRightLeft aria-hidden="true" className="w-4 h-4" />
@@ -540,7 +540,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                                 {isFeatureEnabled('acquisition_enabled') && (
                                   <Link
                                     to="/staff/acquisition"
-                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                                   >
                                     <span className="flex items-center gap-3">
                                       <ShoppingCart aria-hidden="true" className="w-4 h-4" />
@@ -563,7 +563,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                                   </div>
                                   <Link
                                     to="/staff/admin/features"
-                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                                   >
                                     <span className="flex items-center gap-3">
                                       <Settings aria-hidden="true" className="w-4 h-4" />
@@ -573,7 +573,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                                   </Link>
                                   <Link
                                     to="/staff/admin/site-settings"
-                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                                   >
                                     <span className="flex items-center gap-3">
                                       <Monitor aria-hidden="true" className="w-4 h-4" />
@@ -583,7 +583,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                                   </Link>
                                   <Link
                                     to="/staff/admin"
-                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                                   >
                                     <span className="flex items-center gap-3">
                                       <Briefcase aria-hidden="true" className="w-4 h-4" />
@@ -605,7 +605,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                             </div>
                             <button
                               onClick={toggleTheme}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                               aria-pressed={isDark}
                             >
                               {isDark ? (
@@ -618,7 +618,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                             <button
                               onClick={toggleMode}
                               disabled={isLoading}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors disabled:opacity-50"
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors disabled:opacity-50"
                               aria-pressed={isEssentialsMode}
                             >
                               <Sparkles aria-hidden="true" className="w-4 h-4" />
@@ -650,7 +650,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                           <div className="p-3 space-y-2">
                             <button
                               onClick={handleOpenLogin}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
+                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors"
                             >
                               <LogIn aria-hidden="true" className="w-4 h-4" />
                               {t('navigation.login')}
@@ -673,7 +673,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                             </div>
                             <button
                               onClick={toggleTheme}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
                               aria-pressed={isDark}
                             >
                               {isDark ? (
@@ -686,7 +686,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                             <button
                               onClick={toggleMode}
                               disabled={isLoading}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors disabled:opacity-50"
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors disabled:opacity-50"
                               aria-pressed={isEssentialsMode}
                             >
                               <Sparkles aria-hidden="true" className="w-4 h-4" />
@@ -705,7 +705,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 to="/"
                 className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-lsc-dark dark:text-lsc-cream whitespace-normal"
               >
-                <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                 <span className="hidden sm:inline">{t('components.layout.l30Library')}</span>
                 <span className="sm:hidden">{branding.library_short_name}</span>
               </Link>
@@ -726,7 +726,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
         <LibraryStatusBanner />
 
         {accessibilitySettings.blinders && (
-          <div className="bg-lsc-orange border-t border-b border-lsc-orange/80">
+          <div className="bg-lsc-rose border-t border-b border-lsc-rose/80">
             <div className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2 text-sm">
               <span className="font-medium text-white">{t('components.layout.focusTunnelIsOn')}</span>
               <span className="text-white/90">{t('components.layout.thisNarrowsPageWidthTo')}</span>
@@ -776,15 +776,15 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 className={clsx(
                   'flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-4 py-2.5 min-w-[48px] sm:min-w-[68px] min-h-[56px] sm:min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation relative',
                   isActive(to)
-                    ? 'text-lsc-orange dark:text-lsc-orange-light'
-                    : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange active:bg-lsc-border/30 dark:active:bg-lsc-dark/30'
+                    ? 'text-lsc-rose dark:text-lsc-rose-light'
+                    : 'text-lsc-dark hover:text-lsc-rose dark:text-lsc-cream dark:hover:text-lsc-rose active:bg-lsc-border/30 dark:active:bg-lsc-dark/30'
                 )}
                 aria-label={label}
                 aria-current={isActive(to) ? 'page' : undefined}
               >
                 {/* Active indicator bar */}
                 {isActive(to) && (
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-lsc-orange dark:bg-lsc-orange-light rounded-b-lg motion-safe:animate-scale-in" aria-hidden="true" />
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-lsc-rose dark:bg-lsc-rose-light rounded-b-lg motion-safe:animate-scale-in" aria-hidden="true" />
                 )}
                 <div className="relative">
                   <Icon aria-hidden="true" className="w-6 h-6" />

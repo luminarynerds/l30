@@ -69,7 +69,7 @@ export function ReportsTab({
         </h3>
         {financialLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : financialSummary ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -91,7 +91,7 @@ export function ReportsTab({
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Credits</p>
-              <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">{formatCurrency(financialSummary.total_credits)}</p>
+              <p className="text-xl font-bold text-lsc-rose dark:text-lsc-rose-light">{formatCurrency(financialSummary.total_credits)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Collection Rate</p>
@@ -110,7 +110,7 @@ export function ReportsTab({
         </h3>
         {inventoryLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : inventorySummary ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -157,7 +157,7 @@ export function ReportsTab({
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total</p>
-              <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">{formatCurrency(chargesByType.total)}</p>
+              <p className="text-xl font-bold text-lsc-rose dark:text-lsc-rose-light">{formatCurrency(chargesByType.total)}</p>
             </div>
           </div>
         </div>

@@ -294,8 +294,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
             'flex-1 flex items-center rounded-xl text-sm font-medium transition-colors',
             collapsed ? 'justify-center px-2 py-2' : 'gap-3 px-3 py-2',
             active
-              ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-cream font-semibold'
-              : 'text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-orange',
+              ? 'bg-lsc-rose/10 dark:bg-lsc-rose/15 text-lsc-rose dark:text-lsc-cream font-semibold'
+              : 'text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 hover:text-lsc-rose',
           )}
           title={collapsed ? item.label : undefined}
         >
@@ -308,7 +308,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
             className={clsx(
               'p-1 rounded transition-colors flex-shrink-0',
               isFav
-                ? 'text-lsc-orange'
+                ? 'text-lsc-rose'
                 : 'text-lsc-dark/20 dark:text-lsc-cream/20 opacity-0 group-hover:opacity-100 focus:opacity-100',
             )}
             aria-label={isFav ? `Remove ${item.label} from favorites` : `Add ${item.label} to favorites`}
@@ -373,7 +373,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Find a page... (⌘K)"
-                className="w-full pl-9 pr-3 py-2 text-sm bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
             </div>
           </div>
@@ -381,7 +381,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         {!collapsed && searchResults === null && favoriteItems.length > 0 && (
           <div className="px-1 pb-2 mb-1 border-b border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 px-3 py-1.5">
-              <Star className="w-3.5 h-3.5 text-lsc-orange fill-current" aria-hidden="true" />
+              <Star className="w-3.5 h-3.5 text-lsc-rose fill-current" aria-hidden="true" />
               <span className="text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/60">
                 Favorites
               </span>
@@ -397,7 +397,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                       type="button"
                       onClick={() => moveFavorite(item.path, 'up')}
                       disabled={index === 0}
-                      className="p-0.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-0.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-rose disabled:opacity-30 disabled:cursor-not-allowed"
                       aria-label={`Move ${item.label} up`}
                     >
                       <ChevronUp className="w-3 h-3" aria-hidden="true" />
@@ -406,7 +406,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                       type="button"
                       onClick={() => moveFavorite(item.path, 'down')}
                       disabled={index === favoriteItems.length - 1}
-                      className="p-0.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-0.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-rose disabled:opacity-30 disabled:cursor-not-allowed"
                       aria-label={`Move ${item.label} down`}
                     >
                       <ChevronDown className="w-3 h-3" aria-hidden="true" />
@@ -436,8 +436,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                     className={clsx(
                       'flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
                       active
-                        ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-cream font-semibold'
-                        : 'text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-orange',
+                        ? 'bg-lsc-rose/10 dark:bg-lsc-rose/15 text-lsc-rose dark:text-lsc-cream font-semibold'
+                        : 'text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 hover:text-lsc-rose',
                     )}
                   >
                     <ResultIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
@@ -484,8 +484,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                   'w-full flex items-center px-3 py-2 rounded-xl transition-colors',
                   collapsed ? 'justify-center' : 'justify-between',
                   hasActiveItem
-                    ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15'
-                    : 'hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10',
+                    ? 'bg-lsc-rose/10 dark:bg-lsc-rose/15'
+                    : 'hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10',
                 )}
                 aria-expanded={isExpanded}
                 title={collapsed ? category.label : undefined}
@@ -526,7 +526,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                         className={clsx(
                           'w-full flex items-center justify-between px-3 py-1.5 rounded-lg transition-colors text-xs font-semibold uppercase tracking-wider',
                           sgHasActive
-                            ? 'text-lsc-orange dark:text-lsc-orange'
+                            ? 'text-lsc-rose dark:text-lsc-rose'
                             : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70',
                         )}
                         aria-expanded={!sgCollapsed}
@@ -565,7 +565,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
           <button
             onClick={onToggleCollapse}
             className={clsx(
-              'w-full flex items-center rounded-xl px-3 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors',
+              'w-full flex items-center rounded-xl px-3 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors',
               collapsed ? 'justify-center' : 'gap-2',
             )}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}

@@ -124,7 +124,7 @@ export default function LinkedDataViewer({
       // Special styling for JSON-LD keywords
       const keyClass = key.startsWith('@')
         ? 'text-purple-600 dark:text-purple-400'
-        : 'text-lsc-orange dark:text-lsc-orange-light'
+        : 'text-lsc-rose dark:text-lsc-rose-light'
 
       if (value === null) {
         return (
@@ -249,7 +249,7 @@ export default function LinkedDataViewer({
             <>
               <span className="text-purple-600 dark:text-purple-400">{match[1]}</span>
               <span className="text-lsc-dark dark:text-lsc-cream"> </span>
-              <span className="text-lsc-orange dark:text-lsc-orange-light">{match[2]}:</span>
+              <span className="text-lsc-rose dark:text-lsc-rose-light">{match[2]}:</span>
               <span className="text-lsc-dark dark:text-lsc-cream"> </span>
               <span className="text-green-600 dark:text-green-400">&lt;{match[3]}&gt;</span>
               <span className="text-lsc-dark dark:text-lsc-cream"> .</span>
@@ -279,7 +279,7 @@ export default function LinkedDataViewer({
           if (prefixMatch) {
             return (
               <span key={i}>
-                <span className="text-lsc-orange dark:text-lsc-orange-light">{prefixMatch[1]}:</span>
+                <span className="text-lsc-rose dark:text-lsc-rose-light">{prefixMatch[1]}:</span>
                 <span className="text-cyan-600 dark:text-cyan-400">{prefixMatch[2]}</span>
               </span>
             )
@@ -319,7 +319,7 @@ export default function LinkedDataViewer({
       {/* Header */}
       <div className="bg-lsc-cream dark:bg-earth-800 px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Code className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+          <Code className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
           <span className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</span>
         </div>
 
@@ -330,7 +330,7 @@ export default function LinkedDataViewer({
               onClick={() => setFormat('jsonld')}
               className={`px-3 py-1 text-sm font-medium transition-colors ${
                 format === 'jsonld'
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
@@ -340,7 +340,7 @@ export default function LinkedDataViewer({
               onClick={() => setFormat('turtle')}
               className={`px-3 py-1 text-sm font-medium transition-colors ${
                 format === 'turtle'
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'
               }`}
             >
@@ -391,7 +391,7 @@ export default function LinkedDataViewer({
             {needsExpansion && (
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="w-full py-2 px-4 flex items-center justify-center gap-2 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 border-t border-lsc-border dark:border-earth-700 transition-colors"
+                className="w-full py-2 px-4 flex items-center justify-center gap-2 text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-earth-700 border-t border-lsc-border dark:border-earth-700 transition-colors"
               >
                 <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                 {isExpanded ? 'Show less' : `Show all ${lines.length} lines`}

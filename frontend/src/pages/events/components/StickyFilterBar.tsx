@@ -68,7 +68,7 @@ export default function StickyFilterBar({
       <button
         type="button"
         onClick={handleExpand}
-        className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 rounded-lg px-1 py-0.5"
+        className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1 rounded-lg px-1 py-0.5"
         aria-label={
           activeFilterCount > 0
             ? `Show filters (${activeFilterCount} active)`
@@ -83,7 +83,7 @@ export default function StickyFilterBar({
         )}
         {activeFilterCount > 0 && (
           <span
-            className="bg-lsc-orange text-white text-xs px-2 py-0.5 rounded-full font-medium"
+            className="bg-lsc-rose text-white text-xs px-2 py-0.5 rounded-full font-medium"
             aria-live="polite"
           >
             {activeFilterCount}
@@ -95,7 +95,7 @@ export default function StickyFilterBar({
         <button
           type="button"
           onClick={handleClear}
-          className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600 dark:hover:text-red-400 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 rounded-lg px-1 py-0.5"
+          className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600 dark:hover:text-red-400 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1 rounded-lg px-1 py-0.5"
           aria-label={t('aria.catalog.clearAllFilters')}
         >
           <X className="w-3 h-3" aria-hidden="true" />

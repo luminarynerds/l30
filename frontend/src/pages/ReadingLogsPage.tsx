@@ -71,7 +71,7 @@ export default function ReadingLogsPage(): React.ReactElement {
 
             {isLoadingRegistrations ? (
               <div className="flex justify-center py-8">
-                <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
               </div>
             ) : registrationsError ? (
               <div className="py-6 text-center space-y-3" role="alert">
@@ -81,7 +81,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                 </p>
                 <button
                   onClick={() => refetchRegistrations()}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 border border-lsc-orange/30 rounded-lg transition-colors"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 border border-lsc-rose/30 rounded-lg transition-colors"
                 >
                   <RefreshCw className="w-4 h-4" aria-hidden="true" />
                   Retry
@@ -93,7 +93,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                 <p className="text-sm">Join a reading program to start tracking your progress</p>
                 <a
                   href="/programs"
-                  className="mt-3 inline-block text-lsc-orange hover:text-lsc-orange/80 font-medium text-sm"
+                  className="mt-3 inline-block text-lsc-rose hover:text-lsc-rose/80 font-medium text-sm"
                 >
                   View available programs →
                 </a>
@@ -109,7 +109,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                     }}
                     className={`w-full text-left p-3 rounded-lg transition-colors ${
                       selectedRegistrationId === reg.id
-                        ? 'bg-lsc-orange text-white'
+                        ? 'bg-lsc-rose text-white'
                         : 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream'
                     }`}
                   >
@@ -162,7 +162,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
                     <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Progress</div>
-                    <div className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">
+                    <div className="text-xl font-bold text-lsc-rose dark:text-lsc-rose-light mt-1">
                       {displayProgress.completion_percentage.toFixed(0)}%
                     </div>
                   </div>
@@ -209,7 +209,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                 <div className="space-y-2">
                   <div className="w-full bg-lsc-cream dark:bg-lsc-brown/30 rounded-full h-3 overflow-hidden">
                     <div
-                      className="bg-lsc-orange h-full transition-all duration-300 rounded-full"
+                      className="bg-lsc-rose h-full transition-all duration-300 rounded-full"
                       style={{ width: `${Math.min(displayProgress.completion_percentage, 100)}%` }}
                       role="progressbar"
                       aria-valuenow={Math.min(displayProgress.completion_percentage, 100)}
@@ -224,14 +224,14 @@ export default function ReadingLogsPage(): React.ReactElement {
                 {displayProgress.achievements && displayProgress.achievements.length > 0 && (
                   <div className="space-y-2 pt-2 border-t border-lsc-border dark:border-earth-700">
                     <div className="flex items-center gap-2">
-                      <Award className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                      <Award className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                       <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Achievements</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {displayProgress.achievements.map((badge) => (
                         <div
                           key={badge.id}
-                          className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange rounded-full text-xs font-medium flex items-center gap-1"
+                          className="px-3 py-1 bg-lsc-rose/20 text-lsc-rose rounded-full text-xs font-medium flex items-center gap-1"
                           role="img"
                           aria-label={badge.badge_name + ': ' + (badge.badge_description || 'Achievement badge')}
                           title={badge.badge_description || ''}
@@ -249,7 +249,7 @@ export default function ReadingLogsPage(): React.ReactElement {
               {!showForm && (
                 <button
                   onClick={() => setShowForm(true)}
-                  className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+                  className="w-full px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
                 >
                   <BookOpen className="w-5 h-5" />
                   Log Reading
@@ -273,7 +273,7 @@ export default function ReadingLogsPage(): React.ReactElement {
               {displayProgress.log_entries && displayProgress.log_entries.length > 0 && (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                    <Calendar className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
                     Recent Logs
                   </h3>
 
@@ -308,17 +308,17 @@ export default function ReadingLogsPage(): React.ReactElement {
 
                         <div className="flex gap-3 text-sm">
                           {entry.minutes_read > 0 && (
-                            <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
+                            <span className="text-lsc-rose dark:text-lsc-rose-light font-medium">
                               {entry.minutes_read} min
                             </span>
                           )}
                           {entry.books_read > 0 && (
-                            <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
+                            <span className="text-lsc-rose dark:text-lsc-rose-light font-medium">
                               {entry.books_read} book{entry.books_read > 1 ? 's' : ''}
                             </span>
                           )}
                           {entry.pages_read > 0 && (
-                            <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
+                            <span className="text-lsc-rose dark:text-lsc-rose-light font-medium">
                               {entry.pages_read} pages
                             </span>
                           )}
@@ -343,7 +343,7 @@ export default function ReadingLogsPage(): React.ReactElement {
             </div>
           ) : selectedRegistrationId && isLoadingProgress && !displayProgress ? (
             <div className="flex justify-center py-20">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : (
             <div className="text-center py-20 text-lsc-dark/70 dark:text-lsc-cream/70">

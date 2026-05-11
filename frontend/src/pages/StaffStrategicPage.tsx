@@ -40,7 +40,7 @@ const statusColors: Record<string, string> = {
   on_track: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
   at_risk: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300",
   delayed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
-  completed: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+  completed: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
 };
 
 const statusLabels: Record<string, string> = {
@@ -53,10 +53,10 @@ const statusLabels: Record<string, string> = {
 
 const departmentColors: Record<string, string> = {
   "Youth Services": "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300",
-  "Adult Services": "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+  "Adult Services": "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
   "Technical Services": "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
   "Circulation": "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-  "Administration": "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
+  "Administration": "bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light",
   "Outreach": "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300",
   default: "bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-cream/80",
 };
@@ -173,7 +173,7 @@ export default function StaffStrategicPage() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-          <Target className="h-7 w-7 text-lsc-orange" />
+          <Target className="h-7 w-7 text-lsc-rose" />
           My Goals
         </h1>
         {data.plan_title && (
@@ -187,7 +187,7 @@ export default function StaffStrategicPage() {
       {data.mission && (
         <div className="bg-gradient-to-r from-amber-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-800 rounded-xl p-6 mb-8 border border-earth-100 dark:border-earth-900/30">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 bg-lsc-rose rounded-xl flex items-center justify-center shrink-0">
               <Lightbulb className="h-6 w-6 text-white" />
             </div>
             <div>
@@ -203,7 +203,7 @@ export default function StaffStrategicPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
-              <BarChart3 className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <BarChart3 className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{totalProgress}%</p>
@@ -225,7 +225,7 @@ export default function StaffStrategicPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-              <Target className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Target className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{data.goals.length}</p>
@@ -292,7 +292,7 @@ export default function StaffStrategicPage() {
                               : goal.progress >= 75
                               ? "bg-green-500"
                               : goal.progress >= 50
-                              ? "bg-lsc-orange"
+                              ? "bg-lsc-rose"
                               : "bg-earth-400"
                           }`}
                           style={{ width: `${goal.progress}%` }}
@@ -367,7 +367,7 @@ export default function StaffStrategicPage() {
                     <div className="flex items-center gap-4">
                       <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-lsc-orange"
+                          className="h-full bg-lsc-rose"
                           style={{ width: `${goal.progress}%` }}
                         />
                       </div>

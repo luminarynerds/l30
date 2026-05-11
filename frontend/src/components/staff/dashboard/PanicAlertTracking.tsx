@@ -48,7 +48,7 @@ export default function PanicAlertTracking(): React.ReactElement {
   if (isLoading && !stats) {
     return (
       <div className="flex items-center justify-center py-8">
-        <Loader2 aria-hidden="true" className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 aria-hidden="true" className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -90,7 +90,7 @@ export default function PanicAlertTracking(): React.ReactElement {
           </button>
           <Link
             to="/staff/panic-alerts"
-            className="px-3 py-1.5 text-xs font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+            className="px-3 py-1.5 text-xs font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors"
           >
             View all
           </Link>
@@ -120,7 +120,7 @@ export default function PanicAlertTracking(): React.ReactElement {
 
         <div className="rounded-xl p-4 bg-lsc-cream dark:bg-earth-900 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-2">
-            <Shield aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+            <Shield aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
             <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Total triggered</p>
           </div>
           <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.total_alerts}</p>
@@ -128,7 +128,7 @@ export default function PanicAlertTracking(): React.ReactElement {
 
         <div className="rounded-xl p-4 bg-lsc-cream dark:bg-earth-900 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-2">
-            <Clock aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+            <Clock aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
             <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Avg response</p>
           </div>
           <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">

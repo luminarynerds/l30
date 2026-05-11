@@ -66,7 +66,7 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
   }
 
   const buttonBaseClass =
-    'flex items-center gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation'
+    'flex items-center gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose shadow-sm hover:shadow touch-manipulation'
     const activeClass = 'bg-lsc-dark dark:bg-lsc-cream text-white dark:text-lsc-dark font-semibold'
   const inactiveClass =
     'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown'
@@ -128,9 +128,9 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
                   setShowCalendarOptions(false)
                 }}
                 className={clsx(
-                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-rose/10',
                   viewMode === 'calendar-month'
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light font-medium'
+                    ? 'bg-lsc-rose/10 text-lsc-rose dark:text-lsc-rose-light font-medium'
                     : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown'
                 )}
                 role="menuitemradio"
@@ -146,9 +146,9 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
                   setShowCalendarOptions(false)
                 }}
                 className={clsx(
-                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-rose/10',
                   viewMode === 'calendar-week'
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light font-medium'
+                    ? 'bg-lsc-rose/10 text-lsc-rose dark:text-lsc-rose-light font-medium'
                     : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown'
                 )}
                 role="menuitemradio"

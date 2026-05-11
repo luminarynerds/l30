@@ -57,8 +57,8 @@ export function PatronSearchSection({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
       <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Find Patron</h2>
       <form onSubmit={handlePatronSearch} className="flex gap-2">
-        <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => { setPatronQuery(e.target.value); setShowAll(false) }} onFocus={() => setIsFocused(true)} onBlur={() => setTimeout(() => setIsFocused(false), 200)} aria-label={t('staffCirculation.searchPatronsByNameEmail')} placeholder={t('staffCirculation.searchByNameEmailOr')} className="flex-1 px-3 md:px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm md:text-base" />
-        <button type="submit" disabled={isSearching} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium flex items-center gap-2 text-sm md:text-base">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}<span className="hidden sm:inline">Search</span></button>
+        <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => { setPatronQuery(e.target.value); setShowAll(false) }} onFocus={() => setIsFocused(true)} onBlur={() => setTimeout(() => setIsFocused(false), 200)} aria-label={t('staffCirculation.searchPatronsByNameEmail')} placeholder={t('staffCirculation.searchByNameEmailOr')} className="flex-1 px-3 md:px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent text-sm md:text-base" />
+        <button type="submit" disabled={isSearching} className="px-3 md:px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium flex items-center gap-2 text-sm md:text-base">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}<span className="hidden sm:inline">Search</span></button>
       </form>
       {/* Screen reader announcement for search results */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -70,7 +70,7 @@ export function PatronSearchSection({
           <div className="space-y-1" role="listbox" aria-label="Recent patrons">
             {recentPatrons.map((patron) => (
               <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={false} className="w-full flex items-center gap-3 p-2.5 rounded-xl transition-colors text-left bg-lsc-cream/50 dark:bg-lsc-brown/30 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
-                <div className="w-8 h-8 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" /></div>
+                <div className="w-8 h-8 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" /></div>
                 <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate">{patron.first_name} {patron.last_name}</p></div>
                 <StatusBadge patron={patron} />
                 <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70 hidden sm:block">{patron.library_card}</span>
@@ -82,15 +82,15 @@ export function PatronSearchSection({
       {searchResults.length > 0 && (
         <div className="mt-4 space-y-2" role="listbox" aria-label={t('aria.staffCirculation.patronSearchResults')}>
           {visibleResults.map((patron, index) => (
-            <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={index === selectedResultIndex} className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left ${index === selectedResultIndex ? "bg-lsc-orange/20 dark:bg-lsc-orange/10 ring-2 ring-lsc-orange" : "bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30"}`}>
-              <div className="w-8 h-8 md:w-10 md:h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 md:w-5 md:h-5 text-lsc-orange dark:text-lsc-orange-light" /></div>
+            <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={index === selectedResultIndex} className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left ${index === selectedResultIndex ? "bg-lsc-rose/20 dark:bg-lsc-rose/10 ring-2 ring-lsc-rose" : "bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30"}`}>
+              <div className="w-8 h-8 md:w-10 md:h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 md:w-5 md:h-5 text-lsc-rose dark:text-lsc-rose-light" /></div>
               <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={`${patron.first_name} ${patron.last_name}`}>{patron.first_name} {patron.last_name}</p><p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email}>{patron.email}</p></div>
               <StatusBadge patron={patron} />
               <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70 hidden sm:block">{patron.library_card}</span>
             </button>
           ))}
           {hasMore && (
-            <button type="button" onClick={() => setShowAll(true)} className="w-full text-center text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light py-1.5">Show all {searchResults.length} results</button>
+            <button type="button" onClick={() => setShowAll(true)} className="w-full text-center text-sm text-lsc-rose hover:text-lsc-rose/80 dark:text-lsc-rose-light py-1.5">Show all {searchResults.length} results</button>
           )}
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-1">{t('staffCirculation.useArrowsToNavigateEnter')}</p>
         </div>

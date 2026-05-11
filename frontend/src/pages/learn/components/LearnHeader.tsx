@@ -55,7 +55,7 @@ export function LearnHeader({ isAuthenticated, firstName }: LearnHeaderProps) {
         )}
         <Link
           to="/learn/catalog"
-          className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-2.5 rounded-xl font-medium"
+          className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-6 py-2.5 rounded-xl font-medium"
         >
           <Sparkles aria-hidden="true" className="w-5 h-5" />
           Browse Courses

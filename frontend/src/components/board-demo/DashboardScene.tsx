@@ -33,7 +33,7 @@ export function DashboardScene() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StaggeredList staggerMs={100}>
           {metrics.map((m) => {
-            const colorMap = { blue: 'bg-earth-100 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' }
+            const colorMap = { blue: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' }
             return (
               <div key={m.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <div className="flex items-center justify-between">
@@ -99,7 +99,7 @@ export function DashboardScene() {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
         <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+          <TrendingUp className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
           Monthly Checkouts Trend
         </h4>
         <ResponsiveContainer width="100%" height={180}>

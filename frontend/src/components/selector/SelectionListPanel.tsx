@@ -138,7 +138,7 @@ export function SelectionListPanel() {
   const runningTotal = selectedItems.reduce((sum, i) => sum + (getPrice(i) ?? 0), 0)
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" /></div>
   }
 
   return (
@@ -206,7 +206,7 @@ export function SelectionListPanel() {
                     type="checkbox"
                     checked={allSelected}
                     onChange={toggleAll}
-                    className="rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                    className="rounded border-lsc-border dark:border-earth-600 text-lsc-rose focus:ring-lsc-rose"
                   />
                 </th>
                 <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
@@ -225,7 +225,7 @@ export function SelectionListPanel() {
                   <tr
                     key={item.id}
                     className={`border-b border-earth-100 dark:border-earth-700/50 transition-colors ${
-                      selected.has(item.id) ? 'bg-lsc-orange/5 dark:bg-lsc-orange/10' : 'hover:bg-earth-50 dark:hover:bg-earth-700/30'
+                      selected.has(item.id) ? 'bg-lsc-rose/5 dark:bg-lsc-rose/10' : 'hover:bg-earth-50 dark:hover:bg-earth-700/30'
                     }`}
                   >
                     <td className="px-4 py-3">
@@ -233,7 +233,7 @@ export function SelectionListPanel() {
                         type="checkbox"
                         checked={selected.has(item.id)}
                         onChange={() => toggleOne(item.id)}
-                        className="rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                        className="rounded border-lsc-border dark:border-earth-600 text-lsc-rose focus:ring-lsc-rose"
                       />
                     </td>
                     <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{item.title}</td>
@@ -244,7 +244,7 @@ export function SelectionListPanel() {
                       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                         item.priority === 'high' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
                           : item.priority === 'low' ? 'bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70'
-                          : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                          : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
                       }`}>
                         {item.priority}
                       </span>
@@ -270,7 +270,7 @@ export function SelectionListPanel() {
             <strong>{selected.size}</strong> items selected
           </span>
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-            Est. total: <strong className="text-lsc-orange">{formatCurrency(runningTotal)}</strong>
+            Est. total: <strong className="text-lsc-rose">{formatCurrency(runningTotal)}</strong>
           </span>
         </div>
       )}

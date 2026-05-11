@@ -190,14 +190,14 @@ export default function Footer() {
           {/* Donate callout */}
           <div className="border-t border-[#2A2A28] pt-6 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light shrink-0" />
+              <Heart aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" />
               <p className="text-sm text-[#A8A8A2]">
                 {t('footer.donateMessage')}
               </p>
             </div>
             <Link
               to="/donate"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-orange-600 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-orange-600 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
             >
               {t('footer.donate')}
             </Link>
@@ -228,7 +228,7 @@ export default function Footer() {
       {/* Back to Top */}
       <button
         onClick={scrollToTop}
-        className={`fixed bottom-20 right-4 p-2.5 min-w-[44px] min-h-[44px] rounded-lg bg-lsc-white dark:bg-[#111111] text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-[#333330] hover:border-lsc-orange dark:hover:border-[#A86060] shadow-md z-30 transition-all duration-200 ${
+        className={`fixed bottom-20 right-4 p-2.5 min-w-[44px] min-h-[44px] rounded-lg bg-lsc-white dark:bg-[#111111] text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-[#333330] hover:border-lsc-rose dark:hover:border-[#A86060] shadow-md z-30 transition-all duration-200 ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-4 pointer-events-none'

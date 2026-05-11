@@ -118,7 +118,7 @@ function ConsortiumsTab({
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -135,7 +135,7 @@ function ConsortiumsTab({
             setEditingId(null)
             setShowForm(true)
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
         >
           <Plus className="w-5 h-5" />
           New Consortium
@@ -153,7 +153,7 @@ function ConsortiumsTab({
           </p>
           <button
             onClick={() => setShowForm(true)}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
           >
             Create Consortium
           </button>
@@ -192,7 +192,7 @@ function ConsortiumsTab({
               <div className="flex gap-2">
                 <button
                   onClick={() => handleViewDetails(consortium.id)}
-                  className="flex-1 px-3 py-2 text-sm font-medium text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+                  className="flex-1 px-3 py-2 text-sm font-medium text-lsc-rose hover:bg-lsc-rose/10 rounded-lg transition-colors"
                 >
                   View Details
                 </button>
@@ -359,7 +359,7 @@ function ConsortiumsTab({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

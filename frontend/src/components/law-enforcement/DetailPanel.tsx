@@ -124,7 +124,7 @@ export function DetailPanel({
               onClick={() => onTabChange(tab)}
               className={`px-4 py-3 font-medium border-b-2 transition-colors ${
                 detailTab === tab
-                  ? 'border-lsc-orange text-lsc-orange'
+                  ? 'border-lsc-rose text-lsc-rose'
                   : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
             >
@@ -138,7 +138,7 @@ export function DetailPanel({
         <div className="flex-1 overflow-y-auto p-4 space-y-6">
           {detailLoading ? (
             <div className="flex items-center justify-center min-h-[300px]">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : detailTab === 'overview' ? (
             <div className="space-y-6">
@@ -156,7 +156,7 @@ export function DetailPanel({
                   </button>
                   <button
                     onClick={() => onWorkflowAction('workflow_status', { status: request.workflow_status })}
-                    className="px-3 py-2 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-sm font-medium hover:bg-earth-200 dark:hover:bg-earth-800/50"
+                    className="px-3 py-2 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-lg text-sm font-medium hover:bg-earth-200 dark:hover:bg-earth-800/50"
                   >
                     Change Status
                   </button>
@@ -243,7 +243,7 @@ export function DetailPanel({
                         type="checkbox"
                         checked={item.completed}
                         onChange={(e) => onChecklistToggle(item.id, e.target.checked)}
-                        className="mt-1 w-5 h-5 text-lsc-orange rounded"
+                        className="mt-1 w-5 h-5 text-lsc-rose rounded"
                       />
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
@@ -285,7 +285,7 @@ export function DetailPanel({
                   />
                   <button
                     onClick={onAddNote}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
                   >
                     <Send className="w-4 h-4" />
                     Add Note
@@ -306,7 +306,7 @@ export function DetailPanel({
                   <div className="space-y-6 pl-12">
                     {auditLog.map((entry) => (
                       <div key={entry.id} className="relative">
-                        <div className="absolute -left-8 top-2 w-4 h-4 bg-lsc-orange rounded-full border-4 border-lsc-white dark:border-earth-800" />
+                        <div className="absolute -left-8 top-2 w-4 h-4 bg-lsc-rose rounded-full border-4 border-lsc-white dark:border-earth-800" />
                         <div className="bg-lsc-cream dark:bg-earth-700/30 rounded-lg p-3">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1">

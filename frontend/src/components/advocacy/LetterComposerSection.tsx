@@ -61,7 +61,7 @@ export default function LetterComposerSection({
   return (
     <section aria-labelledby="letter-heading">
       <div className="flex items-center gap-2 mb-4">
-        <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <FileText className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
         <h2 id="letter-heading" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
           Write a Letter
         </h2>
@@ -82,10 +82,10 @@ export default function LetterComposerSection({
               <button
                 key={tpl.id}
                 onClick={() => handleSelectTemplate(tpl)}
-                className={`px-4 py-3 rounded-xl border text-left transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                className={`px-4 py-3 rounded-xl border text-left transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
                   selectedTemplate?.id === tpl.id
-                    ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                    : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                    ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
+                    : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50'
                 }`}
               >
                 <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">{tpl.title}</p>
@@ -110,7 +110,7 @@ export default function LetterComposerSection({
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           {selectedRep && (
             <div className="flex items-center gap-2 mb-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-              <Send className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Send className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
               <span>
                 To: {selectedRep.name}, {selectedRep.office}
               </span>
@@ -149,7 +149,7 @@ export default function LetterComposerSection({
               value={letterBody}
               onChange={(e) => setLetterBody(e.target.value)}
               rows={12}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y text-sm leading-relaxed"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-y text-sm leading-relaxed"
               placeholder={
                 selectedTemplate
                   ? ''
@@ -166,7 +166,7 @@ export default function LetterComposerSection({
             <button
               onClick={handleCopyLetter}
               disabled={!letterBody.trim()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white font-semibold rounded-xl hover:bg-lsc-rose/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
             >
               <Copy className="w-4 h-4" aria-hidden="true" />
               Copy to Clipboard
@@ -175,7 +175,7 @@ export default function LetterComposerSection({
             <button
               onClick={handleEmailLetter}
               disabled={!letterBody.trim()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl hover:border-lsc-rose hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
               Open in Email

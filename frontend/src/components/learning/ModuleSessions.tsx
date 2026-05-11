@@ -58,7 +58,7 @@ export function ModuleSessions({ moduleId, moduleTitle }: ModuleSessionsProps) {
           return (
             <div
               key={session.id}
-              className={`p-3 rounded-xl border ${isPast ? 'border-earth-200 dark:border-earth-700 opacity-60' : 'border-lsc-orange/20 dark:border-lsc-orange/10 bg-lsc-orange/5 dark:bg-lsc-orange/5'}`}
+              className={`p-3 rounded-xl border ${isPast ? 'border-earth-200 dark:border-earth-700 opacity-60' : 'border-lsc-rose/20 dark:border-lsc-rose/10 bg-lsc-rose/5 dark:bg-lsc-rose/5'}`}
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
@@ -98,7 +98,7 @@ export function ModuleSessions({ moduleId, moduleTitle }: ModuleSessionsProps) {
                   <button
                     onClick={() => handleRsvp(session.id, 'attending')}
                     disabled={rsvpLoading === session.id}
-                    className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50"
+                    className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50"
                   >
                     <Check aria-hidden="true" className="w-3 h-3" />
                     {rsvpLoading === session.id ? 'Saving...' : 'RSVP'}

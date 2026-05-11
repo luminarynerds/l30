@@ -131,7 +131,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 <button
                   type="button"
                   onClick={() => { if (email) handleSetEmail({ preventDefault: () => {} } as React.FormEvent) }}
-                  className="text-xs text-lsc-orange hover:underline"
+                  className="text-xs text-lsc-rose hover:underline"
                 >
                   Resend verification
                 </button>
@@ -156,13 +156,13 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder={t('placeholder.account.backupexamplecom')}
-              className="flex-1 px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="flex-1 px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               required
             />
             <button
               type="submit"
               disabled={loading}
-              className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="px-3 py-1.5 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
             >
               {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : t('accountSecurity.recovery.add')}
             </button>
@@ -196,7 +196,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyCodes}
-                  className="text-xs text-lsc-orange hover:underline flex items-center gap-1"
+                  className="text-xs text-lsc-rose hover:underline flex items-center gap-1"
                 >
                   <Copy className="w-3 h-3" aria-hidden="true" />
                   Copy codes
@@ -204,7 +204,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 <button
                   type="button"
                   onClick={() => setNewCodes([])}
-                  className="text-xs text-lsc-orange hover:underline"
+                  className="text-xs text-lsc-rose hover:underline"
                 >
                   {t('accountSecurity.recovery.doneSaved')}
                 </button>
@@ -242,7 +242,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg disabled:opacity-50"
+                  className="px-3 py-1.5 text-sm bg-lsc-rose text-white rounded-lg disabled:opacity-50"
                 >
                   {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : t('accountSecurity.recovery.regenerate')}
                 </button>
@@ -259,7 +259,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
             <button
               type="button"
               onClick={() => setShowRegenerate(true)}
-              className="text-sm text-lsc-orange hover:underline mt-1"
+              className="text-sm text-lsc-rose hover:underline mt-1"
             >
               {t('accountSecurity.recovery.regenerate')}
             </button>

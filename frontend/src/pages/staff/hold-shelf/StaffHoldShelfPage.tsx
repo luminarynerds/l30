@@ -53,7 +53,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }

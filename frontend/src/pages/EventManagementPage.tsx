@@ -160,9 +160,9 @@ export default function EventManagementPage(): React.ReactElement {
       return { label: 'Past', color: 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-earth-800' }
     }
     if (now > start && (!end || now <= end)) {
-      return { label: 'Active', color: 'text-lsc-orange dark:text-lsc-orange-light bg-lsc-cream dark:bg-lsc-dark/30' }
+      return { label: 'Active', color: 'text-lsc-rose dark:text-lsc-rose-light bg-lsc-cream dark:bg-lsc-dark/30' }
     }
-    return { label: 'Upcoming', color: 'text-lsc-orange dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown/30' }
+    return { label: 'Upcoming', color: 'text-lsc-rose dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown/30' }
   }
 
   const events = eventsData?.data || []
@@ -185,7 +185,7 @@ export default function EventManagementPage(): React.ReactElement {
               setEditingEvent(null)
               setShowModal(true)
             }}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-orange"
+            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-rose"
           >
             <Plus className="w-5 h-5" />
             Create New Event
@@ -200,7 +200,7 @@ export default function EventManagementPage(): React.ReactElement {
                 aria-pressed={filterMode === 'all'}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'all'
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-lsc-rose text-white'
                     : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
                 }`}
               >
@@ -211,7 +211,7 @@ export default function EventManagementPage(): React.ReactElement {
                 aria-pressed={filterMode === 'upcoming'}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'upcoming'
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-lsc-rose text-white'
                     : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
                 }`}
               >
@@ -222,7 +222,7 @@ export default function EventManagementPage(): React.ReactElement {
                 aria-pressed={filterMode === 'past'}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'past'
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-lsc-rose text-white'
                     : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
                 }`}
               >
@@ -239,7 +239,7 @@ export default function EventManagementPage(): React.ReactElement {
                   aria-label={t('aria.eventManagement.searchByTitle')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
             </div>
@@ -248,7 +248,7 @@ export default function EventManagementPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
           </div>
         ) : events.length === 0 ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">

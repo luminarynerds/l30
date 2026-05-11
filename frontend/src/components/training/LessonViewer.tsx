@@ -188,7 +188,7 @@ export function LessonViewer({
           className={clsx(
             "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all",
             activeFocusTab === "quick-scan"
-              ? "bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light shadow-sm"
+              ? "bg-lsc-cream dark:bg-lsc-brown text-lsc-rose dark:text-lsc-rose-light shadow-sm"
               : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-dark/70"
           )}
         >
@@ -206,7 +206,7 @@ export function LessonViewer({
           className={clsx(
             "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all",
             activeFocusTab === "deep-dive"
-              ? "bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light shadow-sm"
+              ? "bg-lsc-cream dark:bg-lsc-brown text-lsc-rose dark:text-lsc-rose-light shadow-sm"
               : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-dark/70"
           )}
         >
@@ -225,7 +225,7 @@ export function LessonViewer({
             className={clsx(
               "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all",
               activeFocusTab === "listen"
-                ? "bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light shadow-sm"
+                ? "bg-lsc-cream dark:bg-lsc-brown text-lsc-rose dark:text-lsc-rose-light shadow-sm"
                 : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-dark/70"
             )}
           >
@@ -251,7 +251,7 @@ export function LessonViewer({
     >
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center">
-          <Coffee aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <Coffee aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
         </div>
         <div className="flex-1 min-w-0">
           <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -264,7 +264,7 @@ export function LessonViewer({
           <div className="mt-3 flex gap-2">
             <button
               onClick={dismissBreakReminder}
-              className="px-3 py-1.5 text-xs font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+              className="px-3 py-1.5 text-xs font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl transition-colors"
             >
               Take 5 min break
             </button>
@@ -294,14 +294,14 @@ export function LessonViewer({
         return (
           <div className="prose prose-earth dark:prose-invert max-w-prose mx-auto mb-8">
             <div className="p-6 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800/50 rounded-xl">
-              <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-orange-light mt-0 mb-3 flex items-center gap-2">
+              <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-rose-light mt-0 mb-3 flex items-center gap-2">
                 <Eye aria-hidden="true" className="w-5 h-5" />
                 Key Takeaways
               </h3>
               <MarkdownContent content={getQuickScanContent()} className="text-lsc-dark dark:text-earth-300" />
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 text-center">
-              Ready to learn more? Switch to <button onClick={() => setActiveFocusTab("deep-dive")} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">Deep Dive</button> for the full content.
+              Ready to learn more? Switch to <button onClick={() => setActiveFocusTab("deep-dive")} className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium">Deep Dive</button> for the full content.
             </p>
           </div>
         );
@@ -377,7 +377,7 @@ export function LessonViewer({
       <div className="mb-6">
         <Link
           to={`/learn/course/${courseId}`}
-          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange mb-4"
+          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose mb-4"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to {courseTitle}
@@ -395,7 +395,7 @@ export function LessonViewer({
             </span>
           )}
           {isCompleted && (
-            <span className="flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light">
+            <span className="flex items-center gap-1 text-lsc-rose dark:text-lsc-rose-light">
               <CheckCircle aria-hidden="true" className="w-4 h-4" />
               Completed
             </span>
@@ -421,7 +421,7 @@ export function LessonViewer({
       {/* ND Controls Toggle */}
       <button
         onClick={() => setShowControls(!showControls)}
-        className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange mb-4"
+        className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose mb-4"
       >
         {showControls ? <ChevronUp aria-hidden="true" className="w-4 h-4" /> : <ChevronDown aria-hidden="true" className="w-4 h-4" />}
         Learning tools
@@ -435,7 +435,7 @@ export function LessonViewer({
               className={clsx(
                 "flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors",
                 ttsEnabled
-                  ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light"
+                  ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light"
                   : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
               )}
             >
@@ -448,7 +448,7 @@ export function LessonViewer({
               className={clsx(
                 "flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors",
                 focusMode
-                  ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light"
+                  ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light"
                   : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
               )}
             >
@@ -461,7 +461,7 @@ export function LessonViewer({
               className={clsx(
                 "flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors",
                 pomodoroEnabled
-                  ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light"
+                  ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light"
                   : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
               )}
             >
@@ -489,7 +489,7 @@ export function LessonViewer({
           {hasPrev && (
             <button
               onClick={onPrev}
-              className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange"
+              className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose"
             >
               <ArrowLeft aria-hidden="true" className="w-4 h-4" />
               Previous
@@ -501,7 +501,7 @@ export function LessonViewer({
           {!isCompleted && (
             <button
               onClick={onComplete}
-              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
+              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"
             >
               <CheckCircle aria-hidden="true" className="w-5 h-5" />
               Mark Complete
@@ -511,7 +511,7 @@ export function LessonViewer({
           {hasNext && (
             <button
               onClick={onNext}
-              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
+              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"
             >
               Next Lesson
               <ArrowRight aria-hidden="true" className="w-5 h-5" />

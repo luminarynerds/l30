@@ -21,7 +21,7 @@ interface MyActivityResponse {
 const EVENT_CONFIG: Record<string, { icon: typeof BookOpen; color: string }> = {
   checkout: { icon: BookOpen, color: 'text-blue-500 dark:text-blue-400' },
   return: { icon: RotateCcw, color: 'text-green-600 dark:text-green-400' },
-  rated: { icon: Star, color: 'text-lsc-orange dark:text-lsc-orange-light' },
+  rated: { icon: Star, color: 'text-lsc-rose dark:text-lsc-rose-light' },
   shelf: { icon: Bookmark, color: 'text-purple-500 dark:text-purple-400' },
   favorite: { icon: Heart, color: 'text-red-500 dark:text-red-400' },
   list: { icon: List, color: 'text-teal-500 dark:text-teal-400' },
@@ -67,7 +67,7 @@ export function ReadingTimeline({ itemId }: ReadingTimelineProps): React.ReactEl
         onToggle={(e) => setIsOpen((e.target as HTMLDetailsElement).open)}
       >
         <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream select-none">
-          <Clock className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+          <Clock className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
           Your history with this title
           <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">({events.length})</span>
           <ChevronDown className="w-3 h-3 transition-transform group-open:rotate-180" aria-hidden="true" />

@@ -118,7 +118,7 @@ export default function CatalogLandingPanel({
               <Link
                 key={card.link}
                 to={card.link}
-                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <ExploreIcon name={card.icon} />
                 <div>
@@ -135,12 +135,12 @@ export default function CatalogLandingPanel({
         <div className="mt-8 mb-8">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <ListChecks className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <ListChecks className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
               {t('catalog.landing.curatedLists') || 'Curated Lists'}
             </h2>
             <Link
               to="/public-reading-lists"
-              className="text-xs font-medium text-lsc-orange hover:underline"
+              className="text-xs font-medium text-lsc-rose hover:underline"
             >
               {t('catalog.landing.viewAllLists') || 'View all lists'}
             </Link>
@@ -150,9 +150,9 @@ export default function CatalogLandingPanel({
               <Link
                 key={list.id}
                 to={`/public-reading-lists/${list.id}`}
-                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
-                <Bookmark className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <Bookmark className="w-5 h-5 text-lsc-rose flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="min-w-0">
                   <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate" title={list.name}>{list.name}</h3>
                   {list.description && (

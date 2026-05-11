@@ -204,7 +204,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                   <div className="flex gap-1">
                     <button
                       onClick={() => setEditingCategory(category)}
-                      className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
+                      className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose"
                     >
                       <Edit className="h-4 w-4" />
                     </button>

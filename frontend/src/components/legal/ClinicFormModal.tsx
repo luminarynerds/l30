@@ -134,7 +134,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
               id="is_virtual"
               checked={form.is_virtual}
               onChange={e => setForm(f => ({ ...f, is_virtual: e.target.checked }))}
-              className="w-4 h-4 accent-lsc-orange"
+              className="w-4 h-4 accent-lsc-rose"
             />
             <label htmlFor="is_virtual" className="text-sm text-lsc-dark dark:text-earth-50">Virtual Clinic</label>
           </div>
@@ -272,7 +272,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
               ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {}),
             })}
             disabled={saving || !form.title || !form.date || !form.start_time || !form.end_time}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             Schedule Clinic

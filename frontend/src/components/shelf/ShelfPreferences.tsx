@@ -28,7 +28,7 @@ export default function ShelfPreferences() {
             onClick={() => toggle('show_reading_activity')}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
               preferences.show_reading_activity
-                ? 'bg-lsc-orange'
+                ? 'bg-lsc-rose'
                 : 'bg-earth-300 dark:bg-earth-600'
             }`}
           >
@@ -51,7 +51,7 @@ export default function ShelfPreferences() {
             onClick={() => toggle('show_pace_stats')}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
               preferences.show_pace_stats
-                ? 'bg-lsc-orange'
+                ? 'bg-lsc-rose'
                 : 'bg-earth-300 dark:bg-earth-600'
             }`}
           >

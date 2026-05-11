@@ -203,7 +203,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
   if (!isAuthenticated) {
     return (
       <div className="py-12 text-center">
-        <Bell className="w-12 h-12 text-lsc-orange/30 mx-auto mb-4" />
+        <Bell className="w-12 h-12 text-lsc-rose/30 mx-auto mb-4" />
         <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('notificationPreferences.signInToManageNotifications')}</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('notificationPreferences.controlHowYouReceiveUpdates')}</p>
       </div>
@@ -215,13 +215,13 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       <div className="space-y-6">
         <Link
           to="/account"
-          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Account
         </Link>
         <div className="flex flex-col items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin mb-4" />
+          <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin mb-4" />
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading notification preferences...</p>
         </div>
       </div>
@@ -246,7 +246,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       {/* Back Link */}
       <Link
         to="/account"
-        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Account
@@ -293,7 +293,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 className="w-full flex items-center gap-3 px-6 py-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
                 aria-expanded={isExpanded}
               >
-                <Bell className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+                <Bell className="w-5 h-5 text-lsc-rose flex-shrink-0" />
                 <span className="flex-1 text-left font-semibold text-lsc-dark dark:text-lsc-cream">{category}</span>
                 <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   {categoryPrefs.length}
@@ -317,7 +317,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                         <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                           {pref.label}
                           {CRITICAL_NOTIFICATION_TYPES.includes(pref.id) && (
-                            <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-lsc-orange/10 text-lsc-orange border border-lsc-orange/20">
+                            <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-lsc-rose/10 text-lsc-rose border border-lsc-rose/20">
                               Required
                             </span>
                           )}
@@ -329,7 +329,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                           type="checkbox"
                           checked={pref.channelEmail}
                           onChange={(e) => updatePreference(pref.id, 'channelEmail', e.target.checked)}
-                          className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                          className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose"
                           aria-label={`${pref.label} - Email`}
                         />
                       </label>
@@ -338,7 +338,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                           type="checkbox"
                           checked={pref.channelInApp}
                           onChange={(e) => updatePreference(pref.id, 'channelInApp', e.target.checked)}
-                          className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                          className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose"
                           aria-label={`${pref.label} - In-App`}
                         />
                       </label>
@@ -347,7 +347,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                           type="checkbox"
                           checked={pref.channelSms}
                           onChange={(e) => updatePreference(pref.id, 'channelSms', e.target.checked)}
-                          className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                          className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose"
                           aria-label={`${pref.label} - SMS`}
                         />
                       </label>
@@ -374,7 +374,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
             type="checkbox"
             checked={digestEnabled}
             onChange={(e) => setDigestEnabled(e.target.checked)}
-            className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+            className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose"
           />
           <div>
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable digest mode</span>
@@ -389,7 +389,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
               <select
                 value={digestFrequency}
                 onChange={(e) => setDigestFrequency(e.target.value as 'daily' | 'weekly')}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
@@ -401,7 +401,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 type="time"
                 value={digestTime}
                 onChange={(e) => setDigestTime(e.target.value)}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
           </div>
@@ -422,7 +422,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
             type="checkbox"
             checked={quietHoursEnabled}
             onChange={(e) => setQuietHoursEnabled(e.target.checked)}
-            className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+            className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose"
           />
           <div>
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable quiet hours</span>
@@ -438,7 +438,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 type="time"
                 value={quietStart}
                 onChange={(e) => setQuietStart(e.target.value)}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
             <div>
@@ -447,7 +447,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 type="time"
                 value={quietEnd}
                 onChange={(e) => setQuietEnd(e.target.value)}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose"
               />
             </div>
           </div>
@@ -455,22 +455,22 @@ export default function NotificationPreferencesPage(): React.ReactElement {
 
         {quietHoursEnabled && (
           <p className="mt-3 pl-8 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex items-start gap-1.5">
-            <Info className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0 mt-0.5" />
+            <Info className="w-3.5 h-3.5 text-lsc-rose flex-shrink-0 mt-0.5" />
             Urgent notifications (hold ready, overdue) are always delivered regardless of quiet hours settings.
           </p>
         )}
       </div>
 
       {/* Save Button & Info Note */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-xl border border-lsc-orange/20">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-lsc-rose/5 dark:bg-lsc-rose/10 rounded-xl border border-lsc-rose/20">
         <div className="flex items-start gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Info className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 text-lsc-rose flex-shrink-0 mt-0.5" />
           <span>Changes take effect immediately for in-app notifications and within the next scheduled delivery for email and SMS.</span>
         </div>
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex-shrink-0"
+          className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 flex-shrink-0"
         >
           {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? 'Saving...' : 'Save Preferences'}

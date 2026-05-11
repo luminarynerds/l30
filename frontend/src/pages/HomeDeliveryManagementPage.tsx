@@ -317,7 +317,7 @@ export default function HomeDeliveryManagementPage() {
       case 'items_selected':
       case 'packed':
       case 'in_progress':
-        return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light';
+        return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light';
       case 'out_for_delivery':
         return 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300';
       default:

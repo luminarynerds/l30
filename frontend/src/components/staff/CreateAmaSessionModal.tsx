@@ -114,7 +114,7 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
             onChange={handleChange}
             required
             placeholder="e.g. AMA with Jane Smith"
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
 
@@ -129,7 +129,7 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
             onChange={handleChange}
             rows={3}
             placeholder="What this AMA is about..."
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
 
@@ -137,11 +137,11 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
           <legend className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Author</legend>
           <div className="flex gap-2 mb-3">
             <button type="button" onClick={() => setAuthorMode('guest')}
-              className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${authorMode === 'guest' ? 'bg-lsc-orange text-white border-lsc-orange' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-orange'}`}>
+              className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${authorMode === 'guest' ? 'bg-lsc-rose text-white border-lsc-rose' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-rose'}`}>
               Guest Author
             </button>
             <button type="button" onClick={() => setAuthorMode('indie')}
-              className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${authorMode === 'indie' ? 'bg-lsc-orange text-white border-lsc-orange' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-orange'}`}>
+              className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${authorMode === 'indie' ? 'bg-lsc-rose text-white border-lsc-rose' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-lsc-rose'}`}>
               Indie Author (in system)
             </button>
           </div>
@@ -150,19 +150,19 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
               <div>
                 <label htmlFor="ama-guest-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author Name *</label>
                 <input id="ama-guest-name" name="guest_author_name" type="text" value={formData.guest_author_name} onChange={handleChange} required={authorMode === 'guest'}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
               </div>
               <div>
                 <label htmlFor="ama-guest-bio" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author Bio</label>
                 <textarea id="ama-guest-bio" name="guest_author_bio" value={formData.guest_author_bio} onChange={handleChange} rows={2}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
               </div>
             </div>
           ) : (
             <div>
               <label htmlFor="ama-author-id" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author ID *</label>
               <input id="ama-author-id" name="author_id" type="number" min="1" value={formData.author_id} onChange={handleChange} required={authorMode === 'indie'} placeholder="Indie author ID"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
             </div>
           )}
         </fieldset>
@@ -171,12 +171,12 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
           <div>
             <label htmlFor="ama-start" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Start Date/Time</label>
             <input id="ama-start" name="scheduled_start" type="datetime-local" value={formData.scheduled_start} onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
           </div>
           <div>
             <label htmlFor="ama-end" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">End Date/Time</label>
             <input id="ama-end" name="scheduled_end" type="datetime-local" value={formData.scheduled_end} onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
           </div>
         </div>
 
@@ -186,7 +186,7 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
             Cancel
           </button>
           <button type="submit" disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2">
+            className="px-4 py-2 text-sm font-medium text-white bg-lsc-rose rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2">
             {loading ? (isEdit ? 'Saving...' : 'Creating...') : (isEdit ? 'Save Changes' : 'Create Session')}
           </button>
         </div>

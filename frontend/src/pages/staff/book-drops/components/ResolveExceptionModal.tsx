@@ -60,7 +60,7 @@ export const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
               onChange={(e) => setResolveAction(e.target.value)}
               placeholder={t('resolveException.describeHowThisExceptionWas')}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
             />
           </div>
         </div>
@@ -74,7 +74,7 @@ export const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
           <button
             onClick={() => onSubmit(resolveAction)}
             disabled={isSaving || !resolveAction.trim()}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
           >
             {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <CheckCircle className="w-4 h-4" />

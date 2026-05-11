@@ -62,7 +62,7 @@ export const digitalCategory: FAQCategory = {
               <strong>Ancestry Library Edition</strong> - Genealogy (in-library only)
             </div>
           </div>
-          <p className="text-sm mt-3">See the full list on our <Link to="/digital" className="text-lsc-orange hover:underline">Digital Resources page</Link>.</p>
+          <p className="text-sm mt-3">See the full list on our <Link to="/digital" className="text-lsc-rose hover:underline">Digital Resources page</Link>.</p>
         </div>
       ),
     },

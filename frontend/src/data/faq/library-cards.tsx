@@ -36,10 +36,10 @@ export const libraryCardsCategory: FAQCategory = {
             <li><strong>Local residents:</strong> Free</li>
             <li><strong>Non-residents:</strong> $50/year</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
             <strong>No permanent address?</strong> We have options for you - see the next question below.
           </p>
-          <p className="mt-3 text-sm">You can also start online through our <Link to="/account" className="text-lsc-orange hover:underline">Account page</Link>.</p>
+          <p className="mt-3 text-sm">You can also start online through our <Link to="/account" className="text-lsc-rose hover:underline">Account page</Link>.</p>
         </div>
       ),
     },
@@ -71,7 +71,7 @@ export const libraryCardsCategory: FAQCategory = {
             <li>Use digital resources (eBooks, audiobooks, etc.)</li>
           </ul>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Need help?</strong> Ask for a supervisor at the circulation desk, or call ahead: <a href="tel:5555550130" className="text-lsc-orange hover:underline">(555) 555-0130</a>. We're here to help, not judge.
+            <strong>Need help?</strong> Ask for a supervisor at the circulation desk, or call ahead: <a href="tel:5555550130" className="text-lsc-rose hover:underline">(555) 555-0130</a>. We're here to help, not judge.
           </p>
         </div>
       ),
@@ -129,7 +129,7 @@ export const libraryCardsCategory: FAQCategory = {
       get quickAnswer() { return t('faqData.libraryCards.items.5.quickAnswer') },
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
+          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80">
             <strong>Don't worry!</strong> Your account data, holds, and reading history are all preserved even if your card expires.
           </p>
           <p className="font-medium mt-3">Key facts:</p>
@@ -154,11 +154,11 @@ export const libraryCardsCategory: FAQCategory = {
             <li><strong>Library card</strong> — Your membership. Lets you borrow books, DVDs, and other materials at any branch. You apply for one and staff reviews it within 1-2 business days.</li>
             <li><strong>Online account</strong> — Your digital access. Lets you search the catalog, place holds, renew items, access eBooks and audiobooks, and manage your reading history.</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-rose-light/80 text-sm">
             <strong>Do I need both?</strong> For the full library experience, yes! But you can create an online account right away while your card application is being reviewed.
           </p>
           <p className="mt-3 text-sm">
-            Ready to get started? Follow our <Link to="/get-started" className="text-lsc-orange hover:underline">step-by-step guide</Link>.
+            Ready to get started? Follow our <Link to="/get-started" className="text-lsc-rose hover:underline">step-by-step guide</Link>.
           </p>
         </div>
       ),
@@ -173,8 +173,8 @@ export const libraryCardsCategory: FAQCategory = {
           </p>
           <p className="font-medium mt-3">Here's the recommended order:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li><Link to="/card-application" className="text-lsc-orange hover:underline">Apply for your library card</Link> (takes 2 minutes)</li>
-            <li><Link to="/register" className="text-lsc-orange hover:underline">Create your online account</Link> right away (takes 1 minute)</li>
+            <li><Link to="/card-application" className="text-lsc-rose hover:underline">Apply for your library card</Link> (takes 2 minutes)</li>
+            <li><Link to="/register" className="text-lsc-rose hover:underline">Create your online account</Link> right away (takes 1 minute)</li>
             <li>Start exploring the catalog, events, and digital resources</li>
             <li>When your card is approved (1-2 business days), it's linked to your account automatically</li>
           </ol>
@@ -198,7 +198,7 @@ export const libraryCardsCategory: FAQCategory = {
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Home address (bring proof of new address)</li>
           </ul>
-          <p className="mt-4 text-sm">Or call us: <a href="tel:5555550130" className="text-lsc-orange hover:underline font-medium">(555) 555-0130</a></p>
+          <p className="mt-4 text-sm">Or call us: <a href="tel:5555550130" className="text-lsc-rose hover:underline font-medium">(555) 555-0130</a></p>
         </div>
       ),
     },

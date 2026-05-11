@@ -63,10 +63,10 @@ export default function ModulesSection({
           onClick={onAddModule}
           className="
             inline-flex items-center gap-2
-            bg-lsc-orange/10 text-lsc-orange
+            bg-lsc-rose/10 text-lsc-rose
             px-4 py-2 rounded-lg font-medium
-            hover:bg-lsc-orange/20 motion-safe:transition-colors
-            focus:outline-none focus:ring-2 focus:ring-lsc-orange
+            hover:bg-lsc-rose/20 motion-safe:transition-colors
+            focus:outline-none focus:ring-2 focus:ring-lsc-rose
             min-h-[44px]
           "
         >
@@ -131,7 +131,7 @@ export default function ModulesSection({
                           p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                           hover:bg-lsc-cream dark:hover:bg-earth-600
                           disabled:opacity-50 disabled:cursor-not-allowed
-                          focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                          focus:outline-none focus:ring-2 focus:ring-lsc-rose
                           min-w-[44px] min-h-[44px] flex items-center justify-center
                         "
                         aria-label={`Move ${module.title || 'module'} up`}
@@ -147,7 +147,7 @@ export default function ModulesSection({
                           p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                           hover:bg-lsc-cream dark:hover:bg-earth-600
                           disabled:opacity-50 disabled:cursor-not-allowed
-                          focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                          focus:outline-none focus:ring-2 focus:ring-lsc-rose
                           min-w-[44px] min-h-[44px] flex items-center justify-center
                         "
                         aria-label={`Move ${module.title || 'module'} down`}
@@ -161,7 +161,7 @@ export default function ModulesSection({
                         className="
                           p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                           hover:bg-lsc-cream dark:hover:bg-earth-600
-                          focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                          focus:outline-none focus:ring-2 focus:ring-lsc-rose
                           min-w-[44px] min-h-[44px] flex items-center justify-center
                         "
                         aria-expanded={module.isExpanded}
@@ -256,7 +256,7 @@ export default function ModulesSection({
                                     p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                                     hover:bg-lsc-cream dark:hover:bg-earth-600
                                     disabled:opacity-50 disabled:cursor-not-allowed
-                                    focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                                    focus:outline-none focus:ring-2 focus:ring-lsc-rose
                                     min-w-[44px] min-h-[44px] flex items-center justify-center
                                   "
                                   aria-label={`Move ${lesson.title || 'lesson'} up`}
@@ -271,7 +271,7 @@ export default function ModulesSection({
                                     p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                                     hover:bg-lsc-cream dark:hover:bg-earth-600
                                     disabled:opacity-50 disabled:cursor-not-allowed
-                                    focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                                    focus:outline-none focus:ring-2 focus:ring-lsc-rose
                                     min-w-[44px] min-h-[44px] flex items-center justify-center
                                   "
                                   aria-label={`Move ${lesson.title || 'lesson'} down`}
@@ -282,9 +282,9 @@ export default function ModulesSection({
                                   type="button"
                                   onClick={() => onOpenLessonForm(actualIndex, actualLessonIndex)}
                                   className="
-                                    p-2 rounded-lg text-lsc-orange
-                                    hover:bg-lsc-orange/10
-                                    focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                                    p-2 rounded-lg text-lsc-rose
+                                    hover:bg-lsc-rose/10
+                                    focus:outline-none focus:ring-2 focus:ring-lsc-rose
                                     min-w-[44px] min-h-[44px] flex items-center justify-center
                                   "
                                   aria-label={`Edit lesson: ${lesson.title}`}
@@ -319,9 +319,9 @@ export default function ModulesSection({
                         p-3 rounded-lg border-2 border-dashed
                         border-lsc-border dark:border-earth-700
                         text-lsc-dark/70 dark:text-lsc-cream/70
-                        hover:border-lsc-orange hover:text-lsc-orange
+                        hover:border-lsc-rose hover:text-lsc-rose
                         motion-safe:transition-colors
-                        focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                        focus:outline-none focus:ring-2 focus:ring-lsc-rose
                         min-h-[44px]
                       "
                     >

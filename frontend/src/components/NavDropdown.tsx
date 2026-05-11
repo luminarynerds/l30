@@ -229,10 +229,10 @@ export default function NavDropdown({
           tabIndex={focusedIndex === index ? 0 : -1}
           className={clsx(
             'flex items-start gap-3 px-4 py-3 text-sm transition-colors rounded-lg mx-1',
-            'focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+            'focus-visible:outline-none focus-visible:bg-lsc-rose/10',
             isActive(item.to, item.exact)
-              ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
-              : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
+              ? 'bg-lsc-rose/10 text-lsc-rose font-medium'
+              : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10'
           )}
           aria-current={isActive(item.to, item.exact) ? 'page' : undefined}
           onClick={handleItemClick}
@@ -284,9 +284,9 @@ export default function NavDropdown({
         onClick={toggleDropdown}
         className={clsx(
           'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-all',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
           hasActiveChild
-            ? 'bg-lsc-orange/10 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-b-2 border-lsc-orange'
+            ? 'bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-b-2 border-lsc-rose'
             : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
         )}
         aria-expanded={isOpen}

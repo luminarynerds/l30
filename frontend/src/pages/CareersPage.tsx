@@ -189,7 +189,7 @@ export default function CareersPage(): React.ReactElement {
           {/* Resources */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
-              <Globe className="w-6 h-6 text-lsc-orange flex-shrink-0" />
+              <Globe className="w-6 h-6 text-lsc-rose flex-shrink-0" />
               <div>
                 <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">Learn More</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -197,19 +197,19 @@ export default function CareersPage(): React.ReactElement {
                 </p>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
-                    <span>{t('careers.americanLibraryAssociationAla')} <a href="https://www.ala.org" target="_blank" rel="noopener noreferrer" className="text-lsc-orange hover:underline">www.ala.org</a></span>
+                    <ArrowRight className="w-4 h-4 text-lsc-rose flex-shrink-0 mt-0.5" />
+                    <span>{t('careers.americanLibraryAssociationAla')} <a href="https://www.ala.org" target="_blank" rel="noopener noreferrer" className="text-lsc-rose hover:underline">www.ala.org</a></span>
                   </li>
                   <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
+                    <ArrowRight className="w-4 h-4 text-lsc-rose flex-shrink-0 mt-0.5" />
                     <span>{t('careers.alaAccreditedProgramsSearchFor')}</span>
                   </li>
                   <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
+                    <ArrowRight className="w-4 h-4 text-lsc-rose flex-shrink-0 mt-0.5" />
                     <span>{t('careers.libraryJobBoardsExploreOpportunities')}</span>
                   </li>
                   <li className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
+                    <ArrowRight className="w-4 h-4 text-lsc-rose flex-shrink-0 mt-0.5" />
                     <span>{t('careers.informationalInterviewsConnectWithLibrarians')}</span>
                   </li>
                 </ul>
@@ -265,7 +265,7 @@ export default function CareersPage(): React.ReactElement {
                 </p>
                 <a
                   href={`mailto:${branding.contact_email}?subject=Future Openings`}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors"
                 >
                   <Mail className="w-4 h-4" />
                   {t('careers.noOpeningsCta', 'Introduce Yourself')}
@@ -282,8 +282,8 @@ export default function CareersPage(): React.ReactElement {
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-full flex items-center justify-center">
-                <Mail className="w-6 h-6 text-lsc-orange" />
+              <div className="flex-shrink-0 w-12 h-12 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-full flex items-center justify-center">
+                <Mail className="w-6 h-6 text-lsc-rose" />
               </div>
               <div className="flex-1">
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -308,11 +308,11 @@ export default function CareersPage(): React.ReactElement {
                       onChange={(e) => setNotifyEmail(e.target.value)}
                       placeholder="your@email.com"
                       aria-label="Email address for job notifications"
-                      className="flex-1 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 motion-safe:transition-shadow"
+                      className="flex-1 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50 motion-safe:transition-shadow"
                     />
                     <button
                       type="submit"
-                      className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg motion-safe:transition-colors"
+                      className="px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg motion-safe:transition-colors"
                     >
                       Notify Me
                     </button>
@@ -348,7 +348,7 @@ export default function CareersPage(): React.ReactElement {
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange rounded-full flex items-center justify-center">
+              <div className="flex-shrink-0 w-12 h-12 bg-lsc-rose rounded-full flex items-center justify-center">
                 <Mail className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -374,7 +374,7 @@ export default function CareersPage(): React.ReactElement {
                     </li>
                   </ul>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-6">
-                    Email your application materials to <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
+                    Email your application materials to <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline">{branding.contact_email}</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
                   </p>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                     {branding.library_name} is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
@@ -399,7 +399,7 @@ export default function CareersPage(): React.ReactElement {
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
             <a
               href={`mailto:${branding.contact_email}`}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors"
             >
               <Mail className="w-4 h-4" />
               {branding.contact_email}

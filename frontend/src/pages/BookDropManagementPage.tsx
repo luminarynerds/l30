@@ -182,7 +182,7 @@ export default function BookDropManagementPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -207,7 +207,7 @@ export default function BookDropManagementPage(): React.ReactElement {
           <div className="flex items-center gap-3">
             <button
               onClick={handleRefresh}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -218,7 +218,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                   bookDropsHook.resetForm()
                   setModalType("bookdrop")
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <Plus className="w-4 h-4" />
                 New Book Drop
@@ -227,7 +227,7 @@ export default function BookDropManagementPage(): React.ReactElement {
             {(viewMode === "sessions" || viewMode === "process") && (
               <button
                 onClick={() => setModalType("session")}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <Play className="w-4 h-4" />
                 Start Session
@@ -235,7 +235,7 @@ export default function BookDropManagementPage(): React.ReactElement {
             )}
             <button
               onClick={() => navigate("/staff/book-drop/fast-process")}
-              className="flex items-center gap-2 px-4 py-2 border border-lsc-orange text-lsc-orange dark:text-lsc-orange-light dark:border-lsc-orange-light hover:bg-lsc-orange/10 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="flex items-center gap-2 px-4 py-2 border border-lsc-rose text-lsc-rose dark:text-lsc-rose-light dark:border-lsc-rose-light hover:bg-lsc-rose/10 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               title={t('bookDropManagement.fastContinuousScanningItemsIn')}
             >
               <Zap className="w-4 h-4" />
@@ -305,7 +305,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                 aria-label={label}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setViewMode(id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
                   selected
                     ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                     : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
@@ -366,14 +366,14 @@ export default function BookDropManagementPage(): React.ReactElement {
                             handleSelectSession(session)
                             setViewMode("process")
                           }}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                         >
                           <Play className="w-4 h-4" aria-hidden="true" />
                           Continue
                         </button>
                         <button
                           onClick={() => handleEndSession(session.id)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                         >
                           <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                           End
@@ -393,7 +393,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               </div>
               {processingHook.isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
                 </div>
               ) : processingHook.sessions.length === 0 ? (
                 <div className="p-8 text-center">

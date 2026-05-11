@@ -23,7 +23,7 @@ export default function QuickLogFAB({ onClick }: QuickLogFABProps) {
     <button
       onClick={onClick}
       aria-label={t('aria.shelf.logYourReading')}
-      className="fixed bottom-20 sm:bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-lsc-orange text-white shadow-lg hover:bg-lsc-orange/90 flex items-center justify-center transition-transform hover:scale-105 motion-reduce:transition-none active:scale-95"
+      className="fixed bottom-20 sm:bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-lsc-rose text-white shadow-lg hover:bg-lsc-rose/90 flex items-center justify-center transition-transform hover:scale-105 motion-reduce:transition-none active:scale-95"
     >
       <Pencil className="w-5 h-5" aria-hidden="true" />
     </button>

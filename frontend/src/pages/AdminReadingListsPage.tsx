@@ -90,7 +90,7 @@ export default function AdminReadingListsPage() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <ListChecks className="w-6 h-6 text-lsc-orange" />
+              <ListChecks className="w-6 h-6 text-lsc-rose" />
               Reading Lists
             </h1>
             <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
@@ -108,7 +108,7 @@ export default function AdminReadingListsPage() {
               placeholder="Search lists..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
           <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
@@ -116,7 +116,7 @@ export default function AdminReadingListsPage() {
               type="checkbox"
               checked={publicOnly}
               onChange={(e) => setPublicOnly(e.target.checked)}
-              className="rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+              className="rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
             />
             Public only
           </label>

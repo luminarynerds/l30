@@ -55,7 +55,7 @@ function EscalationForm({
     setForm(prev => ({ ...prev, [field]: value }))
 
   return (
-    <div className="bg-lsc-orange/5 border border-lsc-orange/30 rounded-xl p-4 space-y-3">
+    <div className="bg-lsc-rose/5 border border-lsc-rose/30 rounded-xl p-4 space-y-3">
       {reviewMessage && (
         <p className="text-sm text-earth-600 dark:text-earth-400 italic">{reviewMessage}</p>
       )}
@@ -109,7 +109,7 @@ function EscalationForm({
         <button
           onClick={() => onConfirm(form)}
           disabled={isSubmitting}
-          className="px-4 py-2 text-sm rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+          className="px-4 py-2 text-sm rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2"
         >
           {isSubmitting && <Loader className="w-4 h-4 motion-safe:animate-spin" />}
           Confirm &amp; Submit
@@ -230,8 +230,8 @@ export default function StaffSupportAgentPage() {
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header */}
           <div className="px-5 py-3 border-b border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-lsc-orange/10 flex items-center justify-center">
-              <Bot className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <div className="w-9 h-9 rounded-full bg-lsc-rose/10 flex items-center justify-center">
+              <Bot className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             </div>
             <div>
               <p className="font-bold text-earth-700 dark:text-lsc-cream">Support Agent</p>
@@ -253,14 +253,14 @@ export default function StaffSupportAgentPage() {
             {messages.map((msg, idx) => (
               <div key={idx} className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 {msg.role === 'agent' && (
-                  <div className="w-8 h-8 rounded-full bg-lsc-orange/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <Bot className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                  <div className="w-8 h-8 rounded-full bg-lsc-rose/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Bot className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                   </div>
                 )}
                 <div className={`max-w-[75%] flex flex-col gap-1 ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
                   <div className={`px-4 py-3 rounded-xl text-sm leading-relaxed whitespace-pre-wrap ${
                     msg.role === 'user'
-                      ? 'bg-lsc-orange/10 text-earth-700 dark:text-lsc-cream rounded-br-sm'
+                      ? 'bg-lsc-rose/10 text-earth-700 dark:text-lsc-cream rounded-br-sm'
                       : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-lsc-cream rounded-bl-sm shadow-soft-sm'
                   }`}>
                     {msg.content}
@@ -283,11 +283,11 @@ export default function StaffSupportAgentPage() {
 
             {isLoading && (
               <div className="flex gap-3 justify-start" role="status" aria-label="Agent is thinking">
-                <div className="w-8 h-8 rounded-full bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-                  <Bot className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <div className="w-8 h-8 rounded-full bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+                  <Bot className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                 </div>
                 <div className="bg-white dark:bg-earth-800 rounded-xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
-                  <Loader className="w-4 h-4 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+                  <Loader className="w-4 h-4 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
                   <span className="text-sm text-earth-600 dark:text-earth-400">Thinking...</span>
                 </div>
               </div>
@@ -310,13 +310,13 @@ export default function StaffSupportAgentPage() {
               placeholder="Describe your issue..."
               aria-label="Message to support agent"
               rows={1}
-              className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-earth-700 dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:border-lsc-orange disabled:opacity-50 text-sm resize-none"
+              className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-earth-700 dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:border-lsc-rose disabled:opacity-50 text-sm resize-none"
             />
             <button
               type="submit"
               disabled={isLoading || !input.trim()}
               aria-label="Send message"
-              className="px-4 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors self-end"
+              className="px-4 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors self-end"
             >
               {isLoading ? (
                 <Loader className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
@@ -331,7 +331,7 @@ export default function StaffSupportAgentPage() {
         <div className="w-56 border-l border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 flex flex-col gap-4 hidden lg:flex">
           <button
             onClick={newConversation}
-            className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors w-full justify-center"
+            className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors w-full justify-center"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             New Conversation
@@ -342,7 +342,7 @@ export default function StaffSupportAgentPage() {
             </p>
             <a
               href="/staff/support/tickets"
-              className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-orange transition-colors py-1.5"
+              className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-rose transition-colors py-1.5"
             >
               <Ticket className="w-4 h-4" aria-hidden="true" />
               View Tickets

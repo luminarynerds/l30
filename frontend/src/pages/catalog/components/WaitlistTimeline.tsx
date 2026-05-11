@@ -73,9 +73,9 @@ export function WaitlistTimeline({
               <div
                 className={clsx(
                   'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors',
-                  node.state === 'completed' && 'bg-lsc-orange border-lsc-orange text-white',
+                  node.state === 'completed' && 'bg-lsc-rose border-lsc-rose text-white',
                   node.state === 'current' && [
-                    'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
+                    'bg-lsc-rose/20 border-lsc-rose text-lsc-rose dark:text-lsc-rose-light',
                     !reduceMotion && 'motion-safe:animate-pulse',
                   ],
                   node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border-dashed'
@@ -97,7 +97,7 @@ export function WaitlistTimeline({
               <div
                 className={clsx(
                   'flex-1 h-1 mx-1 rounded',
-                  nodes[idx + 1]?.state === 'future' ? 'bg-lsc-border dark:bg-earth-600 border-dashed' : 'bg-lsc-orange/60'
+                  nodes[idx + 1]?.state === 'future' ? 'bg-lsc-border dark:bg-earth-600 border-dashed' : 'bg-lsc-rose/60'
                 )}
               />
             )}
@@ -112,9 +112,9 @@ export function WaitlistTimeline({
             <div
               className={clsx(
                 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 flex-shrink-0',
-                node.state === 'completed' && 'bg-lsc-orange border-lsc-orange text-white',
+                node.state === 'completed' && 'bg-lsc-rose border-lsc-rose text-white',
                 node.state === 'current' && [
-                  'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
+                  'bg-lsc-rose/20 border-lsc-rose text-lsc-rose dark:text-lsc-rose-light',
                   !reduceMotion && 'motion-safe:animate-pulse',
                 ],
                 node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border-dashed'

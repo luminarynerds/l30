@@ -64,7 +64,7 @@ function AccessLevelBadge({ level }: { level: string }) {
     patron: {
       icon: Users,
       label: 'Patron',
-      classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     },
     staff: {
       icon: Shield,
@@ -161,10 +161,10 @@ export default function AdminCoursesPage() {
         <Link
           to="/staff/admin/courses/new"
           className="
-            bg-lsc-orange text-white px-5 py-3 rounded-lg
+            bg-lsc-rose text-white px-5 py-3 rounded-lg
             flex items-center gap-2 font-medium
-            hover:bg-lsc-orange/90 motion-safe:transition-colors
-            focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+            hover:bg-lsc-rose/90 motion-safe:transition-colors
+            focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
             dark:focus:ring-offset-earth-800
             min-h-[44px]
           "
@@ -183,7 +183,7 @@ export default function AdminCoursesPage() {
           aria-busy="true"
         >
           <Loader2
-            className="w-10 h-10 motion-safe:animate-spin text-lsc-orange"
+            className="w-10 h-10 motion-safe:animate-spin text-lsc-rose"
             aria-hidden="true"
           />
           <span className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -201,8 +201,8 @@ export default function AdminCoursesPage() {
           role="status"
           aria-live="polite"
         >
-          <div className="w-16 h-16 bg-lsc-orange/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <BookOpen className="w-8 h-8 text-lsc-orange" aria-hidden="true" />
+          <div className="w-16 h-16 bg-lsc-rose/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <BookOpen className="w-8 h-8 text-lsc-rose" aria-hidden="true" />
           </div>
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             No courses yet
@@ -213,10 +213,10 @@ export default function AdminCoursesPage() {
           <Link
             to="/staff/admin/courses/new"
             className="
-              inline-flex items-center gap-2 bg-lsc-orange text-white
+              inline-flex items-center gap-2 bg-lsc-rose text-white
               px-6 py-3 rounded-lg font-medium
-              hover:bg-lsc-orange/90 motion-safe:transition-colors
-              focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+              hover:bg-lsc-rose/90 motion-safe:transition-colors
+              focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
               dark:focus:ring-offset-earth-800
               min-h-[44px]
             "
@@ -305,8 +305,8 @@ export default function AdminCoursesPage() {
                             className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-                            <BookOpen className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+                          <div className="w-12 h-12 rounded-lg bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+                            <BookOpen className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
                           </div>
                         )}
                         <div className="min-w-0">
@@ -361,9 +361,9 @@ export default function AdminCoursesPage() {
                           className="
                             inline-flex items-center justify-center
                             w-11 h-11 rounded-lg
-                            text-lsc-orange hover:bg-lsc-orange/10
+                            text-lsc-rose hover:bg-lsc-rose/10
                             motion-safe:transition-colors
-                            focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                            focus:outline-none focus:ring-2 focus:ring-lsc-rose
                           "
                           aria-label={`Edit course: ${course.title}`}
                         >

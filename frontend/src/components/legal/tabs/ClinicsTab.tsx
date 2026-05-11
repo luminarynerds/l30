@@ -41,7 +41,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
           onClick={() => setView('list')}
           className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
             view === 'list'
-              ? 'bg-lsc-orange text-white'
+              ? 'bg-lsc-rose text-white'
               : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80'
           }`}
           aria-pressed={view === 'list'}
@@ -52,7 +52,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
           onClick={() => setView('map')}
           className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
             view === 'map'
-              ? 'bg-lsc-orange text-white'
+              ? 'bg-lsc-rose text-white'
               : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80'
           }`}
           aria-pressed={view === 'map'}
@@ -61,7 +61,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
         </button>
       </div>
       {view === 'map' && (
-        <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>}>
+        <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>}>
           <ClinicMapView clinics={clinics} />
         </Suspense>
       )}
@@ -69,7 +69,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
         <>
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : clinics.length > 0 ? (
         clinics.map((clinic) => (
@@ -82,7 +82,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
                 <div className="flex items-start gap-3 mb-2">
                   <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
                   {clinic.is_virtual && (
-                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
+                    <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded text-xs">
                       Virtual
                     </span>
                   )}
@@ -117,7 +117,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
                     : 'Full'}
                 </span>
                 {clinic.topic_name && (
-                  <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs font-medium">
+                  <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-rose dark:text-lsc-rose-light rounded-full text-xs font-medium">
                     {clinic.topic_name}
                   </span>
                 )}

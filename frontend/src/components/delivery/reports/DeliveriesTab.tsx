@@ -76,7 +76,7 @@ export function DeliveriesTab({
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Success Rate</p>
             </div>
             <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{deliveryAnalytics.total_items_delivered}</p>
+              <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{deliveryAnalytics.total_items_delivered}</p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Items Delivered</p>
             </div>
             <div className="text-center p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
@@ -96,7 +96,7 @@ export function DeliveriesTab({
                     <span className="w-28 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{status.replace(/_/g, ' ')}</span>
                     <div className="flex-1 bg-lsc-border dark:bg-earth-700 rounded h-2">
                       <div
-                        className="bg-lsc-orange h-2 rounded"
+                        className="bg-lsc-rose h-2 rounded"
                         style={{ width: `${deliveryAnalytics.total_deliveries > 0 ? (count / deliveryAnalytics.total_deliveries) * 100 : 0}%` }}
                       />
                     </div>
@@ -115,7 +115,7 @@ export function DeliveriesTab({
         </div>
         {deliveryReportsLoading ? (
           <div className="flex items-center justify-center py-6">
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : deliveryReports && deliveryReports.length > 0 ? (
           <div className="overflow-x-auto">

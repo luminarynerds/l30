@@ -17,7 +17,7 @@ export const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: Rea
   },
   FALSE_POSITIVE: {
     bg: "bg-earth-100 dark:bg-earth-800/30",
-    text: "text-lsc-orange dark:text-lsc-orange-light",
+    text: "text-lsc-rose dark:text-lsc-rose-light",
     icon: <XCircle className="w-4 h-4" />,
   },
   FALSE_NEGATIVE: {

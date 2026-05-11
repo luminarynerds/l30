@@ -50,12 +50,12 @@ export function SessionInProgressView({
   const percentComplete = (elapsed / (totalMinutes * 60)) * 100
 
   return (
-    <Card className="border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20">
+    <Card className="border-lsc-rose/50 bg-earth-50 dark:bg-earth-800/20">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-earth-900 dark:text-earth-200">Session In Progress</CardTitle>
-            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
+            <p className="text-sm text-lsc-rose dark:text-lsc-rose-light mt-1">
               {booking.topic.replace(/_/g, ' ')} - {booking.contact_name}
             </p>
           </div>
@@ -67,7 +67,7 @@ export function SessionInProgressView({
         {/* Timer */}
         <div className="space-y-2">
           <div className="text-center">
-            <div className="text-5xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono">
+            <div className="text-5xl font-bold text-lsc-rose dark:text-lsc-rose-light font-mono">
               {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -78,7 +78,7 @@ export function SessionInProgressView({
           {/* Progress Bar */}
           <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2 overflow-hidden">
             <div
-              className="bg-lsc-orange h-full transition-all duration-300"
+              className="bg-lsc-rose h-full transition-all duration-300"
               style={{ width: `${percentComplete}%` }}
             />
           </div>
@@ -101,7 +101,7 @@ export function SessionInProgressView({
           <label className="text-sm font-semibold">Quick Notes</label>
           <textarea
             placeholder={t('components.techBooking.sessionInProgressView.whatTopicsAreYouCovering')}
-            className="w-full p-2 border rounded text-sm resize-none h-20 focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-transparent"
+            className="w-full p-2 border rounded text-sm resize-none h-20 focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light focus:border-transparent"
             defaultValue={booking.description || ''}
           />
         </div>

@@ -39,7 +39,7 @@ export default function WantToReadActions({ item, onPlaceHold }: WantToReadActio
         className={clsx(
           'text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors',
           isAvailable
-            ? 'bg-lsc-orange/10 text-lsc-orange hover:bg-lsc-orange/20'
+            ? 'bg-lsc-rose/10 text-lsc-rose hover:bg-lsc-rose/20'
             : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-200 dark:hover:bg-earth-600',
         )}
       >

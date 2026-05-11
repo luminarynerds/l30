@@ -45,7 +45,7 @@ export function SessionsTab({
         </div>
         <button
           onClick={onCreateSession}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus size={16} /> New Session
         </button>
@@ -53,7 +53,7 @@ export function SessionsTab({
 
       {isLoading ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
+          <Loader2 className="motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" size={24} />
         </div>
       ) : data?.data && data.data.length > 0 ? (
         <>
@@ -89,7 +89,7 @@ export function SessionsTab({
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => onSelectSession(session.id)}
-                        className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm font-medium"
+                        className="text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light text-sm font-medium"
                       >
                         {session.status === 'open' ? 'Check In' : 'View'}
                         <ArrowRight size={14} className="inline ml-1" />
@@ -129,7 +129,7 @@ export function SessionsTab({
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('attendanceTracking.noAttendanceSessionsYet')}</p>
           <button
             onClick={onCreateSession}
-            className="mt-3 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange text-sm font-medium"
+            className="mt-3 text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose text-sm font-medium"
           >
             Create your first session
           </button>

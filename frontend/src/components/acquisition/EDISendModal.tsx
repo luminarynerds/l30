@@ -110,8 +110,8 @@ export default function EDISendModal({
         {/* Header */}
         <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-full">
-              <Send className="w-5 h-5 text-lsc-orange" />
+            <div className="p-2 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-full">
+              <Send className="w-5 h-5 text-lsc-rose" />
             </div>
             <div>
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -135,7 +135,7 @@ export default function EDISendModal({
         <div className="px-6 py-5">
           {loading && (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 text-lsc-orange motion-safe:animate-spin" />
+              <Loader2 className="w-6 h-6 text-lsc-rose motion-safe:animate-spin" />
               <span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Loading EDI profile...
               </span>
@@ -190,8 +190,8 @@ export default function EDISendModal({
             <div className="space-y-4">
               {profile.is_test_mode && (
                 <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl px-4 py-3 flex items-center gap-2">
-                  <Wifi className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-                  <span className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">
+                  <Wifi className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
+                  <span className="text-sm font-medium text-earth-800 dark:text-lsc-rose-light/80">
                     Test Mode Enabled — order will not be transmitted to vendor
                   </span>
                 </div>
@@ -234,7 +234,7 @@ export default function EDISendModal({
                   <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     Total Amount
                   </span>
-                  <span className="text-sm font-semibold text-lsc-orange">
+                  <span className="text-sm font-semibold text-lsc-rose">
                     {formatCurrency(totalAmount)}
                   </span>
                 </div>
@@ -256,7 +256,7 @@ export default function EDISendModal({
             <button
               onClick={handleSend}
               disabled={sending}
-              className="flex items-center gap-2 px-5 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors disabled:opacity-70"
+              className="flex items-center gap-2 px-5 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors disabled:opacity-70"
             >
               {sending ? (
                 <>

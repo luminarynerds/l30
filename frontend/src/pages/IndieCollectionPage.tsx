@@ -69,14 +69,14 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
               className="w-full h-full object-cover"
             />
           ) : (
-            <BookOpen className="w-8 h-8 text-lsc-orange/50" />
+            <BookOpen className="w-8 h-8 text-lsc-rose/50" />
           )}
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
             {book.title}
           </h3>
-          <p className="text-sm text-lsc-orange truncate" title={`by ${book.author_pen_name}`}>by {book.author_pen_name}</p>
+          <p className="text-sm text-lsc-rose truncate" title={`by ${book.author_pen_name}`}>by {book.author_pen_name}</p>
 
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {book.genre && (
@@ -146,7 +146,7 @@ export default function IndieCollectionPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -161,7 +161,7 @@ export default function IndieCollectionPage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This collection may have been removed or doesn't exist.
         </p>
-        <Link to="/indie/discover" className="text-lsc-orange hover:underline">
+        <Link to="/indie/discover" className="text-lsc-rose hover:underline">
           Browse all collections
         </Link>
       </div>
@@ -183,9 +183,9 @@ export default function IndieCollectionPage(): React.ReactElement {
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Link to="/indie" className="hover:text-lsc-orange hover:underline">Indie Books</Link>
+          <Link to="/indie" className="hover:text-lsc-rose hover:underline">Indie Books</Link>
           <span className="mx-2">/</span>
-          <Link to="/indie/discover" className="hover:text-lsc-orange hover:underline">Discover</Link>
+          <Link to="/indie/discover" className="hover:text-lsc-rose hover:underline">Discover</Link>
           <span className="mx-2">/</span>
           <span className="text-lsc-dark dark:text-lsc-cream">Collections</span>
           <span className="mx-2">/</span>
@@ -193,9 +193,9 @@ export default function IndieCollectionPage(): React.ReactElement {
         </nav>
 
         {/* Header */}
-        <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
+        <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
           <div className="flex items-center gap-3 mb-3">
-            <BookMarked className="w-8 h-8 text-lsc-orange" />
+            <BookMarked className="w-8 h-8 text-lsc-rose" />
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {data.title}
             </h1>

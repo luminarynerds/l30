@@ -49,7 +49,7 @@ export default function ReleasesTable({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -71,10 +71,10 @@ export default function ReleasesTable({
   const SortHeader = ({ field, children }: { field: SortField; children: React.ReactNode }) => (
     <button
       onClick={() => onToggleSort(field)}
-      className="flex items-center gap-1 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase hover:text-lsc-orange"
+      className="flex items-center gap-1 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase hover:text-lsc-rose"
     >
       {children}
-      <ArrowUpDown className={"w-3 h-3 " + (sortField === field ? "text-lsc-orange" : "opacity-40")} />
+      <ArrowUpDown className={"w-3 h-3 " + (sortField === field ? "text-lsc-rose" : "opacity-40")} />
     </button>
   )
 
@@ -89,7 +89,7 @@ export default function ReleasesTable({
                   type="checkbox"
                   checked={allSelectableSelected}
                   onChange={onSelectAll}
-                  className="w-4 h-4 rounded border-lsc-border text-lsc-orange"
+                  className="w-4 h-4 rounded border-lsc-border text-lsc-rose"
                   aria-label={t('components.acquisition.acquisitionReleasesTab.selectAllNewReleases')}
                   title={t('components.acquisition.acquisitionReleasesTab.selectAllNewReleases2')}
                 />
@@ -133,7 +133,7 @@ export default function ReleasesTable({
                       checked={selectedReleases.includes(release.book.id)}
                       onChange={(e) => onToggleSelect(release.book.id, e.target.checked)}
                       disabled={release.library_status !== "new"}
-                      className="w-4 h-4 rounded border-lsc-border text-lsc-orange disabled:opacity-50"
+                      className="w-4 h-4 rounded border-lsc-border text-lsc-rose disabled:opacity-50"
                     />
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
@@ -141,7 +141,7 @@ export default function ReleasesTable({
                       {formatReleaseDate(release.book.release_date, release.book.is_date_exact)}
                     </div>
                     {days !== null && days >= 0 && (
-                      <div className={"text-xs mt-0.5 " + (isUrgent ? "text-lsc-orange font-medium" : "text-lsc-dark/70 dark:text-lsc-cream/60")}>
+                      <div className={"text-xs mt-0.5 " + (isUrgent ? "text-lsc-rose font-medium" : "text-lsc-dark/70 dark:text-lsc-cream/60")}>
                         {days === 0 ? "Today" : days === 1 ? "Tomorrow" : `${days} days`}
                       </div>
                     )}
@@ -184,7 +184,7 @@ export default function ReleasesTable({
                   </td>
                   <td className="px-4 py-3 text-center">
                     {release.demand_score > 0 ? (
-                      <span className="inline-flex items-center gap-1 text-sm font-medium text-lsc-orange">
+                      <span className="inline-flex items-center gap-1 text-sm font-medium text-lsc-rose">
                         <TrendingUp aria-hidden="true" className="w-3 h-3" />
                         {release.demand_score}
                       </span>

@@ -231,7 +231,7 @@ export default function MobileAuditPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-earth-50 dark:bg-earth-900">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -244,7 +244,7 @@ export default function MobileAuditPage(): React.ReactElement {
       <header className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           {loadingAudits ? (
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
           ) : audits.length === 0 ? (
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No active audits</span>
           ) : (
@@ -340,7 +340,7 @@ export default function MobileAuditPage(): React.ReactElement {
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">In Order</p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 text-center border border-lsc-border dark:border-earth-700">
-            <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+            <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">
               {selectedAudit ? selectedAudit.items_found : 0}
             </p>
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">Total Found</p>
@@ -365,13 +365,13 @@ export default function MobileAuditPage(): React.ReactElement {
               placeholder="Scan barcode..."
               disabled={!selectedAuditId || scanning}
               autoFocus
-              className="flex-1 px-4 py-4 rounded-xl border-2 border-lsc-orange/50 focus:border-lsc-orange bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-lg font-mono disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-4 rounded-xl border-2 border-lsc-rose/50 focus:border-lsc-rose bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-lg font-mono disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label="Barcode input"
             />
             <button
               type="submit"
               disabled={!selectedAuditId || !barcode.trim() || scanning}
-              className="px-6 py-4 rounded-xl bg-lsc-orange text-white font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed active:bg-lsc-orange/80 min-w-[80px]"
+              className="px-6 py-4 rounded-xl bg-lsc-rose text-white font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed active:bg-lsc-rose/80 min-w-[80px]"
             >
               {scanning ? (
                 <Loader2 className="w-6 h-6 motion-safe:animate-spin mx-auto" />

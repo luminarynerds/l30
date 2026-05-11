@@ -65,7 +65,7 @@ export default function IndieAuthorBrowsePage() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
-          <Users className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <Users className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Browse Indie Authors</h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl">
@@ -82,7 +82,7 @@ export default function IndieAuthorBrowsePage() {
             placeholder={t('placeholder.indieAuthorBrowse.searchAuthorsByName')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
             aria-label={t('aria.indieAuthorBrowse.searchAuthors')}
           />
         </div>
@@ -91,7 +91,7 @@ export default function IndieAuthorBrowsePage() {
       {isLoading ? (
         <div className="text-center py-16">
           <div className="inline-block motion-safe:animate-spin">
-            <BookOpen className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <BookOpen className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           </div>
           <p className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">Loading author collections...</p>
         </div>
@@ -162,7 +162,7 @@ function AuthorCard({ author, staffNote }: AuthorCardProps) {
             <span>{author.total_borrows} borrows</span>
           </div>
           {staffNote && (
-            <p className="text-xs text-lsc-orange dark:text-lsc-orange-light italic mt-2 border-l-2 border-lsc-orange pl-2">
+            <p className="text-xs text-lsc-rose dark:text-lsc-rose-light italic mt-2 border-l-2 border-lsc-rose pl-2">
               {staffNote}
             </p>
           )}

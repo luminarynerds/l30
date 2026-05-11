@@ -12,7 +12,7 @@ export function KeyMetricsCards({ data }: { data: ReportStats }) {
       label: "Total Checkouts",
       value: data.circulation.total_checkouts.toLocaleString(),
       icon: BookOpen,
-      color: "text-lsc-orange dark:text-lsc-orange-light",
+      color: "text-lsc-rose dark:text-lsc-rose-light",
       bgColor: "bg-earth-50 dark:bg-earth-800/30",
       trend: data.trends?.checkout_change_percent,
     },

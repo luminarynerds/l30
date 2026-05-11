@@ -263,7 +263,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search heading or scope note"
-                className="w-full pl-9 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-9 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
             </div>
             <select
@@ -272,7 +272,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                 setTypeFilter(e.target.value as AuthorityType | "")
                 setPage(0)
               }}
-              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">All types</option>
               {AUTHORITY_TYPES.map((t) => (
@@ -287,7 +287,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                 setStatusFilter(e.target.value as AuthorityStatus | "")
                 setPage(0)
               }}
-              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">All statuses</option>
               {STATUSES.map((s) => (
@@ -298,7 +298,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
             </select>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium"
+              className="px-4 py-2 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium"
             >
               Search
             </button>
@@ -306,7 +306,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
           <button
             type="button"
             onClick={openCreateForm}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium"
           >
             <Plus className="w-4 h-4" /> New authority
           </button>
@@ -315,7 +315,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
         <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 overflow-hidden">
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
-              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -441,7 +441,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                     onChange={(e) =>
                       setForm({ ...form, authority_type: e.target.value as AuthorityType })
                     }
-                    className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   >
                     {AUTHORITY_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -457,7 +457,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                     onChange={(e) =>
                       setForm({ ...form, status: e.target.value as AuthorityStatus })
                     }
-                    className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -477,7 +477,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                   required
                   value={form.label}
                   onChange={(e) => setForm({ ...form, label: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </label>
 
@@ -489,7 +489,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                   rows={3}
                   value={form.scope_note}
                   onChange={(e) => setForm({ ...form, scope_note: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </label>
 
@@ -502,7 +502,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                   value={form.variants}
                   onChange={(e) => setForm({ ...form, variants: e.target.value })}
                   placeholder="Alternate forms, see-from references"
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </label>
 
@@ -515,13 +515,13 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                   value={form.source_notes}
                   onChange={(e) => setForm({ ...form, source_notes: e.target.value })}
                   placeholder="Citations supporting the authorized form (MARC 670 equivalent)"
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="mt-1 w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </label>
 
               {editing?.status === "deprecated" && (
                 <div className="flex items-start gap-2 rounded-lg bg-lsc-cream dark:bg-earth-900 p-3 text-sm text-lsc-dark dark:text-lsc-cream">
-                  <AlertTriangle className="w-4 h-4 mt-0.5 text-lsc-orange" />
+                  <AlertTriangle className="w-4 h-4 mt-0.5 text-lsc-rose" />
                   <span>
                     This authority is deprecated. Existing AuthorityLink rows still resolve to it
                     until they are re-pointed.
@@ -540,7 +540,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium disabled:opacity-50"
                 >
                   {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   {editing ? "Save changes" : "Create authority"}

@@ -212,12 +212,12 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
               onClick={() => selectPreset(p.id)}
               className={`relative p-5 rounded-xl border-2 text-left transition-all ${
                 selected
-                  ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                  ? 'border-lsc-rose bg-lsc-rose/5 dark:bg-lsc-rose/10'
                   : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
               }`}
             >
               {p.star && (
-                <span className="absolute top-2 right-2 text-xs font-medium text-lsc-orange">
+                <span className="absolute top-2 right-2 text-xs font-medium text-lsc-rose">
                   Recommended
                 </span>
               )}
@@ -229,7 +229,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
       </div>
 
       {isCustom && (
-        <p className="text-sm text-lsc-orange font-medium mb-4">Custom configuration</p>
+        <p className="text-sm text-lsc-rose font-medium mb-4">Custom configuration</p>
       )}
 
       {/* Customize accordion */}
@@ -267,7 +267,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
                         onClick={() => toggleFeature(feature.key)}
                         className={`relative w-10 h-6 rounded-full transition-colors flex-shrink-0 ${
                           isFeatureOn(feature.key)
-                            ? 'bg-lsc-orange'
+                            ? 'bg-lsc-rose'
                             : 'bg-earth-300 dark:bg-earth-600'
                         }`}
                       >
@@ -300,7 +300,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
         <button
           type="button"
           onClick={onNext}
-          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-orange hover:bg-lsc-orange/90 transition-colors"
+          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
         >
           Next
         </button>

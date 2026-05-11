@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-export function ProgressBar({ value, max, color = 'bg-lsc-orange' }: { value: number; max: number; color?: string }) {
+export function ProgressBar({ value, max, color = 'bg-lsc-rose' }: { value: number; max: number; color?: string }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
   return (
     <div className="flex items-center gap-2">

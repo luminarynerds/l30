@@ -107,7 +107,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-orange/5 dark:from-lsc-brown/50 dark:via-earth-800 dark:to-lsc-brown/30 rounded-xl p-6 md:p-8">
+      <div className="relative overflow-hidden bg-gradient-to-br from-lsc-rose/10 via-lsc-cream to-lsc-rose/5 dark:from-lsc-brown/50 dark:via-earth-800 dark:to-lsc-brown/30 rounded-xl p-6 md:p-8">
         <div className="relative z-10">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
@@ -123,7 +123,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
             {status && !status.is_clear && (
               <div className="flex gap-3">
                 <div className="bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm rounded-xl p-3 text-center min-w-[80px]">
-                  <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                     {status.minutes_remaining}
                   </div>
                   <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Remaining</div>
@@ -135,11 +135,11 @@ export default function ReadingMinutesPage(): React.ReactElement {
 
         {/* Decorative elements */}
         <div
-          className="absolute top-0 right-0 w-64 h-64 bg-lsc-orange/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"
+          className="absolute top-0 right-0 w-64 h-64 bg-lsc-rose/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"
           aria-hidden="true"
         />
         <div
-          className="absolute bottom-0 left-0 w-48 h-48 bg-lsc-orange/5 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2"
+          className="absolute bottom-0 left-0 w-48 h-48 bg-lsc-rose/5 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2"
           aria-hidden="true"
         />
       </div>
@@ -147,7 +147,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
       {/* Info banner */}
       <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-xl p-4 flex gap-3">
         <AlertCircle
-          className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5"
+          className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5"
           aria-hidden="true"
         />
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -172,7 +172,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium transition-all ${
                 isActive
-                  ? 'bg-lsc-orange text-white shadow-md'
+                  ? 'bg-lsc-rose text-white shadow-md'
                   : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-white dark:hover:bg-lsc-brown'
               }`}
             >
@@ -241,7 +241,7 @@ function StatusView({
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange mb-4" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose mb-4" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading your status...</p>
       </div>
     )
@@ -254,7 +254,7 @@ function StatusView({
         <p className="text-red-600 dark:text-red-400 mb-4">{t('readingMinutes.failedToLoadReadingMinutes')}</p>
         <button
           onClick={onRefresh}
-          className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+          className="px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
         >
           Try Again
         </button>
@@ -287,7 +287,7 @@ function StatusView({
 
         {status.minutes_logged > 0 && (
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full text-sm">
-            <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+            <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
             <span className="text-lsc-dark dark:text-lsc-cream">
               Total logged: <strong>{status.minutes_logged} minutes</strong>
             </span>
@@ -306,9 +306,9 @@ function StatusView({
   return (
     <div className="space-y-6">
       {/* Progress card */}
-      <div className="bg-gradient-to-br from-lsc-orange/5 to-lsc-cream dark:from-lsc-brown/30 dark:to-earth-700 rounded-xl p-6">
+      <div className="bg-gradient-to-br from-lsc-rose/5 to-lsc-cream dark:from-lsc-brown/30 dark:to-earth-700 rounded-xl p-6">
         <div className="flex items-center gap-3 mb-4">
-          <Timer className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+          <Timer className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Your Progress</h2>
         </div>
 
@@ -327,7 +327,7 @@ function StatusView({
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes Logged</div>
           </div>
           <div className="text-center p-3 bg-lsc-white/50 dark:bg-earth-800/50 rounded-xl">
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+            <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
               {status.minutes_remaining}
             </div>
             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Remaining</div>
@@ -344,7 +344,7 @@ function StatusView({
           </div>
           <div className="h-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-lsc-orange to-lsc-orange-light rounded-full transition-all duration-500"
+              className="h-full bg-gradient-to-r from-lsc-rose to-lsc-rose-light rounded-full transition-all duration-500"
               style={{ width: `${progressPercent}%` }}
               role="progressbar"
               aria-valuenow={progressPercent}
@@ -364,7 +364,7 @@ function StatusView({
       {/* CTA */}
       <button
         onClick={onLogReading}
-        className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors shadow-md hover:shadow-lg"
+        className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-semibold transition-colors shadow-md hover:shadow-lg"
       >
         <BookOpen className="w-5 h-5" aria-hidden="true" />
         Log Reading Time
@@ -435,7 +435,7 @@ function LogReadingView({
               onClick={() => setMinutes(m)}
               className={`px-4 py-2 rounded-lg font-medium transition-all ${
                 minutes === m
-                  ? 'bg-lsc-orange text-white shadow-md'
+                  ? 'bg-lsc-rose text-white shadow-md'
                   : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
               }`}
             >
@@ -460,7 +460,7 @@ function LogReadingView({
           max={120}
           value={minutes}
           onChange={(e) => setMinutes(Math.min(120, Math.max(5, parseInt(e.target.value) || 5)))}
-          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         />
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           You have {status?.minutes_remaining} minutes remaining. Logging {minutes} minutes.
@@ -481,7 +481,7 @@ function LogReadingView({
           onChange={(e) => setNote(e.target.value.slice(0, 200))}
           placeholder={t('readingMinutes.whatDidYouReadAny')}
           rows={3}
-          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
         />
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-right">
           {note.length}/200 characters
@@ -492,7 +492,7 @@ function LogReadingView({
       <button
         onClick={onSubmit}
         disabled={isSubmitting || minutes < 5 || minutes > 120}
-        className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-semibold transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isSubmitting ? (
           <>
@@ -537,7 +537,7 @@ function LeaderboardView({
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange mb-4" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose mb-4" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading leaderboard...</p>
       </div>
     )
@@ -622,7 +622,7 @@ function LeaderboardView({
             <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate max-w-[6.25rem]" title={leaderboard[0]!.name}>
               {leaderboard[0]!.name}
             </p>
-            <p className="text-xs text-lsc-orange font-medium">
+            <p className="text-xs text-lsc-rose font-medium">
               {leaderboard[0]!.minutes_logged} min
             </p>
           </div>
@@ -653,7 +653,7 @@ function LeaderboardView({
             key={entry.rank}
             className={`flex items-center gap-4 p-4 rounded-xl transition-colors ${
               entry.is_you
-                ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 border-2 border-lsc-orange'
+                ? 'bg-lsc-rose/10 dark:bg-lsc-rose/20 border-2 border-lsc-rose'
                 : 'bg-lsc-cream dark:bg-lsc-brown/30 hover:bg-lsc-border dark:hover:bg-lsc-brown/50'
             }`}
           >
@@ -679,13 +679,13 @@ function LeaderboardView({
               <p
                 className={`font-medium truncate ${
                   entry.is_you
-                    ? 'text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'text-lsc-rose dark:text-lsc-rose-light'
                     : 'text-lsc-dark dark:text-lsc-cream'
                 }`}
               >
                 {entry.name}
                 {entry.is_you && (
-                  <span className="ml-2 text-xs bg-lsc-orange text-white px-2 py-0.5 rounded-full">
+                  <span className="ml-2 text-xs bg-lsc-rose text-white px-2 py-0.5 rounded-full">
                     You
                   </span>
                 )}

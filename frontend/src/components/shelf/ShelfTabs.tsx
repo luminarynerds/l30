@@ -189,7 +189,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
               className={clsx(
                 'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors -mb-px',
                 activeTab === idx
-                  ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                  ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
                   : 'border-transparent text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600',
               )}
             >
@@ -215,7 +215,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
           <div className="text-center py-16">
             <BookOpen className="w-10 h-10 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">No books here yet. Browse the catalog to add some!</p>
-            <Link to="/catalog" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
+            <Link to="/catalog" className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline">
               Browse Catalog
             </Link>
           </div>
@@ -245,7 +245,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                     <div className="flex-1 min-w-0">
                       <Link
                         to={`/catalog/${item.id}`}
-                        className="text-base font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light line-clamp-1"
+                        className="text-base font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light line-clamp-1"
                         title={item.title}
                       >
                         {item.title}
@@ -312,7 +312,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                           onClick={() => toggleNotes(entry.id, entry.private_notes)}
                           aria-expanded={isExpanded}
                           aria-label={`${isExpanded ? 'Hide' : 'Show'} private notes for ${item.title}`}
-                          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
                         >
                           {isExpanded ? 'Hide notes' : 'Notes'}
                         </button>
@@ -339,13 +339,13 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                         onChange={(e) => setEditingNotes((prev) => ({ ...prev, [entry.id]: e.target.value }))}
                         placeholder={t('placeholder.shelf.addPrivateNotes')}
                         rows={3}
-                        className="w-full text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream p-2.5 resize-y focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+                        className="w-full text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream p-2.5 resize-y focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
                       />
                       <div className="flex justify-end mt-2">
                         <button
                           onClick={() => handleSaveNotes(entry.catalog_item_id, entry.status, entry.personal_tags)}
                           disabled={savingNotes.has(entry.id)}
-                          className="text-xs font-medium px-3 py-1.5 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                          className="text-xs font-medium px-3 py-1.5 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
                         >
                           {savingNotes.has(entry.id) ? 'Saving...' : 'Save Notes'}
                         </button>

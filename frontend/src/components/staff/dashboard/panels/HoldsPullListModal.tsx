@@ -71,7 +71,7 @@ export default function HoldsPullListModal({ isOpen, onClose }: Props) {
                 </p>
                 <button
                   onClick={() => window.print()}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
                 >
                   <Printer className="w-4 h-4" />
                   Print

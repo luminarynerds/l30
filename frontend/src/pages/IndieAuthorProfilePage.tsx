@@ -75,7 +75,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
               className="w-full h-full object-cover"
             />
           ) : (
-            <BookOpen className="w-8 h-8 text-lsc-orange/50" />
+            <BookOpen className="w-8 h-8 text-lsc-rose/50" />
           )}
         </div>
         <div className="flex-1 min-w-0">
@@ -190,7 +190,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -205,7 +205,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This author profile may have been removed or is no longer available.
         </p>
-        <Link to="/indie" className="text-lsc-orange hover:underline">
+        <Link to="/indie" className="text-lsc-rose hover:underline">
           Browse indie books
         </Link>
       </div>
@@ -217,7 +217,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     <div className="max-w-4xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Link to="/indie" className="hover:text-lsc-orange hover:underline">Indie Books</Link>
+          <Link to="/indie" className="hover:text-lsc-rose hover:underline">Indie Books</Link>
           <span className="mx-2">/</span>
           <span className="text-lsc-dark dark:text-lsc-cream">Authors</span>
           <span className="mx-2">/</span>
@@ -225,7 +225,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
         </nav>
 
         {/* Author Header */}
-        <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
+        <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
           <div className="flex flex-col md:flex-row gap-6 items-center md:items-start">
             {/* Avatar */}
             <div className="w-32 h-32 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden flex-shrink-0 shadow-lg">
@@ -236,7 +236,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-4xl font-serif font-bold text-lsc-orange">
+                <div className="w-full h-full flex items-center justify-center text-4xl font-serif font-bold text-lsc-rose">
                   {author.pen_name?.charAt(0) ?? '?'}
                 </div>
               )}
@@ -288,8 +288,8 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   className={clsx(
                     'flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors',
                     followStatus?.following
-                      ? 'bg-lsc-orange/10 text-lsc-orange border border-lsc-orange/30 hover:bg-lsc-orange/20'
-                      : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+                      ? 'bg-lsc-rose/10 text-lsc-rose border border-lsc-rose/30 hover:bg-lsc-rose/20'
+                      : 'bg-lsc-rose text-white hover:bg-lsc-rose/90'
                   )}
                   aria-label={followStatus?.following ? 'Unfollow author' : 'Follow author'}
                 >
@@ -315,7 +315,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                     href={author.website_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+                    className="flex items-center gap-1 text-sm text-lsc-rose hover:underline"
                   >
                     <Globe className="w-4 h-4" />
                     Website
@@ -327,7 +327,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                     href={author.goodreads_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+                    className="flex items-center gap-1 text-sm text-lsc-rose hover:underline"
                   >
                     Goodreads
                     <ExternalLink className="w-3 h-3" />
@@ -338,7 +338,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                     href={author.amazon_author_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+                    className="flex items-center gap-1 text-sm text-lsc-rose hover:underline"
                   >
                     Amazon
                     <ExternalLink className="w-3 h-3" />

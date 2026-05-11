@@ -81,7 +81,7 @@ export function TeamMemberRow({
           aria-hidden="true"
         >
           <div
-            className="h-full bg-lsc-orange"
+            className="h-full bg-lsc-rose"
             style={{ width: `${Math.min(100, Math.max(0, completion_rate))}%` }}
           />
         </div>
@@ -107,7 +107,7 @@ export function TeamMemberRow({
       <td className="px-4 py-3">
         {due_soon_count > 0 ? (
           <span
-            className="inline-flex items-center gap-1 rounded-full bg-lsc-orange/15 dark:bg-lsc-orange/25 text-lsc-orange dark:text-lsc-cream px-2.5 py-1 text-xs font-medium"
+            className="inline-flex items-center gap-1 rounded-full bg-lsc-rose/15 dark:bg-lsc-rose/25 text-lsc-rose dark:text-lsc-cream px-2.5 py-1 text-xs font-medium"
             aria-label={dueSoonLabel}
           >
             <Clock aria-hidden="true" className="w-3.5 h-3.5" />
@@ -124,7 +124,7 @@ export function TeamMemberRow({
             type="button"
             onClick={() => onAssignClick(member)}
             aria-label={`Assign training to ${name}`}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+            className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
           >
             Assign training
           </button>

@@ -33,7 +33,7 @@ import { AdminShell } from '../components/shells/AdminShell'
 function SectionHeader({ title, icon: Icon }: { title: string; icon: React.ElementType }) {
   return (
     <div className="flex items-center gap-2 mb-4">
-      <Icon className="w-5 h-5 text-lsc-orange" />
+      <Icon className="w-5 h-5 text-lsc-rose" />
       <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h2>
     </div>
   )
@@ -140,7 +140,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-lsc-rose text-white'
                   : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700'
               }`}
             >
@@ -152,7 +152,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <div className="motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
+            <div className="motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-rose"></div>
           </div>
         ) : (
           <>
@@ -213,8 +213,8 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       )}
                       {(fineAnalytics?.outstanding_total ?? 0) > 0 && (
                         <div className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
-                          <span className="text-lsc-orange dark:text-lsc-orange-light">Outstanding Fines</span>
-                          <span className="font-bold text-lsc-orange dark:text-lsc-orange-light">${(fineAnalytics?.outstanding_total ?? 0).toFixed(2)}</span>
+                          <span className="text-lsc-rose dark:text-lsc-rose-light">Outstanding Fines</span>
+                          <span className="font-bold text-lsc-rose dark:text-lsc-rose-light">${(fineAnalytics?.outstanding_total ?? 0).toFixed(2)}</span>
                         </div>
                       )}
                     </div>
@@ -227,7 +227,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       {popularItems?.items?.slice(0, 5).map((item, index) => (
                         <div key={item.catalog_item_id} className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded-full bg-lsc-orange/20 text-lsc-orange text-sm flex items-center justify-center font-medium">
+                            <span className="w-6 h-6 rounded-full bg-lsc-rose/20 text-lsc-rose text-sm flex items-center justify-center font-medium">
                               {index + 1}
                             </span>
                             <div>
@@ -558,7 +558,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     <SectionHeader title="Collection Rate" icon={TrendingUp} />
                     <div className="flex items-center justify-center h-48">
                       <div className="text-center">
-                        <div className="text-5xl font-bold text-lsc-orange">{(fineAnalytics.collection_rate * 100).toFixed(1)}%</div>
+                        <div className="text-5xl font-bold text-lsc-rose">{(fineAnalytics.collection_rate * 100).toFixed(1)}%</div>
                         <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">of fines collected</p>
                       </div>
                     </div>

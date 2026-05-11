@@ -81,7 +81,7 @@ export function SettingsTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="h-8 w-8 text-lsc-rose motion-safe:animate-spin" />
       </div>
     )
   }
@@ -135,7 +135,7 @@ export function SettingsTab({
               <button
                 onClick={() => onSettingChange('enabled', !settings.enabled)}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  settings.enabled ? 'bg-lsc-orange' : 'bg-earth-300 dark:bg-earth-600'
+                  settings.enabled ? 'bg-lsc-rose' : 'bg-earth-300 dark:bg-earth-600'
                 }`}
               >
                 <span
@@ -223,7 +223,7 @@ export function SettingsTab({
                   id="include-indie"
                   checked={settings.include_indie_books}
                   onChange={(e) => onSettingChange('include_indie_books', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-rose"
                 />
                 <label htmlFor="include-indie" className="text-lsc-dark dark:text-lsc-cream">
                   Include Indie Author books in recommendations
@@ -235,7 +235,7 @@ export function SettingsTab({
                   id="include-events"
                   checked={settings.include_events}
                   onChange={(e) => onSettingChange('include_events', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-rose"
                 />
                 <label htmlFor="include-events" className="text-lsc-dark dark:text-lsc-cream">
                   Include related events in recommendations
@@ -247,7 +247,7 @@ export function SettingsTab({
                   id="personalization"
                   checked={settings.personalization_enabled}
                   onChange={(e) => onSettingChange('personalization_enabled', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-rose"
                 />
                 <label htmlFor="personalization" className="text-lsc-dark dark:text-lsc-cream">
                   Enable personalization based on user history
@@ -259,7 +259,7 @@ export function SettingsTab({
                   id="exclude-mature"
                   checked={settings.exclude_mature_content}
                   onChange={(e) => onSettingChange('exclude_mature_content', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-rose"
                 />
                 <label htmlFor="exclude-mature" className="text-lsc-dark dark:text-lsc-cream">
                   Exclude mature content by default
@@ -397,7 +397,7 @@ export function SettingsTab({
                 <button
                   onClick={onClearCache}
                   disabled={isClearingCache}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
                 >
                   {isClearingCache ? (
                     <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -416,7 +416,7 @@ export function SettingsTab({
                 <button
                   onClick={onRebuildIndex}
                   disabled={isRebuildingIndex}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
                 >
                   {isRebuildingIndex ? (
                     <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -442,7 +442,7 @@ export function SettingsTab({
         <button
           onClick={onSave}
           disabled={isSaving || !hasUnsavedChanges}
-          className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
+          className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
         >
           {isSaving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
           Save Settings

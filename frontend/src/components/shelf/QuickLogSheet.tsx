@@ -153,7 +153,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                     onChange={(e) => setPageInput(e.target.value)}
                     placeholder={latestProgress?.current_page ? `After pg ${latestProgress.current_page}...` : 'Page #'}
                     autoFocus
-                    className="w-full text-lg rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+                    className="w-full text-lg rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
                   />
                 </div>
               ) : (
@@ -167,7 +167,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                         key={pct}
                         onClick={() => handleSubmitPercent(pct)}
                         disabled={isLogging}
-                        className="py-2.5 rounded-xl text-sm font-medium border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange hover:text-white hover:border-lsc-orange transition-colors disabled:opacity-50"
+                        className="py-2.5 rounded-xl text-sm font-medium border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose hover:text-white hover:border-lsc-rose transition-colors disabled:opacity-50"
                       >
                         {pct === 100 ? 'Done' : `${pct}%`}
                       </button>
@@ -188,7 +188,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                   value={noteInput}
                   onChange={(e) => setNoteInput(e.target.value)}
                   placeholder={t('placeholder.shelf.whatStoodOut')}
-                  className="w-full text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+                  className="w-full text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
                 />
               </div>
 
@@ -197,7 +197,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                 <button
                   onClick={handleSubmitPage}
                   disabled={isLogging || !pageInput}
-                  className="w-full mt-4 py-2.5 rounded-xl text-sm font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                  className="w-full mt-4 py-2.5 rounded-xl text-sm font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
                 >
                   {isLogging ? 'Saving...' : 'Log Progress'}
                 </button>

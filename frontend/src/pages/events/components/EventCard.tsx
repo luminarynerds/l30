@@ -108,10 +108,10 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
             <div className="flex gap-4 flex-1 min-w-0">
               <div className="text-center flex-shrink-0">
                 <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-700 rounded-xl flex flex-col items-center justify-center">
-                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+                  <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
                     {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
-                  <span className="text-lg sm:text-xl font-bold text-lsc-orange dark:text-lsc-cream">
+                  <span className="text-lg sm:text-xl font-bold text-lsc-rose dark:text-lsc-cream">
                     {new Date(event.start_time).getDate()}
                   </span>
                 </div>
@@ -220,9 +220,9 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                             e.stopPropagation()
                             onToggleBookmark(event.id)
                           }}
-                          className={`p-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                          className={`p-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
                             isBookmarked
-                              ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
+                              ? 'bg-lsc-rose/20 text-lsc-rose hover:bg-lsc-rose/30'
                               : 'text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70'
                           }`}
                           aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
@@ -295,7 +295,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                     isFull
                       ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-forest-800 dark:text-forest-500 border-2 border-forest-800'
-                      : 'bg-lsc-orange hover:bg-lsc-orange-dark text-white'
+                      : 'bg-lsc-rose hover:bg-lsc-rose-dark text-white'
                   }`}
                 >
                   <UserPlus aria-hidden="true" className="w-4 h-4" />

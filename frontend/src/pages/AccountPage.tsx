@@ -552,7 +552,7 @@ export default function AccountPage(): React.ReactElement {
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm whitespace-nowrap flex-shrink-0 transition-colors ${
                     isActive
-                      ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange font-semibold'
+                      ? 'bg-lsc-rose/10 dark:bg-lsc-rose/15 text-lsc-rose font-semibold'
                       : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 shadow-sm'
                   }`}
                 >
@@ -563,7 +563,7 @@ export default function AccountPage(): React.ReactElement {
                       'alert' in tab && tab.alert
                         ? 'bg-red-600 text-white'
                         : isActive
-                          ? 'bg-lsc-orange text-white'
+                          ? 'bg-lsc-rose text-white'
                           : 'bg-lsc-dark/[.08] dark:bg-lsc-cream/10'
                     }`}>
                       {tab.badge}
@@ -581,7 +581,7 @@ export default function AccountPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden sticky top-4">
               {/* Patron summary */}
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3">
-                <div className="w-11 h-11 bg-lsc-orange/10 dark:bg-lsc-orange/15 rounded-xl flex items-center justify-center text-lsc-orange font-bold flex-shrink-0">
+                <div className="w-11 h-11 bg-lsc-rose/10 dark:bg-lsc-rose/15 rounded-xl flex items-center justify-center text-lsc-rose font-bold flex-shrink-0">
                   {initials}
                 </div>
                 <div>
@@ -595,7 +595,7 @@ export default function AccountPage(): React.ReactElement {
                           {t('account.itemsOverdue', { count: overdueCount })}
                         </span>
                       ) : (
-                        <span className="text-lsc-orange flex items-center gap-1">
+                        <span className="text-lsc-rose flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {t('account.itemsDueSoon', { count: dueSoonCount })}
                         </span>
@@ -622,8 +622,8 @@ export default function AccountPage(): React.ReactElement {
                           aria-current={isActive ? 'page' : undefined}
                           className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
                             isActive
-                              ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange font-semibold'
-                              : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                              ? 'bg-lsc-rose/10 dark:bg-lsc-rose/15 text-lsc-rose font-semibold'
+                              : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 hover:text-lsc-dark dark:hover:text-lsc-cream'
                           }`}
                         >
                           <Icon className="w-5 h-5 flex-shrink-0" />
@@ -633,14 +633,14 @@ export default function AccountPage(): React.ReactElement {
                               'alert' in tab && tab.alert
                                 ? 'bg-red-600 text-white'
                                 : isActive
-                                  ? 'bg-lsc-orange text-white'
+                                  ? 'bg-lsc-rose text-white'
                                   : 'bg-lsc-dark/[.08] dark:bg-lsc-cream/10 text-lsc-dark/70 dark:text-lsc-cream/60'
                             }`}>
                               {tab.badge}
                             </span>
                           )}
                           {'alert' in tab && tab.alert && <span className="w-1.5 h-1.5 rounded-full bg-red-600 flex-shrink-0" role="status" aria-label={t('account.ariaCheckoutsOverdue', { count: overdueCount })} />}
-                          {'dot' in tab && tab.dot && <span className="w-1.5 h-1.5 rounded-full bg-lsc-orange flex-shrink-0" role="status" aria-label={t('account.ariaHoldsReady', { count: holdsReadyCount })} />}
+                          {'dot' in tab && tab.dot && <span className="w-1.5 h-1.5 rounded-full bg-lsc-rose flex-shrink-0" role="status" aria-label={t('account.ariaHoldsReady', { count: holdsReadyCount })} />}
                         </button>
                       )
                     })}
@@ -700,7 +700,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'ebooks' && (
                 <Suspense fallback={
                   <div className="flex justify-center py-12" role="status" aria-live="polite">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
                     <span className="sr-only">Loading eBooks…</span>
                   </div>
                 }>
@@ -722,7 +722,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'favorites' && (
                 favoritesLoading && favorites.length === 0 ? (
                   <div className="flex justify-center py-12" role="status" aria-live="polite">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
                     <span className="sr-only">Loading favorites...</span>
                   </div>
                 ) : (
@@ -755,7 +755,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'history' && (
                 historyLoading && history.length === 0 ? (
                   <div className="flex justify-center py-12" role="status" aria-live="polite">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
                     <span className="sr-only">Loading history...</span>
                   </div>
                 ) : (
@@ -803,7 +803,7 @@ export default function AccountPage(): React.ReactElement {
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{t('account.authorDashboardDesc')}</p>
                   <Link
                     to="/indie/dashboard"
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
                   >
                     <BookMarked className="w-5 h-5" />
                     {t('account.goToAuthorDashboard')}

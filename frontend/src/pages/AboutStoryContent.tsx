@@ -64,7 +64,7 @@ const valueIcons: Record<string, typeof Heart> = {
 const categoryColors: Record<string, string> = {
   "Community": "from-rose-500 to-pink-500",
   "Technology": "from-blue-500 to-cyan-500",
-  "Collections": "from-lsc-orange to-orange-500",
+  "Collections": "from-lsc-rose to-orange-500",
   "Programs": "from-green-500 to-emerald-500",
   "Facilities": "from-purple-500 to-violet-500",
   default: "from-earth-500 to-earth-600",
@@ -157,7 +157,7 @@ export default function AboutStoryContent() {
         <section className="py-16 bg-lsc-white dark:bg-earth-800">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-orange/50 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-rose/50 rounded-full mb-6">
                 <Target className="h-5 w-5" />
                 <span className="font-medium">Our Mission</span>
               </div>
@@ -185,7 +185,7 @@ export default function AboutStoryContent() {
                     className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow"
                   >
                     <div className="w-12 h-12 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center mb-4">
-                      <IconComponent className="h-6 w-6 text-lsc-orange dark:text-lsc-orange" aria-hidden="true" />
+                      <IconComponent className="h-6 w-6 text-lsc-rose dark:text-lsc-rose" aria-hidden="true" />
                     </div>
                     <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-dark dark:text-lsc-cream">
                       {value}
@@ -222,11 +222,11 @@ export default function AboutStoryContent() {
                     }`}
                   >
                     {/* Timeline dot */}
-                    <div className="absolute left-8 md:left-1/2 w-4 h-4 bg-lsc-orange rounded-full border-4 border-white dark:border-earth-800 transform -translate-x-1/2 z-10" />
+                    <div className="absolute left-8 md:left-1/2 w-4 h-4 bg-lsc-rose rounded-full border-4 border-white dark:border-earth-800 transform -translate-x-1/2 z-10" />
 
                     {/* Year badge */}
                     <div className={`hidden md:block w-1/2 ${i % 2 === 0 ? "text-right pr-12" : "text-left pl-12"}`}>
-                      <span className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange">
+                      <span className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose">
                         {event.year}
                       </span>
                     </div>
@@ -234,7 +234,7 @@ export default function AboutStoryContent() {
                     {/* Content card */}
                     <div className={`ml-16 md:ml-0 md:w-1/2 ${i % 2 === 0 ? "md:pl-12" : "md:pr-12"}`}>
                       <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-6 shadow-sm">
-                        <span className="md:hidden text-2xl font-bold text-lsc-orange dark:text-lsc-orange block mb-2">
+                        <span className="md:hidden text-2xl font-bold text-lsc-rose dark:text-lsc-rose block mb-2">
                           {event.year}
                         </span>
                         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -350,8 +350,8 @@ export default function AboutStoryContent() {
                   )}
 
                   <div className="flex items-center gap-2 mb-3">
-                    <Award className="h-5 w-5 text-lsc-orange dark:text-lsc-orange" />
-                    <span className="text-xs uppercase tracking-wider text-lsc-orange dark:text-lsc-orange font-medium">
+                    <Award className="h-5 w-5 text-lsc-rose dark:text-lsc-rose" />
+                    <span className="text-xs uppercase tracking-wider text-lsc-rose dark:text-lsc-rose font-medium">
                       {milestone.milestone_type}
                     </span>
                   </div>
@@ -406,7 +406,7 @@ export default function AboutStoryContent() {
               <div className="mt-10">
                 <a
                   href="/contact"
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-8 py-4 bg-lsc-rose hover:bg-lsc-rose text-white rounded-xl font-semibold transition-colors"
                 >
                   Join Our Journey
                   <ArrowRight className="h-5 w-5" />

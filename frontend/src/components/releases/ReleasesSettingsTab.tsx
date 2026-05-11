@@ -25,7 +25,7 @@ export function ReleasesSettingsTab({
           <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
             <div className="flex items-start gap-4">
               <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                <RefreshCw className="w-6 h-6 text-lsc-orange" />
+                <RefreshCw className="w-6 h-6 text-lsc-rose" />
               </div>
               <div className="flex-1">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -39,7 +39,7 @@ export function ReleasesSettingsTab({
                   <button
                     onClick={onRefreshAll}
                     disabled={isRefreshingAll}
-                    className="mt-4 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 disabled:opacity-50"
+                    className="mt-4 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 disabled:opacity-50"
                   >
                     {isRefreshingAll ? (
                       <>
@@ -65,7 +65,7 @@ export function ReleasesSettingsTab({
           <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
             <div className="flex items-start gap-4">
               <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                <Bell className="w-6 h-6 text-lsc-orange" />
+                <Bell className="w-6 h-6 text-lsc-rose" />
               </div>
               <div className="flex-1">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">

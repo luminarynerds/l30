@@ -113,13 +113,13 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 />
               </div>
               <button
                 onClick={handleSearch}
                 disabled={isLoading}
-                className="px-6 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="px-6 py-2.5 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
@@ -138,7 +138,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                   value={selectedCourt}
                   onChange={(e) => setSelectedCourt(e.target.value)}
                   aria-label={t('aria.bankruptcyFilings.filterByCourt')}
-                  className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                 >
                   <option value="">All Courts</option>
                   {courts.map((court) => (
@@ -160,7 +160,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                     }}
                     className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
                       selectedDays === opt.value && !hasSearched
-                        ? 'bg-lsc-orange text-white border-lsc-orange'
+                        ? 'bg-lsc-rose text-white border-lsc-rose'
                         : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
                     }`}
                   >
@@ -177,7 +177,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
       <section aria-label={t('aria.bankruptcyFilings.searchResults')}>
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
           </div>
         ) : filings.length > 0 ? (
           <div className="space-y-4">
@@ -215,7 +215,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                       href={filing.courtlistener_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium whitespace-nowrap"
+                      className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium whitespace-nowrap"
                     >
                       View on CourtListener
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -250,7 +250,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
           href={sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-lsc-orange hover:underline"
+          className="text-lsc-rose hover:underline"
         >
           {source}
         </a>
@@ -259,7 +259,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
           href="https://free.law/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-lsc-orange hover:underline"
+          className="text-lsc-rose hover:underline"
         >
           Free Law Project
         </a>

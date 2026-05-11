@@ -193,7 +193,7 @@ export function SubscriptionsTab({
         <button
           type="button"
           onClick={onCreate}
-          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2"
+          className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-lg flex items-center gap-2"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Add Subscription

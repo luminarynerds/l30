@@ -30,7 +30,7 @@ export default function PresidentSignOffQueue() {
               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.title}</p>
               <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{item.description}</p>
             </div>
-            <Link to={item.action_url} className="flex-shrink-0 px-3 py-1.5 text-xs font-medium rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark dark:text-lsc-cream hover:ring-2 hover:ring-lsc-orange/50 transition-all">
+            <Link to={item.action_url} className="flex-shrink-0 px-3 py-1.5 text-xs font-medium rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark dark:text-lsc-cream hover:ring-2 hover:ring-lsc-rose/50 transition-all">
               {item.action_label}
             </Link>
           </div>

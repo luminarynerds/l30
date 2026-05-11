@@ -116,7 +116,7 @@ export default function DailyDrillDownModal({
         <div className="flex-1 min-h-0 overflow-y-auto p-6">
           {isLoading ? (
             <div className="flex items-center justify-center h-64">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center h-64 text-red-600 dark:text-red-400">
@@ -129,7 +129,7 @@ export default function DailyDrillDownModal({
               <div className="grid grid-cols-3 gap-4">
                 <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <BookOpen className="w-5 h-5 text-lsc-orange" />
+                    <BookOpen className="w-5 h-5 text-lsc-rose" />
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Checkouts
                     </span>
@@ -140,7 +140,7 @@ export default function DailyDrillDownModal({
                 </div>
                 <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <RotateCcw className="w-5 h-5 text-lsc-orange" />
+                    <RotateCcw className="w-5 h-5 text-lsc-rose" />
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Returns
                     </span>
@@ -151,7 +151,7 @@ export default function DailyDrillDownModal({
                 </div>
                 <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <User className="w-5 h-5 text-lsc-orange" />
+                    <User className="w-5 h-5 text-lsc-rose" />
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       Active Patrons
                     </span>
@@ -165,7 +165,7 @@ export default function DailyDrillDownModal({
               {/* Checkouts List */}
               <div>
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-lsc-orange" />
+                  <BookOpen className="w-5 h-5 text-lsc-rose" />
                   Items Checked Out
                 </h3>
                 {data.checkouts.length > 0 ? (
@@ -202,7 +202,7 @@ export default function DailyDrillDownModal({
               {/* Returns List */}
               <div>
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-                  <RotateCcw className="w-5 h-5 text-lsc-orange" />
+                  <RotateCcw className="w-5 h-5 text-lsc-rose" />
                   Items Returned
                 </h3>
                 {data.returns.length > 0 ? (
@@ -243,7 +243,7 @@ export default function DailyDrillDownModal({
         <div className="border-t border-lsc-border dark:border-earth-700 p-4 flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+            className="px-6 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 transition-colors"
           >
             Close
           </button>

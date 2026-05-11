@@ -31,7 +31,7 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
           />
           <button
             onClick={onSearch}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+            className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
           >
             Search
           </button>
@@ -42,7 +42,7 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
           <div className="p-4 border-b border-lsc-border dark:border-earth-700">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-              History for: <span className="text-lsc-orange break-all">{selectedUrl}</span>
+              History for: <span className="text-lsc-rose break-all">{selectedUrl}</span>
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {urlHistory.length} checks in the last 30 days

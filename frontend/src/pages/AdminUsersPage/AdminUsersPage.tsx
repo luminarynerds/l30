@@ -54,7 +54,7 @@ export default function AdminUsersPage(): React.ReactElement {
     <AdminShell
       title="User Management"
       subtitle="Manage system users, roles, and access permissions"
-      icon={<Users className="w-7 h-7 text-lsc-orange" />}
+      icon={<Users className="w-7 h-7 text-lsc-rose" />}
     >
         {/* Tabs */}
         <div className="flex gap-1 mb-6 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 border border-lsc-border dark:border-earth-700 w-fit">
@@ -62,7 +62,7 @@ export default function AdminUsersPage(): React.ReactElement {
             onClick={() => setActiveTab('users')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
               activeTab === 'users'
-                ? 'bg-lsc-orange text-white shadow-md'
+                ? 'bg-lsc-rose text-white shadow-md'
                 : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'
             }`}
           >
@@ -73,7 +73,7 @@ export default function AdminUsersPage(): React.ReactElement {
             onClick={() => setActiveTab('roles')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
               activeTab === 'roles'
-                ? 'bg-lsc-orange text-white shadow-md'
+                ? 'bg-lsc-rose text-white shadow-md'
                 : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'
             }`}
           >

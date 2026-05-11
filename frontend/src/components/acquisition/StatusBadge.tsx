@@ -52,9 +52,9 @@ const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   approved: {
     label: 'Approved',
     bgColor: 'bg-earth-100 dark:bg-earth-800/30',
-    textColor: 'text-lsc-orange dark:text-lsc-orange-light',
+    textColor: 'text-lsc-rose dark:text-lsc-rose-light',
     darkBgColor: 'dark:bg-earth-800/30',
-    darkTextColor: 'dark:text-lsc-orange-light',
+    darkTextColor: 'dark:text-lsc-rose-light',
     icon: CheckCircle
   },
   rejected: {

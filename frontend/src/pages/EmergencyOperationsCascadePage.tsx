@@ -165,7 +165,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
       </div>
     )
   }
@@ -175,7 +175,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       <div>
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-rose">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div></div>
@@ -209,7 +209,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
           </div>
         ) : (
           <div className="bg-earth-50 dark:bg-earth-800/20 border-2 border-lsc-border dark:border-earth-700 rounded-lg p-8 text-center mb-8">
-            <Phone className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
+            <Phone className="w-12 h-12 text-lsc-rose dark:text-lsc-rose-light mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold">{t('emergencyOperationsCascade.noCascadesCreatedYet')}</p>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{t('emergencyOperationsCascade.createYourFirstCascadeTo')}</p>
           </div>

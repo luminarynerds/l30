@@ -39,7 +39,7 @@ export function ScheduleTab({
           type="date"
           value={selectedDate}
           onChange={(e) => onDateChange(e.target.value)}
-          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
         />
         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {todayDeliveries.length} deliveries scheduled
@@ -68,7 +68,7 @@ export function ScheduleTab({
         </div>
         {loading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : todayDeliveries.length === 0 ? (
           <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -76,7 +76,7 @@ export function ScheduleTab({
             <p>{t('homeDelivery.noDeliveriesScheduledForThis')}</p>
             <button
               onClick={() => onScheduleForDate(selectedDate)}
-              className="mt-3 text-lsc-orange hover:text-lsc-orange/80 text-sm font-medium"
+              className="mt-3 text-lsc-rose hover:text-lsc-rose/80 text-sm font-medium"
             >
               Schedule a delivery for this date
             </button>
@@ -121,7 +121,7 @@ export function ScheduleTab({
                     )}
                     <button
                       onClick={() => onViewDelivery(delivery)}
-                      className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange rounded"
+                      className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose rounded"
                       title="View details"
                     >
                       <Eye className="w-4 h-4" />
@@ -130,7 +130,7 @@ export function ScheduleTab({
                       <button
                         onClick={() => onAdvanceStatus(delivery)}
                         disabled={isAdvancing}
-                        className="flex items-center gap-1 px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded font-medium"
+                        className="flex items-center gap-1 px-2 py-1 text-xs bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded font-medium"
                       >
                         <ChevronRight className="w-3 h-3" />
                         Advance

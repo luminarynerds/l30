@@ -101,7 +101,7 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     description: 'OpenDyslexic font designed for dyslexic users',
     preview: (
       <div className="flex items-center justify-center h-16 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded">
-        <span className="text-earth-900 dark:text-lsc-orange-light/80">Aa Dyslexia-Friendly</span>
+        <span className="text-earth-900 dark:text-lsc-rose-light/80">Aa Dyslexia-Friendly</span>
       </div>
     ),
   },
@@ -352,7 +352,7 @@ export default function AdminPersonalizationConfigPage() {
     return (
       <AdminShell title="Personalization Configuration">
         <div className="flex items-center justify-center h-64">
-          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       </AdminShell>
     );
@@ -363,7 +363,7 @@ export default function AdminPersonalizationConfigPage() {
       <div className="max-w-6xl mx-auto p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <Settings className="w-8 h-8 text-lsc-orange" />
+          <Settings className="w-8 h-8 text-lsc-rose" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Personalization Configuration
           </h1>
@@ -386,7 +386,7 @@ export default function AdminPersonalizationConfigPage() {
             >
               {/* Section Header */}
               <div className="flex items-center gap-2 mb-6">
-                <config.icon className="w-6 h-6 text-lsc-orange" />
+                <config.icon className="w-6 h-6 text-lsc-rose" />
                 <div>
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     {config.label}
@@ -420,7 +420,7 @@ export default function AdminPersonalizationConfigPage() {
                   </select>
                   <button
                     onClick={() => handleAddOption(config.key, newOptionValues[config.key])}
-                    className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors flex items-center gap-2"
+                    className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors flex items-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
                     Add
@@ -457,7 +457,7 @@ export default function AdminPersonalizationConfigPage() {
                               <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                                 {option.value}
                               </span>
-                              <span className="px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 rounded">
+                              <span className="px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-rose-light/80 rounded">
                                 Position {index + 1}
                               </span>
                             </div>
@@ -563,7 +563,7 @@ export default function AdminPersonalizationConfigPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
           >
             {saving ? (
               <RefreshCw className="w-5 h-5 motion-safe:animate-spin" />

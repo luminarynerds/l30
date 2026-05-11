@@ -187,7 +187,7 @@ export default function StaffStorytimePage(): React.ReactElement {
           </div>
           <button
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg text-sm font-medium hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
             aria-label="Create new storytime series"
           >
             <Plus className="w-4 h-4" />
@@ -286,7 +286,7 @@ export default function StaffStorytimePage(): React.ReactElement {
                           <td className="px-4 py-3">
                             <button
                               onClick={() => setEditingSeries(series)}
-                              className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                              className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                               title="Edit"
                               aria-label="Edit series"
                             >
@@ -359,7 +359,7 @@ export default function StaffStorytimePage(): React.ReactElement {
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream capitalize">{contentTab} Library</h2>
-              <button onClick={() => { setContentForm({ title: '', author: '', text: '', lyrics: '', illustrator: '' }); setShowAddContent(true) }} className="inline-flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90">
+              <button onClick={() => { setContentForm({ title: '', author: '', text: '', lyrics: '', illustrator: '' }); setShowAddContent(true) }} className="inline-flex items-center gap-2 px-3 py-1.5 bg-lsc-rose text-white rounded-lg text-sm hover:bg-lsc-rose/90">
                 <Plus className="w-4 h-4" /> Add {contentTab.slice(0, -1)}
               </button>
             </div>
@@ -417,7 +417,7 @@ export default function StaffStorytimePage(): React.ReactElement {
                     )}
                     <div className="flex justify-end gap-2 pt-2">
                       <button type="button" onClick={() => setShowAddContent(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
-                      <button type="submit" disabled={addingContent} className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50">
+                      <button type="submit" disabled={addingContent} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">
                         {addingContent ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add'}
                       </button>
                     </div>

@@ -45,7 +45,7 @@ const EMPLOYMENT_BADGE_COLORS: Record<EmploymentType, string> = {
 }
 
 const INPUT_CLASS =
-  'rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown px-3 py-2 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent w-full'
+  'rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown px-3 py-2 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent w-full'
 
 const BLANK_FORM: Omit<SchedulingProfile, 'id' | 'desirable_shift_score' | 'created_at'> = {
   staff_id: 0,
@@ -188,7 +188,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
     skills.map((skill) => (
       <span
         key={skill}
-        className="rounded-full px-2.5 py-1 text-xs font-medium bg-lsc-orange/10 text-lsc-orange"
+        className="rounded-full px-2.5 py-1 text-xs font-medium bg-lsc-rose/10 text-lsc-rose"
       >
         {skill}
       </span>
@@ -333,7 +333,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
           {formData.skills.map((skill) => (
             <span
               key={skill}
-              className="rounded-full px-2.5 py-1 text-xs font-medium bg-lsc-orange/10 text-lsc-orange inline-flex items-center gap-1"
+              className="rounded-full px-2.5 py-1 text-xs font-medium bg-lsc-rose/10 text-lsc-rose inline-flex items-center gap-1"
             >
               {skill}
               <button
@@ -363,7 +363,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
           <button
             type="button"
             onClick={addSkills}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 flex items-center gap-1 shrink-0"
+            className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 flex items-center gap-1 shrink-0"
           >
             <Plus className="h-4 w-4" /> Add
           </button>
@@ -419,7 +419,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
           type="checkbox"
           checked={formData.is_active}
           onChange={(e) => updateField('is_active', e.target.checked)}
-          className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+          className="rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
         />
         <span className="text-sm font-medium">Active</span>
       </label>
@@ -429,7 +429,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 flex items-center gap-2 disabled:opacity-50"
+          className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 flex items-center gap-2 disabled:opacity-50"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -521,7 +521,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
           <button
             onClick={loadProfile}
             disabled={loading}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 flex items-center gap-2 disabled:opacity-50"
+            className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 flex items-center gap-2 disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -544,7 +544,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
           </div>
           <button
             onClick={startCreate}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg px-4 py-2 flex items-center gap-2"
+            className="bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg px-4 py-2 flex items-center gap-2"
           >
             <Plus className="h-4 w-4" /> Create Profile
           </button>
@@ -555,7 +555,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
       {creating && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 mb-6">
           <div className="flex items-center gap-2 mb-6">
-            <Plus className="h-5 w-5 text-lsc-orange" />
+            <Plus className="h-5 w-5 text-lsc-rose" />
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Create Profile for Staff #{formData.staff_id}
             </h3>
@@ -569,7 +569,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2">
-              <User className="h-5 w-5 text-lsc-orange" />
+              <User className="h-5 w-5 text-lsc-rose" />
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 Staff #{profile.staff_id}
               </h3>

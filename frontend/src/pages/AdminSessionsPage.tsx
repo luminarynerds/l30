@@ -104,13 +104,13 @@ export default function AdminSessionsPage() {
 
   if (loading) return <AdminShell title="Course Sessions" icon={<Calendar className="w-5 h-5" />} loading={true}><div /></AdminShell>
 
-  const inputClass = "w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+  const inputClass = "w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
 
   return (
     <AdminShell title="Course Sessions" icon={<Calendar className="w-5 h-5" />}>
       <div className="max-w-4xl mx-auto p-6">
         <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => selectedCourse ? setSelectedCourse(null) : navigate('/staff/admin/courses')} aria-label="Go back" className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-orange">
+        <button onClick={() => selectedCourse ? setSelectedCourse(null) : navigate('/staff/admin/courses')} aria-label="Go back" className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -137,7 +137,7 @@ export default function AdminSessionsPage() {
             <div key={mod.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{mod.title}</h3>
-                <button onClick={() => { setShowForm(showForm === mod.id ? null : mod.id); resetForm() }} aria-expanded={showForm === mod.id} className="flex items-center gap-1.5 text-xs font-medium text-lsc-orange hover:text-lsc-orange/80">
+                <button onClick={() => { setShowForm(showForm === mod.id ? null : mod.id); resetForm() }} aria-expanded={showForm === mod.id} className="flex items-center gap-1.5 text-xs font-medium text-lsc-rose hover:text-lsc-rose/80">
                   <Plus className="w-3.5 h-3.5" />
                   Schedule Session
                 </button>
@@ -176,7 +176,7 @@ export default function AdminSessionsPage() {
                     </div>
                   </div>
                   <div className="flex gap-2 mt-3">
-                    <button onClick={() => handleCreate(mod.id)} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-lg font-medium">Create Session</button>
+                    <button onClick={() => handleCreate(mod.id)} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm rounded-lg font-medium">Create Session</button>
                     <button onClick={() => setShowForm(null)} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">Cancel</button>
                   </div>
                 </div>
@@ -192,7 +192,7 @@ export default function AdminSessionsPage() {
                       <div key={session.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex-1">
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-lsc-dark dark:text-lsc-cream">
-                            <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-lsc-orange" />{date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} at {date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>
+                            <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-lsc-rose" />{date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} at {date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>
                             <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{session.duration_minutes} min</span>
                             {session.location && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{session.location}</span>}
                             <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{session.rsvp_count} RSVPs{session.max_participants ? `/${session.max_participants}` : ''}</span>

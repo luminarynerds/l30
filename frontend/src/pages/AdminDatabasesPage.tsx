@@ -113,7 +113,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
     <AdminShell
       title="Database Management"
       subtitle="Manage database subscriptions, vendors, and proxy configuration."
-      icon={<Database className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />}
+      icon={<Database className="h-8 w-8 text-lsc-rose dark:text-lsc-rose-light" />}
     >
       <div className="mb-6">
         <AdminTabs tabs={tabs} active={activeTab} onChange={setActiveTab} ariaLabel="Database views" />

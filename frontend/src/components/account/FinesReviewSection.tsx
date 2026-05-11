@@ -43,7 +43,7 @@ const STATUS_STYLES: Record<string, { bg: string; text: string; icon: React.Reac
   unpaid: { bg: 'bg-red-50 dark:bg-red-900/20', text: 'text-red-700 dark:text-red-400', icon: <AlertCircle className="w-3 h-3" /> },
   partial: { bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-400', icon: <Clock className="w-3 h-3" /> },
   paid: { bg: 'bg-green-50 dark:bg-green-900/20', text: 'text-green-700 dark:text-green-400', icon: <CheckCircle className="w-3 h-3" /> },
-  waived: { bg: 'bg-earth-50 dark:bg-earth-800/20', text: 'text-lsc-orange dark:text-lsc-orange-light', icon: <CheckCircle className="w-3 h-3" /> },
+  waived: { bg: 'bg-earth-50 dark:bg-earth-800/20', text: 'text-lsc-rose dark:text-lsc-rose-light', icon: <CheckCircle className="w-3 h-3" /> },
 }
 
 function formatCurrency(amount: number): string {
@@ -116,7 +116,7 @@ export function FinesReviewSection() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
   }
@@ -167,7 +167,7 @@ export function FinesReviewSection() {
             <div key={fine.id} className="bg-cream dark:bg-earth-800 rounded-xl overflow-hidden">
               <button
                 onClick={() => loadPaymentHistory(fine.id)}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-lsc-orange/5 transition-colors"
+                className="w-full p-4 flex items-center justify-between text-left hover:bg-lsc-rose/5 transition-colors"
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
@@ -208,7 +208,7 @@ export function FinesReviewSection() {
                   </h4>
                   {loadingPayments === fine.id ? (
                     <div className="flex justify-center py-3">
-                      <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" />
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
                     </div>
                   ) : payments[fine.id]?.length ? (
                     <div className="space-y-2">
