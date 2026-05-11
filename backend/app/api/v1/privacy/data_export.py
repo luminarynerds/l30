@@ -164,7 +164,7 @@ async def export_my_data(
 
     # Event registrations
     events_result = await db.execute(
-        select(EventRegistration).where(EventRegistration.user_id == current_user.id)
+        select(EventRegistration).where(EventRegistration.patron_email == current_user.email)
     )
     event_registrations = [
         {
@@ -413,7 +413,7 @@ async def export_complete_data(
 
     # Event registrations
     events_result = await db.execute(
-        select(EventRegistration).where(EventRegistration.user_id == current_user.id)
+        select(EventRegistration).where(EventRegistration.patron_email == current_user.email)
     )
     event_registrations = [
         {
