@@ -281,6 +281,7 @@ async def get_multi_room_availability(
                             start_time=s["start_time"],
                             end_time=s["end_time"],
                             duration_minutes=s["duration_minutes"],
+                            max_available_minutes=s.get("max_available_minutes"),
                         )
                         for s in slots
                     ],
@@ -855,6 +856,7 @@ async def get_room_availability(
                 start_time=s["start_time"],
                 end_time=s["end_time"],
                 duration_minutes=s["duration_minutes"],
+                max_available_minutes=s.get("max_available_minutes"),
             )
             for s in slots
         ],

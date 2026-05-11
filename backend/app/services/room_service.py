@@ -865,10 +865,12 @@ async def get_room_availability_slots(
         slot_start = gap_start
         while slot_start + slot_delta <= gap_end:
             slot_end = slot_start + slot_delta
+            remaining = int((gap_end - slot_start).total_seconds() / 60)
             available_slots.append({
                 "start_time": slot_start,
                 "end_time": slot_end,
                 "duration_minutes": slot_duration_minutes,
+                "max_available_minutes": remaining,
             })
             slot_start += slot_delta
 

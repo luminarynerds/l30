@@ -160,7 +160,7 @@ function SummaryCard({
   subtitle?: string;
 }) {
   const colorClasses = {
-    warning: 'bg-lsc-rose/10 text-lsc-rose",
+    warning: "bg-lsc-rose/10 text-lsc-rose",
     green: "bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400",
     yellow: "bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400",
     red: "bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400",
