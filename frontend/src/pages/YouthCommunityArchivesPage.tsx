@@ -6,7 +6,8 @@ import { useState, useMemo } from 'react'
 import toast from 'react-hot-toast'
 import {
   Archive,
-  Plus,
+  Mail,
+  Phone,
   Search,
   FileText,
   Image,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useTranslation} from '@/i18n'
+import YouthSubNav from '@/pages/youth/YouthSubNav'
 
 interface Submission {
   id: string
@@ -146,27 +148,13 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
   ], [t])
   const [activeTab, setActiveTab] = useState<'browse' | 'submit' | 'genealogy'>('browse')
   const [submissions, setSubmissions] = useState(initialSubmissions)
-  const [showSubmissionForm, setShowSubmissionForm] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    category: '',
-    type: 'document',
-  })
 
   const filteredSubmissions = submissions.filter(
     (submission) =>
       submission.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       submission.description.toLowerCase().includes(searchQuery.toLowerCase())
   )
-
-  const handleSubmissionSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    toast.success(t('toast.youthCommunityArchives.thisProgramIsComingSoon'))
-    setFormData({ title: '', description: '', category: '', type: 'document' })
-    setShowSubmissionForm(false)
-  }
 
   const deleteSubmission = (id: string) => {
     toast.success(t('toast.youthCommunityArchives.submissionDeleted'))
@@ -175,6 +163,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <YouthSubNav />
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
@@ -216,7 +205,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
           <nav className="flex gap-6">
             {[
               { id: 'browse', label: 'Browse Archives', icon: <Archive aria-hidden="true" className="w-4 h-4" /> },
-              { id: 'submit', label: 'Submit Materials', icon: <Plus aria-hidden="true" className="w-4 h-4" /> },
+              { id: 'submit', label: 'Contribute', icon: <Mail aria-hidden="true" className="w-4 h-4" /> },
               { id: 'genealogy', label: 'Genealogy Resources', icon: <BookOpen aria-hidden="true" className="w-4 h-4" /> },
             ].map((tab) => (
               <Button variant="secondary"
@@ -315,112 +304,66 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
           </div>
         )}
 
-        {/* Submit Materials Tab */}
+        {/* Contribute Tab */}
         {activeTab === 'submit' && (
-          <div>
-            {!showSubmissionForm ? (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-                <Archive aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-4" />
-                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
-                  Submit to Community Archives
+          <div className="flex justify-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 max-w-2xl w-full">
+              <div className="text-center mb-6">
+                <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/50 rounded-xl mb-4">
+                  <Archive aria-hidden="true" className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" />
+                </div>
+                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+                  Contribute to Our Archives
                 </h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 max-w-2xl mx-auto">
-                  Share photographs, documents, audio recordings, or videos that tell the story of our community. Your contributions help preserve our shared history.
-                </p>
-                <Button variant="primary"
-                  onClick={() => setShowSubmissionForm(true)}
-                >
-                  <Plus aria-hidden="true" />
-                  Start Submission
-                </Button>
               </div>
-            ) : (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
-                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-6">
-                  Submit Materials
-                </h2>
-                <form onSubmit={handleSubmissionSubmit} className="space-y-6">
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                      Title
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder={t('youthCommunityArchives.titleOfYourSubmission')}
-                    />
-                  </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                      Description
-                    </label>
-                    <textarea
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      required
-                      rows={4}
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder={t('youthCommunityArchives.provideDetailsAboutWhatYou')}
-                    />
-                  </div>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                We'd love to include your photographs, documents, recordings, and other materials that tell the story of our community. All submissions are reviewed by our archivists.
+              </p>
 
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                        Type
-                      </label>
-                      <select
-                        value={formData.type}
-                        onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                        className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      >
-                        <option value="document">Document</option>
-                        <option value="photo">Photo</option>
-                        <option value="audio">Audio</option>
-                        <option value="video">Video</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                        Category
-                      </label>
-                      <select
-                        value={formData.category}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                        required
-                        className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      >
-                        <option value="">Select a category</option>
-                        <option value="History">History</option>
-                        <option value="Genealogy">Genealogy</option>
-                        <option value="Oral History">Oral History</option>
-                        <option value="Local Business">Local Business</option>
-                        <option value="Schools">Schools</option>
-                      </select>
-                    </div>
-                  </div>
+              <p className="text-lsc-dark dark:text-earth-50 font-medium mb-3">
+                To get started, contact our Local History department:
+              </p>
 
-                  <div className="flex gap-4">
-                    <button
-                      type="submit"
-                      className="flex-1 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
-                    >
-                      Submit
-                    </button>
-                    <Button variant="secondary"
-                      type="button"
-                      onClick={() => setShowSubmissionForm(false)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </form>
+              <div className="space-y-3 mb-6 pl-1">
+                <div className="flex items-center gap-3">
+                  <Mail aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+                  <a href="mailto:localhistory@littleschittcreeklibrary.org" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">
+                    localhistory@littleschittcreeklibrary.org
+                  </a>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">(555) 123-4567</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Archive aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Main Branch, Local History Room (2nd floor)</span>
+                </div>
               </div>
-            )}
+
+              <div className="bg-lsc-cream dark:bg-earth-800/30 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2">What we accept:</h3>
+                <ul className="space-y-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
+                  <li className="flex items-start gap-2">
+                    <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">&#8226;</span>
+                    Photographs and postcards (originals or high-quality scans)
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">&#8226;</span>
+                    Letters, diaries, and documents
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">&#8226;</span>
+                    Audio and video recordings
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">&#8226;</span>
+                    Maps, blueprints, and newspapers
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         )}
 

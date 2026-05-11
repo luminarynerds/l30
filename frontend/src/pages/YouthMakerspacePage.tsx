@@ -3,22 +3,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useMemo } from 'react'
-import toast from 'react-hot-toast'
 import {
   Hammer,
   Zap,
   Lock,
-  Calendar,
-  Clock,
   Users,
-  CheckCircle,
   AlertCircle,
   Award,
   Wrench,
-  Plus,
+  Info,
   ArrowRight,
 } from 'lucide-react'
 import { useTranslation} from '@/i18n'
+import YouthSubNav from '@/pages/youth/YouthSubNav'
 
 interface Equipment {
   id: string
@@ -29,34 +26,6 @@ interface Equipment {
   available: number
   total: number
   icon: React.ReactNode
-}
-
-interface Certification {
-  id: string
-  type: string
-  description: string
-  duration: string
-  status: 'completed' | 'in_progress' | 'not_started'
-  completedDate?: string
-}
-
-
-
-function getStatusColor(status: string): string {
-  switch (status) {
-    case 'completed':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
-    case 'in_progress':
-      return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
-    case 'not_started':
-      return 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-300'
-    case 'confirmed':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
-    case 'pending':
-      return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
-    default:
-      return 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-300'
-  }
 }
 
 export default function YouthMakerspacePage(): React.ReactElement {
@@ -123,56 +92,11 @@ export default function YouthMakerspacePage(): React.ReactElement {
       icon: <Hammer aria-hidden="true" className="w-6 h-6" />,
     },
   ], [t])
-  const mockCertifications: Certification[] = useMemo(() => [
-    {
-      id: '1',
-      type: '3D Printing Basics',
-      description: t('youthMakerspace.learnSafeOperationOfD'),
-      duration: '2 hours',
-      status: 'completed',
-      completedDate: '2024-01-15',
-    },
-    {
-      id: '2',
-      type: 'Laser Cutter Safety',
-      description: t('youthMakerspace.masterLaserCutterSafetyAnd'),
-      duration: '1.5 hours',
-      status: 'in_progress',
-    },
-    {
-      id: '3',
-      type: 'Soldering & Electronics',
-      description: t('youthMakerspace.learnSolderingBasicsAndCircuit'),
-      duration: '2 hours',
-      status: 'not_started',
-    },
-    {
-      id: '4',
-      type: 'CNC Machining Intro',
-      description: t('youthMakerspace.introductionToCncMachineOperation'),
-      duration: '3 hours',
-      status: 'not_started',
-    },
-  ], [t])
-  const [activeTab, setActiveTab] = useState<'equipment' | 'certifications' | 'reservations'>('equipment')
-  const [selectedEquipment, setSelectedEquipment] = useState<string | null>(null)
-  const [showReservationForm, setShowReservationForm] = useState(false)
-  // reservations state removed - tab just links to main Makerspace page
-
-  const handleReserveEquipment = (equipmentId: string) => {
-    setSelectedEquipment(equipmentId)
-    setShowReservationForm(true)
-    setActiveTab('reservations')
-  }
-
-  const handleReservationSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    toast.success(t('toast.youthMakerspace.visitTheMainMakerspacePage'))
-    setShowReservationForm(false)
-  }
+  const [activeTab, setActiveTab] = useState<'equipment' | 'certifications'>('equipment')
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <YouthSubNav />
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
@@ -212,11 +136,10 @@ export default function YouthMakerspacePage(): React.ReactElement {
             {[
               { id: 'equipment', label: 'Equipment', icon: <Hammer aria-hidden="true" className="w-4 h-4" /> },
               { id: 'certifications', label: 'Certifications', icon: <Award aria-hidden="true" className="w-4 h-4" /> },
-              { id: 'reservations', label: 'My Reservations', icon: <Calendar aria-hidden="true" className="w-4 h-4" /> },
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as 'equipment' | 'certifications' | 'reservations')}
+                onClick={() => setActiveTab(tab.id as 'equipment' | 'certifications')}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
@@ -275,27 +198,13 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   </div>
                 </div>
 
-                <button
-                  onClick={() => handleReserveEquipment(item.id)}
-                  disabled={item.available === 0}
-                  className={`w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
-                    item.available === 0
-                      ? 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
-                      : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
-                  }`}
+                <a
+                  href="/makerspace"
+                  className="w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white"
                 >
-                  {item.available === 0 ? (
-                    <>
-                      <Lock aria-hidden="true" className="w-4 h-4" />
-                      <span>Unavailable</span>
-                    </>
-                  ) : (
-                    <>
-                      <Plus aria-hidden="true" className="w-4 h-4" />
-                      <span>Reserve</span>
-                    </>
-                  )}
-                </button>
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                  <span>Reserve on Makerspace Page</span>
+                </a>
               </div>
             ))}
           </div>
@@ -303,134 +212,14 @@ export default function YouthMakerspacePage(): React.ReactElement {
 
         {/* Certifications Tab */}
         {activeTab === 'certifications' && (
-          <div className="space-y-4">
-            {mockCertifications.map((cert) => (
-              <div
-                key={cert.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-start gap-4">
-                    <div className="mt-1">
-                      {cert.status === 'completed' ? (
-                        <CheckCircle aria-hidden="true" className="w-6 h-6 text-green-600 dark:text-green-400" />
-                      ) : cert.status === 'in_progress' ? (
-                        <Clock aria-hidden="true" className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-                      ) : (
-                        <Lock aria-hidden="true" className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{cert.type}</h3>
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-2">{cert.description}</p>
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Duration: {cert.duration}</p>
-                      {cert.completedDate && (
-                        <p className="text-xs text-green-600 dark:text-green-400 mt-1">
-                          Completed: {cert.completedDate}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${getStatusColor(cert.status)}`}>
-                    {cert.status === 'completed'
-                      ? 'Completed'
-                      : cert.status === 'in_progress'
-                        ? 'In Progress'
-                        : 'Not Started'}
-                  </span>
-                </div>
-
-                <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                  <button disabled className="flex-1 px-4 py-2 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 rounded-lg font-medium cursor-not-allowed" title="Coming soon">
-                    {cert.status === 'not_started' && (
-                      <>
-                        <Plus aria-hidden="true" className="w-4 h-4 inline mr-2" />
-                        Coming Soon
-                      </>
-                    )}
-                    {cert.status === 'in_progress' && (
-                      <>
-                        <ArrowRight aria-hidden="true" className="w-4 h-4 inline mr-2" />
-                        Coming Soon
-                      </>
-                    )}
-                  </button>
-                  <button disabled className="flex-1 px-4 py-2 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 rounded-lg font-medium cursor-not-allowed" title="Coming soon">
-                    Coming Soon
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Reservations Tab */}
-        {activeTab === 'reservations' && (
-          <div className="space-y-6">
-            {!showReservationForm ? (
-              <>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
-                    Make a Reservation
-                  </h2>
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-                    To book Makerspace equipment, please visit our main Makerspace page.
-                  </p>
-                  <a
-                    href="/makerspace"
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
-                  >
-                    Go to Makerspace
-                    <ArrowRight aria-hidden="true" className="w-4 h-4" />
-                  </a>
-                </div>
-              </>
-            ) : (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
-                  Reserve {equipment.find((e) => e.id === selectedEquipment)?.name}
-                </h2>
-                <form onSubmit={handleReservationSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Date</label>
-                    <input
-                      type="date"
-                      name="date"
-                      required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Time Slot</label>
-                    <select
-                      name="timeSlot"
-                      required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    >
-                      <option>3:00 PM - 5:00 PM</option>
-                      <option>5:00 PM - 7:00 PM</option>
-                      <option>10:00 AM - 12:00 PM (Saturday)</option>
-                      <option>12:00 PM - 2:00 PM (Saturday)</option>
-                    </select>
-                  </div>
-                  <div className="flex gap-3">
-                    <button
-                      type="submit"
-                      className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
-                    >
-                      Confirm Reservation
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowReservationForm(false)}
-                      className="flex-1 px-4 py-2 bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 rounded-lg font-medium hover:bg-lsc-cream transition-colors"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              </div>
-            )}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-12 border border-lsc-border dark:border-earth-700 text-center max-w-2xl mx-auto">
+            <Info aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-4" />
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
+              Certification Tracking -- Coming Soon
+            </h2>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-lg mx-auto">
+              Certification tracking is being developed. Contact the makerspace staff for current certification info.
+            </p>
           </div>
         )}
       </div>
