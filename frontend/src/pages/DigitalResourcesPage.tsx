@@ -10,7 +10,7 @@ import {
   Sparkles, Clock, Zap, ExternalLink, Shield, Search,
   ClipboardCheck,
   ArrowRight, Library, BookOpen, Headphones, Play, X, Info, Star,
-  Smartphone, Download,
+  Smartphone, Download, HelpCircle,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
