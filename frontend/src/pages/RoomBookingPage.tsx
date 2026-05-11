@@ -734,6 +734,7 @@ export default function RoomBookingPage() {
                   )}
 
                   {!loadingAvailability && !availabilityError && availability && availability.available_slots.length > 0 && (
+                    <>
                     <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
                       {availability.available_slots.map((slot, idx) => (
                         <button
@@ -757,6 +758,7 @@ export default function RoomBookingPage() {
                         <strong>Selected:</strong> {formatSlotTime(selectedSlot.start_time)} &mdash; {formatSlotTime(selectedSlot.end_time)} ({selectedSlot.duration_minutes} minutes)
                       </div>
                     )}
+                    </>
                   )}
 
                   {!loadingAvailability && !availabilityError && availability && availability.available_slots.length === 0 && (
@@ -915,10 +917,10 @@ export default function RoomBookingPage() {
                   </button>
                 )
               })()}
+            </>)}
             </form>
           )}
 
-          </>)}
 
           {/* Questions */}
           <div className="mt-12 p-6 bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl border border-lsc-border dark:border-earth-700">
