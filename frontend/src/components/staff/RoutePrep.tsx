@@ -29,17 +29,17 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
 
   if (status === 'synced') {
     return (
-      <div className="rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 p-4">
+      <div className="rounded-lg border border-status-success-200 dark:border-status-success-800 bg-status-success-50 dark:bg-status-success-900/20 p-4">
         <div className="flex items-center gap-2 mb-2">
-          <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
-          <span className="font-semibold text-green-900 dark:text-green-200">Route complete</span>
+          <CheckCircle2 className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
+          <span className="font-semibold text-status-success-900 dark:text-status-success-200">Route complete</span>
         </div>
-        <p className="text-sm text-green-800 dark:text-green-300 mb-3">
+        <p className="text-sm text-status-success-800 dark:text-status-success-300 mb-3">
           {syncedOperations} operations synced successfully.
         </p>
         <button
           onClick={reset}
-          className="px-3 py-1.5 text-sm font-medium rounded bg-green-100 dark:bg-green-800 text-green-900 dark:text-green-100 hover:bg-green-200 dark:hover:bg-green-700 transition-colors"
+          className="px-3 py-1.5 text-sm font-medium rounded bg-status-success-100 dark:bg-status-success-800 text-status-success-900 dark:text-status-success-100 hover:bg-status-success-200 dark:hover:bg-status-success-700 transition-colors"
         >
           Done
         </button>
@@ -49,18 +49,18 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
 
   if (status === 'departed') {
     return (
-      <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4">
+      <div className="rounded-lg border border-status-warning-200 dark:border-status-warning-800 bg-status-warning-50 dark:bg-status-warning-900/20 p-4">
         <div className="flex items-center gap-2 mb-2">
-          <Truck className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-          <span className="font-semibold text-amber-900 dark:text-amber-200">On Route (Offline)</span>
+          <Truck className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />
+          <span className="font-semibold text-status-warning-900 dark:text-status-warning-200">On Route (Offline)</span>
         </div>
-        <div className="flex gap-4 text-sm text-amber-800 dark:text-amber-300 mb-3">
+        <div className="flex gap-4 text-sm text-status-warning-800 dark:text-status-warning-300 mb-3">
           <span className="flex items-center gap-1"><Package className="w-4 h-4" /> {itemsCached} items</span>
           <span className="flex items-center gap-1"><Users className="w-4 h-4" /> {patronsCached} patrons</span>
         </div>
         <button
           onClick={reset}
-          className="px-3 py-1.5 text-sm font-medium rounded bg-amber-100 dark:bg-amber-800 text-amber-900 dark:text-amber-100 hover:bg-amber-200 dark:hover:bg-amber-700 transition-colors"
+          className="px-3 py-1.5 text-sm font-medium rounded bg-status-warning-100 dark:bg-status-warning-800 text-status-warning-900 dark:text-status-warning-100 hover:bg-status-warning-200 dark:hover:bg-status-warning-700 transition-colors"
         >
           Return &amp; Sync
         </button>
@@ -94,7 +94,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
       <div className="space-y-2 mb-4">
         <div className="flex items-center gap-2 text-sm">
           {itemsCached > 0 ? (
-            <CheckCircle2 className="w-4 h-4 text-green-600" />
+            <CheckCircle2 className="w-4 h-4 text-status-success-600" />
           ) : (
             <div className="w-4 h-4 rounded-full border-2 border-lsc-border" />
           )}
@@ -105,7 +105,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
         </div>
         <div className="flex items-center gap-2 text-sm">
           {patronsCached > 0 ? (
-            <CheckCircle2 className="w-4 h-4 text-green-600" />
+            <CheckCircle2 className="w-4 h-4 text-status-success-600" />
           ) : (
             <div className="w-4 h-4 rounded-full border-2 border-lsc-border" />
           )}
@@ -139,7 +139,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
         {isReady && !confirmDepart && (
           <button
             onClick={() => setConfirmDepart(true)}
-            className="px-3 py-1.5 text-sm font-medium rounded bg-amber-600 hover:bg-amber-700 text-white transition-colors"
+            className="px-3 py-1.5 text-sm font-medium rounded bg-status-warning-600 hover:bg-status-warning-700 text-white transition-colors"
           >
             Depart
           </button>

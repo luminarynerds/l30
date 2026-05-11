@@ -63,13 +63,13 @@ export function VersionHistory({
   const getChangeColor = (changeType: string) => {
     switch (changeType) {
       case 'CREATE':
-        return 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800';
+        return 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800';
       case 'UPDATE':
         return 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700';
       case 'DELETE':
         return 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800';
       case 'RESTORE':
-        return 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800';
+        return 'bg-category-50 dark:bg-category-900/20 border-category-200 dark:border-category-800';
       default:
         return 'bg-earth-50 dark:bg-earth-900 border-lsc-border dark:border-earth-700';
     }
@@ -187,7 +187,7 @@ export function VersionHistory({
                                 </span>
                               </p>
                               <p>
-                                <span className="text-green-600">New:</span>{' '}
+                                <span className="text-status-success-600">New:</span>{' '}
                                 <span className="font-mono">
                                   {JSON.stringify(change.new)}
                                 </span>

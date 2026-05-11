@@ -31,7 +31,7 @@ const TONE_CLASSES: Record<KPI['tone'], string> = {
   neutral: 'bg-earth-50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700',
   warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-900 dark:text-status-warning-200 border-status-warning-200 dark:border-status-warning-800',
   danger: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-900 dark:text-status-danger-200 border-status-danger-200 dark:border-status-danger-800',
-  success: 'bg-green-50 dark:bg-green-900/20 text-green-900 dark:text-green-200 border-green-200 dark:border-green-800',
+  success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-900 dark:text-status-success-200 border-status-success-200 dark:border-status-success-800',
 }
 
 export default function SerialsDashboardPage(): React.ReactElement {

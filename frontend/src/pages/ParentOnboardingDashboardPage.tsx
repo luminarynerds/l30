@@ -57,11 +57,11 @@ function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {
     scheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    completed: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     no_show: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
     confirmed: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    rescheduled: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
+    rescheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   }
   return (
     <span className={`${base} ${colors[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'}`}>
@@ -167,12 +167,12 @@ export default function ParentOnboardingDashboardPage() {
         <StatCard
           label={t('Active Groups')}
           value={dashboard.active_connection_groups}
-          icon={<UsersRound className="w-5 h-5 text-purple-500" />}
+          icon={<UsersRound className="w-5 h-5 text-category-500" />}
         />
         <StatCard
           label={t('Pending Enrollments')}
           value={dashboard.pending_enrollments}
-          icon={<ClipboardList className="w-5 h-5 text-amber-500" />}
+          icon={<ClipboardList className="w-5 h-5 text-status-warning-500" />}
         />
         <StatCard
           label={t('Upcoming Visits')}
@@ -252,8 +252,8 @@ export default function ParentOnboardingDashboardPage() {
                         assignment.risk_level === 'high'
                           ? 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
                           : assignment.risk_level === 'medium'
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-                          : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                          ? 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
+                          : 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
                       }`}>
                         {assignment.risk_level}
                       </span>

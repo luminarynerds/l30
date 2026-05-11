@@ -8,11 +8,11 @@ import type { MostBannedBook } from './types'
 function getRankStyle(rank: number): string {
   switch (rank) {
     case 1:
-      return 'bg-amber-400 dark:bg-amber-500 text-white'
+      return 'bg-status-warning-400 dark:bg-status-warning-500 text-white'
     case 2:
       return 'bg-earth-300 dark:bg-earth-500 text-white'
     case 3:
-      return 'bg-amber-600 dark:bg-amber-700 text-white'
+      return 'bg-status-warning-600 dark:bg-status-warning-700 text-white'
     default:
       return 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
   }

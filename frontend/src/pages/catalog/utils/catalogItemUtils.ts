@@ -55,7 +55,7 @@ export function getStatusConfig(status: string): { label: string; className: str
       return {
         label: 'Available',
         icon: 'CircleCheck',
-        className: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
+        className: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200',
         description: 'This item is available for checkout right now. You can borrow it today.',
       }
     case 'checked_out':
@@ -76,14 +76,14 @@ export function getStatusConfig(status: string): { label: string; className: str
       return {
         label: 'In Transit',
         icon: 'Truck',
-        className: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200',
+        className: 'bg-category-100 text-category-700 dark:bg-category-900 dark:text-category-200',
         description: 'This item is traveling between library locations. It should arrive within 3-5 business days. You can place a hold to reserve it.',
       }
     case 'lost':
       return {
         label: 'Lost',
         icon: 'Clock',
-        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+        className: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
         description: 'This copy was not returned and is marked as lost. We may order a replacement. Ask staff if you need this title, and they can help find alternatives.',
       }
     case 'damaged':
@@ -97,21 +97,21 @@ export function getStatusConfig(status: string): { label: string; className: str
       return {
         label: 'On Order',
         icon: 'PackageSearch',
-        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+        className: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
         description: 'This item has been ordered but not yet received. Check back soon or place a hold to be notified when it arrives.',
       }
     case 'in_processing':
       return {
         label: 'In Processing',
         icon: 'PackageSearch',
-        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+        className: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
         description: 'This item is being cataloged and prepared for the shelf. It will be available soon. You can place a hold to reserve it.',
       }
     case 'missing':
       return {
         label: 'Missing',
         icon: 'Clock',
-        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+        className: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200',
         description: 'This item cannot be located on the shelf. Staff are searching for it. Ask at the desk for help finding alternatives.',
       }
     case 'withdrawn':

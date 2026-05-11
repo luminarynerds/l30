@@ -78,7 +78,7 @@ export const ebookProtectionCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">For production use:</p>
           <p>Production certificates must be obtained from <strong>EDRLab</strong> (European Digital Reading Lab). They issue certificates that are trusted by all LCP-compliant reading apps.</p>
-          <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-800 dark:text-amber-200 text-sm">
+          <div className="mt-4 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg text-status-warning-800 dark:text-status-warning-200 text-sm">
             <strong>Important:</strong> Test certificates only work with apps that explicitly enable test mode. Patrons using standard app installs won't be able to open test-encrypted books — production certs are required for real lending.
           </div>
         </div>
@@ -149,10 +149,10 @@ export const ebookProtectionCategory: FAQCategory = {
         <div className="space-y-3">
           <p><strong>No.</strong> We only apply LCP protection when it makes sense:</p>
           <div className="grid gap-2 text-sm mt-2">
-            <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+            <div className="p-2 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200">
               <strong>No protection:</strong> Project Gutenberg, Standard Ebooks, public domain works — download and keep forever
             </div>
-            <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-800 dark:text-amber-200">
+            <div className="p-2 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg text-status-warning-800 dark:text-status-warning-200">
               <strong>LCP protected:</strong> Indie author titles (only when the author opts in) — time-limited lending with automatic return
             </div>
           </div>

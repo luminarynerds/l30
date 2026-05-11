@@ -52,8 +52,8 @@ export default function AutoSaveIndicator({
 
       {status === 'saved' && lastSaved && (
         <>
-          <Check className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
-          <span className="text-green-700 dark:text-green-300">
+          <Check className="w-4 h-4 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
+          <span className="text-status-success-700 dark:text-status-success-300">
             Saved {formatTime(lastSaved)}
           </span>
         </>

@@ -32,7 +32,7 @@ export function EstateManagementPanel({
         <UserX className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Estate Management</h3>
         {estateFollowupRequired && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30 rounded-full">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-full">
             <AlertTriangle className="w-3 h-3" />
             Follow-up needed
           </span>

@@ -96,8 +96,8 @@ function DeadlineCalculator() {
 
   const getDaysClass = (days: number) => {
     if (days < 0) return 'text-status-danger-600 dark:text-status-danger-400'
-    if (days <= 7) return 'text-amber-600 dark:text-amber-400'
-    return 'text-green-600 dark:text-green-400'
+    if (days <= 7) return 'text-status-warning-600 dark:text-status-warning-400'
+    return 'text-status-success-600 dark:text-status-success-400'
   }
 
   return (
@@ -242,7 +242,7 @@ function DeadlineCalculator() {
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Deadline</p>
               <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.deadline_date)}</p>
             </div>
-            <div className={`rounded-xl p-4 text-center ${result.days_until_deadline < 0 ? 'bg-status-danger-50 dark:bg-status-danger-900/20' : result.days_until_deadline <= 7 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-green-50 dark:bg-green-900/20'}`}>
+            <div className={`rounded-xl p-4 text-center ${result.days_until_deadline < 0 ? 'bg-status-danger-50 dark:bg-status-danger-900/20' : result.days_until_deadline <= 7 ? 'bg-status-warning-50 dark:bg-status-warning-900/20' : 'bg-status-success-50 dark:bg-status-success-900/20'}`}>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Days Until Deadline</p>
               <p className={`text-2xl font-bold ${getDaysClass(result.days_until_deadline)}`}>
                 {result.days_until_deadline < 0 ? 'PASSED' : result.days_until_deadline}
@@ -269,7 +269,7 @@ function DeadlineCalculator() {
               <div className="space-y-2">
                 {result.warning_dates.map(date => (
                   <div key={date} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <Calendar className="w-4 h-4 text-amber-500" />
+                    <Calendar className="w-4 h-4 text-status-warning-500" />
                     {formatDate(date)}
                   </div>
                 ))}
@@ -286,8 +286,8 @@ function DeadlineCalculator() {
       )}
 
       {/* Disclaimer */}
-      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-        <p className="text-xs text-amber-800 dark:text-amber-200">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
+        <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
           <strong>Important:</strong> This calculator provides an estimate only. Court dates can be affected by local rules,
           emergency orders, and other factors. Always confirm deadlines with the court clerk or a licensed attorney.
         </p>
@@ -339,12 +339,12 @@ function FeeWaiverCalculator() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
+      <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-4">
         <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-green-800 dark:text-green-200 text-sm">About Fee Waivers</p>
-            <p className="text-sm text-green-700 dark:text-green-300 mt-1">
+            <p className="font-semibold text-status-success-800 dark:text-status-success-200 text-sm">About Fee Waivers</p>
+            <p className="text-sm text-status-success-700 dark:text-status-success-300 mt-1">
               If you cannot afford court filing fees, you may qualify for a fee waiver (also called a "fee waiver" or "IFP — In Forma Pauperis").
               This tool provides a preliminary estimate — the court makes the final determination.
             </p>
@@ -437,7 +437,7 @@ function FeeWaiverCalculator() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-5">
             {result.is_eligible ? (
-              <CheckCircle className="w-7 h-7 text-green-600 dark:text-green-400" />
+              <CheckCircle className="w-7 h-7 text-status-success-600 dark:text-status-success-400" />
             ) : (
               <XCircle className="w-7 h-7 text-status-danger-500 dark:text-status-danger-400" />
             )}
@@ -450,8 +450,8 @@ function FeeWaiverCalculator() {
           </div>
 
           {result.automatic_eligibility && (
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-3 mb-4">
-              <p className="text-sm text-green-700 dark:text-green-300 font-medium">
+            <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-3 mb-4">
+              <p className="text-sm text-status-success-700 dark:text-status-success-300 font-medium">
                 You may automatically qualify based on your public benefits.
               </p>
             </div>
@@ -506,8 +506,8 @@ function FeeWaiverCalculator() {
         </div>
       )}
 
-      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-        <p className="text-xs text-amber-800 dark:text-amber-200">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
+        <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
           <strong>Disclaimer:</strong> This is a preliminary estimate only. Income limits vary by jurisdiction and are updated periodically.
           The court clerk's office makes the final determination on fee waiver applications. Contact your local self-help center for assistance completing the application.
         </p>
@@ -555,12 +555,12 @@ function ExpungementCalculator() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-xl p-4">
+      <div className="bg-category-50 dark:bg-category-900/20 border border-category-200 dark:border-category-800 rounded-xl p-4">
         <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 text-category-600 dark:text-category-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-purple-800 dark:text-purple-200 text-sm">About Expungement</p>
-            <p className="text-sm text-purple-700 dark:text-purple-300 mt-1">
+            <p className="font-semibold text-category-800 dark:text-category-200 text-sm">About Expungement</p>
+            <p className="text-sm text-category-700 dark:text-category-300 mt-1">
               Expungement allows certain criminal convictions to be dismissed from your record, which can help with employment,
               housing, and other opportunities. This tool provides a basic eligibility check — many factors affect actual eligibility.
               Consulting with an attorney is strongly recommended.
@@ -657,7 +657,7 @@ function ExpungementCalculator() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-5">
             {result.is_eligible ? (
-              <CheckCircle className="w-7 h-7 text-green-600 dark:text-green-400" />
+              <CheckCircle className="w-7 h-7 text-status-success-600 dark:text-status-success-400" />
             ) : (
               <XCircle className="w-7 h-7 text-status-danger-500 dark:text-status-danger-400" />
             )}
@@ -670,8 +670,8 @@ function ExpungementCalculator() {
           </div>
 
           {!result.waiting_period_met && result.waiting_period_end_date && (
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-3 mb-4">
-              <p className="text-sm text-amber-700 dark:text-amber-300">
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-3 mb-4">
+              <p className="text-sm text-status-warning-700 dark:text-status-warning-300">
                 You may be eligible after the waiting period ends: <strong>{formatDate(result.waiting_period_end_date)}</strong>
               </p>
             </div>
@@ -683,7 +683,7 @@ function ExpungementCalculator() {
               <ul className="space-y-1">
                 {result.requirements.map((req, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                    <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
                     {req}
                   </li>
                 ))}
@@ -742,8 +742,8 @@ function ExpungementCalculator() {
         </div>
       )}
 
-      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-        <p className="text-xs text-amber-800 dark:text-amber-200">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
+        <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
           <strong>Important:</strong> Expungement laws are complex and vary significantly by state. Certain offenses (serious felonies, sex offenses)
           are generally not eligible. This tool provides a basic eligibility estimate only and is not a substitute for legal advice.
           Consult with an attorney or contact legal aid for help with your specific situation.

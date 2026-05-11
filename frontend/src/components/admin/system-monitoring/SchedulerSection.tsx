@@ -218,7 +218,7 @@ export function SchedulerSection({ onBack }: SchedulerSectionProps) {
                 onChange={(v) => setField('job_alert_warning_threshold', v)}
                 help={
                   <>
-                    <AlertCircle className="w-3 h-3 inline text-amber-500" aria-hidden="true" /> Alert
+                    <AlertCircle className="w-3 h-3 inline text-status-warning-500" aria-hidden="true" /> Alert
                     when failure rate exceeds this
                   </>
                 }

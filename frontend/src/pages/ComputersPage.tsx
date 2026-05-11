@@ -146,7 +146,7 @@ export default function ComputersPage() {
             <div
               role="status"
               aria-live="polite"
-              className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-sm text-amber-800 dark:text-amber-300"
+              className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg text-sm text-status-warning-800 dark:text-status-warning-300"
             >
               Tip: Select a computer from the "Available Computers" tab first, then come back here to pick a time slot.
             </div>

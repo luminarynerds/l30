@@ -238,7 +238,7 @@ export default function StaffSupportAgentPage() {
               <p className="text-xs text-earth-500 dark:text-earth-400">Staff support &amp; troubleshooting</p>
             </div>
             <div className="ml-auto flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-green-500" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-full bg-status-success-500" aria-hidden="true" />
               <span className="text-xs text-earth-600 dark:text-earth-400">Online</span>
             </div>
           </div>

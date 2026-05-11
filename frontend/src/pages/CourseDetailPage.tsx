@@ -275,8 +275,8 @@ export default function CourseDetailPage() {
               <div
                 className={`mb-6 p-4 rounded-xl border-2 ${
                   prerequisites.all_met
-                    ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                    : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
+                    ? 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800'
+                    : 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800'
                 }`}
                 role="region"
                 aria-label={t('aria.courseDetail.coursePrerequisites')}
@@ -285,12 +285,12 @@ export default function CourseDetailPage() {
                   <Info aria-hidden="true" className="w-5 h-5" />
                   <span>Prerequisites</span>
                   {prerequisites.all_met ? (
-                    <span className="ml-auto text-sm text-green-600 dark:text-green-400 flex items-center gap-1">
+                    <span className="ml-auto text-sm text-status-success-600 dark:text-status-success-400 flex items-center gap-1">
                       <CheckCircle aria-hidden="true" className="w-4 h-4" />
                       <span>All completed</span>
                     </span>
                   ) : (
-                    <span className="ml-auto text-sm text-amber-600 dark:text-amber-400">
+                    <span className="ml-auto text-sm text-status-warning-600 dark:text-status-warning-400">
                       {prerequisites.missing_count} remaining
                     </span>
                   )}
@@ -307,30 +307,30 @@ export default function CourseDetailPage() {
                         to={`/learn/course/${prereq.id}`}
                         className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
                           prereq.completed
-                            ? 'bg-green-100 dark:bg-green-900/30 hover:bg-green-200 dark:hover:bg-green-900/50'
+                            ? 'bg-status-success-100 dark:bg-status-success-900/30 hover:bg-status-success-200 dark:hover:bg-status-success-900/50'
                             : 'bg-lsc-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
                         }`}
                       >
                         {prereq.completed ? (
                           <CheckCircle
                             aria-hidden="true"
-                            className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0"
+                            className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0"
                           />
                         ) : (
                           <Lock
                             aria-hidden="true"
-                            className="w-5 h-5 text-amber-500 dark:text-amber-400 flex-shrink-0"
+                            className="w-5 h-5 text-status-warning-500 dark:text-status-warning-400 flex-shrink-0"
                           />
                         )}
                         <span className="flex-1 text-lsc-dark dark:text-lsc-cream">
                           {prereq.title}
                         </span>
                         {prereq.completed ? (
-                          <span className="text-xs text-green-600 dark:text-green-400 font-medium">
+                          <span className="text-xs text-status-success-600 dark:text-status-success-400 font-medium">
                             Completed
                           </span>
                         ) : (
-                          <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                          <span className="text-xs text-status-warning-600 dark:text-status-warning-400 font-medium">
                             Required
                           </span>
                         )}
@@ -353,7 +353,7 @@ export default function CourseDetailPage() {
             <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6"><span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.modules.length} modules</span><span className="flex items-center gap-1"><FileText aria-hidden="true" className="w-4 h-4" />{totalLessons} lessons</span>{course.estimated_minutes && <span className="flex items-center gap-1"><Clock aria-hidden="true" className="w-4 h-4" />~{course.estimated_minutes} min</span>}</div>
             {isEnrolled ? (
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 text-green-600 dark:text-green-400"><CheckCircle aria-hidden="true" className="w-5 h-5" />You're enrolled</span>
+                <span className="inline-flex items-center gap-2 text-status-success-600 dark:text-status-success-400"><CheckCircle aria-hidden="true" className="w-5 h-5" />You're enrolled</span>
                 {course.modules[0]?.lessons[0] && <Link to={`/learn/course/${course.id}/lesson/${course.modules[0].lessons[0].id}`} className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-6 py-2.5 rounded-xl font-medium">Start Learning<ChevronRight aria-hidden="true" className="w-5 h-5" /></Link>}
                 {hasCertificate && (
                   <>
@@ -370,7 +370,7 @@ export default function CourseDetailPage() {
               <div className="flex flex-col gap-3">
                 {/* Show warning if prerequisites aren't met */}
                 {prerequisites && !prerequisites.all_met && (
-                  <p className="text-sm text-amber-600 dark:text-amber-400 flex items-center gap-2" role="alert">
+                  <p className="text-sm text-status-warning-600 dark:text-status-warning-400 flex items-center gap-2" role="alert">
                     <Lock aria-hidden="true" className="w-4 h-4" />
                     Complete the prerequisite courses above before enrolling
                   </p>

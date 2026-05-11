@@ -149,7 +149,7 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
               day === 0
                 ? 'bg-transparent'
                 : isDateHighlighted(day)
-                  ? 'bg-green-500 text-white hover:bg-green-600'
+                  ? 'bg-status-success-500 text-white hover:bg-status-success-600'
                   : isToday(day)
                     ? 'border-2 border-earth-600 text-lsc-dark dark:text-lsc-cream dark:border-earth-400'
                     : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'
@@ -221,11 +221,11 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
           <div className="flex items-center gap-2">
             <div className="w-32 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
               <div
-                className={`h-full transition ${isFull ? 'bg-status-danger-500' : 'bg-green-500'}`}
+                className={`h-full transition ${isFull ? 'bg-status-danger-500' : 'bg-status-success-500'}`}
                 style={{ width: `${Math.min((slot.current_participants / slot.max_participants) * 100, 100)}%` }}
               ></div>
             </div>
-            <span className={`text-xs font-semibold ${isFull ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-green-600 dark:text-green-400'}`}>
+            <span className={`text-xs font-semibold ${isFull ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-status-success-600 dark:text-status-success-400'}`}>
               {spotsLeft > 0 ? `${spotsLeft} spot${spotsLeft !== 1 ? 's' : ''}` : 'Full'}
             </span>
           </div>

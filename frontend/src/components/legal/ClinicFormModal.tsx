@@ -175,7 +175,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
                     {geocodeStatus === 'loading' ? 'Geocoding...' : 'Preview on map'}
                   </button>
                   {geocodeStatus === 'success' && coords && (
-                    <span className="text-xs text-green-600 dark:text-green-400">
+                    <span className="text-xs text-status-success-600 dark:text-status-success-400">
                       Location found ({coords.lat.toFixed(4)}, {coords.lng.toFixed(4)})
                     </span>
                   )}

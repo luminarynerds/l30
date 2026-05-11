@@ -55,9 +55,9 @@ interface StatCardProps {
 
 function StatCard({ label, value, icon, accent = "default" }: StatCardProps) {
   const accentStyles: Record<string, string> = {
-    green: "text-green-600 dark:text-green-400",
+    green: "text-status-success-600 dark:text-status-success-400",
     red: "text-status-danger-600 dark:text-status-danger-400",
-    amber: "text-amber-600 dark:text-amber-400",
+    amber: "text-status-warning-600 dark:text-status-warning-400",
     blue: "text-lsc-rose dark:text-lsc-rose-light",
     default: "text-lsc-rose",
   }
@@ -291,7 +291,7 @@ export default function VendorPerformanceSection({
                       </td>
                       <td className="px-4 py-3 text-center">
                         {response.items_accepted > 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs font-medium rounded-full">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 text-xs font-medium rounded-full">
                             {response.items_accepted}
                           </span>
                         ) : (
@@ -313,7 +313,7 @@ export default function VendorPerformanceSection({
                       </td>
                       <td className="px-4 py-3 text-center">
                         {response.items_backordered > 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-medium rounded-full">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 text-xs font-medium rounded-full">
                             {response.items_backordered}
                           </span>
                         ) : (

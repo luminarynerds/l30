@@ -274,19 +274,19 @@ export default function AdminCourseBulkImportPage() {
                 key={idx}
                 className={`flex items-center gap-3 p-3 rounded-lg ${
                   result.success
-                    ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
+                    ? 'bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800'
                     : 'bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800'
                 }`}
               >
                 {result.success ? (
-                  <Check className="w-5 h-5 text-green-600 dark:text-green-400" />
+                  <Check className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
                 ) : (
                   <X className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                 )}
                 <div className="flex-1">
                   <p className={`font-medium ${
                     result.success
-                      ? 'text-green-800 dark:text-green-300'
+                      ? 'text-status-success-800 dark:text-status-success-300'
                       : 'text-status-danger-800 dark:text-status-danger-300'
                   }`}>
                     {result.courseTitle}
@@ -403,7 +403,7 @@ export default function AdminCourseBulkImportPage() {
           {parsedCourses && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <Check className="w-5 h-5 text-green-600" />
+                <Check className="w-5 h-5 text-status-success-600" />
                 Ready to Import ({parsedCourses.length} course{parsedCourses.length !== 1 ? 's' : ''})
               </h2>
 

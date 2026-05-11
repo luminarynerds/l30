@@ -79,13 +79,13 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
   if (state === 'results' && result) {
     return (
       <div className="space-y-6">
-        <Card className={result.passed ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20' : 'border-status-warning-200 dark:border-status-warning-800 bg-status-warning-50 dark:bg-status-warning-900/20'}>
-          <CardHeader><CardTitle className={result.passed ? 'text-green-900 dark:text-green-300' : 'text-status-warning-900 dark:text-status-warning-300'}>Quiz Completed</CardTitle></CardHeader>
+        <Card className={result.passed ? 'border-status-success-200 dark:border-status-success-800 bg-status-success-50 dark:bg-status-success-900/20' : 'border-status-warning-200 dark:border-status-warning-800 bg-status-warning-50 dark:bg-status-warning-900/20'}>
+          <CardHeader><CardTitle className={result.passed ? 'text-status-success-900 dark:text-status-success-300' : 'text-status-warning-900 dark:text-status-warning-300'}>Quiz Completed</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <div className="text-center">
               <p className="text-4xl font-bold">{(result.percentage ?? 0).toFixed(1)}%</p>
               <p className="text-lg font-semibold mt-2">{result.score} out of {result.total_questions} correct</p>
-              {result.passed ? <div className="mt-4 flex items-center justify-center gap-2 text-green-700 dark:text-green-300"><CheckCircle className="w-5 h-5" /><span>Passed! Great job!</span></div> : <div className="mt-4 flex items-center justify-center gap-2 text-status-warning-700 dark:text-status-warning-300"><AlertCircle className="w-5 h-5" /><span>{t('components.learning.quiz.notQuiteThereYetReview')}</span></div>}
+              {result.passed ? <div className="mt-4 flex items-center justify-center gap-2 text-status-success-700 dark:text-status-success-300"><CheckCircle className="w-5 h-5" /><span>Passed! Great job!</span></div> : <div className="mt-4 flex items-center justify-center gap-2 text-status-warning-700 dark:text-status-warning-300"><AlertCircle className="w-5 h-5" /><span>{t('components.learning.quiz.notQuiteThereYetReview')}</span></div>}
             </div>
           </CardContent>
         </Card>
@@ -99,8 +99,8 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
                 <div key={item.question_id} className={`border-l-4 pl-4 py-2 ${item.correct ? 'border-forest-500' : 'border-status-danger-400'}`}>
                   <p className="font-semibold mb-2">{questionText}</p>
                   <div className="flex items-center gap-2 mb-2">
-                    {item.correct ? <CheckCircle className="w-5 h-5 text-green-600" /> : <XCircle className="w-5 h-5 text-status-danger-600" />}
-                    <span className={item.correct ? 'text-green-700 dark:text-green-300' : 'text-status-danger-700 dark:text-status-danger-300'}>{item.correct ? 'Correct' : 'Incorrect'}</span>
+                    {item.correct ? <CheckCircle className="w-5 h-5 text-status-success-600" /> : <XCircle className="w-5 h-5 text-status-danger-600" />}
+                    <span className={item.correct ? 'text-status-success-700 dark:text-status-success-300' : 'text-status-danger-700 dark:text-status-danger-300'}>{item.correct ? 'Correct' : 'Incorrect'}</span>
                   </div>
                   {item.explanation && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">{item.explanation}</p>}
                 </div>

@@ -182,7 +182,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
         <p className={clsx(
           "text-sm",
           allCheckedOut
-            ? "text-amber-700 dark:text-amber-300"
+            ? "text-status-warning-700 dark:text-status-warning-300"
             : "text-lsc-dark/80 dark:text-lsc-cream/80"
         )}>
           {helperText}
@@ -228,7 +228,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
             )}
           >
             {recItem.is_pinned && (
-              <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">
+              <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300 rounded text-xs font-medium">
                 <Star className="w-3 h-3 fill-current" aria-hidden="true" />
                 Staff Pick
               </span>
@@ -258,7 +258,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
                 <span className={clsx(
                   "inline-block mt-1 text-sm px-2 py-0.5 rounded",
                   recItem.available
-                    ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
+                    ? "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300"
                     : "bg-lsc-cream text-lsc-rose dark:bg-lsc-brown dark:text-lsc-rose-light"
                 )}>
                   {recItem.available ? t("catalog.available") : "Checked out"}

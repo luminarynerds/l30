@@ -74,22 +74,22 @@ export function PatronSessionDetailsCard({
       <CardContent className="space-y-4 pt-4">
         {/* Quick Stats */}
         {impact && (
-          <div className="grid grid-cols-2 gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+          <div className="grid grid-cols-2 gap-3 p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg border border-status-success-200 dark:border-status-success-800">
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-status-success-600">
                 +{confidenceImprovement}
               </div>
-              <div className="text-xs text-green-700 dark:text-green-300">Confidence Level</div>
+              <div className="text-xs text-status-success-700 dark:text-status-success-300">Confidence Level</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-status-success-600">
                 {impact.satisfaction_rating || '-'}
               </div>
-              <div className="text-xs text-green-700 dark:text-green-300">Satisfaction</div>
+              <div className="text-xs text-status-success-700 dark:text-status-success-300">Satisfaction</div>
             </div>
             {impact.goal_achieved && (
               <div className="col-span-2 text-center">
-                <Badge className="bg-green-600">✓ Goal Achieved</Badge>
+                <Badge className="bg-status-success-600">✓ Goal Achieved</Badge>
               </div>
             )}
           </div>
@@ -176,7 +176,7 @@ export function PatronSessionDetailsCard({
                       </div>
                     )}
                     {resource.sent_to_patron && (
-                      <div className="text-xs text-green-700 dark:text-green-300 mt-1">
+                      <div className="text-xs text-status-success-700 dark:text-status-success-300 mt-1">
                         ✓ Sent {resource.sent_at ? format(new Date(resource.sent_at), 'MMM d') : 'to you'}
                       </div>
                     )}
@@ -224,7 +224,7 @@ export function PatronSessionDetailsCard({
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {impact.skills_learned.map((skill) => (
-                      <Badge key={skill} className="bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300">
+                      <Badge key={skill} className="bg-category-100 dark:bg-category-900/30 text-category-800 dark:text-category-300">
                         {skill}
                       </Badge>
                     ))}
@@ -254,7 +254,7 @@ export function PatronSessionDetailsCard({
                   </div>
                   <div>
                     <div className="text-lsc-dark/70 dark:text-lsc-cream/70">After</div>
-                    <div className="text-lg font-bold text-green-600">
+                    <div className="text-lg font-bold text-status-success-600">
                       {impact.confidence_after || '-'}/5
                     </div>
                   </div>

@@ -181,9 +181,9 @@ export const PTOManagementPage: React.FC = () => {
         </div>
       )}
       {success && (
-        <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg flex gap-3">
-          <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-green-700 dark:text-green-300">{success}</p>
+        <div className="p-4 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg flex gap-3">
+          <CheckCircle className="w-5 h-5 text-status-success-600 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-status-success-700 dark:text-status-success-300">{success}</p>
         </div>
       )}
 
@@ -213,7 +213,7 @@ export const PTOManagementPage: React.FC = () => {
           {/* Team at a Glance */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow border border-lsc-border dark:border-earth-700">
             <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-amber-600" />
+              <Clock className="w-5 h-5 text-status-warning-600" />
               Team Calendar Peek
             </h3>
             {teamCoverage.length > 0 ? (
@@ -274,8 +274,8 @@ export const PTOManagementPage: React.FC = () => {
 
             {/* Approved Requests */}
             {approvedRequests.length > 0 && (
-              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
-                <h3 className="font-serif font-bold text-green-900 dark:text-green-100 mb-3">
+              <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4">
+                <h3 className="font-serif font-bold text-status-success-900 dark:text-status-success-100 mb-3">
                   Approved ({approvedRequests.length})
                 </h3>
                 <div className="space-y-2">
@@ -287,7 +287,7 @@ export const PTOManagementPage: React.FC = () => {
                         </p>
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{req.pto_type}</p>
                       </div>
-                      <span className="text-xs font-medium text-green-600 dark:text-green-400">Approved ✓</span>
+                      <span className="text-xs font-medium text-status-success-600 dark:text-status-success-400">Approved ✓</span>
                     </div>
                   ))}
                 </div>

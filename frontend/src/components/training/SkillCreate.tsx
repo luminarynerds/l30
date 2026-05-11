@@ -134,7 +134,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             onBlur={() => handleFieldBlur('name')}
             placeholder={t('placeholder.training.egReferenceInterviewTechniques')}
-            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 ${
+            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400 ${
               touched.name && errors.name
                 ? 'border-status-danger-300 bg-status-danger-50 dark:border-status-danger-700 dark:bg-status-danger-900'
                 : 'border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-lsc-brown'
@@ -161,7 +161,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             placeholder={t('components.training.skillCreate.describeWhatThisSkillEncompasses')}
             rows={4}
-            className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400"
+            className="mt-2 w-full rounded-xl border border-lsc-border bg-lsc-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400"
           />
         </div>
 
@@ -178,7 +178,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             onBlur={() => handleFieldBlur('category')}
             placeholder={t('placeholder.training.egCirculationReferenceTechnical')}
-            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 ${
+            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400 ${
               touched.category && errors.category
                 ? 'border-status-danger-300 bg-status-danger-50 dark:border-status-danger-700 dark:bg-status-danger-900'
                 : 'border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-lsc-brown'

@@ -211,7 +211,7 @@ export default function RubricDetailPage() {
                       <div
                         className={`text-lg font-bold ${
                           assessment.percentage && assessment.percentage >= 75
-                            ? 'text-green-600 dark:text-green-400'
+                            ? 'text-status-success-600 dark:text-status-success-400'
                             : assessment.percentage && assessment.percentage >= 50
                             ? 'text-status-warning-600 dark:text-status-warning-400'
                             : 'text-status-danger-600 dark:text-status-danger-400'
@@ -227,9 +227,9 @@ export default function RubricDetailPage() {
                   <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span>
                       {assessment.is_complete ? (
-                        <span className="text-green-600 dark:text-green-400">Completed</span>
+                        <span className="text-status-success-600 dark:text-status-success-400">Completed</span>
                       ) : (
-                        <span className="text-amber-600 dark:text-amber-400">Draft</span>
+                        <span className="text-status-warning-600 dark:text-status-warning-400">Draft</span>
                       )}
                     </span>
                     <span>

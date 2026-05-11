@@ -39,7 +39,7 @@ export default function GenealogyResearchPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader className="w-8 h-8 motion-safe:animate-spin text-amber-600" />
+        <Loader className="w-8 h-8 motion-safe:animate-spin text-status-warning-600" />
       </div>
     )
   }
@@ -58,7 +58,7 @@ export default function GenealogyResearchPage() {
           </div>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 transition-colors"
           >
             <Plus className="w-5 h-5" />
             New Project
@@ -77,7 +77,7 @@ export default function GenealogyResearchPage() {
             </p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-6 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+              className="px-6 py-3 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700"
             >
               Create Your First Project
             </button>
@@ -88,14 +88,14 @@ export default function GenealogyResearchPage() {
               <button
                 key={project.id}
                 onClick={() => setSelectedProject(project)}
-                className="text-left p-6 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-amber-400 hover:shadow-lg transition-all"
+                className="text-left p-6 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-status-warning-400 hover:shadow-lg transition-all"
               >
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream">
                     {project.name}
                   </h3>
                   {project.is_public && (
-                    <Globe className="w-4 h-4 text-green-500 flex-shrink-0" />
+                    <Globe className="w-4 h-4 text-status-success-500 flex-shrink-0" />
                   )}
                 </div>
                 {project.description && (
@@ -138,7 +138,7 @@ export default function GenealogyResearchPage() {
       <div className="flex items-center gap-3 mb-6">
         <button
           onClick={() => setSelectedProject(null)}
-          className="text-sm text-amber-600 hover:text-amber-700 dark:text-amber-300 font-medium"
+          className="text-sm text-status-warning-600 hover:text-status-warning-700 dark:text-status-warning-300 font-medium"
         >
           All Projects
         </button>
@@ -157,7 +157,7 @@ export default function GenealogyResearchPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                 activeTab === tab.id
-                  ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+                  ? 'border-status-warning-500 text-status-warning-600 dark:text-status-warning-400'
                   : 'border-transparent text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300'
               }`}
             >
@@ -242,7 +242,7 @@ function CreateProjectModal({ onClose, onCreate }: {
           <button
             onClick={() => onCreate(name, description, isPublic)}
             disabled={!name.trim()}
-            className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50"
+            className="px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 disabled:opacity-50"
           >
             Create Project
           </button>

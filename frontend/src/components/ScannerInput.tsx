@@ -104,7 +104,7 @@ export function ScannerInput({
 
   const flashClass =
     flash === 'success'
-      ? 'ring-2 ring-green-500 bg-green-50 dark:bg-green-900/20'
+      ? 'ring-2 ring-status-success-500 bg-status-success-50 dark:bg-status-success-900/20'
       : flash === 'error'
         ? 'ring-2 ring-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
         : ''
@@ -150,7 +150,7 @@ export function ScannerInput({
           role="status"
           className={`mt-3 p-3 rounded-xl text-sm flex items-center gap-2 ${
             lastResult.success
-              ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300'
+              ? 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-800 dark:text-status-success-300'
               : 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300'
           }`}
         >

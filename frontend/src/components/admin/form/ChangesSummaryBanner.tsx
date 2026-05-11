@@ -24,15 +24,15 @@ export function ChangesSummaryBanner({
   if (entries.length === 0) return null
 
   return (
-    <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded p-4">
-      <h4 className="text-sm font-semibold text-amber-900 dark:text-amber-100 mb-2">{title}</h4>
-      <div className="space-y-1 text-sm text-amber-800 dark:text-amber-200">
+    <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded p-4">
+      <h4 className="text-sm font-semibold text-status-warning-900 dark:text-status-warning-100 mb-2">{title}</h4>
+      <div className="space-y-1 text-sm text-status-warning-800 dark:text-status-warning-200">
         {entries.map(([key, { before, after }]) => (
           <div key={key} className="flex items-center gap-2 font-mono text-xs flex-wrap">
             <span className="font-semibold">{fieldLabels?.[key] ?? key}:</span>
             <span className="text-status-danger-700 dark:text-status-danger-300">{before}</span>
             <span aria-hidden="true">→</span>
-            <span className="text-green-700 dark:text-green-300">{after}</span>
+            <span className="text-status-success-700 dark:text-status-success-300">{after}</span>
           </div>
         ))}
       </div>

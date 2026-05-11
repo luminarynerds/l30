@@ -71,7 +71,7 @@ export function LessonNavigation({
         ) : (
           <Link
             to={`/learn/course/${courseId}`}
-            className="flex-1 flex items-center gap-3 p-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors group"
+            className="flex-1 flex items-center gap-3 p-4 bg-status-success-600 text-white rounded-xl hover:bg-status-success-700 transition-colors group"
           >
             <div className="flex-1 min-w-0 text-right">
               <span className="text-xs text-white/70">Finished!</span>

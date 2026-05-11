@@ -69,7 +69,7 @@ const situations: Situation[] = [
     id: 'new-to-town',
     title: "I'm New to Town",
     icon: <MapPin aria-hidden="true" className="w-6 h-6" />,
-    color: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
+    color: 'text-status-success-600 dark:text-status-success-400 bg-status-success-50 dark:bg-status-success-900/20',
     links: [
       { label: 'Get a Library Card', to: '/card-application', description: 'Free for all residents - just bring an ID and proof of address' },
       { label: 'Community Resources Directory', to: '#community', description: 'Find local services, organizations, and support' },
@@ -81,7 +81,7 @@ const situations: Situation[] = [
     id: 'senior-tech',
     title: 'I Need Tech Help (Seniors)',
     icon: <Monitor aria-hidden="true" className="w-6 h-6" />,
-    color: 'text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20',
+    color: 'text-category-600 dark:text-category-400 bg-category-50 dark:bg-category-900/20',
     links: [
       { label: 'Tech Classes & Workshops', to: '/tech', description: 'Free beginner-friendly classes on computers, phones, and email' },
       { label: 'Drop-In Tech Help', to: '/tech', description: 'One-on-one help with your device, no appointment needed' },
@@ -117,7 +117,7 @@ const situations: Situation[] = [
     id: 'business',
     title: "I'm Starting a Business",
     icon: <Building2 aria-hidden="true" className="w-6 h-6" />,
-    color: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
+    color: 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20',
     links: [
       { label: 'Business Resources & Databases', to: '/business', description: 'Free access to market research, business planning tools, and databases' },
       { label: 'Meeting Rooms', to: '/rooms', description: 'Free meeting rooms for non-profit groups, affordable for businesses' },

@@ -56,21 +56,21 @@ export function LifecycleStatsView({ timeline, alerts, onViewAllEvents }: Props)
       </div>
 
       {alerts.length > 0 && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6">
-          <h3 className="font-semibold text-amber-800 dark:text-amber-300 mb-4 flex items-center gap-2">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-6">
+          <h3 className="font-semibold text-status-warning-800 dark:text-status-warning-300 mb-4 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5" />
             Attention Needed
           </h3>
           <div className="space-y-3">
             {alerts.map((alert, i) => (
               <div key={i} className="flex items-start gap-3 p-3 bg-white/60 dark:bg-black/20 rounded-xl">
-                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400 mt-0.5 shrink-0" />
                 <div>
-                  <p className="font-medium text-sm text-amber-800 dark:text-amber-300">
+                  <p className="font-medium text-sm text-status-warning-800 dark:text-status-warning-300">
                     {alertTypeLabel(alert.type)}
                   </p>
-                  <p className="text-sm text-amber-700/80 dark:text-amber-400/80">{alert.message}</p>
-                  <p className="text-xs text-amber-600/60 dark:text-amber-500/60 mt-1">Since {new Date(alert.since).toLocaleDateString()}</p>
+                  <p className="text-sm text-status-warning-700/80 dark:text-status-warning-400/80">{alert.message}</p>
+                  <p className="text-xs text-status-warning-600/60 dark:text-status-warning-500/60 mt-1">Since {new Date(alert.since).toLocaleDateString()}</p>
                 </div>
               </div>
             ))}

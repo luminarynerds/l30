@@ -134,7 +134,7 @@ async function toggleUpvote(
 const STATUS_META: Record<string, { label: string; color: string; icon: typeof Radio }> = {
   upcoming: { label: 'Upcoming', color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300', icon: Calendar },
   live: { label: 'Live Now', color: 'bg-status-danger-500/10 text-status-danger-600 dark:text-status-danger-400', icon: Radio },
-  grace_period: { label: 'Grace Period', color: 'bg-amber-500/10 text-amber-700 dark:text-amber-300', icon: Clock },
+  grace_period: { label: 'Grace Period', color: 'bg-status-warning-500/10 text-status-warning-700 dark:text-status-warning-300', icon: Clock },
   archived: { label: 'Archived', color: 'bg-earth-200/60 text-lsc-dark/70 dark:bg-earth-700/60 dark:text-lsc-cream/60', icon: Archive },
 }
 
@@ -263,14 +263,14 @@ function QuestionCard({
         isAnswered
           ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/50 dark:border-emerald-800/30'
           : 'bg-lsc-white dark:bg-earth-800/50 border-lsc-border dark:border-earth-700/50',
-        question.is_featured && 'ring-2 ring-amber-400/40 dark:ring-amber-500/30',
+        question.is_featured && 'ring-2 ring-status-warning-400/40 dark:ring-status-warning-500/30',
       )}
     >
       {/* Featured badge */}
       {question.is_featured && (
         <div className="flex items-center gap-1 mb-2">
-          <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-          <span className="text-xs font-medium text-amber-700 dark:text-amber-400">Featured</span>
+          <Star className="w-3.5 h-3.5 text-status-warning-500 fill-amber-500" />
+          <span className="text-xs font-medium text-status-warning-700 dark:text-status-warning-400">Featured</span>
         </div>
       )}
 
@@ -784,13 +784,13 @@ export default function AmaDetailPage(): React.ReactElement {
 
       {/* Grace period notice */}
       {session.status === 'grace_period' && session.grace_period_ends_at && (
-        <div className="flex items-center gap-3 rounded-xl bg-amber-500/10 dark:bg-amber-900/20 border border-amber-300/30 dark:border-amber-700/30 px-5 py-4">
-          <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+        <div className="flex items-center gap-3 rounded-xl bg-status-warning-500/10 dark:bg-status-warning-900/20 border border-status-warning-300/30 dark:border-status-warning-700/30 px-5 py-4">
+          <Clock className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0" />
           <div>
-            <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+            <p className="text-sm font-medium text-status-warning-800 dark:text-status-warning-200">
               Grace period — questions still open
             </p>
-            <p className="text-xs text-amber-700/70 dark:text-amber-300/70 mt-0.5">
+            <p className="text-xs text-status-warning-700/70 dark:text-status-warning-300/70 mt-0.5">
               Closes {formatDate(session.grace_period_ends_at)} at {formatTime(session.grace_period_ends_at)}
             </p>
           </div>

@@ -365,7 +365,7 @@ export default function EventDetailPage() {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
-                      className={`w-5 h-5 ${star <= Math.round(event.average_rating!) ? 'text-amber-400 fill-amber-400' : 'text-earth-300'}`}
+                      className={`w-5 h-5 ${star <= Math.round(event.average_rating!) ? 'text-status-warning-400 fill-amber-400' : 'text-earth-300'}`}
                       aria-hidden="true"
                     />
                   ))}
@@ -395,7 +395,7 @@ export default function EventDetailPage() {
 
             {/* Drop-in indicator */}
             {!canRegister && !isPastEvent && (
-              <div className="flex items-center gap-2 px-4 py-3 bg-green-50 dark:bg-green-900/20 rounded-xl text-green-700 dark:text-green-300">
+              <div className="flex items-center gap-2 px-4 py-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-xl text-status-success-700 dark:text-status-success-300">
                 <CheckCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
                 <span className="text-sm font-medium">{t('events.dropInEvent')}</span>
               </div>

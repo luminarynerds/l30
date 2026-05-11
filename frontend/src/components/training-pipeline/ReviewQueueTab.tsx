@@ -73,7 +73,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
   if (examples.length === 0) {
     return (
       <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-        <ClipboardCheck className="w-12 h-12 text-green-500 mx-auto mb-3" />
+        <ClipboardCheck className="w-12 h-12 text-status-success-500 mx-auto mb-3" />
         <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">Review queue is empty</p>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">All training examples have been reviewed.</p>
       </div>
@@ -114,7 +114,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
 
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button onClick={() => handleAction(ex.id, 'approve')} disabled={actionLoading === ex.id}
-                  aria-label="Approve example" className="p-1.5 rounded-lg text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20" title="Approve">
+                  aria-label="Approve example" className="p-1.5 rounded-lg text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20" title="Approve">
                   <Check className="w-4 h-4" />
                 </button>
                 <button onClick={() => handleAction(ex.id, 'reject')} disabled={actionLoading === ex.id}

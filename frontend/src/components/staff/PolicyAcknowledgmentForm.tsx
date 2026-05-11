@@ -115,7 +115,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                   key={policy.id}
                   className={`border rounded-lg transition ${
                     isAcknowledged
-                      ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                      ? 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800'
                       : 'hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800'
                   }`}
                 >
@@ -123,7 +123,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                     <div className="flex items-start gap-4">
                       <div className="flex-shrink-0 mt-1">
                         {isAcknowledged ? (
-                          <CheckCircle2 className="w-6 h-6 text-green-600" />
+                          <CheckCircle2 className="w-6 h-6 text-status-success-600" />
                         ) : (
                           <AlertCircle className="w-6 h-6 text-status-warning-600" />
                         )}
@@ -136,7 +136,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                             <Badge className="bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300">Mandatory</Badge>
                           )}
                           {isAcknowledged && (
-                            <Badge className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
+                            <Badge className="bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300">
                               Acknowledged
                             </Badge>
                           )}
@@ -156,7 +156,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
 
                       <div className="flex-shrink-0">
                         {isAcknowledged ? (
-                          <Badge className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">✓</Badge>
+                          <Badge className="bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300">✓</Badge>
                         ) : (
                           <Button
                             size="sm"
@@ -210,10 +210,10 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
         )}
 
         {mandatoryCount > 0 && acknowledgedCount === mandatoryCount && (
-          <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+          <div className="mt-6 p-4 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-green-600" />
-              <p className="text-sm font-medium text-green-800 dark:text-green-300">
+              <CheckCircle2 className="w-5 h-5 text-status-success-600" />
+              <p className="text-sm font-medium text-status-success-800 dark:text-status-success-300">
                 All mandatory policies have been acknowledged!
               </p>
             </div>

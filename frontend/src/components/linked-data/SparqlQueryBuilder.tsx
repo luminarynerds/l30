@@ -344,7 +344,7 @@ export default function SparqlQueryBuilder({
               className="px-3 py-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
               title="Copy query"
             >
-              {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-status-success-500" /> : <Copy className="w-4 h-4" />}
             </button>
           </div>
         </div>

@@ -96,7 +96,7 @@ export function DeliveriesTab() {
                   </div>
                 </div>
                 {d.is_out_for_delivery && (
-                  <div className="mt-2 flex items-center gap-2 text-sm text-purple-700 dark:text-purple-300">
+                  <div className="mt-2 flex items-center gap-2 text-sm text-category-700 dark:text-category-300">
                     <Truck className="w-4 h-4" />
                     <span>{t("patronHomeDelivery.outForDeliveryNow")}</span>
                   </div>
@@ -165,7 +165,7 @@ export function DeliveriesTab() {
                     )}
                     {d.has_feedback && d.feedback && (
                       <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />
+                        <CheckCircle2 className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
                         Feedback submitted ({d.feedback.overall_rating}/5 stars)
                       </div>
                     )}

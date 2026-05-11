@@ -109,7 +109,7 @@ export function RoomList({
                 <span
                   className={`px-2 py-0.5 rounded text-xs font-medium ${
                     room.is_active
-                      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                      ? "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400"
                       : "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400"
                   }`}
                 >
@@ -195,7 +195,7 @@ export function RoomList({
                   <button
                     onClick={() => onToggleActivation(room)}
                     disabled={isActivating}
-                    className="flex items-center gap-1 px-2 py-1 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded"
+                    className="flex items-center gap-1 px-2 py-1 text-sm text-status-success-600 dark:text-status-success-400 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded"
                   >
                     <Check className="w-3 h-3" /> Activate
                   </button>

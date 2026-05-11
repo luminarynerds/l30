@@ -126,7 +126,7 @@ export function LostItemsTab({
                           <>
                             <button
                               onClick={() => { setSelectedLostItem(item); setShowFoundModal(true) }}
-                              className="p-1.5 text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                              className="p-1.5 text-status-success-600 hover:bg-status-success-100 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/30 rounded-lg transition-colors"
                               title="Mark as Found"
                             >
                               <CheckCircle className="w-4 h-4" />

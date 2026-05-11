@@ -25,7 +25,7 @@ export function StatCard({ label, value, icon: Icon, sublabel, color }: {
 
 export function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
   const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0
-  const color = pct >= 100 ? 'bg-green-500' : pct >= 50 ? 'bg-lsc-rose' : 'bg-amber-500'
+  const color = pct >= 100 ? 'bg-status-success-500' : pct >= 50 ? 'bg-lsc-rose' : 'bg-status-warning-500'
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-sm">
@@ -42,8 +42,8 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
 
 export function BucketBadge({ bucket }: { bucket: string }) {
   const styles: Record<string, string> = {
-    approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-    review: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+    approved: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
+    review: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
     rejected: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
   }
   return (
@@ -54,7 +54,7 @@ export function BucketBadge({ bucket }: { bucket: string }) {
 }
 
 export function ScoreBar({ score }: { score: number }) {
-  const color = score >= 80 ? 'bg-green-500' : score >= 40 ? 'bg-amber-500' : 'bg-status-danger-500'
+  const color = score >= 80 ? 'bg-status-success-500' : score >= 40 ? 'bg-status-warning-500' : 'bg-status-danger-500'
   return (
     <div className="flex items-center gap-2">
       <div className="w-16 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">

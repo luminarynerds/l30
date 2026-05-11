@@ -47,13 +47,13 @@ function ShelfCard({ item }: { item: ShelfItem }) {
         )}
         <span className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center">
           {item.status === 'available' ? (
-            <CircleCheck className="w-4 h-4 text-green-400" aria-label={t('catalog.shelf.available')} />
+            <CircleCheck className="w-4 h-4 text-status-success-400" aria-label={t('catalog.shelf.available')} />
           ) : (
-            <Clock className="w-4 h-4 text-amber-400" aria-label={t('catalog.shelf.checkedOut')} />
+            <Clock className="w-4 h-4 text-status-warning-400" aria-label={t('catalog.shelf.checkedOut')} />
           )}
         </span>
         {item.source === 'indie' && (
-          <span className="absolute top-1.5 left-1.5 text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 backdrop-blur-sm">
+          <span className="absolute top-1.5 left-1.5 text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300 backdrop-blur-sm">
             Indie
           </span>
         )}
@@ -95,12 +95,12 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
               className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             >
               {item.status === 'available' ? (
-                <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
+                <CircleCheck className="w-4 h-4 text-status-success-600 dark:text-status-success-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
               ) : (
-                <Clock className="w-4 h-4 text-amber-500 dark:text-amber-400 flex-shrink-0" aria-label={t('catalog.shelf.checkedOut')} />
+                <Clock className="w-4 h-4 text-status-warning-500 dark:text-status-warning-400 flex-shrink-0" aria-label={t('catalog.shelf.checkedOut')} />
               )}
               {item.source === 'indie' && (
-                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
+                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300">
                   Indie
                 </span>
               )}

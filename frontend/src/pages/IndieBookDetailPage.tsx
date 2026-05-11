@@ -573,8 +573,8 @@ export default function IndieBookDetailPage(): React.ReactElement {
 
             {/* Content Warnings */}
             {book.content_warnings?.length > 0 && (
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 mb-2">
+              <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
+                <div className="flex items-center gap-2 text-status-warning-700 dark:text-status-warning-400 mb-2">
                   <AlertCircle className="w-5 h-5" aria-hidden="true" />
                   <span className="font-medium">Content Warnings</span>
                 </div>

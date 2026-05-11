@@ -94,12 +94,12 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
               {ratingInfo.label}
             </span>
             {isAvailable ? (
-              <span className="text-xs px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200 rounded flex items-center gap-1">
+              <span className="text-xs px-2 py-1 bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200 rounded flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />
                 Available
               </span>
             ) : (
-              <span className="text-xs px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200 rounded flex items-center gap-1">
+              <span className="text-xs px-2 py-1 bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200 rounded flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 Waitlist
               </span>

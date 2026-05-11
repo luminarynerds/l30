@@ -114,7 +114,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                       className={`inline-block px-2 py-1 rounded text-xs font-semibold ${
                         item.days_overdue > 30
                           ? 'bg-status-danger-100 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-200'
-                          : 'bg-amber-100 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200'
+                          : 'bg-status-warning-100 dark:bg-status-warning-900/20 text-status-warning-800 dark:text-status-warning-200'
                       }`}
                     >
                       {item.days_overdue} days
@@ -141,7 +141,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                         onClick={() => handleMarkReturned(item.checkout_id)}
                         disabled={actionInProgress === item.checkout_id}
                         title="Mark as returned"
-                        className="p-1.5 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/20 text-green-600 dark:text-green-400 rounded transition-colors disabled:opacity-50"
+                        className="p-1.5 hover:bg-status-success-100 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400 rounded transition-colors disabled:opacity-50"
                         aria-label={t('aria.staff.markAsReturned')}
                       >
                         <CheckCircle2 className="h-4 w-4" />

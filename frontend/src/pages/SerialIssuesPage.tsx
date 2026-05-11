@@ -29,7 +29,7 @@ const STATUS_LABELS: Record<SerialIssueStatus, string> = {
 
 const STATUS_COLORS: Record<SerialIssueStatus, string> = {
   expected: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
-  received: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200',
+  received: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200',
   late: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
   claimed: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
   missing: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-200',
@@ -197,7 +197,7 @@ export default function SerialIssuesPage(): React.ReactElement {
             <button
               onClick={handleCheckin}
               disabled={actionLoading}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 text-sm font-medium"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-success-600 text-white hover:bg-status-success-700 disabled:opacity-50 text-sm font-medium"
             >
               <CheckCircle2 className="w-4 h-4" />
               Check in
@@ -300,12 +300,12 @@ export default function SerialIssuesPage(): React.ReactElement {
                         <div className="flex gap-1">
                           <button
                             onClick={async (e) => { e.stopPropagation(); try { await checkinSerialIssues({ issue_ids: [issue.id] }); toast.success('Received'); refresh() } catch { toast.error('Failed') } }}
-                            className="px-2 py-1 text-xs rounded bg-green-600 text-white hover:bg-green-700"
+                            className="px-2 py-1 text-xs rounded bg-status-success-600 text-white hover:bg-status-success-700"
                           >Receive</button>
                           {issue.expected_date && new Date(issue.expected_date) < new Date() && (
                             <button
                               onClick={async (e) => { e.stopPropagation(); try { await createSerialClaim(issue.id, { claim_type: 'not_received' }); toast.success('Claimed'); refresh() } catch { toast.error('Failed') } }}
-                              className="px-2 py-1 text-xs rounded bg-amber-500 text-white hover:bg-amber-600"
+                              className="px-2 py-1 text-xs rounded bg-status-warning-500 text-white hover:bg-status-warning-600"
                             >Claim</button>
                           )}
                         </div>

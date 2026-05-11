@@ -25,10 +25,10 @@ interface Certification {
 }
 
 const LEVEL_COLORS: { [key: string]: string } = {
-  bronze: 'bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200',
+  bronze: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200',
   silver: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream',
   gold: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200',
-  platinum: 'bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:text-purple-200',
+  platinum: 'bg-category-100 dark:bg-category-900/30 text-category-900 dark:text-category-200',
 }
 
 export default function ReadingAmbassadorPage() {
@@ -222,7 +222,7 @@ export default function ReadingAmbassadorPage() {
             <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               Active
             </h3>
-            <p className="text-3xl font-bold text-green-600 dark:text-green-400">
+            <p className="text-3xl font-bold text-status-success-600 dark:text-status-success-400">
               {certifications.filter((c) => c.status === 'active').length}
             </p>
           </div>
@@ -370,7 +370,7 @@ export default function ReadingAmbassadorPage() {
                   <span
                     className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
                       cert.status === 'active'
-                        ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                        ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                         : cert.status === 'pending'
                           ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
                           : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
@@ -401,7 +401,7 @@ export default function ReadingAmbassadorPage() {
                   {cert.status === 'expired' && (
                     <button
                       onClick={() => handleRenew(cert.id)}
-                      className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 transition text-sm font-medium"
+                      className="flex-1 px-3 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 focus-visible:ring-2 focus-visible:ring-status-success-500 focus-visible:ring-offset-2 transition text-sm font-medium"
                     >
                       Renew
                     </button>

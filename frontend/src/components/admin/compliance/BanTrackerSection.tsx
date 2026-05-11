@@ -310,7 +310,7 @@ function TabContent({
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Last sync: {syncStatus.last_sync_at ? formatDate(syncStatus.last_sync_at) : 'Never'}
                   {syncStatus.status === 'completed' && (
-                    <span className="ml-2 text-green-600 dark:text-green-400">
+                    <span className="ml-2 text-status-success-600 dark:text-status-success-400">
                       ({syncStatus.records_synced} records)
                     </span>
                   )}

@@ -60,14 +60,14 @@ const statusConfig: Record<DueStatus, {
   "due-soon": {
     label: "Due Soon",
     icon: AlertTriangle,
-    dotClass: "bg-amber-500",
-    badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+    dotClass: "bg-status-warning-500",
+    badgeClass: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300",
   },
   normal: {
     label: "On Time",
     icon: CheckCircle2,
-    dotClass: "bg-green-500",
-    badgeClass: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+    dotClass: "bg-status-success-500",
+    badgeClass: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300",
   },
 }
 
@@ -117,8 +117,8 @@ export function PatronCheckoutsTab({ checkouts, onRenew, onCheckIn }: PatronChec
           </span>
         )}
         {dueSoonCount > 0 && (
-          <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
-            <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" aria-hidden="true" />
+          <span className="flex items-center gap-1 text-status-warning-600 dark:text-status-warning-400">
+            <span className="w-2 h-2 rounded-full bg-status-warning-500 inline-block" aria-hidden="true" />
             {dueSoonCount} due soon
           </span>
         )}
@@ -182,7 +182,7 @@ export function PatronCheckoutsTab({ checkouts, onRenew, onCheckIn }: PatronChec
                     </span>
                   )}
                   {dueStatus === "due-soon" && (
-                    <span className="text-xs text-amber-500 dark:text-amber-400 font-medium">
+                    <span className="text-xs text-status-warning-500 dark:text-status-warning-400 font-medium">
                       {getDaysUntilDue(checkout.due_date)} day{getDaysUntilDue(checkout.due_date) !== 1 ? "s" : ""} left
                     </span>
                   )}

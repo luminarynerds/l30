@@ -27,7 +27,7 @@ export function SIP2StatsCards({ terminalStats, transactionStats }: SIP2StatsCar
           <Wifi className="w-4 h-4" />
           <span className="text-xs uppercase">Online Today</span>
         </div>
-        <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+        <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
           {terminalStats?.terminals_online_today ?? "-"}
         </p>
       </div>

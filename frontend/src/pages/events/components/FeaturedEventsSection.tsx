@@ -26,9 +26,9 @@ export default function FeaturedEventsSection({
 
   return (
     <section className="mb-8" aria-label={t('events.featuredEvents')}>
-      <div className="bg-gradient-to-r from-amber-50 via-amber-50/50 to-amber-50 dark:from-amber-900/20 dark:via-earth-800 dark:to-amber-900/20 rounded-xl p-6 border-2 border-amber-300/50 dark:border-amber-700/40">
+      <div className="bg-gradient-to-r from-amber-50 via-amber-50/50 to-amber-50 dark:from-amber-900/20 dark:via-earth-800 dark:to-amber-900/20 rounded-xl p-6 border-2 border-status-warning-300/50 dark:border-status-warning-700/40">
         <div className="flex items-center gap-2 mb-4">
-          <Star className="w-6 h-6 text-amber-500 fill-amber-500" aria-hidden="true" />
+          <Star className="w-6 h-6 text-status-warning-500 fill-amber-500" aria-hidden="true" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('events.featuredEvents')}
           </h2>
@@ -37,7 +37,7 @@ export default function FeaturedEventsSection({
           {featuredEvents.map((event) => (
             <div
               key={event.id}
-              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-md hover:shadow-lg transition-all cursor-pointer border-l-4 border-amber-400"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-md hover:shadow-lg transition-all cursor-pointer border-l-4 border-status-warning-400"
               onClick={() => onEventClick(event)}
               tabIndex={0}
               onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
@@ -48,7 +48,7 @@ export default function FeaturedEventsSection({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2">
                     {!settings.quietMode && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-800 text-white">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-status-warning-800 text-white">
                         <Star className="w-3 h-3" aria-hidden="true" />
                         {t('events.featured')}
                       </span>

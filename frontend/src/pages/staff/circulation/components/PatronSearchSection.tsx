@@ -10,9 +10,9 @@ import type { Patron } from "../types"
 function StatusBadge({ patron }: { patron: Patron }): React.ReactElement | null {
   const status = patron.patron_status ?? (patron.is_active ? "active" : "blocked")
   const config: Record<string, { label: string; className: string }> = {
-    active: { label: "Active", className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" },
+    active: { label: "Active", className: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400" },
     blocked: { label: "Blocked", className: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400" },
-    suspended: { label: "Suspended", className: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400" },
+    suspended: { label: "Suspended", className: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400" },
     deceased: { label: "Deceased", className: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" },
   }
   const c = config[status]

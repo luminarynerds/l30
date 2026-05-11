@@ -48,8 +48,8 @@ function StatusBadge({ isPublished }: { isPublished: boolean }) {
         inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
         ${
           isPublished
-            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-            : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
+            ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
+            : 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400'
         }
       `}
     >
@@ -69,7 +69,7 @@ function AccessLevelBadge({ level }: { level: string }) {
     staff: {
       icon: Shield,
       label: 'Staff',
-      classes: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
+      classes: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
     },
     admin: {
       icon: ShieldAlert,
@@ -99,8 +99,8 @@ function DifficultyBadge({ difficulty }: { difficulty?: string }) {
   if (!difficulty) return <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>;
 
   const config = {
-    beginner: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    intermediate: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
+    beginner: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
+    intermediate: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     advanced: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   }[difficulty] || 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300';
 

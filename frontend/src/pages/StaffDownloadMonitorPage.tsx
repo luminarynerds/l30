@@ -170,7 +170,7 @@ function AnomaliesTab() {
                     <button
                       onClick={() => reviewMutation.mutate({ id: a.id, status: 'reviewed' })}
                       disabled={reviewMutation.isPending}
-                      className="flex items-center gap-1 text-xs px-3 py-1.5 rounded bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
+                      className="flex items-center gap-1 text-xs px-3 py-1.5 rounded bg-status-success-600 text-white hover:bg-status-success-700 disabled:opacity-50"
                     >
                       <CheckCircle className="h-3 w-3" /> {t('monitoring.markReviewed', 'Mark Reviewed')}
                     </button>
@@ -261,7 +261,7 @@ function WatermarkTraceTab() {
       {result && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 space-y-3">
           <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
-            <Shield className="h-4 w-4 text-green-500" /> {t('monitoring.traceResults', 'Trace Results')}
+            <Shield className="h-4 w-4 text-status-success-500" /> {t('monitoring.traceResults', 'Trace Results')}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             {([
@@ -291,13 +291,13 @@ function WatermarkTraceTab() {
 function scoreColor(score: number) {
   if (score < 50) return 'text-status-danger-500'
   if (score < 80) return 'text-status-warning-500'
-  return 'text-green-500'
+  return 'text-status-success-500'
 }
 
 function scoreBg(score: number) {
   if (score < 50) return 'bg-status-danger-500'
   if (score < 80) return 'bg-status-warning-500'
-  return 'bg-green-500'
+  return 'bg-status-success-500'
 }
 
 const SEVERITY_BADGE: Record<string, string> = {

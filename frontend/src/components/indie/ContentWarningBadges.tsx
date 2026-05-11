@@ -53,7 +53,7 @@ export default function ContentWarningBadges({
             className={clsx(
               'text-xs px-2 py-0.5 rounded',
               isFlagged
-                ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
+                ? 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300'
                 : 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300'
             )}
           >

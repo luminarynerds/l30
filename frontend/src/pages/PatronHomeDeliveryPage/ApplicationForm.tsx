@@ -40,7 +40,7 @@ export function ApplyTab({
   if (isEnrolled) {
     return (
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6 text-center">
-        <CheckCircle2 className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-3" />
+        <CheckCircle2 className="w-12 h-12 text-status-success-600 dark:text-status-success-400 mx-auto mb-3" />
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">You are enrolled!</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           Your home delivery service is active. Manage your enrollment and track deliveries from the tabs above.
@@ -116,7 +116,7 @@ function ApplicationStatus({
       </dl>
 
       {s === "pending" || s === "under_review" ? (
-        <div className="mt-4 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300">
+        <div className="mt-4 flex items-center gap-2 text-sm text-status-warning-700 dark:text-status-warning-300">
           <Clock className="w-4 h-4" />
           <span>{t("patronHomeDelivery.yourApplicationIsBeingReviewed")}</span>
         </div>
@@ -124,7 +124,7 @@ function ApplicationStatus({
 
       {s === "approved" && (
         <div className="mt-4">
-          <p className="text-green-700 dark:text-green-400 text-sm mb-3">
+          <p className="text-status-success-700 dark:text-status-success-400 text-sm mb-3">
             Your application has been approved. You should now be enrolled in the home delivery program.
           </p>
           <button

@@ -44,7 +44,7 @@ interface Subject {
 function getDifficultyColor(difficulty: string): string {
   switch (difficulty) {
     case 'beginner':
-      return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300'
     case 'intermediate':
       return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light'
     case 'advanced':

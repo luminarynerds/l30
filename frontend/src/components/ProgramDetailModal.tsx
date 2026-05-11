@@ -63,7 +63,7 @@ export default function ProgramDetailModal({
 
         <div className="p-6 space-y-5">
           {isEndingSoon && program.is_active && (
-            <div className="px-4 py-3 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-sm font-medium rounded-xl flex items-center gap-2">
+            <div className="px-4 py-3 bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-400 text-sm font-medium rounded-xl flex items-center gap-2">
               <Clock className="w-4 h-4" aria-hidden="true" />
               {daysRemaining === 1 ? 'This program ends tomorrow!' : `Only ${daysRemaining} days left to join!`}
             </div>

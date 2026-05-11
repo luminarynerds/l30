@@ -28,10 +28,10 @@ function timeAgo(dateStr: string): string {
 }
 
 const statusConfigNormal = {
-  success: { icon: CheckCircle2, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' },
+  success: { icon: CheckCircle2, color: 'text-status-success-600 dark:text-status-success-400', bg: 'bg-status-success-50 dark:bg-status-success-900/20' },
   failed: { icon: XCircle, color: 'text-status-danger-600 dark:text-status-danger-400', bg: 'bg-status-danger-50 dark:bg-status-danger-900/20' },
   blocked: { icon: AlertTriangle, color: 'text-status-danger-600 dark:text-status-danger-400', bg: 'bg-status-danger-50 dark:bg-status-danger-900/20' },
-  change: { icon: ArrowRightLeft, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20' },
+  change: { icon: ArrowRightLeft, color: 'text-status-warning-600 dark:text-status-warning-400', bg: 'bg-status-warning-50 dark:bg-status-warning-900/20' },
 }
 
 const statusConfigMuted = {

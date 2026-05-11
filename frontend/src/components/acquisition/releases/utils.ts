@@ -12,7 +12,7 @@ export const formatReleaseDate = (d: string | null, isExact: boolean): string =>
 export const getStatusBadgeClass = (status: string): string => {
   const styles: Record<string, string> = {
     new: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
-    owned: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+    owned: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400",
     on_order: "bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light",
   }
   return styles[status] || "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
@@ -21,8 +21,8 @@ export const getStatusBadgeClass = (status: string): string => {
 export const getAgeBadgeClass = (age: string, dark = true): string => {
   if (age === "child") {
     return dark
-      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-      : "bg-green-100 text-green-700"
+      ? "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400"
+      : "bg-status-success-100 text-status-success-700"
   }
   if (age === "teen") {
     return dark

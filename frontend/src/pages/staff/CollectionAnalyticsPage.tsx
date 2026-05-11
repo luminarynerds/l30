@@ -185,7 +185,7 @@ export default function CollectionAnalyticsPage() {
       {/* Most / Least Circulated */}
       <div className="grid lg:grid-cols-2 gap-6">
         {details && details.topCirculated.length > 0 && (
-          <Section title="Most Circulated" icon={<TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />}>
+          <Section title="Most Circulated" icon={<TrendingUp className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />}>
             <CirculationTable items={details.topCirculated} />
           </Section>
         )}

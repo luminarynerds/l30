@@ -102,10 +102,10 @@ function getWhosGoingMessage(count: number, t: (key: string, params?: Record<str
 // Avatar placeholder colors
 const avatarColors = [
   'bg-earth-500',
-  'bg-green-500',
-  'bg-purple-500',
+  'bg-status-success-500',
+  'bg-category-500',
   'bg-pink-500',
-  'bg-amber-500',
+  'bg-status-warning-500',
   'bg-teal-500',
   'bg-lsc-rose',
   'bg-status-danger-500',
@@ -186,7 +186,7 @@ function StarRating({ rating, reviewCount, hideCount = false }: { rating: number
             key={star}
             className={`w-4 h-4 ${
               star <= Math.round(rating)
-                ? 'text-amber-400 fill-amber-400'
+                ? 'text-status-warning-400 fill-amber-400'
                 : 'text-earth-300 dark:text-earth-300'
             }`}
             aria-hidden="true"
@@ -551,7 +551,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold ${
                   isUrgent
                     ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse motion-reduce:animate-none'
-                    : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+                    : 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300'
                 }`}
                 role="timer"
                 aria-live="polite"
@@ -633,7 +633,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
 
             {/* Drop-in indicator for events without registration */}
             {!canRegister && !isPastEvent && (
-              <div className="flex items-center gap-2 px-4 py-3 bg-green-50 dark:bg-green-900/20 rounded-xl text-green-700 dark:text-green-300">
+              <div className="flex items-center gap-2 px-4 py-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-xl text-status-success-700 dark:text-status-success-300">
                 <CheckCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
                 <span className="text-sm font-medium">{t('events.dropInEvent')}</span>
               </div>

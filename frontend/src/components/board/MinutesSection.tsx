@@ -254,9 +254,9 @@ export default function MinutesSection({
 
   const getStatusColor = (item: MeetingMinutes) => {
     if (item.approved) {
-      return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+      return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
     }
-    return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+    return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
   }
 
   const getStatusLabel = (item: MeetingMinutes) => {
@@ -415,7 +415,7 @@ export default function MinutesSection({
                       {new Date(minutesItem.created_at).toLocaleDateString()}
                     </div>
                     {minutesItem.approved && minutesItem.approval_vote_result && (
-                      <span className="text-green-600 dark:text-green-400">
+                      <span className="text-status-success-600 dark:text-status-success-400">
                         {minutesItem.approval_vote_result}
                       </span>
                     )}
@@ -440,7 +440,7 @@ export default function MinutesSection({
                           title: `Meeting #${minutesItem.meeting_id}`,
                         })
                       }
-                      className="px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors flex items-center gap-2"
+                      className="px-3 py-1 text-sm bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 hover:bg-status-success-200 dark:hover:bg-status-success-900/50 rounded-lg transition-colors flex items-center gap-2"
                     >
                       <CheckCircle className="w-4 h-4" />
                       Approve
@@ -516,12 +516,12 @@ export default function MinutesSection({
                                 {new Date(minutesItem.meeting_date || minutesItem.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                               </span>
                               {minutesItem.approved && minutesItem.approved_at && (
-                                <span className="text-green-600 dark:text-green-400">
+                                <span className="text-status-success-600 dark:text-status-success-400">
                                   Approved {new Date(minutesItem.approved_at).toLocaleDateString()}
                                 </span>
                               )}
                               {minutesItem.approval_vote_result && (
-                                <span className="text-green-600 dark:text-green-400">
+                                <span className="text-status-success-600 dark:text-status-success-400">
                                   {minutesItem.approval_vote_result}
                                 </span>
                               )}
@@ -544,7 +544,7 @@ export default function MinutesSection({
                                     title: minutesItem.meeting_title || `Meeting #${minutesItem.meeting_id}`,
                                   })
                                 }
-                                className="px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors flex items-center gap-2"
+                                className="px-3 py-1 text-sm bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 hover:bg-status-success-200 dark:hover:bg-status-success-900/50 rounded-lg transition-colors flex items-center gap-2"
                               >
                                 <CheckCircle className="w-4 h-4" />
                                 Approve
@@ -644,7 +644,7 @@ export default function MinutesSection({
               <button
                 onClick={handleApproveMinutes}
                 disabled={submitting || !voteResult.trim()}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
               >
                 {submitting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 Approve

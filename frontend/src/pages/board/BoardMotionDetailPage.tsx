@@ -89,9 +89,9 @@ const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   seconded: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
-  under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
+  under_discussion: "bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-400",
   called_to_vote: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
-  passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  passed: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400",
   failed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   referred: "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light",
@@ -522,7 +522,7 @@ export default function BoardMotionDetailPage() {
                         step.completed
                           ? step.active
                             ? "bg-lsc-rose text-white"
-                            : "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
+                            : "bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400"
                           : "bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300"
                       }`}
                     >
@@ -531,7 +531,7 @@ export default function BoardMotionDetailPage() {
                     {index < timeline.length - 1 && (
                       <div
                         className={`absolute left-1/2 top-8 w-0.5 h-8 -translate-x-1/2 ${
-                          step.completed ? "bg-green-200 dark:bg-green-800" : "bg-earth-200 dark:bg-earth-700"
+                          step.completed ? "bg-status-success-200 dark:bg-status-success-800" : "bg-earth-200 dark:bg-earth-700"
                         }`}
                       />
                     )}

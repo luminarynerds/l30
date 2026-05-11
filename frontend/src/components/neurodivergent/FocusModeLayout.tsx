@@ -61,7 +61,7 @@ export function FocusModeLayout({
           className={clsx(
             'mb-6 p-3 rounded-xl border-2',
             blinders && 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-earth-800 dark:text-lsc-rose-light/80',
-            focusMode && !blinders && 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-800 dark:text-purple-200'
+            focusMode && !blinders && 'bg-category-50 dark:bg-category-900/20 border-category-200 dark:border-category-800 text-category-800 dark:text-category-200'
           )}
           role="status"
           aria-live="polite"

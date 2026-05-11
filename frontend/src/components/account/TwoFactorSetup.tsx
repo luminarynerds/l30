@@ -134,11 +134,11 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
     return (
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          {!focusMode && <ShieldCheck className={`w-5 h-5 ${quietMode ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-green-600 dark:text-green-400'}`} />}
+          {!focusMode && <ShieldCheck className={`w-5 h-5 ${quietMode ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-status-success-600 dark:text-status-success-400'}`} />}
           {twoFALabel}
         </p>
 
-        <div className={`p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border-l-4 ${quietMode ? 'border-earth-400' : 'border-green-500'}`}>
+        <div className={`p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border-l-4 ${quietMode ? 'border-earth-400' : 'border-status-success-500'}`}>
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
             {simplifiedView ? 'Extra login security is active' : t('accountSecurity.twoFactor.active')}
           </p>
@@ -150,14 +150,14 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
 
           <div className="mt-3 flex items-center gap-2">
             {recoveryCodesRemaining <= 2 && recoveryCodesRemaining > 0 ? (
-              <AlertTriangle className="w-4 h-4 text-amber-500" />
+              <AlertTriangle className="w-4 h-4 text-status-warning-500" />
             ) : null}
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {simplifiedView ? `${recoveryCodesRemaining} of 8 backup login codes remaining` : t('accountSecurity.twoFactor.recoveryCodesRemaining', { count: recoveryCodesRemaining })}
             </span>
           </div>
           {recoveryCodesRemaining <= 2 && (
-            <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+            <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-1">
               {simplifiedView ? 'Consider regenerating your backup codes below.' : t('accountSecurity.twoFactor.regenerateHint')}
             </p>
           )}
@@ -250,14 +250,14 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
     return (
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-green-600" />
+          <ShieldCheck className="w-5 h-5 text-status-success-600" />
           {t('accountSecurity.twoFactor.enabled')}
         </p>
-        <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-400 rounded-xl mb-4">
-          <p className="font-medium text-amber-800 dark:text-amber-200">
+        <div className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-400 rounded-xl mb-4">
+          <p className="font-medium text-status-warning-800 dark:text-status-warning-200">
             {t('accountSecurity.twoFactor.saveRecoveryCodes')}
           </p>
-          <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+          <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-1">
             {t('accountSecurity.twoFactor.saveRecoveryCodesDesc')}
           </p>
         </div>
@@ -277,7 +277,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             onClick={handleCopyCodes}
             className="flex items-center gap-2 px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
           >
-            {copiedCodes ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+            {copiedCodes ? <Check className="w-4 h-4 text-status-success-600" /> : <Copy className="w-4 h-4" />}
             {copiedCodes ? t('accountSecurity.twoFactor.copied') : t('accountSecurity.twoFactor.copy')}
           </button>
         </div>
@@ -383,8 +383,8 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       <div className="p-4 bg-lsc-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
         <div className="flex items-start gap-4">
           {!focusMode && (
-            <div className={`p-2 rounded-full ${quietMode ? 'bg-lsc-cream dark:bg-earth-800' : 'bg-amber-100 dark:bg-amber-900/30'}`}>
-              <ShieldOff className={`w-6 h-6 ${quietMode ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-amber-600 dark:text-amber-400'}`} />
+            <div className={`p-2 rounded-full ${quietMode ? 'bg-lsc-cream dark:bg-earth-800' : 'bg-status-warning-100 dark:bg-status-warning-900/30'}`}>
+              <ShieldOff className={`w-6 h-6 ${quietMode ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-status-warning-600 dark:text-status-warning-400'}`} />
             </div>
           )}
           <div className="flex-1">

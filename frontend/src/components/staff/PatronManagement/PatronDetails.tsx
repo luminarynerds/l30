@@ -62,7 +62,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
               className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors ${
                 selectedPatron.is_active
                   ? "bg-status-danger-600 hover:bg-status-danger-700 text-white"
-                  : "bg-green-600 hover:bg-green-700 text-white"
+                  : "bg-status-success-600 hover:bg-status-success-700 text-white"
               }`}
             >
               {selectedPatron.is_active ? "Block" : "Unblock"}
@@ -72,11 +72,11 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
 
         {/* Status indicator */}
         {selectedPatron.is_blocked_until && new Date(selectedPatron.is_blocked_until) > new Date() && (
-          <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start gap-2">
-            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg flex items-start gap-2">
+            <AlertTriangle className="w-5 h-5 text-status-warning-600 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium text-amber-800 dark:text-amber-200">Temporarily Suspended</p>
-              <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+              <p className="font-medium text-status-warning-800 dark:text-status-warning-200">Temporarily Suspended</p>
+              <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-1">
                 Until {formatDate(selectedPatron.is_blocked_until)}
               </p>
             </div>

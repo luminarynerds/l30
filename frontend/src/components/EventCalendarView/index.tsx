@@ -198,7 +198,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
             <span>Today</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-amber-50/80 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800/30 rounded" />
+            <div className="w-4 h-4 bg-status-warning-50/80 dark:bg-status-warning-900/10 border border-status-warning-200 dark:border-status-warning-800/30 rounded" />
             <span>Has events</span>
           </div>
           <div className="flex items-center gap-2">

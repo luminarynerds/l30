@@ -42,14 +42,14 @@ export function DiscoveryMaintenancePanel({ expanded, onToggle }: Props) {
     <AccordionSection
       id="discovery"
       title="Discovery Maintenance"
-      icon={<Gem className="h-5 w-5 text-amber-500" />}
+      icon={<Gem className="h-5 w-5 text-status-warning-500" />}
       expanded={expanded}
       onToggle={onToggle}
     >
       <div className="space-y-6">
         <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
           <div className="flex items-start gap-3 mb-3">
-            <Gem className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+            <Gem className="w-5 h-5 text-status-warning-500 flex-shrink-0 mt-0.5" />
             <div>
               <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">Recalculate Hidden Gem Scores</h4>
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
@@ -76,7 +76,7 @@ export function DiscoveryMaintenancePanel({ expanded, onToggle }: Props) {
             <button
               onClick={() => gemMutation.mutate(clean({ source_collection: gemSource || undefined, batch_size: 500 }))}
               disabled={gemMutation.isPending}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-status-warning-600 hover:bg-status-warning-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors"
             >
               {gemMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Play className="w-4 h-4" />}
               Recalculate
@@ -116,7 +116,7 @@ export function DiscoveryMaintenancePanel({ expanded, onToggle }: Props) {
             </button>
           </div>
           {authorMutation.isSuccess && (
-            <p className="text-xs text-green-600 dark:text-green-400 mt-2 flex items-center gap-1">
+            <p className="text-xs text-status-success-600 dark:text-status-success-400 mt-2 flex items-center gap-1">
               <CheckCircle className="w-3 h-3" />
               Author rebuild started in background
             </p>

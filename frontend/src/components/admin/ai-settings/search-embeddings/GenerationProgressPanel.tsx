@@ -17,7 +17,7 @@ export function GenerationProgressPanel({ expanded, onToggle }: Props) {
     <AccordionSection
       id="progress"
       title="Generation Progress"
-      icon={<TrendingUp className="h-5 w-5 text-purple-500" />}
+      icon={<TrendingUp className="h-5 w-5 text-category-500" />}
       expanded={expanded}
       onToggle={onToggle}
     >

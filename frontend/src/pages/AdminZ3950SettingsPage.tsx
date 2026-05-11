@@ -257,7 +257,7 @@ export default function AdminZ3950SettingsPage() {
                       {source.name}
                     </h3>
                     {source.is_enabled ? (
-                      <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 rounded-full">
+                      <span className="px-2 py-0.5 text-xs font-medium bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300 rounded-full">
                         Enabled
                       </span>
                     ) : (
@@ -266,7 +266,7 @@ export default function AdminZ3950SettingsPage() {
                       </span>
                     )}
                     {source.last_test_success === true && (
-                      <Check className="w-4 h-4 text-green-600" />
+                      <Check className="w-4 h-4 text-status-success-600" />
                     )}
                     {source.last_test_success === false && (
                       <X className="w-4 h-4 text-status-danger-500" />
@@ -291,7 +291,7 @@ export default function AdminZ3950SettingsPage() {
                   <button
                     role="switch" aria-checked={source.is_enabled} aria-label={`${source.name} enabled`} onClick={() => handleToggleEnabled(source)}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      source.is_enabled ? 'bg-green-500' : 'bg-earth-300 dark:bg-earth-600'
+                      source.is_enabled ? 'bg-status-success-500' : 'bg-earth-300 dark:bg-earth-600'
                     }`}
                     title={source.is_enabled ? 'Disable' : 'Enable'}
                   >

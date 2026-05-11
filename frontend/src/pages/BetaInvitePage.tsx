@@ -72,10 +72,10 @@ export default function BetaInvitePage() {
 
         {status === 'valid' && (
           <>
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 text-center mb-8">
-              <CheckCircle className="w-10 h-10 text-green-500 mx-auto mb-3" />
-              <h2 className="font-serif text-lg font-semibold text-green-700 dark:text-green-300 mb-1">{message}</h2>
-              <p className="text-green-600/70 dark:text-green-400/70">{t('betaInvite.createAnAccountToGet')}</p>
+            <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-6 text-center mb-8">
+              <CheckCircle className="w-10 h-10 text-status-success-500 mx-auto mb-3" />
+              <h2 className="font-serif text-lg font-semibold text-status-success-700 dark:text-status-success-300 mb-1">{message}</h2>
+              <p className="text-status-success-600/70 dark:text-status-success-400/70">{t('betaInvite.createAnAccountToGet')}</p>
             </div>
 
             {/* Features preview */}

@@ -25,7 +25,7 @@ const TYPE_CONFIG: Record<ConnectionGroupType, { label: string; color: string }>
   },
   teen_parents: {
     label: 'Teen Parents',
-    color: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400',
+    color: 'bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400',
   },
   single_parents: {
     label: 'Single Parents',

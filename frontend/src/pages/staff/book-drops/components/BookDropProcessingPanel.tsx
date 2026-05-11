@@ -51,8 +51,8 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
-            <Activity className="w-5 h-5 text-green-600 dark:text-green-400" />
+          <div className="p-2 rounded-lg bg-status-success-100 dark:bg-status-success-900/30">
+            <Activity className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
           </div>
           <div>
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -61,7 +61,7 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {session.branch_location}
               {session.use_backdating && session.backdate_to && (
-                <span className="ml-2 text-amber-600 dark:text-amber-400">
+                <span className="ml-2 text-status-warning-600 dark:text-status-warning-400">
                   | Backdating to {formatDate(session.backdate_to)}
                 </span>
               )}
@@ -87,11 +87,11 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
 
       {/* Session Stats */}
       <div className="grid grid-cols-4 gap-4 mb-4">
-        <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 text-center">
-          <p className="text-xl font-bold text-green-600 dark:text-green-400">
+        <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-lg p-3 text-center">
+          <p className="text-xl font-bold text-status-success-600 dark:text-status-success-400">
             {session.successful_checkins}
           </p>
-          <p className="text-xs text-green-700 dark:text-green-300">Successful</p>
+          <p className="text-xs text-status-success-700 dark:text-status-success-300">Successful</p>
         </div>
         <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-3 text-center">
           <p className="text-xl font-bold text-lsc-rose dark:text-lsc-rose-light">
@@ -99,11 +99,11 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           </p>
           <p className="text-xs text-lsc-rose dark:text-lsc-rose-light">Holds</p>
         </div>
-        <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-3 text-center">
-          <p className="text-xl font-bold text-purple-600 dark:text-purple-400">
+        <div className="bg-category-50 dark:bg-category-900/20 rounded-lg p-3 text-center">
+          <p className="text-xl font-bold text-category-600 dark:text-category-400">
             {session.transits_created}
           </p>
-          <p className="text-xs text-purple-700 dark:text-purple-300">Transits</p>
+          <p className="text-xs text-category-700 dark:text-category-300">Transits</p>
         </div>
         <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg p-3 text-center">
           <p className="text-xl font-bold text-status-danger-600 dark:text-status-danger-400">

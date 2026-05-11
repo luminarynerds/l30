@@ -78,7 +78,7 @@ export function VolunteerTutorApprovalCards({
       className={
         tutor.approval_status === 'pending'
           ? 'border-status-warning-300 dark:border-status-warning-700 bg-status-warning-50 dark:bg-status-warning-900/20'
-          : 'border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20'
+          : 'border-status-success-300 dark:border-status-success-700 bg-status-success-50 dark:bg-status-success-900/20'
       }
     >
       <CardHeader className="pb-3">
@@ -97,7 +97,7 @@ export function VolunteerTutorApprovalCards({
             className={
               tutor.approval_status === 'pending'
                 ? 'bg-lsc-rose'
-                : 'bg-green-600'
+                : 'bg-status-success-600'
             }
           >
             {tutor.approval_status === 'pending' ? 'Pending' : 'Approved'}
@@ -176,7 +176,7 @@ export function VolunteerTutorApprovalCards({
             <Button
               onClick={() => approveMutation.mutate(tutor.id)}
               disabled={approveMutation.isPending}
-              className="flex-1 bg-green-600 hover:bg-green-700"
+              className="flex-1 bg-status-success-600 hover:bg-status-success-700"
               size="sm"
             >
               <CheckCircle className="w-4 h-4 mr-1" />
@@ -265,7 +265,7 @@ export function VolunteerTutorApprovalCards({
       {/* Approved Tutors */}
       {approvedTutors.length > 0 && (
         <div>
-          <h3 className="font-serif text-lg font-semibold text-green-900 dark:text-green-100 mb-3 flex items-center gap-2">
+          <h3 className="font-serif text-lg font-semibold text-status-success-900 dark:text-status-success-100 mb-3 flex items-center gap-2">
             <CheckCircle className="w-5 h-5" />
             Approved Tutors ({approvedTutors.length})
           </h3>

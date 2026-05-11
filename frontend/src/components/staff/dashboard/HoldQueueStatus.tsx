@@ -55,8 +55,8 @@ const HoldQueueStatus: React.FC = () => {
 
   const colorMap = {
     blue: 'text-lsc-rose dark:text-lsc-rose-light bg-earth-50 dark:bg-earth-800/20',
-    green: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
-    amber: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
+    green: 'text-status-success-600 dark:text-status-success-400 bg-status-success-50 dark:bg-status-success-900/20',
+    amber: 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20',
     red: 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
     slate: 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-50 dark:bg-earth-700/50',
   } as const;
@@ -67,13 +67,13 @@ const HoldQueueStatus: React.FC = () => {
     <div className="p-6 space-y-6">
       {/* Alert if needed */}
       {isWarning && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="font-serif font-semibold text-amber-900 dark:text-amber-100">
+            <h4 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-100">
               Queue Backup Detected
             </h4>
-            <p className="text-sm text-amber-800 dark:text-amber-200 mt-1">
+            <p className="text-sm text-status-warning-800 dark:text-status-warning-200 mt-1">
               {holds.longest_wait_days >= 14
                 ? `Longest wait: ${holds.longest_wait_days} days. Consider increasing collection investment in high-demand items.`
                 : `${holds.total_pending} items pending. Monitor queue growth.`}
@@ -138,14 +138,14 @@ const HoldQueueStatus: React.FC = () => {
           <div className="flex items-center gap-2">
             <div
               className={`h-3 w-3 rounded-full ${
-                isWarning ? 'bg-amber-500 motion-safe:animate-pulse' : 'bg-green-500'
+                isWarning ? 'bg-status-warning-500 motion-safe:animate-pulse' : 'bg-status-success-500'
               }`}
             />
             <span
               className={`text-sm font-semibold ${
                 isWarning
-                  ? 'text-amber-600 dark:text-amber-400'
-                  : 'text-green-600 dark:text-green-400'
+                  ? 'text-status-warning-600 dark:text-status-warning-400'
+                  : 'text-status-success-600 dark:text-status-success-400'
               }`}
             >
               {isWarning ? 'Warning' : 'Healthy'}

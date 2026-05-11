@@ -135,7 +135,7 @@ export function ComputerSessionTimer({
           {onExtensionRequest && (
             <button
               onClick={onExtensionRequest}
-              className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-medium py-2 rounded-lg transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 bg-status-success-600 hover:bg-status-success-700 text-white font-medium py-2 rounded-lg transition-colors"
             >
               <Zap className="w-4 h-4" />
               Extend Session

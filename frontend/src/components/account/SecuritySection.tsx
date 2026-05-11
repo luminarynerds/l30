@@ -72,7 +72,7 @@ function calculatePasswordStrength(password: string): { score: number; label: st
     { label: 'Weak', color: 'bg-status-warning-500' },
     { label: 'Fair', color: 'bg-status-warning-500' },
     { label: 'Good', color: 'bg-lime-500' },
-    { label: 'Strong', color: 'bg-green-500' },
+    { label: 'Strong', color: 'bg-status-success-500' },
   ]
 
   const level = levels[normalizedScore] || levels[0]!
@@ -99,8 +99,8 @@ const statusBorder = {
 }
 
 const statusBadge = {
-  active: <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">Active</span>,
-  attention: <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300">Not set up</span>,
+  active: <span className="text-xs px-2 py-0.5 rounded-full bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-300">Active</span>,
+  attention: <span className="text-xs px-2 py-0.5 rounded-full bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-300">Not set up</span>,
   info: null,
 }
 
@@ -325,7 +325,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, currentPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400 focus:border-transparent"
                   required
                 />
                 <button
@@ -352,7 +352,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, newPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400 focus:border-transparent"
                   required
                 />
                 <button
@@ -381,7 +381,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   </div>
                   <ul className="text-xs space-y-0.5 mt-1" aria-label={t('aria.account.passwordRequirements')}>
                     {requirements.map(r => (
-                      <li key={r.label} className={r.met ? 'text-green-600 dark:text-green-400' : 'text-earth-600'}>
+                      <li key={r.label} className={r.met ? 'text-status-success-600 dark:text-status-success-400' : 'text-earth-600'}>
                         {r.met ? '✓' : '○'} {r.label}
                       </li>
                     ))}
@@ -408,7 +408,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, confirmPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400 focus:border-transparent"
                   required
                 />
                 <button

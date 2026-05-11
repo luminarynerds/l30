@@ -73,11 +73,11 @@ export function CatalogSearchScene() {
               </div>
               <div className="text-right shrink-0">
                 {r.available ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-status-success-700 dark:text-status-success-400 bg-status-success-50 dark:bg-status-success-900/20 px-2 py-1 rounded-full">
                     <CheckCircle2 className="w-3 h-3" /> Available
                   </span>
                 ) : (
-                  <span className="text-xs text-amber-600 dark:text-amber-400">{r.holds} holds</span>
+                  <span className="text-xs text-status-warning-600 dark:text-status-warning-400">{r.holds} holds</span>
                 )}
               </div>
             </div>

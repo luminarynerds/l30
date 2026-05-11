@@ -285,7 +285,7 @@ export default function MobileAuditPage(): React.ReactElement {
             </button>
           )}
           {isOnline ? (
-            <Wifi className="w-5 h-5 text-green-500" aria-label="Online" />
+            <Wifi className="w-5 h-5 text-status-success-500" aria-label="Online" />
           ) : (
             <WifiOff className="w-5 h-5 text-status-danger-500" aria-label="Offline" />
           )}
@@ -307,9 +307,9 @@ export default function MobileAuditPage(): React.ReactElement {
               </p>
             </div>
           ) : lastStatus === 'in_order' ? (
-            <div className="rounded-2xl bg-green-50 dark:bg-green-900/20 border-2 border-green-400 dark:border-green-700 p-6 text-center">
-              <p className="text-3xl font-bold text-green-600 dark:text-green-400">IN ORDER</p>
-              <p className="text-sm text-green-700/70 dark:text-green-300/70 mt-1 truncate">{lastTitle}</p>
+            <div className="rounded-2xl bg-status-success-50 dark:bg-status-success-900/20 border-2 border-status-success-400 dark:border-status-success-700 p-6 text-center">
+              <p className="text-3xl font-bold text-status-success-600 dark:text-status-success-400">IN ORDER</p>
+              <p className="text-sm text-status-success-700/70 dark:text-status-success-300/70 mt-1 truncate">{lastTitle}</p>
             </div>
           ) : lastStatus === 'out_of_order' ? (
             <div className="rounded-2xl bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-400 dark:border-status-danger-700 p-6 text-center">
@@ -336,7 +336,7 @@ export default function MobileAuditPage(): React.ReactElement {
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">Scanned</p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 text-center border border-lsc-border dark:border-earth-700">
-            <p className="text-3xl font-bold text-green-600 dark:text-green-400">{accuracyPct}%</p>
+            <p className="text-3xl font-bold text-status-success-600 dark:text-status-success-400">{accuracyPct}%</p>
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">In Order</p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 text-center border border-lsc-border dark:border-earth-700">

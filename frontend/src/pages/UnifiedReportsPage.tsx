@@ -547,9 +547,9 @@ export default function UnifiedReportsPage(): React.ReactElement {
 
       {/* Large range suggestion */}
       {largeRange && asyncState.kind === 'idle' && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-3 mb-4 flex items-center gap-2 text-sm">
-          <Clock className="w-4 h-4 text-amber-600 flex-shrink-0" />
-          <span className="text-amber-800 dark:text-amber-300">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-3 mb-4 flex items-center gap-2 text-sm">
+          <Clock className="w-4 h-4 text-status-warning-600 flex-shrink-0" />
+          <span className="text-status-warning-800 dark:text-status-warning-300">
             Large date range ({rangeDays} days). Estimated: {estimateTime(rangeDays)}. Background generation recommended.
           </span>
         </div>

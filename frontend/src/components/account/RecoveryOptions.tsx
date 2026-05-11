@@ -122,8 +122,8 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
             <div className="flex items-center gap-2">
               <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
                 recoveryEmailVerified
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                  : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                  ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400'
+                  : 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400'
               }`}>
                 {recoveryEmailVerified ? t('accountSecurity.recovery.verified') : t('accountSecurity.recovery.pendingVerification')}
               </span>
@@ -268,7 +268,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
       )}
 
       {error && <p className="mt-3 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">{error}</p>}
-      {success && <p className="mt-3 text-sm text-green-600 dark:text-green-400" role="status">{success}</p>}
+      {success && <p className="mt-3 text-sm text-status-success-600 dark:text-status-success-400" role="status">{success}</p>}
 
       <ConfirmDialog
         isOpen={showRemoveConfirm}

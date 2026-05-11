@@ -181,7 +181,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
                         activeAlertFilter === "overdue"
                           ? "bg-status-danger-500"
                           : activeAlertFilter === "fines"
-                            ? "bg-amber-500"
+                            ? "bg-status-warning-500"
                             : "bg-earth-500"
                       }`}
                     />

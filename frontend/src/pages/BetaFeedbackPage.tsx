@@ -58,8 +58,8 @@ export default function BetaFeedbackPage() {
     return (
       <StandardPageLayout title="Thank You!" subtitle={t('betaFeedback.yourFeedbackHelpsUsBuild')} icon={CheckCircle}>
         <div className="max-w-lg mx-auto text-center py-12">
-          <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+          <div className="w-16 h-16 bg-status-success-100 dark:bg-status-success-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CheckCircle className="w-8 h-8 text-status-success-600 dark:text-status-success-400" />
           </div>
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Feedback received!</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">

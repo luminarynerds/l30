@@ -182,7 +182,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
           </div>
           <button
             onClick={() => setShowCreateCascadeModal(true)}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold flex items-center gap-2"
+            className="px-4 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700 transition-colors font-semibold flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             Create Cascade

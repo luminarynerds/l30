@@ -48,9 +48,9 @@ export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabPr
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
+                <div className="p-2 bg-category-100 dark:bg-category-900 rounded-lg">
                   <Settings
-                    className="h-5 w-5 text-purple-600 dark:text-purple-400"
+                    className="h-5 w-5 text-category-600 dark:text-category-400"
                     aria-hidden="true"
                   />
                 </div>

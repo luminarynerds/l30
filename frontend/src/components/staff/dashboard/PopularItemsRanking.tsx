@@ -22,10 +22,10 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
   const getThemeColor = (theme: string): string => {
     const colors: Record<string, string> = {
       'Neurodiversity & Inclusion': 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light/80',
-      'Community & Connection': 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200',
+      'Community & Connection': 'bg-category-100 dark:bg-category-900/30 text-category-800 dark:text-category-200',
       'Creative Expression': 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-200',
-      'Digital & AI Literacy': 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200',
-      'Wellness & Growth': 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200',
+      'Digital & AI Literacy': 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200',
+      'Wellness & Growth': 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
       'Adventure & Escape': 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-200',
     };
 
@@ -91,7 +91,7 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
                   {/* Checkouts */}
                   <td className="px-4 py-3 text-center">
                     <div className="flex items-center justify-center gap-1">
-                      <TrendingUp className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <TrendingUp className="h-4 w-4 text-status-success-600 dark:text-status-success-400" />
                       <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
                         {item.checkout_count}
                       </span>
@@ -103,7 +103,7 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
                     <span
                       className={`inline-block px-2 py-1 rounded text-xs font-semibold ${
                         item.hold_count > 0
-                          ? 'bg-amber-100 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200'
+                          ? 'bg-status-warning-100 dark:bg-status-warning-900/20 text-status-warning-800 dark:text-status-warning-200'
                           : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                     >

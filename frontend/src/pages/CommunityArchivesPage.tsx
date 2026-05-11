@@ -73,7 +73,7 @@ function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: bool
             <ul className="space-y-2">
               {step.examples.map((example, idx) => (
                 <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                  <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="w-4 h-4 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{example}</span>
                 </li>
               ))}

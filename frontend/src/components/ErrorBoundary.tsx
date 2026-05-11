@@ -45,12 +45,12 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
         </div>
 
         {/* Data Safety Reassurance */}
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 mb-6">
+        <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-4 mb-6">
           <div className="flex items-start gap-3">
-            <Shield className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <Shield className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h2 className="font-serif font-semibold text-green-900 dark:text-green-100 mb-1">Your data is safe</h2>
-              <p className="text-sm text-green-800 dark:text-green-200">
+              <h2 className="font-serif font-semibold text-status-success-900 dark:text-status-success-100 mb-1">Your data is safe</h2>
+              <p className="text-sm text-status-success-800 dark:text-status-success-200">
                 Any information you've entered has been saved. You won't lose your work.
               </p>
             </div>

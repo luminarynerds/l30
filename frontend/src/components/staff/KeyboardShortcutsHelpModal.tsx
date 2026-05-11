@@ -81,7 +81,7 @@ export default function KeyboardShortcutsHelpModal({
               {/* Action Shortcuts */}
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <Zap className="w-4 h-4 text-amber-500 dark:text-amber-400" aria-hidden="true" />
+                  <Zap className="w-4 h-4 text-status-warning-500 dark:text-status-warning-400" aria-hidden="true" />
                   <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
                     Actions
                   </h3>
@@ -94,7 +94,7 @@ export default function KeyboardShortcutsHelpModal({
               {/* General Shortcuts */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <Settings className="w-4 h-4 text-green-500 dark:text-green-400" aria-hidden="true" />
+                  <Settings className="w-4 h-4 text-status-success-500 dark:text-status-success-400" aria-hidden="true" />
                   <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
                     General
                   </h3>

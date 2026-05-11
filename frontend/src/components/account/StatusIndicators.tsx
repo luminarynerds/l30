@@ -36,15 +36,15 @@ interface StatusBadgeProps {
 const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string; textClass: string; borderClass: string }> = {
   success: {
     icon: <Check className="w-3.5 h-3.5" />,
-    bgClass: 'bg-green-100 dark:bg-green-900/30',
-    textClass: 'text-green-800 dark:text-green-200',
-    borderClass: 'border-green-200 dark:border-green-800',
+    bgClass: 'bg-status-success-100 dark:bg-status-success-900/30',
+    textClass: 'text-status-success-800 dark:text-status-success-200',
+    borderClass: 'border-status-success-200 dark:border-status-success-800',
   },
   warning: {
     icon: <AlertTriangle className="w-3.5 h-3.5" />,
-    bgClass: 'bg-amber-100 dark:bg-amber-900/30',
-    textClass: 'text-amber-800 dark:text-amber-200',
-    borderClass: 'border-amber-200 dark:border-amber-800',
+    bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+    textClass: 'text-status-warning-800 dark:text-status-warning-200',
+    borderClass: 'border-status-warning-200 dark:border-status-warning-800',
   },
   error: {
     icon: <XCircle className="w-3.5 h-3.5" />,
@@ -179,9 +179,9 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   const isNearLimit = percentage >= 80
 
   const colorClasses = {
-    default: isNearLimit ? 'bg-amber-500' : 'bg-lsc-rose',
-    warning: 'bg-amber-500',
-    success: 'bg-green-500',
+    default: isNearLimit ? 'bg-status-warning-500' : 'bg-lsc-rose',
+    warning: 'bg-status-warning-500',
+    success: 'bg-status-success-500',
   }
 
   return (
@@ -189,7 +189,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       <div className="flex items-center justify-between text-sm">
         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
         {showNumbers && (
-          <span className={`font-medium ${isNearLimit ? 'text-amber-600 dark:text-amber-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+          <span className={`font-medium ${isNearLimit ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
             {current} of {max}
           </span>
         )}
@@ -208,7 +208,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         />
       </div>
       {isNearLimit && colorScheme === 'default' && (
-        <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+        <p className="text-xs text-status-warning-600 dark:text-status-warning-400 flex items-center gap-1">
           <AlertTriangle className="w-3 h-3" />
           Getting close to your limit - return or renew items to free up space
         </p>

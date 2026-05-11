@@ -33,8 +33,8 @@ const channelConfig: Record<
 > = {
   holds: {
     icon: BookOpen,
-    colorClass: 'text-green-600 dark:text-green-400',
-    bgClass: 'bg-green-100 dark:bg-green-900/30',
+    colorClass: 'text-status-success-600 dark:text-status-success-400',
+    bgClass: 'bg-status-success-100 dark:bg-status-success-900/30',
   },
   checkouts: {
     icon: Clock,
@@ -48,8 +48,8 @@ const channelConfig: Record<
   },
   programs: {
     icon: Award,
-    colorClass: 'text-purple-600 dark:text-purple-400',
-    bgClass: 'bg-purple-100 dark:bg-purple-900/30',
+    colorClass: 'text-category-600 dark:text-category-400',
+    bgClass: 'bg-category-100 dark:bg-category-900/30',
   },
   catalog: {
     icon: Library,
@@ -266,7 +266,7 @@ export default function NotificationCenter({
           {/* Connection indicator dot */}
           <span
             className={`absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-white dark:border-earth-800 ${
-              isConnected ? 'bg-green-500' : 'bg-earth-400'
+              isConnected ? 'bg-status-success-500' : 'bg-earth-400'
             }`}
             title={isConnected ? 'Connected' : 'Disconnected'}
           />
@@ -285,7 +285,7 @@ export default function NotificationCenter({
                 <span
                   className={`flex items-center gap-1 text-xs ${
                     isConnected
-                      ? 'text-green-600 dark:text-green-400'
+                      ? 'text-status-success-600 dark:text-status-success-400'
                       : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                   }`}
                   title={`WebSocket: ${connectionState}`}

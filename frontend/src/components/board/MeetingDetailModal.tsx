@@ -147,7 +147,7 @@ export default function MeetingDetailModal({
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Meeting Minutes
                 </p>
-                <span className="inline-block px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-sm font-medium">
+                <span className="inline-block px-3 py-1 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 rounded-full text-sm font-medium">
                   Published
                 </span>
               </div>
@@ -182,11 +182,11 @@ export default function MeetingDetailModal({
 function getStatusColor(status: string) {
   switch (status) {
     case 'COMPLETED':
-      return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+      return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
     case 'IN_PROGRESS':
       return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
     case 'SCHEDULED':
-      return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+      return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
     case 'cancelled':
       return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
     default:

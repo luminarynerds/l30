@@ -101,7 +101,7 @@ async function fetchOverdueItems(token: string): Promise<OverdueResponse> {
 function TrendIndicator({ value }: { value: number }) {
   if (value > 0)
     return (
-      <span className="inline-flex items-center gap-0.5 text-xs font-medium text-green-600 dark:text-green-400">
+      <span className="inline-flex items-center gap-0.5 text-xs font-medium text-status-success-600 dark:text-status-success-400">
         <ArrowUp className="w-3 h-3" />+{value}
       </span>
     )
@@ -353,7 +353,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
               <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : overdue.data?.total === 0 ? (
-            <p className="text-sm text-green-600 dark:text-green-400 text-center py-4">
+            <p className="text-sm text-status-success-600 dark:text-status-success-400 text-center py-4">
               No overdue items
             </p>
           ) : (

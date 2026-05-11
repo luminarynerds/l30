@@ -94,7 +94,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
           <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">{agent.role}</p>
         </div>
         <div className="ml-auto flex items-center gap-1.5 mr-8">
-          <span className="w-2 h-2 rounded-full bg-green-500" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-status-success-500" aria-hidden="true" />
           <span className="text-xs text-earth-600 dark:text-earth-400">Online</span>
         </div>
       </div>
@@ -132,7 +132,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => void handleFeedback(idx, true)}
-                      className="text-earth-300 hover:text-green-600 transition-colors p-0.5"
+                      className="text-earth-300 hover:text-status-success-600 transition-colors p-0.5"
                       aria-label={'Mark response as helpful'}
                       title="Helpful"
                     >
@@ -151,7 +151,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                 {msg.feedbackGiven && (
                   <span className={clsx(
                     'text-xs font-medium',
-                    msg.feedbackGiven === 'helpful' ? 'text-green-600' : 'text-earth-600'
+                    msg.feedbackGiven === 'helpful' ? 'text-status-success-600' : 'text-earth-600'
                   )}>
                     {msg.feedbackGiven === 'helpful' ? 'Thanks!' : 'Noted'}
                   </span>

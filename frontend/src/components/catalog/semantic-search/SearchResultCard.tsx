@@ -34,7 +34,7 @@ export function ConfidenceBadge({ confidence }: { confidence: string }) {
 
 export function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
-    semantic: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+    semantic: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
     keyword: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
     both: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
   }
@@ -150,7 +150,7 @@ export function SearchResultCard({
             <MatchTypeBadge matchType={result.matched_by} />
             <ConfidenceBadge confidence={result.search_confidence} />
             {result.is_available ? (
-              <span className="text-xs text-green-600 dark:text-green-400 font-medium">Available</span>
+              <span className="text-xs text-status-success-600 dark:text-status-success-400 font-medium">Available</span>
             ) : (
               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Not Available</span>
             )}

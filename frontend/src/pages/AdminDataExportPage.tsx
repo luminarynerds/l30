@@ -319,7 +319,7 @@ export default function AdminDataExportPage(): React.ReactElement {
           <button type="button" onClick={() => setExportFormat('csv')} className={`px-4 py-2 text-sm font-medium transition-colors ${exportFormat === 'csv' ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'}`}>CSV</button>
         </div>
         {exportFormat === 'csv' && (
-          <p className="text-xs text-amber-700 dark:text-amber-300 mb-4">CSV format coming soon -- currently downloads as JSON</p>
+          <p className="text-xs text-status-warning-700 dark:text-status-warning-300 mb-4">CSV format coming soon -- currently downloads as JSON</p>
         )}
         {manifest && (
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
@@ -357,7 +357,7 @@ export default function AdminDataExportPage(): React.ReactElement {
           ))}
         </div>
         {backupFrequency !== 'off' && (
-          <p className="text-xs text-amber-700 dark:text-amber-300 mt-3">Automatic backups will be emailed to the admin contact address. This feature is coming soon.</p>
+          <p className="text-xs text-status-warning-700 dark:text-status-warning-300 mt-3">Automatic backups will be emailed to the admin contact address. This feature is coming soon.</p>
         )}
       </section>
 

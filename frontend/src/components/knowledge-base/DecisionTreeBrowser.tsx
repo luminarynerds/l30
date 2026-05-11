@@ -68,8 +68,8 @@ export default function DecisionTreeBrowser() {
             <ChevronLeft className="w-4 h-4" />
             Back to Trees
           </button>
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
-            <p className="text-green-800 dark:text-green-300 text-lg font-medium">
+          <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-8 text-center">
+            <p className="text-status-success-800 dark:text-status-success-300 text-lg font-medium">
               Decision process complete!
             </p>
           </div>
@@ -112,7 +112,7 @@ export default function DecisionTreeBrowser() {
                       : ''
                   )
                 }
-                className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition"
+                className="px-8 py-3 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg font-medium transition"
               >
                 Yes
               </button>
@@ -132,9 +132,9 @@ export default function DecisionTreeBrowser() {
           </div>
 
           {isYesResult && typeof currentNode.yes_next === 'object' && (
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6 mb-6">
-              <h3 className="font-serif font-semibold text-green-900 dark:text-green-200 mb-2">Result (Yes path):</h3>
-              <p className="text-green-800 dark:text-green-300">{currentNode.yes_next.result}</p>
+            <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-6 mb-6">
+              <h3 className="font-serif font-semibold text-status-success-900 dark:text-status-success-200 mb-2">Result (Yes path):</h3>
+              <p className="text-status-success-800 dark:text-status-success-300">{currentNode.yes_next.result}</p>
             </div>
           )}
 

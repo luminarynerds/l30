@@ -335,7 +335,7 @@ export function AccessibilityOnboarding({
       {/* Progress bar */}
       <div className="h-1 bg-earth-100 dark:bg-earth-800">
         <div
-          className={`h-full bg-amber-500 ${prefersReducedMotion ? '' : 'transition-all duration-300'}`}
+          className={`h-full bg-status-warning-500 ${prefersReducedMotion ? '' : 'transition-all duration-300'}`}
           style={{ width: `${progress}%` }}
           role="progressbar"
           aria-valuenow={progress}
@@ -348,8 +348,8 @@ export function AccessibilityOnboarding({
       <div className="p-6 border-b border-earth-100 dark:border-earth-800">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-amber-100 dark:bg-amber-900/30 rounded-xl">
-              <Icon className="w-6 h-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <div className="p-3 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-xl">
+              <Icon className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
             </div>
             <div>
               <h2 id="onboarding-title" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -375,8 +375,8 @@ export function AccessibilityOnboarding({
         {currentStep.questions.length === 0 ? (
           // Welcome or completion step
           <div className="flex flex-col items-center justify-center h-full text-center py-8">
-            <div className="p-4 bg-amber-100 dark:bg-amber-900/30 rounded-full mb-4">
-              <Icon className="w-12 h-12 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <div className="p-4 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-full mb-4">
+              <Icon className="w-12 h-12 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
             </div>
             {isFirstStep && (
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md">
@@ -421,7 +421,7 @@ export function AccessibilityOnboarding({
                         className={`
                           p-3 rounded-xl border-2 text-left ${prefersReducedMotion ? '' : 'transition-all'}
                           ${isSelected
-                            ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
+                            ? 'border-status-warning-500 bg-status-warning-50 dark:bg-status-warning-900/20'
                             : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
                           }
                         `}
@@ -432,7 +432,7 @@ export function AccessibilityOnboarding({
                             className={`
                               w-4 h-4 rounded-full border-2 flex items-center justify-center
                               ${isSelected
-                                ? 'border-amber-500 bg-amber-500'
+                                ? 'border-status-warning-500 bg-status-warning-500'
                                 : 'border-lsc-border dark:border-earth-700'
                               }
                             `}
@@ -486,7 +486,7 @@ export function AccessibilityOnboarding({
 
         <button
           onClick={handleNext}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-status-warning-500 hover:bg-status-warning-600 text-white rounded-lg transition-colors text-sm font-medium"
           aria-label={isLastStep ? 'Finish' : 'Continue'}
         >
           {isLastStep ? 'Finish' : 'Continue'}

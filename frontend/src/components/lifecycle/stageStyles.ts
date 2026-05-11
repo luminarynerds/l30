@@ -31,8 +31,8 @@ export const STAGE_ICONS: Record<LifecycleStage, ElementType> = {
 export const STAGE_COLORS: Record<LifecycleStage, { bg: string; text: string; border: string }> = {
   selection: { bg: "bg-teal-100 dark:bg-teal-900/30", text: "text-teal-700 dark:text-teal-400", border: "border-teal-200 dark:border-teal-800" },
   acquisition: { bg: "bg-earth-100 dark:bg-earth-800/30", text: "text-lsc-rose dark:text-lsc-rose-light", border: "border-earth-200 dark:border-earth-700" },
-  cataloging: { bg: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-700 dark:text-purple-400", border: "border-purple-200 dark:border-purple-800" },
-  circulation: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-400", border: "border-green-200 dark:border-green-800" },
+  cataloging: { bg: "bg-category-100 dark:bg-category-900/30", text: "text-category-700 dark:text-category-400", border: "border-category-200 dark:border-category-800" },
+  circulation: { bg: "bg-status-success-100 dark:bg-status-success-900/30", text: "text-status-success-700 dark:text-status-success-400", border: "border-status-success-200 dark:border-status-success-800" },
   condition: { bg: "bg-status-warning-100 dark:bg-status-warning-900/30", text: "text-status-warning-700 dark:text-status-warning-400", border: "border-status-warning-200 dark:border-status-warning-800" },
   inventory: { bg: "bg-indigo-100 dark:bg-indigo-900/30", text: "text-indigo-700 dark:text-indigo-400", border: "border-indigo-200 dark:border-indigo-800" },
   weeding: { bg: "bg-status-danger-100 dark:bg-status-danger-900/30", text: "text-status-danger-700 dark:text-status-danger-400", border: "border-status-danger-200 dark:border-status-danger-800" },

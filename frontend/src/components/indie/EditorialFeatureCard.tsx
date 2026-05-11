@@ -19,11 +19,11 @@ interface EditorialFeatureCardProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  author_spotlight: 'bg-purple-600',
+  author_spotlight: 'bg-category-600',
   staff_interview: 'bg-blue-600',
   themed_collection: 'bg-emerald-600',
   new_author_welcome: 'bg-pink-600',
-  seasonal_roundup: 'bg-amber-600',
+  seasonal_roundup: 'bg-status-warning-600',
 }
 
 export default function EditorialFeatureCard({

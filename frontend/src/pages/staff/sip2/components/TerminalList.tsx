@@ -114,13 +114,13 @@ export function TerminalList({
                   <div className="flex items-center gap-4">
                     <div className={`p-2 rounded-lg ${
                       statusInfo.status === "online"
-                        ? "bg-green-100 dark:bg-green-900/30"
+                        ? "bg-status-success-100 dark:bg-status-success-900/30"
                         : statusInfo.status === "offline"
                         ? "bg-status-danger-100 dark:bg-status-danger-900/30"
                         : "bg-earth-100 dark:bg-earth-700"
                     }`}>
                       {statusInfo.status === "online" ? (
-                        <Wifi className="w-5 h-5 text-green-600 dark:text-green-400" />
+                        <Wifi className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
                       ) : statusInfo.status === "offline" ? (
                         <WifiOff className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                       ) : (
@@ -134,7 +134,7 @@ export function TerminalList({
                         </h3>
                         <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                           statusInfo.status === "online"
-                            ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                            ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400"
                             : statusInfo.status === "offline"
                             ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
                             : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
@@ -157,7 +157,7 @@ export function TerminalList({
                       onClick={() => onToggleActive(terminal)}
                       className={`p-2 rounded-lg transition-colors ${
                         terminal.is_active
-                          ? "text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20"
+                          ? "text-status-success-600 dark:text-status-success-400 hover:bg-status-success-50 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/20"
                           : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
                       }`}
                       title={terminal.is_active ? "Deactivate" : "Activate"}

@@ -30,7 +30,7 @@ export function ReviewNeedingResponseCard({
                 </span>
               )}
               {!review.has_staff_response && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300">
                   Needs Staff Response
                 </span>
               )}

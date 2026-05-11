@@ -20,8 +20,8 @@ export const REVIEW_TYPE_ICONS: Record<ReviewType, React.ReactNode> = {
 }
 
 export const STATUS_COLORS: Record<ModerationStatus, string> = {
-  'pending': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  'approved': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  'pending': 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
+  'approved': 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
   'rejected': 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
 }
 
@@ -34,7 +34,7 @@ export function StarRating({ rating }: { rating: number }): React.ReactElement {
           className={clsx(
             'w-3.5 h-3.5',
             star <= rating
-              ? 'fill-amber-400 text-amber-400'
+              ? 'fill-amber-400 text-status-warning-400'
               : 'text-lsc-dark/20 dark:text-lsc-cream/20'
           )}
         />

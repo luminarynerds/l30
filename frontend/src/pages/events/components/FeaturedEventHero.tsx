@@ -171,7 +171,7 @@ export default function FeaturedEventHero({
 
           {/* Already registered indicator (hidden when noFOMO) */}
           {!settings.noFOMO && isRegistered && (
-            <span className="inline-flex items-center gap-2 rounded-xl bg-green-700/30 border border-green-500/40 px-5 py-2.5 text-sm font-semibold text-green-300">
+            <span className="inline-flex items-center gap-2 rounded-xl bg-status-success-700/30 border border-status-success-500/40 px-5 py-2.5 text-sm font-semibold text-status-success-300">
               {t('events.registered')}
             </span>
           )}

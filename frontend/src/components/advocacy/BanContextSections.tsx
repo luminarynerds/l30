@@ -46,7 +46,7 @@ function ImpactStats({ banStats }: { banStats: BanStats }): React.ReactElement {
         />
         <StatCard
           icon={<BarChart3 className="w-5 h-5" aria-hidden="true" />}
-          iconClass="bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
+          iconClass="bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600 dark:text-status-warning-400"
           value={String(banStats.total_states)}
           label="States Affected"
         />

@@ -169,7 +169,7 @@ export function StaffExpertiseSettings() {
               )}
               {expertise.is_volunteer_coordinator && (
                 <div className="col-span-2">
-                  <Badge className="bg-purple-600">Volunteer Coordinator</Badge>
+                  <Badge className="bg-category-600">Volunteer Coordinator</Badge>
                 </div>
               )}
             </div>
@@ -284,17 +284,17 @@ export function StaffExpertiseSettings() {
             </div>
 
             {/* Volunteer Coordinator */}
-            <div className="flex items-center space-x-2 p-3 bg-purple-50 dark:bg-purple-900/20 rounded border border-purple-200 dark:border-purple-800">
+            <div className="flex items-center space-x-2 p-3 bg-category-50 dark:bg-category-900/20 rounded border border-category-200 dark:border-category-800">
               <Checkbox
                 id="coordinator"
                 checked={isCoordinator}
                 onCheckedChange={setIsCoordinator}
               />
               <Label htmlFor="coordinator" className="cursor-pointer flex-1">
-                <div className="font-semibold text-purple-900 dark:text-purple-100">
+                <div className="font-semibold text-category-900 dark:text-category-100">
                   I'm a Volunteer Tutor Coordinator
                 </div>
-                <div className="text-sm text-purple-700 dark:text-purple-300">
+                <div className="text-sm text-category-700 dark:text-category-300">
                   Help recruit, train, and manage volunteer tech tutors
                 </div>
               </Label>
@@ -335,7 +335,7 @@ export function StaffExpertiseSettings() {
           </Card>
           <Card>
             <CardContent className="pt-4">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-status-success-600">
                 {maxConcurrent}
               </div>
               <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Max Sessions</div>
@@ -343,7 +343,7 @@ export function StaffExpertiseSettings() {
           </Card>
           <Card>
             <CardContent className="pt-4">
-              <div className="text-2xl font-bold text-purple-600">
+              <div className="text-2xl font-bold text-category-600">
                 {languages.length}
               </div>
               <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Languages</div>

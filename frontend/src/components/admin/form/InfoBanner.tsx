@@ -14,9 +14,9 @@ const TONE_STYLES: Record<BannerTone, { wrap: string; icon: React.ElementType; i
     iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
   },
   warning: {
-    wrap: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200',
+    wrap: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800 text-status-warning-800 dark:text-status-warning-200',
     icon: AlertTriangle,
-    iconColor: 'text-amber-600 dark:text-amber-400',
+    iconColor: 'text-status-warning-600 dark:text-status-warning-400',
   },
   danger: {
     wrap: 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800 text-status-danger-800 dark:text-status-danger-200',
@@ -24,9 +24,9 @@ const TONE_STYLES: Record<BannerTone, { wrap: string; icon: React.ElementType; i
     iconColor: 'text-status-danger-600 dark:text-status-danger-400',
   },
   success: {
-    wrap: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200',
+    wrap: 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800 text-status-success-800 dark:text-status-success-200',
     icon: CheckCircle2,
-    iconColor: 'text-green-600 dark:text-green-400',
+    iconColor: 'text-status-success-600 dark:text-status-success-400',
   },
 }
 

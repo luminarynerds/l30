@@ -386,13 +386,13 @@ export const FocusTimeOverrideResolution: React.FC<FocusTimeOverrideResolutionPr
 
   if (override.is_resolved) {
     return (
-      <Card className="bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700">
+      <Card className="bg-status-success-50 dark:bg-status-success-900/20 border-status-success-300 dark:border-status-success-700">
         <CardContent className="pt-6">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-green-600" />
+            <CheckCircle2 className="w-5 h-5 text-status-success-600" />
             <div>
-              <div className="font-semibold text-green-900 dark:text-green-200">Resolved</div>
-              <div className="text-sm text-green-800 dark:text-green-300">
+              <div className="font-semibold text-status-success-900 dark:text-status-success-200">Resolved</div>
+              <div className="text-sm text-status-success-800 dark:text-status-success-300">
                 {override.resolution_notes && (
                   <p className="mt-1">{override.resolution_notes}</p>
                 )}

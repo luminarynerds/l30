@@ -39,7 +39,7 @@ function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {
     scheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    completed: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     no_show: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   }
@@ -209,7 +209,7 @@ export default function ParentOnboardingSessionPage() {
               {!showCompleteForm && !isEditing && (
                 <button
                   onClick={() => setShowCompleteForm(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition-colors"
                 >
                   <CheckCircle className="w-4 h-4" />
                   {t('Complete Session')}
@@ -335,7 +335,7 @@ export default function ParentOnboardingSessionPage() {
 
       {/* Complete Session Form */}
       {showCompleteForm && (
-        <div className="bg-green-50 dark:bg-green-900/10 rounded-xl border border-green-200 dark:border-green-800/30 p-5">
+        <div className="bg-status-success-50 dark:bg-status-success-900/10 rounded-xl border border-status-success-200 dark:border-status-success-800/30 p-5">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             {t('Complete Session')}
           </h3>
@@ -408,7 +408,7 @@ export default function ParentOnboardingSessionPage() {
               <button
                 onClick={handleComplete}
                 disabled={completeMutation.isPending}
-                className="flex items-center gap-1.5 px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 px-4 py-2 text-sm bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition-colors disabled:opacity-50"
               >
                 {completeMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                 {t('Mark Complete')}

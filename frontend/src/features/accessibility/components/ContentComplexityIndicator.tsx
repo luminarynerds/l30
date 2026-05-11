@@ -72,25 +72,25 @@ function getComplexityStyles(complexity: ComplexityLevel) {
   switch (complexity) {
     case 'simple':
       return {
-        bg: 'bg-green-100 dark:bg-green-900/30',
-        text: 'text-green-700 dark:text-green-300',
-        border: 'border-green-200 dark:border-green-800',
+        bg: 'bg-status-success-100 dark:bg-status-success-900/30',
+        text: 'text-status-success-700 dark:text-status-success-300',
+        border: 'border-status-success-200 dark:border-status-success-800',
         label: 'Easy read',
         icon: Brain,
       };
     case 'moderate':
       return {
-        bg: 'bg-amber-100 dark:bg-amber-900/30',
-        text: 'text-amber-700 dark:text-amber-300',
-        border: 'border-amber-200 dark:border-amber-800',
+        bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+        text: 'text-status-warning-700 dark:text-status-warning-300',
+        border: 'border-status-warning-200 dark:border-status-warning-800',
         label: 'Moderate',
         icon: Brain,
       };
     case 'complex':
       return {
-        bg: 'bg-purple-100 dark:bg-purple-900/30',
-        text: 'text-purple-700 dark:text-purple-300',
-        border: 'border-purple-200 dark:border-purple-800',
+        bg: 'bg-category-100 dark:bg-category-900/30',
+        text: 'text-category-700 dark:text-category-300',
+        border: 'border-category-200 dark:border-category-800',
         label: 'In-depth',
         icon: Brain,
       };
@@ -155,7 +155,7 @@ export function ContentComplexityIndicator({
         {/* Sensory warning indicator */}
         {hasSensoryContent && (
           <span
-            className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400"
+            className="inline-flex items-center gap-1 text-xs text-status-warning-600 dark:text-status-warning-400"
             title={allWarnings.join(', ')}
           >
             <AlertTriangle className="w-3 h-3" aria-hidden="true" />
@@ -237,14 +237,14 @@ export function ContentComplexityIndicator({
           {/* Sensory warnings */}
           {allWarnings.length > 0 && (
             <div
-              className="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 rounded border border-amber-200 dark:border-amber-800"
+              className="mt-2 p-2 bg-status-warning-50 dark:bg-status-warning-900/20 rounded border border-status-warning-200 dark:border-status-warning-800"
               role="alert"
             >
-              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 text-sm font-medium mb-1">
+              <div className="flex items-center gap-2 text-status-warning-700 dark:text-status-warning-300 text-sm font-medium mb-1">
                 <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                 Sensory information
               </div>
-              <ul className="text-xs text-amber-600 dark:text-amber-400 space-y-0.5 ml-6">
+              <ul className="text-xs text-status-warning-600 dark:text-status-warning-400 space-y-0.5 ml-6">
                 {allWarnings.map((warning, index) => (
                   <li key={index}>{warning}</li>
                 ))}

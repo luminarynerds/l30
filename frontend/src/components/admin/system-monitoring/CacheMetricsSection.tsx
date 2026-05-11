@@ -164,14 +164,14 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
   }
 
   const getHitRateColor = (rate: number): string => {
-    if (rate >= 80) return 'text-green-600 dark:text-green-400'
-    if (rate >= 50) return 'text-amber-600 dark:text-amber-400'
+    if (rate >= 80) return 'text-status-success-600 dark:text-status-success-400'
+    if (rate >= 50) return 'text-status-warning-600 dark:text-status-warning-400'
     return 'text-status-danger-600 dark:text-status-danger-400'
   }
 
   const getHitRateBgColor = (rate: number): string => {
-    if (rate >= 80) return 'bg-green-500'
-    if (rate >= 50) return 'bg-amber-500'
+    if (rate >= 80) return 'bg-status-success-500'
+    if (rate >= 50) return 'bg-status-warning-500'
     return 'bg-status-danger-500'
   }
 
@@ -246,20 +246,20 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
           </div>
 
           {lastClearResult && (
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
+            <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-4">
               <div className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-green-800 dark:text-green-200">{lastClearResult.message}</p>
+                  <p className="font-medium text-status-success-800 dark:text-status-success-200">{lastClearResult.message}</p>
                   {lastClearResult.caches_cleared && lastClearResult.caches_cleared.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       {lastClearResult.caches_cleared.map((cache) => (
-                        <span key={cache} className="px-2 py-1 text-xs bg-green-100 dark:bg-green-800 text-green-700 dark:text-green-300 rounded">{cache}</span>
+                        <span key={cache} className="px-2 py-1 text-xs bg-status-success-100 dark:bg-status-success-800 text-status-success-700 dark:text-status-success-300 rounded">{cache}</span>
                       ))}
                     </div>
                   )}
                   {lastClearResult.keys_deleted != null && lastClearResult.keys_deleted > 0 && (
-                    <p className="mt-2 text-sm text-green-700 dark:text-green-300">{lastClearResult.keys_deleted} Redis keys deleted</p>
+                    <p className="mt-2 text-sm text-status-success-700 dark:text-status-success-300">{lastClearResult.keys_deleted} Redis keys deleted</p>
                   )}
                 </div>
               </div>
@@ -276,7 +276,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                 <>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-3">
-                      {stats.redis_stats.connected ? <CheckCircle className="w-5 h-5 text-green-500" /> : <XCircle className="w-5 h-5 text-status-danger-500" />}
+                      {stats.redis_stats.connected ? <CheckCircle className="w-5 h-5 text-status-success-500" /> : <XCircle className="w-5 h-5 text-status-danger-500" />}
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">Redis {stats.redis_stats.connected ? 'Connected' : 'Disconnected'}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -293,8 +293,8 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Keyspace hit rate</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><CheckCircle className="w-4 h-4 text-green-500" /><span className="text-xs uppercase">Keyspace Hits</span></div>
-                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">{totalStats.hits.toLocaleString()}</p>
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"><CheckCircle className="w-4 h-4 text-status-success-500" /><span className="text-xs uppercase">Keyspace Hits</span></div>
+                      <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">{totalStats.hits.toLocaleString()}</p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Served from cache</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
@@ -323,7 +323,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                         </div>
                         <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
                           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Fragmentation Ratio</span>
-                          <span className={`font-mono font-medium ${stats.redis_stats.memory.fragmentation_ratio > 1.5 ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}`}>
+                          <span className={`font-mono font-medium ${stats.redis_stats.memory.fragmentation_ratio > 1.5 ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-status-success-600 dark:text-status-success-400'}`}>
                             {stats.redis_stats.memory.fragmentation_ratio.toFixed(2)}
                           </span>
                         </div>
@@ -347,7 +347,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                         </div>
                         <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
                           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Evicted Keys</span>
-                          <span className={`font-mono font-medium ${stats.redis_stats.eviction.evicted_keys > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}`}>
+                          <span className={`font-mono font-medium ${stats.redis_stats.eviction.evicted_keys > 0 ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-status-success-600 dark:text-status-success-400'}`}>
                             {stats.redis_stats.eviction.evicted_keys.toLocaleString()}
                           </span>
                         </div>
@@ -363,19 +363,19 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Cache Health Analysis</h3>
                     <div className="space-y-3">
                       {totalStats.hitRate >= 70 ? (
-                        <div className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                          <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
+                        <div className="flex items-start gap-3 p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
+                          <TrendingUp className="w-5 h-5 text-status-success-600 dark:text-status-success-400 mt-0.5" />
                           <div>
-                            <p className="font-medium text-green-800 dark:text-green-300">Good cache performance</p>
-                            <p className="text-sm text-green-700 dark:text-green-400">Redis is serving most requests from cache effectively.</p>
+                            <p className="font-medium text-status-success-800 dark:text-status-success-300">Good cache performance</p>
+                            <p className="text-sm text-status-success-700 dark:text-status-success-400">Redis is serving most requests from cache effectively.</p>
                           </div>
                         </div>
                       ) : totalStats.hitRate >= 40 ? (
-                        <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
-                          <TrendingDown className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5" />
+                        <div className="flex items-start gap-3 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
+                          <TrendingDown className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 mt-0.5" />
                           <div>
-                            <p className="font-medium text-amber-800 dark:text-amber-300">Moderate cache performance</p>
-                            <p className="text-sm text-amber-700 dark:text-amber-400">Consider reviewing TTL settings or cache invalidation patterns.</p>
+                            <p className="font-medium text-status-warning-800 dark:text-status-warning-300">Moderate cache performance</p>
+                            <p className="text-sm text-status-warning-700 dark:text-status-warning-400">Consider reviewing TTL settings or cache invalidation patterns.</p>
                           </div>
                         </div>
                       ) : totalStats.total > 0 ? (
@@ -437,7 +437,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                                   </div>
                                 </div>
                                 <div className="flex items-center justify-between mt-2 text-xs">
-                                  <span className="text-green-600 dark:text-green-400">{data.hits.toLocaleString()} hits</span>
+                                  <span className="text-status-success-600 dark:text-status-success-400">{data.hits.toLocaleString()} hits</span>
                                   <span className="text-status-danger-600 dark:text-status-danger-400">{data.misses.toLocaleString()} misses</span>
                                 </div>
                               </div>
@@ -515,7 +515,7 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                       </div>
                       <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg"><Zap className="w-5 h-5 text-purple-600 dark:text-purple-400" /></div>
+                          <div className="p-2 bg-category-100 dark:bg-category-900/30 rounded-lg"><Zap className="w-5 h-5 text-category-600 dark:text-category-400" /></div>
                           <div><h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Write Operations (SET)</h4><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Cache stores</p></div>
                         </div>
                         <div className="space-y-2">
@@ -529,14 +529,14 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Latency Health</h3>
                     {stats.app_metrics.latency.avg_get_seconds < 0.005 ? (
-                      <div className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                        <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
-                        <div><p className="font-medium text-green-800 dark:text-green-300">Excellent latency</p><p className="text-sm text-green-700 dark:text-green-400">Redis operations are completing in under 5ms on average.</p></div>
+                      <div className="flex items-start gap-3 p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
+                        <TrendingUp className="w-5 h-5 text-status-success-600 dark:text-status-success-400 mt-0.5" />
+                        <div><p className="font-medium text-status-success-800 dark:text-status-success-300">Excellent latency</p><p className="text-sm text-status-success-700 dark:text-status-success-400">Redis operations are completing in under 5ms on average.</p></div>
                       </div>
                     ) : stats.app_metrics.latency.avg_get_seconds < 0.05 ? (
-                      <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
-                        <TrendingDown className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5" />
-                        <div><p className="font-medium text-amber-800 dark:text-amber-300">Acceptable latency</p><p className="text-sm text-amber-700 dark:text-amber-400">Average read latency is between 5-50ms. Monitor for increases.</p></div>
+                      <div className="flex items-start gap-3 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
+                        <TrendingDown className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 mt-0.5" />
+                        <div><p className="font-medium text-status-warning-800 dark:text-status-warning-300">Acceptable latency</p><p className="text-sm text-status-warning-700 dark:text-status-warning-400">Average read latency is between 5-50ms. Monitor for increases.</p></div>
                       </div>
                     ) : (
                       <div className="flex items-start gap-3 p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg">

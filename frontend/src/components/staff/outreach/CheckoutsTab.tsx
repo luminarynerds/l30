@@ -128,7 +128,7 @@ export function CheckoutsTab({
           </div>
         ) : (
           <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
-            <CheckCircle2 className="w-12 h-12 mx-auto mb-3 opacity-50 text-green-500" />
+            <CheckCircle2 className="w-12 h-12 mx-auto mb-3 opacity-50 text-status-success-500" />
             <p>No overdue checkouts!</p>
           </div>
         )}

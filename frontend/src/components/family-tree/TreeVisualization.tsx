@@ -78,7 +78,7 @@ export function TreeVisualization({
                     onClick={() => onSelectNode(person.id)}
                     className={`border-l-4 ${genderBorder} text-left p-3 rounded-r-lg transition-all min-w-[140px] max-w-[180px] ${
                       isSelected
-                        ? 'bg-amber-50 dark:bg-amber-900/20 ring-2 ring-amber-400'
+                        ? 'bg-status-warning-50 dark:bg-status-warning-900/20 ring-2 ring-status-warning-400'
                         : 'bg-earth-50 dark:bg-earth-700/50 hover:bg-earth-100 dark:hover:bg-earth-700'
                     }`}
                   >
@@ -90,7 +90,7 @@ export function TreeVisualization({
                     </p>
                     <div className="flex gap-1 mt-1.5 flex-wrap">
                       {node.parents.length > 0 && (
-                        <span className="text-[9px] px-1 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded">
                           {node.parents.length}P
                         </span>
                       )}
@@ -105,7 +105,7 @@ export function TreeVisualization({
                         </span>
                       )}
                       {node.siblings.length > 0 && (
-                        <span className="text-[9px] px-1 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300 rounded">
                           {node.siblings.length}Sib
                         </span>
                       )}
@@ -129,10 +129,10 @@ export function TreeVisualization({
 
 export function RelationshipBadge({ type }: { type: string }) {
   const colors: Record<string, string> = {
-    parent: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
+    parent: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
     child: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light',
     spouse: 'bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300',
-    sibling: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
+    sibling: 'bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300',
     partner: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
   };
   return (

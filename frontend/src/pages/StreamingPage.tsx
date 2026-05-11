@@ -342,7 +342,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                       <span
                         className={`text-xs px-2 py-1 rounded-full font-medium ${
                           item.service_name === 'palace'
-                            ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                            ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300'
                             : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
                         }`}
                       >
@@ -661,12 +661,12 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                      service.service === 'palace' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                      service.service === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                     }`}
                   >
                     <Play
                       className={`w-6 h-6 ${
-                        service.service === 'palace' ? 'text-green-600' : 'text-blue-600'
+                        service.service === 'palace' ? 'text-status-success-600' : 'text-blue-600'
                       }`}
                     />
                   </div>
@@ -696,7 +696,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                       ? 'bg-status-danger-500'
                       : service.remaining_checkouts <= 2
                       ? 'bg-status-warning-500'
-                      : 'bg-green-500'
+                      : 'bg-status-success-500'
                   }`}
                   style={{
                     width: `${
@@ -721,19 +721,19 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">How Streaming Works</h3>
         <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-3">
           <li className="flex items-start gap-2">
-            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-status-success-600 dark:text-status-success-400" />
             You get a set number of checkouts each month — enjoy each one at your own pace
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-status-success-600 dark:text-status-success-400" />
             Your checkouts refresh on the 1st of every month
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-status-success-600 dark:text-status-success-400" />
             Checked-out content stays available for 3–21 days depending on the type
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-status-success-600 dark:text-status-success-400" />
             You can return items early to free up space, though the checkout still counts toward your monthly total
           </li>
         </ul>

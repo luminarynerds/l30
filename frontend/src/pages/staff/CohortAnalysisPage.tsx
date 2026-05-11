@@ -133,7 +133,7 @@ function buildEngagementTiers(
       range: '10+ checkouts/quarter',
       count: highCount,
       percentage: Math.round((highCount / total) * 100),
-      color: 'bg-green-500',
+      color: 'bg-status-success-500',
     },
     {
       label: 'Medium',
@@ -483,7 +483,7 @@ function CohortPanel({
           value={`${metrics.retentionRate}%`}
           icon={<Clock className="w-5 h-5" aria-hidden="true" />}
           subtext={`${metrics.churnedRate}% churned`}
-          color={metrics.retentionRate > 50 ? 'text-green-600' : 'text-status-danger-500'}
+          color={metrics.retentionRate > 50 ? 'text-status-success-600' : 'text-status-danger-500'}
         />
       </div>
 

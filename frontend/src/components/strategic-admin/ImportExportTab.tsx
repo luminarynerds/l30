@@ -26,7 +26,7 @@ export default function ImportExportTab({ plan, importJson, setImportJson, onExp
         <button
           onClick={onExport}
           disabled={!plan?.id}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-status-success-600 text-white rounded-xl hover:bg-status-success-700 disabled:opacity-50"
         >
           <Download className="h-4 w-4" /> Export Current Plan
         </button>

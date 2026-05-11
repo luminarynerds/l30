@@ -91,7 +91,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
       case 'medium':
         return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300'
       case 'low':
-        return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+        return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300'
       default:
         return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100'
     }
@@ -139,11 +139,11 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
           </p>
         </div>
 
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
-          <p className="text-xs font-medium text-green-600 dark:text-green-400 uppercase">
+        <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4">
+          <p className="text-xs font-medium text-status-success-600 dark:text-status-success-400 uppercase">
             Avg Success
           </p>
-          <p className="text-2xl font-bold text-green-900 dark:text-green-100 mt-1">
+          <p className="text-2xl font-bold text-status-success-900 dark:text-status-success-100 mt-1">
             {stats.avgSuccess}/5
           </p>
         </div>

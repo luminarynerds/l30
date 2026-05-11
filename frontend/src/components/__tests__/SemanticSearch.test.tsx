@@ -30,7 +30,7 @@ vi.mock('@/api/domains/catalog/semantic-search-api', () => ({
   findSimilarItems: vi.fn(),
   getConfidenceColor: vi.fn((c: string) => {
     const colors: Record<string, string> = {
-      high: 'text-green-700 dark:text-green-300 bg-green-100 dark:bg-green-900/30',
+      high: 'text-status-success-700 dark:text-status-success-300 bg-status-success-100 dark:bg-status-success-900/30',
       medium: 'text-status-warning-700 dark:text-status-warning-300 bg-status-warning-100 dark:bg-status-warning-900/30',
       low: 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700',
     }
@@ -52,7 +52,7 @@ vi.mock('@/api/domains/catalog/semantic-search-api', () => ({
     }
     return labels[m] || m
   }),
-  getSimilarityColor: vi.fn(() => 'text-green-600'),
+  getSimilarityColor: vi.fn(() => 'text-status-success-600'),
 }))
 
 // Import after mocking

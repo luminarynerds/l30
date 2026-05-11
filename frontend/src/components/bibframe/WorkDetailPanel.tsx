@@ -69,7 +69,7 @@ export function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): Reac
 
         {error && (
           <div className="px-5 py-10 text-center space-y-3">
-            <AlertTriangle className="w-10 h-10 mx-auto text-amber-500" aria-hidden="true" />
+            <AlertTriangle className="w-10 h-10 mx-auto text-status-warning-500" aria-hidden="true" />
             <p className="text-lsc-dark/80 dark:text-lsc-cream/80">Could not load work details. Please try again.</p>
           </div>
         )}

@@ -59,7 +59,7 @@ export function ResultsTab({
                     <td className="px-3 py-2">
                       <div className="flex flex-wrap gap-1">
                         {result.is_registered ? (
-                          <span className="px-1.5 py-0.5 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">Registered</span>
+                          <span className="px-1.5 py-0.5 text-xs bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded">Registered</span>
                         ) : (
                           <span className="px-1.5 py-0.5 text-xs bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">Unknown</span>
                         )}
@@ -118,7 +118,7 @@ export function ResultsTab({
           </div>
           <div className="grid md:grid-cols-2 gap-2">
             {createdTags.slice(0, 20).map((tag, idx) => (
-              <div key={idx} className="flex items-center justify-between p-2 bg-green-50 dark:bg-green-900/20 rounded-lg">
+              <div key={idx} className="flex items-center justify-between p-2 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
                 <span className="font-mono text-xs text-lsc-dark dark:text-lsc-cream">{tag.tag_id.substring(0, 16)}...</span>
                 <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{tag.item_barcode}</span>
               </div>

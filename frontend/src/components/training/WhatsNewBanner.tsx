@@ -72,8 +72,8 @@ const typeLabels: Record<AnnouncementType, string> = {
 };
 
 const typeColors: Record<AnnouncementType, string> = {
-  new_course: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  new_feature: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+  new_course: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
+  new_feature: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300',
   content_update: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   tip: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   announcement: 'bg-lsc-rose/10 text-lsc-rose',

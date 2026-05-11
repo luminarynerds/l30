@@ -33,7 +33,7 @@ const guides: Guide[] = [
     description: 'Apply online or in person — it\'s free and gives you access to everything the library offers.',
     href: '/guides/library-card',
     icon: <CreditCard className="w-6 h-6" />,
-    color: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400',
+    color: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400',
   },
   {
     title: 'Placing a Hold',
@@ -61,7 +61,7 @@ const guides: Guide[] = [
     description: 'Step-by-step instructions for creating a free Gmail, Outlook, or Yahoo email account.',
     href: '/guides/email-account',
     icon: <Mail className="w-6 h-6" />,
-    color: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400',
+    color: 'bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400',
   },
   {
     title: 'Email on Your Phone',
@@ -75,7 +75,7 @@ const guides: Guide[] = [
     description: 'Can\'t connect to WiFi? This guide walks you through common fixes step by step.',
     href: '/guides/wifi-troubleshooting',
     icon: <Wifi className="w-6 h-6" />,
-    color: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400',
+    color: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400',
   },
   {
     title: 'Reset Your Password',

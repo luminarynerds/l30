@@ -131,7 +131,7 @@ export function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, o
               Link People to Document
             </h3>
             <button onClick={() => setShowLinkPerson(!showLinkPerson)}
-              className="flex items-center gap-1.5 text-sm text-amber-600 hover:text-amber-700 dark:text-amber-300 font-medium">
+              className="flex items-center gap-1.5 text-sm text-status-warning-600 hover:text-status-warning-700 dark:text-status-warning-300 font-medium">
               <Plus className="w-3.5 h-3.5" />
               Link Person
             </button>
@@ -156,7 +156,7 @@ export function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, o
               </div>
               <div className="flex gap-2">
                 <button onClick={handleLinkPerson} disabled={!selectedPersonId || linking}
-                  className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm disabled:opacity-50 font-medium">
+                  className="px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 text-sm disabled:opacity-50 font-medium">
                   {linking ? 'Linking...' : 'Link Person'}
                 </button>
                 <button onClick={() => setShowLinkPerson(false)}

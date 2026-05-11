@@ -22,9 +22,9 @@ interface ExternalResourceProps {
 }
 
 const DIFFICULTY_COLORS = {
-  beginner: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
+  beginner: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300',
   intermediate: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
-  advanced: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+  advanced: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
 };
 
 const RESOURCE_TYPE_ICONS = {
@@ -40,7 +40,7 @@ const TOPIC_COLORS: Record<string, string> = {
   Ethics: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300', // WCAG AA: 5.14:1
   'Data Management': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300', // WCAG AA: 5.11:1
   Governance: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light', // WCAG AA: 6.66:1
-  Leadership: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300', // WCAG AA: 4.51:1
+  Leadership: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300', // WCAG AA: 4.51:1
   'Data Visualization': 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300', // WCAG AA: 5.30:1
   Privacy: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300', // WCAG AA: 4.76:1
   Application: 'bg-lime-100 text-lime-800 dark:bg-lime-900/30 dark:text-lime-300', // WCAG AA: 7.52:1

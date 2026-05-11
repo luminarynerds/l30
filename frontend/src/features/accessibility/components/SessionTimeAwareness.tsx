@@ -199,7 +199,7 @@ export function SessionTimeAwareness({
         aria-expanded={showSessionInfo}
       >
         <Clock
-          className={`w-5 h-5 ${session.isOnBreak ? 'text-green-500' : 'text-amber-500'}`}
+          className={`w-5 h-5 ${session.isOnBreak ? 'text-status-success-500' : 'text-status-warning-500'}`}
           aria-hidden="true"
         />
       </button>
@@ -242,7 +242,7 @@ export function SessionTimeAwareness({
           {!session.isOnBreak ? (
             <button
               onClick={startBreak}
-              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors"
+              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded-lg hover:bg-status-success-200 dark:hover:bg-status-success-900/50 transition-colors"
             >
               <Pause className="w-4 h-4" aria-hidden="true" />
               Take a break now
@@ -250,7 +250,7 @@ export function SessionTimeAwareness({
           ) : (
             <button
               onClick={endBreak}
-              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors"
+              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded-lg hover:bg-status-warning-200 dark:hover:bg-status-warning-900/50 transition-colors"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               Resume session
@@ -279,7 +279,7 @@ export function SessionTimeAwareness({
           <div className="flex gap-2">
             <button
               onClick={startBreak}
-              className="px-3 py-1 bg-green-600 text-white rounded-full text-sm hover:bg-green-700 transition-colors"
+              className="px-3 py-1 bg-status-success-600 text-white rounded-full text-sm hover:bg-status-success-700 transition-colors"
             >
               Break
             </button>
@@ -303,19 +303,19 @@ export function SessionTimeAwareness({
           aria-label={t('aria.accessibility.breakTime')}
         >
           <div className="text-center max-w-md p-8">
-            <div className="w-20 h-20 mx-auto mb-6 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center">
-              <Coffee className="w-10 h-10 text-green-600 dark:text-green-400" aria-hidden="true" />
+            <div className="w-20 h-20 mx-auto mb-6 bg-status-success-100 dark:bg-status-success-900/50 rounded-full flex items-center justify-center">
+              <Coffee className="w-10 h-10 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
             </div>
-            <h2 className="font-serif text-2xl font-semibold text-green-800 dark:text-green-200 mb-2">
+            <h2 className="font-serif text-2xl font-semibold text-status-success-800 dark:text-status-success-200 mb-2">
               Enjoying your break
             </h2>
-            <p className="text-green-600 dark:text-green-400 mb-2">{suggestedActivity}</p>
-            <p className="text-sm text-green-500 dark:text-green-500 mb-6">
+            <p className="text-status-success-600 dark:text-status-success-400 mb-2">{suggestedActivity}</p>
+            <p className="text-sm text-status-success-500 dark:text-status-success-500 mb-6">
               Break started {formatTime(now - (session.breakStartTime || now))} ago
             </p>
             <button
               onClick={endBreak}
-              className="px-6 py-3 bg-green-600 text-white rounded-full text-lg font-medium hover:bg-green-700 transition-colors shadow-lg"
+              className="px-6 py-3 bg-status-success-600 text-white rounded-full text-lg font-medium hover:bg-status-success-700 transition-colors shadow-lg"
             >
               Ready to continue
             </button>

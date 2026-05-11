@@ -53,7 +53,7 @@ export function PreferencesTab({
               const enrollment = enrollments.find((en) => en.id === id);
               if (enrollment) onSelectEnrollment(enrollment);
             }}
-            className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
           >
             <option value="">-- Select patron --</option>
             {enrollments.filter((en) => en.status === 'active').map((en) => (
@@ -71,7 +71,7 @@ export function PreferencesTab({
               {!editingContactInfo ? (
                 <button
                   onClick={onEditContactInfo}
-                  className="text-sm text-amber-600 hover:text-amber-800 dark:text-amber-300"
+                  className="text-sm text-status-warning-600 hover:text-status-warning-800 dark:text-status-warning-300"
                 >
                   Edit
                 </button>
@@ -79,7 +79,7 @@ export function PreferencesTab({
                 <div className="flex gap-2">
                   <button
                     onClick={onSaveContactInfo}
-                    className="text-sm text-green-600 hover:text-green-800 dark:text-green-300 font-medium"
+                    className="text-sm text-status-success-600 hover:text-status-success-800 dark:text-status-success-300 font-medium"
                   >
                     Save
                   </button>
@@ -100,7 +100,7 @@ export function PreferencesTab({
                     type="tel"
                     value={editPhone}
                     onChange={(e) => onEditPhoneChange(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-status-warning-500"
                   />
                 ) : (
                   <p className="text-lsc-dark dark:text-lsc-cream">{selectedEnrollment.contact_phone || '—'}</p>
@@ -113,7 +113,7 @@ export function PreferencesTab({
                     value={editInstructions}
                     onChange={(e) => onEditInstructionsChange(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-status-warning-500"
                     placeholder={t('placeholder.homeDeliveryManagement.egLeaveAtBack')}
                   />
                 ) : (
@@ -138,7 +138,7 @@ export function PreferencesTab({
             <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Reading Preferences</h4>
             {prefsLoading ? (
               <div className="flex items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 motion-safe:animate-spin text-amber-600" />
+                <Loader2 className="w-5 h-5 motion-safe:animate-spin text-status-warning-600" />
               </div>
             ) : readingPrefs ? (
               <div className="space-y-3 text-sm">
@@ -147,7 +147,7 @@ export function PreferencesTab({
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Preferred Genres</p>
                     <div className="flex flex-wrap gap-1">
                       {readingPrefs.preferred_genres.map((g) => (
-                        <span key={g} className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 rounded text-xs">{g}</span>
+                        <span key={g} className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 rounded text-xs">{g}</span>
                       ))}
                     </div>
                   </div>
@@ -196,7 +196,7 @@ export function PreferencesTab({
                       <div key={i} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <span className="font-medium">{s.series_name}</span>
                         {s.last_read_book && <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> — last read: {s.last_read_book}</span>}
-                        {s.next_book && <span className="text-green-700 dark:text-green-300"> → next: {s.next_book}</span>}
+                        {s.next_book && <span className="text-status-success-700 dark:text-status-success-300"> → next: {s.next_book}</span>}
                       </div>
                     ))}
                   </div>

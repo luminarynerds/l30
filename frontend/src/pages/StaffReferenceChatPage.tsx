@@ -158,7 +158,7 @@ export default function StaffReferenceChatPage() {
                           {session.agent_name}
                         </span>
                         {session.has_staff_reply && (
-                          <CheckCircle className="h-3.5 w-3.5 text-green-500 shrink-0" />
+                          <CheckCircle className="h-3.5 w-3.5 text-status-success-500 shrink-0" />
                         )}
                       </div>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={session.last_message}>
@@ -233,14 +233,14 @@ export default function StaffReferenceChatPage() {
                             <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mr-2">
                               {new Date(msg.created_at).toLocaleString()}
                             </span>
-                            <span className={`text-xs font-medium ${msg.is_staff_reply ? "text-green-600 dark:text-green-400" : "text-lsc-rose"}`}>
+                            <span className={`text-xs font-medium ${msg.is_staff_reply ? "text-status-success-600 dark:text-status-success-400" : "text-lsc-rose"}`}>
                               {msg.is_staff_reply ? "Staff" : msg.agent_name}
                             </span>
-                            {msg.is_staff_reply && <CheckCircle className="h-3 w-3 text-green-500" />}
+                            {msg.is_staff_reply && <CheckCircle className="h-3 w-3 text-status-success-500" />}
                           </div>
                           <div className={`px-4 py-2 rounded-lg rounded-br-none ${
                             msg.is_staff_reply
-                              ? "bg-green-50 dark:bg-green-900/20 text-lsc-dark dark:text-lsc-cream"
+                              ? "bg-status-success-50 dark:bg-status-success-900/20 text-lsc-dark dark:text-lsc-cream"
                               : "bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-dark dark:text-lsc-cream"
                           }`}>
                             {msg.agent_response}

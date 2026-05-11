@@ -76,7 +76,7 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
         <button
           onClick={handleAnalyze}
           disabled={analyzing}
-          className="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 text-sm disabled:opacity-50"
         >
           {analyzing ? <Loader className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
           {analyzing ? 'Analyzing...' : 'Find Matches'}
@@ -99,8 +99,8 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${
-                    link.similarity_score >= 0.8 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
-                    link.similarity_score >= 0.6 ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' :
+                    link.similarity_score >= 0.8 ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300' :
+                    link.similarity_score >= 0.6 ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300' :
                     'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'
                   }`}>
                     {Math.round(link.similarity_score * 100)}%
@@ -121,7 +121,7 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
                 {link.status === 'suggested' && (
                   <div className="flex gap-2">
                     <button onClick={() => handleReview(link.id, 'confirmed')}
-                      className="p-1.5 text-green-600 hover:bg-green-50 dark:bg-green-900/20 rounded" title="Confirm">
+                      className="p-1.5 text-status-success-600 hover:bg-status-success-50 dark:bg-status-success-900/20 rounded" title="Confirm">
                       <Check className="w-4 h-4" />
                     </button>
                     <button onClick={() => handleReview(link.id, 'rejected')}
@@ -132,7 +132,7 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
                 )}
                 {link.status !== 'suggested' && (
                   <span className={`text-xs px-2 py-0.5 rounded-full ${
-                    link.status === 'confirmed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-status-danger-100 text-status-danger-700'
+                    link.status === 'confirmed' ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300' : 'bg-status-danger-100 text-status-danger-700'
                   }`}>
                     {link.status}
                   </span>

@@ -24,7 +24,7 @@ export function DegradedLinksView({ degradedLinks, onViewHistory, getStatusIcon 
       </div>
       {degradedLinks.length === 0 ? (
         <div className="p-8 text-center">
-          <Zap className="w-12 h-12 mx-auto text-green-500 mb-4" />
+          <Zap className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLinkHealth.allLinksRespondingQuickly')}</p>
         </div>
       ) : (
@@ -49,10 +49,10 @@ export function DegradedLinksView({ degradedLinks, onViewHistory, getStatusIcon 
                     <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
                       {getSourceLabel(link.source)}
                     </span>
-                    <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded">
+                    <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400 rounded">
                       Avg: {formatResponseTime(link.avg_response_time_ms)}
                     </span>
-                    <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded">
+                    <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400 rounded">
                       Last: {formatResponseTime(link.last_response_time_ms)}
                     </span>
                     <span>

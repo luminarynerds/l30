@@ -50,7 +50,7 @@ interface Props {
   volunteerRecognition: VolunteerRecognition | undefined
 }
 
-const RANK_COLORS = ['bg-status-warning-500', 'bg-earth-400', 'bg-amber-700', 'bg-lsc-rose']
+const RANK_COLORS = ['bg-status-warning-500', 'bg-earth-400', 'bg-status-warning-700', 'bg-lsc-rose']
 
 export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volunteerRecognition }: Props) {
   const { t } = useTranslation()
@@ -116,7 +116,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
               <div className="space-y-2">
                 {volunteerRecognition.recent_milestones.slice(0, 5).map((milestone) => (
                   <div key={`${milestone.volunteer_id}-${milestone.milestone}`} className="flex items-center gap-2 text-sm">
-                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
+                    <CheckCircle className="w-4 h-4 text-status-success-500 flex-shrink-0" />
                     <span className="font-medium text-lsc-dark dark:text-lsc-cream">{milestone.volunteer_name}</span>
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{milestone.milestone}</span>
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">({milestone.total_hours}h)</span>
@@ -157,7 +157,7 @@ export function VolunteersTab({ volunteerReports, volunteerReportsLoading, volun
                     <td className="px-4 py-3">
                       <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
                         v.volunteer_status === 'active'
-                          ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                          ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
                           : 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300'
                       }`}>
                         {v.volunteer_status}

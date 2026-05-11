@@ -135,7 +135,7 @@ export function CostEntriesTab({
         </label>
         <button
           onClick={() => setShowCreateForm(true)}
-          className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-medium rounded-lg flex items-center gap-2"
+          className="px-4 py-2 bg-status-warning-600 hover:bg-status-warning-700 text-white font-medium rounded-lg flex items-center gap-2"
         >
           <Plus className="h-4 w-4" />
           Add Entry
@@ -144,7 +144,7 @@ export function CostEntriesTab({
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
+          <RefreshCw className="h-8 w-8 text-status-warning-600 motion-safe:animate-spin" />
         </div>
       ) : (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
@@ -195,7 +195,7 @@ export function CostEntriesTab({
                     <td className="px-4 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
                       {formatCostRange(cost.acquisition_cost_low, cost.acquisition_cost_high)}
                     </td>
-                    <td className="px-4 py-4 text-sm font-medium text-amber-600 dark:text-amber-400">
+                    <td className="px-4 py-4 text-sm font-medium text-status-warning-600 dark:text-status-warning-400">
                       ${totalCost.low.toFixed(2)} - ${totalCost.high.toFixed(2)}
                     </td>
                     <td className="px-4 py-4">
@@ -205,7 +205,7 @@ export function CostEntriesTab({
                         }
                         className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded ${
                           cost.is_active
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                            ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
                             : 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300'
                         }`}
                       >

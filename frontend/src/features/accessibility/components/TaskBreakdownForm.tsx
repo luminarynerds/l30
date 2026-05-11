@@ -297,7 +297,7 @@ export function TaskBreakdownForm({
                   'flex items-center justify-center w-10 h-10 rounded-full font-medium text-sm transition-all',
                   'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
                   isCurrent && 'bg-lsc-rose text-white ring-4 ring-lsc-rose/20',
-                  !isCurrent && isCompleted && 'bg-green-500 text-white',
+                  !isCurrent && isCompleted && 'bg-status-success-500 text-white',
                   !isCurrent && !isCompleted && 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
                   isClickable && 'cursor-pointer hover:scale-110',
                   !isClickable && 'cursor-not-allowed'

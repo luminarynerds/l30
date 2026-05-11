@@ -61,7 +61,7 @@ function StepItem({
           className={clsx(
             'w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center font-bold text-base motion-safe:transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose',
             isCompleted
-              ? 'bg-green-500 text-white shadow-md'
+              ? 'bg-status-success-500 text-white shadow-md'
               : isActive
                 ? 'bg-lsc-rose text-white shadow-lg scale-110'
                 : 'bg-lsc-cream dark:bg-lsc-brown border-2 border-lsc-border dark:border-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10'
@@ -227,8 +227,8 @@ export function StepByStepGuide({
 
       {/* Completion message */}
       {!hideCompletion && localMarkedComplete.length === steps.length && steps.length > 0 && (
-        <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 border-2 border-green-300 dark:border-green-700 rounded-lg">
-          <p className="flex items-center gap-2 text-sm font-semibold text-green-700 dark:text-green-400">
+        <div className="mt-6 p-4 bg-status-success-50 dark:bg-status-success-900/20 border-2 border-status-success-300 dark:border-status-success-700 rounded-lg">
+          <p className="flex items-center gap-2 text-sm font-semibold text-status-success-700 dark:text-status-success-400">
             <Check className="w-5 h-5" aria-hidden="true" />
             All steps completed! Great job!
           </p>

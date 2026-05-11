@@ -103,17 +103,17 @@ const TYPE_LABELS: Record<string, string> = {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+  available: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
   in_use: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-  maintenance: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
+  maintenance: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   offline: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-  reserved: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
+  reserved: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
 }
 
 const RESERVATION_STATUS_COLORS: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
+  pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   confirmed: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-  in_session: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+  in_session: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
   completed: 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300',
   cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   no_show: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
@@ -296,7 +296,7 @@ export default function StaffComputersPage() {
               <Icon className="w-4 h-4" />
               {label}
               {key === 'floor' && summary && summary.pending_extensions > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 text-xs bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
+                <span className="ml-1 px-1.5 py-0.5 text-xs bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400 rounded-full">
                   {summary.pending_extensions}
                 </span>
               )}
@@ -316,7 +316,7 @@ export default function StaffComputersPage() {
                 {floor.map(comp => (
                   <div key={comp.id} className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border ${
                     comp.pending_extension
-                      ? 'border-amber-400 dark:border-amber-600'
+                      ? 'border-status-warning-400 dark:border-status-warning-600'
                       : comp.active_session && comp.active_session.minutes_remaining <= 5
                         ? 'border-status-danger-300 dark:border-status-danger-700'
                         : 'border-lsc-border dark:border-earth-700'
@@ -358,7 +358,7 @@ export default function StaffComputersPage() {
                             {comp.active_session.patron_name || 'Unknown patron'}
                           </span>
                           {comp.active_session.is_guest && (
-                            <span className="text-xs px-1.5 py-0.5 bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 rounded">Guest</span>
+                            <span className="text-xs px-1.5 py-0.5 bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-400 rounded">Guest</span>
                           )}
                         </div>
                         <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
@@ -378,19 +378,19 @@ export default function StaffComputersPage() {
                         </div>
                       </div>
                     ) : comp.status === 'available' ? (
-                      <div className="text-sm text-green-600 dark:text-green-400 mb-3">Ready for use</div>
+                      <div className="text-sm text-status-success-600 dark:text-status-success-400 mb-3">Ready for use</div>
                     ) : null}
 
                     {/* Pending extension request */}
                     {comp.pending_extension && (
-                      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-2 mb-3">
+                      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700 rounded-lg p-2 mb-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-amber-800 dark:text-amber-300">
+                          <span className="text-xs text-status-warning-800 dark:text-status-warning-300">
                             Extension request: +{comp.pending_extension.extension_minutes}m
                           </span>
                           <button
                             onClick={() => handleApproveExtension(comp.pending_extension!.id)}
-                            className="text-xs px-2 py-1 bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400 rounded"
+                            className="text-xs px-2 py-1 bg-status-success-100 text-status-success-800 hover:bg-status-success-200 dark:bg-status-success-900/30 dark:text-status-success-400 rounded"
                           >
                             <CheckCircle className="w-3 h-3 inline mr-1" />Approve
                           </button>
@@ -410,13 +410,13 @@ export default function StaffComputersPage() {
                       )}
                       {comp.status !== 'available' && !comp.active_session && (
                         <button onClick={() => handleToggleStatus(comp.id, 'available')}
-                          className="text-xs px-2 py-1 rounded bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400">
+                          className="text-xs px-2 py-1 rounded bg-status-success-100 text-status-success-800 hover:bg-status-success-200 dark:bg-status-success-900/30 dark:text-status-success-400">
                           Available
                         </button>
                       )}
                       {comp.status !== 'maintenance' && !comp.active_session && (
                         <button onClick={() => handleToggleStatus(comp.id, 'maintenance')}
-                          className="text-xs px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-400">
+                          className="text-xs px-2 py-1 rounded bg-status-warning-100 text-status-warning-800 hover:bg-status-warning-200 dark:bg-status-warning-900/30 dark:text-status-warning-400">
                           Maintenance
                         </button>
                       )}
@@ -482,7 +482,7 @@ export default function StaffComputersPage() {
                             <td className="px-4 py-3">
                               <div className="text-lsc-dark dark:text-lsc-cream">{res.patron_name || 'Unknown'}</div>
                               {res.is_guest_pass && (
-                                <span className="text-xs px-1.5 py-0.5 bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 rounded">Guest</span>
+                                <span className="text-xs px-1.5 py-0.5 bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-400 rounded">Guest</span>
                               )}
                             </td>
                             <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{res.computer_name}</td>
@@ -534,7 +534,7 @@ export default function StaffComputersPage() {
                       <div key={pass_.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                         <div className="flex justify-between items-start mb-2">
                           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{pass_.guest_name}</h3>
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${pass_.is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400'}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${pass_.is_active ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400' : 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400'}`}>
                             {pass_.is_active ? 'Active' : 'Expired'}
                           </span>
                         </div>
@@ -572,13 +572,13 @@ export default function StaffComputersPage() {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {[
                       { label: 'Total Reservations', value: stats.total_reservations, color: 'text-lsc-dark dark:text-lsc-cream' },
-                      { label: 'Completed Sessions', value: stats.total_completed_sessions, color: 'text-green-700 dark:text-green-400' },
+                      { label: 'Completed Sessions', value: stats.total_completed_sessions, color: 'text-status-success-700 dark:text-status-success-400' },
                       { label: 'No-Shows', value: stats.no_show_count, color: 'text-status-danger-700 dark:text-status-danger-400' },
-                      { label: 'Cancelled', value: stats.cancelled_reservations, color: 'text-amber-700 dark:text-amber-400' },
+                      { label: 'Cancelled', value: stats.cancelled_reservations, color: 'text-status-warning-700 dark:text-status-warning-400' },
                       { label: 'Avg Session', value: `${stats.average_session_minutes}m`, color: 'text-blue-700 dark:text-blue-400' },
                       { label: 'Total Time Used', value: formatMinutes(stats.total_minutes_used), color: 'text-lsc-dark dark:text-lsc-cream' },
                       { label: 'Cardholder Sessions', value: stats.cardholders_sessions, color: 'text-lsc-dark dark:text-lsc-cream' },
-                      { label: 'Guest Sessions', value: stats.guest_sessions, color: 'text-purple-700 dark:text-purple-400' },
+                      { label: 'Guest Sessions', value: stats.guest_sessions, color: 'text-category-700 dark:text-category-400' },
                     ].map(stat => (
                       <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{stat.label}</p>

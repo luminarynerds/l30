@@ -24,7 +24,7 @@ const aiTools: AITool[] = [
     description: 'Get help brainstorming, editing, drafting cover letters, or getting unstuck. Runs entirely on library computers.',
     icon: PenTool,
     status: 'in-library',
-    iconColor: 'text-green-600 dark:text-green-400',
+    iconColor: 'text-status-success-600 dark:text-status-success-400',
   },
   {
     name: 'What Should I Read Next?',
@@ -42,7 +42,7 @@ const aiTools: AITool[] = [
     description: 'Augmented reality walking tours of our town. Point your device at buildings and landmarks to see how they looked in the past.',
     icon: MapPin,
     status: 'available',
-    iconColor: 'text-purple-500 dark:text-purple-400',
+    iconColor: 'text-category-500 dark:text-category-400',
   },
   {
     name: 'AI Podcasting Assistant',

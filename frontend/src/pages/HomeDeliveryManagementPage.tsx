@@ -301,7 +301,7 @@ export default function HomeDeliveryManagementPage() {
       case 'approved':
       case 'delivered':
       case 'completed':
-        return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300';
+        return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300';
       case 'pending':
       case 'pending_approval':
       case 'scheduled':
@@ -319,7 +319,7 @@ export default function HomeDeliveryManagementPage() {
       case 'in_progress':
         return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light';
       case 'out_for_delivery':
-        return 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300';
+        return 'bg-category-100 dark:bg-category-900/30 text-category-800 dark:text-category-300';
       default:
         return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100';
     }
@@ -328,7 +328,7 @@ export default function HomeDeliveryManagementPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin motion-reduce:animate-none text-amber-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin motion-reduce:animate-none text-status-warning-600" />
       </div>
     );
   }
@@ -340,7 +340,7 @@ export default function HomeDeliveryManagementPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="py-6">
               <div className="flex items-center gap-3">
-                <Home className="w-8 h-8 text-amber-600" />
+                <Home className="w-8 h-8 text-status-warning-600" />
                 <div></div>
               </div>
             </div>
@@ -351,7 +351,7 @@ export default function HomeDeliveryManagementPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border-b-2 border-amber-600'
+                      ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 border-b-2 border-status-warning-600'
                       : 'text-earth-600 hover:text-lsc-dark dark:text-lsc-cream dark:hover:text-earth-100 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                   }`}
                 >
@@ -382,7 +382,7 @@ export default function HomeDeliveryManagementPage() {
                 <BarChart3 className="w-12 h-12 text-earth-600 mx-auto mb-4" />
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Dashboard Unavailable</h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Summary data could not be loaded. Other tabs are still available.</p>
-                <button onClick={loadData} className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700">
+                <button onClick={loadData} className="px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700">
                   Retry
                 </button>
               </div>
@@ -466,7 +466,7 @@ export default function HomeDeliveryManagementPage() {
               </p>
               <Link
                 to="/staff/home-delivery/reports"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700"
               >
                 <BarChart3 className="w-4 h-4" />
                 Open Full Reports Dashboard

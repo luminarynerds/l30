@@ -250,7 +250,7 @@ export default function SelectionListPage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
       pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-      approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      approved: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
       ordered: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       rejected: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     }
@@ -287,7 +287,7 @@ export default function SelectionListPage(): React.ReactElement {
             {selectedItems.length > 0 && (
               <button
                 onClick={() => setShowConvertModal(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-status-success-600 text-white hover:bg-status-success-700"
               >
                 <ShoppingCart className="w-4 h-4" />
                 Convert to PO ({selectedItems.length})
@@ -744,7 +744,7 @@ export default function SelectionListPage(): React.ReactElement {
                 <button
                   onClick={handleConvert}
                   disabled={convertMutation.isPending || !selectedVendor || !selectedFund}
-                  className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-status-success-600 text-white hover:bg-status-success-700 disabled:opacity-50"
                 >
                   {convertMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create PO'}
                 </button>

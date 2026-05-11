@@ -168,7 +168,7 @@ export function RequestsPanel({ token }: { token: string | null }) {
                           </span>
                         )}
                         {onList && (
-                          <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
+                          <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300">
                             On list
                           </span>
                         )}

@@ -123,8 +123,8 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
       {/* Family account reassurance for parents */}
       {isParent && (
-        <div className="p-4 bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-lg">
-          <p className="text-sm text-green-800 dark:text-green-200">
+        <div className="p-4 bg-status-success-50 dark:bg-status-success-900/10 border border-status-success-200 dark:border-status-success-800 rounded-lg">
+          <p className="text-sm text-status-success-800 dark:text-status-success-200">
             <span className="font-medium">{t('components.account.familyOverview.yourChildrenSAccountsAre')}</span>{' '}
             As a parent, you can view their checkouts, holds, and fines all from here.
             Children's reading history is protected and never shared outside your family.
@@ -234,11 +234,11 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
               ${householdData.total_fines_amount.toFixed(2)}
             </p>
             {householdData.total_fines_amount > 0 ? (
-              <p className="text-xs text-amber-700 dark:text-amber-400 mt-2">
+              <p className="text-xs text-status-warning-700 dark:text-status-warning-400 mt-2">
                 Combined family balance - pay at any branch or online
               </p>
             ) : (
-              <p className="text-xs text-green-600 dark:text-green-400 mt-2">
+              <p className="text-xs text-status-success-600 dark:text-status-success-400 mt-2">
                 No fines across the family!
               </p>
             )}

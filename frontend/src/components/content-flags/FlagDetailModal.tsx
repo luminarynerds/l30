@@ -146,8 +146,8 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">AI Confidence Score</span>
               <span className={`text-sm font-bold ${
                 flag.confidence_score >= 90 ? "text-status-danger-600 dark:text-status-danger-400" :
-                flag.confidence_score >= 70 ? "text-amber-600 dark:text-amber-400" :
-                "text-green-600 dark:text-green-400"
+                flag.confidence_score >= 70 ? "text-status-warning-600 dark:text-status-warning-400" :
+                "text-status-success-600 dark:text-status-success-400"
               }`}>
                 {flag.confidence_score}%
               </span>
@@ -156,8 +156,8 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
               <div
                 className={`h-full rounded-full transition-all ${
                   flag.confidence_score >= 90 ? "bg-status-danger-500" :
-                  flag.confidence_score >= 70 ? "bg-amber-500" :
-                  "bg-green-500"
+                  flag.confidence_score >= 70 ? "bg-status-warning-500" :
+                  "bg-status-success-500"
                 }`}
                 style={{ width: `${flag.confidence_score}%` }}
               />
@@ -265,7 +265,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                   type="button"
                   onClick={() => handleModerationAction("approve")}
                   disabled={isActionSubmitting}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-green-500 text-white text-sm font-medium hover:bg-green-600 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-status-success-500 text-white text-sm font-medium hover:bg-status-success-600 disabled:opacity-50"
                 >
                   <CheckCircle className="w-4 h-4" />
                   Approve
@@ -325,12 +325,12 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
                     onClick={() => { setResolution("resolved"); setIsCorrectFlag(true); }}
                     className={`p-3 rounded-xl border-2 transition-colors text-left ${
                       resolution === "resolved"
-                        ? "border-green-500 bg-green-50 dark:bg-green-900/20"
+                        ? "border-status-success-500 bg-status-success-50 dark:bg-status-success-900/20"
                         : "border-lsc-border dark:border-earth-700 hover:border-lsc-rose"
                     }`}
                   >
-                    <CheckCircle className={`w-5 h-5 mb-1 ${resolution === "resolved" ? "text-green-600 dark:text-green-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
-                    <p className={`text-sm font-medium ${resolution === "resolved" ? "text-green-700 dark:text-green-300" : "text-lsc-dark dark:text-lsc-cream"}`}>Resolved</p>
+                    <CheckCircle className={`w-5 h-5 mb-1 ${resolution === "resolved" ? "text-status-success-600 dark:text-status-success-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "resolved" ? "text-status-success-700 dark:text-status-success-300" : "text-lsc-dark dark:text-lsc-cream"}`}>Resolved</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Flag was correct</p>
                   </button>
                   <button

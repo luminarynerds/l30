@@ -53,7 +53,7 @@ export function OverviewView({
             <button
               onClick={() => onBulkCheck("lesson")}
               disabled={isRunningCheck}
-              className="flex items-center gap-2 px-4 py-2 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded-lg hover:bg-purple-200 dark:hover:bg-purple-900/50 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400 rounded-lg hover:bg-category-200 dark:hover:bg-category-900/50 transition-colors disabled:opacity-50"
             >
               <Play className="w-4 h-4" />
               Check Lesson Resources
@@ -61,7 +61,7 @@ export function OverviewView({
             <button
               onClick={() => onBulkCheck("platforms")}
               disabled={isRunningCheck}
-              className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400 rounded-lg hover:bg-status-success-200 dark:hover:bg-status-success-900/50 transition-colors disabled:opacity-50"
             >
               <Server className="w-4 h-4" />
               Check Digital Platforms
@@ -111,7 +111,7 @@ export function OverviewView({
         </div>
         {brokenLinks.length === 0 ? (
           <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
-            <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-2" />
+            <CheckCircle className="w-12 h-12 mx-auto text-status-success-500 mb-2" />
             <p>{t('admin.adminLinkHealth.noBrokenLinksDetected')}</p>
           </div>
         ) : (
@@ -151,7 +151,7 @@ export function OverviewView({
         </div>
         {alerts.length === 0 ? (
           <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
-            <Bell className="w-12 h-12 mx-auto text-green-500 mb-2" />
+            <Bell className="w-12 h-12 mx-auto text-status-success-500 mb-2" />
             <p>No open alerts</p>
           </div>
         ) : (

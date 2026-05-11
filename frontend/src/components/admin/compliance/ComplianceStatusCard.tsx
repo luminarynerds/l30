@@ -62,7 +62,7 @@ export function ComplianceStatusCard({
               className={`text-xs font-medium ${
                 item.urgent
                   ? 'text-status-danger-600 dark:text-status-danger-400'
-                  : 'text-amber-600 dark:text-amber-400'
+                  : 'text-status-warning-600 dark:text-status-warning-400'
               }`}
             >
               {item.label}

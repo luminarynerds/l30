@@ -402,14 +402,14 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   <button
                     onClick={handleISBNLookup}
                     disabled={isLookingUp || !quickAddForm.isbn.trim()}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
+                    className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 disabled:opacity-50 flex items-center gap-2"
                   >
                     {isLookingUp ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
                     Lookup ISBN
                   </button>
                 </div>
                 {isbnLookupResult?.found && (
-                  <div className="flex gap-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg text-sm">
+                  <div className="flex gap-4 p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg text-sm">
                     {isbnLookupResult.cover_url && (
                       <img src={isbnLookupResult.cover_url} alt="Cover" className="w-16 h-24 object-cover rounded shadow" />
                     )}
@@ -418,7 +418,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       <p><strong>Author:</strong> {isbnLookupResult.author}</p>
                       <p><strong>Publisher:</strong> {isbnLookupResult.publisher}</p>
                       <p><strong>Source:</strong> {isbnLookupResult.source}</p>
-                      <p className="text-green-700 dark:text-green-300 mt-1">Fields auto-filled from ISBN data</p>
+                      <p className="text-status-success-700 dark:text-status-success-300 mt-1">Fields auto-filled from ISBN data</p>
                     </div>
                   </div>
                 )}
@@ -566,7 +566,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <button
                   onClick={handleCopyIncrement}
                   disabled={isCopying}
-                  className="mt-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
+                  className="mt-4 px-4 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700 disabled:opacity-50 flex items-center gap-2"
                 >
                   {isCopying ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Copy className="w-4 h-4" />}
                   Copy & Increment
@@ -697,7 +697,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                             <span>Genre: {formatGenre(t.genre)}</span>
                             <span>Format: {t.format}</span>
                             <span>Language: {t.original_language}</span>
-                            {t.auto_fetch_cover && <span className="text-green-600">Auto-cover</span>}
+                            {t.auto_fetch_cover && <span className="text-status-success-600">Auto-cover</span>}
                             {t.auto_increment_volume && <span className="text-lsc-rose dark:text-lsc-rose-light">Auto-increment</span>}
                           </div>
                         </div>
@@ -854,7 +854,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Avg Volumes/Series</p>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 text-center">
-                    <p className="text-3xl font-bold text-green-600">{stats.templates_with_auto_cover}</p>
+                    <p className="text-3xl font-bold text-status-success-600">{stats.templates_with_auto_cover}</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Auto-Cover Templates</p>
                   </div>
                 </>

@@ -17,18 +17,18 @@ export function CascadeContactList({ cascade, contacts }: Props): React.ReactEle
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
       <h2 className="text-2xl font-serif font-bold mb-6 flex items-center gap-2">
-        <Phone className="w-6 h-6 text-purple-600" />
+        <Phone className="w-6 h-6 text-category-600" />
         {cascade.cascade_name} - Contact Hierarchy
       </h2>
 
       {contacts.length > 0 ? (
         <div className="space-y-4">
           {contacts.map((contact, index) => (
-            <div key={contact.id} className="p-4 bg-earth-50 dark:bg-earth-900 rounded-lg border-l-4 border-purple-400">
+            <div key={contact.id} className="p-4 bg-earth-50 dark:bg-earth-900 rounded-lg border-l-4 border-category-400">
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="inline-flex items-center justify-center w-8 h-8 bg-purple-600 text-white rounded-full font-bold text-sm">
+                    <span className="inline-flex items-center justify-center w-8 h-8 bg-category-600 text-white rounded-full font-bold text-sm">
                       {contact.level}
                     </span>
                     <div>
@@ -41,7 +41,7 @@ export function CascadeContactList({ cascade, contacts }: Props): React.ReactEle
                 <div
                   className={`px-3 py-1 rounded-full text-xs font-bold ${
                     contact.is_active
-                      ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300"
+                      ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300"
                       : "bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100"
                   }`}
                 >

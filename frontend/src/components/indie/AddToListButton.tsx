@@ -97,7 +97,7 @@ export default function AddToListButton({ ebookId, existingListIds }: AddToListB
                     disabled={!!inList || addMutation.isPending}
                     className="w-full text-left px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700 flex items-center gap-2 disabled:opacity-50 transition-colors"
                   >
-                    {inList && <Check className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />}
+                    {inList && <Check className="w-3.5 h-3.5 text-status-success-500 flex-shrink-0" />}
                     <span className="truncate">{list.name}</span>
                     <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 ml-auto flex-shrink-0">
                       {list.item_count}

@@ -76,7 +76,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
+        <RefreshCw className="h-8 w-8 text-status-warning-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -89,7 +89,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
         </p>
         <button
           onClick={() => setShowCreateForm(true)}
-          className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-medium rounded-lg flex items-center gap-2"
+          className="px-4 py-2 bg-status-warning-600 hover:bg-status-warning-700 text-white font-medium rounded-lg flex items-center gap-2"
         >
           <Plus className="h-4 w-4" />
           Add Category
@@ -97,8 +97,8 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
       </div>
 
       {showCreateForm && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-4 border border-amber-200 dark:border-amber-800">
-          <h3 className="font-medium text-amber-800 dark:text-amber-200 mb-3">New Category</h3>
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg p-4 border border-status-warning-200 dark:border-status-warning-800">
+          <h3 className="font-medium text-status-warning-800 dark:text-status-warning-200 mb-3">New Category</h3>
           <div className="flex flex-col md:flex-row gap-4">
             <input
               type="text"
@@ -123,7 +123,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                   })
                 }
                 disabled={!newCategoryName}
-                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg disabled:opacity-50"
+                className="px-4 py-2 bg-status-warning-600 hover:bg-status-warning-700 text-white rounded-lg disabled:opacity-50"
               >
                 Create
               </button>
@@ -173,7 +173,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                         },
                       })
                     }
-                    className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-sm rounded"
+                    className="px-3 py-1 bg-status-success-600 hover:bg-status-success-700 text-white text-sm rounded"
                   >
                     Save
                   </button>
@@ -189,8 +189,8 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
               <>
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
-                      <FolderOpen className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                    <div className="p-2 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-lg">
+                      <FolderOpen className="h-5 w-5 text-status-warning-600 dark:text-status-warning-400" />
                     </div>
                     <div>
                       <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">

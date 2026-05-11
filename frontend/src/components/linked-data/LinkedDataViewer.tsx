@@ -123,7 +123,7 @@ export default function LinkedDataViewer({
 
       // Special styling for JSON-LD keywords
       const keyClass = key.startsWith('@')
-        ? 'text-purple-600 dark:text-purple-400'
+        ? 'text-category-600 dark:text-category-400'
         : 'text-lsc-rose dark:text-lsc-rose-light'
 
       if (value === null) {
@@ -151,13 +151,13 @@ export default function LinkedDataViewer({
                 href={value}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-green-600 dark:text-green-400 hover:underline inline-flex items-center gap-1"
+                className="text-status-success-600 dark:text-status-success-400 hover:underline inline-flex items-center gap-1"
               >
                 "{value}"
                 <ExternalLink className="w-3 h-3" />
               </a>
             ) : (
-              <span className="text-green-600 dark:text-green-400">"{value}"</span>
+              <span className="text-status-success-600 dark:text-status-success-400">"{value}"</span>
             )}
             <span className="text-lsc-dark dark:text-lsc-cream">{comma}</span>
           </div>
@@ -208,7 +208,7 @@ export default function LinkedDataViewer({
               return (
                 <div key={i}>
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{'  '.repeat(indent + 1)}</span>
-                  <span className="text-green-600 dark:text-green-400">"{String(item)}"</span>
+                  <span className="text-status-success-600 dark:text-status-success-400">"{String(item)}"</span>
                   <span className="text-lsc-dark dark:text-lsc-cream">{itemComma}</span>
                 </div>
               )
@@ -247,11 +247,11 @@ export default function LinkedDataViewer({
         if (match) {
           styledLine = (
             <>
-              <span className="text-purple-600 dark:text-purple-400">{match[1]}</span>
+              <span className="text-category-600 dark:text-category-400">{match[1]}</span>
               <span className="text-lsc-dark dark:text-lsc-cream"> </span>
               <span className="text-lsc-rose dark:text-lsc-rose-light">{match[2]}:</span>
               <span className="text-lsc-dark dark:text-lsc-cream"> </span>
-              <span className="text-green-600 dark:text-green-400">&lt;{match[3]}&gt;</span>
+              <span className="text-status-success-600 dark:text-status-success-400">&lt;{match[3]}&gt;</span>
               <span className="text-lsc-dark dark:text-lsc-cream"> .</span>
             </>
           )
@@ -268,7 +268,7 @@ export default function LinkedDataViewer({
                 href={uri}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-green-600 dark:text-green-400 hover:underline"
+                className="text-status-success-600 dark:text-status-success-400 hover:underline"
               >
                 {part}
               </a>
@@ -356,7 +356,7 @@ export default function LinkedDataViewer({
             title="Copy to clipboard"
           >
             {copied ? (
-              <Check className="w-4 h-4 text-green-500" />
+              <Check className="w-4 h-4 text-status-success-500" />
             ) : (
               <Copy className="w-4 h-4" />
             )}

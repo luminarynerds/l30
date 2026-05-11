@@ -103,7 +103,7 @@ export function PendingResponseCard({
           </button>
           <button
             onClick={onApprove}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition-colors"
           >
             <CheckCircle className="w-4 h-4" />
             Approve

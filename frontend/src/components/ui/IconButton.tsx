@@ -40,14 +40,14 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 const variantStyles = {
   default: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream',
   danger: 'text-status-danger-600 dark:text-status-danger-400 hover:text-status-danger-700 dark:hover:text-status-danger-300',
-  success: 'text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300',
+  success: 'text-status-success-600 dark:text-status-success-400 hover:text-status-success-700 dark:hover:text-status-success-300',
   info: 'text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-lsc-rose',
 }
 
 const backgroundStyles = {
   default: 'hover:bg-lsc-cream dark:hover:bg-lsc-brown/30',
   danger: 'hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20',
-  success: 'hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20',
+  success: 'hover:bg-status-success-50 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/20',
   info: 'hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20',
 }
 

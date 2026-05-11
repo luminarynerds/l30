@@ -42,8 +42,8 @@ export const notificationConfig: Record<string, { icon: React.ElementType; color
   },
   milestone: {
     icon: Award,
-    colorClass: 'text-green-600 dark:text-green-400',
-    bgClass: 'bg-green-100 dark:bg-green-900/30',
+    colorClass: 'text-status-success-600 dark:text-status-success-400',
+    bgClass: 'bg-status-success-100 dark:bg-status-success-900/30',
     label: 'Milestone',
   },
   progress: {
@@ -54,8 +54,8 @@ export const notificationConfig: Record<string, { icon: React.ElementType; color
   },
   comment: {
     icon: MessageCircle,
-    colorClass: 'text-purple-600 dark:text-purple-400',
-    bgClass: 'bg-purple-100 dark:bg-purple-900/30',
+    colorClass: 'text-category-600 dark:text-category-400',
+    bgClass: 'bg-category-100 dark:bg-category-900/30',
     label: 'Comment',
   },
 }

@@ -82,8 +82,8 @@ export default function AddPatronModal({
     return (
       <Modal isOpen={isOpen} onClose={handleClose} title="Patron Created" size="md">
         <div className="space-y-4">
-          <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-            <p className="font-semibold text-green-800 dark:text-green-300">
+          <div className="p-4 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg">
+            <p className="font-semibold text-status-success-800 dark:text-status-success-300">
               {createdPatron.first_name} {createdPatron.last_name}
             </p>
           </div>
@@ -109,7 +109,7 @@ export default function AddPatronModal({
                     className="p-2 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors"
                     aria-label="Copy password"
                   >
-                    {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                    {copied ? <Check className="w-4 h-4 text-status-success-600" /> : <Copy className="w-4 h-4" />}
                   </button>
                 </div>
                 <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">

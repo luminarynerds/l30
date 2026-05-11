@@ -162,8 +162,8 @@ function StatCard({
     earth: 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300',
     red: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300',
     blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
-    amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300',
-    green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300',
+    amber: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
+    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300',
   }
 
   return (
@@ -327,8 +327,8 @@ const PredictiveAnalyticsPage: React.FC = () => {
         <section>
           <SectionHeader>Circulation Anomalies (last 90 days)</SectionHeader>
           {recentAnomalies.length === 0 ? (
-            <div className="rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 p-4">
-              <p className="text-sm text-green-700 dark:text-green-300">
+            <div className="rounded-xl bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 p-4">
+              <p className="text-sm text-status-success-700 dark:text-status-success-300">
                 No significant anomalies detected in recent circulation patterns.
               </p>
             </div>
@@ -411,14 +411,14 @@ const PredictiveAnalyticsPage: React.FC = () => {
           {engagementQuery.data && (
             <div className="mt-4 rounded-xl bg-earth-50 dark:bg-earth-800/50 border border-earth-200 dark:border-earth-700 p-4 space-y-2">
               <div className="flex items-center gap-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                <AlertTriangle className="h-4 w-4 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0" />
                 <span>
                   {engagementQuery.data.dormant_patrons} patron{engagementQuery.data.dormant_patrons !== 1 ? 's' : ''} haven't
                   visited in 180+ days
                 </span>
               </div>
               <div className="flex items-center gap-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                <Users className="h-4 w-4 text-green-600 dark:text-green-400 flex-shrink-0" />
+                <Users className="h-4 w-4 text-status-success-600 dark:text-status-success-400 flex-shrink-0" />
                 <span>
                   {engagementQuery.data.new_patrons} new patron{engagementQuery.data.new_patrons !== 1 ? 's' : ''} registered
                   in the last 60 days

@@ -35,21 +35,21 @@ const TABS = [
 
 const STATUS_COLORS: Record<string, string> = {
   unpaid: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
-  partial: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
-  paid: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  partial: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300",
+  paid: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300",
   waived: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-200",
 }
 
 const PLAN_STATUS_COLORS: Record<string, string> = {
   active: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
-  completed: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  completed: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300",
   cancelled: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-200",
   defaulted: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
 }
 
 const CHECK_STATUS_COLORS: Record<string, string> = {
-  pending: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
-  cleared: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  pending: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300",
+  cleared: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300",
   bounced: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
 }
 
@@ -244,7 +244,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                         <div className="flex gap-1">
                           <button
                             onClick={() => setPayModal(fine)}
-                            className="p-1.5 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 dark:text-green-400"
+                            className="p-1.5 rounded-lg hover:bg-status-success-50 dark:hover:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400"
                             title="Record Payment"
                           >
                             <CreditCard className="h-4 w-4" />
@@ -259,7 +259,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                         </div>
                       )}
                       {fine.status === "paid" && (
-                        <span className="text-green-500"><CheckCircle className="h-4 w-4" /></span>
+                        <span className="text-status-success-500"><CheckCircle className="h-4 w-4" /></span>
                       )}
                       {fine.status === "waived" && (
                         <span className="text-earth-600 text-xs">{fine.waive_reason ? `Waived: ${fine.waive_reason}` : "Waived"}</span>
@@ -354,7 +354,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
               className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
             />
             {isPartial && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t('staffFineManagement.thisWillBeRecordedAs')}</p>
+              <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-1">{t('staffFineManagement.thisWillBeRecordedAs')}</p>
             )}
           </div>
 
@@ -442,7 +442,7 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
           <button
             onClick={handleSubmit}
             disabled={submitting || !reason.trim()}
-            className="px-4 py-2 text-sm bg-amber-500 text-white rounded-lg hover:bg-amber-600 disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 text-sm bg-status-warning-500 text-white rounded-lg hover:bg-status-warning-600 disabled:opacity-50 flex items-center gap-2"
           >
             {submitting && <Loader2 className="motion-safe:animate-spin h-4 w-4" />}
             Waive Fine
@@ -669,7 +669,7 @@ function PendingChecksTab({ token }: { token: string }) {
                     <div className="flex gap-1">
                       <button
                         onClick={() => handleClear(check.id)}
-                        className="p-1.5 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 dark:text-green-400"
+                        className="p-1.5 rounded-lg hover:bg-status-success-50 dark:hover:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400"
                         title="Mark Cleared"
                       >
                         <CheckCircle className="h-4 w-4" />
@@ -743,7 +743,7 @@ function AnalyticsTab({ token }: { token: string }) {
 
   const statCards = [
     { label: "Outstanding", value: formatCurrency(analytics.total_outstanding), icon: DollarSign, color: "text-status-danger-500" },
-    { label: "Collected", value: formatCurrency(analytics.total_collected), icon: TrendingUp, color: "text-green-500" },
+    { label: "Collected", value: formatCurrency(analytics.total_collected), icon: TrendingUp, color: "text-status-success-500" },
     { label: "Waived", value: formatCurrency(analytics.total_waived), icon: Ban, color: "text-earth-600" },
     { label: "Collection Rate", value: `${analytics.collection_rate}%`, icon: BarChart3, color: "text-earth-600" },
   ]

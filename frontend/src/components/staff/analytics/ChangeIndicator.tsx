@@ -21,7 +21,7 @@ export function ChangeIndicator({ value, inverse = false }: { value: number; inv
     <span
       className={`flex items-center text-sm ${
         isPositive
-          ? "text-green-600 dark:text-green-400"
+          ? "text-status-success-600 dark:text-status-success-400"
           : isNegative
           ? "text-status-danger-600 dark:text-status-danger-400"
           : "text-lsc-dark/70 dark:text-lsc-cream/70"

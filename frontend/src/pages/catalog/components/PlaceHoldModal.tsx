@@ -97,7 +97,7 @@ export function PlaceHoldModal({
           </p>
         )}
         {explicitConfirmations && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
             You can cancel this hold at any time from your account page.
           </p>
         )}

@@ -43,21 +43,21 @@ const MetricCard: React.FC<{
   color?: 'green' | 'blue' | 'orange' | 'red'
 }> = ({ icon, label, value, unit = '', trend, color = 'blue' }) => {
   const bgColor = {
-    green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
+    green: 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800',
     blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700',
     orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800',
     red: 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800',
   }[color]
 
   const textColor = {
-    green: 'text-green-900 dark:text-green-200',
+    green: 'text-status-success-900 dark:text-status-success-200',
     blue: 'text-earth-900 dark:text-lsc-rose-light/80',
     orange: 'text-status-warning-900 dark:text-status-warning-200',
     red: 'text-status-danger-900 dark:text-status-danger-200',
   }[color]
 
   const iconColor = {
-    green: 'text-green-600',
+    green: 'text-status-success-600',
     blue: 'text-lsc-rose dark:text-lsc-rose-light',
     orange: 'text-status-warning-600',
     red: 'text-status-danger-600',
@@ -218,13 +218,13 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
               <div>
                 <div className="flex justify-between mb-2">
                   <span className="text-sm font-semibold">Success Rate</span>
-                  <span className="text-sm font-bold text-green-600">
+                  <span className="text-sm font-bold text-status-success-600">
                     {metrics.completionRate.toFixed(1)}%
                   </span>
                 </div>
                 <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
                   <div
-                    className="bg-green-600 h-3 rounded-full transition-all duration-300"
+                    className="bg-status-success-600 h-3 rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(metrics.completionRate, 100)}%` }}
                   />
                 </div>
@@ -330,9 +330,9 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
             <CardContent className="space-y-3">
               <div className="space-y-2">
                 {metrics.completionRate > 80 && (
-                  <div className="flex gap-3 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded">
-                    <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-green-900 dark:text-green-200">
+                  <div className="flex gap-3 p-3 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded">
+                    <CheckCircle2 className="w-5 h-5 text-status-success-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-status-success-900 dark:text-status-success-200">
                       <strong>Excellent protection:</strong> You've successfully completed{' '}
                       {metrics.completionRate.toFixed(0)}% of your focus blocks. Keep up this
                       pattern!

@@ -141,7 +141,7 @@ const PLATFORM_CONFIG: Record<
   whatsapp: {
     label: 'WhatsApp',
     icon: <Share2 aria-hidden="true" className="w-4 h-4" />,
-    color: 'bg-green-600 hover:bg-green-700',
+    color: 'bg-status-success-600 hover:bg-status-success-700',
   },
   telegram: {
     label: 'Telegram',

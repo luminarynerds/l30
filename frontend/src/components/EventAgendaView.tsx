@@ -198,7 +198,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
                 className={clsx(
                   'text-xs px-2 py-1 rounded',
                   event.spots_remaining === 0
-                    ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
+                    ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300'
                     : 'bg-sage-100 dark:bg-sage-900/30 text-sage-700 dark:text-sage-300'
                 )}
               >

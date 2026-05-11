@@ -22,9 +22,9 @@ export function SummaryStatsCards({ summary }: SummaryStatsCardsProps): React.Re
       <StatCard
         label="Confirmed"
         value={summary.confirmed_reservations}
-        icon={<CheckCircle aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400" />}
-        iconBg="bg-green-100 dark:bg-green-900/30"
-        valueClassName="text-green-600 dark:text-green-400"
+        icon={<CheckCircle aria-hidden="true" className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />}
+        iconBg="bg-status-success-100 dark:bg-status-success-900/30"
+        valueClassName="text-status-success-600 dark:text-status-success-400"
       />
       <StatCard
         label="No-Shows"

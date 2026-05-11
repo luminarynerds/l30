@@ -140,7 +140,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                     className={`inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
                       isUrgent
                         ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse'
-                        : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+                        : 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300'
                     }`}
                     role="timer"
                     aria-live="polite"
@@ -276,7 +276,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                     </span>
                   )}
                   {isRegistered && (
-                    <span className="text-xs px-2 py-1 rounded font-semibold bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
+                    <span className="text-xs px-2 py-1 rounded font-semibold bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300">
                       {t('events.registered')}
                     </span>
                   )}

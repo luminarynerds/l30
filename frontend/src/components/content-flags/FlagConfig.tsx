@@ -6,13 +6,13 @@ import { AlertTriangle, CheckCircle, XCircle, AlertOctagon } from "lucide-react"
 
 export const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
   PENDING: {
-    bg: "bg-amber-100 dark:bg-amber-900/30",
-    text: "text-amber-700 dark:text-amber-400",
+    bg: "bg-status-warning-100 dark:bg-status-warning-900/30",
+    text: "text-status-warning-700 dark:text-status-warning-400",
     icon: <AlertTriangle className="w-4 h-4" />,
   },
   RESOLVED: {
-    bg: "bg-green-100 dark:bg-green-900/30",
-    text: "text-green-700 dark:text-green-400",
+    bg: "bg-status-success-100 dark:bg-status-success-900/30",
+    text: "text-status-success-700 dark:text-status-success-400",
     icon: <CheckCircle className="w-4 h-4" />,
   },
   FALSE_POSITIVE: {
@@ -31,11 +31,11 @@ export const FLAG_TYPE_CONFIG: Record<string, { label: string; color: string }> 
   spam: { label: "Spam", color: "bg-status-warning-500" },
   SPAM: { label: "Spam", color: "bg-status-warning-500" },
   inappropriate: { label: "Inappropriate", color: "bg-status-danger-500" },
-  offensive: { label: "Offensive", color: "bg-purple-500" },
+  offensive: { label: "Offensive", color: "bg-category-500" },
   misleading: { label: "Misleading", color: "bg-status-warning-500" },
   harassment: { label: "Harassment", color: "bg-pink-500" },
   HATE_SPEECH: { label: "Hate Speech", color: "bg-status-danger-600" },
-  EXCESSIVE_CAPS: { label: "Excessive Caps", color: "bg-amber-500" },
+  EXCESSIVE_CAPS: { label: "Excessive Caps", color: "bg-status-warning-500" },
   SUSPICIOUS_PATTERN: { label: "Suspicious Pattern", color: "bg-status-warning-600" },
   OFF_TOPIC: { label: "Off Topic", color: "bg-earth-500" },
   DUPLICATE: { label: "Duplicate", color: "bg-earth-500" },
@@ -43,8 +43,8 @@ export const FLAG_TYPE_CONFIG: Record<string, { label: string; color: string }> 
 }
 
 export const DEFAULT_STATUS_CONFIG = {
-  bg: "bg-amber-100 dark:bg-amber-900/30",
-  text: "text-amber-700 dark:text-amber-400",
+  bg: "bg-status-warning-100 dark:bg-status-warning-900/30",
+  text: "text-status-warning-700 dark:text-status-warning-400",
   icon: <AlertTriangle className="w-4 h-4" />,
 }
 

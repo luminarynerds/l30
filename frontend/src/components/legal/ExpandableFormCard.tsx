@@ -17,8 +17,8 @@ interface ExpandableFormCardProps {
 }
 
 const difficultyColors = {
-  simple: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
-  moderate: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
+  simple: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
+  moderate: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
   complex: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
 }
 
@@ -240,17 +240,17 @@ export default function ExpandableFormCard({
                 badge={relevantTerms.length.toString()}
                 isOpen={expandedSections['glossary'] || false}
                 onToggle={() => toggleSection('glossary')}
-                className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800"
+                className="bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800"
               >
                 <div className="space-y-3 text-sm">
                   {relevantTerms.slice(0, 3).map((term) => (
-                    <div key={term.term} className="text-amber-900 dark:text-amber-200">
+                    <div key={term.term} className="text-status-warning-900 dark:text-status-warning-200">
                       <GlossaryTermLink
                         term={term.term}
                         definition={term.definition}
                         className="font-semibold"
                       />
-                      <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">
+                      <p className="mt-1 text-xs text-status-warning-800 dark:text-status-warning-300">
                         {term.definition}
                       </p>
                     </div>
@@ -299,7 +299,7 @@ export default function ExpandableFormCard({
               </button>
             </>
           ) : (
-            <span className="text-xs text-green-600 dark:text-green-400 font-medium">✓ Feedback recorded</span>
+            <span className="text-xs text-status-success-600 dark:text-status-success-400 font-medium">✓ Feedback recorded</span>
           )}
         </div>
       </div>

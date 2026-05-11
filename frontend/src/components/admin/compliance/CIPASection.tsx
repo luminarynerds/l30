@@ -294,7 +294,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                       <Shield className="w-4 h-4" />
                       <span className="text-xs font-semibold">Active bypasses</span>
                     </div>
-                    <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                    <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
                       {stats.active_bypasses}
                     </p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -307,7 +307,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                       <CheckCircle className="w-4 h-4" />
                       <span className="text-xs font-semibold">Filtering rate</span>
                     </div>
-                    <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                    <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
                       {(stats.filtering_enabled_rate * 100).toFixed(1)}%
                     </p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -445,7 +445,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
                           <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {bypass.patron_name}
                           </span>
-                          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400">
                             {bypass.reason}
                           </span>
                         </div>

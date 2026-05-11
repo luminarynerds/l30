@@ -302,11 +302,11 @@ export default function MigrationWizardPage() {
       {dryRunResult && (
         <>
           <div className="grid grid-cols-3 gap-4">
-            <div className="bg-green-50 dark:bg-green-950 p-4 rounded-lg">
-              <div className="text-2xl font-bold text-green-700 dark:text-green-300">
+            <div className="bg-status-success-50 dark:bg-status-success-900 p-4 rounded-lg">
+              <div className="text-2xl font-bold text-status-success-700 dark:text-status-success-300">
                 {dryRunResult.would_create}
               </div>
-              <div className="text-sm text-green-600 dark:text-green-400">Would create</div>
+              <div className="text-sm text-status-success-600 dark:text-status-success-400">Would create</div>
             </div>
             <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded-lg">
               <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
@@ -389,7 +389,7 @@ export default function MigrationWizardPage() {
       {job && (
         <>
           <div className="flex flex-col items-center justify-center py-8">
-            <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
+            <CheckCircle className="w-16 h-16 text-status-success-500 mb-4" />
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Migration Complete!</h2>
             <p className="text-lsc-dark/70 dark:text-earth-400 mt-2">{t('migrationWizard.yourDataHasBeenSuccessfully')}</p>
           </div>
@@ -548,7 +548,7 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
 
       {file ? (
         <div className="space-y-2">
-          <CheckCircle className="w-8 h-8 text-green-500 mx-auto" />
+          <CheckCircle className="w-8 h-8 text-status-success-500 mx-auto" />
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">{file.name}</p>
           <p className="text-sm text-lsc-dark/70 dark:text-earth-400">
             {(file.size / 1024 / 1024).toFixed(2)} MB

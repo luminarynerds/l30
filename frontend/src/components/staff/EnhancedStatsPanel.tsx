@@ -28,7 +28,7 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
   }
 
   const getChangeColor = (percent: number) => {
-    if (percent > 0) return 'text-green-600 dark:text-green-400'
+    if (percent > 0) return 'text-status-success-600 dark:text-status-success-400'
     if (percent < 0) return 'text-status-danger-600 dark:text-status-danger-400'
     return 'text-lsc-dark/70 dark:text-lsc-cream/70'
   }
@@ -68,9 +68,9 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
           Hold Queue Status
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
-            <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{stats.ready_holds}</p>
-            <p className="text-sm text-amber-700 dark:text-amber-300">Ready for Pickup</p>
+          <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4">
+            <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{stats.ready_holds}</p>
+            <p className="text-sm text-status-warning-700 dark:text-status-warning-300">Ready for Pickup</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4">
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.pending_holds}</p>

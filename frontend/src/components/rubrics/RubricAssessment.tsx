@@ -194,7 +194,7 @@ export const RubricAssessment: React.FC<Props> = ({
   };
 
   const getScoreColor = (pct: number) => {
-    if (pct >= 75) return 'text-green-600 dark:text-green-400';
+    if (pct >= 75) return 'text-status-success-600 dark:text-status-success-400';
     if (pct >= 50) return 'text-status-warning-600 dark:text-status-warning-400';
     return 'text-status-danger-600 dark:text-status-danger-400';
   };
@@ -261,13 +261,13 @@ export const RubricAssessment: React.FC<Props> = ({
         <div className="mt-3 w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
           <div
             className={`h-2 rounded-full transition-all duration-300 ${
-              percentage >= 75 ? 'bg-green-500' : percentage >= 50 ? 'bg-status-warning-500' : 'bg-status-danger-500'
+              percentage >= 75 ? 'bg-status-success-500' : percentage >= 50 ? 'bg-status-warning-500' : 'bg-status-danger-500'
             }`}
             style={{ width: `${percentage}%` }}
           />
         </div>
         {!allScored && (
-          <p className="mt-2 text-sm text-amber-600 dark:text-amber-400 flex items-center gap-1">
+          <p className="mt-2 text-sm text-status-warning-600 dark:text-status-warning-400 flex items-center gap-1">
             <Info className="h-4 w-4" />
             Score all criteria to complete the assessment
           </p>

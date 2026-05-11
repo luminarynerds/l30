@@ -63,7 +63,7 @@ function formatTimeRemaining(ms: number | null): string {
 function ScanStatusBadge({ status }: { status: ScanRecord['status'] }) {
   const configs: Record<ScanRecord['status'], { bg: string; icon: React.ReactNode; label: string }> = {
     found: {
-      bg: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
+      bg: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
       icon: <CheckCircle className="w-4 h-4" />,
       label: 'Found',
     },
@@ -247,7 +247,7 @@ function MissingItemsPanel({
         <div className="p-4 overflow-y-auto max-h-[60vh] space-y-2">
           {items.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-2" />
+              <CheckCircle className="w-12 h-12 text-status-success-500 mx-auto mb-2" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('mobileInventoryScan.allItemsAccountedFor')}</p>
             </div>
           ) : (
@@ -442,7 +442,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
           <div className="flex items-center gap-2">
             {/* Online indicator */}
             {scanner.isOnline ? (
-              <Wifi className="w-4 h-4 text-green-500" aria-label={t('aria.mobileInventoryScan.online')} />
+              <Wifi className="w-4 h-4 text-status-success-500" aria-label={t('aria.mobileInventoryScan.online')} />
             ) : (
               <WifiOff className="w-4 h-4 text-status-danger-500" aria-label={t('aria.mobileInventoryScan.offline')} />
             )}
@@ -526,7 +526,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                     label="Scanned"
                     value={scanner.stats.totalScanned}
                     icon={<CheckCircle className="w-5 h-5" />}
-                    color="text-green-600 dark:text-green-400"
+                    color="text-status-success-600 dark:text-status-success-400"
                   />
                   <StatCard
                     label="Not Yet Scanned"
@@ -570,7 +570,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                 {scanner.lastScanResult && (
                   <div className={`rounded-lg p-3 border ${
                     scanner.lastScanResult.status === 'found'
-                      ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900/40'
+                      ? 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-900/40'
                       : scanner.lastScanResult.status === 'not_on_shelf'
                         ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-900/40'
                         : scanner.lastScanResult.status === 'out_of_order'
@@ -639,7 +639,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                 label="Items Scanned"
                 value={scanner.stats.totalScanned}
                 icon={<CheckCircle className="w-5 h-5" />}
-                color="text-green-600 dark:text-green-400"
+                color="text-status-success-600 dark:text-status-success-400"
               />
               <StatCard
                 label="Missing"
@@ -692,7 +692,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
             {scanner.isPaused ? (
               <button
                 onClick={scanner.resumeSession}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-status-success-600 text-white font-medium hover:bg-status-success-700"
               >
                 <Play className="w-5 h-5" />
                 Resume

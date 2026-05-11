@@ -167,17 +167,17 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
               />
             )}
             {ebook.is_preorder ? (
-              <span className="text-xs px-2 py-1 bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 rounded flex items-center gap-1">
+              <span className="text-xs px-2 py-1 bg-category-100 text-category-700 dark:bg-category-900 dark:text-category-200 rounded flex items-center gap-1">
                 <CalendarClock className="w-3 h-3" />
                 {t('indie.preorder')}
               </span>
             ) : isAvailable ? (
-              <span className="text-xs px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200 rounded flex items-center gap-1">
+              <span className="text-xs px-2 py-1 bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200 rounded flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />
                 {t('indie.available')}
               </span>
             ) : (
-              <span className="text-xs px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200 rounded flex items-center gap-1">
+              <span className="text-xs px-2 py-1 bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200 rounded flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 {t('indie.waitlist')}
               </span>
@@ -186,9 +186,9 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
               <span className={clsx(
                 'text-xs px-2 py-1 rounded flex items-center gap-1',
                 ebook.demand_level === 'card_available'
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
+                  ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200'
                   : ebook.demand_level === 'high'
-                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
+                    ? 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200'
                     : 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-800 dark:text-lsc-cream/70'
               )}>
                 {ebook.demand_level === 'card_available' ? (
@@ -291,7 +291,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
                     onClick={() => onPlaceHold(ebook.id)}
                     disabled={isBorrowing}
                     aria-label={`Place hold on ${ebook.title}`}
-                    className="ml-auto px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center gap-1"
+                    className="ml-auto px-3 py-1.5 text-sm bg-category-600 text-white rounded-lg hover:bg-category-700 disabled:opacity-50 flex items-center gap-1"
                   >
                     {isBorrowing ? (
                       <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
@@ -633,11 +633,11 @@ export default function IndieCatalogPage(): React.ReactElement {
       {!quietMode && preorderData && preorderData.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <CalendarClock className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <CalendarClock className="w-5 h-5 text-category-600 dark:text-category-400" />
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Coming Soon
             </h2>
-            <span className="text-xs px-2 py-0.5 bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 rounded-full">
+            <span className="text-xs px-2 py-0.5 bg-category-100 text-category-700 dark:bg-category-900 dark:text-category-200 rounded-full">
               Place a hold now
             </span>
           </div>
@@ -645,7 +645,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             {preorderData.map((preorder) => (
               <div
                 key={preorder.ebook_id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow border border-purple-100 dark:border-purple-900/30"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow border border-category-100 dark:border-category-900/30"
               >
                 <div className="flex gap-3">
                   <div className="w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
@@ -661,7 +661,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                         }}
                       />
                     ) : (
-                      <BookOpen className="w-6 h-6 text-purple-400/50" aria-hidden="true" />
+                      <BookOpen className="w-6 h-6 text-category-400/50" aria-hidden="true" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -672,7 +672,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                       by {preorder.author_pen_name}
                     </p>
                     {preorder.release_date && (
-                      <p className="text-xs text-purple-600 dark:text-purple-400 mt-1 flex items-center gap-1">
+                      <p className="text-xs text-category-600 dark:text-category-400 mt-1 flex items-center gap-1">
                         <CalendarClock className="w-3 h-3" />
                         {new Date(preorder.release_date).toLocaleDateString()}
                       </p>
@@ -692,7 +692,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                   <button
                     onClick={() => preorderHoldMutation.mutate(preorder.ebook_id)}
                     disabled={preorderHoldMutation.isPending}
-                    className="mt-3 w-full px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center justify-center gap-1"
+                    className="mt-3 w-full px-3 py-1.5 text-sm bg-category-600 text-white rounded-lg hover:bg-category-700 disabled:opacity-50 flex items-center justify-center gap-1"
                   >
                     {preorderHoldMutation.isPending ? (
                       <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
@@ -957,7 +957,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                 ? 'No eBooks found'
                 : `Showing ${data.items.length} of ${data.total} eBooks`}
               {(contentPrefs?.hidden_warnings?.length || 0) > 0 && (
-                <span className="ml-2 text-xs text-amber-600 dark:text-amber-400">Filtering active</span>
+                <span className="ml-2 text-xs text-status-warning-600 dark:text-status-warning-400">Filtering active</span>
               )}
             </p>
             <select

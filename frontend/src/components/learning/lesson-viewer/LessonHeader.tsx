@@ -70,7 +70,7 @@ export function LessonHeader({
           </button>
 
           {completed ? (
-            <span className="inline-flex items-center gap-2 text-green-600 dark:text-green-400 text-sm px-3 py-2">
+            <span className="inline-flex items-center gap-2 text-status-success-600 dark:text-status-success-400 text-sm px-3 py-2">
               <CheckCircle aria-hidden="true" className="w-5 h-5" />
               Completed
             </span>

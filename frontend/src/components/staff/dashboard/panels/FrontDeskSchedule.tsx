@@ -62,7 +62,7 @@ export default function FrontDeskSchedule() {
               {relative && (
                 <span className={`text-[11px] font-medium whitespace-nowrap ${
                   showUrgencyColors && isSoon
-                    ? 'text-amber-600 dark:text-amber-400'
+                    ? 'text-status-warning-600 dark:text-status-warning-400'
                     : 'text-lsc-dark/40 dark:text-lsc-cream/40'
                 }`}>{relative}</span>
               )}

@@ -59,13 +59,13 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
   }
 
   const eventTypeColors: Record<string, string> = {
-    birth: 'bg-green-500',
+    birth: 'bg-status-success-500',
     death: 'bg-earth-500',
     marriage: 'bg-pink-500',
     immigration: 'bg-earth-500',
     military_service: 'bg-status-danger-500',
-    education: 'bg-purple-500',
-    occupation: 'bg-amber-500',
+    education: 'bg-category-500',
+    occupation: 'bg-status-warning-500',
     residence: 'bg-teal-500',
   }
 
@@ -90,7 +90,7 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
                 <div className={`w-5 h-5 rounded-full ${eventTypeColors[event.event_type] || 'bg-earth-400'} flex-shrink-0 z-10 ring-4 ring-white dark:ring-earth-900`} />
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 flex-1">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                    <span className="text-xs font-medium text-status-warning-600 dark:text-status-warning-400">
                       {event.event_date || 'Unknown date'}
                     </span>
                     <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70">

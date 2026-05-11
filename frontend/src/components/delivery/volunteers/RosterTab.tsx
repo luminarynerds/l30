@@ -112,7 +112,7 @@ export function RosterTab({
               <div className="flex items-center gap-2 mb-3">
                 <RecognitionBadge level={volunteer.recognition_level} />
                 {volunteer.background_check_completed && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400">
                     <Shield className="w-3 h-3" /> BG Check
                   </span>
                 )}

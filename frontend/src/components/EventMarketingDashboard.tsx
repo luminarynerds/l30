@@ -43,9 +43,9 @@ const EVENT_MARKETING_API = `${API_BASE}/event-marketing`;
 
 // Consolidated status icon helper -- used by both CampaignDetail and DistributionStatus
 const getStatusIcon = (status: string) => {
-  if (status === 'posted') return <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />;
+  if (status === 'posted') return <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />;
   if (status === 'failed') return <XCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />;
-  if (status === 'scheduled') return <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />;
+  if (status === 'scheduled') return <Clock className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />;
   return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-600" />;
 };
 
@@ -437,7 +437,7 @@ const DistributionStatus: React.FC<DistributionStatusProps> = ({
               <span
                 className={`ml-auto inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
                   dist.status === 'posted'
-                    ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400'
+                    ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-400'
                     : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
                 }`}
               >
@@ -679,7 +679,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
             {summary.recent_comments!.map((comment: { rating: number; what_liked?: string; what_improve?: string }, idx: number) => (
               <div key={idx} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex items-center gap-1 mb-1">
-                  <span className="text-xs text-amber-500">
+                  <span className="text-xs text-status-warning-500">
                     {'★'.repeat(comment.rating)}{'☆'.repeat(5 - comment.rating)}
                   </span>
                 </div>

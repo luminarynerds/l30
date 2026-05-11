@@ -170,7 +170,7 @@ function TransactionForm({
               onClick={() => setDirection("inflow")}
               className={`flex-1 py-2 rounded text-sm font-medium transition ${
                 direction === "inflow"
-                  ? "bg-green-600 text-white"
+                  ? "bg-status-success-600 text-white"
                   : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
               }`}
             >
@@ -519,7 +519,7 @@ export default function CashDrawerPage() {
                 <button
                   onClick={() => openMutation.mutate()}
                   disabled={openMutation.isPending}
-                  className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 disabled:opacity-50 transition flex items-center justify-center gap-2 mx-auto"
+                  className="bg-status-success-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-status-success-700 disabled:opacity-50 transition flex items-center justify-center gap-2 mx-auto"
                 >
                   {openMutation.isPending ? (
                     "Opening..."
@@ -534,14 +534,14 @@ export default function CashDrawerPage() {
 
             {/* Pending Approval */}
             {session?.status === "pending_approval" && (
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700 rounded-lg p-6">
+              <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-300 dark:border-status-warning-700 rounded-lg p-6">
                 <div className="flex items-start gap-3">
-                  <AlertTriangle className="text-amber-600 flex-shrink-0 mt-1" size={24} />
+                  <AlertTriangle className="text-status-warning-600 flex-shrink-0 mt-1" size={24} />
                   <div className="flex-1">
-                    <h3 className="font-serif font-bold text-amber-800 dark:text-amber-300">
+                    <h3 className="font-serif font-bold text-status-warning-800 dark:text-status-warning-300">
                       Manager Approval Required
                     </h3>
-                    <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
+                    <p className="text-sm text-status-warning-700 dark:text-status-warning-400 mt-1">
                       Discrepancy of ${Math.abs(num(session.discrepancy)).toFixed(2)} exceeds
                       threshold. A manager must approve before closing.
                     </p>
@@ -549,13 +549,13 @@ export default function CashDrawerPage() {
                       <button
                         onClick={() => approveMutation.mutate(session.id)}
                         disabled={approveMutation.isPending}
-                        className="bg-amber-600 text-white px-4 py-2 rounded font-medium hover:bg-amber-700 disabled:opacity-50 transition text-sm"
+                        className="bg-status-warning-600 text-white px-4 py-2 rounded font-medium hover:bg-status-warning-700 disabled:opacity-50 transition text-sm"
                       >
                         {approveMutation.isPending ? "Approving..." : "Approve & Close"}
                       </button>
                       <button
                         onClick={() => downloadPdf("reconciliation", session.id)}
-                        className="border border-amber-400 text-amber-700 dark:text-amber-300 px-4 py-2 rounded font-medium hover:bg-amber-100 dark:hover:bg-amber-900/30 transition text-sm flex items-center gap-1"
+                        className="border border-status-warning-400 text-status-warning-700 dark:text-status-warning-300 px-4 py-2 rounded font-medium hover:bg-status-warning-100 dark:hover:bg-status-warning-900/30 transition text-sm flex items-center gap-1"
                       >
                         <FileText size={14} /> View Report
                       </button>
@@ -579,10 +579,10 @@ export default function CashDrawerPage() {
                     </div>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-4">
-                    <div className="text-xs font-medium text-green-600 dark:text-green-400 uppercase tracking-wider flex items-center gap-1">
+                    <div className="text-xs font-medium text-status-success-600 dark:text-status-success-400 uppercase tracking-wider flex items-center gap-1">
                       <ArrowUpCircle size={12} /> Inflows
                     </div>
-                    <div className="text-xl font-bold text-green-700 dark:text-green-400 mt-1">
+                    <div className="text-xl font-bold text-status-success-700 dark:text-status-success-400 mt-1">
                       ${num(summary?.total_inflows).toFixed(2)}
                     </div>
                   </div>
@@ -637,7 +637,7 @@ export default function CashDrawerPage() {
                         }}
                         className={`px-3 py-1.5 rounded text-xs font-medium transition ${
                           dir === "inflow"
-                            ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200"
+                            ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 hover:bg-status-success-200"
                             : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300 hover:bg-status-danger-200"
                         }`}
                       >
@@ -673,7 +673,7 @@ export default function CashDrawerPage() {
                       >
                         <div className="flex items-center gap-3">
                           {txn.direction === "inflow" ? (
-                            <ArrowUpCircle size={16} className="text-green-600" />
+                            <ArrowUpCircle size={16} className="text-status-success-600" />
                           ) : (
                             <ArrowDownCircle size={16} className="text-status-danger-600" />
                           )}
@@ -690,7 +690,7 @@ export default function CashDrawerPage() {
                           <span
                             className={`font-mono font-semibold text-sm ${
                               txn.direction === "inflow"
-                                ? "text-green-700 dark:text-green-400"
+                                ? "text-status-success-700 dark:text-status-success-400"
                                 : "text-status-danger-700 dark:text-status-danger-400"
                             }`}
                           >
@@ -783,7 +783,7 @@ export default function CashDrawerPage() {
                       <div
                         className={`p-3 rounded text-sm font-medium ${
                           Math.abs(parseFloat(countedTotal) - (currentBalance ?? 0)) <= num(selectedDrawer?.discrepancy_threshold || 5)
-                            ? "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300"
+                            ? "bg-status-success-50 dark:bg-status-success-900/20 text-status-success-800 dark:text-status-success-300"
                             : "bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300"
                         }`}
                       >
@@ -862,7 +862,7 @@ export default function CashDrawerPage() {
                           className={`font-mono font-medium ${
                             s.discrepancy && num(s.discrepancy) !== 0
                               ? "text-status-danger-600 dark:text-status-danger-400"
-                              : "text-green-600 dark:text-green-400"
+                              : "text-status-success-600 dark:text-status-success-400"
                           }`}
                         >
                           ${num(s.discrepancy).toFixed(2)}

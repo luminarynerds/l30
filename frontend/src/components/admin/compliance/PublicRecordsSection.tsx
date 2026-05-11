@@ -193,10 +193,10 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case "completed":
-        return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
+        return "text-status-success-600 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30"
       case "pending":
       case "received":
-        return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
+        return "text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30"
       case "in_progress":
         return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
       case "denied":
@@ -271,7 +271,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                   <Clock className="w-4 h-4" />
                   <span className="text-xs font-semibold">Pending</span>
                 </div>
-                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
                   {stats.pending}
                 </p>
               </div>
@@ -289,7 +289,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                   <CheckCircle className="w-4 h-4" />
                   <span className="text-xs font-semibold">Completed</span>
                 </div>
-                <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
                   {stats.completed}
                 </p>
               </div>
@@ -401,7 +401,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                         {request.status === "in_progress" && (
                           <button
                             onClick={() => handleUpdateStatus(request.id, "completed")}
-                            className="px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg"
+                            className="px-3 py-1.5 text-sm text-status-success-600 dark:text-status-success-400 hover:bg-status-success-50 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/20 rounded-lg"
                           >
                             Complete
                           </button>

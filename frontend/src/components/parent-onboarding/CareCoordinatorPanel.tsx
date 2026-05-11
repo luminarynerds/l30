@@ -31,8 +31,8 @@ interface CareCoordinatorPanelProps {
 }
 
 const RISK_STYLES: Record<RiskLevel, { bg: string; text: string; label: string }> = {
-  low: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400', label: 'Low' },
-  medium: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-400', label: 'Medium' },
+  low: { bg: 'bg-status-success-100 dark:bg-status-success-900/30', text: 'text-status-success-700 dark:text-status-success-400', label: 'Low' },
+  medium: { bg: 'bg-status-warning-100 dark:bg-status-warning-900/30', text: 'text-status-warning-700 dark:text-status-warning-400', label: 'Medium' },
   high: { bg: 'bg-status-danger-100 dark:bg-status-danger-900/30', text: 'text-status-danger-700 dark:text-status-danger-400', label: 'High' },
 }
 
@@ -226,7 +226,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
                       )}
 
                       {ci.follow_up_needed && (
-                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
+                        <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-1 flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" />
                           Follow-up needed
                           {ci.follow_up_notes ? `: ${ci.follow_up_notes}` : ''}

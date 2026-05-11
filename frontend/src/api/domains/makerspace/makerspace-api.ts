@@ -710,7 +710,7 @@ export async function calculateCost(
 
 export function getStatusColor(status: ResourceStatus | ReservationStatus | JobStatus): string {
   const colors: Record<string, string> = {
-    available: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    available: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
     in_use: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     maintenance: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     out_of_order: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',
@@ -718,8 +718,8 @@ export function getStatusColor(status: ResourceStatus | ReservationStatus | JobS
     retired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     pending: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     confirmed: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
-    checked_in: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-    completed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    checked_in: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
+    completed: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
     cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     no_show: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
@@ -731,8 +731,8 @@ export function getStatusColor(status: ResourceStatus | ReservationStatus | JobS
     in_progress: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     paused: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     failed: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-    ready_pickup: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-    picked_up: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    ready_pickup: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
+    picked_up: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
   }
   return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300'
 }
@@ -903,7 +903,7 @@ export function formatWorkshopLevel(level: WorkshopLevel): string {
 
 export function getWorkshopLevelColor(level: WorkshopLevel): string {
   const colors: Record<WorkshopLevel, string> = {
-    beginner: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    beginner: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
     intermediate: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     advanced: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     all_levels: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
@@ -917,7 +917,7 @@ export function getWaitlistStatusColor(status: WaitlistStatus): string {
     notified: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
     expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
-    fulfilled: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    fulfilled: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
   }
   return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300'
 }
@@ -926,8 +926,8 @@ export function getRegistrationStatusColor(status: RegistrationStatus): string {
   const colors: Record<RegistrationStatus, string> = {
     registered: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light',
     waitlisted: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    confirmed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-    attended: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    confirmed: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
+    attended: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
     no_show: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
   }
@@ -1023,7 +1023,7 @@ export async function reinstateCertification(
 
 export function getCertificationStatusColor(status: CertificationStatus): string {
   const colors: Record<CertificationStatus, string> = {
-    active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    active: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
     pending: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     suspended: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',

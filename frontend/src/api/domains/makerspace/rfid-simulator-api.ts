@@ -982,7 +982,7 @@ export function getReaderTypeLabel(type: RFIDReaderType): string {
  */
 export function getStatusColorClass(status: RFIDReaderStatus): string {
   const colors: Record<RFIDReaderStatus, string> = {
-    online: 'bg-green-100 text-green-700',
+    online: 'bg-status-success-100 text-status-success-700',
     offline: 'bg-earth-100 text-earth-700 dark:text-earth-200',
     error: 'bg-status-danger-100 text-status-danger-700',
     maintenance: 'bg-status-warning-100 text-status-warning-700',

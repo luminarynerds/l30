@@ -92,8 +92,8 @@ const UserTable: React.FC<UserTableProps> = ({
             )}
           </div>
           {searchQuery && (
-            <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
-              <Search className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-status-warning-100 dark:bg-status-warning-900/50 rounded-full flex items-center justify-center">
+              <Search className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400" />
             </div>
           )}
         </div>
@@ -186,14 +186,14 @@ const UserTable: React.FC<UserTableProps> = ({
                         aria-hidden="true"
                         className={`w-2 h-2 rounded-full ${
                           user.is_active
-                            ? 'bg-green-500'
+                            ? 'bg-status-success-500'
                             : 'bg-status-danger-500'
                         }`}
                       />
                       <span
                         className={`${
                           user.is_active
-                            ? 'text-green-700 dark:text-green-400'
+                            ? 'text-status-success-700 dark:text-status-success-400'
                             : 'text-status-danger-700 dark:text-status-danger-400'
                         }`}
                       >
@@ -202,7 +202,7 @@ const UserTable: React.FC<UserTableProps> = ({
                           : 'Inactive'}
                       </span>
                       {user.is_locked && (
-                        <span className="text-amber-600 dark:text-amber-400 text-xs">
+                        <span className="text-status-warning-600 dark:text-status-warning-400 text-xs">
                           (Locked)
                         </span>
                       )}
@@ -230,8 +230,8 @@ const UserTable: React.FC<UserTableProps> = ({
                         }
                         className={`p-2 rounded-lg transition-colors ${
                           user.is_locked
-                            ? 'hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400'
-                            : 'hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 text-amber-600 dark:text-amber-400'
+                            ? 'hover:bg-status-success-100 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/30 text-status-success-600 dark:text-status-success-400'
+                            : 'hover:bg-status-warning-100 dark:bg-status-warning-900/30 dark:hover:bg-status-warning-900/30 text-status-warning-600 dark:text-status-warning-400'
                         }`}
                         aria-label={
                           user.is_locked ? `Unlock account for ${user.email}` : `Lock account for ${user.email}`
@@ -317,13 +317,13 @@ const UserTable: React.FC<UserTableProps> = ({
                   <div
                     aria-hidden="true"
                     className={`w-2 h-2 rounded-full ${
-                      user.is_active ? 'bg-green-500' : 'bg-status-danger-500'
+                      user.is_active ? 'bg-status-success-500' : 'bg-status-danger-500'
                     }`}
                   />
                   <span
                     className={`${
                       user.is_active
-                        ? 'text-green-700 dark:text-green-400'
+                        ? 'text-status-success-700 dark:text-status-success-400'
                         : 'text-status-danger-700 dark:text-status-danger-400'
                     }`}
                   >
@@ -354,8 +354,8 @@ const UserTable: React.FC<UserTableProps> = ({
                   }
                   className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                     user.is_locked
-                      ? 'hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400'
-                      : 'hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 text-amber-600 dark:text-amber-400'
+                      ? 'hover:bg-status-success-100 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/30 text-status-success-600 dark:text-status-success-400'
+                      : 'hover:bg-status-warning-100 dark:bg-status-warning-900/30 dark:hover:bg-status-warning-900/30 text-status-warning-600 dark:text-status-warning-400'
                   }`}
                 >
                   {user.is_locked ? (

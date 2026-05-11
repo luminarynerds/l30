@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/ca
 import { useEquipmentLoans } from './useEquipmentLoans'
 
 const STATUS_STYLES: Record<string, string> = {
-  active: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  active: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300',
   returned: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
   overdue: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300',
   lost: 'bg-status-danger-200 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-300',

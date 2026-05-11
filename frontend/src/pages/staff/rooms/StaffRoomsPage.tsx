@@ -535,7 +535,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                         <span
                           className={`px-2 py-0.5 rounded text-xs font-medium ${
                             item.is_active
-                              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                              ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
                               : 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400'
                           }`}
                         >

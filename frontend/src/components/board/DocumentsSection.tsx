@@ -414,10 +414,10 @@ export default function DocumentsSection({
                       <span
                         className={`px-2 py-1 rounded text-xs font-medium ${
                           doc.status === 'published'
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                            ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
                             : doc.status === 'archived'
                               ? 'bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-earth-200'
-                              : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                              : 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
                         }`}
                       >
                         {doc.status}
@@ -427,11 +427,11 @@ export default function DocumentsSection({
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setVersionHistory({ id: doc.id, title: doc.title })}
-                          className="p-2 hover:bg-purple-100 dark:bg-purple-900/30 dark:hover:bg-purple-900/30 rounded-lg transition-colors"
+                          className="p-2 hover:bg-category-100 dark:bg-category-900/30 dark:hover:bg-category-900/30 rounded-lg transition-colors"
                           aria-label={`View version history for ${doc.title}`}
                           title="Version History"
                         >
-                          <History className="w-4 h-4 text-purple-600 dark:text-purple-400" aria-hidden="true" />
+                          <History className="w-4 h-4 text-category-600 dark:text-category-400" aria-hidden="true" />
                         </button>
                         <button
                           onClick={() => handleDownloadDocument(doc)}
@@ -443,19 +443,19 @@ export default function DocumentsSection({
                         {isAdmin && doc.status === 'draft' && (
                           <button
                             onClick={() => setPublishConfirm({ id: doc.id, title: doc.title })}
-                            className="p-2 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-status-success-100 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/30 rounded-lg transition-colors"
                             aria-label={`Publish ${doc.title}`}
                           >
-                            <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
+                            <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
                           </button>
                         )}
                         {isAdmin && doc.status === 'published' && (
                           <button
                             onClick={() => setArchiveConfirm({ id: doc.id, title: doc.title })}
-                            className="p-2 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-status-warning-100 dark:bg-status-warning-900/30 dark:hover:bg-status-warning-900/30 rounded-lg transition-colors"
                             aria-label={`Archive ${doc.title}`}
                           >
-                            <Archive className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                            <Archive className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
                           </button>
                         )}
                         {isAdmin && (

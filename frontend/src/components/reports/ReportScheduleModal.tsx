@@ -212,7 +212,7 @@ export default function ReportScheduleModal({ isOpen, onClose }: ReportScheduleM
                     <span
                       className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${
                         s.is_active
-                          ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                          ? "bg-status-success-100 text-status-success-800 dark:bg-status-success-900 dark:text-status-success-200"
                           : "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900 dark:text-status-danger-200"
                       }`}
                     >

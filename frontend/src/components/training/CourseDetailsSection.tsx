@@ -154,7 +154,7 @@ export default function CourseDetailsSection({ formData, errors, onUpdate }: Pro
         >
           <div className="relative">
             <AlertTriangle
-              className="absolute left-3 top-3.5 w-5 h-5 text-amber-500"
+              className="absolute left-3 top-3.5 w-5 h-5 text-status-warning-500"
               aria-hidden="true"
             />
             <textarea

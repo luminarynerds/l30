@@ -92,7 +92,7 @@ export function RequestsTab() {
                   <div className="flex items-center gap-2 mb-1">
                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
                       req.request_type === "surprise_me"
-                        ? "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300"
+                        ? "bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300"
                         : "bg-sage/10 text-sage dark:bg-sage/20"
                     }`}>
                       {formatStatus(req.request_type)}
@@ -101,7 +101,7 @@ export function RequestsTab() {
                       req.priority === "high"
                         ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300"
                         : req.priority === "medium"
-                          ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                          ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300"
                           : "bg-lsc-cream text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream/70"
                     }`}>
                       {req.priority}
@@ -119,11 +119,11 @@ export function RequestsTab() {
                 </div>
                 <div className="shrink-0 ml-3">
                   {req.fulfilled ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-status-success-700 dark:text-status-success-400">
                       <CheckCircle2 className="w-4 h-4" /> Fulfilled
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-status-warning-700 dark:text-status-warning-400">
                       <Clock className="w-4 h-4" /> Pending
                     </span>
                   )}

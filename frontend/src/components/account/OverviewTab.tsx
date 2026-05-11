@@ -160,7 +160,7 @@ export function OverviewTab({
           })
             ? 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50/50 dark:bg-status-danger-900/10'
             : dueSoonItems.length > 0
-              ? 'border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-900/10'
+              ? 'border-status-warning-300 dark:border-status-warning-700 bg-status-warning-50/50 dark:bg-status-warning-900/10'
               : 'border-sage/20 dark:border-earth-700 bg-sage/5 dark:bg-sage/10'
         }`}>
           <div className="flex items-center gap-2 mb-3">
@@ -174,8 +174,8 @@ export function OverviewTab({
             </div>
           ) : dueSoonItems.length === 0 ? (
             <div className="flex items-center gap-2">
-              <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
-              <span className="text-sm text-green-700 dark:text-green-300">Nothing due in the next 7 days</span>
+              <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
+              <span className="text-sm text-status-success-700 dark:text-status-success-300">Nothing due in the next 7 days</span>
             </div>
           ) : (
             <div className="space-y-2">
@@ -197,7 +197,7 @@ export function OverviewTab({
                       </p>
                       <p className={`text-xs font-medium ${
                         overdue ? 'text-status-danger-600 dark:text-status-danger-400' :
-                        (dueToday || dueTomorrow) ? 'text-amber-600 dark:text-amber-400' :
+                        (dueToday || dueTomorrow) ? 'text-status-warning-600 dark:text-status-warning-400' :
                         'text-lsc-dark/70 dark:text-lsc-cream/60'
                       }`}>
                         {overdue ? 'Overdue' : dueToday ? 'Due today' : dueTomorrow ? 'Due tomorrow' : dueDate ? `Due ${formatDate(dueDate)}` : 'No due date'}
@@ -235,7 +235,7 @@ export function OverviewTab({
         {/* -- Holds Ready Card -- */}
         <div className={`rounded-xl border-2 p-4 ${
           readyHolds.length > 0
-            ? 'border-green-300 dark:border-green-700 bg-green-50/50 dark:bg-green-900/10'
+            ? 'border-status-success-300 dark:border-status-success-700 bg-status-success-50/50 dark:bg-status-success-900/10'
             : 'border-sage/20 dark:border-earth-700 bg-sage/5 dark:bg-sage/10'
         }`}>
           <div className="flex items-center gap-2 mb-3">
@@ -251,12 +251,12 @@ export function OverviewTab({
             <div className="space-y-2">
               {readyHolds.map(hold => (
                 <div key={hold.id} className="flex items-start gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                  <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={hold.item_title ?? undefined}>
                       {hold.item_title}
                     </p>
-                    <p className="text-xs text-green-700 dark:text-green-300">
+                    <p className="text-xs text-status-success-700 dark:text-status-success-300">
                       Ready for pickup
                       {hold.expires_at && <span> - pick up by {formatDate(hold.expires_at)}</span>}
                     </p>
@@ -319,8 +319,8 @@ export function OverviewTab({
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
-              <span className="text-sm text-green-700 dark:text-green-300">No outstanding fees</span>
+              <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
+              <span className="text-sm text-status-success-700 dark:text-status-success-300">No outstanding fees</span>
             </div>
           )}
         </div>
@@ -409,7 +409,7 @@ export function OverviewTab({
                     </p>
                   </div>
                   <span className={`px-2 py-1 text-xs rounded-full ${
-                    hold.status === 'ready' ? 'bg-green-100 text-green-800' : 'bg-amber/20 text-amber'
+                    hold.status === 'ready' ? 'bg-status-success-100 text-status-success-800' : 'bg-amber/20 text-amber'
                   }`}>
                     {hold.status}
                   </span>
@@ -468,7 +468,7 @@ export function OverviewTab({
                           )}
                           <span className={`px-2 py-0.5 rounded-full font-medium ${
                             isToday ? 'bg-lsc-rose/20 text-lsc-rose' :
-                            isTomorrow ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' :
+                            isTomorrow ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300' :
                             'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/60'
                           }`}>
                             {isToday ? t('account.today') : isTomorrow ? t('account.tomorrow') : t('account.inDays', { count: diffDays })}

@@ -105,7 +105,7 @@ export function ConditionalConfirm({
       case 'important':
         return <Info className="w-6 h-6 text-lsc-rose" />
       default:
-        return <CheckCircle className="w-6 h-6 text-green-600" />
+        return <CheckCircle className="w-6 h-6 text-status-success-600" />
     }
   }
 

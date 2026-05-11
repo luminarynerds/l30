@@ -330,7 +330,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                           )}
                           <span className="shrink-0">
                             {msg.delivered ? (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-status-success-500" />
                             ) : (
                               <XCircle className="w-3.5 h-3.5 text-status-danger-500" />
                             )}

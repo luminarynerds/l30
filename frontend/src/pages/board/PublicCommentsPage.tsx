@@ -118,14 +118,14 @@ function PublicCommentsLanding() {
       </div>
 
       {activePeriods.length > 0 && (
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 mb-6">
+        <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-4 mb-6">
           <div className="flex items-center gap-2 mb-1">
-            <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
-            <span className="font-semibold text-green-800 dark:text-green-200">
+            <CheckCircle className="h-5 w-5 text-status-success-600 dark:text-status-success-400" />
+            <span className="font-semibold text-status-success-800 dark:text-status-success-200">
               {activePeriods.length} open comment {activePeriods.length === 1 ? 'period' : 'periods'}
             </span>
           </div>
-          <p className="text-sm text-green-700 dark:text-green-300 ml-7">
+          <p className="text-sm text-status-success-700 dark:text-status-success-300 ml-7">
             Select a meeting below to submit your comment.
           </p>
         </div>
@@ -167,8 +167,8 @@ function PublicCommentsLanding() {
                   </div>
                   <div className="flex-shrink-0">
                     {hasActivePeriod ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-xs font-medium">
-                        <span className="w-2 h-2 bg-green-500 rounded-full" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 rounded-full text-xs font-medium">
+                        <span className="w-2 h-2 bg-status-success-500 rounded-full" />
                         Open
                       </span>
                     ) : (
@@ -251,12 +251,12 @@ function PublicCommentForm({ meetingId }: { meetingId: number }) {
 
   if (submitted) {
     return (
-      <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-8 text-center">
-        <CheckCircle className="h-12 w-12 text-green-600 dark:text-green-400 mx-auto mb-4" />
-        <h3 className="text-xl font-semibold text-green-800 dark:text-green-200 mb-2">
+      <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-8 text-center">
+        <CheckCircle className="h-12 w-12 text-status-success-600 dark:text-status-success-400 mx-auto mb-4" />
+        <h3 className="text-xl font-semibold text-status-success-800 dark:text-status-success-200 mb-2">
           Comment Submitted
         </h3>
-        <p className="text-green-700 dark:text-green-300 text-sm">
+        <p className="text-status-success-700 dark:text-status-success-300 text-sm">
           Your comment has been received and will be reviewed by staff before being shared with the board.
         </p>
       </div>
@@ -513,10 +513,10 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
                         <span
                           className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                             isOpen
-                              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                              ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
                               : isPast
                               ? 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-300'
-                              : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                              : 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
                           }`}
                         >
                           {isOpen ? 'Open' : isPast ? 'Closed' : 'Upcoming'}
@@ -546,19 +546,19 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
             </div>
             <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <li className="flex items-start gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="h-4 w-4 text-status-success-500 flex-shrink-0 mt-0.5" />
                 Comments are reviewed before being shared with the board
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="h-4 w-4 text-status-success-500 flex-shrink-0 mt-0.5" />
                 Be respectful and constructive in your feedback
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="h-4 w-4 text-status-success-500 flex-shrink-0 mt-0.5" />
                 Stay on topic related to library matters
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="h-4 w-4 text-status-success-500 flex-shrink-0 mt-0.5" />
                 Comments become part of the public record
               </li>
             </ul>

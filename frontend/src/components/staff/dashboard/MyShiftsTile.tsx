@@ -148,7 +148,7 @@ const MyShiftsTile: React.FC = () => {
                       </span>
                     )}
                     {soon && (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/40 dark:text-status-warning-200">
                         {soon}
                       </span>
                     )}
@@ -163,7 +163,7 @@ const MyShiftsTile: React.FC = () => {
                       </span>
                     )}
                     {shift.has_open_callout && (
-                      <span className="text-amber-700 dark:text-amber-300 font-medium">
+                      <span className="text-status-warning-700 dark:text-status-warning-300 font-medium">
                         · callout open
                       </span>
                     )}

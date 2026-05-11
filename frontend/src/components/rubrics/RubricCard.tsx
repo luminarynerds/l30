@@ -45,7 +45,7 @@ export const RubricCard: React.FC<Props> = ({
           </div>
         </div>
         {rubric.is_featured && (
-          <div className="flex items-center gap-1 text-amber-500" title="Featured">
+          <div className="flex items-center gap-1 text-status-warning-500" title="Featured">
             <Star className="h-5 w-5 fill-current" />
           </div>
         )}

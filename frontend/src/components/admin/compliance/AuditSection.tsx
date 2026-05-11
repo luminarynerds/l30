@@ -68,7 +68,7 @@ function ScoreRing({ score }: { score: number }) {
   const circumference = 2 * Math.PI * radius
   const offset = circumference - (score / 100) * circumference
   const color =
-    score >= 90 ? 'text-green-500' : score >= 70 ? 'text-status-warning-500' : 'text-status-danger-500'
+    score >= 90 ? 'text-status-success-500' : score >= 70 ? 'text-status-warning-500' : 'text-status-danger-500'
 
   return (
     <div className="relative w-32 h-32">
@@ -232,8 +232,8 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                 {/* Requirements */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-                      <ClipboardCheck className="w-5 h-5 text-green-600 dark:text-green-400" />
+                    <div className="w-10 h-10 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg flex items-center justify-center">
+                      <ClipboardCheck className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
                     </div>
                     <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                       Requirements
@@ -243,7 +243,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                     {dashboard.requirements.total}
                   </p>
                   <div className="flex gap-2 mt-2 text-xs">
-                    <span className="text-green-600 dark:text-green-400">
+                    <span className="text-status-success-600 dark:text-status-success-400">
                       {(dashboard.requirements.by_status.verified ?? 0) +
                         (dashboard.requirements.by_status.implemented ?? 0)}{' '}
                       compliant
@@ -307,8 +307,8 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                 {/* Flagged Access */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
-                      <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                    <div className="w-10 h-10 bg-category-100 dark:bg-category-900/30 rounded-lg flex items-center justify-center">
+                      <Users className="w-5 h-5 text-category-600 dark:text-category-400" />
                     </div>
                     <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                       Flagged Access (30d)
@@ -318,7 +318,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                     {dashboard.staff_access.flagged_last_30_days}
                   </p>
                   {dashboard.law_enforcement.pending_requests > 0 && (
-                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-2 font-medium">
+                    <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-2 font-medium">
                       {dashboard.law_enforcement.pending_requests} LE request(s) pending
                     </p>
                   )}
@@ -349,7 +349,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                               className={clsx(
                                 'h-2 rounded-full transition-all',
                                 data.score >= 90
-                                  ? 'bg-green-500'
+                                  ? 'bg-status-success-500'
                                   : data.score >= 70
                                     ? 'bg-status-warning-500'
                                     : 'bg-status-danger-500'
@@ -376,7 +376,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                   </h2>
                   {dashboard.upcoming_deadlines.length === 0 ? (
                     <div className="text-center py-8">
-                      <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto mb-2 opacity-50" />
+                      <CheckCircle2 className="w-10 h-10 text-status-success-500 mx-auto mb-2 opacity-50" />
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         No upcoming deadlines
                       </p>
@@ -436,8 +436,8 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                     to: '/staff/admin/law-enforcement',
                     icon: Lock,
                     label: 'Law Enforcement Requests',
-                    color: 'bg-amber-100 dark:bg-amber-900/30',
-                    iconColor: 'text-amber-600 dark:text-amber-400',
+                    color: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+                    iconColor: 'text-status-warning-600 dark:text-status-warning-400',
                   },
                   {
                     to: '/staff/admin/compliance/policies',
@@ -525,7 +525,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                 <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose/60 text-white rounded-lg opacity-60 cursor-not-allowed">
                   Browse Audit Trail <ChevronRight className="w-4 h-4" />
                 </button>
-                <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600/60 text-white rounded-lg opacity-60 cursor-not-allowed">
+                <button disabled title="Coming soon" className="inline-flex items-center gap-2 px-4 py-2 bg-category-600/60 text-white rounded-lg opacity-60 cursor-not-allowed">
                   <Users className="w-4 h-4" /> Staff Access Logs
                 </button>
               </div>

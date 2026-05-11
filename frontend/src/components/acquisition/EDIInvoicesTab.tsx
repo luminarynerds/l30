@@ -61,7 +61,7 @@ const STATUS_STYLES: Record<EDIInvoiceStatus, string> = {
   pending:
     "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   matched:
-    "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+    "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400",
   partial_match:
     "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
   disputed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
@@ -412,7 +412,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                             onClick={() => handleApprove(invoice.id)}
                             disabled={actionLoadingId === invoice.id}
                             title="Approve"
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-green-600 disabled:opacity-50"
+                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-success-600 disabled:opacity-50"
                           >
                             <Check className="w-4 h-4" />
                           </button>
@@ -590,7 +590,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                           className={`font-medium mt-0.5 ${
                             (detailInvoice.variance_amount ?? 0) > 0
                               ? "text-status-danger-600 dark:text-status-danger-400"
-                              : "text-green-600 dark:text-green-400"
+                              : "text-status-success-600 dark:text-status-success-400"
                           }`}
                         >
                           {formatMoney(detailInvoice.variance_amount ?? 0)}
@@ -669,7 +669,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                                 <span
                                   className={`inline-block px-2 py-0.5 text-xs font-medium rounded-full capitalize ${
                                     item.match_status === "matched"
-                                      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                                      ? "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400"
                                       : item.match_status === "unmatched"
                                         ? "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400"
                                         : "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400"

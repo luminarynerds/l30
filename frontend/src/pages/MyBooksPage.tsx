@@ -124,7 +124,7 @@ function RatingDialog({
                 className={clsx(
                   'w-7 h-7 transition-colors',
                   (hovering || rating) >= star
-                    ? 'text-amber-400 fill-amber-400'
+                    ? 'text-status-warning-400 fill-amber-400'
                     : 'text-earth-300 dark:text-earth-600'
                 )}
               />
@@ -223,7 +223,7 @@ function BookCard({
             <span className={clsx(
               'flex items-center gap-1 text-xs',
               overdue ? 'text-status-danger-600 dark:text-status-danger-400 font-medium'
-                : urgent ? 'text-amber-600 dark:text-amber-400 font-medium'
+                : urgent ? 'text-status-warning-600 dark:text-status-warning-400 font-medium'
                 : 'text-earth-600 dark:text-earth-400'
             )}>
               <Clock className="w-3 h-3" />

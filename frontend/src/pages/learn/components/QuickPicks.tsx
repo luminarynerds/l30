@@ -29,11 +29,11 @@ export function QuickPicks({ quickPicks }: QuickPicksProps) {
         {quickPicks.fiveMin.length > 0 && (
           <Link
             to={`/learn/course/${quickPicks.fiveMin[0]!.id}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors border border-green-200 dark:border-green-800"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-400 rounded-xl hover:bg-status-success-100 dark:hover:bg-status-success-900/30 transition-colors border border-status-success-200 dark:border-status-success-800"
           >
             <Zap className="w-4 h-4" />
             <span className="font-medium">~10 min</span>
-            <span className="text-green-600 dark:text-green-300 truncate max-w-32" title={quickPicks.fiveMin[0]!.title}>{quickPicks.fiveMin[0]!.title}</span>
+            <span className="text-status-success-600 dark:text-status-success-300 truncate max-w-32" title={quickPicks.fiveMin[0]!.title}>{quickPicks.fiveMin[0]!.title}</span>
           </Link>
         )}
         {quickPicks.fifteenMin.length > 0 && (
@@ -49,11 +49,11 @@ export function QuickPicks({ quickPicks }: QuickPicksProps) {
         {quickPicks.thirtyMin.length > 0 && (
           <Link
             to={`/learn/course/${quickPicks.thirtyMin[0]!.id}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors border border-purple-200 dark:border-purple-800"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-category-50 dark:bg-category-900/20 text-category-700 dark:text-category-400 rounded-xl hover:bg-category-100 dark:hover:bg-category-900/30 transition-colors border border-category-200 dark:border-category-800"
           >
             <Target className="w-4 h-4" />
             <span className="font-medium">~30 min</span>
-            <span className="text-purple-600 dark:text-purple-300 truncate max-w-32" title={quickPicks.thirtyMin[0]!.title}>{quickPicks.thirtyMin[0]!.title}</span>
+            <span className="text-category-600 dark:text-category-300 truncate max-w-32" title={quickPicks.thirtyMin[0]!.title}>{quickPicks.thirtyMin[0]!.title}</span>
           </Link>
         )}
       </div>

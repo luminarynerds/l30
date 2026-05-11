@@ -17,15 +17,15 @@ export function FinancialSummary({ data }: { data: ReportStats }) {
   return (
     <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
       <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <DollarSign className="w-5 h-5 text-green-600" />
+        <DollarSign className="w-5 h-5 text-status-success-600" />
         Financial Summary
       </h3>
 
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3">
-            <p className="text-xs text-green-700 dark:text-green-400">Total Revenue</p>
-            <p className="text-xl font-bold text-green-800 dark:text-green-300">
+          <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-lg p-3">
+            <p className="text-xs text-status-success-700 dark:text-status-success-400">Total Revenue</p>
+            <p className="text-xl font-bold text-status-success-800 dark:text-status-success-300">
               ${data.financial.total_revenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </p>
           </div>

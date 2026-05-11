@@ -23,7 +23,7 @@ export default function MarketingNeedsPromo({ programs }: Props) {
       <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
         Upcoming programs
         {unpromoted.length > 0 && (
-          <span className={`ml-1 ${showUrgencyColors ? 'text-amber-600 dark:text-amber-400' : ''}`}>
+          <span className={`ml-1 ${showUrgencyColors ? 'text-status-warning-600 dark:text-status-warning-400' : ''}`}>
             ({unpromoted.length} need promo)
           </span>
         )}

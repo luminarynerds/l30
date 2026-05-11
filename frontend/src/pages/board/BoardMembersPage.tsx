@@ -196,7 +196,7 @@ export default function BoardMembersPage() {
                 )}
                 <h3 className="font-serif text-lg font-semibold text-center text-lsc-dark dark:text-lsc-cream">{member.full_name}</h3>
                 <div className="text-center mt-1">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300">
                     {positionLabels[member.position] || member.position}
                   </span>
                 </div>

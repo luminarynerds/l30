@@ -306,7 +306,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   <Clock className="w-4 h-4" />
                   <span className="text-xs uppercase">Pending</span>
                 </div>
-                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
                   {stats.pending_transactions}
                 </p>
               </div>
@@ -315,7 +315,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   <AlertTriangle className="w-4 h-4" />
                   <span className="text-xs uppercase">Failed</span>
                 </div>
-                <p className={`text-2xl font-bold ${stats.failed_transactions > 0 ? "text-status-danger-600 dark:text-status-danger-400" : "text-green-600 dark:text-green-400"}`}>
+                <p className={`text-2xl font-bold ${stats.failed_transactions > 0 ? "text-status-danger-600 dark:text-status-danger-400" : "text-status-success-600 dark:text-status-success-400"}`}>
                   {stats.failed_transactions}
                 </p>
               </div>

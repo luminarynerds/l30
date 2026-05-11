@@ -400,7 +400,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Equipment</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-2xl font-bold text-green-600 dark:text-green-400">{summaryData.available_count}</p>
+              <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">{summaryData.available_count}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Available</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
@@ -416,7 +416,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{summaryData.active_reservations}</p>
+              <p className="text-2xl font-bold text-category-600 dark:text-category-400">{summaryData.active_reservations}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Reservations</p>
             </div>
           </div>
@@ -585,7 +585,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                                     setSelectedEquipment(equipment)
                                     setShowCheckoutModal(true)
                                   }}
-                                  className="p-1.5 text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded"
+                                  className="p-1.5 text-status-success-600 hover:bg-status-success-100 dark:bg-status-success-900/30 dark:hover:bg-status-success-900/30 rounded"
                                   title="Checkout"
                                 >
                                   <ArrowLeftRight className="w-4 h-4" />
@@ -817,7 +817,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                               })
                             }}
                             disabled={resolveAlertMutation.isPending}
-                            className="px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-sm rounded-lg"
+                            className="px-3 py-1.5 bg-status-success-500 hover:bg-status-success-600 text-white text-sm rounded-lg"
                           >
                             Resolve
                           </button>
@@ -829,7 +829,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               </div>
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center">
-                <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-green-500 opacity-70" />
+                <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-status-success-500 opacity-70" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active alerts</p>
               </div>
             )}

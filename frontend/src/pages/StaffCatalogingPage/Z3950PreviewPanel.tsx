@@ -25,9 +25,9 @@ function getMatchStatus(current: string, z3950: string): MatchStatus {
 function MatchIndicator({ status }: { status: MatchStatus }) {
   switch (status) {
     case "identical":
-      return <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/40"><Check className="w-3 h-3 text-green-600 dark:text-green-400" /></span>
+      return <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-status-success-100 dark:bg-status-success-900/40"><Check className="w-3 h-3 text-status-success-600 dark:text-status-success-400" /></span>
     case "different":
-      return <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-900/40"><ArrowRight className="w-3 h-3 text-amber-600 dark:text-amber-400" /></span>
+      return <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-status-warning-100 dark:bg-status-warning-900/40"><ArrowRight className="w-3 h-3 text-status-warning-600 dark:text-status-warning-400" /></span>
     case "empty":
       return <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-earth-100 dark:bg-earth-700"><Minus className="w-3 h-3 text-earth-400 dark:text-earth-500" /></span>
   }
@@ -109,8 +109,8 @@ const Z3950PreviewPanel: React.FC<Z3950PreviewPanelProps> = ({
           return (
             <div key={field.formKey}
               className={`grid grid-cols-[5rem_1fr_1.5rem_1fr_4rem] gap-x-3 items-start px-2 py-1.5 rounded-lg ${
-                status === "different" ? "bg-amber-50/60 dark:bg-amber-900/10" :
-                status === "identical" ? "bg-green-50/40 dark:bg-green-900/10" :
+                status === "different" ? "bg-status-warning-50/60 dark:bg-status-warning-900/10" :
+                status === "identical" ? "bg-status-success-50/40 dark:bg-status-success-900/10" :
                 ""
               }`}
             >

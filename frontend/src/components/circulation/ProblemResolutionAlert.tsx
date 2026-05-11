@@ -399,9 +399,9 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                     action.action_type === 'override'
                       ? 'bg-earth-500 hover:bg-lsc-rose text-white disabled:bg-earth-300'
                       : action.action_type === 'waive'
-                        ? 'bg-green-500 hover:bg-green-600 text-white disabled:bg-green-300'
+                        ? 'bg-status-success-500 hover:bg-status-success-600 text-white disabled:bg-status-success-300'
                         : action.action_type === 'pay'
-                          ? 'bg-purple-500 hover:bg-purple-600 text-white disabled:bg-purple-300'
+                          ? 'bg-category-500 hover:bg-category-600 text-white disabled:bg-category-300'
                           : 'bg-earth-500 hover:bg-earth-600 text-white disabled:bg-earth-300'
                   }
                 `}

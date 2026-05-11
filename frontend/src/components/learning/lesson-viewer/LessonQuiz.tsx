@@ -87,7 +87,7 @@ function QuizQuestionRow({ question, index, selected, submitted, result, onAnswe
               disabled={submitted}
               className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-colors ${
                 showCorrect
-                  ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
+                  ? 'border-status-success-500 bg-status-success-50 dark:bg-status-success-900/20'
                   : showWrong
                   ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                   : isSelected
@@ -109,7 +109,7 @@ function QuizQuestionRow({ question, index, selected, submitted, result, onAnswe
                 {showCorrect && (
                   <CheckCircle
                     aria-hidden="true"
-                    className="w-5 h-5 text-green-500 dark:text-green-400 ml-auto"
+                    className="w-5 h-5 text-status-success-500 dark:text-status-success-400 ml-auto"
                   />
                 )}
               </span>
@@ -130,13 +130,13 @@ function QuizResultPanel({ result, onRetry }: { result: QuizResult; onRetry: () 
   return (
     <div
       className={`p-4 rounded-xl ${
-        result.passed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-lsc-cream dark:bg-lsc-dark/20'
+        result.passed ? 'bg-status-success-50 dark:bg-status-success-900/20' : 'bg-lsc-cream dark:bg-lsc-dark/20'
       }`}
     >
       <p
         className={`font-medium ${
           result.passed
-            ? 'text-green-700 dark:text-green-300'
+            ? 'text-status-success-700 dark:text-status-success-300'
             : 'text-lsc-rose dark:text-lsc-rose-light'
         }`}
       >

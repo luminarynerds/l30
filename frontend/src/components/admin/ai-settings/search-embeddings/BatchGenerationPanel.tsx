@@ -143,7 +143,7 @@ export function BatchGenerationPanel({ expanded, onToggle }: Props) {
         </button>
 
         {generateMutation.isSuccess && (
-          <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl text-sm text-green-700 dark:text-green-300 flex items-center gap-2">
+          <div className="p-3 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl text-sm text-status-success-700 dark:text-status-success-300 flex items-center gap-2">
             <CheckCircle className="w-4 h-4 flex-shrink-0" />
             Generation started in background. Monitor progress below.
           </div>

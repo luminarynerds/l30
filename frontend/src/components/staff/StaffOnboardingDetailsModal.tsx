@@ -192,7 +192,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                       </div>
                       <div>
                         {meeting.completed_at ? (
-                          <CheckCircle2 className="w-5 h-5 text-green-600" />
+                          <CheckCircle2 className="w-5 h-5 text-status-success-600" />
                         ) : (
                           <Clock className="w-5 h-5 text-status-warning-600" />
                         )}
@@ -224,7 +224,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 {onboarding.pre_arrival_checklist.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 p-2 border rounded">
                     {item.status === 'completed' ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-status-success-600 flex-shrink-0" />
                     ) : (
                       <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0" />
                     )}
@@ -316,7 +316,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 {onboarding.policy_acknowledgments.map((ack) => (
                   <div key={ack.id} className="flex items-center justify-between p-3 border rounded">
                     <div className="flex items-center gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      <CheckCircle2 className="w-5 h-5 text-status-success-600" />
                       <div>
                         <p className="font-medium">{ack.policy?.title}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -354,7 +354,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                     </div>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{access.system_access?.description}</p>
                     {access.credentials_provided && (
-                      <p className="text-sm text-green-600 mt-2">✓ Credentials provided</p>
+                      <p className="text-sm text-status-success-600 mt-2">✓ Credentials provided</p>
                     )}
                   </div>
                 ))}

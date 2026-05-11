@@ -78,7 +78,7 @@ export const borrowingCategory: FAQCategory = {
       get quickAnswer() { return t('faqData.borrowing.items.2.quickAnswer') },
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+          <p className="p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200">
             <strong>Good news:</strong> We don't charge daily overdue fines!
           </p>
           <p className="font-medium mt-3">What you need to know:</p>
@@ -155,7 +155,7 @@ export const borrowingCategory: FAQCategory = {
       get quickAnswer() { return t('faqData.borrowing.items.7.quickAnswer') },
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+          <p className="p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200">
             <strong>Your spot is guaranteed.</strong> Once you place a hold, your position in the queue is saved automatically.
           </p>
           <p className="font-medium mt-3">Good to know:</p>
@@ -182,7 +182,7 @@ export const borrowingCategory: FAQCategory = {
             <li>Pay online, by phone, or at any branch</li>
             <li>Payment plans available for larger balances</li>
           </ul>
-          <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
+          <p className="mt-4 p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200 text-sm">
             <strong>Remember:</strong> We do not charge daily overdue fines. Digital items return automatically.
           </p>
         </div>

@@ -8,7 +8,7 @@ import { useRoomBookings } from './useRoomBookings'
 
 const STATUS_STYLES: Record<string, string> = {
   pending: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300',
-  confirmed: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  confirmed: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300',
   cancelled: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
   rejected: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300',
   completed: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light',

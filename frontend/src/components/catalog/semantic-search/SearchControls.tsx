@@ -13,13 +13,13 @@ export function SemanticHealthBanner({ health }: { health: EmbeddingHealthRespon
   if (health.semantic_search_ready) return null
 
   return (
-    <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl flex items-start gap-3">
-      <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+    <div className="mb-4 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl flex items-start gap-3">
+      <AlertCircle className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
       <div>
-        <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+        <p className="text-sm font-medium text-status-warning-800 dark:text-status-warning-200">
           AI Search Initializing
         </p>
-        <p className="text-xs text-amber-700 dark:text-amber-300 mt-0.5">
+        <p className="text-xs text-status-warning-700 dark:text-status-warning-300 mt-0.5">
           {health.message} — {health.embeddings_available} / {health.minimum_embeddings_required} embeddings ready.
           Keyword autocomplete is still available.
         </p>
@@ -85,7 +85,7 @@ export function SearchMetaBar({
           {modeConfig.label}
         </span>
         {wasCached && (
-          <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
+          <span className="flex items-center gap-1 text-status-success-600 dark:text-status-success-400">
             <Zap className="w-3 h-3" />
             Cached
           </span>

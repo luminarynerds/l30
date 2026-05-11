@@ -38,13 +38,13 @@ export function ApplicationsTab({
               aria-label={t('aria.homeDeliveryManagement.searchPatrons')}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
             />
           </div>
           <select
             value={appFilter}
             onChange={(e) => onFilterChange(e.target.value as HomeDeliveryApplicationStatus | '')}
-            className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500"
           >
             <option value="">All Statuses</option>
             <option value="pending">Pending</option>
@@ -91,7 +91,7 @@ export function ApplicationsTab({
                   {app.status === 'pending' && (
                     <button
                       onClick={() => onReview(app)}
-                      className="text-amber-600 hover:text-amber-800 dark:text-amber-300 font-medium text-sm"
+                      className="text-status-warning-600 hover:text-status-warning-800 dark:text-status-warning-300 font-medium text-sm"
                     >
                       Review
                     </button>

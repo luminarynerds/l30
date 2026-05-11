@@ -40,7 +40,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                 : result.status === "hold_triggered"
                 ? "bg-earth-50/50 dark:bg-earth-800/10"
                 : result.status === "transit"
-                ? "bg-purple-50/50 dark:bg-purple-900/10"
+                ? "bg-category-50/50 dark:bg-category-900/10"
                 : ""
             }`}
           >
@@ -48,20 +48,20 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
               <div
                 className={`p-1.5 rounded-full ${
                   result.status === "success"
-                    ? "bg-green-100 dark:bg-green-900/30"
+                    ? "bg-status-success-100 dark:bg-status-success-900/30"
                     : result.status === "hold_triggered"
                     ? "bg-earth-100 dark:bg-earth-800/30"
                     : result.status === "transit"
-                    ? "bg-purple-100 dark:bg-purple-900/30"
+                    ? "bg-category-100 dark:bg-category-900/30"
                     : "bg-status-danger-100 dark:bg-status-danger-900/30"
                 }`}
               >
                 {result.status === "success" ? (
-                  <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
+                  <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
                 ) : result.status === "hold_triggered" ? (
                   <Users className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
                 ) : result.status === "transit" ? (
-                  <ArrowRight className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                  <ArrowRight className="w-4 h-4 text-category-600 dark:text-category-400" />
                 ) : (
                   <XCircle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" />
                 )}
@@ -80,11 +80,11 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
               <span
                 className={`px-2 py-1 text-xs font-medium rounded-full ${
                   result.status === "success"
-                    ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                    ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400"
                     : result.status === "hold_triggered"
                     ? "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light"
                     : result.status === "transit"
-                    ? "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400"
+                    ? "bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400"
                     : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
                 }`}
               >
@@ -96,7 +96,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                 </p>
               )}
               {result.destination_branch && (
-                <p className="text-xs text-purple-600 dark:text-purple-400 mt-1">
+                <p className="text-xs text-category-600 dark:text-category-400 mt-1">
                   To: {result.destination_branch}
                 </p>
               )}

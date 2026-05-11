@@ -198,7 +198,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{tmpl.vendor_name || "\u2014"}</td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{tmpl.fund_name || "\u2014"}</td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{tmpl.item_count}</td>
-                    <td className="px-4 py-3">{tmpl.is_shared ? <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 rounded font-medium">Yes</span> : <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded font-medium">No</span>}</td>
+                    <td className="px-4 py-3">{tmpl.is_shared ? <span className="text-xs px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 rounded font-medium">Yes</span> : <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded font-medium">No</span>}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <button onClick={() => openCreatePOFromTemplate(tmpl)} className="p-1.5 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Create PO from Template" aria-label={`Create PO from template ${tmpl.name}`}><Copy aria-hidden="true" className="w-4 h-4" /></button>

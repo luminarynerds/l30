@@ -194,7 +194,7 @@ export function BibframeFilterPanel({
             />
           </div>
           {filters.year_min && filters.year_max && Number(filters.year_min) > Number(filters.year_max) && (
-            <p className="mt-1 text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+            <p className="mt-1 text-xs text-status-warning-600 dark:text-status-warning-400 flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
               "From" year is after "To" year
             </p>

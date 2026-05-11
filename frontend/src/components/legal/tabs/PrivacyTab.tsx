@@ -159,7 +159,7 @@ export default function PrivacyTab(): React.ReactElement {
                       className={`px-2 py-0.5 rounded text-xs font-medium ${
                         resource.type === 'official'
                           ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
-                          : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                          : 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300'
                       }`}
                     >
                       {resource.type === 'official' ? 'Official' : 'Tool'}
@@ -182,12 +182,12 @@ export default function PrivacyTab(): React.ReactElement {
         </div>
       </div>
 
-      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-6">
         <div className="flex items-start gap-4">
-          <AlertCircle aria-hidden="true" className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <AlertCircle aria-hidden="true" className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-serif font-semibold text-amber-800 dark:text-amber-200 mb-2">Important Information</h3>
-            <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-2">
+            <h3 className="font-serif font-semibold text-status-warning-800 dark:text-status-warning-200 mb-2">Important Information</h3>
+            <ul className="text-sm text-status-warning-700 dark:text-status-warning-300 space-y-2">
               <li>
                 <strong>{t('legalResources.removalIsNotGuaranteed')}</strong> Google reviews requests and may decline if the content doesn't meet their criteria.
               </li>

@@ -36,10 +36,10 @@ interface UpgradeRequest {
 }
 
 const TIER_COLORS: { [key: string]: string } = {
-  BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200',
+  BRONZE: 'bg-status-warning-100 dark:bg-status-warning-900/30 border-status-warning-300 dark:border-status-warning-700 text-status-warning-900 dark:text-status-warning-200',
   SILVER: 'bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream',
   GOLD: 'bg-status-warning-100 dark:bg-status-warning-900/30 border-status-warning-300 dark:border-status-warning-700 text-status-warning-900 dark:text-status-warning-200',
-  PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-200',
+  PLATINUM: 'bg-category-100 dark:bg-category-900/30 border-category-300 dark:border-category-700 text-category-900 dark:text-category-200',
 }
 
 export default function PartnershipTierManagementPage() {
@@ -369,7 +369,7 @@ export default function PartnershipTierManagementPage() {
                               request.status === 'pending'
                                 ? 'bg-status-warning-200 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
                                 : request.status === 'approved'
-                                  ? 'bg-green-200 dark:bg-green-900/40 text-green-900 dark:text-green-200'
+                                  ? 'bg-status-success-200 dark:bg-status-success-900/40 text-status-success-900 dark:text-status-success-200'
                                   : 'bg-status-danger-200 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
                             }`}
                           >
@@ -381,7 +381,7 @@ export default function PartnershipTierManagementPage() {
                             <>
                               <button
                                 onClick={() => handleApproveRequest(request)}
-                                className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm"
+                                className="px-3 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition text-sm"
                               >
                                 Approve
                               </button>

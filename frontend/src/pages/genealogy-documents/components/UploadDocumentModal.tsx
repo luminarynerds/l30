@@ -49,7 +49,7 @@ export function UploadDocumentModal({ projectId, onClose, onCreated }: UploadDoc
     <ModalBackdrop onClose={onClose} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
         <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Upload className="w-5 h-5 text-amber-500" />
+          <Upload className="w-5 h-5 text-status-warning-500" />
           Add Document
         </h2>
         <div className="space-y-4">
@@ -114,7 +114,7 @@ export function UploadDocumentModal({ projectId, onClose, onCreated }: UploadDoc
         <div className="flex justify-end gap-3 mt-6">
           <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.title.trim() || saving}
-            className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
+            className="px-5 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 disabled:opacity-50 font-medium">
             {saving ? 'Adding...' : 'Add Document'}
           </button>
         </div>

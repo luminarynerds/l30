@@ -93,7 +93,7 @@ const getDaysLabel = (days: number | null): string => {
 }
 
 const getAgeIcon = (rating: string) => {
-  if (rating === "child") return <Baby aria-hidden="true" className="w-4 h-4 text-green-600" />
+  if (rating === "child") return <Baby aria-hidden="true" className="w-4 h-4 text-status-success-600" />
   if (rating === "teen") return <User aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
   return null
 }

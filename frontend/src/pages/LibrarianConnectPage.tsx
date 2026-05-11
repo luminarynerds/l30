@@ -36,7 +36,7 @@ export default function LibrarianConnectPage() {
           </p>
           <a
             href={`mailto:${branding.contact_email}?subject=Library%20Connection%20Inquiry`}
-            className="inline-flex items-center gap-2 px-8 py-4 bg-amber-600 hover:bg-amber-700
+            className="inline-flex items-center gap-2 px-8 py-4 bg-status-warning-600 hover:bg-status-warning-700
               text-white font-medium rounded-lg text-lg motion-safe:transition-colors"
           >
             <Mail className="w-5 h-5" />
@@ -48,8 +48,8 @@ export default function LibrarianConnectPage() {
       {/* Request stats banner */}
       {libStats && libStats.total_requests > 0 && (
         <section className="px-4 -mt-8 mb-8">
-          <div className="max-w-3xl mx-auto bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6 text-center">
-            <TrendingUp className="w-8 h-8 mx-auto mb-3 text-amber-600" />
+          <div className="max-w-3xl mx-auto bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-6 text-center">
+            <TrendingUp className="w-8 h-8 mx-auto mb-3 text-status-warning-600" />
             <p className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
               {libStats.total_requests} patron {libStats.total_requests === 1 ? 'request' : 'requests'}
             </p>
@@ -68,9 +68,9 @@ export default function LibrarianConnectPage() {
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
             <div className="text-center">
-              <div className="w-14 h-14 mx-auto mb-4 bg-amber-100 dark:bg-amber-900/30 rounded-xl
+              <div className="w-14 h-14 mx-auto mb-4 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-xl
                 flex items-center justify-center">
-                <BookOpen className="w-7 h-7 text-amber-600" />
+                <BookOpen className="w-7 h-7 text-status-warning-600" />
               </div>
               <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Browse & Buy Copies</h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm">
@@ -113,7 +113,7 @@ export default function LibrarianConnectPage() {
           <div className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8">
             <div className="space-y-6">
               <div className="flex items-start gap-4">
-                <DollarSign className="w-6 h-6 text-amber-600 mt-1 shrink-0" />
+                <DollarSign className="w-6 h-6 text-status-warning-600 mt-1 shrink-0" />
                 <div>
                   <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">$10 per copy</h3>
                   <p className="text-earth-600 dark:text-earth-400 text-sm">
@@ -145,7 +145,7 @@ export default function LibrarianConnectPage() {
           </h2>
           <div className="grid grid-cols-3 gap-6 text-center">
             <div>
-              <p className="text-3xl font-bold text-amber-600">77+</p>
+              <p className="text-3xl font-bold text-status-warning-600">77+</p>
               <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">Titles Available</p>
             </div>
             <div>
@@ -171,7 +171,7 @@ export default function LibrarianConnectPage() {
           </p>
           <a
             href={`mailto:${branding.contact_email}?subject=Library%20Connection%20Inquiry`}
-            className="inline-flex items-center gap-2 px-8 py-4 bg-amber-600 hover:bg-amber-700
+            className="inline-flex items-center gap-2 px-8 py-4 bg-status-warning-600 hover:bg-status-warning-700
               text-white font-medium rounded-lg text-lg motion-safe:transition-colors"
           >
             <Mail className="w-5 h-5" />

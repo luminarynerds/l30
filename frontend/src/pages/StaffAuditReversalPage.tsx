@@ -201,7 +201,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   const getActionTypeColor = (actionType: string) => {
     switch (actionType.toLowerCase()) {
       case "create":
-        return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
+        return "text-status-success-600 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30"
       case "update":
         return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
       case "delete":
@@ -323,7 +323,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                                 {entry.entity_type} #{entry.entity_id}
                               </span>
                               {entry.is_reversed && (
-                                <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">
+                                <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400">
                                   Reversed
                                 </span>
                               )}
@@ -390,7 +390,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               {reversalRequests.length === 0 ? (
                 <div className="p-8 text-center">
-                  <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
+                  <CheckCircle className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAuditReversal.noPendingReversalRequests')}</p>
                 </div>
               ) : (
@@ -400,11 +400,11 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <AlertTriangle className="w-4 h-4 text-amber-500" />
+                            <AlertTriangle className="w-4 h-4 text-status-warning-500" />
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                               Reversal Request #{request.id}
                             </span>
-                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400">
                               {request.status}
                             </span>
                           </div>
@@ -429,7 +429,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => handleApproveReversal(request.id)}
-                              className="px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg"
+                              className="px-3 py-1.5 text-sm text-status-success-600 dark:text-status-success-400 hover:bg-status-success-50 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/20 rounded-lg"
                             >
                               Approve
                             </button>
@@ -463,14 +463,14 @@ export default function StaffAuditReversalPage(): React.ReactElement {
               </button>
             </div>
             <div className="p-4 space-y-4">
-              <div className="p-3 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded-lg">
+              <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/30 border border-status-warning-200 dark:border-status-warning-800 rounded-lg">
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="w-5 h-5 text-amber-500 mt-0.5" />
+                  <AlertTriangle className="w-5 h-5 text-status-warning-500 mt-0.5" />
                   <div className="text-sm">
-                    <p className="font-medium text-amber-800 dark:text-amber-300">
+                    <p className="font-medium text-status-warning-800 dark:text-status-warning-300">
                       Reversal Request
                     </p>
-                    <p className="text-amber-700 dark:text-amber-400 mt-1">
+                    <p className="text-status-warning-700 dark:text-status-warning-400 mt-1">
                       This will create a request to reverse the {selectedEntry.action_type} action on {selectedEntry.entity_type} #{selectedEntry.entity_id}. An administrator will need to approve this request.
                     </p>
                   </div>

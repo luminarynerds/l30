@@ -54,8 +54,8 @@ const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: Rea
     icon: <FileText className="w-4 h-4" />,
   },
   paid: {
-    bg: 'bg-green-100 dark:bg-green-900/30',
-    text: 'text-green-700 dark:text-green-400',
+    bg: 'bg-status-success-100 dark:bg-status-success-900/30',
+    text: 'text-status-success-700 dark:text-status-success-400',
     icon: <CheckCircle className="w-4 h-4" />,
   },
   overdue: {
@@ -352,9 +352,9 @@ export default function TreasurerDashboardPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Paid</p>
-              <CheckCircle className="w-5 h-5 text-green-600" />
+              <CheckCircle className="w-5 h-5 text-status-success-600" />
             </div>
-            <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+            <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
               ${stats.paidAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{stats.paid} paid invoices</p>
@@ -363,9 +363,9 @@ export default function TreasurerDashboardPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
-              <Clock className="w-5 h-5 text-amber-600" />
+              <Clock className="w-5 h-5 text-status-warning-600" />
             </div>
-            <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+            <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
               ${stats.outstandingAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
@@ -581,7 +581,7 @@ export default function TreasurerDashboardPage() {
                             {canManagePayments && record.status === 'invoiced' && (
                               <button
                                 onClick={() => openPaymentModal(record.id)}
-                                className="px-3 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors"
+                                className="px-3 py-1 text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400 hover:bg-status-success-200 dark:hover:bg-status-success-900/50 rounded-lg transition-colors"
                                 title="Record payment"
                               >
                                 <CheckCircle className="w-4 h-4" />
@@ -700,7 +700,7 @@ export default function TreasurerDashboardPage() {
                   <button
                     onClick={handleRecordPayment}
                     disabled={paymentModal.isProcessing}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl font-medium transition-colors disabled:opacity-50"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-status-success-600 hover:bg-status-success-700 text-white rounded-xl font-medium transition-colors disabled:opacity-50"
                   >
                     {paymentModal.isProcessing ? (
                       <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

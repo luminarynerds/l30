@@ -247,7 +247,7 @@ export default function FamilyReadingChallengesPage() {
                         <span
                           className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
                             isActive
-                              ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                              ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                               : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                           }`}
                         >
@@ -365,7 +365,7 @@ export default function FamilyReadingChallengesPage() {
                         </div>
                         <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-4 overflow-hidden">
                           <div
-                            className="bg-green-600 h-full transition-all duration-500"
+                            className="bg-status-success-600 h-full transition-all duration-500"
                             style={{
                               width: `${reg.goalBooks > 0 ? Math.min((reg.booksRead / reg.goalBooks) * 100, 100) : 0}%`,
                             }}
@@ -380,7 +380,7 @@ export default function FamilyReadingChallengesPage() {
                     <span
                       className={`px-3 py-1 rounded-full text-sm font-semibold ${
                         reg.progressPercentage >= 100
-                          ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                          ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                           : reg.progressPercentage >= 75
                             ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                             : 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
@@ -393,7 +393,7 @@ export default function FamilyReadingChallengesPage() {
                   <span
                     className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${
                       reg.status === 'completed'
-                        ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                        ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                         : reg.status === 'active'
                           ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                           : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'

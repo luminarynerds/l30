@@ -44,9 +44,9 @@ const EVIDENCE_TYPE_LABELS: Record<EvidenceType, string> = {
 
 const STATUS_BADGES: Record<EvidenceStatus, { label: string; color: string }> = {
   pending: { label: 'Pending', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
-  approved: { label: 'Approved', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  approved: { label: 'Approved', color: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' },
   rejected: { label: 'Rejected', color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },
-  additional_needed: { label: 'Additional Needed', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200' },
+  additional_needed: { label: 'Additional Needed', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
 }
 
 function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement {
@@ -132,7 +132,7 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
           {message && (
             <div className={clsx(
               'p-2 rounded text-xs',
-              message.type === 'success' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' : 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200',
+              message.type === 'success' ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' : 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200',
             )}>
               {message.text}
             </div>
@@ -152,7 +152,7 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
                 <button
                   onClick={() => mutation.mutate('approved')}
                   disabled={mutation.isPending}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-status-success-600 text-white hover:bg-status-success-700 disabled:opacity-50 transition-colors"
                 >
                   {mutation.isPending ? <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
                   {t('verification.approve', 'Approve')}
@@ -168,7 +168,7 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
                 <button
                   onClick={() => mutation.mutate('additional_needed')}
                   disabled={mutation.isPending}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-status-warning-500 text-white hover:bg-status-warning-600 disabled:opacity-50 transition-colors"
                 >
                   {mutation.isPending ? <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" /> : <AlertCircle className="w-3.5 h-3.5" />}
                   {t('verification.requestAdditional', 'Request Additional')}

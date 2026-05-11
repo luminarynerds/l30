@@ -563,8 +563,8 @@ export default function AdminLessonEditorPage() {
                               onClick={() => setCorrectOption(qIndex, oIndex)}
                               className={`p-1 rounded-full transition-colors ${
                                 option.is_correct
-                                  ? 'bg-green-500 text-white'
-                                  : 'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-green-200 dark:hover:bg-green-900/30'
+                                  ? 'bg-status-success-500 text-white'
+                                  : 'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-status-success-200 dark:hover:bg-status-success-900/30'
                               }`}
                             >
                               {option.is_correct ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}

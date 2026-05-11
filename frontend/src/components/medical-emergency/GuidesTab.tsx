@@ -176,10 +176,10 @@ function FirstAidBasicsSection() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6">
+    <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between w-full font-semibold text-lg text-green-900 hover:text-green-700 dark:text-green-300"
+        className="flex items-center justify-between w-full font-semibold text-lg text-status-success-900 hover:text-status-success-700 dark:text-status-success-300"
       >
         <div className="flex items-center gap-3">
           <Home className="w-6 h-6" />
@@ -191,56 +191,56 @@ function FirstAidBasicsSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-serif font-semibold text-green-900 dark:text-green-200 mb-2">{t('staffMedicalEmergency.basicFirstAidKitContents')}</h4>
+            <h4 className="font-serif font-semibold text-status-success-900 dark:text-status-success-200 mb-2">{t('staffMedicalEmergency.basicFirstAidKitContents')}</h4>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex items-start gap-2">
-                <span className="text-green-600">✓</span>
+                <span className="text-status-success-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900 dark:text-green-200">Bandages & Gauze</p>
-                  <p className="text-green-700 dark:text-green-300 text-xs">{t('staffMedicalEmergency.multipleSizesForWoundCovering')}</p>
+                  <p className="font-semibold text-status-success-900 dark:text-status-success-200">Bandages & Gauze</p>
+                  <p className="text-status-success-700 dark:text-status-success-300 text-xs">{t('staffMedicalEmergency.multipleSizesForWoundCovering')}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
-                <span className="text-green-600">✓</span>
+                <span className="text-status-success-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900 dark:text-green-200">Antiseptic Wipes</p>
-                  <p className="text-green-700 dark:text-green-300 text-xs">{t('staffMedicalEmergency.cleanAndDisinfectWounds')}</p>
+                  <p className="font-semibold text-status-success-900 dark:text-status-success-200">Antiseptic Wipes</p>
+                  <p className="text-status-success-700 dark:text-status-success-300 text-xs">{t('staffMedicalEmergency.cleanAndDisinfectWounds')}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
-                <span className="text-green-600">✓</span>
+                <span className="text-status-success-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900 dark:text-green-200">Elastic Bandages</p>
-                  <p className="text-green-700 dark:text-green-300 text-xs">{t('staffMedicalEmergency.forSprainsAndStrains')}</p>
+                  <p className="font-semibold text-status-success-900 dark:text-status-success-200">Elastic Bandages</p>
+                  <p className="text-status-success-700 dark:text-status-success-300 text-xs">{t('staffMedicalEmergency.forSprainsAndStrains')}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
-                <span className="text-green-600">✓</span>
+                <span className="text-status-success-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900 dark:text-green-200">Pain Relievers</p>
-                  <p className="text-green-700 dark:text-green-300 text-xs">Ibuprofen, acetaminophen</p>
+                  <p className="font-semibold text-status-success-900 dark:text-status-success-200">Pain Relievers</p>
+                  <p className="text-status-success-700 dark:text-status-success-300 text-xs">Ibuprofen, acetaminophen</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
-                <span className="text-green-600">✓</span>
+                <span className="text-status-success-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900 dark:text-green-200">Antihistamines</p>
-                  <p className="text-green-700 dark:text-green-300 text-xs">For allergic reactions</p>
+                  <p className="font-semibold text-status-success-900 dark:text-status-success-200">Antihistamines</p>
+                  <p className="text-status-success-700 dark:text-status-success-300 text-xs">For allergic reactions</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
-                <span className="text-green-600">✓</span>
+                <span className="text-status-success-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900 dark:text-green-200">Gloves & Masks</p>
-                  <p className="text-green-700 dark:text-green-300 text-xs">Protection for responder</p>
+                  <p className="font-semibold text-status-success-900 dark:text-status-success-200">Gloves & Masks</p>
+                  <p className="text-status-success-700 dark:text-status-success-300 text-xs">Protection for responder</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div>
-            <h4 className="font-serif font-semibold text-green-900 dark:text-green-200 mb-2">Common Procedures</h4>
-            <ul className="space-y-2 text-green-800 dark:text-green-300">
+            <h4 className="font-serif font-semibold text-status-success-900 dark:text-status-success-200 mb-2">Common Procedures</h4>
+            <ul className="space-y-2 text-status-success-800 dark:text-status-success-300">
               <li>
                 <strong>Severe Bleeding:</strong> Apply direct pressure, elevate limb, use tourniquet if needed
               </li>
@@ -256,9 +256,9 @@ function FirstAidBasicsSection() {
             </ul>
           </div>
 
-          <div className="bg-green-100 dark:bg-green-900/30 p-3 rounded border-l-4 border-green-600 mt-4">
-            <p className="font-semibold text-green-900 dark:text-green-200">📍 First Aid Kit Locations:</p>
-            <p className="text-green-700 dark:text-green-300 text-xs mt-1">
+          <div className="bg-status-success-100 dark:bg-status-success-900/30 p-3 rounded border-l-4 border-status-success-600 mt-4">
+            <p className="font-semibold text-status-success-900 dark:text-status-success-200">📍 First Aid Kit Locations:</p>
+            <p className="text-status-success-700 dark:text-status-success-300 text-xs mt-1">
               See "First Aid Kit Locations" section above for staff-trained access points and supplies
             </p>
           </div>

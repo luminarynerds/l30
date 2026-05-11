@@ -73,7 +73,7 @@ export default function SemanticSearchPage() {
       description: 'Natural language. Describe what you want.',
       icon: Sparkles,
       color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-      activeColor: 'bg-purple-600 text-white',
+      activeColor: 'bg-category-600 text-white',
     },
     {
       id: 'cross-collection',
@@ -89,7 +89,7 @@ export default function SemanticSearchPage() {
       description: 'Discover underrated, overlooked books.',
       icon: Gem,
       color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-      activeColor: 'bg-amber-600 text-white',
+      activeColor: 'bg-status-warning-600 text-white',
     },
     {
       id: 'similar-authors',
@@ -432,7 +432,7 @@ export default function SemanticSearchPage() {
                 className={clsx(
                   'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border',
                   ready
-                    ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
+                    ? 'bg-status-success-50 text-status-success-700 border-status-success-200 dark:bg-status-success-900/20 dark:text-status-success-300 dark:border-status-success-800'
                     : 'bg-earth-50 text-earth-600 border-lsc-border dark:bg-earth-700 dark:text-earth-300 dark:border-earth-700'
                 )}
               >
@@ -524,7 +524,7 @@ export default function SemanticSearchPage() {
                 onChange={(e) => setGemSubject(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder='Filter by subject, e.g. "science fiction" — or leave blank for all genres'
-                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-lsc-white dark:bg-earth-800 dark:text-earth-100 text-sm"
+                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl focus:ring-2 focus:ring-status-warning-500 focus:border-status-warning-500 bg-lsc-white dark:bg-earth-800 dark:text-earth-100 text-sm"
                 aria-label={t('aria.semanticSearch.subjectFilter')}
               />
             )}
@@ -537,9 +537,9 @@ export default function SemanticSearchPage() {
             className={clsx(
               'px-5 py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-50 transition-all shadow-sm hover:shadow-md active:shadow-sm',
               mode === 'hybrid' ? 'bg-lsc-rose hover:bg-lsc-rose/90'
-              : mode === 'semantic' ? 'bg-purple-600 hover:bg-purple-700'
+              : mode === 'semantic' ? 'bg-category-600 hover:bg-category-700'
               : mode === 'cross-collection' ? 'bg-emerald-600 hover:bg-emerald-700'
-              : mode === 'hidden-gems' ? 'bg-amber-600 hover:bg-amber-700'
+              : mode === 'hidden-gems' ? 'bg-status-warning-600 hover:bg-status-warning-700'
               : 'bg-rose-600 hover:bg-rose-700'
             )}
           >
@@ -583,7 +583,7 @@ export default function SemanticSearchPage() {
             <Settings className="w-4 h-4" />
             Search Options
             {hasSearched && filtersDirty && (
-              <span className="ml-auto text-xs font-normal text-amber-700 dark:text-amber-400">
+              <span className="ml-auto text-xs font-normal text-status-warning-700 dark:text-status-warning-400">
                 (re-search to apply)
               </span>
             )}
@@ -631,8 +631,8 @@ export default function SemanticSearchPage() {
                   className={clsx(
                     'px-2.5 py-1 rounded-full text-xs font-medium border transition-colors',
                     gemSource === src
-                      ? 'bg-amber-600 text-white border-amber-600'
-                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-amber-300'
+                      ? 'bg-status-warning-600 text-white border-status-warning-600'
+                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border-lsc-border dark:border-earth-700 hover:border-status-warning-300'
                   )}
                 >
                   {src === '' ? 'All Sources' : src === 'local' ? 'Library Catalog' : 'Gutenberg'}

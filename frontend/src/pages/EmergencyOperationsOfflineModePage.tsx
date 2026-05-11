@@ -178,19 +178,19 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
           className={`mb-8 p-6 rounded-lg border-2 ${
             offlineStatus?.is_offline
               ? "bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-300 dark:border-status-danger-700"
-              : "bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700"
+              : "bg-status-success-50 dark:bg-status-success-900/20 border-status-success-300 dark:border-status-success-700"
           }`}
         >
           <div className="flex items-start gap-4">
             {offlineStatus?.is_offline ? (
               <WifiOff className="w-8 h-8 text-status-danger-600 mt-1 flex-shrink-0" />
             ) : (
-              <Wifi className="w-8 h-8 text-green-600 mt-1 flex-shrink-0" />
+              <Wifi className="w-8 h-8 text-status-success-600 mt-1 flex-shrink-0" />
             )}
             <div className="flex-1">
               <h2
                 className={`text-2xl font-bold ${
-                  offlineStatus?.is_offline ? "text-status-danger-900" : "text-green-900 dark:text-green-200"
+                  offlineStatus?.is_offline ? "text-status-danger-900" : "text-status-success-900 dark:text-status-success-200"
                 }`}
               >
                 {offlineStatus?.is_offline ? "OFFLINE" : "ONLINE"}
@@ -214,7 +214,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                   </p>
                 </div>
               ) : (
-                <p className="text-green-800 dark:text-green-300 mt-2">{t('emergencyOperationsOfflineMode.allSystemsOperationalNoOffline')}</p>
+                <p className="text-status-success-800 dark:text-status-success-300 mt-2">{t('emergencyOperationsOfflineMode.allSystemsOperationalNoOffline')}</p>
               )}
             </div>
             <div className="flex gap-2 flex-shrink-0">
@@ -229,7 +229,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               ) : (
                 <button
                   onClick={() => setShowDeactivateModal(true)}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2"
+                  className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition-colors font-semibold flex items-center gap-2"
                 >
                   <Wifi className="w-4 h-4" />
                   Deactivate Offline Mode
@@ -337,19 +337,19 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('emergencyOperationsOfflineMode.availableDuringOfflineMode')}</h4>
               <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-status-success-600 mt-0.5 flex-shrink-0" />
                   <span>{t('emergencyOperationsOfflineMode.paperBasedCheckoutAndReturn')}</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-status-success-600 mt-0.5 flex-shrink-0" />
                   <span>{t('emergencyOperationsOfflineMode.manualHoldAndRenewalProcessing')}</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-status-success-600 mt-0.5 flex-shrink-0" />
                   <span>{t('emergencyOperationsOfflineMode.patronInformationLookupViaBackup')}</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-status-success-600 mt-0.5 flex-shrink-0" />
                   <span>{t('emergencyOperationsOfflineMode.transactionLoggingForLaterSync')}</span>
                 </li>
               </ul>
@@ -497,7 +497,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
-                <Wifi className="w-6 h-6 text-green-600" />
+                <Wifi className="w-6 h-6 text-status-success-600" />
                 Deactivate Offline Mode
               </h2>
               <button onClick={() => setShowDeactivateModal(false)}>
@@ -527,7 +527,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               <button
                 onClick={handleDeactivateOfflineMode}
                 disabled={isSaving}
-                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Wifi className="w-4 h-4" />}
                 Deactivate

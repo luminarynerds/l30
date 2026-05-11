@@ -123,7 +123,7 @@ export function ResultCard({
                 className={clsx(
                   'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium',
                   result.availability === 'available'
-                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                    ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300'
                     : result.availability === 'checked-out'
                       ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300'
                       : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'

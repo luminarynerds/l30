@@ -32,22 +32,22 @@ const COLUMN_COLORS: Record<string, { bg: string; border: string; badge: string;
     header: "text-lsc-rose dark:text-lsc-rose-light",
   },
   amber: {
-    bg: "bg-amber-50 dark:bg-amber-900/10",
-    border: "border-amber-200 dark:border-amber-800",
-    badge: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
-    header: "text-amber-700 dark:text-amber-300",
+    bg: "bg-status-warning-50 dark:bg-status-warning-900/10",
+    border: "border-status-warning-200 dark:border-status-warning-800",
+    badge: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300",
+    header: "text-status-warning-700 dark:text-status-warning-300",
   },
   purple: {
-    bg: "bg-purple-50 dark:bg-purple-900/10",
-    border: "border-purple-200 dark:border-purple-800",
-    badge: "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300",
-    header: "text-purple-700 dark:text-purple-300",
+    bg: "bg-category-50 dark:bg-category-900/10",
+    border: "border-category-200 dark:border-category-800",
+    badge: "bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300",
+    header: "text-category-700 dark:text-category-300",
   },
   green: {
-    bg: "bg-green-50 dark:bg-green-900/10",
-    border: "border-green-200 dark:border-green-800",
-    badge: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
-    header: "text-green-700 dark:text-green-300",
+    bg: "bg-status-success-50 dark:bg-status-success-900/10",
+    border: "border-status-success-200 dark:border-status-success-800",
+    badge: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300",
+    header: "text-status-success-700 dark:text-status-success-300",
   },
 }
 
@@ -188,7 +188,7 @@ export default function StaffProcessingQueuePage() {
         {/* Empty state */}
         {!loading && queue && totalItems === 0 && (
           <div className="text-center py-20">
-            <CheckCircle className="w-16 h-16 text-green-400 mx-auto mb-4" />
+            <CheckCircle className="w-16 h-16 text-status-success-400 mx-auto mb-4" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               All caught up!
             </h2>
@@ -314,7 +314,7 @@ export default function StaffProcessingQueuePage() {
                                 disabled={isAdvancing}
                                 className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-colors ${
                                   isLastColumn
-                                    ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"
+                                    ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 hover:bg-status-success-200 dark:hover:bg-status-success-900/50"
                                     : "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-200 dark:hover:bg-earth-800/50"
                                 }`}
                               >

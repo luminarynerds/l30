@@ -36,7 +36,7 @@ function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
   const styles: Record<string, string> = {
     pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-    approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    approved: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     ordered: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
     received: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
     declined: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
@@ -338,7 +338,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               <button
                 onClick={handleBulkApprove}
                 disabled={actionableSelected.length === 0}
-                className="inline-flex items-center px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+                className="inline-flex items-center px-3 py-1.5 text-sm bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 disabled:opacity-50"
               >
                 <Check className="w-4 h-4 mr-1" /> Approve All
               </button>
@@ -402,13 +402,13 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{req.title}</h3>
                         <StatusBadge status={req.status} />
                         {req.duplicate_of_catalog_id && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400">
                             <AlertTriangle className="w-3 h-3 mr-1" />
                             Duplicate: {req.duplicate_title || `#${req.duplicate_of_catalog_id}`}
                           </span>
                         )}
                         {req.review_source_checked && req.review_source_rating && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400">
                             <Star className="w-3 h-3 mr-1" />
                             {req.review_source_rating.toFixed(1)}
                           </span>
@@ -435,7 +435,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                         <>
                           <button
                             onClick={() => handleApprove(req.id)}
-                            className="inline-flex items-center px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg hover:bg-green-700"
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-status-success-600 text-white rounded-lg hover:bg-status-success-700"
                           >
                             <Check className="w-3.5 h-3.5 mr-1" /> Approve
                           </button>
@@ -520,7 +520,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                 { label: 'Total Requests', value: stats.total_requests, color: 'text-lsc-dark' },
                 { label: 'Pending', value: stats.pending_count, color: 'text-status-warning-600' },
                 { label: 'Under Review', value: stats.under_review_count, color: 'text-lsc-rose dark:text-lsc-rose-light' },
-                { label: 'Approved', value: stats.approved_count, color: 'text-green-600' },
+                { label: 'Approved', value: stats.approved_count, color: 'text-status-success-600' },
                 { label: 'Ordered', value: stats.ordered_count, color: 'text-lsc-rose' },
                 { label: 'Received', value: stats.received_count, color: 'text-emerald-600' },
                 { label: 'Declined', value: stats.declined_count, color: 'text-status-danger-600' },

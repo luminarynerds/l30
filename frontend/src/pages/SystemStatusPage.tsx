@@ -164,7 +164,7 @@ function StatusOverview({
       <p className={`mt-2 ${config.subtext}`}>{status?.message}</p>
 
       {offlineActive && (
-        <div className="mt-3 flex items-center gap-2 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded px-3 py-2">
+        <div className="mt-3 flex items-center gap-2 text-status-warning-700 dark:text-status-warning-300 bg-status-warning-50 dark:bg-status-warning-900/20 rounded px-3 py-2">
           <CloudOff className="w-4 h-4" aria-hidden="true" />
           <span className="text-sm font-medium">
             Offline mode is active. Paper backup procedures are in use.
@@ -177,7 +177,7 @@ function StatusOverview({
 
 function getStatusConfig(level: SystemStatusLevel): { border: string; bg: string; dot: string; text: string; subtext: string; label: string } {
   const configs: Record<SystemStatusLevel, { border: string; bg: string; dot: string; text: string; subtext: string; label: string }> = {
-    operational: { border: 'border-green-300 dark:border-green-700', bg: 'bg-green-50 dark:bg-green-900/20', dot: 'bg-green-500', text: 'text-green-800', subtext: 'text-green-700 dark:text-green-300', label: 'All Systems Operational' },
+    operational: { border: 'border-status-success-300 dark:border-status-success-700', bg: 'bg-status-success-50 dark:bg-status-success-900/20', dot: 'bg-status-success-500', text: 'text-status-success-800', subtext: 'text-status-success-700 dark:text-status-success-300', label: 'All Systems Operational' },
     slow: { border: 'border-status-warning-300 dark:border-status-warning-700', bg: 'bg-status-warning-50 dark:bg-status-warning-900/20', dot: 'bg-status-warning-500', text: 'text-status-warning-800', subtext: 'text-status-warning-700 dark:text-status-warning-300', label: 'Running Slow Today' },
     degraded: { border: 'border-status-warning-300 dark:border-status-warning-700', bg: 'bg-status-warning-50 dark:bg-status-warning-900/20', dot: 'bg-status-warning-500', text: 'text-status-warning-800 dark:text-status-warning-300', subtext: 'text-status-warning-700', label: 'Degraded Performance' },
     partial_outage: { border: 'border-status-warning-400', bg: 'bg-status-warning-50 dark:bg-status-warning-900/20', dot: 'bg-status-warning-600', text: 'text-status-warning-900 dark:text-status-warning-200', subtext: 'text-status-warning-700', label: 'Partial Outage' },
@@ -235,7 +235,7 @@ function ActiveIssuesSection({
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-500" aria-hidden="true" />
+                  <AlertTriangle className="w-4 h-4 text-status-warning-500" aria-hidden="true" />
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{issue.title}</h3>
                 </div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -275,7 +275,7 @@ function ActiveIssuesSection({
                     />
                     <div className="flex gap-2">
                       <button
-                        className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700"
+                        className="px-3 py-1 bg-status-success-600 text-white text-sm rounded hover:bg-status-success-700"
                         onClick={() => resolveMutation.mutate(issue.id)}
                         disabled={!notes.trim()}
                       >
@@ -291,7 +291,7 @@ function ActiveIssuesSection({
                   </div>
                 ) : (
                   <button
-                    className="text-sm text-green-600 hover:text-green-800 dark:text-green-300"
+                    className="text-sm text-status-success-600 hover:text-status-success-800 dark:text-status-success-300"
                     onClick={() => setResolvingId(issue.id)}
                   >
                     Mark as resolved
@@ -320,11 +320,11 @@ function DegradationSection({ degradation }: { degradation: { degraded_features?
       <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('systemStatus.whatSWorkingWhatS')}</h2>
       <div className="grid md:grid-cols-2 gap-4">
         {availableFeatures.length > 0 && (
-          <div className="border rounded-lg p-4 bg-green-50 dark:bg-green-900/20">
-            <h3 className="font-medium text-green-800 dark:text-green-300 flex items-center gap-2">
+          <div className="border rounded-lg p-4 bg-status-success-50 dark:bg-status-success-900/20">
+            <h3 className="font-medium text-status-success-800 dark:text-status-success-300 flex items-center gap-2">
               <CheckCircle className="w-4 h-4" aria-hidden="true" /> Working
             </h3>
-            <ul className="mt-2 space-y-1 text-sm text-green-700 dark:text-green-300">
+            <ul className="mt-2 space-y-1 text-sm text-status-success-700 dark:text-status-success-300">
               {availableFeatures.map((f) => (
                 <li key={f}>{f}</li>
               ))}
@@ -399,9 +399,9 @@ function StaffNotificationsSection({ token }: { token: string }) {
                   </div>
                 )}
                 {n.workaround_instructions && (
-                  <div className="mt-2 bg-amber-50 dark:bg-amber-900/20 rounded px-3 py-2">
-                    <p className="text-xs font-medium text-amber-800 dark:text-amber-300">Workaround:</p>
-                    <p className="text-xs text-amber-700 dark:text-amber-300 mt-0.5">{n.workaround_instructions}</p>
+                  <div className="mt-2 bg-status-warning-50 dark:bg-status-warning-900/20 rounded px-3 py-2">
+                    <p className="text-xs font-medium text-status-warning-800 dark:text-status-warning-300">Workaround:</p>
+                    <p className="text-xs text-status-warning-700 dark:text-status-warning-300 mt-0.5">{n.workaround_instructions}</p>
                   </div>
                 )}
               </div>
@@ -470,7 +470,7 @@ function HealthMetricsSection({ token }: { token: string }) {
         />
       </div>
       {latest.is_slow && latest.slow_reason && (
-        <p className="text-sm text-amber-600 mt-2">
+        <p className="text-sm text-status-warning-600 mt-2">
           Slow: {latest.slow_reason}
         </p>
       )}
@@ -490,9 +490,9 @@ function MetricCard({
   status: 'ok' | 'warning'
 }) {
   return (
-    <div className={`border rounded-lg p-3 ${status === 'warning' ? 'bg-amber-50 border-amber-200 dark:border-amber-800' : 'bg-lsc-white dark:bg-earth-800'}`}>
+    <div className={`border rounded-lg p-3 ${status === 'warning' ? 'bg-status-warning-50 border-status-warning-200 dark:border-status-warning-800' : 'bg-lsc-white dark:bg-earth-800'}`}>
       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs">{icon} {label}</div>
-      <p className={`text-lg font-semibold mt-1 ${status === 'warning' ? 'text-amber-700' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+      <p className={`text-lg font-semibold mt-1 ${status === 'warning' ? 'text-status-warning-700' : 'text-lsc-dark dark:text-lsc-cream'}`}>
         {value}
       </p>
     </div>
@@ -615,17 +615,17 @@ function OfflineModeSection({
       </p>
 
       {offlineStatus?.offline_mode_active ? (
-        <div className="border-2 border-amber-300 dark:border-amber-700 rounded-lg p-4 bg-amber-50 dark:bg-amber-900/20">
-          <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-medium">
+        <div className="border-2 border-status-warning-300 dark:border-status-warning-700 rounded-lg p-4 bg-status-warning-50 dark:bg-status-warning-900/20">
+          <div className="flex items-center gap-2 text-status-warning-800 dark:text-status-warning-300 font-medium">
             <WifiOff className="w-4 h-4" aria-hidden="true" />
             Offline Mode Active
           </div>
-          <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+          <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-1">
             Started: {offlineStatus.started_at && new Date(offlineStatus.started_at).toLocaleString()}
             {offlineStatus.reason && ` - ${offlineStatus.reason}`}
           </p>
           <button
-            className="mt-3 px-4 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700"
+            className="mt-3 px-4 py-2 bg-status-success-600 text-white text-sm rounded hover:bg-status-success-700"
             onClick={() => endMutation.mutate()}
           >
             End Offline Mode - Systems Back Online
@@ -642,7 +642,7 @@ function OfflineModeSection({
               onChange={(e) => setReason(e.target.value)}
             />
             <button
-              className="px-4 py-2 bg-amber-600 text-white text-sm rounded hover:bg-amber-700"
+              className="px-4 py-2 bg-status-warning-600 text-white text-sm rounded hover:bg-status-warning-700"
               onClick={() => startMutation.mutate()}
             >
               Activate Offline Mode
@@ -686,7 +686,7 @@ function PaperBackupsSection({ token }: { token: string }) {
               </div>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{proc.description}</p>
               {proc.trigger_conditions && (
-                <p className="text-xs text-amber-600 mt-1">Use when: {proc.trigger_conditions}</p>
+                <p className="text-xs text-status-warning-600 mt-1">Use when: {proc.trigger_conditions}</p>
               )}
               <div className="mt-2 flex gap-2">
                 <button
@@ -860,19 +860,19 @@ function RecoveriesSection({ recoveries }: { recoveries: Array<{ id: number; tit
   return (
     <section>
       <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-        <CheckCircle className="w-5 h-5 text-green-600" aria-hidden="true" /> Recently Resolved
+        <CheckCircle className="w-5 h-5 text-status-success-600" aria-hidden="true" /> Recently Resolved
       </h2>
       <div className="space-y-2">
         {recoveries.map((r) => (
-          <div key={r.id} className="border rounded-lg p-3 bg-green-50 dark:bg-green-900/20">
+          <div key={r.id} className="border rounded-lg p-3 bg-status-success-50 dark:bg-status-success-900/20">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-green-800 dark:text-green-300">{r.title}</p>
-              <p className="text-xs text-green-600">
+              <p className="text-sm font-medium text-status-success-800 dark:text-status-success-300">{r.title}</p>
+              <p className="text-xs text-status-success-600">
                 {r.duration_minutes != null && `Resolved in ${r.duration_minutes} min`}
               </p>
             </div>
             {r.resolution_notes && (
-              <p className="text-xs text-green-700 dark:text-green-300 mt-1">{r.resolution_notes}</p>
+              <p className="text-xs text-status-success-700 dark:text-status-success-300 mt-1">{r.resolution_notes}</p>
             )}
           </div>
         ))}

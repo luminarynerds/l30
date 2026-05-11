@@ -26,7 +26,7 @@ export function RegistrationSuccess({
 
   return (
     <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center space-y-6">
-      <CheckCircle className="w-20 h-20 text-green-600 mx-auto" aria-hidden="true" />
+      <CheckCircle className="w-20 h-20 text-status-success-600 mx-auto" aria-hidden="true" />
       <div className="space-y-3">
         <p className="text-xl text-lsc-dark dark:text-lsc-cream/70">
           {t('auth.youreAllSet')}
@@ -54,7 +54,7 @@ export function RegistrationSuccess({
             Can't find it? Check your spam or junk folder.
           </p>
           {resendSuccess ? (
-            <p className="text-sm text-green-600 dark:text-green-400">
+            <p className="text-sm text-status-success-600 dark:text-status-success-400">
               Verification email sent!
             </p>
           ) : (

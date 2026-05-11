@@ -22,7 +22,7 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
   const completed = documents.filter(d => d.status === 'ocr_complete' || d.status === 'verified')
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-amber-500" /></div>
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin text-status-warning-500" /></div>
   }
 
   return (
@@ -45,7 +45,7 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
       {pending.length > 0 && (
         <div>
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-500" />
+            <AlertTriangle className="w-4 h-4 text-status-warning-500" />
             Documents Awaiting OCR
           </h3>
           <div className="space-y-2">
@@ -80,7 +80,7 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
       {completed.length > 0 && (
         <div>
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-            <Check className="w-4 h-4 text-green-500" />
+            <Check className="w-4 h-4 text-status-success-500" />
             OCR Completed
           </h3>
           <div className="space-y-2">
@@ -93,7 +93,7 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
                     <div className="flex items-center gap-3 mt-0.5">
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
                       {doc.ocr_confidence !== null && doc.ocr_confidence !== undefined && (
-                        <span className="text-xs text-green-600">
+                        <span className="text-xs text-status-success-600">
                           {Math.round(doc.ocr_confidence * 100)}% confidence
                         </span>
                       )}
@@ -122,9 +122,9 @@ export function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR,
 
 function StatusSummary({ label, count, color }: { label: string; count: number; color: string }) {
   const colorClasses: Record<string, string> = {
-    amber: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300',
+    amber: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800 text-status-warning-700 dark:text-status-warning-300',
     blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light',
-    green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300',
+    green: 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800 text-status-success-700 dark:text-status-success-300',
   }
   return (
     <div className={`rounded-xl border p-4 text-center ${colorClasses[color]}`}>

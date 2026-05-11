@@ -200,7 +200,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             Instance — edition / format
           </span>
           <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-600 text-white text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success-600 text-white text-xs font-semibold">
             <BookOpen className="w-3 h-3" aria-hidden="true" />
             Item — physical / digital copy
           </span>
@@ -322,7 +322,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
 
         {error && !isLoading && (
           <div className="text-center py-12 space-y-3" role="alert">
-            <AlertTriangle className="w-12 h-12 mx-auto text-amber-500" aria-hidden="true" />
+            <AlertTriangle className="w-12 h-12 mx-auto text-status-warning-500" aria-hidden="true" />
             <p className="text-lsc-dark/80 dark:text-lsc-cream/80 font-medium">
               Unable to load BIBFRAME catalog
             </p>

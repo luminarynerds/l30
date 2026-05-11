@@ -219,7 +219,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
         <button
           onClick={onSendNotifications}
           disabled={isLoading || affectedPatrons.length === 0}
-          className="w-full py-3 bg-green-600 hover:bg-green-700 text-white rounded font-medium flex items-center justify-center gap-2 transition disabled:opacity-50"
+          className="w-full py-3 bg-status-success-600 hover:bg-status-success-700 text-white rounded font-medium flex items-center justify-center gap-2 transition disabled:opacity-50"
         >
           <Send className="w-5 h-5" />
           {isLoading ? 'Sending...' : `Send ${notificationType} to ${affectedPatrons.length} Patron(s)`}
@@ -227,9 +227,9 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
       )}
 
       {affectedPatrons.length === 0 && (
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 flex items-start gap-3">
-          <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-green-800 dark:text-green-300">
+        <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4 flex items-start gap-3">
+          <CheckCircle className="w-5 h-5 text-status-success-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-status-success-800 dark:text-status-success-300">
             <p className="font-medium">{t('components.closureManagement.patronNotificationPreview.noPatronsWithHolds')}</p>
             <p className="mt-1">
               There are no patrons with items ready for pickup during this closure.

@@ -81,7 +81,7 @@ export default function ChildcareSessionCard({ session, onRegister }: ChildcareS
               isFull
                 ? 'text-status-danger-600 dark:text-status-danger-400'
                 : spotsRemaining <= 3
-                  ? 'text-amber-600 dark:text-amber-400'
+                  ? 'text-status-warning-600 dark:text-status-warning-400'
                   : 'text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}
           >

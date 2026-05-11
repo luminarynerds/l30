@@ -159,21 +159,21 @@ export function ToolsTab({
                 <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{tool.name}</h4>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 font-mono">{tool.tool_id}</p>
               </div>
-              <span className={`px-2 py-0.5 rounded-full text-xs ${tool.enabled ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300" : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300"}`}>
+              <span className={`px-2 py-0.5 rounded-full text-xs ${tool.enabled ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300" : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300"}`}>
                 {tool.enabled ? "Active" : "Disabled"}
               </span>
               {tool.block_for_minors && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">
                   Adults only
                 </span>
               )}
               {tool.requires_parental_consent && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">
                   Parental consent
                 </span>
               )}
               {(tool.block_for_patron_types?.length ?? 0) > 0 && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">
                   Blocks: {tool.block_for_patron_types.join(", ")}
                 </span>
               )}
@@ -184,7 +184,7 @@ export function ToolsTab({
                 className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
                 title={tool.enabled ? "Disable" : "Enable"}
               >
-                {tool.enabled ? <ToggleRight className="h-5 w-5 text-green-600" /> : <ToggleLeft className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/60" />}
+                {tool.enabled ? <ToggleRight className="h-5 w-5 text-status-success-600" /> : <ToggleLeft className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/60" />}
               </button>
               <button
                 onClick={() => setEditingTool(tool)}

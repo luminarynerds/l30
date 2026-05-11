@@ -89,7 +89,7 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
                         <span
                           className={`w-2 h-2 rounded-full ${
                             b.available > 0
-                              ? "bg-green-500"
+                              ? "bg-status-success-500"
                               : "bg-status-danger-500"
                           }`}
                           aria-hidden="true"

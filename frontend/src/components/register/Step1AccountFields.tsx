@@ -49,7 +49,7 @@ function fieldClass(
   const hasError = fieldErrors[fieldName] && touchedFields[fieldName]
   const isValid = validFields[fieldName] && touchedFields[fieldName]
   if (hasError) return 'border-status-danger-500 dark:border-status-danger-500'
-  if (isValid) return 'border-green-500 dark:border-green-500'
+  if (isValid) return 'border-status-success-500 dark:border-status-success-500'
   return 'border-lsc-border dark:border-earth-700'
 }
 
@@ -104,7 +104,7 @@ export function Step1AccountFields({
                 maxLength={100}
               />
               {validFields.first_name && touchedFields.first_name && (
-                <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
+                <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-status-success-500" aria-hidden="true" />
               )}
             </div>
             {fieldErrors.first_name && touchedFields.first_name && (
@@ -136,7 +136,7 @@ export function Step1AccountFields({
                 maxLength={100}
               />
               {validFields.last_name && touchedFields.last_name && (
-                <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
+                <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-status-success-500" aria-hidden="true" />
               )}
             </div>
             {fieldErrors.last_name && touchedFields.last_name && (
@@ -169,7 +169,7 @@ export function Step1AccountFields({
               maxLength={254}
             />
             {validFields.email && touchedFields.email && !emailSuggestion && (
-              <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
+              <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-status-success-500" aria-hidden="true" />
             )}
           </div>
           {fieldErrors.email && touchedFields.email ? (
@@ -192,13 +192,13 @@ export function Step1AccountFields({
               Checking availability...
             </p>
           ) : emailSuggestion ? (
-            <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
-              <p className="text-sm text-amber-800 dark:text-amber-200">
+            <div className="mt-2 p-2 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg">
+              <p className="text-sm text-status-warning-800 dark:text-status-warning-200">
                 Did you mean{' '}
                 <button
                   type="button"
                   onClick={onAcceptEmailSuggestion}
-                  className="font-medium text-amber-700 dark:text-amber-300 hover:underline"
+                  className="font-medium text-status-warning-700 dark:text-status-warning-300 hover:underline"
                 >
                   {emailSuggestion}
                 </button>
@@ -264,7 +264,7 @@ export function Step1AccountFields({
               <p id="password-strength" className={`text-xs ${
                 passwordStrength.score <= 1 ? 'text-status-danger-600 dark:text-status-danger-400' :
                 passwordStrength.score === 2 ? 'text-status-warning-600 dark:text-status-warning-400' :
-                'text-green-600 dark:text-green-400'
+                'text-status-success-600 dark:text-status-success-400'
               }`}>
                 Password strength: {passwordStrength.label}
               </p>

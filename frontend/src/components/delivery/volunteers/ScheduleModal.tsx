@@ -146,7 +146,7 @@ export function ScheduleModal({
                       {formatDate(entry.date)}
                     </span>
                     {entry.is_available ? (
-                      <span className="ml-2 text-xs text-green-600 dark:text-green-400">
+                      <span className="ml-2 text-xs text-status-success-600 dark:text-status-success-400">
                         Available
                         {entry.start_time && ` (${entry.start_time}${entry.end_time ? ` – ${entry.end_time}` : ''})`}
                       </span>

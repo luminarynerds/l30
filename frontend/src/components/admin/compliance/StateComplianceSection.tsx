@@ -173,9 +173,9 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
   const getConfidentialityColor = (strength: string) => {
     switch (strength.toLowerCase()) {
       case 'strong':
-        return 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30'
+        return 'text-status-success-600 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30'
       case 'moderate':
-        return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
+        return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
       case 'weak':
         return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
       default:
@@ -190,7 +190,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
       case 'high':
         return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
       case 'medium':
-        return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
+        return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
       default:
         return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
@@ -266,7 +266,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                   <Calendar className="w-4 h-4" />
                   <span className="text-xs uppercase">Upcoming Deadlines</span>
                 </div>
-                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
                   {deadlines.length}
                 </p>
               </div>
@@ -275,7 +275,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                   <AlertCircle className="w-4 h-4" />
                   <span className="text-xs uppercase">Unresolved Alerts</span>
                 </div>
-                <p className={`text-2xl font-bold ${alerts.length > 0 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-green-600 dark:text-green-400'}`}>
+                <p className={`text-2xl font-bold ${alerts.length > 0 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-status-success-600 dark:text-status-success-400'}`}>
                   {alerts.length}
                 </p>
               </div>
@@ -284,7 +284,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                   <CheckCircle className="w-4 h-4" />
                   <span className="text-xs uppercase">Status</span>
                 </div>
-                <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
                   {alerts.length === 0 ? 'Compliant' : 'Action Required'}
                 </p>
               </div>
@@ -428,7 +428,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                           deadline.days_until_due <= 7
                             ? 'text-status-danger-600 dark:text-status-danger-400'
                             : deadline.days_until_due <= 30
-                            ? 'text-amber-600 dark:text-amber-400'
+                            ? 'text-status-warning-600 dark:text-status-warning-400'
                             : 'text-lsc-dark dark:text-lsc-cream'
                         }`}>
                           {deadline.days_until_due} days
@@ -454,7 +454,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
               </div>
               {alerts.length === 0 ? (
                 <div className="p-8 text-center">
-                  <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
+                  <CheckCircle className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No unresolved alerts</p>
                 </div>
               ) : (
@@ -467,7 +467,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                             ? 'text-status-danger-500'
                             : alert.priority === 'high'
                             ? 'text-status-warning-500'
-                            : 'text-amber-500'
+                            : 'text-status-warning-500'
                         }`} />
                         <div>
                           <div className="flex items-center gap-2">

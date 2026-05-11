@@ -43,7 +43,7 @@ export function PrintQueue() {
                   {(job.status === 'submitted' || job.status === 'held') && (
                     <button
                       onClick={() => releaseJob(job.id)}
-                      className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700"
+                      className="px-3 py-1 bg-status-success-600 text-white text-sm rounded hover:bg-status-success-700"
                     >
                       Release
                     </button>

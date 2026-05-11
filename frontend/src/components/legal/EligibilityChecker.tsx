@@ -92,16 +92,16 @@ export default function EligibilityChecker(): React.ReactElement {
               key={r.provider_id}
               className={`flex items-start gap-3 p-3 rounded-xl border ${
                 r.status === 'likely_eligible'
-                  ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                  ? 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800'
                   : r.status === 'may_be_eligible'
-                    ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
+                    ? 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800'
                     : 'bg-earth-50 dark:bg-earth-900/20 border-earth-200 dark:border-earth-700'
               }`}
             >
               {r.status === 'likely_eligible' ? (
-                <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
               ) : r.status === 'may_be_eligible' ? (
-                <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
               ) : (
                 <AlertCircle className="w-5 h-5 text-earth-400 dark:text-earth-500 flex-shrink-0 mt-0.5" />
               )}

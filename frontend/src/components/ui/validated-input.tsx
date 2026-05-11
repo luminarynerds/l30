@@ -137,7 +137,7 @@ export function ValidatedInput({
             'focus:ring-2 focus:ring-lsc-rose focus:border-transparent',
             'transition-all duration-200',
             displayError && 'border-status-danger-500 dark:border-status-danger-500 pr-10',
-            showSuccess && 'border-green-500 dark:border-green-500 pr-10',
+            showSuccess && 'border-status-success-500 dark:border-status-success-500 pr-10',
             !displayError && !showSuccess && 'border-lsc-border dark:border-earth-700',
             disabled && 'opacity-50 cursor-not-allowed',
             isPassword && 'pr-12',
@@ -149,7 +149,7 @@ export function ValidatedInput({
         {/* Success indicator */}
         {showSuccess && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-            <Check className="w-5 h-5 text-green-500" aria-hidden="true" />
+            <Check className="w-5 h-5 text-status-success-500" aria-hidden="true" />
             <span className="sr-only">Valid input</span>
           </div>
         )}
@@ -185,7 +185,7 @@ export function ValidatedInput({
           className={cn(
             'mt-1 text-xs text-right',
             value.length > maxLength * 0.9
-              ? 'text-amber-600 dark:text-amber-400 font-medium'
+              ? 'text-status-warning-600 dark:text-status-warning-400 font-medium'
               : 'text-lsc-dark/70 dark:text-lsc-cream/70'
           )}
           aria-live="polite"

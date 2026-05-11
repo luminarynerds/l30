@@ -43,10 +43,10 @@ const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   },
   pending_approval: {
     label: 'Pending Approval',
-    bgColor: 'bg-amber-100 dark:bg-amber-900/30',
-    textColor: 'text-amber-700 dark:text-amber-300',
-    darkBgColor: 'dark:bg-amber-900/30',
-    darkTextColor: 'dark:text-amber-400',
+    bgColor: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+    textColor: 'text-status-warning-700 dark:text-status-warning-300',
+    darkBgColor: 'dark:bg-status-warning-900/30',
+    darkTextColor: 'dark:text-status-warning-400',
     icon: Clock
   },
   approved: {
@@ -67,10 +67,10 @@ const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   },
   submitted: {
     label: 'Submitted',
-    bgColor: 'bg-purple-100 dark:bg-purple-900/30',
-    textColor: 'text-purple-700 dark:text-purple-300',
-    darkBgColor: 'dark:bg-purple-900/30',
-    darkTextColor: 'dark:text-purple-400',
+    bgColor: 'bg-category-100 dark:bg-category-900/30',
+    textColor: 'text-category-700 dark:text-category-300',
+    darkBgColor: 'dark:bg-category-900/30',
+    darkTextColor: 'dark:text-category-400',
     icon: Send
   },
   partially_received: {
@@ -83,10 +83,10 @@ const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   },
   received: {
     label: 'Received',
-    bgColor: 'bg-green-100 dark:bg-green-900/30',
-    textColor: 'text-green-700 dark:text-green-300',
-    darkBgColor: 'dark:bg-green-900/30',
-    darkTextColor: 'dark:text-green-400',
+    bgColor: 'bg-status-success-100 dark:bg-status-success-900/30',
+    textColor: 'text-status-success-700 dark:text-status-success-300',
+    darkBgColor: 'dark:bg-status-success-900/30',
+    darkTextColor: 'dark:text-status-success-400',
     icon: Package
   },
   cancelled: {

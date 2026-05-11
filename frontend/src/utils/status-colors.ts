@@ -22,10 +22,10 @@ import type {
 // ---------------------------------------------------------------------------
 const YELLOW = "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400"
 const BLUE   = "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light"
-const GREEN  = "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+const GREEN  = "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400"
 const RED    = "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400"
 const ORANGE = "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400"
-const PURPLE = "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
+const PURPLE = "bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400"
 const TEAL   = "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
 const EARTH  = "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300"
 

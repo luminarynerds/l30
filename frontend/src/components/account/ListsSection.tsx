@@ -405,7 +405,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                       {list.name}
                     </h3>
                     {list.is_public ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs font-medium">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 text-xs font-medium">
                         <Globe className="w-3 h-3" />
                         Public
                       </span>
@@ -469,7 +469,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                     >
                       {copiedListId === list.id ? (
                         <>
-                          <Check className="w-4 h-4 text-green-600" />
+                          <Check className="w-4 h-4 text-status-success-600" />
                           <span className="text-sm">Copied</span>
                         </>
                       ) : (

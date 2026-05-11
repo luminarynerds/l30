@@ -153,8 +153,8 @@ export function KeyboardShortcutsOverlay({
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
-              <Keyboard className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <div className="p-2 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-lg">
+              <Keyboard className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
             </div>
             <h2
               id="keyboard-shortcuts-title"

@@ -290,11 +290,11 @@ export default function CsvImportExportPanel({
                 <span className="px-3 py-1 rounded-lg bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-medium">
                   {parsedRows.length} total rows
                 </span>
-                <span className="px-3 py-1 rounded-lg bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium">
+                <span className="px-3 py-1 rounded-lg bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400 font-medium">
                   {validCount} valid
                 </span>
                 {duplicateCount > 0 && (
-                  <span className="px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 font-medium">
+                  <span className="px-3 py-1 rounded-lg bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400 font-medium">
                     {duplicateCount} duplicates
                   </span>
                 )}
@@ -326,7 +326,7 @@ export default function CsvImportExportPanel({
                           row.errors.length > 0
                             ? "bg-status-danger-50 dark:bg-status-danger-900/10"
                             : row.isDuplicate
-                            ? "bg-amber-50 dark:bg-amber-900/10"
+                            ? "bg-status-warning-50 dark:bg-status-warning-900/10"
                             : ""
                         }
                       >
@@ -336,7 +336,7 @@ export default function CsvImportExportPanel({
                             <AlertTriangle className="inline w-3 h-3 ml-1 text-status-danger-500" />
                           )}
                           {row.isDuplicate && (
-                            <span className="ml-1 text-xs text-amber-600 dark:text-amber-400">dup</span>
+                            <span className="ml-1 text-xs text-status-warning-600 dark:text-status-warning-400">dup</span>
                           )}
                         </td>
                         <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream truncate max-w-[200px]">
@@ -400,7 +400,7 @@ export default function CsvImportExportPanel({
               {importResults && (
                 <div className="rounded-xl border border-lsc-border dark:border-earth-700 p-4 space-y-2">
                   <div className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <CheckCircle className="w-5 h-5 text-status-success-600" />
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">Import Complete</p>
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

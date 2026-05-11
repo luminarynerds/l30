@@ -29,7 +29,7 @@ export function StaffReadersTab({ readers, onAddReader }: Props) {
             <div key={reader.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-3">
-                  {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />}
+                  {reader.status === "online" ? <Wifi className="w-5 h-5 text-status-success-500" /> : <WifiOff className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />}
                   <div>
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{reader.location || "No location set"}</p>

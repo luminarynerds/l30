@@ -235,13 +235,13 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               value={stats.total_states}
               label="States Affected"
               icon={MapPin}
-              colorClass="bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
+              colorClass="bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600 dark:text-status-warning-400"
             />
             <StatCard
               value={stats.total_has_in_cataloges}
               label="Banned Books in Our Catalog"
               icon={Library}
-              colorClass="bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
+              colorClass="bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600 dark:text-status-success-400"
             />
           </div>
         </section>

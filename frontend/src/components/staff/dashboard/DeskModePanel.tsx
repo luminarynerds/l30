@@ -22,14 +22,14 @@ const circulationActions = (_stats?: StaffDashboardStats | null): DeskAction[] =
 
 const patronActions = (stats?: StaffDashboardStats | null): DeskAction[] => [
   { label: "Look Up Patron", to: "/staff/patrons", icon: Search, color: "bg-violet-600" },
-  { label: "Place Hold", to: "/staff/circulation?tab=holds", icon: Bookmark, color: "bg-amber-600", badge: stats?.ready_holds },
+  { label: "Place Hold", to: "/staff/circulation?tab=holds", icon: Bookmark, color: "bg-status-warning-600", badge: stats?.ready_holds },
   { label: "New Patron", to: "/staff/patrons?action=register", icon: UserPlus, color: "bg-rose-600" },
 ]
 
 const serviceActions: DeskAction[] = [
   { label: "Book a Room", to: "/staff/rooms", icon: DoorOpen, color: "bg-teal-600" },
   { label: "Program Signup", to: "/staff/program-planning", icon: ClipboardCheck, color: "bg-lsc-rose" },
-  { label: "Cash Drawer", to: "/staff/cash-drawer", icon: Banknote, color: "bg-green-700" },
+  { label: "Cash Drawer", to: "/staff/cash-drawer", icon: Banknote, color: "bg-status-success-700" },
 ]
 
 export default function DeskModePanel({ stats }: { stats?: StaffDashboardStats | null }) {

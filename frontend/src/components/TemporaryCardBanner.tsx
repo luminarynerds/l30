@@ -23,14 +23,14 @@ export default function TemporaryCardBanner(): React.ReactElement | null {
     <div
       className={`px-4 py-3 rounded-lg mb-4 ${
         trialExpired
-          ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800'
+          ? 'bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800'
           : 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
       }`}
       role="status"
       aria-live="polite"
     >
       {trialExpired ? (
-        <p className="text-sm text-amber-800 dark:text-amber-200">
+        <p className="text-sm text-status-warning-800 dark:text-status-warning-200">
           Your temporary card has expired. Visit the library to get a full card and access everything.
         </p>
       ) : (

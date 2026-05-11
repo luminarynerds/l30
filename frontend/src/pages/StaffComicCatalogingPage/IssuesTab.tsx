@@ -138,7 +138,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Issues</h2>
         <div className="flex gap-2">
           <button onClick={() => { setShowQuickAdd(!showQuickAdd); setShowForm(false) }}
-            className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm ${showQuickAdd ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-green-600 text-white hover:bg-green-700"}`}>
+            className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm ${showQuickAdd ? "bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70" : "bg-status-success-600 text-white hover:bg-status-success-700"}`}>
             <ArrowRight className="w-4 h-4" /> Quick Add
           </button>
           <button onClick={() => { setShowForm(!showForm); setShowQuickAdd(false) }}
@@ -151,14 +151,14 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
       {/* Quick Add Form */}
       {showQuickAdd && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-green-100">
-          <h3 className="font-serif font-semibold mb-4 text-green-700 dark:text-green-300">Quick Add Issue</h3>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-status-success-100">
+          <h3 className="font-serif font-semibold mb-4 text-status-success-700 dark:text-status-success-300">Quick Add Issue</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series *</label>
               <select value={quickForm.series_id}
                 onChange={e => setQuickForm(prev => ({ ...prev, series_id: e.target.value ? Number(e.target.value) : "" }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500">
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-status-success-500">
                 <option value="">Select a series...</option>
                 {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
               </select>
@@ -168,39 +168,39 @@ export function IssuesTab({ series }: IssuesTabProps) {
               <input type="text" value={quickForm.issue_number}
                 onChange={e => setQuickForm(prev => ({ ...prev, issue_number: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.eg11aAnnual')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-status-success-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Catalog Item ID *</label>
               <input type="number" value={quickForm.catalog_item_id}
                 onChange={e => setQuickForm(prev => ({ ...prev, catalog_item_id: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.catalogItemId')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-status-success-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Issue Title</label>
               <input type="text" value={quickForm.issue_title}
                 onChange={e => setQuickForm(prev => ({ ...prev, issue_title: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.optionalStoryTitle')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-status-success-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">ISBN</label>
               <input type="text" value={quickForm.isbn}
                 onChange={e => setQuickForm(prev => ({ ...prev, isbn: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.978')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-status-success-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Page Count</label>
               <input type="number" value={quickForm.page_count}
                 onChange={e => setQuickForm(prev => ({ ...prev, page_count: e.target.value }))}
                 placeholder={t('placeholder.issuesTab.eg32')}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-status-success-500" />
             </div>
           </div>
           <button onClick={handleQuickAdd} disabled={isSaving}
-            className="mt-4 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2">
+            className="mt-4 px-6 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 disabled:opacity-50 flex items-center gap-2">
             {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
             Quick Add Issue
           </button>
@@ -378,7 +378,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
                     {issue.issue_title && <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{issue.issue_title}</span>}
                     {issue.is_annual && <span className="text-xs px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded-full">Annual</span>}
                     {issue.is_special && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-full">Special</span>}
-                    {issue.is_part_of_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
+                    {issue.is_part_of_crossover && <span className="text-xs px-2 py-0.5 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300 rounded-full">Crossover</span>}
                     {issue.has_variant_covers && <span className="text-xs px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded-full">Variants</span>}
                   </div>
                   <div className="flex gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

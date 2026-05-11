@@ -31,7 +31,7 @@ export function SettingToggle({ label, description, checked, onChange, icon, dis
           onClick={() => !disabled && onChange(!checked)}
           className={`
             relative w-12 h-7 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-            ${checked ? 'bg-green-500' : 'bg-earth-300 dark:bg-earth-600'}
+            ${checked ? 'bg-status-success-500' : 'bg-earth-300 dark:bg-earth-600'}
             ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
           `}
         >
@@ -54,7 +54,7 @@ export function SettingToggle({ label, description, checked, onChange, icon, dis
       </div>
       {checked && (
         <div className="flex-shrink-0">
-          <Check className="w-5 h-5 text-green-500" aria-hidden="true" />
+          <Check className="w-5 h-5 text-status-success-500" aria-hidden="true" />
         </div>
       )}
     </label>

@@ -253,7 +253,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                       {isAdmin && (
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                           announcement.active
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                            ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
                             : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
                         }`}>
                           {announcement.active ? t('announcements.active') : t('announcements.inactive')}
@@ -281,7 +281,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                         className={`p-2 rounded-lg ${
                           announcement.active
                             ? 'text-status-warning-600 hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20'
-                            : 'text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20'
+                            : 'text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20'
                         }`}
                         title={announcement.active ? t('announcements.deactivate') : t('announcements.activate')}
                       >

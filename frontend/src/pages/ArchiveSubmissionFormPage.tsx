@@ -98,17 +98,17 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
   if (step === 'success') {
     return (
       <div className="max-w-2xl mx-auto space-y-6">
-        <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-xl p-8 text-center">
+        <div className="bg-status-success-50 dark:bg-status-success-900/20 border-2 border-status-success-200 dark:border-status-success-800 rounded-xl p-8 text-center">
           <div className="flex justify-center mb-4">
-            <CheckCircle2 className="w-12 h-12 text-green-600 dark:text-green-400" aria-hidden="true" />
+            <CheckCircle2 className="w-12 h-12 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
           </div>
-          <h2 className="text-2xl font-serif font-bold text-green-900 dark:text-green-100 mb-2">
+          <h2 className="text-2xl font-serif font-bold text-status-success-900 dark:text-status-success-100 mb-2">
             Thank You!
           </h2>
-          <p className="text-green-800 dark:text-green-200 mb-4">
+          <p className="text-status-success-800 dark:text-status-success-200 mb-4">
             Your submission has been received successfully.
           </p>
-          <p className="text-green-700 dark:text-green-300 mb-6">
+          <p className="text-status-success-700 dark:text-status-success-300 mb-6">
             Our team will review your submission within <strong>1-2 weeks</strong>. Once approved, your contribution will be published in our community archives.
           </p>
           <button
@@ -134,7 +134,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 creativeCommonsLicense: 'CC-BY-4.0',
               })
             }}
-            className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 dark:focus:ring-offset-earth-800"
+            className="px-6 py-2 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-status-success-600 focus:ring-offset-2 dark:focus:ring-offset-earth-800"
           >
             Submit Another Item
           </button>
@@ -366,7 +366,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
             </div>
 
             {!formData.submitterOwnsMaterial && (
-              <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+              <div className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -380,7 +380,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                     }}
                     className="mt-1"
                   />
-                  <span className="text-sm text-amber-900 dark:text-amber-100">
+                  <span className="text-sm text-status-warning-900 dark:text-status-warning-100">
                     I have written permission from the owner to share this
                   </span>
                 </label>
@@ -392,7 +392,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                     onChange={handleChange}
                     placeholder={t('archiveSubmissionForm.describeYourPermissionEmailVerbal')}
                     rows={2}
-                    className="w-full mt-3 px-4 py-2 border border-amber-200 dark:border-amber-700 rounded-lg bg-lsc-white dark:bg-amber-900/10 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                    className="w-full mt-3 px-4 py-2 border border-status-warning-200 dark:border-status-warning-700 rounded-lg bg-lsc-white dark:bg-status-warning-900/10 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-status-warning-500 resize-none"
                   />
                 )}
               </div>

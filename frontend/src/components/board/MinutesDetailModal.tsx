@@ -174,6 +174,6 @@ Generated on: ${new Date().toLocaleDateString()}
 }
 
 function getStatusColor(approved: boolean | undefined) {
-  if (approved) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+  if (approved) return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300';
   return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300';
 }

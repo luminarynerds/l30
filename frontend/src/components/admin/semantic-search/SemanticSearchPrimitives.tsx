@@ -111,7 +111,7 @@ export function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_T
     }
     if (progress.status === 'completed') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 text-xs rounded-full">
           <CheckCircle className="w-3 h-3" />
           Completed
         </span>

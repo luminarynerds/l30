@@ -47,7 +47,7 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
                 </p>
               )}
               {provider.virtual_services && (
-                <span className="inline-block px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs" title="Phone and video consultations available">
+                <span className="inline-block px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded text-xs" title="Phone and video consultations available">
                   Phone & Video Available
                 </span>
               )}

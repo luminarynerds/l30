@@ -321,10 +321,10 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
     switch (status.toLowerCase()) {
       case "completed":
       case "response_sent":
-        return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
+        return "text-status-success-600 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30"
       case "pending_review":
       case "received":
-        return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
+        return "text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30"
       case "rejected":
         return "text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30"
       default:
@@ -382,7 +382,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
                   <Clock className="w-4 h-4" />
                   <span className="text-xs uppercase">Pending Review</span>
                 </div>
-                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{stats.pending_review}</p>
+                <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{stats.pending_review}</p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -396,7 +396,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
                   <CheckCircle className="w-4 h-4" />
                   <span className="text-xs uppercase">Completed</span>
                 </div>
-                <p className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.completed}</p>
+                <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">{stats.completed}</p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">

@@ -151,8 +151,8 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                 <div className="flex items-center gap-2 text-sm">
                   {welcomeWizardCompleted ? (
                     <>
-                      <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
-                      <span className="text-green-700 dark:text-green-400">Tour completed</span>
+                      <CheckCircle className="w-4 h-4 text-status-success-600 dark:text-status-success-400" />
+                      <span className="text-status-success-700 dark:text-status-success-400">Tour completed</span>
                     </>
                   ) : (
                     <>

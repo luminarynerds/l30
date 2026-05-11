@@ -77,7 +77,7 @@ function ReviewCard({ audiobook, onAction }: {
 
   const fileSizeMB = (audiobook.file_size_bytes / 1024 / 1024).toFixed(2)
   const qualityBadge = audiobook.ai_quality_score > 0.8 ? 'High' : audiobook.ai_quality_score > 0.6 ? 'Good' : 'Low'
-  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : audiobook.ai_quality_score > 0.6 ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light/80' : 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-200'
+  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-200' : audiobook.ai_quality_score > 0.6 ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light/80' : 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-200'
 
   return (
     <Card className="mb-4">
@@ -172,8 +172,8 @@ function ReviewCard({ audiobook, onAction }: {
           ) : (
             <div className="space-y-3">
               {/* Approval Section */}
-              <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-800">
-                <h4 className="font-medium text-green-800 dark:text-green-200 text-sm mb-2 flex items-center gap-2">
+              <div className="bg-status-success-50 dark:bg-status-success-900/20 p-3 rounded-lg border border-status-success-200 dark:border-status-success-800">
+                <h4 className="font-medium text-status-success-800 dark:text-status-success-200 text-sm mb-2 flex items-center gap-2">
                   <CheckCircle className="w-4 h-4" />
                   Approve
                 </h4>
@@ -181,12 +181,12 @@ function ReviewCard({ audiobook, onAction }: {
                   value={approvalNotes}
                   onChange={(e) => setApprovalNotes(e.target.value)}
                   placeholder={t('placeholder.staffAudiobookReview.optionalApprovalNotes')}
-                  className="w-full text-sm p-2 border border-green-200 dark:border-green-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-status-success-200 dark:border-status-success-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('approve')}
                   variant="outline"
-                  className="w-full text-green-700 dark:text-green-200 border-green-200 dark:border-green-800 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/30 text-sm"
+                  className="w-full text-status-success-700 dark:text-status-success-200 border-status-success-200 dark:border-status-success-800 hover:bg-status-success-50 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/30 text-sm"
                 >
                   Approve Audiobook
                 </Button>

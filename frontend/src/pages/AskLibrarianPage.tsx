@@ -198,8 +198,8 @@ export default function AskLibrarianPage() {
               </div>
 
               {/* AI Disclosure Banner */}
-              <div className="bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-800 px-4 py-3">
-                <p className="text-xs text-amber-800 dark:text-amber-200">
+              <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800 px-4 py-3">
+                <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
                   You&apos;re chatting with <strong>{chatSession.agent.name}</strong>, an AI library assistant. Responses are AI-generated and may not always be accurate.
                 </p>
               </div>
@@ -337,7 +337,7 @@ export default function AskLibrarianPage() {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium mb-1">
                           {agent.role}
                         </p>
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-2 py-0.5 rounded-full mb-3">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-status-warning-700 dark:text-status-warning-300 bg-status-warning-100 dark:bg-status-warning-900/30 px-2 py-0.5 rounded-full mb-3">
                           <Sparkles className="w-3 h-3" />
                           AI Assistant
                         </span>
@@ -352,7 +352,7 @@ export default function AskLibrarianPage() {
                         <button
                           onClick={() => startChat(agent)}
                           aria-label={`Chat with ${agent.name}, ${agent.role}`}
-                          className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose-dark dark:hover:text-amber-300 text-sm font-semibold"
+                          className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose-dark dark:hover:text-status-warning-300 text-sm font-semibold"
                         >
                           Start Chat &rarr;
                         </button>

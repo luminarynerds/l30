@@ -229,7 +229,7 @@ export default function AuthorUpdateCard({
         </span>
       )}
       {!update.is_draft && !update.staff_approved && !update.published_at && (
-        <span className="inline-block text-xs px-2 py-1 rounded bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200">
+        <span className="inline-block text-xs px-2 py-1 rounded bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200">
           Pending approval
         </span>
       )}

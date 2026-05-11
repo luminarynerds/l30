@@ -43,7 +43,7 @@ function MatchBadge({ type, score }: { type: string; score: number }) {
     score >= 90
       ? "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300"
       : score >= 70
-        ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+        ? "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300"
         : "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light"
 
   return (
@@ -110,7 +110,7 @@ function DuplicatesList({
   if (duplicates.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
-        <Users className="w-10 h-10 text-green-500 mb-3" />
+        <Users className="w-10 h-10 text-status-success-500 mb-3" />
         <p className="font-medium text-lsc-dark dark:text-lsc-cream">No duplicates found</p>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           This patron account does not appear to have any duplicate records.
@@ -295,12 +295,12 @@ function MergePreviewPanel({
       </div>
 
       {/* Summary */}
-      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/30 rounded-lg p-4">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800/30 rounded-lg p-4">
         <div className="flex items-start gap-2">
-          <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
           <div className="text-sm">
-            <p className="font-semibold text-amber-800 dark:text-amber-300">{t('patronMergeDialogs.thisActionCannotBeUndone')}</p>
-            <p className="text-amber-700 dark:text-amber-400 mt-1">
+            <p className="font-semibold text-status-warning-800 dark:text-status-warning-300">{t('patronMergeDialogs.thisActionCannotBeUndone')}</p>
+            <p className="text-status-warning-700 dark:text-status-warning-400 mt-1">
               {totalItems > 0
                 ? `${totalItems} item${totalItems !== 1 ? "s" : ""} will be transferred to the primary account.`
                 : "No items selected for transfer."}{" "}

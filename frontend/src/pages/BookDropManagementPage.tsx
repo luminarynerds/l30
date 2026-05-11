@@ -60,7 +60,7 @@ const isViewMode = (value: string | undefined): value is ViewMode =>
 const sessionStatusBadgeClass = (status: string) => {
   switch (status) {
     case "active":
-      return "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+      return "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400"
     case "completed":
       return "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
     case "cancelled":
@@ -261,7 +261,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               <Activity className="w-4 h-4" />
               <span className="text-xs uppercase">Active Sessions</span>
             </div>
-            <p className="text-2xl font-bold text-lsc-green dark:text-green-400">
+            <p className="text-2xl font-bold text-lsc-green dark:text-status-success-400">
               {processingHook.activeSessions.length}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Currently processing</p>
@@ -341,8 +341,8 @@ export default function BookDropManagementPage(): React.ReactElement {
         {viewMode === "sessions" && (
           <>
             {processingHook.activeSessions.length > 0 && (
-              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
-                <h3 className="font-serif font-semibold text-green-700 dark:text-green-400 mb-3 flex items-center gap-2">
+              <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-4">
+                <h3 className="font-serif font-semibold text-status-success-700 dark:text-status-success-400 mb-3 flex items-center gap-2">
                   <Activity className="w-5 h-5" aria-hidden="true" />
                   Active Sessions
                 </h3>
@@ -366,7 +366,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                             handleSelectSession(session)
                             setViewMode("process")
                           }}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-status-success-700 dark:text-status-success-400 hover:bg-status-success-100 dark:hover:bg-status-success-900/30 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                         >
                           <Play className="w-4 h-4" aria-hidden="true" />
                           Continue

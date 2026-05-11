@@ -36,10 +36,10 @@ const TESTING_COMPANIES = [
 ]
 
 const RELATIONSHIP_RANGES: Record<string, { cm: string; desc: string; color: string }> = {
-  'Parent/Child': { cm: '~3,400–3,900 cM', desc: 'Parent, child, or identical twin', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' },
+  'Parent/Child': { cm: '~3,400–3,900 cM', desc: 'Parent, child, or identical twin', color: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300' },
   'Full Sibling': { cm: '~2,300–3,900 cM', desc: 'Full sibling', color: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light' },
-  '1st Cousin': { cm: '~550–1,200 cM', desc: 'First cousin or grandparent/grandchild', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' },
-  '2nd Cousin': { cm: '~200–650 cM', desc: 'Second cousin or great-grandparent', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
+  '1st Cousin': { cm: '~550–1,200 cM', desc: 'First cousin or grandparent/grandchild', color: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300' },
+  '2nd Cousin': { cm: '~200–650 cM', desc: 'Second cousin or great-grandparent', color: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300' },
   '3rd Cousin': { cm: '~50–200 cM', desc: 'Third cousin or more distant', color: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300' },
   'Distant': { cm: '<50 cM', desc: 'Fourth cousin or more distant', color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300' },
 }
@@ -103,17 +103,17 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
 
   function getMatchStrength(cM: number | null): { label: string; color: string } {
     if (!cM) return { label: 'Unknown', color: 'text-lsc-dark/70 dark:text-lsc-cream/70' }
-    if (cM >= 2000) return { label: 'Very Close', color: 'text-purple-600 dark:text-purple-400' }
+    if (cM >= 2000) return { label: 'Very Close', color: 'text-category-600 dark:text-category-400' }
     if (cM >= 900) return { label: 'Close', color: 'text-lsc-rose dark:text-lsc-rose-light' }
-    if (cM >= 400) return { label: 'Moderate', color: 'text-green-600 dark:text-green-400' }
-    if (cM >= 100) return { label: 'Distant', color: 'text-amber-600 dark:text-amber-400' }
+    if (cM >= 400) return { label: 'Moderate', color: 'text-status-success-600 dark:text-status-success-400' }
+    if (cM >= 100) return { label: 'Distant', color: 'text-status-warning-600 dark:text-status-warning-400' }
     return { label: 'Very Distant', color: 'text-status-danger-600 dark:text-status-danger-400' }
   }
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader className="w-8 h-8 motion-safe:animate-spin text-amber-600" />
+        <Loader className="w-8 h-8 motion-safe:animate-spin text-status-warning-600" />
       </div>
     )
   }
@@ -124,7 +124,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <Dna className="w-5 h-5 text-purple-500" />
+            <Dna className="w-5 h-5 text-category-500" />
             DNA Analysis
           </h2>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -133,7 +133,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
         </div>
         <button
           onClick={() => setShowAddProfile(true)}
-          className="flex items-center gap-2 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
+          className="flex items-center gap-2 px-3 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700 text-sm"
         >
           <Plus className="w-4 h-4" />
           Add DNA Profile
@@ -141,9 +141,9 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
       </div>
 
       {/* Info Banner */}
-      <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4 flex gap-3">
-        <Info className="w-5 h-5 text-purple-500 flex-shrink-0 mt-0.5" />
-        <div className="text-sm text-purple-800 dark:text-purple-300">
+      <div className="bg-category-50 dark:bg-category-900/20 border border-category-200 dark:border-category-800 rounded-lg p-4 flex gap-3">
+        <Info className="w-5 h-5 text-category-500 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-category-800 dark:text-category-300">
           <strong>DNA Research Hub.</strong> Track DNA test results, record genetic matches, and use centimorgans (cM) data
           to estimate relationships. This interface integrates with external services like AncestryDNA, 23andMe,
           and FamilyTreeDNA as reference data.
@@ -163,7 +163,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-purple-500 text-purple-600 dark:text-purple-400'
+                  ? 'border-category-500 text-category-600 dark:text-category-400'
                   : 'border-transparent text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300'
               }`}
             >
@@ -189,7 +189,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                 Add DNA test results for family members to track genetic connections and analyze matches across testing platforms.
               </p>
               <button onClick={() => setShowAddProfile(true)}
-                className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                className="px-5 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700">
                 Add First Profile
               </button>
             </div>
@@ -203,20 +203,20 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                     key={profile.id}
                     className={`bg-lsc-white dark:bg-earth-800 rounded-xl border p-5 cursor-pointer transition-all hover:shadow-md ${
                       selectedProfile?.id === profile.id
-                        ? 'border-purple-400 ring-2 ring-purple-200 dark:ring-purple-800'
+                        ? 'border-category-400 ring-2 ring-purple-200 dark:ring-purple-800'
                         : 'border-lsc-border dark:border-earth-700'
                     }`}
                     onClick={() => selectProfile(profile)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => selectProfile(profile))(); } }}
                   >
                     <div className="flex items-start gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
-                        <Dna className="w-5 h-5 text-purple-500" />
+                      <div className="w-10 h-10 rounded-full bg-category-100 dark:bg-category-900/30 flex items-center justify-center flex-shrink-0">
+                        <Dna className="w-5 h-5 text-category-500" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                           {person ? `${person.given_names} ${person.surname || ''}`.trim() : `Person #${profile.person_id}`}
                         </p>
-                        <p className="text-sm text-purple-600 dark:text-purple-400">
+                        <p className="text-sm text-category-600 dark:text-category-400">
                           {testType?.label || profile.test_type.replace(/_/g, ' ').toUpperCase()}
                         </p>
                       </div>
@@ -235,7 +235,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                       {profile.haplogroup && (
                         <div>
                           <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Haplogroup:</span>
-                          <span className="font-mono ml-1 text-purple-600 dark:text-purple-400">{profile.haplogroup}</span>
+                          <span className="font-mono ml-1 text-category-600 dark:text-category-400">{profile.haplogroup}</span>
                         </div>
                       )}
                       {profile.test_date && (
@@ -253,12 +253,12 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                     <div className="mt-3 pt-3 border-t border-earth-100 dark:border-earth-700 flex items-center justify-between">
                       <span className={`text-xs px-2 py-0.5 rounded-full ${
                         profile.consent_given
-                          ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                          ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300'
                           : 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300'
                       }`}>
                         {profile.consent_given ? 'Consent Given' : 'No Consent'}
                       </span>
-                      <span className="text-xs text-purple-600 dark:text-purple-400 font-medium">
+                      <span className="text-xs text-category-600 dark:text-category-400 font-medium">
                         View Matches →
                       </span>
                     </div>
@@ -291,7 +291,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                 </div>
                 <button
                   onClick={() => setShowAddMatch(true)}
-                  className="flex items-center gap-2 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
+                  className="flex items-center gap-2 px-3 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700 text-sm"
                 >
                   <Plus className="w-4 h-4" />
                   Record Match
@@ -300,7 +300,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
 
               {matchesLoading ? (
                 <div className="flex justify-center py-12">
-                  <Loader className="w-6 h-6 motion-safe:animate-spin text-purple-500" />
+                  <Loader className="w-6 h-6 motion-safe:animate-spin text-category-500" />
                 </div>
               ) : profileMatches.length === 0 ? (
                 <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
@@ -310,7 +310,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                     Record DNA matches from your testing platform's results. Enter shared centimorgans (cM) and segment data for relationship analysis.
                   </p>
                   <button onClick={() => setShowAddMatch(true)}
-                    className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                    className="px-5 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700">
                     Record First Match
                   </button>
                 </div>
@@ -328,15 +328,15 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                           <div className="flex items-start gap-4 justify-between">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-3 mb-2">
-                                <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                                  <Users className="w-4 h-4 text-purple-500" />
+                                <div className="w-9 h-9 rounded-full bg-category-100 dark:bg-category-900/30 flex items-center justify-center">
+                                  <Users className="w-4 h-4 text-category-500" />
                                 </div>
                                 <div>
                                   <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
                                     Profile #{otherProfileId}
                                   </p>
                                   {match.predicted_relationship && (
-                                    <p className="text-xs text-purple-600 dark:text-purple-400">
+                                    <p className="text-xs text-category-600 dark:text-category-400">
                                       {match.predicted_relationship}
                                     </p>
                                   )}
@@ -369,7 +369,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                                 <div className="mt-2">
                                   <div className="flex items-center gap-2">
                                     <div className="flex-1 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
-                                      <div className="h-full bg-purple-500 rounded-full" style={{ width: `${match.confidence_level * 100}%` }} />
+                                      <div className="h-full bg-category-500 rounded-full" style={{ width: `${match.confidence_level * 100}%` }} />
                                     </div>
                                     <span className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70">
                                       {Math.round(match.confidence_level * 100)}% confidence
@@ -382,7 +382,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                               )}
                             </div>
                             <span className={`text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ${
-                              match.status === 'confirmed' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
+                              match.status === 'confirmed' ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300' :
                               match.status === 'disputed' ? 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300' :
                               'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300'
                             }`}>
@@ -438,7 +438,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
       {/* cM Reference Chart */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-purple-500" />
+          <TrendingUp className="w-4 h-4 text-category-500" />
           Shared DNA Reference Chart
         </h3>
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -464,7 +464,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
       {/* Test Type Guide */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Dna className="w-4 h-4 text-purple-500" />
+          <Dna className="w-4 h-4 text-category-500" />
           DNA Test Type Guide
         </h3>
         <div className="space-y-3">
@@ -510,17 +510,17 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
 
       {/* Profile Summary */}
       {profiles.length > 0 && (
-        <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
-          <h3 className="font-semibold text-purple-900 dark:text-purple-300 mb-3 text-sm">{t('genealogyDNA.yourProjectSDnaCoverage')}</h3>
+        <div className="bg-category-50 dark:bg-category-900/20 border border-category-200 dark:border-category-800 rounded-lg p-4">
+          <h3 className="font-semibold text-category-900 dark:text-category-300 mb-3 text-sm">{t('genealogyDNA.yourProjectSDnaCoverage')}</h3>
           <div className="space-y-2">
             {profiles.map(p => {
               const person = persons.find(x => x.id === p.person_id)
               return (
                 <div key={p.id} className="flex items-center justify-between text-sm">
-                  <span className="text-purple-800 dark:text-purple-300">
+                  <span className="text-category-800 dark:text-category-300">
                     {person ? `${person.given_names} ${person.surname || ''}`.trim() : `Person #${p.person_id}`}
                   </span>
-                  <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-800 text-purple-700 dark:text-purple-300 rounded-full">
+                  <span className="text-xs px-2 py-0.5 bg-category-100 dark:bg-category-800 text-category-700 dark:text-category-300 rounded-full">
                     {p.test_type.replace(/_/g, ' ').toUpperCase()} &bull; {p.testing_company || 'Unknown'}
                   </span>
                 </div>
@@ -586,7 +586,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
     <ModalBackdrop onClose={onClose} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
         <h2 className="font-serif text-xl font-bold mb-5 text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Dna className="w-5 h-5 text-purple-500" />
+          <Dna className="w-5 h-5 text-category-500" />
           Add DNA Profile
         </h2>
         <div className="space-y-4">
@@ -653,7 +653,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
         <div className="flex justify-end gap-3 mt-6">
           <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.person_id || saving}
-            className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 font-medium">
+            className="px-5 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700 disabled:opacity-50 font-medium">
             {saving ? 'Adding...' : 'Add Profile'}
           </button>
         </div>
@@ -726,7 +726,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
               ))}
             </select>
             {otherProfiles.length === 0 && (
-              <p className="text-xs text-amber-600 mt-1">{t('genealogyDNA.addAtLeastDnaProfiles')}</p>
+              <p className="text-xs text-status-warning-600 mt-1">{t('genealogyDNA.addAtLeastDnaProfiles')}</p>
             )}
           </div>
           <div className="grid grid-cols-3 gap-3">
@@ -777,7 +777,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
         <div className="flex justify-end gap-3 mt-6">
           <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.profile2_id || saving || otherProfiles.length === 0}
-            className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 font-medium">
+            className="px-5 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700 disabled:opacity-50 font-medium">
             {saving ? 'Recording...' : 'Record Match'}
           </button>
         </div>

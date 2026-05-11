@@ -267,9 +267,9 @@ export default function ContactPage(): React.ReactElement {
               id="contact-status"
               tabIndex={-1}
               role="alert"
-              className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl"
+              className="p-4 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl"
             >
-              <p className="text-green-700 dark:text-green-400 font-medium">
+              <p className="text-status-success-700 dark:text-status-success-400 font-medium">
                 {t('contact.successMessage')}
               </p>
             </div>

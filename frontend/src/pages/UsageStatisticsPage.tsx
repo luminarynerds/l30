@@ -270,13 +270,13 @@ export default function UsageStatisticsPage(): React.ReactElement {
                   icon={Activity}
                   title="Total Programs"
                   value={formatNumber(dashboard.program.total_programs)}
-                  color="text-green-600"
+                  color="text-status-success-600"
                 />
                 <StatCard
                   icon={DoorOpen}
                   title="Library Visits"
                   value={formatNumber(dashboard.visits.total_visits)}
-                  color="text-purple-600"
+                  color="text-category-600"
                 />
               </div>
 

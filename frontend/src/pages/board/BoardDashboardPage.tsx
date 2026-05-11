@@ -63,7 +63,7 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; color
   passed: {
     label: "Passed",
     icon: <CheckCircle2 className="h-4 w-4" />,
-    color: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+    color: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400",
   },
   failed: {
     label: "Failed",
@@ -83,7 +83,7 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; color
   under_discussion: {
     label: "In Discussion",
     icon: <MessageSquare className="h-4 w-4" />,
-    color: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
+    color: "bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-400",
   },
   pending: {
     label: "Pending",
@@ -358,7 +358,7 @@ export default function BoardDashboardPage() {
                         <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                           {period.title}
                         </h3>
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300">
                           Open
                         </span>
                       </div>

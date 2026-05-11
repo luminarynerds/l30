@@ -50,13 +50,13 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, close
         </div>
         <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700">
           {isOpen ? (
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-3 py-1 rounded-full">
-              <span className={`w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 ${reduceMotion ? '' : 'motion-safe:animate-pulse'}`} aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 text-xs font-bold text-status-success-700 dark:text-status-success-400 bg-status-success-50 dark:bg-status-success-900/30 px-3 py-1 rounded-full">
+              <span className={`w-2 h-2 rounded-full bg-status-success-600 dark:bg-status-success-400 ${reduceMotion ? '' : 'motion-safe:animate-pulse'}`} aria-hidden="true" />
               {closesAt ? t('home.hours.openUntil', { time: closesAt }) : t('home.hours.openNow')}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-3 py-1 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 text-xs font-bold text-status-warning-700 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/30 px-3 py-1 rounded-full">
+              <span className="w-2 h-2 rounded-full bg-status-warning-600 dark:bg-status-warning-400" aria-hidden="true" />
               {opensAt ? t('home.hours.opensAt', { time: opensAt }) : t('home.hours.closed')}
             </span>
           )}

@@ -185,7 +185,7 @@ export function HoursTab({
                       <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">{log.notes ?? '—'}</td>
                       <td className="px-4 py-2">
                         {log.verified ? (
-                          <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400 text-xs">
+                          <span className="inline-flex items-center gap-1 text-status-success-600 dark:text-status-success-400 text-xs">
                             <CheckCircle className="w-3.5 h-3.5" /> Verified
                           </span>
                         ) : (
@@ -197,7 +197,7 @@ export function HoursTab({
                           <button
                             onClick={() => verifyHoursMutation.mutate(log.id)}
                             disabled={verifyHoursMutation.isPending}
-                            className="px-2 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded"
+                            className="px-2 py-1 text-xs bg-status-success-600 hover:bg-status-success-700 text-white rounded"
                           >
                             Verify
                           </button>

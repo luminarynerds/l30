@@ -188,7 +188,7 @@ export function AgentsSection({ onBack }: AgentsSectionProps) {
                 </div>
               )}
               {successMsg && (
-                <div className="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
+                <div className="bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
                   <Check className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                   {successMsg}
                 </div>

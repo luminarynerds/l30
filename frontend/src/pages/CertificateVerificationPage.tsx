@@ -122,14 +122,14 @@ export default function CertificateVerificationPage(): React.ReactElement {
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Verifying certificate...</p>
               </div>
             ) : verificationResult?.valid && verificationResult.certificate ? (
-              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800 p-6">
+              <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-lg border border-status-success-200 dark:border-status-success-800 p-6">
                 <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-full bg-green-100 dark:bg-green-900/40">
-                    <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+                  <div className="p-3 rounded-full bg-status-success-100 dark:bg-status-success-900/40">
+                    <CheckCircle className="w-8 h-8 text-status-success-600 dark:text-status-success-400" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-serif text-xl font-bold text-green-800 dark:text-green-200 mb-2">Certificate Verified</h3>
-                    <p className="text-green-700 dark:text-green-300 mb-4">{verificationResult.message}</p>
+                    <h3 className="font-serif text-xl font-bold text-status-success-800 dark:text-status-success-200 mb-2">Certificate Verified</h3>
+                    <p className="text-status-success-700 dark:text-status-success-300 mb-4">{verificationResult.message}</p>
 
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 space-y-3">
                       <div className="flex items-center gap-3">

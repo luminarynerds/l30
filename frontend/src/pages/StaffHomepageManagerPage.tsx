@@ -87,7 +87,7 @@ function Toast({ message, type, onDismiss }: { message: string; type: ToastType;
   return (
     <div className={clsx(
       'fixed top-4 right-4 z-[60] flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium animate-in slide-in-from-right',
-      type === 'success' ? 'bg-green-600 text-white' : 'bg-status-danger-600 text-white',
+      type === 'success' ? 'bg-status-success-600 text-white' : 'bg-status-danger-600 text-white',
     )}>
       {type === 'success' ? <Check className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
       {message}
@@ -467,7 +467,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                           <span className={clsx(
                             'inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full',
                             link.is_active
-                              ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
+                              ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-300'
                               : 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-300',
                           )}>
                             {link.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}

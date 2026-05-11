@@ -73,7 +73,7 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
                 <label key={opt.value} className="flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition-colors"
                   style={{ borderColor: relationshipType === opt.value ? 'var(--accent-rose)' : undefined }}>
                   <input type="radio" value={opt.value} checked={relationshipType === opt.value}
-                    onChange={() => setRelationshipType(opt.value)} className="mt-0.5 accent-amber-500" />
+                    onChange={() => setRelationshipType(opt.value)} className="mt-0.5 accent-status-warning-500" />
                   <div>
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{opt.label}</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{opt.desc}</p>
@@ -116,7 +116,7 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
         <div className="flex justify-end gap-3 mt-6">
           <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!targetPersonId || saving}
-            className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
+            className="px-5 py-2 bg-status-warning-600 text-white rounded-lg hover:bg-status-warning-700 disabled:opacity-50 font-medium">
             {saving ? 'Creating...' : 'Create Relationship'}
           </button>
         </div>

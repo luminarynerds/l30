@@ -46,7 +46,7 @@ function StatusBadge({ status }: { status: DonationStatus }) {
   const styles: Record<string, string> = {
     pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-    accepted: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    accepted: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
     declined: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     processed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
   }
@@ -288,7 +288,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             { label: 'Total', value: stats.total, color: 'text-lsc-dark dark:text-lsc-cream' },
             { label: 'Pending', value: stats.by_status.pending || 0, color: 'text-status-warning-600 dark:text-status-warning-400' },
             { label: 'Under Review', value: stats.by_status.under_review || 0, color: 'text-status-warning-600 dark:text-status-warning-400' },
-            { label: 'Accepted', value: stats.by_status.accepted || 0, color: 'text-green-600 dark:text-green-400' },
+            { label: 'Accepted', value: stats.by_status.accepted || 0, color: 'text-status-success-600 dark:text-status-success-400' },
             { label: 'Declined', value: stats.by_status.declined || 0, color: 'text-status-danger-600 dark:text-status-danger-400' },
             { label: 'Processed', value: stats.by_status.processed || 0, color: 'text-emerald-600 dark:text-emerald-400' },
           ].map(s => (
@@ -587,7 +587,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                         </p>
                       )}
                       {don.tax_receipt_requested && (
-                        <span className="inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                        <span className="inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-xs font-medium bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400">
                           Tax receipt requested
                         </span>
                       )}
@@ -599,7 +599,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                         <>
                           <button
                             onClick={() => handleAccept(don.id)}
-                            className="inline-flex items-center px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg hover:bg-green-700"
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-status-success-600 text-white rounded-lg hover:bg-status-success-700"
                           >
                             <Check className="w-3.5 h-3.5 mr-1" /> Accept
                           </button>

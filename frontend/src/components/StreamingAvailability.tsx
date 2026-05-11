@@ -135,7 +135,7 @@ export default function StreamingAvailability({
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 option.service_name === 'palace'
-                  ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50'
+                  ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 hover:bg-status-success-200 dark:hover:bg-status-success-900/50'
                   : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50'
               }`}
               aria-label={`Stream on ${serviceLabel}`}
@@ -150,9 +150,9 @@ export default function StreamingAvailability({
   }
 
   return (
-    <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-lg border border-purple-100 dark:border-purple-800 p-4">
+    <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-lg border border-category-100 dark:border-category-800 p-4">
       <div className="flex items-center gap-2 mb-3">
-        <Play className="w-5 h-5 text-purple-600" />
+        <Play className="w-5 h-5 text-category-600" />
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Streaming Available</h3>
       </div>
 
@@ -167,12 +167,12 @@ export default function StreamingAvailability({
             <div className="flex items-center gap-4">
               <div
                 className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                  option.service_name === 'palace' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                  option.service_name === 'palace' ? 'bg-status-success-100 dark:bg-status-success-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                 }`}
               >
                 <Play
                   className={`w-6 h-6 ${
-                    option.service_name === 'palace' ? 'text-green-600' : 'text-blue-600'
+                    option.service_name === 'palace' ? 'text-status-success-600' : 'text-blue-600'
                   }`}
                 />
               </div>
@@ -188,7 +188,7 @@ export default function StreamingAvailability({
                   )}
                 </div>
                 {option.is_available ? (
-                  <div className="flex items-center gap-1 text-sm text-green-600 mt-1">
+                  <div className="flex items-center gap-1 text-sm text-status-success-600 mt-1">
                     <CheckCircle className="w-3.5 h-3.5" />
                     Available now
                   </div>
@@ -278,7 +278,7 @@ export function StreamingBadge({ catalogItemId }: { catalogItemId: number }) {
   if (hasStreaming === null || !hasStreaming) return null
 
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs font-medium rounded-full">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300 text-xs font-medium rounded-full">
       <Play className="w-3 h-3" />
       Streaming
     </span>

@@ -62,13 +62,13 @@ const STATUS_COLORS: Record<ILLRequestStatus, string> = {
   searching: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   located: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
   not_found: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-  submitted: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
-  approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+  submitted: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
+  approved: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
   denied: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   received: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400',
-  checked_out: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-  returned: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
+  checked_out: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
+  returned: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   return_in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
@@ -235,7 +235,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
                 {availablePartners.map((r) => (
                   <li key={r.partner_library_id} className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <CheckCircle className="w-4 h-4 text-status-success-500" />
                       <span className="text-lsc-dark dark:text-lsc-cream">{r.partner_library_name}</span>
                     </div>
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -435,13 +435,13 @@ function DueRemindersCard({ reminders }: { reminders: DueRemindersResponse }) {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       <div className="flex items-center gap-2 mb-3">
-        <Clock className="w-5 h-5 text-amber-500" />
+        <Clock className="w-5 h-5 text-status-warning-500" />
         <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Due Date Alerts</h3>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <div className="text-center p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20">
-          <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{reminders.upcoming_count}</div>
-          <div className="text-xs text-amber-700 dark:text-amber-300">Due Soon</div>
+        <div className="text-center p-3 rounded-lg bg-status-warning-50 dark:bg-status-warning-900/20">
+          <div className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{reminders.upcoming_count}</div>
+          <div className="text-xs text-status-warning-700 dark:text-status-warning-300">Due Soon</div>
         </div>
         <div className="text-center p-3 rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20">
           <div className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">{reminders.overdue_count}</div>
@@ -554,7 +554,7 @@ function StaffRequestRow({
           {request.status === 'received' && (
             <button
               onClick={() => advanceStatus('checked_out')}
-              className="p-1 rounded text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30"
+              className="p-1 rounded text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/30"
               title={t('interlibraryLoan.checkOutToPatron')}
             >
               <BookOpen className="w-4 h-4" />
@@ -564,7 +564,7 @@ function StaffRequestRow({
             <>
               <button
                 onClick={() => advanceStatus('returned')}
-                className="p-1 rounded text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30"
+                className="p-1 rounded text-status-warning-600 hover:bg-status-warning-50 dark:hover:bg-status-warning-900/30"
                 title="Patron returned"
               >
                 <CheckCircle className="w-4 h-4" />
@@ -601,7 +601,7 @@ function StaffRequestRow({
           {request.status === 'return_in_transit' && (
             <button
               onClick={() => advanceStatus('completed')}
-              className="p-1 rounded text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30"
+              className="p-1 rounded text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/30"
               title="Mark completed"
             >
               <CheckCircle className="w-4 h-4" />
@@ -848,7 +848,7 @@ export default function InterlibraryLoanPage() {
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                         p.status === 'active'
-                          ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                          ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
                           : 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'
                       }`}
                     >
@@ -866,7 +866,7 @@ export default function InterlibraryLoanPage() {
                     <div>Renewals: {p.max_renewals}</div>
                     <div>
                       {p.reciprocal_agreement ? (
-                        <span className="text-green-600 dark:text-green-400">Reciprocal</span>
+                        <span className="text-status-success-600 dark:text-status-success-400">Reciprocal</span>
                       ) : (
                         'No agreement'
                       )}

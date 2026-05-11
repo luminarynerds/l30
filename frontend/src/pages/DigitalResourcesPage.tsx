@@ -260,7 +260,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                   aria-label={`${t('digitalResources.difficulty.label')}: ${t(`digitalResources.difficulty.${resource.difficulty}`)}`}
                   className={clsx(
                     'rounded-full px-2.5 py-1 text-xs font-medium',
-                    resource.difficulty === 'easy' && 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200',
+                    resource.difficulty === 'easy' && 'bg-status-success-100 dark:bg-status-success-900/40 text-status-success-800 dark:text-status-success-200',
                     resource.difficulty === 'medium' && 'bg-lsc-rose/15 text-lsc-rose dark:text-lsc-rose-light',
                     resource.difficulty === 'advanced' && 'bg-lsc-cream dark:bg-lsc-brown/40 text-lsc-dark dark:text-lsc-cream',
                   )}
@@ -705,7 +705,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       description: t('digitalResources.palaceProject.description'),
       icon: Headphones,
       badge: 'App',
-      badgeColor: 'text-green-600 dark:text-green-400',
+      badgeColor: 'text-status-success-600 dark:text-status-success-400',
       details: t('digitalResources.palaceProject.details'),
       timeEstimate: t('digitalResources.palaceProject.timeEstimate'),
       difficulty: 'easy',
@@ -1018,9 +1018,9 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Open Content Philosophy */}
-      <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-5">
+      <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-5">
         <div className="flex gap-4">
-          <Shield aria-hidden="true" className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+          <Shield aria-hidden="true" className="w-6 h-6 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
           <div className="space-y-3">
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {t('digitalResources.whyWeChoseOpenContent')}
@@ -1031,7 +1031,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               </p>
               <p>
                 <strong>{t('digitalResources.ourPositionOnAiContent')}</strong> {t('digitalResources.openContentAiDesc')}{' '}
-                <Link to="/about/ai-policy" className="text-green-700 dark:text-green-300 hover:underline font-medium">
+                <Link to="/about/ai-policy" className="text-status-success-700 dark:text-status-success-300 hover:underline font-medium">
                   {t('digitalResources.readFullAiPosition')} &rarr;
                 </Link>
               </p>

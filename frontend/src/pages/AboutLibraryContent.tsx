@@ -56,10 +56,10 @@ interface PublicOverview {
 const STAFF_COLORS = [
   'bg-lsc-rose',
   'bg-earth-500',
-  'bg-amber-600',
+  'bg-status-warning-600',
   'bg-pink-700',
-  'bg-green-800',
-  'bg-purple-500',
+  'bg-status-success-800',
+  'bg-category-500',
   'bg-sky-700',
   'bg-rose-700',
 ];
@@ -305,8 +305,8 @@ export default function AboutLibraryContent(): React.ReactElement {
       <section aria-labelledby="about-digital" className="py-16 bg-lsc-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="flex items-center gap-3 mb-6">
-            <div className="flex-shrink-0 w-10 h-10 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <div className="flex-shrink-0 w-10 h-10 bg-status-warning-100 dark:bg-status-warning-900/50 rounded-full flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
             </div>
             <h2 id="about-digital" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {t('about.whyWeOwnDigital')}
@@ -321,15 +321,15 @@ export default function AboutLibraryContent(): React.ReactElement {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProblemWithTheOld')}</h3>
             <div className="grid md:grid-cols-3 gap-6 text-sm">
               <div className="flex items-start gap-3">
-                <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">$40-65</span>
+                <span className="text-status-warning-600 dark:text-status-warning-400 font-bold whitespace-nowrap">$40-65</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.ebookLicenseCost')}</span>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">26 loans</span>
+                <span className="text-status-warning-600 dark:text-status-warning-400 font-bold whitespace-nowrap">26 loans</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.licenseExpiry')}</span>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">1 copy</span>
+                <span className="text-status-warning-600 dark:text-status-warning-400 font-bold whitespace-nowrap">1 copy</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.artificialScarcity')}</span>
               </div>
             </div>
@@ -394,7 +394,7 @@ export default function AboutLibraryContent(): React.ReactElement {
             </div>
           </div>
 
-          <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mt-6">
+          <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg p-5 border border-status-warning-200 dark:border-status-warning-800 mt-6">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whyIndieAuthors')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
               {t('about.whyIndieAuthorsText')}
@@ -511,7 +511,7 @@ export default function AboutLibraryContent(): React.ReactElement {
               <strong>{t('about.weHavenTCutA')}</strong> {t('about.noCutsText')}
             </p>
 
-            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mb-6">
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg p-5 border border-status-warning-200 dark:border-status-warning-800 mb-6">
               <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whatWeWorryAbout2')}</h4>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {t('about.whatWeWorryAboutText')}

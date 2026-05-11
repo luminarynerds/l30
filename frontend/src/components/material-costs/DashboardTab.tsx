@@ -26,7 +26,7 @@ export function DashboardTab(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
+        <RefreshCw className="h-8 w-8 text-status-warning-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -70,7 +70,7 @@ export function DashboardTab(): React.ReactElement {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-amber-600" />
+          <BarChart3 className="h-5 w-5 text-status-warning-600" />
           Cost Distribution by Category
         </h3>
         <div className="space-y-4">
@@ -83,7 +83,7 @@ export function DashboardTab(): React.ReactElement {
                 <div className="flex items-center gap-2">
                   <div className="flex-1 bg-earth-200 dark:bg-earth-700 rounded-full h-4">
                     <div
-                      className="bg-amber-500 h-4 rounded-full"
+                      className="bg-status-warning-500 h-4 rounded-full"
                       style={{
                         width: `${Math.min((parseFloat(cat.avg_cost) / 100) * 100, 100)}%`,
                       }}
@@ -116,11 +116,11 @@ export function DashboardTab(): React.ReactElement {
             <ExternalLink className="h-4 w-4" />
             View Public Page
           </a>
-          <button className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors">
+          <button className="inline-flex items-center gap-2 px-4 py-2 bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-400 rounded-lg hover:bg-status-success-100 dark:hover:bg-status-success-900/30 transition-colors">
             <Download className="h-4 w-4" />
             Export Data
           </button>
-          <button className="inline-flex items-center gap-2 px-4 py-2 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors">
+          <button className="inline-flex items-center gap-2 px-4 py-2 bg-category-50 dark:bg-category-900/20 text-category-700 dark:text-category-400 rounded-lg hover:bg-category-100 dark:hover:bg-category-900/30 transition-colors">
             <History className="h-4 w-4" />
             View Audit Log
           </button>

@@ -84,7 +84,7 @@ export default function GoalsTab({
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{goal.title}</h3>
                   {goal.is_public ? (
-                    <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
+                    <span title="Public"><Eye className="h-4 w-4 text-status-success-600" aria-hidden="true" /></span>
                   ) : (
                     <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" /></span>
                   )}

@@ -39,10 +39,10 @@
 }
 
 /* Enhanced color adjustments for deuteranopia */
-.theme-deuteranopia .text-green-500,
-.theme-deuteranopia .text-green-600,
-.theme-deuteranopia .bg-green-500,
-.theme-deuteranopia .bg-green-600 {
+.theme-deuteranopia .text-status-success-500,
+.theme-deuteranopia .text-status-success-600,
+.theme-deuteranopia .bg-status-success-500,
+.theme-deuteranopia .bg-status-success-600 {
   /* Shift green to blue for visibility */
   filter: hue-rotate(45deg);
 }
@@ -135,8 +135,8 @@
 
 /* For complete color blindness, rely on patterns and shapes */
 .theme-achromatopsia .status-success,
-.theme-achromatopsia .bg-green-500,
-.theme-achromatopsia .bg-green-600 {
+.theme-achromatopsia .bg-status-success-500,
+.theme-achromatopsia .bg-status-success-600 {
   background-image: repeating-linear-gradient(
     45deg,
     transparent,

@@ -31,7 +31,7 @@ interface MicroLessonCardProps {
 }
 
 const difficultyColors = {
-  beginner: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  beginner: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
   intermediate: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   advanced: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
 };
@@ -51,7 +51,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
       <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/50 transition-colors">
         <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center">
           {lesson.isCompleted ? (
-            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
+            <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
           ) : (
             <Zap className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           )}
@@ -107,7 +107,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
             {lesson.difficulty}
           </span>
           {lesson.isCompleted && (
-            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" aria-label={t('aria.training.completed')} />
+            <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" aria-label={t('aria.training.completed')} />
           )}
         </div>
       </div>

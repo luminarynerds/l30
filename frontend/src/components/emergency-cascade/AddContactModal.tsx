@@ -25,7 +25,7 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
-            <Users className="w-6 h-6 text-purple-600" />
+            <Users className="w-6 h-6 text-category-600" />
             Add Contact to Cascade
           </h2>
           <button onClick={onCancel}>
@@ -43,7 +43,7 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
                 max={cascade.max_contact_levels}
                 value={form.level}
                 onChange={(e) => onChange({ ...form, level: parseInt(e.target.value) })}
-                className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-purple-500 outline-none"
+                className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-category-500 outline-none"
               />
             </div>
 
@@ -52,7 +52,7 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
               <select
                 value={form.contact_method}
                 onChange={(e) => onChange({ ...form, contact_method: e.target.value })}
-                className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-purple-500 outline-none"
+                className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-category-500 outline-none"
               >
                 {CONTACT_METHODS.map((method) => (
                   <option key={method.id} value={method.id}>
@@ -70,7 +70,7 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
               value={form.contact_role}
               onChange={(e) => onChange({ ...form, contact_role: e.target.value })}
               placeholder={t('placeholder.emergencyOperationsCascade.egLibraryDirectorEmergency')}
-              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-purple-500 outline-none"
+              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-category-500 outline-none"
             />
           </div>
 
@@ -81,7 +81,7 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
               value={form.contact_name}
               onChange={(e) => onChange({ ...form, contact_name: e.target.value })}
               placeholder={t('placeholder.guestPassForm.fullName')}
-              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-purple-500 outline-none"
+              className="w-full p-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-category-500 outline-none"
             />
           </div>
 
@@ -93,7 +93,7 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
                 value={form.contact_email}
                 onChange={(e) => onChange({ ...form, contact_email: e.target.value })}
                 placeholder={t('placeholder.guestPassForm.emailexamplecom')}
-                className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-purple-500 outline-none"
+                className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-category-500 outline-none"
               />
             </div>
 
@@ -103,7 +103,7 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
                 type="tel"
                 value={form.contact_phone}
                 onChange={(e) => onChange({ ...form, contact_phone: e.target.value })}
-                className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-purple-500 outline-none"
+                className="w-full p-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:border-category-500 outline-none"
               />
             </div>
           </div>
@@ -119,7 +119,7 @@ export function AddContactModal({ cascade, form, isSaving, onChange, onCancel, o
             <button
               onClick={onSubmit}
               disabled={isSaving}
-              className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex-1 px-4 py-2 bg-category-600 text-white rounded-lg hover:bg-category-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
               Add Contact

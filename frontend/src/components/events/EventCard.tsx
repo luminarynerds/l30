@@ -143,7 +143,7 @@ export default function EventCard({
                 </span>
               )}
               {isRegistered && (
-                <span className="text-xs px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-medium">
+                <span className="text-xs px-2 py-1 rounded bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 font-medium">
                   You're registered
                 </span>
               )}

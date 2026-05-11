@@ -40,10 +40,10 @@ export function ComputerReservationCard({
 
   const getTypeColor = (type: ComputerType): string => {
     const colors: Record<ComputerType, string> = {
-      kids: "bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300",
+      kids: "bg-category-100 dark:bg-category-900/30 text-category-800 dark:text-category-300",
       teen: "bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light",
       adult: "bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100",
-      accessible: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
+      accessible: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300",
     };
     return colors[type];
   };
@@ -80,7 +80,7 @@ export function ComputerReservationCard({
       {/* Features */}
       <div className="grid grid-cols-2 gap-3 mb-4">
         {computer.has_internet && (
-          <div className="flex items-center gap-2 text-sm text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded">
+          <div className="flex items-center gap-2 text-sm text-status-success-700 dark:text-status-success-300 bg-status-success-50 dark:bg-status-success-900/20 px-2 py-1 rounded">
             <Wifi aria-hidden="true" className="w-4 h-4" />
             Internet
           </div>
@@ -94,7 +94,7 @@ export function ComputerReservationCard({
         {(computer.has_screen_reader ||
           computer.has_magnifier ||
           computer.has_keyboard_options) && (
-          <div className="flex items-center gap-2 text-sm text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/20 px-2 py-1 rounded">
+          <div className="flex items-center gap-2 text-sm text-category-700 dark:text-category-300 bg-category-50 dark:bg-category-900/20 px-2 py-1 rounded">
             <Accessibility aria-hidden="true" className="w-4 h-4" />
             Accessible
           </div>
@@ -130,7 +130,7 @@ export function ComputerReservationCard({
       {/* Status */}
       <div className="mb-4 p-3 rounded-lg bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700">
         {isAvailable ? (
-          <p className="text-sm text-green-700 dark:text-green-300 font-medium">✓ Available Now</p>
+          <p className="text-sm text-status-success-700 dark:text-status-success-300 font-medium">✓ Available Now</p>
         ) : (
           <p className="text-sm text-status-warning-700 dark:text-status-warning-300 font-medium">Currently In Use</p>
         )}

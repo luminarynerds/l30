@@ -20,7 +20,7 @@ export const getUrgencyColor = (daysUntilExpiry: number | null): string => {
   if (daysUntilExpiry <= 0) return "text-status-danger-600"
   if (daysUntilExpiry === 1) return "text-status-warning-600"
   if (daysUntilExpiry <= 3) return "text-status-warning-600"
-  return "text-green-600"
+  return "text-status-success-600"
 }
 
 export const getUrgencyLabel = (daysUntilExpiry: number | null): string => {

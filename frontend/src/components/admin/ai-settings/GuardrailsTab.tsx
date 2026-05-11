@@ -240,7 +240,7 @@ export function GuardrailsTab({
         <SectionCard key={g.id}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Shield className={`h-5 w-5 ${g.enabled ? "text-green-600" : "text-lsc-dark/30 dark:text-lsc-cream/60"}`} />
+              <Shield className={`h-5 w-5 ${g.enabled ? "text-status-success-600" : "text-lsc-dark/30 dark:text-lsc-cream/60"}`} />
               <div>
                 <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{g.name}</h4>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -262,17 +262,17 @@ export function GuardrailsTab({
           {(g.audience_minor && g.audience_minor !== "all") || (g.audience_patron_types?.length ?? 0) > 0 ? (
             <div className="mt-2 flex items-center gap-2 flex-wrap">
               {g.audience_minor === "minors_only" && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">
                   Minors only
                 </span>
               )}
               {g.audience_minor === "adults_only" && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">
                   Adults only
                 </span>
               )}
               {(g.audience_patron_types?.length ?? 0) > 0 && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">
                   Types: {g.audience_patron_types.join(", ")}
                 </span>
               )}

@@ -48,7 +48,7 @@ export const libraryCardsCategory: FAQCategory = {
       get quickAnswer() { return t('faqData.libraryCards.items.1.quickAnswer') },
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+          <p className="p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200">
             <strong>Everyone is welcome at the library.</strong> You do not need a permanent home to get a library card.
           </p>
           <p className="font-medium mt-4">Options for proof of address:</p>
@@ -116,7 +116,7 @@ export const libraryCardsCategory: FAQCategory = {
             <li><strong>Ages 0-13:</strong> Parent/guardian must sign the application</li>
             <li><strong>Ages 14-17:</strong> Can sign themselves, plus get extra digital resources</li>
           </ul>
-          <p className="mt-3 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
+          <p className="mt-3 p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200 text-sm">
             <strong>For parents:</strong> You can link your child's account to yours to view their
             checkouts, holds, and fines from your account. Children's reading history is private and
             never shared outside the family. Any fines on their account appear in your family overview.
@@ -168,7 +168,7 @@ export const libraryCardsCategory: FAQCategory = {
       get quickAnswer() { return t('faqData.libraryCards.items.7.quickAnswer') },
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+          <p className="p-3 bg-status-success-100 dark:bg-status-success-900/30 rounded-lg text-status-success-800 dark:text-status-success-200">
             <strong>No waiting needed!</strong> You can create your online account immediately — no card required.
           </p>
           <p className="font-medium mt-3">Here's the recommended order:</p>

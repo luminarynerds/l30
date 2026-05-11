@@ -427,7 +427,7 @@ export default function BulkPatronOperations({
       {selectedCount > 0 && !compact && (
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
           {activeCount > 0 && (
-            <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full">
+            <span className="px-2 py-1 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400 rounded-full">
               {activeCount} active
             </span>
           )}
@@ -460,8 +460,8 @@ export default function BulkPatronOperations({
             className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
-                <DollarSign className="w-6 h-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <div className="p-2 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30">
+                <DollarSign className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
               </div>
               <div>
                 <h3
@@ -494,10 +494,10 @@ export default function BulkPatronOperations({
                 />
               </div>
 
-              <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-xl">
+              <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl">
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-sm text-amber-700 dark:text-amber-300">
+                  <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-sm text-status-warning-700 dark:text-status-warning-300">
                     This will waive all outstanding fines for the selected patrons. This action cannot be undone.
                   </p>
                 </div>
@@ -517,7 +517,7 @@ export default function BulkPatronOperations({
                 </button>
                 <button
                   onClick={() => handleBulkWaiveFines(selectedIds)}
-                  className="flex-1 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-status-warning-500 hover:bg-status-warning-600 text-white rounded-xl font-medium transition-colors"
                 >
                   Waive Fines
                 </button>

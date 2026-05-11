@@ -84,7 +84,7 @@ export default function ReadingAdvisor() {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-purple-300 dark:border-purple-700 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors w-full sm:w-auto"
+        className="flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-category-300 dark:border-category-700 text-category-600 dark:text-category-400 hover:bg-category-50 dark:hover:bg-category-900/20 transition-colors w-full sm:w-auto"
       >
         <Sparkles className="w-5 h-5" aria-hidden="true" />
         <span className="text-sm font-semibold">{t('catalog.advisor.notSureWhatToRead')}</span>
@@ -93,10 +93,10 @@ export default function ReadingAdvisor() {
   }
 
   return (
-    <div className="p-5 rounded-xl border border-purple-200 dark:border-purple-800/40 bg-purple-50/50 dark:bg-purple-900/10 mb-6">
+    <div className="p-5 rounded-xl border border-category-200 dark:border-category-800/40 bg-category-50/50 dark:bg-category-900/10 mb-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-serif text-base font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-purple-500" aria-hidden="true" />
+          <Sparkles className="w-5 h-5 text-category-500" aria-hidden="true" />
           {t('catalog.advisor.letsFindSomething')}
         </h3>
         <button onClick={() => { setIsOpen(false); reset() }} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream">
@@ -118,7 +118,7 @@ export default function ReadingAdvisor() {
               <button
                 key={opt.value}
                 onClick={() => { setTime(opt.value); setStep('mood') }}
-                className="px-4 py-2 rounded-lg text-sm font-medium border border-purple-200 dark:border-purple-700 text-lsc-dark dark:text-lsc-cream hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
+                className="px-4 py-2 rounded-lg text-sm font-medium border border-category-200 dark:border-category-700 text-lsc-dark dark:text-lsc-cream hover:bg-category-100 dark:hover:bg-category-900/30 transition-colors"
               >
                 {t(opt.labelKey)}
               </button>
@@ -142,7 +142,7 @@ export default function ReadingAdvisor() {
               <button
                 key={opt.value}
                 onClick={() => { setMood(opt.value); setStep('format') }}
-                className="px-4 py-2 rounded-lg text-sm font-medium border border-purple-200 dark:border-purple-700 text-lsc-dark dark:text-lsc-cream hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
+                className="px-4 py-2 rounded-lg text-sm font-medium border border-category-200 dark:border-category-700 text-lsc-dark dark:text-lsc-cream hover:bg-category-100 dark:hover:bg-category-900/30 transition-colors"
               >
                 {t(opt.labelKey)}
               </button>
@@ -165,7 +165,7 @@ export default function ReadingAdvisor() {
               <button
                 key={opt.value}
                 onClick={() => { setFormat(opt.value); setStep('results') }}
-                className="px-4 py-2 rounded-lg text-sm font-medium border border-purple-200 dark:border-purple-700 text-lsc-dark dark:text-lsc-cream hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
+                className="px-4 py-2 rounded-lg text-sm font-medium border border-category-200 dark:border-category-700 text-lsc-dark dark:text-lsc-cream hover:bg-category-100 dark:hover:bg-category-900/30 transition-colors"
               >
                 {t(opt.labelKey)}
               </button>
@@ -181,7 +181,7 @@ export default function ReadingAdvisor() {
 
           {isLoading && (
             <div className="flex items-center gap-3 py-6 justify-center">
-              <Loader2 className="w-5 h-5 text-purple-500 motion-safe:animate-spin" aria-hidden="true" />
+              <Loader2 className="w-5 h-5 text-category-500 motion-safe:animate-spin" aria-hidden="true" />
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{t('catalog.advisor.finding')}</span>
             </div>
           )}
@@ -191,7 +191,7 @@ export default function ReadingAdvisor() {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-3">
                 {t('catalog.advisor.noExactMatches')}
               </p>
-              <button onClick={reset} className="text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
+              <button onClick={reset} className="text-sm text-category-600 dark:text-category-400 font-semibold hover:underline">
                 {t('catalog.advisor.startOver')}
               </button>
             </div>
@@ -203,16 +203,16 @@ export default function ReadingAdvisor() {
                 <div key={item.id} className="relative">
                   <Link
                     to={catalogItemLink(item.id, item.title)}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
+                    className="flex items-center gap-3 p-3 rounded-xl bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-category-300 dark:hover:border-category-700 transition-colors"
                   >
-                    <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
+                    <CircleCheck className="w-4 h-4 text-status-success-600 dark:text-status-success-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
                       {item.author && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{item.author}</p>}
                     </div>
                     <div className="flex gap-1 flex-shrink-0">
                       {item.subjects?.split(',').slice(0, 2).map(s => s.trim()).filter(Boolean).map(s => (
-                        <span key={s} className="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-500 dark:text-purple-400">
+                        <span key={s} className="text-[10px] px-1.5 py-0.5 rounded-full bg-category-50 dark:bg-category-900/20 text-category-500 dark:text-category-400">
                           {s}
                         </span>
                       ))}
@@ -225,7 +225,7 @@ export default function ReadingAdvisor() {
                 </div>
               ))}
               <div className="flex gap-3 mt-3">
-                <button onClick={reset} className="flex items-center gap-1 text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
+                <button onClick={reset} className="flex items-center gap-1 text-sm text-category-600 dark:text-category-400 font-semibold hover:underline">
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   {t('catalog.advisor.tryAgain')}
                 </button>

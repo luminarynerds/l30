@@ -41,8 +41,8 @@ function getLevelDisplay(level: WCAGLevel) {
     case 'AAA':
       return {
         icon: Check,
-        color: 'text-green-600 dark:text-green-400',
-        bg: 'bg-green-100 dark:bg-green-900/30',
+        color: 'text-status-success-600 dark:text-status-success-400',
+        bg: 'bg-status-success-100 dark:bg-status-success-900/30',
         label: 'AAA - Excellent',
       };
     case 'AA':
@@ -55,8 +55,8 @@ function getLevelDisplay(level: WCAGLevel) {
     case 'AA-large':
       return {
         icon: AlertTriangle,
-        color: 'text-amber-600 dark:text-amber-400',
-        bg: 'bg-amber-100 dark:bg-amber-900/30',
+        color: 'text-status-warning-600 dark:text-status-warning-400',
+        bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
         label: 'Large text only',
       };
     case 'fail':
@@ -243,14 +243,14 @@ export function ContrastChecker({
 
           {/* Suggestions */}
           {result.suggestions.length > 0 && (
-            <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+            <div className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl">
               <div className="flex items-start gap-2">
-                <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                <Info className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-amber-800 dark:text-amber-200 mb-1">
+                  <p className="font-medium text-status-warning-800 dark:text-status-warning-200 mb-1">
                     Suggestions
                   </p>
-                  <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-1">
+                  <ul className="text-sm text-status-warning-700 dark:text-status-warning-300 space-y-1">
                     {result.suggestions.map((suggestion, index) => (
                       <li key={index}>• {suggestion}</li>
                     ))}
@@ -259,10 +259,10 @@ export function ContrastChecker({
                   {suggestedColor && (
                     <button
                       onClick={handleUseSuggestion}
-                      className="mt-3 flex items-center gap-2 px-3 py-1.5 bg-amber-200 dark:bg-amber-800 hover:bg-amber-300 dark:hover:bg-amber-700 text-amber-800 dark:text-amber-200 rounded-lg text-sm transition-colors"
+                      className="mt-3 flex items-center gap-2 px-3 py-1.5 bg-status-warning-200 dark:bg-status-warning-800 hover:bg-status-warning-300 dark:hover:bg-status-warning-700 text-status-warning-800 dark:text-status-warning-200 rounded-lg text-sm transition-colors"
                     >
                       <div
-                        className="w-4 h-4 rounded border border-amber-400"
+                        className="w-4 h-4 rounded border border-status-warning-400"
                         style={{ backgroundColor: suggestedColor }}
                       />
                       Use suggested color: {suggestedColor}

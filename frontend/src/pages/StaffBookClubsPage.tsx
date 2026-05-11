@@ -28,9 +28,9 @@ interface BookClubListResponse {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  active: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
   draft: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400',
-  archived: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  archived: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
 }
 
 function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) => void }) {

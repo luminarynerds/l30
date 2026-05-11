@@ -94,7 +94,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
   }
 
   return (
-    <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+    <div className="mt-4 p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Curate Recommendations</h3>
         <Button variant="tertiary" size="sm" onClick={onClose} aria-label="Close curation panel">

@@ -112,7 +112,7 @@ export function DashboardTab() {
                       </div>
                       <div className="w-full bg-lsc-cream dark:bg-earth-700 rounded-full h-2">
                         <div
-                          className="bg-green-500 h-2 rounded-full transition-all"
+                          className="bg-status-success-500 h-2 rounded-full transition-all"
                           style={{ width: `${pct}%` }}
                         />
                       </div>

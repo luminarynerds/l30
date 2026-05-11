@@ -238,7 +238,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                                   key={permission.id}
                                   className={`px-6 py-4 flex items-start gap-4 transition-colors ${
                                     hasPermission
-                                      ? 'bg-green-50 dark:bg-green-900/10'
+                                      ? 'bg-status-success-50 dark:bg-status-success-900/10'
                                       : 'hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50'
                                   }`}
                                 >
@@ -253,7 +253,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                                     disabled={isChanging}
                                     className={`mt-1 w-6 h-6 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
                                       hasPermission
-                                        ? 'bg-green-600 dark:bg-green-500 border-green-600 dark:border-green-500'
+                                        ? 'bg-status-success-600 dark:bg-status-success-500 border-status-success-600 dark:border-status-success-500'
                                         : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
                                     } ${isChanging ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     title={

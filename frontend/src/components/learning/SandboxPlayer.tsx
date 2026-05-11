@@ -95,7 +95,7 @@ export function SandboxPlayer({ content, onComplete }: { content: SandboxContent
             <textarea
               value={userInput || content.initial_code || ''}
               onChange={e => setUserInput(e.target.value)}
-              className="w-full h-48 p-4 bg-transparent text-green-400 font-mono text-sm resize-none focus:outline-none"
+              className="w-full h-48 p-4 bg-transparent text-status-success-400 font-mono text-sm resize-none focus:outline-none"
               placeholder={t('lessonViewer.writeYourCodeHere')}
               spellCheck={false}
             />
@@ -208,10 +208,10 @@ export function SandboxPlayer({ content, onComplete }: { content: SandboxContent
       {isCorrect !== null && (
         <div className={`mt-4 p-4 rounded-xl ${
           isCorrect
-            ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
+            ? 'bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800'
             : 'bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800'
         }`}>
-          <p className={`font-medium ${isCorrect ? 'text-green-700 dark:text-green-300' : 'text-status-danger-700 dark:text-status-danger-300'}`}>
+          <p className={`font-medium ${isCorrect ? 'text-status-success-700 dark:text-status-success-300' : 'text-status-danger-700 dark:text-status-danger-300'}`}>
             {isCorrect ? 'Correct! Well done!' : 'Not quite right. Try again!'}
           </p>
         </div>

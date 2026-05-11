@@ -176,7 +176,7 @@ export default function AdminSIP2SettingsPage() {
             <div className="flex items-center gap-2">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  config.sip2_enabled ? 'bg-green-500' : 'bg-status-danger-500'
+                  config.sip2_enabled ? 'bg-status-success-500' : 'bg-status-danger-500'
                 }`}
                 aria-hidden="true"
               />
@@ -196,7 +196,7 @@ export default function AdminSIP2SettingsPage() {
             <div className="flex items-center gap-2">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  config.sip2_use_tls ? 'bg-green-500' : 'bg-amber-500'
+                  config.sip2_use_tls ? 'bg-status-success-500' : 'bg-status-warning-500'
                 }`}
                 aria-hidden="true"
               />

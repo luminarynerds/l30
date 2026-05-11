@@ -101,7 +101,7 @@ export function SubscriptionsTab({
             </span>
           </div>
           {sub.days_until_expiry <= 60 && sub.days_until_expiry >= 0 && (
-            <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+            <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-1">
               {sub.days_until_expiry} days left
             </p>
           )}

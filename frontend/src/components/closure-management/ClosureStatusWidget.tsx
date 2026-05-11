@@ -82,7 +82,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
         <AlertCircle className="w-4 h-4" />
         <span>Closure: {closure.reason}</span>
         {completionPercentage === 100 ? (
-          <CheckCircle className="w-4 h-4 text-green-600" />
+          <CheckCircle className="w-4 h-4 text-status-success-600" />
         ) : (
           <Clock className="w-4 h-4" />
         )}
@@ -107,7 +107,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
             <div className="grid grid-cols-2 gap-2 mt-3">
               <div className="flex items-center gap-2 text-xs">
                 {closure.patrons_with_holds_notified ? (
-                  <CheckCircle className="w-3 h-3 text-green-600" />
+                  <CheckCircle className="w-3 h-3 text-status-success-600" />
                 ) : (
                   <Clock className="w-3 h-3 text-status-warning-600" />
                 )}
@@ -115,7 +115,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
               </div>
               <div className="flex items-center gap-2 text-xs">
                 {closure.staff_notified ? (
-                  <CheckCircle className="w-3 h-3 text-green-600" />
+                  <CheckCircle className="w-3 h-3 text-status-success-600" />
                 ) : (
                   <Clock className="w-3 h-3 text-status-warning-600" />
                 )}
@@ -123,7 +123,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
               </div>
               <div className="flex items-center gap-2 text-xs">
                 {closure.website_updated ? (
-                  <CheckCircle className="w-3 h-3 text-green-600" />
+                  <CheckCircle className="w-3 h-3 text-status-success-600" />
                 ) : (
                   <Clock className="w-3 h-3 text-status-warning-600" />
                 )}
@@ -131,7 +131,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
               </div>
               <div className="flex items-center gap-2 text-xs">
                 {closure.events_canceled ? (
-                  <CheckCircle className="w-3 h-3 text-green-600" />
+                  <CheckCircle className="w-3 h-3 text-status-success-600" />
                 ) : (
                   <Clock className="w-3 h-3 text-status-warning-600" />
                 )}

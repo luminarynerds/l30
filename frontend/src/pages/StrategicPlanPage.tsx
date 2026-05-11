@@ -84,7 +84,7 @@ interface Dashboard {
 
 const statusColors: Record<string, string> = {
   not_started: "bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300",
-  on_track: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
+  on_track: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-300",
   at_risk: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-300",
   delayed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-300",
   completed: "bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light",
@@ -297,9 +297,9 @@ export default function StrategicPlanPage() {
 
         {/* Status Cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-green-700 dark:text-green-300">{progress.on_track}</p>
-            <p className="text-sm text-green-800 dark:text-green-400">On Track</p>
+          <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-status-success-700 dark:text-status-success-300">{progress.on_track}</p>
+            <p className="text-sm text-status-success-800 dark:text-status-success-400">On Track</p>
           </div>
           <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{progress.completed}</p>
@@ -363,7 +363,7 @@ export default function StrategicPlanPage() {
                       <div className="flex items-center gap-3">
                         <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                           <div
-                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-earth-500" : goal.progress >= 50 ? "bg-green-500" : "bg-lsc-rose/30"}`}
+                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-earth-500" : goal.progress >= 50 ? "bg-status-success-500" : "bg-lsc-rose/30"}`}
                             style={{ width: `${goal.progress}%` }}
                           />
                         </div>
@@ -446,7 +446,7 @@ export default function StrategicPlanPage() {
                         <div className="flex gap-2 pt-2">
                           <button
                             onClick={(e) => { e.stopPropagation(); openProgressUpdate(goal); }}
-                            className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded text-sm hover:bg-green-700"
+                            className="flex items-center gap-1 px-3 py-1.5 bg-status-success-600 text-white rounded text-sm hover:bg-status-success-700"
                           >
                             <TrendingUp className="h-4 w-4" /> Update Progress
                           </button>

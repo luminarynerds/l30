@@ -93,7 +93,7 @@ export function ConversationsTab({
                   <span className={clsx(
                     'text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1',
                     conv.helpful
-                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                      ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300'
                       : 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300'
                   )}>
                     {conv.helpful ? (

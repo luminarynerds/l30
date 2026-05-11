@@ -85,7 +85,7 @@ interface ActivePlan {
 // Status colors mapping
 const statusColors: Record<string, { bg: string; text: string; ring: string }> = {
   not_started: { bg: "bg-earth-100 dark:bg-earth-800", text: "text-lsc-dark/70 dark:text-lsc-cream/70", ring: "ring-earth-300" },
-  on_track: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-300", ring: "ring-green-300" },
+  on_track: { bg: "bg-status-success-100 dark:bg-status-success-900/30", text: "text-status-success-700 dark:text-status-success-300", ring: "ring-status-success-300" },
   at_risk: { bg: "bg-status-warning-100 dark:bg-status-warning-900/30", text: "text-status-warning-700 dark:text-status-warning-300", ring: "ring-status-warning-300" },
   delayed: { bg: "bg-status-danger-100 dark:bg-status-danger-900/30", text: "text-status-danger-700 dark:text-status-danger-300", ring: "ring-status-danger-300" },
   completed: { bg: "bg-earth-100 dark:bg-earth-800/30", text: "text-lsc-rose dark:text-lsc-rose-light", ring: "ring-lsc-rose/60" },
@@ -161,11 +161,11 @@ function SummaryCard({
 }) {
   const colorClasses = {
     orange: "bg-lsc-rose/10 text-lsc-rose",
-    green: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
+    green: "bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400",
     yellow: "bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400",
     red: "bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400",
     blue: "bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light",
-    purple: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
+    purple: "bg-category-100 text-category-600 dark:bg-category-900/30 dark:text-category-400",
   };
 
   return (
@@ -191,11 +191,11 @@ function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; 
   const colors = [
     "bg-lsc-rose",
     "bg-earth-500",
-    "bg-green-500",
-    "bg-purple-500",
+    "bg-status-success-500",
+    "bg-category-500",
     "bg-pink-500",
     "bg-cyan-500",
-    "bg-amber-500",
+    "bg-status-warning-500",
     "bg-lsc-rose",
   ];
 
@@ -372,7 +372,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
   if (goals.length === 0) {
     return (
       <div className="text-center py-8">
-        <CheckCircle2 className="w-12 h-12 mx-auto text-green-500 mb-3" />
+        <CheckCircle2 className="w-12 h-12 mx-auto text-status-success-500 mb-3" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicAnalytics.noAtRiskOrDelayed')}</p>
       </div>
     );
@@ -478,7 +478,7 @@ function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
         <tbody>
           {goals.map((goal) => {
             const daysRemaining = goal.target_date ? getDaysFromNow(goal.target_date) : 0;
-            const urgencyColor = daysRemaining <= 7 ? "text-status-danger-600 dark:text-status-danger-400" : daysRemaining <= 14 ? "text-status-warning-600 dark:text-status-warning-400" : "text-green-600 dark:text-green-400";
+            const urgencyColor = daysRemaining <= 7 ? "text-status-danger-600 dark:text-status-danger-400" : daysRemaining <= 14 ? "text-status-warning-600 dark:text-status-warning-400" : "text-status-success-600 dark:text-status-success-400";
 
             return (
               <tr key={goal.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50">
@@ -492,7 +492,7 @@ function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-16 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${goal.progress >= 75 ? "bg-green-500" : goal.progress >= 50 ? "bg-lsc-rose" : "bg-status-warning-500"}`}
+                        className={`h-full rounded-full ${goal.progress >= 75 ? "bg-status-success-500" : goal.progress >= 50 ? "bg-lsc-rose" : "bg-status-warning-500"}`}
                         style={{ width: `${goal.progress}%` }}
                       />
                     </div>

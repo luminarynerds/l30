@@ -106,16 +106,16 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
   }
 
   const getRatingColor = (rate: number, thresholds: [number, number] = [80, 95]) => {
-    if (rate >= thresholds[1]) return "text-green-600 dark:text-green-400"
-    if (rate >= thresholds[0]) return "text-amber-600 dark:text-amber-400"
+    if (rate >= thresholds[1]) return "text-status-success-600 dark:text-status-success-400"
+    if (rate >= thresholds[0]) return "text-status-warning-600 dark:text-status-warning-400"
     return "text-status-danger-600 dark:text-status-danger-400"
   }
 
   const getRatingBadge = (rate: number, thresholds: [number, number] = [80, 95]) => {
     if (rate >= thresholds[1])
-      return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
+      return "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300"
     if (rate >= thresholds[0])
-      return "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+      return "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300"
     return "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300"
   }
 
@@ -258,7 +258,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                           key={p.vendor_id}
                           className={`py-2.5 px-3 text-right font-medium ${
                             p.avg_delivery_days === best
-                              ? "text-green-600 dark:text-green-400"
+                              ? "text-status-success-600 dark:text-status-success-400"
                               : "text-lsc-dark dark:text-lsc-cream"
                           }`}
                         >
@@ -279,7 +279,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                           key={p.vendor_id}
                           className={`py-2.5 px-3 text-right font-medium ${
                             p.fill_rate === best
-                              ? "text-green-600 dark:text-green-400"
+                              ? "text-status-success-600 dark:text-status-success-400"
                               : getRatingColor(p.fill_rate)
                           }`}
                         >
@@ -300,7 +300,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                           key={p.vendor_id}
                           className={`py-2.5 px-3 text-right font-medium ${
                             p.on_time_rate === best
-                              ? "text-green-600 dark:text-green-400"
+                              ? "text-status-success-600 dark:text-status-success-400"
                               : getRatingColor(p.on_time_rate)
                           }`}
                         >
@@ -438,12 +438,12 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                           <span
                             className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${
                               order.status === "received"
-                                ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
+                                ? "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300"
                                 : order.status === "submitted"
-                                  ? "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300"
+                                  ? "bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300"
                                   : order.status === "cancelled"
                                     ? "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300"
-                                    : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                                    : "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300"
                             }`}
                           >
                             {order.status.charAt(0).toUpperCase() + order.status.slice(1).replace(/_/g, " ")}

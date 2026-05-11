@@ -148,7 +148,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
               key={service.key}
               className={`border rounded-lg transition ${
                 isCompleted
-                  ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                  ? 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800'
                   : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-600'
               }`}
             >
@@ -164,7 +164,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                   <div
                     className={`p-2 rounded ${
                       isCompleted
-                        ? 'bg-green-100 dark:bg-green-900/30 text-green-600'
+                        ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600'
                         : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}
                   >
@@ -181,7 +181,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                 </div>
 
                 {isCompleted ? (
-                  <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+                  <CheckCircle className="w-6 h-6 text-status-success-600 flex-shrink-0" />
                 ) : (
                   <Clock className="w-6 h-6 text-status-warning-600 flex-shrink-0" />
                 )}
@@ -218,7 +218,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                     className={`w-full py-2 rounded font-medium transition ${
                       isCompleted
                         ? 'bg-earth-200 dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-300 dark:hover:bg-earth-500'
-                        : 'bg-green-600 text-white hover:bg-green-700'
+                        : 'bg-status-success-600 text-white hover:bg-status-success-700'
                     } disabled:opacity-50`}
                   >
                     {isCompleted ? '✓ Completed' : 'Mark as Complete'}
@@ -240,7 +240,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
         </p>
         <div className="mt-3 h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
           <div
-            className="h-full bg-green-600 rounded-full transition-all"
+            className="h-full bg-status-success-600 rounded-full transition-all"
             style={{
               width: `${
                 ([website, phoneMessage, socialMedia, googleMaps, appleMaps].filter(

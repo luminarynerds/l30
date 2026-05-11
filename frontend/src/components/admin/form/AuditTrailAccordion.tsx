@@ -78,7 +78,7 @@ export function AuditTrailAccordion({
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true">
                       →
                     </span>
-                    <span className="text-green-600 dark:text-green-400">{change.after}</span>
+                    <span className="text-status-success-600 dark:text-status-success-400">{change.after}</span>
                   </div>
                 ))}
               </div>

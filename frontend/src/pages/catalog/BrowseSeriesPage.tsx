@@ -196,7 +196,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                   </div>
 
                   {series.isOngoing && (
-                    <span className="inline-block text-xs px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200 rounded-full mt-2">
+                    <span className="inline-block text-xs px-2 py-1 bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200 rounded-full mt-2">
                       Ongoing
                     </span>
                   )}

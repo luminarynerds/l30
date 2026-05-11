@@ -89,9 +89,9 @@ function getHintColors(type: HintType): string {
     case 'recommendation':
       return 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-lsc-rose dark:text-lsc-rose-light';
     case 'popular':
-      return 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-400';
+      return 'bg-category-50 dark:bg-category-900/20 border-category-200 dark:border-category-800 text-category-700 dark:text-category-400';
     case 'tip':
-      return 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400';
+      return 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800 text-status-success-700 dark:text-status-success-400';
     case 'warning':
       return 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800 text-status-warning-700 dark:text-status-warning-400';
     case 'info':

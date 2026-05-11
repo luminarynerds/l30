@@ -10,9 +10,9 @@ import { getPatronFinesDetail, type FineDetailItem, type FinePaymentDetail } fro
 
 const STATUS_STYLES: Record<string, string> = {
   unpaid: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300',
-  partial: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-  paid: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-  waived: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+  partial: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300',
+  paid: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300',
+  waived: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -119,8 +119,8 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
           {/* Waiver info */}
           {fine.waived_at && (
             <div className="flex items-start gap-2">
-              <DollarSign className="w-4 h-4 text-purple-500 dark:text-purple-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
-              <p className="text-sm text-purple-700 dark:text-purple-300">
+              <DollarSign className="w-4 h-4 text-category-500 dark:text-category-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+              <p className="text-sm text-category-700 dark:text-category-300">
                 Waived on {formatDate(fine.waived_at)}
                 {fine.waived_by_name && <span> by {fine.waived_by_name}</span>}
               </p>

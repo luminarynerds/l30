@@ -53,8 +53,8 @@ function StatusIndicator({ status, className }: { status: string; className?: st
   const Icon = STATUS_ICON_MAP[iconName] || Clock
   const color = statusColor(status)
   const colorClass = {
-    green: 'text-green-600 dark:text-green-400',
-    amber: 'text-amber-500 dark:text-amber-400',
+    green: 'text-status-success-600 dark:text-status-success-400',
+    amber: 'text-status-warning-500 dark:text-status-warning-400',
     blue: 'text-blue-500 dark:text-blue-400',
   }[color]
   return <Icon className={clsx('w-4 h-4 flex-shrink-0', colorClass, className)} aria-hidden="true" />
@@ -83,7 +83,7 @@ export const FORMAT_ICONS: Record<string, React.ReactNode> = {
 /** Background colors for source badges. */
 const SOURCE_BADGE_COLORS: Record<string, string> = {
   local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-  indie: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+  indie: 'bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300',
 }
 
 interface CatalogListCardProps {
@@ -223,7 +223,7 @@ export default memo(function CatalogListCard({
           {!quietMode && moods.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {moods.map(mood => (
-                <span key={mood} className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800/30">
+                <span key={mood} className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400 border border-category-200 dark:border-category-800/30">
                   {mood}
                 </span>
               ))}
@@ -232,7 +232,7 @@ export default memo(function CatalogListCard({
 
           {/* Content notes indicator */}
           {!quietMode && item.content_notes && (
-            <div className="flex items-center gap-1 mt-1.5 text-[11px] text-amber-600 dark:text-amber-400">
+            <div className="flex items-center gap-1 mt-1.5 text-[11px] text-status-warning-600 dark:text-status-warning-400">
               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
               <span>Content notes available</span>
             </div>

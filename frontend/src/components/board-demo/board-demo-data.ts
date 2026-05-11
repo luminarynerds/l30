@@ -14,7 +14,7 @@ export const SCENES: DemoScene[] = [
     title: 'Welcome',
     subtitle: 'The Library System That Serves Our Community',
     icon: BookOpen,
-    color: 'text-amber-600',
+    color: 'text-status-warning-600',
     bgGradient: 'from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30',
     durationMinutes: 2,
     talkingPoints: [
@@ -133,7 +133,7 @@ export const SCENES: DemoScene[] = [
     title: 'The Wow Factor',
     subtitle: 'What Makes L30 Special',
     icon: Sparkles,
-    color: 'text-amber-600',
+    color: 'text-status-warning-600',
     bgGradient: 'from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30',
     durationMinutes: 3,
     talkingPoints: [

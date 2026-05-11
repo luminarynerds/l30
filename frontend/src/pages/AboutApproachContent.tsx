@@ -14,11 +14,11 @@ export default function AboutApproachContent(): React.ReactElement {
     >
       {/* Digital Transition */}
       <section className="space-y-6">
-        <div className="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
-          <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="flex items-start gap-3 p-4 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl">
+          <CheckCircle2 className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <p className="text-sm font-semibold text-green-800 dark:text-green-300">Transition completed March 2026</p>
-            <p className="text-sm text-green-700 dark:text-green-400/80">All services are live. Commercial vendor contracts have ended.</p>
+            <p className="text-sm font-semibold text-status-success-800 dark:text-status-success-300">Transition completed March 2026</p>
+            <p className="text-sm text-status-success-700 dark:text-status-success-400/80">All services are live. Commercial vendor contracts have ended.</p>
           </div>
         </div>
 
@@ -75,13 +75,13 @@ export default function AboutApproachContent(): React.ReactElement {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+          <div className="p-4 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl">
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">What This Means in Practice</h3>
             <ul className="space-y-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-              <li className="flex gap-2"><span className="text-green-600 font-bold">✓</span> Every indie submission reviewed by staff, not filters</li>
-              <li className="flex gap-2"><span className="text-green-600 font-bold">✓</span> Human-narrated audiobooks prioritized</li>
-              <li className="flex gap-2"><span className="text-green-600 font-bold">✓</span> Clear labeling of AI-generated content</li>
-              <li className="flex gap-2"><span className="text-green-600 font-bold">✓</span> Reading recommendations from librarians</li>
+              <li className="flex gap-2"><span className="text-status-success-600 font-bold">✓</span> Every indie submission reviewed by staff, not filters</li>
+              <li className="flex gap-2"><span className="text-status-success-600 font-bold">✓</span> Human-narrated audiobooks prioritized</li>
+              <li className="flex gap-2"><span className="text-status-success-600 font-bold">✓</span> Clear labeling of AI-generated content</li>
+              <li className="flex gap-2"><span className="text-status-success-600 font-bold">✓</span> Reading recommendations from librarians</li>
             </ul>
           </div>
           <div className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl">

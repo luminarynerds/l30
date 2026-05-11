@@ -24,7 +24,7 @@ const TABS = [
 
 const CONDITIONS = ["new", "good", "fair", "poor", "damaged", "withdrawn"]
 const CONDITION_COLORS: Record<string, string> = {
-  new: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  new: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300",
   good: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
   fair: "bg-lsc-cream dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light",
   poor: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300",
@@ -282,7 +282,7 @@ export default function StaffInventoryPage(): React.ReactElement {
 
                     <div className="grid grid-cols-4 gap-4">
                       <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4 text-center"><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{activeAudit.items_expected}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expected</p></div>
-                      <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-green-600">{activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Found</p></div>
+                      <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-status-success-600">{activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Found</p></div>
                       <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-status-danger-600">{activeAudit.items_expected - activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Missing</p></div>
                       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{activeAudit.items_misplaced}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Misplaced</p></div>
                     </div>
@@ -313,14 +313,14 @@ export default function StaffInventoryPage(): React.ReactElement {
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(audit.started_at).toLocaleDateString()}</p>
                               </div>
                               {audit.completed_at ? (
-                                <span className="px-2 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">Completed</span>
+                                <span className="px-2 py-1 text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded">Completed</span>
                               ) : (
                                 <button onClick={() => setActiveAudit(audit)} className="px-3 py-1 bg-lsc-rose hover:bg-lsc-rose/90 text-white text-sm rounded-xl">Resume</button>
                               )}
                             </div>
                             <div className="mt-3 grid grid-cols-4 gap-2 text-sm">
                               <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Expected:</span> <span className="font-medium text-lsc-dark dark:text-lsc-cream">{audit.items_expected}</span></div>
-                              <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Found:</span> <span className="font-medium text-green-600 dark:text-green-400">{audit.items_found}</span></div>
+                              <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Found:</span> <span className="font-medium text-status-success-600 dark:text-status-success-400">{audit.items_found}</span></div>
                               <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Missing:</span> <span className="font-medium text-status-danger-600 dark:text-status-danger-400">{audit.items_missing}</span></div>
                               <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Misplaced:</span> <span className="font-medium text-lsc-rose dark:text-lsc-rose-light">{audit.items_misplaced}</span></div>
                             </div>

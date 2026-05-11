@@ -290,8 +290,8 @@ export default function StaffArchivalCollectionsPage(): React.ReactElement {
 function StatusBadge({ status }: { status: FindingAidStatus }): React.ReactElement {
   const styles: Record<FindingAidStatus, string> = {
     draft: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
-    in_progress: 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200',
-    published: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200',
+    in_progress: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
+    published: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200',
     revised: 'bg-sky-100 dark:bg-sky-900/30 text-sky-800 dark:text-sky-200',
   }
   return (

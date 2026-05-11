@@ -13,8 +13,8 @@ const COLORS = [
   'bg-status-danger-500',
   'bg-status-warning-500',
   'bg-status-warning-500',
-  'bg-green-500',
-  'bg-green-600',
+  'bg-status-success-500',
+  'bg-status-success-600',
 ]
 
 export function getPasswordStrength(password: string): PasswordStrength {

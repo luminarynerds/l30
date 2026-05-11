@@ -253,7 +253,7 @@ export default function LibraryVisitSchedulingPage() {
                           visit.status === 'scheduled'
                             ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                             : visit.status === 'completed'
-                              ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                              ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                               : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
                         }`}
                       >
@@ -297,7 +297,7 @@ export default function LibraryVisitSchedulingPage() {
                           {visit.activities.map((activity, idx) => (
                             <span
                               key={idx}
-                              className="px-2 py-1 text-xs rounded-full bg-green-100 dark:bg-green-900 text-green-900 dark:text-green-100"
+                              className="px-2 py-1 text-xs rounded-full bg-status-success-100 dark:bg-status-success-900 text-status-success-900 dark:text-status-success-100"
                             >
                               {activity}
                             </span>
@@ -367,7 +367,7 @@ export default function LibraryVisitSchedulingPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${
                               request.status === 'approved'
-                                ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                                ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
                                 : request.status === 'scheduled'
                                   ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                                   : request.status === 'pending'

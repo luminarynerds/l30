@@ -185,7 +185,7 @@ export default function StaffPrintManagementPage() {
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Online</p>
-              <p className="text-2xl font-bold text-green-700 dark:text-green-400">{onlinePrinters}</p>
+              <p className="text-2xl font-bold text-status-success-700 dark:text-status-success-400">{onlinePrinters}</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Queue</p>
@@ -219,7 +219,7 @@ export default function StaffPrintManagementPage() {
                     </div>
                     <button
                       onClick={() => handleResolveAlert(alert.id)}
-                      className="shrink-0 ml-3 flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm transition-colors"
+                      className="shrink-0 ml-3 flex items-center gap-1 px-3 py-1.5 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg text-sm transition-colors"
                     >
                       <CheckCircle className="w-3.5 h-3.5" />
                       Resolve
@@ -287,7 +287,7 @@ export default function StaffPrintManagementPage() {
                             <span
                               className={`px-2 py-0.5 rounded text-xs font-medium ${
                                 printer.status === 'online'
-                                  ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                                  ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
                                   : 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400'
                               }`}
                             >
@@ -322,7 +322,7 @@ export default function StaffPrintManagementPage() {
                                 <div className="w-full bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
                                   <div
                                     className={`h-2 rounded-full transition-all ${
-                                      printer.paper_level > 15 ? 'bg-lsc-rose' : 'bg-amber-500'
+                                      printer.paper_level > 15 ? 'bg-lsc-rose' : 'bg-status-warning-500'
                                     }`}
                                     style={{ width: `${printer.paper_level}%` }}
                                   />

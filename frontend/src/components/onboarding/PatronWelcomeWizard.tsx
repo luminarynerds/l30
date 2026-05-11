@@ -241,7 +241,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
             <div className={clsx(
               'p-4 rounded-full',
               isLastStep
-                ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
+                ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600 dark:text-status-success-400'
                 : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-rose dark:text-lsc-rose-light'
             )}>
               {step.icon}

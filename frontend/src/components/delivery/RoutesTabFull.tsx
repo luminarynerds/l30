@@ -139,7 +139,7 @@ export function RoutesTabFull({
                     <button
                       onClick={() => onUpdateRouteStatus(route.id, 'planned')}
                       disabled={isUpdating}
-                      className="px-2 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded"
+                      className="px-2 py-1 text-xs bg-status-success-600 hover:bg-status-success-700 text-white rounded"
                     >
                       Finalize
                     </button>
@@ -149,7 +149,7 @@ export function RoutesTabFull({
                   <button
                     onClick={() => onUpdateRouteStatus(route.id, 'in_progress')}
                     disabled={isUpdating}
-                    className="px-2 py-1 text-xs bg-purple-600 hover:bg-purple-700 text-white rounded"
+                    className="px-2 py-1 text-xs bg-category-600 hover:bg-category-700 text-white rounded"
                   >
                     Start
                   </button>
@@ -158,7 +158,7 @@ export function RoutesTabFull({
                   <button
                     onClick={() => onUpdateRouteStatus(route.id, 'completed')}
                     disabled={isUpdating}
-                    className="px-2 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded"
+                    className="px-2 py-1 text-xs bg-status-success-600 hover:bg-status-success-700 text-white rounded"
                   >
                     Complete
                   </button>

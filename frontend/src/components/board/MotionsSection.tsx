@@ -228,7 +228,7 @@ export default function MotionsSection({
   const getStatusColor = (status: BoardMotion['status']) => {
     switch (status) {
       case 'passed':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+        return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
       case 'failed':
         return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
       case 'under_discussion':
@@ -236,10 +236,10 @@ export default function MotionsSection({
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'pending':
       case 'seconded':
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+        return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
       case 'tabled':
       case 'referred':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
+        return 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300'
       case 'withdrawn':
       case 'draft':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
@@ -251,9 +251,9 @@ export default function MotionsSection({
   const getResolutionStatusColor = (status: BoardResolution['status']) => {
     switch (status) {
       case 'adopted':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+        return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
       case 'superseded':
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+        return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
       case 'rescinded':
         return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
       default:
@@ -419,7 +419,7 @@ export default function MotionsSection({
                         <div>{new Date(motion.introduced_date).toLocaleDateString()}</div>
                         {motion.votes_for !== undefined && motion.votes_for !== null && (
                           <div className="flex items-center gap-2">
-                            <span className="text-green-600 dark:text-green-400">Yes: {motion.votes_for}</span>
+                            <span className="text-status-success-600 dark:text-status-success-400">Yes: {motion.votes_for}</span>
                             <span className="text-status-danger-600 dark:text-status-danger-400">No: {motion.votes_against || 0}</span>
                             {motion.votes_abstain !== undefined && motion.votes_abstain > 0 && (
                               <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Abstain: {motion.votes_abstain}</span>
@@ -434,7 +434,7 @@ export default function MotionsSection({
                       {isBoardMember && motion.status === 'pending' && (
                         <button
                           onClick={() => setActionConfirm({ type: 'second', motion })}
-                          className="flex items-center gap-1 px-3 py-1 text-sm bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 rounded-lg transition-colors"
+                          className="flex items-center gap-1 px-3 py-1 text-sm bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 hover:bg-status-warning-200 dark:hover:bg-status-warning-900/50 rounded-lg transition-colors"
                         >
                           <Hand className="w-4 h-4" />
                           Second

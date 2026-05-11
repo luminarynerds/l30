@@ -95,7 +95,7 @@ export default function StaffTransitPage(): React.ReactElement {
   const getBranchName = (id: number) => branches.find(b => b.id === id)?.name || `Branch #${id}`
 
   const statusColor = (s: string) => {
-    const colors: Record<string, string> = { requested: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', approved: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light', picked_up: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300', in_transit: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', received: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300' }
+    const colors: Record<string, string> = { requested: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', approved: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light', picked_up: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300', in_transit: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300', received: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300', completed: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300', cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300' }
     return colors[s] || 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300'
   }
 
@@ -174,8 +174,8 @@ export default function StaffTransitPage(): React.ReactElement {
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{ship.item_count} items</span>
                     {!ship.shipped_at && <button onClick={() => handleShipAction(ship.id, 'ship')} className="px-2 py-1 text-xs rounded bg-lsc-rose text-white hover:bg-lsc-rose/90">Ship</button>}
-                    {ship.shipped_at && !ship.received_at && <button onClick={() => handleShipAction(ship.id, 'receive')} className="px-2 py-1 text-xs rounded bg-green-600 text-white hover:bg-green-700">Receive</button>}
-                    {ship.received_at && <CheckCircle className="w-4 h-4 text-green-500" />}
+                    {ship.shipped_at && !ship.received_at && <button onClick={() => handleShipAction(ship.id, 'receive')} className="px-2 py-1 text-xs rounded bg-status-success-600 text-white hover:bg-status-success-700">Receive</button>}
+                    {ship.received_at && <CheckCircle className="w-4 h-4 text-status-success-500" />}
                   </div>
                 </div>
                 {ship.notes && <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{ship.notes}</p>}

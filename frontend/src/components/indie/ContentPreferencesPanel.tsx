@@ -117,7 +117,7 @@ export default function ContentPreferencesPanel({ onClose }: ContentPreferencesP
                       checked={!!isFlagged}
                       onChange={() => toggleCategory(cat, 'flagged')}
                       className={clsx(
-                        'w-4 h-4 rounded border-lsc-border accent-amber-500',
+                        'w-4 h-4 rounded border-lsc-border accent-status-warning-500',
                         mutation.isPending && 'opacity-50'
                       )}
                       aria-label={`Flag books with ${cat}`}

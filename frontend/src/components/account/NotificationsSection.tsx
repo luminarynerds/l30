@@ -102,7 +102,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_checkout_receipt', preferences.email_checkout_receipt) as boolean}
                 onChange={(e) => handleChange('email_checkout_receipt', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-amber-400"
+                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-status-warning-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -121,7 +121,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_due_date_reminder', preferences.email_due_date_reminder) as boolean}
                 onChange={(e) => handleChange('email_due_date_reminder', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-amber-400"
+                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-status-warning-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -140,7 +140,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_overdue_notice', preferences.email_overdue_notice) as boolean}
                 onChange={(e) => handleChange('email_overdue_notice', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-amber-400"
+                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-status-warning-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -159,7 +159,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_hold_ready', preferences.email_hold_ready) as boolean}
                 onChange={(e) => handleChange('email_hold_ready', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-amber-400"
+                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-status-warning-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -178,7 +178,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_hold_expiring', preferences.email_hold_expiring) as boolean}
                 onChange={(e) => handleChange('email_hold_expiring', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-amber-400"
+                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-status-warning-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -197,7 +197,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_hold_cancelled', preferences.email_hold_cancelled) as boolean}
                 onChange={(e) => handleChange('email_hold_cancelled', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-amber-400"
+                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-status-warning-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -216,7 +216,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_fine_notice', preferences.email_fine_notice) as boolean}
                 onChange={(e) => handleChange('email_fine_notice', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-amber-400"
+                className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-rose dark:focus:ring-status-warning-400"
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -248,7 +248,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={getValue('due_date_reminder_days', preferences.due_date_reminder_days) as number}
                 onChange={(e) => handleChange('due_date_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 How many days before the due date should we remind you?
@@ -267,7 +267,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={getValue('hold_expiring_reminder_days', preferences.hold_expiring_reminder_days) as number}
                 onChange={(e) => handleChange('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-amber-400 focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 How many days before a hold expires should we remind you to pick it up?
@@ -311,15 +311,15 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               <div className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-lsc-brown">
                 {preferences.sms_phone_verified ? (
                   <>
-                    <CheckCircle className="w-5 h-5 text-green-600" />
-                    <span className="text-sm text-green-700 dark:text-green-400">
+                    <CheckCircle className="w-5 h-5 text-status-success-600" />
+                    <span className="text-sm text-status-success-700 dark:text-status-success-400">
                       SMS enabled for {preferences.sms_phone_number || 'your phone'}
                     </span>
                   </>
                 ) : (
                   <>
-                    <AlertCircle className="w-5 h-5 text-amber-600" />
-                    <span className="text-sm text-amber-700 dark:text-amber-400">
+                    <AlertCircle className="w-5 h-5 text-status-warning-600" />
+                    <span className="text-sm text-status-warning-700 dark:text-status-warning-400">
                       Phone number not verified - contact library staff to enable SMS
                     </span>
                   </>

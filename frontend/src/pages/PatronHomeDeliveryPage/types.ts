@@ -41,12 +41,12 @@ export function statusBadge(status: string): string {
     case 'under_review':
     case 'scheduled':
     case 'items_selected':
-      return `${base} bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300`
+      return `${base} bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300`
     case 'approved':
     case 'active':
     case 'delivered':
     case 'picked_up':
-      return `${base} bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300`
+      return `${base} bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300`
     case 'denied':
     case 'delivery_failed':
     case 'cancelled':
@@ -58,7 +58,7 @@ export function statusBadge(status: string): string {
     case 'packed':
       return `${base} bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light`
     case 'out_for_delivery':
-      return `${base} bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300`
+      return `${base} bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300`
     default:
       return `${base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`
   }

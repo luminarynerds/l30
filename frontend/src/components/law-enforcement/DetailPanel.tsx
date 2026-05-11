@@ -150,7 +150,7 @@ export function DetailPanel({
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => onWorkflowAction('legal_review', { status: request.legal_review_status })}
-                    className="px-3 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg text-sm font-medium hover:bg-amber-200 dark:hover:bg-amber-900/50"
+                    className="px-3 py-2 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded-lg text-sm font-medium hover:bg-status-warning-200 dark:hover:bg-status-warning-900/50"
                   >
                     Legal Review
                   </button>
@@ -162,13 +162,13 @@ export function DetailPanel({
                   </button>
                   <button
                     onClick={() => onWorkflowAction('response', { response_date: request.response_date })}
-                    className="px-3 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg text-sm font-medium hover:bg-green-200 dark:hover:bg-green-900/50"
+                    className="px-3 py-2 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded-lg text-sm font-medium hover:bg-status-success-200 dark:hover:bg-status-success-900/50"
                   >
                     Record Response
                   </button>
                   <button
                     onClick={() => onWorkflowAction('patron_notification', { notification_date: request.patron_notification_date })}
-                    className="px-3 py-2 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-lg text-sm font-medium hover:bg-purple-200 dark:hover:bg-purple-900/50"
+                    className="px-3 py-2 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300 rounded-lg text-sm font-medium hover:bg-category-200 dark:hover:bg-category-900/50"
                   >
                     Notify Patron
                   </button>

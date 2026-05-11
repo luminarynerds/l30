@@ -168,7 +168,7 @@ const LibraryDashboardPage: React.FC = () => {
                             {isHidden ? (
                               <EyeOff className="h-4 w-4 text-earth-600" />
                             ) : (
-                              <Eye className="h-4 w-4 text-green-600 dark:text-green-400" />
+                              <Eye className="h-4 w-4 text-status-success-600 dark:text-status-success-400" />
                             )}
                           </button>
                         );
@@ -189,15 +189,15 @@ const LibraryDashboardPage: React.FC = () => {
             </div>
 
             {/* Live indicator */}
-            <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+            <div className="flex items-center gap-2 px-3 py-2 bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl">
               <Activity
                 className={`h-4 w-4 ${
                   isConnected
-                    ? 'text-green-600 dark:text-green-400 motion-safe:animate-pulse'
+                    ? 'text-status-success-600 dark:text-status-success-400 motion-safe:animate-pulse'
                     : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                 }`}
               />
-              <span className="text-sm font-medium text-green-700 dark:text-green-300">
+              <span className="text-sm font-medium text-status-success-700 dark:text-status-success-300">
                 {isConnected ? 'Live' : 'Offline'}
               </span>
             </div>
@@ -340,7 +340,7 @@ const LibraryDashboardPage: React.FC = () => {
             </p>
             <p className="mt-1">
               Dashboard refreshes automatically every minute • WebSocket connection{' '}
-              <span className={isConnected ? 'text-green-600' : 'text-status-danger-600'}>
+              <span className={isConnected ? 'text-status-success-600' : 'text-status-danger-600'}>
                 {isConnected ? 'active' : 'inactive'}
               </span>
             </p>

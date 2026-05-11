@@ -22,12 +22,12 @@ interface SupportTicket {
 const STATUS_COLORS: Record<string, string> = {
   open: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200',
   in_progress: 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200',
-  resolved: 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200',
+  resolved: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200',
   closed: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream',
 }
 
 const SEVERITY_COLORS: Record<string, string> = {
-  low: 'text-green-600 dark:text-green-400',
+  low: 'text-status-success-600 dark:text-status-success-400',
   medium: 'text-status-warning-600 dark:text-status-warning-400',
   high: 'text-status-warning-600 dark:text-status-warning-400',
   critical: 'text-status-danger-600 dark:text-status-danger-400',

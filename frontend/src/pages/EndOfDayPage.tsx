@@ -75,20 +75,20 @@ function DrawerStatusCard() {
 
   if (session) {
     if (session.status === "open") {
-      bg = "bg-amber-50 dark:bg-amber-900/20"
-      textColor = "text-amber-700 dark:text-amber-300"
+      bg = "bg-status-warning-50 dark:bg-status-warning-900/20"
+      textColor = "text-status-warning-700 dark:text-status-warning-300"
       Icon = AlertTriangle
       label = "Drawer Open"
       detail = "Reconcile before closing"
     } else if (session.status === "pending_approval") {
-      bg = "bg-amber-50 dark:bg-amber-900/20"
-      textColor = "text-amber-700 dark:text-amber-300"
+      bg = "bg-status-warning-50 dark:bg-status-warning-900/20"
+      textColor = "text-status-warning-700 dark:text-status-warning-300"
       Icon = AlertTriangle
       label = "Pending Approval"
       detail = "Manager approval needed"
     } else {
-      bg = "bg-green-50 dark:bg-green-900/20"
-      textColor = "text-green-700 dark:text-green-300"
+      bg = "bg-status-success-50 dark:bg-status-success-900/20"
+      textColor = "text-status-success-700 dark:text-status-success-300"
       Icon = CheckCircle
       label = "Drawer Closed"
       detail = session.discrepancy ? `Discrepancy: $${Math.abs(session.discrepancy).toFixed(2)}` : "Balanced"
@@ -106,7 +106,7 @@ function DrawerStatusCard() {
           </div>
         </div>
         {session?.status === "open" && (
-          <a href="/staff/cash-drawer" className="text-sm font-medium text-amber-700 dark:text-amber-300 hover:underline">
+          <a href="/staff/cash-drawer" className="text-sm font-medium text-status-warning-700 dark:text-status-warning-300 hover:underline">
             Reconcile now
           </a>
         )}
@@ -221,7 +221,7 @@ const StatusBadge = ({ status }: { status: string }) => {
   const styles: Record<string, string> = {
     pending: "bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100",
     in_progress: "bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light",
-    completed: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
+    completed: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300",
     failed: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300",
     skipped: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300",
   }
@@ -604,7 +604,7 @@ export default function EndOfDayPage(): React.ReactElement {
             </div>
             <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
               <div
-                className="bg-green-500 h-3 rounded-full transition-all duration-300"
+                className="bg-status-success-500 h-3 rounded-full transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -634,7 +634,7 @@ export default function EndOfDayPage(): React.ReactElement {
                 >
                   <div className="flex-shrink-0">
                     {task.status === WorkflowStatus.COMPLETED ? (
-                      <CheckCircle2 size={24} className="text-green-500" />
+                      <CheckCircle2 size={24} className="text-status-success-500" />
                     ) : task.status === WorkflowStatus.FAILED ? (
                       <AlertCircle size={24} className="text-status-danger-500" />
                     ) : (
@@ -752,7 +752,7 @@ export default function EndOfDayPage(): React.ReactElement {
                 <button
                   onClick={showCompleteConfirm}
                   disabled={isLoading || session.completed_tasks < session.total_tasks}
-                  className="w-full bg-green-600 text-white py-2.5 md:py-3 rounded-lg font-semibold hover:bg-green-700 disabled:opacity-50 transition mb-3 min-h-[44px]"
+                  className="w-full bg-status-success-600 text-white py-2.5 md:py-3 rounded-lg font-semibold hover:bg-status-success-700 disabled:opacity-50 transition mb-3 min-h-[44px]"
                 >
                   Complete Session
                 </button>

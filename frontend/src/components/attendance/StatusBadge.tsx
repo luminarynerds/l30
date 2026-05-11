@@ -4,7 +4,7 @@
  */
 export function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    open: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    open: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400',
     closed: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     finalized: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70',
   }

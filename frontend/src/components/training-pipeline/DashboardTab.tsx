@@ -26,7 +26,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Total Examples" value={training.total_examples} icon={Database} />
         <StatCard label="Pending Review" value={training.pending_review} icon={ClipboardCheck}
-          {...(training.pending_review > 0 && { color: 'text-amber-600 dark:text-amber-400' })} />
+          {...(training.pending_review > 0 && { color: 'text-status-warning-600 dark:text-status-warning-400' })} />
         <StatCard label="Avg Quality" value={`${training.average_quality_score}`} icon={TrendingUp}
           sublabel="out of 100" />
         <StatCard label="Knowledge Entries" value={pipeline.total_entries} icon={FileText} />
@@ -56,8 +56,8 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
                   return (
                     <tr key={domain} className="border-b border-lsc-border/50 dark:border-earth-700/50">
                       <td className="py-2 pr-4 font-medium text-lsc-dark dark:text-lsc-cream capitalize">{domain}</td>
-                      <td className="py-2 pr-4 text-right text-green-600 dark:text-green-400">{d.approved}</td>
-                      <td className="py-2 pr-4 text-right text-amber-600 dark:text-amber-400">{d.review}</td>
+                      <td className="py-2 pr-4 text-right text-status-success-600 dark:text-status-success-400">{d.approved}</td>
+                      <td className="py-2 pr-4 text-right text-status-warning-600 dark:text-status-warning-400">{d.review}</td>
                       <td className="py-2 pr-4 text-right text-status-danger-600 dark:text-status-danger-400">{d.rejected}</td>
                       <td className="py-2 text-right font-medium text-lsc-dark dark:text-lsc-cream">{d.total}</td>
                     </tr>
@@ -82,7 +82,7 @@ export function DashboardTab({ training, pipeline, readiness, loading }: {
               <div key={domain}>
                 <ProgressBar value={r.approved_count} max={r.threshold} label={domain} />
                 {!r.source_diversity.compliant && (
-                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-1 flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3" /> Source diversity violation: {r.source_diversity.violations.join(', ')}
                   </p>
                 )}

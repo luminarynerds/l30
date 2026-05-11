@@ -143,7 +143,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
             </span>
           )}
           {registered && (
-            <span className="text-xs px-2 py-0.5 rounded font-semibold bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
+            <span className="text-xs px-2 py-0.5 rounded font-semibold bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300">
               Registered
             </span>
           )}

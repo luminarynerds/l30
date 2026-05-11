@@ -88,9 +88,9 @@ export default function ProgramCard({
           </div>
           {isRegistered && (
             <div className="flex-shrink-0">
-              <div className="flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 rounded-full">
-                <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400" aria-hidden="true" />
-                <span className="text-xs font-medium text-green-700 dark:text-green-400">Joined</span>
+              <div className="flex items-center gap-1 px-2 py-1 bg-status-success-100 dark:bg-status-success-900/30 rounded-full">
+                <CheckCircle className="w-4 h-4 text-status-success-700 dark:text-status-success-400" aria-hidden="true" />
+                <span className="text-xs font-medium text-status-success-700 dark:text-status-success-400">Joined</span>
               </div>
             </div>
           )}
@@ -129,7 +129,7 @@ export default function ProgramCard({
 
         {/* Urgency indicator */}
         {isEndingSoon && !hasEnded && program.is_active && (
-          <div className="px-3 py-2 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-xs font-medium rounded-lg flex items-center gap-1.5">
+          <div className="px-3 py-2 bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-400 text-xs font-medium rounded-lg flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" aria-hidden="true" />
             {daysRemaining === 1 ? 'Ends tomorrow!' : `Only ${daysRemaining} days left!`}
           </div>

@@ -11,7 +11,7 @@ import { ChevronRight } from 'lucide-react'
 
 const URGENCY_STYLES = {
   overdue: { border: 'border-l-red-500', badge: 'text-status-danger-600 dark:text-status-danger-400' },
-  upcoming: { border: 'border-l-amber-500', badge: 'text-amber-600 dark:text-amber-400' },
+  upcoming: { border: 'border-l-amber-500', badge: 'text-status-warning-600 dark:text-status-warning-400' },
   routine: { border: 'border-l-lsc-border dark:border-l-earth-600', badge: 'text-lsc-dark/50 dark:text-lsc-cream/50' },
 }
 

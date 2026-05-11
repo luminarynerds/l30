@@ -37,7 +37,7 @@ interface StaffGoalsData {
 
 const statusColors: Record<string, string> = {
   not_started: "bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300",
-  on_track: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
+  on_track: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300",
   at_risk: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300",
   delayed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300",
   completed: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
@@ -54,8 +54,8 @@ const statusLabels: Record<string, string> = {
 const departmentColors: Record<string, string> = {
   "Youth Services": "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300",
   "Adult Services": "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
-  "Technical Services": "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
-  "Circulation": "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
+  "Technical Services": "bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300",
+  "Circulation": "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300",
   "Administration": "bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light",
   "Outreach": "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300",
   default: "bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-cream/80",
@@ -213,8 +213,8 @@ export default function StaffStrategicPage() {
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
-              <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
+            <div className="w-10 h-10 bg-status-success-100 dark:bg-status-success-900/30 rounded-xl flex items-center justify-center">
+              <CheckCircle2 className="h-5 w-5 text-status-success-600 dark:text-status-success-400" />
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{completedGoals}</p>
@@ -235,8 +235,8 @@ export default function StaffStrategicPage() {
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center">
-              <TrendingUp className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+            <div className="w-10 h-10 bg-category-100 dark:bg-category-900/30 rounded-xl flex items-center justify-center">
+              <TrendingUp className="h-5 w-5 text-category-600 dark:text-category-400" />
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{myGoals.length}</p>
@@ -250,7 +250,7 @@ export default function StaffStrategicPage() {
       {myGoals.length > 0 && (
         <div className="mb-8">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-green-600" />
+            <TrendingUp className="h-5 w-5 text-status-success-600" />
             Goals You Can Contribute To
           </h2>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm divide-y divide-lsc-border dark:divide-earth-700">
@@ -290,7 +290,7 @@ export default function StaffStrategicPage() {
                             goal.progress >= 100
                               ? "bg-earth-500"
                               : goal.progress >= 75
-                              ? "bg-green-500"
+                              ? "bg-status-success-500"
                               : goal.progress >= 50
                               ? "bg-lsc-rose"
                               : "bg-earth-400"
@@ -327,7 +327,7 @@ export default function StaffStrategicPage() {
 
                   <button
                     onClick={() => openUpdateModal(goal)}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors shrink-0"
+                    className="flex items-center gap-2 px-4 py-2 bg-status-success-600 text-white rounded-xl hover:bg-status-success-700 transition-colors shrink-0"
                   >
                     <TrendingUp className="h-4 w-4" />
                     Update
@@ -414,8 +414,8 @@ export default function StaffStrategicPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="p-6">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
-                  <TrendingUp className="h-6 w-6 text-green-600 dark:text-green-400" />
+                <div className="w-12 h-12 bg-status-success-100 dark:bg-status-success-900/30 rounded-xl flex items-center justify-center">
+                  <TrendingUp className="h-6 w-6 text-status-success-600 dark:text-status-success-400" />
                 </div>
                 <div>
                   <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -471,7 +471,7 @@ export default function StaffStrategicPage() {
                 <button
                   onClick={submitUpdate}
                   disabled={submitting}
-                  className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2 bg-status-success-600 text-white rounded-xl hover:bg-status-success-700 transition-colors disabled:opacity-50"
                 >
                   {submitting ? (
                     <>

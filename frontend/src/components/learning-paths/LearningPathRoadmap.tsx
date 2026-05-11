@@ -19,8 +19,8 @@ interface LearningPathRoadmapProps {
 const STATUS_CONFIG = {
   completed: {
     icon: CheckCircle2,
-    iconClass: 'text-green-600 dark:text-green-400',
-    lineClass: 'border-green-300 dark:border-green-700',
+    iconClass: 'text-status-success-600 dark:text-status-success-400',
+    lineClass: 'border-status-success-300 dark:border-status-success-700',
     bgClass: '',
     label: 'Completed',
   },

@@ -210,7 +210,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
   if (!user) {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-warning-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Sign In Required
         </h1>
@@ -261,7 +261,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             icon={<Clock className="w-5 h-5" />}
             label="Pending Moderation"
             value={stats.pending_moderation}
-            color="text-amber-500"
+            color="text-status-warning-500"
           />
           <StatsCard
             icon={<MessageSquare className="w-5 h-5" />}
@@ -278,13 +278,13 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             icon={<Leaf className="w-5 h-5" />}
             label="Strain Responses"
             value={stats.responses_by_type.strain}
-            color="text-green-500"
+            color="text-status-success-500"
           />
           <StatsCard
             icon={<BookOpen className="w-5 h-5" />}
             label="Indie Ebook Responses"
             value={stats.responses_by_type['indie-ebook']}
-            color="text-purple-500"
+            color="text-category-500"
           />
         </div>
       )}
@@ -303,7 +303,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             <Clock className="w-4 h-4" />
             Pending Moderation
             {stats && stats.pending_moderation > 0 && (
-              <span className="px-2 py-0.5 bg-amber-500 text-white text-xs rounded-full">
+              <span className="px-2 py-0.5 bg-status-warning-500 text-white text-xs rounded-full">
                 {stats.pending_moderation}
               </span>
             )}
@@ -361,7 +361,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
                     })
                     setSelectedResponses([])
                   }}
-                  className="px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700"
+                  className="px-3 py-1.5 text-sm bg-status-success-600 text-white rounded-lg hover:bg-status-success-700"
                 >
                   Approve Selected
                 </button>
@@ -416,7 +416,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             </div>
           ) : (
             <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
-              <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500/50" />
+              <CheckCircle className="w-16 h-16 mx-auto mb-4 text-status-success-500/50" />
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 All caught up!
               </h3>
@@ -492,7 +492,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             </div>
           ) : (
             <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
-              <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500/50" />
+              <CheckCircle className="w-16 h-16 mx-auto mb-4 text-status-success-500/50" />
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 All caught up!
               </h3>

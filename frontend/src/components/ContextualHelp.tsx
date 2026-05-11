@@ -62,12 +62,12 @@ function getHelpStyles(type: ContextualHelpType): {
   const styles = {
     stuck: {
       container:
-        'bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 dark:border-amber-600',
-      icon: 'text-amber-600 dark:text-amber-500',
-      title: 'text-amber-900 dark:text-amber-100',
-      text: 'text-amber-800 dark:text-amber-200',
+        'bg-status-warning-50 dark:bg-status-warning-900/20 border-l-4 border-status-warning-500 dark:border-status-warning-600',
+      icon: 'text-status-warning-600 dark:text-status-warning-500',
+      title: 'text-status-warning-900 dark:text-status-warning-100',
+      text: 'text-status-warning-800 dark:text-status-warning-200',
       button:
-        'bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-700 dark:hover:bg-amber-600',
+        'bg-status-warning-600 hover:bg-status-warning-700 text-white dark:bg-status-warning-700 dark:hover:bg-status-warning-600',
     },
     info: {
       container:
@@ -80,12 +80,12 @@ function getHelpStyles(type: ContextualHelpType): {
     },
     success: {
       container:
-        'bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 dark:border-green-600',
-      icon: 'text-green-600 dark:text-green-500',
-      title: 'text-green-900 dark:text-green-100',
-      text: 'text-green-800 dark:text-green-200',
+        'bg-status-success-50 dark:bg-status-success-900/20 border-l-4 border-status-success-500 dark:border-status-success-600',
+      icon: 'text-status-success-600 dark:text-status-success-500',
+      title: 'text-status-success-900 dark:text-status-success-100',
+      text: 'text-status-success-800 dark:text-status-success-200',
       button:
-        'bg-green-600 hover:bg-green-700 text-white dark:bg-green-700 dark:hover:bg-green-600',
+        'bg-status-success-600 hover:bg-status-success-700 text-white dark:bg-status-success-700 dark:hover:bg-status-success-600',
     },
     tip: {
       container:

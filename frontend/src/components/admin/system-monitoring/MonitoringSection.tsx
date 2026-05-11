@@ -189,8 +189,8 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
-      case 'healthy': return 'text-green-600 dark:text-green-400'
-      case 'degraded': return 'text-amber-600 dark:text-amber-400'
+      case 'healthy': return 'text-status-success-600 dark:text-status-success-400'
+      case 'degraded': return 'text-status-warning-600 dark:text-status-warning-400'
       case 'unhealthy': return 'text-status-danger-600 dark:text-status-danger-400'
       default: return 'text-lsc-dark/70 dark:text-lsc-cream/70'
     }
@@ -200,7 +200,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
     switch (severity.toLowerCase()) {
       case 'critical': return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
       case 'high': return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
-      case 'medium': return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
+      case 'medium': return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
       default: return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
   }
@@ -235,13 +235,13 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
               ) : systemHealth ? (
                 <>
                   <div className={`p-4 rounded-xl ${
-                    systemHealth.status === 'healthy' ? 'bg-green-100 dark:bg-green-900/30'
-                    : systemHealth.status === 'degraded' ? 'bg-amber-100 dark:bg-amber-900/30'
+                    systemHealth.status === 'healthy' ? 'bg-status-success-100 dark:bg-status-success-900/30'
+                    : systemHealth.status === 'degraded' ? 'bg-status-warning-100 dark:bg-status-warning-900/30'
                     : 'bg-status-danger-100 dark:bg-status-danger-900/30'
                   }`}>
                     <div className="flex items-center gap-3">
                       {systemHealth.status === 'healthy' ? (
-                        <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+                        <CheckCircle className="w-6 h-6 text-status-success-600 dark:text-status-success-400" />
                       ) : (
                         <AlertTriangle className={`w-6 h-6 ${getStatusColor(systemHealth.status)}`} />
                       )}
@@ -273,13 +273,13 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         <HardDrive className="w-4 h-4" /><span className="text-xs uppercase">Cache Hit Rate</span>
                       </div>
-                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">{systemHealth.cache_hit_rate_percent.toFixed(1)}%</p>
+                      <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">{systemHealth.cache_hit_rate_percent.toFixed(1)}%</p>
                     </div>
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         <AlertTriangle className="w-4 h-4" /><span className="text-xs uppercase">Error Rate</span>
                       </div>
-                      <p className={`text-2xl font-bold ${systemHealth.error_rate_percent > 1 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-green-600 dark:text-green-400'}`}>
+                      <p className={`text-2xl font-bold ${systemHealth.error_rate_percent > 1 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-status-success-600 dark:text-status-success-400'}`}>
                         {systemHealth.error_rate_percent.toFixed(2)}%
                       </p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{systemHealth.error_count_last_hour} errors/hour</p>
@@ -325,7 +325,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
               </div>
               {privacyAlerts.length === 0 ? (
                 <div className="p-8 text-center">
-                  <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
+                  <CheckCircle className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No privacy alerts</p>
                 </div>
               ) : (
@@ -334,7 +334,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                     <div key={alert.id} className="p-4 flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3">
                         <AlertTriangle className={`w-5 h-5 mt-0.5 ${
-                          alert.severity === 'critical' ? 'text-status-danger-500' : alert.severity === 'high' ? 'text-status-warning-500' : 'text-amber-500'
+                          alert.severity === 'critical' ? 'text-status-danger-500' : alert.severity === 'high' ? 'text-status-warning-500' : 'text-status-warning-500'
                         }`} />
                         <div>
                           <div className="flex items-center gap-2">
@@ -369,7 +369,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
               </div>
               {moderationAlerts.length === 0 ? (
                 <div className="p-8 text-center">
-                  <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
+                  <CheckCircle className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No moderation alerts</p>
                 </div>
               ) : (
@@ -413,7 +413,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                         </div>
                         <div className={`px-2 py-1 text-xs font-medium rounded-full ${
                           threshold.enabled
-                            ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                            ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
                             : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                         }`}>
                           {threshold.enabled ? 'Enabled' : 'Disabled'}

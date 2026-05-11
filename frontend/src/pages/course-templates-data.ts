@@ -270,7 +270,7 @@ export const LESSON_TYPE_ICONS: Record<string, React.ReactNode> = {
 
 export function getDifficultyColor(difficulty: string): string {
   switch (difficulty) {
-    case 'beginner': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+    case 'beginner': return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400';
     case 'intermediate': return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400';
     case 'advanced': return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400';
     default: return 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300';

@@ -144,17 +144,17 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
         }
       case "warning":
         return {
-          dot: "bg-amber-500",
-          bg: "bg-amber-50 dark:bg-amber-900/10",
-          border: "border-amber-200 dark:border-amber-800",
-          text: "text-amber-700 dark:text-amber-300",
+          dot: "bg-status-warning-500",
+          bg: "bg-status-warning-50 dark:bg-status-warning-900/10",
+          border: "border-status-warning-200 dark:border-status-warning-800",
+          text: "text-status-warning-700 dark:text-status-warning-300",
         }
       default:
         return {
-          dot: "bg-green-500",
+          dot: "bg-status-success-500",
           bg: "bg-lsc-white dark:bg-earth-800",
           border: "border-lsc-border dark:border-earth-700",
-          text: "text-green-700 dark:text-green-300",
+          text: "text-status-success-700 dark:text-status-success-300",
         }
     }
   }
@@ -189,7 +189,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
     },
     pending: {
       label: "Pending",
-      color: "bg-amber-400 dark:bg-amber-600",
+      color: "bg-status-warning-400 dark:bg-status-warning-600",
       icon: <Clock className="w-4 h-4" />,
     },
     approved: {
@@ -199,12 +199,12 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
     },
     submitted: {
       label: "Submitted",
-      color: "bg-purple-400 dark:bg-purple-600",
+      color: "bg-category-400 dark:bg-category-600",
       icon: <ArrowRight className="w-4 h-4" />,
     },
     received: {
       label: "Received",
-      color: "bg-green-400 dark:bg-green-600",
+      color: "bg-status-success-400 dark:bg-status-success-600",
       icon: <Package className="w-4 h-4" />,
     },
   }
@@ -243,7 +243,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       label: "Total Budget Available",
       value: formatMoney(data.fund_summary?.total_available ?? 0),
       icon: <DollarSign className="w-5 h-5" />,
-      color: "text-green-600 dark:text-green-400",
+      color: "text-status-success-600 dark:text-status-success-400",
       onClick: () => onNavigateTab("funds"),
     },
     {
@@ -257,14 +257,14 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       label: "Pending Selections",
       value: String(data.selection_summary?.total_pending ?? 0),
       icon: <BookOpen className="w-5 h-5" />,
-      color: "text-purple-600 dark:text-purple-400",
+      color: "text-category-600 dark:text-category-400",
       onClick: () => onNavigateTab("selection"),
     },
     {
       label: "Upcoming Releases",
       value: String(data.release_summary?.upcoming_count ?? 0),
       icon: <Calendar className="w-5 h-5" />,
-      color: "text-amber-600 dark:text-amber-400",
+      color: "text-status-warning-600 dark:text-status-warning-400",
       onClick: () => onNavigateTab("releases"),
     },
   ]
@@ -325,7 +325,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                       <div className="flex-1 h-1.5 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
-                            budgetStatus === "critical" ? "bg-status-danger-500" : budgetStatus === "warning" ? "bg-amber-500" : "bg-green-500"
+                            budgetStatus === "critical" ? "bg-status-danger-500" : budgetStatus === "warning" ? "bg-status-warning-500" : "bg-status-success-500"
                           }`}
                           style={{ width: `${spentPct}%` }}
                         />
@@ -408,12 +408,12 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                   className={`flex items-start gap-3 p-3 rounded-xl border ${
                     isCritical
                       ? "border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/10"
-                      : "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/10"
+                      : "border-status-warning-300 dark:border-status-warning-700 bg-status-warning-50 dark:bg-status-warning-900/10"
                   }`}
                 >
                   <AlertTriangle
                     className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
-                      isCritical ? "text-status-danger-500" : "text-amber-500"
+                      isCritical ? "text-status-danger-500" : "text-status-warning-500"
                     }`}
                   />
                   <div className="flex-1 min-w-0">
@@ -426,7 +426,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                           className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${
                             isCritical
                               ? "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300"
-                              : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                              : "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300"
                           }`}
                         >
                           {alert.count} affected

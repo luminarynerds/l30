@@ -102,18 +102,18 @@ function SuccessMetricsTab() {
         </p>
         <div className="grid grid-cols-2 gap-3">
           {/* Top-left: Expensive Hits (high attendance, high cost) */}
-          <div className={`${quadrantStyle} bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800`}>
-            <p className={`${titleStyle} text-amber-800 dark:text-amber-200`}>Expensive Hits</p>
-            <ul className={`${listStyle} text-amber-700 dark:text-amber-300`}>
+          <div className={`${quadrantStyle} bg-status-warning-50 dark:bg-status-warning-900/30 border border-status-warning-200 dark:border-status-warning-800`}>
+            <p className={`${titleStyle} text-status-warning-800 dark:text-status-warning-200`}>Expensive Hits</p>
+            <ul className={`${listStyle} text-status-warning-700 dark:text-status-warning-300`}>
               {quadrants.expensiveHits.length ? quadrants.expensiveHits.map(p => (
                 <li key={p.program_id}>{p.program_title} ({p.attendance_rate}%, ${p.cost_per_attendee})</li>
               )) : <li className="italic opacity-60">None</li>}
             </ul>
           </div>
           {/* Top-right: Stars (high attendance, low cost) */}
-          <div className={`${quadrantStyle} bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800`}>
-            <p className={`${titleStyle} text-green-800 dark:text-green-200`}>Stars &mdash; Repeat These</p>
-            <ul className={`${listStyle} text-green-700 dark:text-green-300`}>
+          <div className={`${quadrantStyle} bg-status-success-50 dark:bg-status-success-900/30 border border-status-success-200 dark:border-status-success-800`}>
+            <p className={`${titleStyle} text-status-success-800 dark:text-status-success-200`}>Stars &mdash; Repeat These</p>
+            <ul className={`${listStyle} text-status-success-700 dark:text-status-success-300`}>
               {quadrants.stars.length ? quadrants.stars.map(p => (
                 <li key={p.program_id}>{p.program_title} ({p.attendance_rate}%, ${p.cost_per_attendee})</li>
               )) : <li className="italic opacity-60">None</li>}
@@ -264,7 +264,7 @@ function SuccessMetricsTab() {
                   <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{p.target_attendance ?? '---'}</td>
                   <td className="p-3 text-right">
                     {p.attendance_rate != null ? (
-                      <span className={p.attendance_rate >= 80 ? 'text-green-600' : p.attendance_rate >= 50 ? 'text-amber-600' : 'text-status-danger-600'}>
+                      <span className={p.attendance_rate >= 80 ? 'text-status-success-600' : p.attendance_rate >= 50 ? 'text-status-warning-600' : 'text-status-danger-600'}>
                         {p.attendance_rate}%
                       </span>
                     ) : '---'}
@@ -278,9 +278,9 @@ function SuccessMetricsTab() {
                   <td className="p-3 text-center">
                     {p.overall_rating ? (
                       <span className={`px-2 py-0.5 rounded-full text-xs ${
-                        p.overall_rating === 'excellent' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
+                        p.overall_rating === 'excellent' ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' :
                         p.overall_rating === 'good' ? 'bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80' :
-                        'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
+                        'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200'
                       }`}>
                         {p.overall_rating}
                       </span>

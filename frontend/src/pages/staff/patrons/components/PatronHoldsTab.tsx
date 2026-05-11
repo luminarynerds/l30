@@ -39,7 +39,7 @@ const holdStatusConfig: Record<HoldDisplayStatus, {
   ready: {
     label: "Ready for Pickup",
     icon: CheckCircle2,
-    badgeClass: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+    badgeClass: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300",
   },
   pending: {
     label: "Pending",
@@ -49,7 +49,7 @@ const holdStatusConfig: Record<HoldDisplayStatus, {
   "in-transit": {
     label: "In Transit",
     icon: Package,
-    badgeClass: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
+    badgeClass: "bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300",
   },
   fulfilled: {
     label: "Fulfilled",
@@ -64,7 +64,7 @@ const holdStatusConfig: Record<HoldDisplayStatus, {
   expired: {
     label: "Expired",
     icon: AlertTriangle,
-    badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+    badgeClass: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300",
   },
 }
 
@@ -103,8 +103,8 @@ export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivat
           {holds.length} hold{holds.length !== 1 ? "s" : ""}
         </span>
         {readyCount > 0 && (
-          <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
-            <span className="w-2 h-2 rounded-full bg-green-500 inline-block" aria-hidden="true" />
+          <span className="flex items-center gap-1 text-status-success-600 dark:text-status-success-400">
+            <span className="w-2 h-2 rounded-full bg-status-success-500 inline-block" aria-hidden="true" />
             {readyCount} ready for pickup
           </span>
         )}
@@ -155,12 +155,12 @@ export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivat
                       </span>
                     )}
                     {hold.notified_at && (
-                      <span className="text-green-600 dark:text-green-400">
+                      <span className="text-status-success-600 dark:text-status-success-400">
                         Notified {formatDate(hold.notified_at)}
                       </span>
                     )}
                     {hold.expires_at && displayStatus === "ready" && (
-                      <span className="text-amber-600 dark:text-amber-400">
+                      <span className="text-status-warning-600 dark:text-status-warning-400">
                         Pickup by {formatDate(hold.expires_at)}
                       </span>
                     )}
@@ -195,7 +195,7 @@ export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivat
                           type="button"
                           disabled={!!loadingActions[`suspend-${hold.id}`]}
                           onClick={() => handleAction(`suspend-${hold.id}`, () => onSuspendHold(hold.id))}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md text-amber-700 bg-amber-50 hover:bg-amber-100 dark:text-amber-300 dark:bg-amber-900/20 dark:hover:bg-amber-900/40 border border-amber-200 dark:border-amber-800 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md text-status-warning-700 bg-status-warning-50 hover:bg-status-warning-100 dark:text-status-warning-300 dark:bg-status-warning-900/20 dark:hover:bg-status-warning-900/40 border border-status-warning-200 dark:border-status-warning-800 transition-colors disabled:opacity-50"
                           title="Suspend hold"
                         >
                           {loadingActions[`suspend-${hold.id}`] ? (
@@ -211,7 +211,7 @@ export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivat
                           type="button"
                           disabled={!!loadingActions[`reactivate-${hold.id}`]}
                           onClick={() => handleAction(`reactivate-${hold.id}`, () => onReactivateHold(hold.id))}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 dark:text-green-300 dark:bg-green-900/20 dark:hover:bg-green-900/40 border border-green-200 dark:border-green-800 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md text-status-success-700 bg-status-success-50 hover:bg-status-success-100 dark:text-status-success-300 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/40 border border-status-success-200 dark:border-status-success-800 transition-colors disabled:opacity-50"
                           title="Reactivate hold"
                         >
                           {loadingActions[`reactivate-${hold.id}`] ? (

@@ -155,7 +155,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             ${
               overdueCheckouts.length > 0
                 ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-200 dark:border-status-danger-800'
-                : 'bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800'
+                : 'bg-status-success-50 dark:bg-status-success-900/20 border-2 border-status-success-200 dark:border-status-success-800'
             }
           `}
         >
@@ -165,14 +165,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             ${
               overdueCheckouts.length > 0
                 ? 'bg-status-danger-100 dark:bg-status-danger-900/30'
-                : 'bg-green-100 dark:bg-green-900/30'
+                : 'bg-status-success-100 dark:bg-status-success-900/30'
             }
           `}
           >
             {overdueCheckouts.length > 0 ? (
               <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
             ) : (
-              <Sparkles className="w-5 h-5 text-green-600 dark:text-green-400" />
+              <Sparkles className="w-5 h-5 text-status-success-600 dark:text-status-success-400" />
             )}
           </div>
           <div className="flex-1">
@@ -189,10 +189,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               </>
             ) : (
               <>
-                <h3 className="font-serif font-semibold text-green-800 dark:text-green-200 mb-1">
+                <h3 className="font-serif font-semibold text-status-success-800 dark:text-status-success-200 mb-1">
                   {readyHolds.length} {readyHolds.length === 1 ? 'hold is' : 'holds are'} ready for pickup!
                 </h3>
-                <p className="text-sm text-green-700 dark:text-green-300">
+                <p className="text-sm text-status-success-700 dark:text-status-success-300">
                   Visit the library to pick up your items before they expire.
                 </p>
               </>
@@ -248,8 +248,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
 
       {/* Fines reassurance for patrons with outstanding balances */}
       {outstandingFines > 0 && (
-        <div className="p-4 bg-amber-50/50 dark:bg-amber-900/10 border border-amber-200/50 dark:border-amber-800/50 rounded-xl">
-          <p className="text-sm text-amber-800 dark:text-amber-200">
+        <div className="p-4 bg-status-warning-50/50 dark:bg-status-warning-900/10 border border-status-warning-200/50 dark:border-status-warning-800/50 rounded-xl">
+          <p className="text-sm text-status-warning-800 dark:text-status-warning-200">
             <span className="font-medium">About your fines:</span> Daily late fees are capped at $0.25/day per item
             (max $5.00 per item). You can pay online, at any branch, or by phone.
             Fines under $10.00 won't affect your borrowing privileges.
@@ -355,7 +355,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                       overdue
                         ? 'border-status-danger-200 dark:border-status-danger-800 bg-status-danger-50 dark:bg-status-danger-900/10'
                         : daysUntil <= 3
-                        ? 'border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10'
+                        ? 'border-status-warning-200 dark:border-status-warning-800 bg-status-warning-50/50 dark:bg-status-warning-900/10'
                         : 'border-sage/20 dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                     }
                   `}
@@ -438,7 +438,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   p-4 rounded-xl border-2 transition-colors
                   ${
                     hold.status === 'ready'
-                      ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/10'
+                      ? 'border-status-success-200 dark:border-status-success-800 bg-status-success-50 dark:bg-status-success-900/10'
                       : 'border-sage/20 dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                   }
                 `}
@@ -450,13 +450,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                     flex-shrink-0 w-12 h-16 rounded-lg flex items-center justify-center
                     ${
                       hold.status === 'ready'
-                        ? 'bg-green-100 dark:bg-green-900/30'
+                        ? 'bg-status-success-100 dark:bg-status-success-900/30'
                         : 'bg-cream dark:bg-lsc-dark'
                     }
                   `}
                   >
                     {hold.status === 'ready' ? (
-                      <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+                      <CheckCircle className="w-6 h-6 text-status-success-600 dark:text-status-success-400" />
                     ) : (
                       <Clock className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     )}
@@ -473,11 +473,11 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                     )}
                     <div className="mt-2 flex items-center gap-2 text-sm">
                       {hold.status === 'ready' ? (
-                        <span className="text-green-700 dark:text-green-300 flex items-center gap-1">
+                        <span className="text-status-success-700 dark:text-status-success-300 flex items-center gap-1">
                           <CheckCircle className="w-4 h-4" />
                           Ready for pickup
                           {hold.expires_at && (
-                            <span className="text-green-600 dark:text-green-400">
+                            <span className="text-status-success-600 dark:text-status-success-400">
                               {' '}
                               - pick up by{' '}
                               {new Date(hold.expires_at).toLocaleDateString()}

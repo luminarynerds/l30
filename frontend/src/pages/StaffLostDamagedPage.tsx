@@ -496,7 +496,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       ...(resolutionNotes && { resolution_notes: resolutionNotes }),
                     })}
                     disabled={processFoundMutation.isPending}
-                    className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg disabled:opacity-50"
                   >
                     {processFoundMutation.isPending ? "Processing..." : "Mark Found"}
                   </button>
@@ -581,7 +581,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       priority: bulkPriority,
                     })}
                     disabled={sendToMendingMutation.isPending}
-                    className="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-category-600 hover:bg-category-700 text-white rounded-lg disabled:opacity-50"
                   >
                     {sendToMendingMutation.isPending ? "Processing..." : "Send to Mending"}
                   </button>
@@ -605,7 +605,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                           type="radio"
                           checked={claimApproved}
                           onChange={() => setClaimApproved(true)}
-                          className="text-green-600"
+                          className="text-status-success-600"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Approve</span>
                       </label>
@@ -646,7 +646,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       resolution_reason: claimResolutionReason,
                     })}
                     disabled={resolveClaimMutation.isPending || !claimResolutionReason.trim()}
-                    className={`flex-1 px-4 py-2 ${claimApproved ? "bg-green-600 hover:bg-green-700" : "bg-status-danger-600 hover:bg-status-danger-700"} text-white rounded-lg disabled:opacity-50`}
+                    className={`flex-1 px-4 py-2 ${claimApproved ? "bg-status-success-600 hover:bg-status-success-700" : "bg-status-danger-600 hover:bg-status-danger-700"} text-white rounded-lg disabled:opacity-50`}
                   >
                     {resolveClaimMutation.isPending ? "Processing..." : claimApproved ? "Approve Claim" : "Deny Claim"}
                   </button>
@@ -876,7 +876,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       ...(bulkPriority > 0 && { priority: bulkPriority }),
                     })}
                     disabled={bulkAssignMutation.isPending || selectedMendingItems.length === 0 || !bulkAssignStaffId}
-                    className="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-category-600 hover:bg-category-700 text-white rounded-lg disabled:opacity-50"
                   >
                     {bulkAssignMutation.isPending ? "Processing..." : `Assign ${selectedMendingItems.length} Items`}
                   </button>

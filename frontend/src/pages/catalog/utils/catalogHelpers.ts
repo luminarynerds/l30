@@ -102,23 +102,23 @@ export function buildCoverAlt(title: string, author?: string | null, itemType?: 
 /** Tailwind background classes for fallback cover placeholders. */
 export const ITEM_TYPE_COLORS: Record<string, string> = {
   book: 'bg-lsc-rose/90',
-  audiobook: 'bg-purple-700',
+  audiobook: 'bg-category-700',
   ebook: 'bg-earth-800',
   dvd: 'bg-lsc-rose',
   bluray: 'bg-earth-800',
-  cd: 'bg-purple-800',
+  cd: 'bg-category-800',
   vinyl: 'bg-earth-900',
   magazine: 'bg-earth-500',
-  game: 'bg-green-700',
+  game: 'bg-status-success-700',
   equipment: 'bg-emerald-700',
-  kit: 'bg-amber-800',
+  kit: 'bg-status-warning-800',
   other: 'bg-earth-600',
 }
 
 /** Status dot colors (light + dark mode). */
 export const DOT_COLORS = {
-  green: 'bg-green-600 dark:bg-green-400',
-  amber: 'bg-amber-500 dark:bg-amber-400',
+  green: 'bg-status-success-600 dark:bg-status-success-400',
+  amber: 'bg-status-warning-500 dark:bg-status-warning-400',
   blue: 'bg-blue-500 dark:bg-blue-400',
 } as const
 

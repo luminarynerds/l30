@@ -252,7 +252,7 @@ export default function RepairQueuePage() {
       {/* Empty state */}
       {!isLoading && !isError && visibleItems.length === 0 && (
         <div className="text-center py-16">
-          <Check className="w-12 h-12 mx-auto text-green-500" />
+          <Check className="w-12 h-12 mx-auto text-status-success-500" />
           <p className="mt-4 text-lg font-medium text-lsc-dark dark:text-lsc-cream">Queue is clear</p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">No items need repair decisions right now.</p>
         </div>
@@ -323,7 +323,7 @@ export default function RepairQueuePage() {
                         <span
                           className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                             repairCostNum <= item.replacement_cost
-                              ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+                              ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300"
                               : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300"
                           }`}
                         >
@@ -400,7 +400,7 @@ export default function RepairQueuePage() {
                     <button
                       onClick={() => handleAction(item)}
                       disabled={isBusy}
-                      className="ml-auto flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium bg-green-600 hover:bg-green-700 text-white transition-colors disabled:opacity-50"
+                      className="ml-auto flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium bg-status-success-600 hover:bg-status-success-700 text-white transition-colors disabled:opacity-50"
                     >
                       {isBusy ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />

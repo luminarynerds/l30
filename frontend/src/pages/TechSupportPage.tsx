@@ -370,7 +370,7 @@ export default function TechSupportPage(): React.ReactElement {
                           <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{cls.title}</h3>
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                             cls.level === 'Beginner'
-                              ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                              ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
                               : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
                           }`}>
                             {cls.level}

@@ -85,7 +85,7 @@ export function AutocompleteDropdown({
               className={clsx(
                 'text-xs px-1.5 py-0.5 rounded',
                 s.match_type === 'prefix'
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                  ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300'
                   : 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300'
               )}
             >

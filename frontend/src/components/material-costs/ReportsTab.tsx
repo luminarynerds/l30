@@ -55,7 +55,7 @@ export function ReportsTab(): React.ReactElement {
     <div className="space-y-6">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Download className="h-5 w-5 text-amber-600" />
+          <Download className="h-5 w-5 text-status-warning-600" />
           Export Data
         </h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -64,7 +64,7 @@ export function ReportsTab(): React.ReactElement {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => handleExport('csv')}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center gap-2"
+            className="px-4 py-2 bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg flex items-center gap-2"
           >
             <Download className="h-4 w-4" />
             Export CSV
@@ -78,7 +78,7 @@ export function ReportsTab(): React.ReactElement {
           </button>
           <button
             onClick={() => handleExport('json')}
-            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center gap-2"
+            className="px-4 py-2 bg-category-600 hover:bg-category-700 text-white rounded-lg flex items-center gap-2"
           >
             <Download className="h-4 w-4" />
             Export JSON
@@ -88,7 +88,7 @@ export function ReportsTab(): React.ReactElement {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-amber-600" />
+          <BarChart3 className="h-5 w-5 text-status-warning-600" />
           Generate Reports
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -96,12 +96,12 @@ export function ReportsTab(): React.ReactElement {
             onClick={() => setSelectedReport('comparison')}
             className={`p-4 rounded-lg border-2 text-left transition-colors ${
               selectedReport === 'comparison'
-                ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                : 'border-lsc-border dark:border-earth-700 hover:border-amber-300 dark:hover:border-amber-700'
+                ? 'border-status-warning-500 bg-status-warning-50 dark:bg-status-warning-900/20'
+                : 'border-lsc-border dark:border-earth-700 hover:border-status-warning-300 dark:hover:border-status-warning-700'
             }`}
           >
             <div className="flex items-center gap-3 mb-2">
-              <FileText className="h-5 w-5 text-amber-600" />
+              <FileText className="h-5 w-5 text-status-warning-600" />
               <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                 Cost Comparison Report
               </h4>
@@ -115,12 +115,12 @@ export function ReportsTab(): React.ReactElement {
             onClick={() => setSelectedReport('trends')}
             className={`p-4 rounded-lg border-2 text-left transition-colors ${
               selectedReport === 'trends'
-                ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                : 'border-lsc-border dark:border-earth-700 hover:border-amber-300 dark:hover:border-amber-700'
+                ? 'border-status-warning-500 bg-status-warning-50 dark:bg-status-warning-900/20'
+                : 'border-lsc-border dark:border-earth-700 hover:border-status-warning-300 dark:hover:border-status-warning-700'
             }`}
           >
             <div className="flex items-center gap-3 mb-2">
-              <TrendingUp className="h-5 w-5 text-amber-600" />
+              <TrendingUp className="h-5 w-5 text-status-warning-600" />
               <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Cost Trends</h4>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -145,7 +145,7 @@ export function ReportsTab(): React.ReactElement {
 
           {comparisonLoading ? (
             <div className="flex justify-center py-12">
-              <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
+              <RefreshCw className="h-8 w-8 text-status-warning-600 motion-safe:animate-spin" />
             </div>
           ) : comparisonReport ? (
             <table className="w-full">
@@ -185,7 +185,7 @@ export function ReportsTab(): React.ReactElement {
                     <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">
                       {formatCostRange(item.total_cost_low, item.total_cost_high)}
                     </td>
-                    <td className="px-4 py-3 text-sm font-medium text-amber-600 dark:text-amber-400">
+                    <td className="px-4 py-3 text-sm font-medium text-status-warning-600 dark:text-status-warning-400">
                       ${parseFloat(item.cost_per_use_estimate).toFixed(2)}
                     </td>
                     <td className="px-4 py-3">
@@ -215,7 +215,7 @@ export function ReportsTab(): React.ReactElement {
 
           {trendsLoading ? (
             <div className="flex justify-center py-12">
-              <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
+              <RefreshCw className="h-8 w-8 text-status-warning-600 motion-safe:animate-spin" />
             </div>
           ) : trendsData && trendsData.length > 0 ? (
             <div className="space-y-4">
@@ -229,7 +229,7 @@ export function ReportsTab(): React.ReactElement {
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{trend.period}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-medium text-amber-600 dark:text-amber-400">
+                    <p className="font-medium text-status-warning-600 dark:text-status-warning-400">
                       Avg: ${parseFloat(trend.avg_acquisition_cost).toFixed(2)}
                     </p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

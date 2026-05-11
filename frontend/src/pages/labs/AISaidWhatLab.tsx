@@ -217,7 +217,7 @@ export default function AISaidWhatLab() {
           <div className="bg-gradient-to-r from-lsc-rose to-orange-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="font-serif text-xl font-bold">AI Said What?</h1>
-              <span className="text-amber-100">
+              <span className="text-status-warning-100">
                 Round {currentRound + 1} of {ROUNDS.length}
               </span>
             </div>
@@ -250,7 +250,7 @@ export default function AISaidWhatLab() {
                     'rounded-xl border-2 p-4 transition-all',
                     revealed
                       ? claim.isReal
-                        ? 'border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20'
+                        ? 'border-status-success-300 dark:border-status-success-700 bg-status-success-50 dark:bg-status-success-900/20'
                         : 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/20'
                       : 'border-lsc-border dark:border-earth-700 bg-lsc-cream dark:bg-lsc-brown/50'
                   )}
@@ -281,7 +281,7 @@ export default function AISaidWhatLab() {
                               'flex-1 py-2 px-3 rounded-xl text-sm font-medium transition-colors',
                               'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
                               isSelected
-                                ? option === 'real' ? 'bg-green-500 text-white' :
+                                ? option === 'real' ? 'bg-status-success-500 text-white' :
                                   option === 'fake' ? 'bg-status-danger-500 text-white' :
                                   'bg-lsc-rose text-white'
                                 : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-rose'
@@ -295,14 +295,14 @@ export default function AISaidWhatLab() {
                   ) : (
                     <div className="flex items-start gap-3">
                       {claim.isReal ? (
-                        <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                        <CheckCircle aria-hidden="true" className="w-5 h-5 text-status-success-600 flex-shrink-0 mt-0.5" />
                       ) : (
                         <XCircle aria-hidden="true" className="w-5 h-5 text-status-danger-600 flex-shrink-0 mt-0.5" />
                       )}
                       <div>
                         <p className={clsx(
                           'font-medium text-sm',
-                          claim.isReal ? 'text-green-700 dark:text-green-300' : 'text-status-danger-700 dark:text-status-danger-300'
+                          claim.isReal ? 'text-status-success-700 dark:text-status-success-300' : 'text-status-danger-700 dark:text-status-danger-300'
                         )}>
                           {claim.isReal ? 'This is real!' : 'AI made this up!'}
                         </p>

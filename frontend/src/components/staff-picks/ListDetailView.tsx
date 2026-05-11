@@ -64,7 +64,7 @@ export function ListDetailView({
                     </span>
                   )}
                   {selectedList.is_active ? (
-                    <span className="flex items-center gap-1 px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-medium rounded-full">
+                    <span className="flex items-center gap-1 px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400 text-xs font-medium rounded-full">
                       <CheckCircle className="w-3 h-3" />
                       Published
                     </span>
@@ -113,7 +113,7 @@ export function ListDetailView({
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
                     selectedList.is_active
                       ? "text-status-warning-600 dark:text-status-warning-400 hover:bg-status-warning-50 dark:bg-status-warning-900/20 dark:hover:bg-status-warning-900/20"
-                      : "text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20"
+                      : "text-status-success-600 dark:text-status-success-400 hover:bg-status-success-50 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/20"
                   }`}
                 >
                   {selectedList.is_active ? (

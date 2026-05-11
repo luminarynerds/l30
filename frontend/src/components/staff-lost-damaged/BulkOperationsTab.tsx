@@ -48,7 +48,7 @@ export function BulkOperationsTab({
           </p>
           <button
             onClick={() => setShowBulkAssignModal(true)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-category-600 hover:bg-category-700 text-white rounded-lg"
           >
             <Users className="w-4 h-4" /> Open Bulk Assign
           </button>
