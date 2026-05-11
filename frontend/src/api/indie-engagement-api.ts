@@ -255,8 +255,7 @@ export async function getHappeningNow(): Promise<HappeningNowResponse> {
   }
 }
 
-// ==================== Reading Progress ====================
-
+// ==================== Reading Progress =============
 export interface ReadingProgressResponse {
   ebook_id: number
   percent: number
@@ -292,6 +291,20 @@ export async function getActiveReadingProgress(): Promise<ReadingProgressRespons
   if (!token) return []
   try {
     return await fetchApi<ReadingProgressResponse[]>("/indie/reading-progress/active", { token })
+=======
+// ==================== Author Events ====================
+
+export interface AuthorEvent {
+  id: number
+  title: string
+  start_time: string
+  end_time: string | null
+  category: string | null
+}
+
+export async function getAuthorEvents(authorId: number, upcoming = true, limit = 5): Promise<AuthorEvent[]> {
+  try {
+    return await fetchApi<AuthorEvent[]>(`/indie/authors/${authorId}/events?upcoming=${upcoming}&limit=${limit}`)
   } catch {
     return []
   }
