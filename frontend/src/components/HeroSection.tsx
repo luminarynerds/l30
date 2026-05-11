@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight } from 'lucide-react'
+import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useBranding } from '@/contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
@@ -159,6 +159,29 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             ))}
           </div>
         )}
+      </div>
+
+      {/* Seasonal reading program callout */}
+      <div className="mt-8 p-4 rounded-xl bg-sage-50/50 dark:bg-sage-900/20 border border-sage-200/50 dark:border-sage-800/30">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-sage-100 dark:bg-sage-800/40 flex items-center justify-center flex-shrink-0">
+            <BookOpen className="w-5 h-5 text-sage-600 dark:text-sage-400" aria-hidden="true" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              {t('home.hero.readingProgram.title') || 'Summer Reading Challenge'}
+            </p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
+              {t('home.hero.readingProgram.subtitle') || 'Sign up for our summer reading program and earn prizes all season long.'}
+            </p>
+          </div>
+          <Link
+            to="/programs"
+            className="flex-shrink-0 text-xs font-medium px-3 py-2 rounded-lg bg-sage-600 dark:bg-sage-700 text-white hover:bg-sage-700 dark:hover:bg-sage-600 transition-colors"
+          >
+            {t('home.hero.readingProgram.cta') || 'Sign Up'}
+          </Link>
+        </div>
       </div>
     </section>
   )

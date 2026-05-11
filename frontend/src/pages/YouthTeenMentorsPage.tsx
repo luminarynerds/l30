@@ -2,89 +2,18 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo } from 'react'
-import toast from 'react-hot-toast'
 import {
+import YouthSubNav from '@/pages/youth/YouthSubNav'
   Users,
-  Heart,
-  Clock,
   AlertCircle,
-  Award,
-  TrendingUp,
+  Info,
+  Mail,
 } from 'lucide-react'
-import { useTranslation} from '@/i18n'
-
-interface HourLog {
-  id: string
-  date: string
-  hours: number
-  description: string
-  status: 'pending' | 'approved' | 'rejected'
-}
 
 export default function YouthTeenMentorsPage(): React.ReactElement {
-  const { t } = useTranslation()
-  const mockHourLogs: HourLog[] = useMemo(() => [
-    {
-      id: '1',
-      date: '2024-02-15',
-      hours: 2,
-      description: t('youthTeenMentors.mentoredMayaOnPythonLoops'),
-      status: 'approved',
-    },
-    {
-      id: '2',
-      date: '2024-02-13',
-      hours: 1.5,
-      description: t('youthTeenMentors.helpedWithArduinoProjectSetup'),
-      status: 'approved',
-    },
-    {
-      id: '3',
-      date: '2024-02-10',
-      hours: 3,
-      description: t('youthTeenMentors.conductedWebDevelopmentWorkshopFor'),
-      status: 'pending',
-    },
-  ], [t])
-  const [activeTab, setActiveTab] = useState<'apply' | 'logs'>('apply')
-  const [showApplicationForm, setShowApplicationForm] = useState(false)
-  const [formData, setFormData] = useState({
-    name: '',
-    bio: '',
-    expertise: '',
-    availability: '',
-    hourlyRate: '',
-  })
-  const [newHourLog, setNewHourLog] = useState({ hours: '', description: '' })
-  const [hourLogs, _setHourLogs] = useState(mockHourLogs)
-
-  const handleApplicationSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    toast.success(t('toast.youthCommunityArchives.thisProgramIsComingSoon'))
-    setShowApplicationForm(false)
-    setFormData({ name: '', bio: '', expertise: '', availability: '', hourlyRate: '' })
-  }
-
-  const handleHourLogSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    toast.success(t('toast.youthCommunityArchives.thisProgramIsComingSoon'))
-    setNewHourLog({ hours: '', description: '' })
-  }
-
-  const getStatusColor = (status: HourLog['status']) => {
-    switch (status) {
-      case 'approved':
-        return 'bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300'
-      case 'pending':
-        return 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-300'
-      case 'rejected':
-        return 'bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-300'
-    }
-  }
-
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <YouthSubNav />
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
@@ -110,7 +39,6 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
           <div className="flex gap-3">
             <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-1">{t('youthTeenMentors.getMatchedWithAMentor')}</h3>
               <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
                 Our Teen Tech Mentors program pairs you with experienced youth mentors in tech and STEM fields. Get personalized guidance, build projects together, and grow your skills!
               </p>
@@ -121,228 +49,23 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="border-b border-lsc-border dark:border-earth-700 mb-8">
-          <nav className="flex gap-6">
-            {[
-              { id: 'apply', label: 'Become a Mentor', icon: <Heart aria-hidden="true" className="w-4 h-4" /> },
-              { id: 'logs', label: 'Hour Logs', icon: <Clock aria-hidden="true" className="w-4 h-4" /> },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as 'apply' | 'logs')}
-                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
-                  activeTab === tab.id
-                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-border'
-                }`}
-              >
-                {tab.icon}
-                <span className="font-medium">{tab.label}</span>
-              </button>
-            ))}
-          </nav>
+        {/* Coming Soon Card */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-12 border border-lsc-border dark:border-earth-700 text-center max-w-2xl mx-auto">
+          <Info aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-4" />
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
+            Teen Tech Mentors -- Coming Soon
+          </h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 max-w-lg mx-auto">
+            We are developing a mentorship program where teens can share their tech skills with younger students and earn volunteer hours. Applications, mentor matching, and hour logging are all in the works.
+          </p>
+          <a
+            href="mailto:library@littleschittcreek.org?subject=Teen%20Tech%20Mentors%20-%20Notify%20Me"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
+          >
+            <Mail aria-hidden="true" className="w-5 h-5" />
+            Get notified when we launch
+          </a>
         </div>
-
-        {/* Apply to Become Mentor Tab */}
-        {activeTab === 'apply' && (
-          <div>
-            {!showApplicationForm ? (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-                <Award aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-4" />
-                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
-                  Become a Teen Tech Mentor
-                </h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 max-w-2xl mx-auto">
-                  Share your tech skills and passion with younger students. Earn volunteer hours while making an impact in your community. We provide training and support to ensure you're set up for success!
-                </p>
-                <button
-                  onClick={() => setShowApplicationForm(true)}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
-                >
-                  <Heart aria-hidden="true" className="w-5 h-5" />
-                  Apply Now
-                </button>
-              </div>
-            ) : (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
-                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-6">
-                  Mentor Application
-                </h2>
-                <form onSubmit={handleApplicationSubmit} className="space-y-6">
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder={t('placeholder.escalationModal.yourName')}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                      About You (Bio)
-                    </label>
-                    <textarea
-                      value={formData.bio}
-                      onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                      required
-                      rows={4}
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder={t('youthTeenMentors.tellUsAboutYourselfAnd')}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                      Areas of Expertise (comma separated)
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.expertise}
-                      onChange={(e) => setFormData({ ...formData, expertise: e.target.value })}
-                      required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder={t('placeholder.youthTeenMentors.egPythonWebDevelopment')}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                      Availability
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.availability}
-                      onChange={(e) => setFormData({ ...formData, availability: e.target.value })}
-                      required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder={t('placeholder.youthTeenMentors.egTueThuSat')}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                      Hourly Rate ($)
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.hourlyRate}
-                      onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value })}
-                      required
-                      min="0"
-                      step="0.5"
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder={t('placeholder.youthTeenMentors.suggested1020hour')}
-                    />
-                  </div>
-
-                  <div className="flex gap-4">
-                    <button
-                      type="submit"
-                      className="flex-1 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
-                    >
-                      Submit Application
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowApplicationForm(false)}
-                      className="flex-1 px-6 py-3 bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 rounded-xl font-semibold hover:bg-lsc-cream transition-colors"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Hour Logs Tab */}
-        {activeTab === 'logs' && (
-          <div className="space-y-8">
-            {/* Log New Hours */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">Log Mentoring Hours</h2>
-              <form onSubmit={handleHourLogSubmit} className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                      Hours
-                    </label>
-                    <input
-                      type="number"
-                      value={newHourLog.hours}
-                      onChange={(e) => setNewHourLog({ ...newHourLog, hours: e.target.value })}
-                      required
-                      min="0.5"
-                      step="0.5"
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder={t('placeholder.youthTeenMentors.eg2')}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                      Description
-                    </label>
-                    <input
-                      type="text"
-                      value={newHourLog.description}
-                      onChange={(e) => setNewHourLog({ ...newHourLog, description: e.target.value })}
-                      required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder={t('youthTeenMentors.whatDidYouMentorOn')}
-                    />
-                  </div>
-                </div>
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
-                >
-                  Log Hours
-                </button>
-              </form>
-            </div>
-
-            {/* Hour Logs List */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <div className="flex items-center gap-2 mb-6">
-                <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                  Your Hour Logs ({hourLogs.length})
-                </h2>
-              </div>
-
-              <div className="space-y-4">
-                {hourLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="p-4 bg-lsc-cream dark:bg-earth-800/50 rounded-lg border border-lsc-border dark:border-earth-700"
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <p className="font-medium text-lsc-dark dark:text-earth-50">{log.description}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{log.date}</p>
-                      </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(log.status)}`}>
-                        {log.status.charAt(0).toUpperCase() + log.status.slice(1)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-                      <span className="font-semibold text-lsc-dark dark:text-earth-50">{log.hours} hours</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   )

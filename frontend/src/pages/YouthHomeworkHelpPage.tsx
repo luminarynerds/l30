@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { API_BASE } from '@/api/types'
@@ -10,13 +10,13 @@ import { capitalizeFirst } from '@/utils/helpers';
 import {
   BookOpen,
   Search,
-  Filter,
   ExternalLink,
   Clock,
   AlertCircle,
   Loader2,
 } from 'lucide-react'
 import { useTranslation} from '@/i18n'
+import YouthSubNav from '@/pages/youth/YouthSubNav'
 
 interface ExternalResource {
   id: number
@@ -119,6 +119,13 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<'beginner' | 'intermediate' | 'advanced' | ''>('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300)
+    return () => clearTimeout(timer)
+  }, [searchQuery])
 
   // Build topic filter from selected subject
   const topicFilter = selectedSubject
@@ -153,7 +160,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
 
   // Client-side search filter
   const filteredResources = resources.filter((resource: ExternalResource) => {
-    if (searchQuery && !resource.title.toLowerCase().includes(searchQuery.toLowerCase())) {
+    if (debouncedSearch && !resource.title.toLowerCase().includes(debouncedSearch.toLowerCase())) {
       return false
     }
     return true
@@ -174,6 +181,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <YouthSubNav />
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
@@ -209,8 +217,8 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
 
         {/* Search and Filter */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
-          <div className="space-y-4">
-            <div className="relative">
+          <div className="flex gap-3 items-center">
+            <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <input
                 type="text"
@@ -221,22 +229,18 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                 className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Filter className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-              {(['beginner', 'intermediate', 'advanced'] as const).map((level) => (
-                <button
-                  key={level}
-                  onClick={() => setSortBy(sortBy === level ? '' : level)}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                    sortBy === level
-                      ? 'bg-lsc-orange text-white'
-                      : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-earth-400'
-                  }`}
-                >
-                  {level.charAt(0).toUpperCase() + level.slice(1)}
-                </button>
-              ))}
+            <div className="w-48">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                aria-label="Difficulty level"
+                className="w-full py-2.5 px-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              >
+                <option value="">All Levels</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
             </div>
           </div>
         </div>
@@ -382,7 +386,15 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
           <div className="text-center py-16">
             <Search aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
             <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">No resources found</h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('youthHomeworkHelp.tryAdjustingYourSearchOr')}</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('youthHomeworkHelp.tryAdjustingYourSearchOr')}</p>
+            {(searchQuery || selectedSubject || sortBy) && (
+              <button
+                onClick={() => { setSearchQuery(''); setSelectedSubject(null); setSortBy(''); }}
+                className="px-4 py-2 rounded-xl text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
+              >
+                Clear all filters
+              </button>
+            )}
           </div>
         )}
       </div>
