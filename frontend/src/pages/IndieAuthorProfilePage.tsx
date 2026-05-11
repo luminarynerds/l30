@@ -45,6 +45,7 @@ import {
   getAuthorUpdates,
 } from '@/api/indie-engagement-api'
 import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
+import AuthorEventsSection from '@/components/indie/AuthorEventsSection'
 import { t } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
 
@@ -393,6 +394,9 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
             </div>
           )}
         </section>
+
+        {/* Author Events */}
+        <AuthorEventsSection authorId={author.id} authorName={author.pen_name} />
 
         {/* Recent Updates */}
         {authorUpdates && authorUpdates.length > 0 && (

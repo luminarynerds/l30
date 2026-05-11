@@ -254,3 +254,21 @@ export async function getHappeningNow(): Promise<HappeningNowResponse> {
     active_readers: 0,
   }
 }
+
+// ==================== Author Events ====================
+
+export interface AuthorEvent {
+  id: number
+  title: string
+  start_time: string
+  end_time: string | null
+  category: string | null
+}
+
+export async function getAuthorEvents(authorId: number, upcoming = true, limit = 5): Promise<AuthorEvent[]> {
+  try {
+    return await fetchApi<AuthorEvent[]>(`/indie/authors/${authorId}/events?upcoming=${upcoming}&limit=${limit}`)
+  } catch {
+    return []
+  }
+}
