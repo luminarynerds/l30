@@ -13,6 +13,7 @@ import NewArrivalsRow from './NewArrivalsRow'
 import StaffPicksSection from './StaffPicksSection'
 import CatalogListCard from '@/pages/catalog/components/CatalogListCard'
 import CatalogGridCard from '@/pages/catalog/components/CatalogGridCard'
+import { YourListsSection } from '@/components/reading-lists/YourListsSection'
 
 interface CatalogLandingPanelProps {
   filteredItems: CatalogDisplayItem[]
@@ -130,6 +131,8 @@ export default function CatalogLandingPanel({
           </div>
         </div>
       )}
+      {!effectiveQuietMode && <YourListsSection />}
+
       {/* Curated reading lists */}
       {readingLists && readingLists.length > 0 && !effectiveQuietMode && (
         <div className="mt-8 mb-8">
