@@ -198,7 +198,7 @@ class RoomResponse(BaseModel):
     max_duration_minutes: int
     min_duration_minutes: int
     advance_booking_days: int
-    min_advance_hours: int
+    min_advance_hours: int = 0
     operating_hours: dict | None
     image_url: str | None
     is_active: bool
