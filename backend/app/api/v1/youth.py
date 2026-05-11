@@ -11,6 +11,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from .auth import get_current_user
+from ...models.user import User
 
 router = APIRouter(prefix="/youth", tags=["youth"])
 logger = logging.getLogger(__name__)
@@ -115,3 +117,64 @@ async def get_upcoming_youth_events(
     except Exception:
         logger.exception("Failed to load upcoming youth events")
         return []
+
+
+class MyReadingProgress(BaseModel):
+    enrolled_programs: List[dict]
+    books_read_count: int
+    total_reading_minutes: int
+
+
+@router.get("/my-reading-progress", response_model=MyReadingProgress)
+async def get_my_reading_progress(
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Return reading progress for the authenticated youth patron."""
+    enrolled = []
+    books_read = 0
+    total_minutes = 0
+    try:
+        result = await db.execute(
+            text("""
+                SELECT rp.name, rp.reading_goal_type, rp.reading_goal_value,
+                       rp.start_date, rp.end_date,
+                       COALESCE(
+                           (SELECT SUM(rl.minutes_read) FROM reading_logs rl
+                            WHERE rl.user_id = :uid AND rl.created_at >= rp.start_date
+                            AND rl.created_at <= rp.end_date), 0
+                       ) AS progress_minutes,
+                       COALESCE(
+                           (SELECT COUNT(*) FROM reading_logs rl
+                            WHERE rl.user_id = :uid AND rl.created_at >= rp.start_date
+                            AND rl.created_at <= rp.end_date), 0
+                       ) AS log_count
+                FROM reading_programs rp
+                JOIN reading_registrations rr ON rr.program_id = rp.id
+                WHERE rr.user_id = :uid
+                  AND rp.is_active = true
+                  AND rp.end_date >= :today
+                ORDER BY rp.end_date ASC
+            """),
+            {"uid": user.id, "today": date.today()},
+        )
+        for row in result.fetchall():
+            enrolled.append({
+                "program_name": row[0],
+                "goal_type": row[1],
+                "goal_target": row[2],
+                "start_date": str(row[3]),
+                "end_date": str(row[4]),
+                "progress_minutes": row[5],
+                "log_count": row[6],
+            })
+            total_minutes += row[5] or 0
+            books_read += row[6] or 0
+    except Exception:
+        logger.exception("Failed to load reading progress")
+
+    return MyReadingProgress(
+        enrolled_programs=enrolled,
+        books_read_count=books_read,
+        total_reading_minutes=total_minutes,
+    )
