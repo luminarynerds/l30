@@ -139,7 +139,9 @@ function getStatusLabel(status: ServiceStatus): string {
 }
 
 function formatTime(date: Date): string {
-  return date.toLocaleTimeString('en-US', {
+  return date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
@@ -164,6 +166,7 @@ export default function StatusPage(): React.ReactElement {
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [recoveries, setRecoveries] = useState<any[]>([])
 
   // Fetch real status from API
   const fetchStatus = useCallback(async () => {
@@ -205,6 +208,14 @@ export default function StatusPage(): React.ReactElement {
       })))
 
       setLastUpdated(now)
+
+      // Fetch recent incident recoveries
+      try {
+        const recoveryData = await api.get(`${API_BASE}/system-status/recoveries?hours=168`)
+        setRecoveries(recoveryData.recoveries || [])
+      } catch {
+        setRecoveries([])
+      }
     } catch {
       // If API call fails, also check basic health endpoint
       try {
@@ -510,6 +521,51 @@ export default function StatusPage(): React.ReactElement {
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Maintenance</span>
           </div>
         </div>
+      </section>
+
+      {/* Recent Incidents */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-6">
+          <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+            Recent Incidents
+          </h2>
+          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-auto">Past 7 days</span>
+        </div>
+        {recoveries.length === 0 ? (
+          <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
+            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
+            <p className="text-sm text-green-700 dark:text-green-300">No incidents in the past 7 days</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {recoveries.map((r: any) => (
+              <div key={r.id} className="flex items-start justify-between p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl border border-lsc-border dark:border-earth-700">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" />
+                    <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">{r.title}</h3>
+                  </div>
+                  {r.resolution_notes && (
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 ml-6">{r.resolution_notes}</p>
+                  )}
+                </div>
+                <div className="text-right ml-4 flex-shrink-0">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    {formatDateTime(new Date(r.resolved_at))}
+                  </p>
+                  {r.duration_minutes != null && (
+                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      {r.duration_minutes < 60
+                        ? `${r.duration_minutes}m`
+                        : `${Math.floor(r.duration_minutes / 60)}h ${r.duration_minutes % 60}m`}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Information Section */}
