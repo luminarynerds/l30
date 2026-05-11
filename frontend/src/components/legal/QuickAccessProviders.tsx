@@ -20,9 +20,9 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
           Quick Access to Legal Help
         </h2>
       </div>
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <ul className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 list-none p-0 m-0" role="list" aria-label="Legal service providers">
         {providers.slice(0, 4).map((provider) => (
-          <div
+          <li
             key={provider.id}
             className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
           >
@@ -52,9 +52,9 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
                 </span>
               )}
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }
