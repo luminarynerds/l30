@@ -35,6 +35,7 @@ import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { searchCatalog } from '@/api'
 import type { CatalogItem } from '@/api'
 import { RelatedItems } from './components/RelatedItems'
+import { ReadingTimeline } from './components/ReadingTimeline'
 import { useChallengeNotice } from './hooks/useChallengeNotice'
 
 // Text-to-Speech utilities
@@ -665,6 +666,9 @@ export default function CatalogItemPage(): React.ReactElement {
 
         {/* Divider */}
         <div className="border-t border-lsc-border dark:border-earth-700" />
+
+                {/* Personal reading activity timeline */}
+        {user && item && <ReadingTimeline itemId={item.id} />}
 
         {/* Secondary actions (favorite, share, lists) */}
         <div className="p-6 md:p-8">
