@@ -164,6 +164,8 @@ export default function StatusPage(): React.ReactElement {
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [statusFilter, setStatusFilter] = useState<ServiceStatus | null>(null)
+  const [scheduledMaintenance, setScheduledMaintenance] = useState<any[]>([])
 
   // Fetch real status from API
   const fetchStatus = useCallback(async () => {
@@ -195,6 +197,11 @@ export default function StatusPage(): React.ReactElement {
       }
 
       setIncidents(activeIncidents)
+
+      const scheduled = (statusData.active_issues || []).filter(
+        (i: any) => i.is_scheduled || statusData.status === 'maintenance'
+      )
+      setScheduledMaintenance(scheduled)
 
       // Update service statuses based on API overall status and affected components
       const overallApiStatus = mapApiStatusToServiceStatus(statusData.status)
@@ -367,32 +374,46 @@ export default function StatusPage(): React.ReactElement {
         </section>
       )}
 
-      {/* Scheduled Maintenance - shown when maintenance incidents exist */}
-      {incidents.filter(i => i.severity === 'minor' && i.status === 'monitoring').length > 0 && (
-        <section className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-            <h2 className="font-serif font-bold text-xl text-earth-800 dark:text-lsc-orange-light/80">
-              Scheduled Maintenance
-            </h2>
+      {/* Upcoming Maintenance */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-4">
+          <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+            Upcoming Maintenance
+          </h2>
+        </div>
+        {scheduledMaintenance.length === 0 ? (
+          <div className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-xl">
+            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No maintenance scheduled</p>
           </div>
-          <div className="space-y-4">
-            {incidents.filter(i => i.severity === 'minor' && i.status === 'monitoring').map((maintenance) => (
-              <div key={maintenance.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
-                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  {maintenance.title}
-                </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-                  {maintenance.description}
-                </p>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Started: {formatDateTime(maintenance.startedAt)}
-                </p>
+        ) : (
+          <div className="space-y-3">
+            {scheduledMaintenance.map((m: any) => (
+              <div key={m.id} className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-xl border border-lsc-border dark:border-earth-700">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{m.title}</h3>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{m.patron_message || m.description}</p>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    {m.started_at && (
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                        {formatDateTime(new Date(m.started_at))}
+                      </p>
+                    )}
+                    {m.estimated_fix_time && (
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        Until ~{formatDateTime(new Date(m.estimated_fix_time))}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       {/* No Issues Message */}
       {incidents.length === 0 && overallStatus === 'operational' && (
@@ -419,8 +440,14 @@ export default function StatusPage(): React.ReactElement {
             Service Status
           </h2>
         </div>
+        {statusFilter && (
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-4">
+            Showing {services.filter(s => s.status === statusFilter).length} of {services.length} services
+            <button onClick={() => setStatusFilter(null)} className="text-lsc-orange hover:underline ml-2">Clear filter</button>
+          </p>
+        )}
         <div className="space-y-4">
-          {services.map((service) => {
+          {services.filter(s => !statusFilter || s.status === statusFilter).map((service) => {
             const StatusIcon = getStatusIcon(service.status)
             const ServiceIcon = service.icon
             return (
@@ -492,23 +519,24 @@ export default function StatusPage(): React.ReactElement {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap gap-4 text-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-green-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Operational</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-yellow-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Degraded</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-red-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Outage</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-earth-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Maintenance</span>
-          </div>
+        <div className="flex flex-wrap gap-3 text-sm">
+          {([['operational', 'bg-green-500', 'Operational'], ['degraded', 'bg-yellow-500', 'Degraded'], ['outage', 'bg-red-500', 'Outage'], ['maintenance', 'bg-earth-500', 'Maintenance']] as const).map(([status, color, label]) => (
+            <button
+              key={status}
+              onClick={() => setStatusFilter(prev => prev === status ? null : status)}
+              className={`flex items-center gap-2 px-2 py-1 rounded-lg transition-colors ${
+                statusFilter === status
+                  ? 'bg-lsc-cream dark:bg-earth-700 ring-2 ring-lsc-orange/50'
+                  : 'hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50'
+              }`}
+            >
+              <div className={`w-3 h-3 rounded ${color}`} />
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
+              {statusFilter === status && (
+                <span className="text-xs text-lsc-orange ml-1">\u2715</span>
+              )}
+            </button>
+          ))}
         </div>
       </section>
 
