@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { XCircle, Loader2 } from 'lucide-react'
+import { XCircle, Loader2, MapPin } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import type { LegalTopic } from '@/api/legal-api'
+import { geocodePreview } from '@/api/legal-api'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ClinicFormModalProps {
@@ -32,6 +33,26 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
     eligibility_notes: '',
     public_notes: '',
   })
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null)
+  const [geocodeStatus, setGeocodeStatus] = useState<'idle' | 'loading' | 'success' | 'failed'>('idle')
+  const [manualCoords, setManualCoords] = useState(false)
+
+  const handleGeocode = async () => {
+    const address = form.location_address || form.location_name
+    if (!address) return
+    setGeocodeStatus('loading')
+    try {
+      const result = await geocodePreview(address)
+      if (result.status === 'success' && result.latitude && result.longitude) {
+        setCoords({ lat: result.latitude, lng: result.longitude })
+        setGeocodeStatus('success')
+      } else {
+        setGeocodeStatus('failed')
+      }
+    } catch {
+      setGeocodeStatus('failed')
+    }
+  }
 
   return (
     <ModalBackdrop onClose={onClose} title="Schedule Legal Clinic">
@@ -138,6 +159,85 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
                 />
               </div>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleGeocode}
+                    disabled={geocodeStatus === 'loading' || (!form.location_address && !form.location_name)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-earth-50 rounded-lg hover:bg-lsc-cream/80 dark:hover:bg-earth-600 disabled:opacity-50 transition-colors"
+                  >
+                    {geocodeStatus === 'loading' ? (
+                      <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
+                    ) : (
+                      <MapPin className="w-3 h-3" />
+                    )}
+                    {geocodeStatus === 'loading' ? 'Geocoding...' : 'Preview on map'}
+                  </button>
+                  {geocodeStatus === 'success' && coords && (
+                    <span className="text-xs text-green-600 dark:text-green-400">
+                      Location found ({coords.lat.toFixed(4)}, {coords.lng.toFixed(4)})
+                    </span>
+                  )}
+                  {geocodeStatus === 'failed' && (
+                    <span className="text-xs text-red-600 dark:text-red-400">
+                      Geocoding failed -- enter coordinates manually
+                    </span>
+                  )}
+                </div>
+
+                {geocodeStatus === 'success' && coords && (
+                  <div className="rounded-lg overflow-hidden border border-lsc-border dark:border-earth-700 h-48">
+                    <iframe
+                      title="Clinic location preview"
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      loading="lazy"
+                      src={`https://www.openstreetmap.org/export/embed.html?bbox=${coords.lng - 0.01},${coords.lat - 0.005},${coords.lng + 0.01},${coords.lat + 0.005}&layer=mapnik&marker=${coords.lat},${coords.lng}`}
+                    />
+                  </div>
+                )}
+
+                {(geocodeStatus === 'failed' || manualCoords) && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-lsc-dark dark:text-earth-50 mb-1">Latitude</label>
+                      <input
+                        type="number"
+                        step="any"
+                        aria-label="Latitude"
+                        value={coords?.lat || ''}
+                        onChange={e => setCoords(c => ({ lat: Number(e.target.value), lng: c?.lng || 0 }))}
+                        className="w-full px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                        placeholder="39.9403"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-lsc-dark dark:text-earth-50 mb-1">Longitude</label>
+                      <input
+                        type="number"
+                        step="any"
+                        aria-label="Longitude"
+                        value={coords?.lng || ''}
+                        onChange={e => setCoords(c => ({ lat: c?.lat || 0, lng: Number(e.target.value) }))}
+                        className="w-full px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                        placeholder="-82.0132"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {geocodeStatus === 'success' && !manualCoords && (
+                  <button
+                    type="button"
+                    onClick={() => setManualCoords(true)}
+                    className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                  >
+                    Wrong location? Enter coordinates manually
+                  </button>
+                )}
+              </div>
             </>
           )}
           <div>
@@ -169,6 +269,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
             onClick={() => onSave({
               ...form,
               topic_id: form.topic_id ? Number(form.topic_id) : null,
+              ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {}),
             })}
             disabled={saving || !form.title || !form.date || !form.start_time || !form.end_time}
             className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"

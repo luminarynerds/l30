@@ -357,6 +357,18 @@ export async function getLegalClinic(clinicId: number): Promise<LegalClinic> {
   return fetchApi<LegalClinic>(`/legal/clinics/${clinicId}`)
 }
 
+export interface GeocodePreviewResponse {
+  latitude: number | null
+  longitude: number | null
+  status: 'success' | 'failed'
+}
+
+export async function geocodePreview(address: string): Promise<GeocodePreviewResponse> {
+  return fetchApi(`/legal/clinics/geocode-preview?address=${encodeURIComponent(address)}`, {
+    method: 'POST',
+  })
+}
+
 /**
  * List legal service providers
  */
