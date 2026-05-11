@@ -734,6 +734,7 @@ export default function RoomBookingPage() {
                   )}
 
                   {!loadingAvailability && !availabilityError && availability && availability.available_slots.length > 0 && (
+                    <>
                     <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
                       {availability.available_slots.map((slot, idx) => (
                         <button
