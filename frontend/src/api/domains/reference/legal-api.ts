@@ -128,6 +128,8 @@ export interface LegalClinic {
   languages_available: string[]
   topic_name: string | null
   provider_name: string | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export interface LegalClinicSummary {
@@ -143,6 +145,8 @@ export interface LegalClinicSummary {
   capacity: number
   spots_available: number
   topic_name: string | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export interface LegalClinicListResponse {
