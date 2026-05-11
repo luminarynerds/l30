@@ -56,6 +56,15 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section className="relative max-w-5xl mx-auto pt-8 pb-4 px-6 rounded-2xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60">
+      {/* Decorative corner illustration */}
+      <div className="absolute top-4 right-4 w-32 h-32 md:w-48 md:h-48 opacity-[0.06] dark:opacity-[0.04] pointer-events-none" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="currentColor" className="w-full h-full text-lsc-dark dark:text-lsc-cream">
+          <path d="M20 100V20c0-5.5 4.5-10 10-10h25c2.8 0 5 2.2 5 5v80c0 2.8-2.2 5-5 5H30c-5.5 0-10-4.5-10-10z" />
+          <path d="M65 100V20c0-5.5 4.5-10 10-10h25c2.8 0 5 2.2 5 5v80c0 2.8-2.2 5-5 5H75c-5.5 0-10-4.5-10-10z" opacity="0.7" />
+          <path d="M25 95V25c0-2.8 2.2-5 5-5h20v80H30c-2.8 0-5-2.2-5-5z" opacity="0.4" />
+        </svg>
+      </div>
+
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
         <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-orange mb-6 motion-safe:animate-hero-fade-up-0">
