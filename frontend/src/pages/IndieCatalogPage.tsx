@@ -31,6 +31,7 @@ import {
   ShoppingCart,
   TrendingUp,
   Sparkles,
+  Settings,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -56,6 +57,9 @@ import ShareButton from '@/components/ShareButton'
 import BookPreviewModal from '@/components/indie/BookPreviewModal'
 import BookmarkButton from '@/components/indie/BookmarkButton'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { getContentPreferences } from '@/api/indie-engagement-api'
+import ContentPreferencesPanel from '@/components/indie/ContentPreferencesPanel'
+import ContentWarningBadges from '@/components/indie/ContentWarningBadges'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 
 import { getRatingInfo } from '@/utils/content-ratings'
@@ -88,12 +92,14 @@ const GENRES = [
   'Other',
 ]
 
-function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }: {
+function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, flaggedWarnings = [], hiddenWarnings = [] }: {
   ebook: IndieEbookPublic
   onBorrow: (id: number) => void
   onJoinWaitlist: (id: number) => void
   onPlaceHold: (id: number) => void
   isBorrowing: boolean
+  flaggedWarnings?: string[]
+  hiddenWarnings?: string[]
 }): React.ReactElement {
   const { user } = useAuth()
   const queryClient = useQueryClient()
@@ -154,14 +160,11 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
               {ratingInfo.label}
             </span>
             {ebook.content_warnings && ebook.content_warnings.length > 0 && (
-              <span
-                className="text-xs px-2 py-1 bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 rounded flex items-center gap-1"
-                aria-label={`Has content warnings: ${ebook.content_warnings.join(", ")}`}
-                title={ebook.content_warnings.join(", ")}
-              >
-                <ShieldAlert className="w-3 h-3" aria-hidden="true" />
-                CW
-              </span>
+              <ContentWarningBadges
+                warnings={ebook.content_warnings}
+                flaggedWarnings={flaggedWarnings}
+                hiddenWarnings={hiddenWarnings}
+              />
             )}
             {ebook.is_preorder ? (
               <span className="text-xs px-2 py-1 bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 rounded flex items-center gap-1">
@@ -237,9 +240,12 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
 
           {/* Content Warnings */}
           {ebook.content_warnings.length > 0 && (
-            <div className="mt-2 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
-              <AlertCircle className="w-3 h-3 flex-shrink-0" />
-              <span>CW: {ebook.content_warnings.slice(0, 2).join(', ')}</span>
+            <div className="mt-2">
+              <ContentWarningBadges
+                warnings={ebook.content_warnings}
+                flaggedWarnings={flaggedWarnings}
+                hiddenWarnings={hiddenWarnings}
+              />
             </div>
           )}
 
@@ -354,6 +360,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState(submittedQuery)
   const [showFilters, setShowFilters] = useState(!!selectedGenre || !!selectedRating)
   const [showStickySearch, setShowStickySearch] = useState(false)
+  const [showCWPrefs, setShowCWPrefs] = useState(false)
   const heroRef = useRef<HTMLDivElement>(null)
   const browseRef = useRef<HTMLDivElement>(null)
 
@@ -385,6 +392,13 @@ export default function IndieCatalogPage(): React.ReactElement {
     queryKey: ["indie-preorders"],
     queryFn: getPreorderEbooks,
     staleTime: 10 * 60 * 1000,
+  })
+
+  const { data: contentPrefs } = useQuery({
+    queryKey: ['indie-content-prefs'],
+    queryFn: getContentPreferences,
+    enabled: !!user,
+    staleTime: 5 * 60 * 1000,
   })
 
   const { data: featuredAuthor } = useQuery({
@@ -792,6 +806,28 @@ export default function IndieCatalogPage(): React.ReactElement {
           >
             Search
           </button>
+          {user && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowCWPrefs(!showCWPrefs)}
+                aria-label="Content warning preferences"
+                className="px-3 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800 flex items-center gap-1"
+              >
+                <Settings className="w-5 h-5" />
+                {(contentPrefs?.hidden_warnings?.length || 0) > 0 && (
+                  <span className="text-xs bg-lsc-orange text-white px-1.5 rounded-full">
+                    {contentPrefs?.hidden_warnings?.length}
+                  </span>
+                )}
+              </button>
+              {showCWPrefs && (
+                <div className="absolute right-0 top-full mt-2 z-50">
+                  <ContentPreferencesPanel onClose={() => setShowCWPrefs(false)} />
+                </div>
+              )}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
@@ -920,6 +956,9 @@ export default function IndieCatalogPage(): React.ReactElement {
               {data.total === 0
                 ? 'No eBooks found'
                 : `Showing ${data.items.length} of ${data.total} eBooks`}
+              {(contentPrefs?.hidden_warnings?.length || 0) > 0 && (
+                <span className="ml-2 text-xs text-amber-600 dark:text-amber-400">Filtering active</span>
+              )}
             </p>
             <select
               value={selectedSort}
@@ -944,6 +983,8 @@ export default function IndieCatalogPage(): React.ReactElement {
                   onJoinWaitlist={(id) => waitlistMutation.mutate(id)}
                   onPlaceHold={(id) => preorderHoldMutation.mutate(id)}
                   isBorrowing={borrowMutation.isPending || waitlistMutation.isPending || preorderHoldMutation.isPending}
+                  flaggedWarnings={contentPrefs?.flagged_warnings || []}
+                  hiddenWarnings={contentPrefs?.hidden_warnings || []}
                 />
               ))}
             </div>
