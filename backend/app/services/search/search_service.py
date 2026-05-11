@@ -197,7 +197,7 @@ class PostgresSearchService:
                 strategy = "trigram_fallback"
 
         # Hybrid: merge with semantic search results via RRF
-        if hybrid and self.settings.openai_api_key:
+        if hybrid and self.settings.embedding_api_url:
             try:
                 semantic_results = await self._search_semantic(query, limit=per_page * 2)
                 if semantic_results:

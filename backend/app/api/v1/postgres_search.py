@@ -102,7 +102,7 @@ async def postgres_search(
     year_min: Optional[int] = Query(None, description="Minimum publication year"),
     year_max: Optional[int] = Query(None, description="Maximum publication year"),
     location: Optional[str] = Query(None, description="Filter by location"),
-    hybrid: bool = Query(False, description="Include pgvector semantic results (hybrid mode)"),
+    hybrid: bool = Query(True, description="Include pgvector semantic results (hybrid mode)"),
     semantic_weight: float = Query(0.4, ge=0.0, le=1.0, description="Semantic weight for hybrid mode"),
     page: int = Query(1, ge=1, description="Page number"),
     per_page: int = Query(20, ge=1, le=100, description="Results per page"),
@@ -245,7 +245,7 @@ async def postgres_search_health(db: AsyncSession = Depends(get_db)):
             "full_text_search": checks.get("tsvector_columns", False),
             "trigram_fuzzy": checks.get("pg_trgm", False),
             "faceted_filtering": checks.get("tsvector_columns", False),
-            "hybrid_semantic": bool(settings.openai_api_key),
+            "hybrid_semantic": bool(settings.embedding_api_url),
             "search_suggestions": checks.get("pg_trgm", False),
         },
     }
