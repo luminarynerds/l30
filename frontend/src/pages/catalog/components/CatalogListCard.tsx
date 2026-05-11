@@ -38,6 +38,7 @@ import {
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 import { SHELF_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
+import { AddToListDropdown } from '@/components/reading-lists/AddToListDropdown'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 // Re-export for backwards compat (other files may import from here)
@@ -162,8 +163,9 @@ export default memo(function CatalogListCard({
             ) : (
               <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="sm" />
             )}
-            <div className="absolute top-1 left-1">
+            <div className="absolute top-1 left-1 flex items-center gap-1">
               <ShelfBookmark catalogItemId={item.id} />
+              <AddToListDropdown catalogItemId={item.id} />
             </div>
           </div>
         )}
@@ -237,28 +239,31 @@ export default memo(function CatalogListCard({
           )}
         </div>
 
-        {/* Read-aloud icon button - hidden in quiet mode and simplified view */}
+        {/* Action buttons - hidden in quiet mode and simplified view */}
         {!quietMode && !simplifiedView && (
-          <button
-            className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose hover:bg-lsc-rose/10 transition-colors flex-shrink-0 self-start mt-[2px]"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              if (isSpeaking) {
-                onStopSpeak()
-              } else {
-                onSpeak(speakableText)
-              }
-            }}
-            aria-label={isSpeaking ? 'Stop reading aloud' : 'Read item description aloud'}
-            title={isSpeaking ? 'Stop reading aloud' : 'Read aloud'}
-          >
-            {isSpeaking ? (
-              <VolumeX className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Volume2 className="w-4 h-4" aria-hidden="true" />
-            )}
-          </button>
+          <div className="flex items-center gap-1 flex-shrink-0 self-start mt-[2px]">
+            <AddToListDropdown catalogItemId={item.id} className={showImages ? 'hidden' : ''} />
+            <button
+              className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose hover:bg-lsc-rose/10 transition-colors"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                if (isSpeaking) {
+                  onStopSpeak()
+                } else {
+                  onSpeak(speakableText)
+                }
+              }}
+              aria-label={isSpeaking ? 'Stop reading aloud' : 'Read item description aloud'}
+              title={isSpeaking ? 'Stop reading aloud' : 'Read aloud'}
+            >
+              {isSpeaking ? (
+                <VolumeX className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Volume2 className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         )}
       </div>
     </Link>
