@@ -17,6 +17,7 @@ interface LearningPathCardProps {
   total_courses?: number;
   progress?: number;
   is_enrolled?: boolean;
+  status?: "draft" | "published" | "archived";
 }
 
 interface PathTheme {
@@ -59,6 +60,7 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
   total_courses = 0,
   progress = 0,
   is_enrolled = false,
+  status = "published",
 }) => {
   const difficultyColors = {
     beginner: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400",
@@ -86,6 +88,11 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
               backgroundSize: '30px 30px',
             }} />
             <Icon className="w-16 h-16 text-white/80 relative z-10 drop-shadow-sm" aria-hidden="true" />
+          </div>
+        )}
+        {status !== "published" && !is_enrolled && (
+          <div className="absolute top-2 right-2 bg-amber-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+            Coming Soon
           </div>
         )}
         {is_enrolled && (

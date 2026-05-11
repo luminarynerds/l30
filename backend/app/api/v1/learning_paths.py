@@ -59,11 +59,14 @@ async def list_learning_paths(
     - Admins see all paths
     """
     # Apply visibility filters
+    allowed_public = {"published", "draft"}
     if not current_user:
-        status = "published"
+        if status not in allowed_public:
+            status = "published"
         is_public = True
     elif current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
-        status = "published"
+        if status not in allowed_public:
+            status = "published"
 
     paths = await LearningPathService.list_paths(
         db=db, status=status, is_public=is_public, skip=skip, limit=limit
@@ -91,14 +94,15 @@ async def get_learning_path_detail(
             status_code=status.HTTP_404_NOT_FOUND, detail="Learning path not found"
         )
 
-    # Check visibility
-    if not current_user and (path.status != "published" or not path.is_public):
+    # Check visibility (published + draft visible to all for Coming Soon; archived is staff-only)
+    visible_statuses = {"published", "draft"}
+    if not current_user and (path.status not in visible_statuses or not path.is_public):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Learning path not found"
         )
 
     if current_user and current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
-        if path.status != "published":
+        if path.status not in visible_statuses:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Learning path not found"
             )
@@ -484,3 +488,82 @@ async def get_courses__path_course_id_(
 
     return PathCourseResponse.from_orm(path_course)
 
+
+
+# --- Waitlist (Coming Soon) ---
+
+from ...models.learning_path_waitlist import LearningPathWaitlist
+from pydantic import BaseModel
+
+
+class WaitlistResponse(BaseModel):
+    joined: bool
+    waitlist_count: int
+
+    class Config:
+        from_attributes = True
+
+
+@router.post("/{path_id}/waitlist", response_model=WaitlistResponse)
+async def join_waitlist(
+    path_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Join waitlist for a draft/upcoming learning path."""
+    path = await LearningPathService.get_path(db, path_id)
+    if not path:
+        raise HTTPException(status_code=404, detail="Learning path not found")
+    if path.status == "published":
+        raise HTTPException(status_code=400, detail="Path is already published -- enroll instead")
+
+    existing = await db.execute(
+        select(LearningPathWaitlist).where(
+            LearningPathWaitlist.user_id == current_user.id,
+            LearningPathWaitlist.learning_path_id == path_id,
+        )
+    )
+    if existing.scalar_one_or_none():
+        count_result = await db.execute(
+            select(func.count(LearningPathWaitlist.id)).where(
+                LearningPathWaitlist.learning_path_id == path_id
+            )
+        )
+        return WaitlistResponse(joined=True, waitlist_count=count_result.scalar() or 0)
+
+    entry = LearningPathWaitlist(user_id=current_user.id, learning_path_id=path_id)
+    db.add(entry)
+    await db.commit()
+
+    count_result = await db.execute(
+        select(func.count(LearningPathWaitlist.id)).where(
+            LearningPathWaitlist.learning_path_id == path_id
+        )
+    )
+    return WaitlistResponse(joined=True, waitlist_count=count_result.scalar() or 0)
+
+
+@router.get("/{path_id}/waitlist", response_model=WaitlistResponse)
+async def get_waitlist_status(
+    path_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user_optional),
+):
+    """Check waitlist status for a learning path."""
+    if current_user:
+        existing = await db.execute(
+            select(LearningPathWaitlist).where(
+                LearningPathWaitlist.user_id == current_user.id,
+                LearningPathWaitlist.learning_path_id == path_id,
+            )
+        )
+        joined = existing.scalar_one_or_none() is not None
+    else:
+        joined = False
+
+    count_result = await db.execute(
+        select(func.count(LearningPathWaitlist.id)).where(
+            LearningPathWaitlist.learning_path_id == path_id
+        )
+    )
+    return WaitlistResponse(joined=joined, waitlist_count=count_result.scalar() or 0)

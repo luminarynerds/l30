@@ -23,7 +23,11 @@ export default function LearningPathsPage() {
     const fetchPaths = async () => {
       try {
         setLoading(true);
-        const data = await getLearningPaths({ status: "published" });
+        const [published, drafts] = await Promise.all([
+          getLearningPaths({ status: "published" }),
+          getLearningPaths({ status: "draft" }),
+        ]);
+        const data = [...published, ...drafts];
         setPaths(data);
       } catch (err: unknown) {
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)));

@@ -286,3 +286,36 @@ export async function removePathCourse(pathCourseId: number): Promise<void> {
     throw error
   }
 }
+
+// Waitlist (Coming Soon)
+export interface WaitlistStatus {
+  joined: boolean
+  waitlist_count: number
+}
+
+export async function getWaitlistStatus(pathId: number): Promise<WaitlistStatus> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<WaitlistStatus>(`/learning-paths/${pathId}/waitlist`, { ...(token ? { token } : {}) })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
+}
+
+export async function joinWaitlist(pathId: number): Promise<WaitlistStatus> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<WaitlistStatus>(`/learning-paths/${pathId}/waitlist`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
+}

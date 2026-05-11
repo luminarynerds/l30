@@ -5,7 +5,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { CourseInPathCard } from "./CourseInPathCard";
-import { Clock, BookOpen, CheckCircle, ChevronRight } from "lucide-react";
+import { Clock, BookOpen, CheckCircle, ChevronRight, Bell, BellOff } from "lucide-react";
 import { useTranslation } from '@/i18n'
 
 interface Course {
@@ -30,8 +30,12 @@ interface LearningPathDetailProps {
   courses: Course[];
   is_enrolled: boolean;
   enrollment_progress: number;
+  status: 'draft' | 'published' | 'archived';
   isAuthenticated?: boolean;
   onEnroll?: () => void;
+  onJoinWaitlist?: () => void;
+  waitlistJoined?: boolean;
+  waitlistCount?: number;
 }
 
 export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
@@ -45,10 +49,16 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
   courses,
   is_enrolled,
   enrollment_progress,
+  status: pathStatus,
   isAuthenticated = true,
   onEnroll,
+  onJoinWaitlist,
+  waitlistJoined = false,
+  waitlistCount = 0,
 }) => {
   const { t } = useTranslation()
+  const isComingSoon = pathStatus !== 'published';
+
   const difficultyColors = {
     beginner: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400",
     intermediate: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
@@ -63,27 +73,70 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-8 mb-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{title}</h1>
+            <div className="flex items-center gap-3 mb-2">
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h1>
+              {isComingSoon && (
+                <span className="bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 px-3 py-1 rounded-full text-sm font-semibold">
+                  Coming Soon
+                </span>
+              )}
+            </div>
             {difficulty && (
               <span className={`${colorClass} px-3 py-1 rounded-full text-sm font-semibold capitalize`}>
                 {difficulty}
               </span>
             )}
           </div>
-          {!is_enrolled && isAuthenticated && onEnroll && (
+          {/* Published + not enrolled + authenticated => Enroll */}
+          {!isComingSoon && !is_enrolled && isAuthenticated && onEnroll && (
             <button
               onClick={onEnroll}
-              className="bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+              className="bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange/90 transition-colors"
             >
               Enroll Now
             </button>
           )}
-          {!is_enrolled && !isAuthenticated && (
+          {/* Published + not enrolled + not authenticated => Sign in */}
+          {!isComingSoon && !is_enrolled && !isAuthenticated && (
             <Link
               to="/account"
-              className="inline-flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+              className="inline-flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange/90 transition-colors"
             >
               Sign In to Enroll
+              <ChevronRight className="w-5 h-5" />
+            </Link>
+          )}
+          {/* Coming soon + authenticated => Waitlist */}
+          {isComingSoon && isAuthenticated && onJoinWaitlist && (
+            <div className="text-right">
+              {waitlistJoined ? (
+                <div className="flex items-center gap-2 text-green-700 dark:text-green-400">
+                  <BellOff className="w-5 h-5" />
+                  <span className="font-semibold">You'll be notified</span>
+                </div>
+              ) : (
+                <button
+                  onClick={onJoinWaitlist}
+                  className="inline-flex items-center gap-2 bg-amber-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-700 transition-colors"
+                >
+                  <Bell className="w-5 h-5" />
+                  Notify Me
+                </button>
+              )}
+              {waitlistCount > 0 && (
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  {waitlistCount} {waitlistCount === 1 ? 'person' : 'people'} waiting
+                </p>
+              )}
+            </div>
+          )}
+          {/* Coming soon + not authenticated => Sign in to join waitlist */}
+          {isComingSoon && !isAuthenticated && (
+            <Link
+              to="/account"
+              className="inline-flex items-center gap-2 bg-amber-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-700 transition-colors"
+            >
+              Sign In for Updates
               <ChevronRight className="w-5 h-5" />
             </Link>
           )}
