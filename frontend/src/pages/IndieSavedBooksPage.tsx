@@ -5,14 +5,23 @@
 /**
  * My Saved Books page -- shows bookmarked indie ebooks.
  */
+import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Bookmark, BookOpen, Loader2 } from 'lucide-react'
 import { getMyBookmarks } from '@/api/indie-engagement-api'
 import { getPublicBookDetail, generateSlug, type BookDetailPublic } from '@/api/indie-catalog-api'
 import BookmarkButton from '@/components/indie/BookmarkButton'
+import { useBranding } from '@/contexts/BrandingContext'
 
 export default function IndieSavedBooksPage() {
+  const branding = useBranding()
+
+  useEffect(() => {
+    document.title = 'My Saved Books | Indie Catalog'
+    return () => { document.title = branding.library_name }
+  }, [branding.library_name])
+
   const { data: bookmarks, isLoading } = useQuery({
     queryKey: ['indie-bookmarks'],
     queryFn: getMyBookmarks,
