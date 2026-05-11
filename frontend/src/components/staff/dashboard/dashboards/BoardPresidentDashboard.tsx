@@ -5,6 +5,8 @@
 import PresidentSignOffQueue from '../panels/PresidentSignOffQueue'
 import PresidentNextMeetingPanel from '../panels/PresidentNextMeeting'
 import PresidentComingUp from '../panels/PresidentComingUp'
+import StaffMessages from '../panels/StaffMessages'
+import MyCourses from '../panels/MyCourses'
 
 export default function BoardPresidentDashboard() {
   return (
@@ -13,6 +15,8 @@ export default function BoardPresidentDashboard() {
       <PresidentSignOffQueue />
       <PresidentNextMeetingPanel />
       <PresidentComingUp />
+      <StaffMessages />
+      <MyCourses />
     </div>
   )
 }
