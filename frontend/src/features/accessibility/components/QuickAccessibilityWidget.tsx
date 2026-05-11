@@ -23,13 +23,8 @@ import {
   Settings,
   ChevronUp,
   Monitor,
-  Save,
-  Trash2,
   Keyboard,
-  SlidersHorizontal,
-  Check,
 } from 'lucide-react';
-import type { AccessibilityProfile, AccessibilitySettings } from '../types/accessibility.types';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { t } from '@/i18n'
 import FocusTrap from 'focus-trap-react'
@@ -108,70 +103,6 @@ const SHORTCUT_LIST = [
   { keys: 'Alt+Shift+A', action: 'Open/close widget' },
 ] as const;
 
-const TOGGLE_REGISTRY: Record<string, {
-  label: string;
-  description: string;
-  icon: React.ReactNode;
-  settingKey: keyof AccessibilitySettings;
-}> = {
-  theme: { label: 'Theme', description: 'Cycle through themes', icon: <Sun className="w-4 h-4" />, settingKey: 'theme' },
-  highContrast: { label: 'High Contrast', description: 'Increases contrast for better readability', icon: <Eye className="w-4 h-4" />, settingKey: 'highContrast' },
-  fontSize: { label: 'Large Text', description: 'Toggle larger text', icon: <Type className="w-4 h-4" />, settingKey: 'fontSize' },
-  dyslexiaFont: { label: 'Dyslexia Font', description: 'Uses OpenDyslexic for easier reading', icon: <BookOpen className="w-4 h-4" />, settingKey: 'dyslexiaFont' },
-  focusMode: { label: 'Focus Mode', description: 'Dims surrounding content to reduce distractions', icon: <Focus className="w-4 h-4" />, settingKey: 'focusMode' },
-  reduceMotion: { label: 'Reduce Motion', description: 'Minimizes animations and transitions', icon: <Sparkles className="w-4 h-4" />, settingKey: 'reduceMotion' },
-  lineFocusGuide: { label: 'Line Focus Guide', description: 'Highlights the line you are reading', icon: <BookOpen className="w-4 h-4" />, settingKey: 'lineFocusGuide' },
-  readingGuide: { label: 'Reading Guide', description: 'Highlights the line you are reading', icon: <BookOpen className="w-4 h-4" />, settingKey: 'readingGuide' },
-  voiceControlEnabled: { label: 'Voice Control', description: 'Navigate using voice commands', icon: <Volume2 className="w-4 h-4" />, settingKey: 'voiceControlEnabled' },
-  anonymousMode: { label: 'Anonymous Mode', description: 'Browse without tracking', icon: <Eye className="w-4 h-4" />, settingKey: 'anonymousMode' },
-};
-
-const DEFAULT_PINNED = ['focusMode', 'theme', 'readingGuide', 'anonymousMode'];
-
-const PROFILE_ICONS: Record<string, React.ReactNode> = {
-  BookOpen: <BookOpen className="w-4 h-4" />,
-  Monitor: <Monitor className="w-4 h-4" />,
-  Moon: <Moon className="w-4 h-4" />,
-  Save: <Save className="w-4 h-4" />,
-};
-
-function getProfileIcon(iconName?: string): React.ReactNode {
-  return (iconName && PROFILE_ICONS[iconName]) || <Settings className="w-4 h-4" />;
-}
-
-interface ProfileCardProps {
-  profile: AccessibilityProfile;
-  isBuiltIn: boolean;
-  onApply: () => void;
-  onDelete?: () => void;
-}
-
-function ProfileCard({ profile, isBuiltIn, onApply, onDelete }: ProfileCardProps) {
-  return (
-    <div className="flex items-center gap-2">
-      <button
-        onClick={onApply}
-        className="flex items-center gap-2 flex-1 p-2 rounded-lg text-left text-sm transition-colors hover:bg-amber-50 dark:hover:bg-amber-900/20 text-lsc-dark/70 dark:text-lsc-cream/70 border border-earth-200 dark:border-earth-700"
-        aria-label={`Apply ${profile.name} profile`}
-      >
-        <div className="p-1.5 rounded-md bg-earth-100 dark:bg-earth-800">
-          {getProfileIcon(profile.icon)}
-        </div>
-        <span className="font-medium truncate">{profile.name}</span>
-      </button>
-      {!isBuiltIn && onDelete && (
-        <button
-          onClick={onDelete}
-          className="p-1.5 text-earth-400 hover:text-red-500 dark:text-earth-500 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-          aria-label={`Delete ${profile.name} profile`}
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
-      )}
-    </div>
-  );
-}
-
 interface QuickAccessibilityWidgetProps {
   /** Position of the widget */
   position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
@@ -188,75 +119,8 @@ export function QuickAccessibilityWidget({
   const [isMinimized, setIsMinimized] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [showShortcuts, setShowShortcuts] = useState(false);
-  const [isCustomizing, setIsCustomizing] = useState(false);
   const widgetRef = useRef<HTMLDivElement>(null);
   const announcementTimerRef = useRef<ReturnType<typeof setTimeout>>();
-  const [showSavePrompt, setShowSavePrompt] = useState(false);
-  const [newProfileName, setNewProfileName] = useState('');
-
-  const allProfiles = [
-    ...(settings.builtInProfiles || []),
-    ...(settings.savedProfiles || []),
-  ];
-
-  const applyProfile = useCallback((profile: AccessibilityProfile) => {
-    const entries = Object.entries(profile.settings) as Array<[keyof typeof profile.settings, unknown]>;
-    for (const [key, value] of entries) {
-      if (key !== 'builtInProfiles' && key !== 'savedProfiles') {
-        (updateSetting as (k: string, v: unknown) => void)(key as string, value);
-      }
-    }
-  }, [updateSetting]);
-
-  const saveCurrentProfile = useCallback(() => {
-    const name = newProfileName.trim();
-    if (!name) return;
-
-    const newProfile: AccessibilityProfile = {
-      id: `custom-${Date.now()}`,
-      name,
-      icon: 'Save',
-      settings: {
-        focusMode: settings.focusMode,
-        dyslexiaFont: settings.dyslexiaFont,
-        lineSpacing: settings.lineSpacing,
-        fontSize: settings.fontSize,
-        reduceMotion: settings.reduceMotion,
-        highContrast: settings.highContrast,
-        theme: settings.theme,
-        mutedColors: settings.mutedColors,
-        readingGuide: settings.readingGuide,
-        lineFocusGuide: settings.lineFocusGuide,
-        bionicReading: settings.bionicReading,
-        quietMode: settings.quietMode,
-        enhancedFocus: settings.enhancedFocus,
-        colorBlindMode: settings.colorBlindMode,
-        contentDensity: settings.contentDensity,
-        fontWeight: settings.fontWeight,
-      },
-      createdAt: new Date().toISOString(),
-    };
-
-    const current = settings.savedProfiles || [];
-    updateSetting('savedProfiles', [...current, newProfile]);
-    setNewProfileName('');
-    setShowSavePrompt(false);
-  }, [newProfileName, settings, updateSetting]);
-
-  const deleteProfile = useCallback((profileId: string) => {
-    const current = settings.savedProfiles || [];
-    updateSetting('savedProfiles', current.filter((p: AccessibilityProfile) => p.id !== profileId));
-  }, [settings.savedProfiles, updateSetting]);
-
-  const announce = useCallback((message: string) => {
-    if (announcementTimerRef.current) clearTimeout(announcementTimerRef.current);
-    setAnnouncement(message);
-    announcementTimerRef.current = setTimeout(() => setAnnouncement(''), 3000);
-  }, []);
-
-  useEffect(() => {
-    return () => { if (announcementTimerRef.current) clearTimeout(announcementTimerRef.current); };
-  }, []);
 
   // Position classes
   const positionClasses = {
@@ -266,52 +130,22 @@ export function QuickAccessibilityWidget({
     'top-left': 'top-4 left-4',
   };
 
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        if (isCustomizing) { setIsCustomizing(false); }
-        else { setIsOpen(false); }
-        return;
-      }
-      if (e.key === '?' && isOpen && !isMinimized) {
-        const target = e.target as HTMLElement;
-        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
-        e.preventDefault();
-        setShowShortcuts(prev => !prev);
-        return;
-      }
-      if (e.altKey && e.shiftKey) {
-        const key = e.key.toUpperCase();
-        switch (key) {
-          case 'T': { e.preventDefault(); const next = toggleTheme(); announce(`Theme changed to ${next}`); break; }
-          case 'C': { e.preventDefault(); const n = !settings.highContrast; updateSetting('highContrast', n); announce(`High contrast ${n ? 'enabled' : 'disabled'}`); break; }
-          case 'F': { e.preventDefault(); const n = !settings.focusMode; updateSetting('focusMode', n); announce(`Focus mode ${n ? 'enabled' : 'disabled'}`); break; }
-          case 'D': { e.preventDefault(); const n = !settings.dyslexiaFont; updateSetting('dyslexiaFont', n); announce(`Dyslexia font ${n ? 'enabled' : 'disabled'}`); break; }
-          case 'M': { e.preventDefault(); const n = !settings.reduceMotion; updateSetting('reduceMotion', n); announce(`Reduce motion ${n ? 'enabled' : 'disabled'}`); break; }
-          case 'R': { e.preventDefault(); const n = !settings.lineFocusGuide; updateSetting('lineFocusGuide', n); announce(`Reading guide ${n ? 'enabled' : 'disabled'}`); break; }
-          case 'A': { e.preventDefault(); setIsOpen(prev => !prev); break; }
-        }
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isMinimized, isCustomizing, settings, toggleTheme, updateSetting, announce]);
-
-  // Close on click outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (widgetRef.current && !widgetRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-        setIsCustomizing(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
+  const announce = useCallback((message: string) => {
+    if (announcementTimerRef.current) {
+      clearTimeout(announcementTimerRef.current);
     }
-  }, [isOpen]);
+    setAnnouncement(message);
+    announcementTimerRef.current = setTimeout(() => setAnnouncement(''), 3000);
+  }, []);
+
+  // Clean up announcement timer on unmount
+  useEffect(() => {
+    return () => {
+      if (announcementTimerRef.current) {
+        clearTimeout(announcementTimerRef.current);
+      }
+    };
+  }, []);
 
   // Toggle functions
   const toggleTheme = useCallback(() => {
@@ -323,6 +157,97 @@ export function QuickAccessibilityWidget({
     return next;
   }, [settings.theme, updateSetting]);
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Escape closes the widget
+      if (e.key === 'Escape' && isOpen) {
+        setIsOpen(false);
+        return;
+      }
+
+      // ? toggles shortcut reference when widget is open
+      if (e.key === '?' && isOpen && !isMinimized) {
+        const target = e.target as HTMLElement;
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+        e.preventDefault();
+        setShowShortcuts((prev) => !prev);
+        return;
+      }
+
+      // Alt+Shift shortcuts
+      if (e.altKey && e.shiftKey) {
+        const key = e.key.toUpperCase();
+
+        switch (key) {
+          case 'T': {
+            e.preventDefault();
+            const next = toggleTheme();
+            announce(`Theme changed to ${next}`);
+            break;
+          }
+          case 'C': {
+            e.preventDefault();
+            const next = !settings.highContrast;
+            updateSetting('highContrast', next);
+            announce(`High contrast ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'F': {
+            e.preventDefault();
+            const next = !settings.focusMode;
+            updateSetting('focusMode', next);
+            announce(`Focus mode ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'D': {
+            e.preventDefault();
+            const next = !settings.dyslexiaFont;
+            updateSetting('dyslexiaFont', next);
+            announce(`Dyslexia font ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'M': {
+            e.preventDefault();
+            const next = !settings.reduceMotion;
+            updateSetting('reduceMotion', next);
+            announce(`Reduce motion ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'R': {
+            e.preventDefault();
+            const next = !settings.lineFocusGuide;
+            updateSetting('lineFocusGuide', next);
+            announce(`Reading guide ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'A': {
+            e.preventDefault();
+            setIsOpen((prev) => !prev);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isMinimized, settings, toggleTheme, updateSetting, announce]);
+
+  // Close on click outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (widgetRef.current && !widgetRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [isOpen]);
+
   const getThemeIcon = () => {
     switch (settings.theme) {
       case 'dark':
@@ -332,37 +257,6 @@ export function QuickAccessibilityWidget({
       default:
         return <Sun className="w-4 h-4" />;
     }
-  };
-
-
-  const pinnedKeys = settings.quickSettingsPinned?.length
-    ? settings.quickSettingsPinned
-    : DEFAULT_PINNED;
-
-  const togglePinned = useCallback((key: string) => {
-    const current = settings.quickSettingsPinned?.length
-      ? [...settings.quickSettingsPinned]
-      : [...DEFAULT_PINNED];
-    const idx = current.indexOf(key);
-    if (idx >= 0) { current.splice(idx, 1); } else { current.push(key); }
-    updateSetting('quickSettingsPinned', current);
-  }, [settings.quickSettingsPinned, updateSetting]);
-
-  const getToggleActive = (key: string): boolean => {
-    const toggle = TOGGLE_REGISTRY[key];
-    if (!toggle) return false;
-    if (key === 'theme') return false;
-    if (key === 'fontSize') return settings.fontSize !== 'normal';
-    return !!settings[toggle.settingKey];
-  };
-
-  const handleToggleClick = (key: string) => {
-    if (key === 'theme') { const next = toggleTheme(); announce(`Theme changed to ${next}`); return; }
-    const toggle = TOGGLE_REGISTRY[key];
-    if (!toggle) return;
-    if (key === 'fontSize') { updateSetting('fontSize', settings.fontSize === 'normal' ? 'large' : 'normal'); return; }
-    const currentVal = settings[toggle.settingKey];
-    updateSetting(toggle.settingKey, !currentVal);
   };
 
   // Don't show if disabled in settings
@@ -446,95 +340,91 @@ export function QuickAccessibilityWidget({
             </div>
 
             {/* Quick toggles */}
-            {!isMinimized && !isCustomizing && (
+            {!isMinimized && (
               <div className="p-2 space-y-1 max-h-[calc(70vh-8rem)] lg:max-h-96 overflow-y-auto">
-                {/* Profiles section */}
-              {allProfiles.length > 0 && (
-                <div className="pb-2 mb-1 border-b border-earth-200 dark:border-earth-700">
-                  <div className="px-1 pb-1.5 flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-earth-500 dark:text-earth-400">
-                      Profiles
-                    </span>
-                    <button
-                      onClick={() => setShowSavePrompt(!showSavePrompt)}
-                      className="text-xs text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 font-medium transition-colors"
-                      aria-label="Save current settings as profile"
-                    >
-                      + Save Current
-                    </button>
+                {/* Theme toggle */}
+                <button
+                  onClick={() => {
+                    const next = toggleTheme();
+                    announce(`Theme changed to ${next}`);
+                  }}
+                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
+                >
+                  <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
+                    {getThemeIcon()}
                   </div>
-                  {showSavePrompt && (
-                    <div className="flex gap-1.5 px-1 pb-2">
-                      <input
-                        type="text"
-                        value={newProfileName}
-                        onChange={(e) => setNewProfileName(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === 'Enter') saveCurrentProfile(); if (e.key === 'Escape') setShowSavePrompt(false); }}
-                        placeholder="Profile name..."
-                        className="flex-1 px-2 py-1 text-sm rounded-md border border-earth-300 dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
-                        autoFocus
-                      />
-                      <button
-                        onClick={saveCurrentProfile}
-                        disabled={!newProfileName.trim()}
-                        className="px-2 py-1 text-sm font-medium rounded-md bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                      >
-                        Save
-                      </button>
+                  <div className="flex-1">
+                    <div className="font-medium text-sm">Theme</div>
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+                      {settings.theme}
                     </div>
-                  )}
-                  <div className="space-y-1 px-1">
-                    {(settings.builtInProfiles || []).map((profile: AccessibilityProfile) => (
-                      <ProfileCard
-                        key={profile.id}
-                        profile={profile}
-                        isBuiltIn={true}
-                        onApply={() => applyProfile(profile)}
-                      />
-                    ))}
-                    {(settings.savedProfiles || []).map((profile: AccessibilityProfile) => (
-                      <ProfileCard
-                        key={profile.id}
-                        profile={profile}
-                        isBuiltIn={false}
-                        onApply={() => applyProfile(profile)}
-                        onDelete={() => deleteProfile(profile.id)}
-                      />
-                    ))}
                   </div>
-                </div>
-              )}
-
-              {/* Dynamic pinned toggles */}
-                {pinnedKeys.map(key => {
-                  const toggle = TOGGLE_REGISTRY[key];
-                  if (!toggle) return null;
-                  if (key === 'theme') {
-                    return (
-                      <button key={key} onClick={() => handleToggleClick(key)}
-                        className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors">
-                        <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">{getThemeIcon()}</div>
-                        <div className="flex-1">
-                          <div className="font-medium text-sm">Theme</div>
-                          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{settings.theme}</div>
-                        </div>
-                      </button>
-                    );
-                  }
-                  return (
-                    <QuickToggle key={key} label={toggle.label}
-                      description={key === 'fontSize' ? `Currently: ${settings.fontSize}` : toggle.description}
-                      icon={toggle.icon} isActive={getToggleActive(key)}
-                      onClick={() => handleToggleClick(key)} />
-                  );
-                })}
-
-                {/* Customize button */}
-                <button onClick={() => setIsCustomizing(true)}
-                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors mt-1 border-t border-lsc-border dark:border-earth-700 pt-3">
-                  <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800"><SlidersHorizontal className="w-4 h-4" /></div>
-                  <span className="font-medium text-sm">Customize</span>
                 </button>
+
+                <QuickToggle
+                  label="High Contrast"
+                  description="Increases contrast for better readability"
+                  icon={<Eye className="w-4 h-4" />}
+                  isActive={settings.highContrast}
+                  onClick={() => updateSetting('highContrast', !settings.highContrast)}
+                />
+
+                <QuickToggle
+                  label="Large Text"
+                  description={`Currently: ${settings.fontSize}`}
+                  icon={<Type className="w-4 h-4" />}
+                  isActive={settings.fontSize !== 'normal'}
+                  onClick={() =>
+                    updateSetting(
+                      'fontSize',
+                      settings.fontSize === 'normal' ? 'large' : 'normal'
+                    )
+                  }
+                />
+
+                <QuickToggle
+                  label="Dyslexia Font"
+                  description="Uses OpenDyslexic for easier reading"
+                  icon={<BookOpen className="w-4 h-4" />}
+                  isActive={settings.dyslexiaFont}
+                  onClick={() => updateSetting('dyslexiaFont', !settings.dyslexiaFont)}
+                />
+
+                <QuickToggle
+                  label="Focus Mode"
+                  description="Dims surrounding content to reduce distractions"
+                  icon={<Focus className="w-4 h-4" />}
+                  isActive={settings.focusMode}
+                  onClick={() => updateSetting('focusMode', !settings.focusMode)}
+                />
+
+                <QuickToggle
+                  label="Reduce Motion"
+                  description="Minimizes animations and transitions"
+                  icon={<Sparkles className="w-4 h-4" />}
+                  isActive={settings.reduceMotion}
+                  onClick={() => updateSetting('reduceMotion', !settings.reduceMotion)}
+                />
+
+                <QuickToggle
+                  label="Reading Guide"
+                  description="Highlights the line you are reading"
+                  icon={<BookOpen className="w-4 h-4" />}
+                  isActive={settings.lineFocusGuide}
+                  onClick={() =>
+                    updateSetting('lineFocusGuide', !settings.lineFocusGuide)
+                  }
+                />
+
+                <QuickToggle
+                  label="Voice Control"
+                  description="Navigate using voice commands"
+                  icon={<Volume2 className="w-4 h-4" />}
+                  isActive={settings.voiceControlEnabled}
+                  onClick={() =>
+                    updateSetting('voiceControlEnabled', !settings.voiceControlEnabled)
+                  }
+                />
 
                 {/* Open full settings */}
                 {onOpenSettings && (
@@ -551,44 +441,6 @@ export function QuickAccessibilityWidget({
                     <span className="font-medium text-sm">All Settings</span>
                   </button>
                 )}
-              </div>
-            )}
-
-            {/* Customize view */}
-            {!isMinimized && isCustomizing && (
-              <div className="p-2 space-y-1 max-h-[calc(70vh-8rem)] lg:max-h-96 overflow-y-auto">
-                <div className="px-3 pt-2 pb-1">
-                  <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">
-                    Choose pinned toggles
-                  </p>
-                </div>
-                {Object.entries(TOGGLE_REGISTRY).map(([key, toggle]) => {
-                  const isPinned = pinnedKeys.includes(key);
-                  return (
-                    <button key={key} onClick={() => togglePinned(key)}
-                      className={`flex items-center gap-3 w-full p-3 rounded-lg text-left transition-colors ${
-                        isPinned ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300'
-                          : 'hover:bg-earth-100 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
-                      }`}
-                      role="checkbox" aria-checked={isPinned}
-                      aria-label={`${isPinned ? 'Unpin' : 'Pin'} ${toggle.label}`}>
-                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 ${
-                        isPinned ? 'bg-amber-500 border-amber-500 text-white' : 'border-earth-300 dark:border-earth-600'
-                      }`}>
-                        {isPinned && <Check className="w-3 h-3" />}
-                      </div>
-                      <div className="p-1.5 rounded-lg bg-earth-100 dark:bg-earth-800">{toggle.icon}</div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-medium text-sm">{toggle.label}</div>
-                        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={toggle.description}>{toggle.description}</div>
-                      </div>
-                    </button>
-                  );
-                })}
-                <button onClick={() => setIsCustomizing(false)}
-                  className="flex items-center justify-center w-full p-2.5 rounded-lg text-sm font-medium bg-amber-500 hover:bg-amber-600 text-white transition-colors mt-2">
-                  Done
-                </button>
               </div>
             )}
 
