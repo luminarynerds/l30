@@ -50,6 +50,7 @@ import { SecuritySection } from '../components/account/SecuritySection'
 import { useSessions, usePasswordChange } from '../hooks/useSecurity'
 import { getNotificationPreferences, updateNotificationPreferences, NotificationPreferences } from '@/api/notifications-api'
 import { getActiveBorrows, returnEbook, type EbookBorrow } from '@/api/indie-catalog-api'
+import { getMyMetisLibCheckouts, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 import { AuthForm } from '../components/account/AuthForm'
 import { OverviewTab } from '../components/account/OverviewTab'
 import { CheckoutsTab } from '../components/account/CheckoutsTab'
@@ -63,6 +64,7 @@ import { Link } from 'react-router-dom'
 type UnifiedCheckoutItem =
   | { type: 'library'; data: Checkout }
   | { type: 'indie'; data: EbookBorrow }
+  | { type: 'metislib'; data: MetisLibCheckout }
 
 type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'favorites' | 'lists' | 'history' | 'my-data' | 'settings' | 'notifications' | 'security' | 'author-dashboard'
 
@@ -102,6 +104,7 @@ export default function AccountPage(): React.ReactElement {
   const [finesSummary, setFinesSummary] = useState<FinesSummary>({ total_outstanding: 0, total_paid: 0, outstanding_count: 0, paid_count: 0 })
   const [indieBorrows, setIndieBorrows] = useState<EbookBorrow[]>([])
   const [indieBorrowError, setIndieBorrowError] = useState(false)
+  const [metislibCheckouts, setMetislibCheckouts] = useState<MetisLibCheckout[]>([])
 
   const [checkoutsLoading, setCheckoutsLoading] = useState(false)
   const [indieBorrowsLoading, setIndieBorrowsLoading] = useState(false)
@@ -155,6 +158,15 @@ export default function AccountPage(): React.ReactElement {
       setIndieBorrowError(true)
     } finally {
       setIndieBorrowsLoading(false)
+    }
+  }, [])
+
+  const fetchMetislibCheckouts = useCallback(async () => {
+    try {
+      const data = await getMyMetisLibCheckouts()
+      setMetislibCheckouts(data)
+    } catch {
+      // Non-critical — MetisLib may be unavailable
     }
   }, [])
 
@@ -255,13 +267,14 @@ export default function AccountPage(): React.ReactElement {
     if (isAuthenticated && token) {
       fetchCheckouts()
       fetchIndieBorrows()
+      fetchMetislibCheckouts()
       fetchHolds()
       fetchFines()
       fetchEvents()
       fetchApi('/ebook-access-cards/my-card')
         .catch(() => {})
     }
-  }, [isAuthenticated, token, fetchCheckouts, fetchIndieBorrows, fetchHolds, fetchFines, fetchEvents])
+  }, [isAuthenticated, token, fetchCheckouts, fetchIndieBorrows, fetchMetislibCheckouts, fetchHolds, fetchFines, fetchEvents])
 
 
   useEffect(() => {
@@ -344,14 +357,16 @@ export default function AccountPage(): React.ReactElement {
   const handleRefreshAll = () => {
     fetchCheckouts()
     fetchIndieBorrows()
+    fetchMetislibCheckouts()
   }
 
   const unifiedCheckouts: UnifiedCheckoutItem[] = [
     ...checkouts.map((c): UnifiedCheckoutItem => ({ type: 'library', data: c })),
     ...indieBorrows.map((b): UnifiedCheckoutItem => ({ type: 'indie', data: b })),
+    ...metislibCheckouts.filter(c => c.status === 'active').map((c): UnifiedCheckoutItem => ({ type: 'metislib', data: c })),
   ].sort((a, b) => {
-    const dateA = a.type === 'library' ? a.data.due_date : a.data.due_at
-    const dateB = b.type === 'library' ? b.data.due_date : b.data.due_at
+    const dateA = a.type === 'library' ? a.data.due_date : a.type === 'indie' ? a.data.due_at : (a.data.expires_at ?? '')
+    const dateB = b.type === 'library' ? b.data.due_date : b.type === 'indie' ? b.data.due_at : (b.data.expires_at ?? '')
     return new Date(dateA).getTime() - new Date(dateB).getTime()
   })
 
@@ -495,7 +510,7 @@ export default function AccountPage(): React.ReactElement {
       label: t('account.navMyLibrary'),
       items: [
         { id: 'overview' as const, label: t('account.tabOverview'), icon: User },
-        { id: 'checkouts' as const, label: t('account.tabCheckouts'), icon: Book, badge: checkouts.length + indieBorrows.length || undefined, alert: overdueCount > 0 },
+        { id: 'checkouts' as const, label: t('account.tabCheckouts'), icon: Book, badge: checkouts.length + indieBorrows.length + metislibCheckouts.filter(c => c.status === 'active').length || undefined, alert: overdueCount > 0 },
         { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked, badge: indieBorrows.length || undefined },
         { id: 'holds' as const, label: t('account.tabHolds'), icon: Clock, badge: holds.length || undefined, dot: holdsReadyCount > 0 },
       ],
