@@ -502,6 +502,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(stats.router, prefix="/api/v1")
     app.include_router(public_stats.router, prefix="/api/v1")
 
+    # --- Youth public page ---
+    youth = _lazy_import('app.api.v1.youth')
+    app.include_router(youth.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+
     # --- Tech services ---
     tech_support = _lazy_import('app.api.v1.tech_support')
     app.include_router(tech_support.router, prefix="/api/v1", dependencies=_tech_deps)
