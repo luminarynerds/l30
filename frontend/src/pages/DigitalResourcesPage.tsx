@@ -152,7 +152,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
   }, [])
 
   return (
-    <div id={`resource-card-${resourceId}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+    <div id={`resource-card-${resourceId}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow relative">
       <button
         onClick={onToggle}
         className="w-full p-5 flex items-start gap-4 text-left"
@@ -248,30 +248,26 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
             </div>
           )}
         </div>
-        <div className="flex items-center gap-1 flex-shrink-0">
-          {onToggleFavorite && (
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={(e) => { e.stopPropagation(); onToggleFavorite() }}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggleFavorite() } }}
-              className={clsx(
-                'p-1.5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose',
-                isFavorite
-                  ? 'text-lsc-rose dark:text-lsc-rose-light'
-                  : 'text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-rose/70 dark:hover:text-lsc-rose-light/70'
-              )}
-              aria-label={isFavorite ? `Remove ${resource.name} from favorites` : `Add ${resource.name} to favorites`}
-              aria-pressed={isFavorite}
-            >
-              <Star className="w-4 h-4" fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
-            </span>
-          )}
-          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
-            {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
-          </span>
-        </div>
+        <span className="text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0">
+          {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
+        </span>
       </button>
+      {onToggleFavorite && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onToggleFavorite() }}
+          className={clsx(
+            'absolute top-4 right-4 p-1.5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose z-10',
+            isFavorite
+              ? 'text-lsc-rose dark:text-lsc-rose-light'
+              : 'text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-rose/70 dark:hover:text-lsc-rose-light/70'
+          )}
+          aria-label={isFavorite ? `Remove ${resource.name} from favorites` : `Add ${resource.name} to favorites`}
+          aria-pressed={isFavorite}
+        >
+          <Star className="w-4 h-4" fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
+        </button>
+      )}
 
       {/* Expanded content with all details */}
       <div id={`resource-details-${resourceId}`} className="px-5 pb-5 pt-0" hidden={!expanded}>
