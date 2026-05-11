@@ -13,7 +13,6 @@ import {
   getLegalTopics,
   getUpcomingLegalClinics,
 } from '@/api/legal-api'
-import Breadcrumb from '../components/legal/Breadcrumb'
 import FeaturedCollections from '../components/legal/FeaturedCollections'
 import QuickAccessProviders from '../components/legal/QuickAccessProviders'
 import ClinicsTab from '../components/legal/tabs/ClinicsTab'
@@ -112,10 +111,6 @@ export default function LegalResourcesPage(): React.ReactElement {
             For specific legal matters, please consult with a qualified attorney or legal aid service.
           </p>
         </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 py-4">
-        <Breadcrumb items={[{ label: 'Legal Resources', isCurrentPage: true }]} />
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
