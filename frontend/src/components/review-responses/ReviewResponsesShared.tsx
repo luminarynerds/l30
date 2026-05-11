@@ -34,7 +34,7 @@ export function StarRating({ rating }: { rating: number }): React.ReactElement {
           className={clsx(
             'w-3.5 h-3.5',
             star <= rating
-              ? 'fill-amber-400 text-status-warning-400'
+              ? 'fill-status-warning-400 text-status-warning-400'
               : 'text-lsc-dark/20 dark:text-lsc-cream/20'
           )}
         />

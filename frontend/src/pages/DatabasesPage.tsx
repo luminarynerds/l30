@@ -333,7 +333,7 @@ function DatabaseCard({
       onClick={onClick}
       className={`text-left p-4 rounded-lg border transition-all hover:shadow-md ${
         featured
-          ? 'bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 border-status-warning-200 dark:border-status-warning-800 hover:border-status-warning-300'
+          ? 'bg-gradient-to-br from-yellow-50 to-status-warning-50 dark:from-yellow-900/20 dark:to-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800 hover:border-status-warning-300'
           : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-border'
       }`}
     >

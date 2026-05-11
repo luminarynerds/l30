@@ -26,9 +26,9 @@ export default function FeaturedEventsSection({
 
   return (
     <section className="mb-8" aria-label={t('events.featuredEvents')}>
-      <div className="bg-gradient-to-r from-amber-50 via-amber-50/50 to-amber-50 dark:from-amber-900/20 dark:via-earth-800 dark:to-amber-900/20 rounded-xl p-6 border-2 border-status-warning-300/50 dark:border-status-warning-700/40">
+      <div className="bg-gradient-to-r from-status-warning-50 via-status-warning-50/50 to-status-warning-50 dark:from-status-warning-900/20 dark:via-earth-800 dark:to-status-warning-900/20 rounded-xl p-6 border-2 border-status-warning-300/50 dark:border-status-warning-700/40">
         <div className="flex items-center gap-2 mb-4">
-          <Star className="w-6 h-6 text-status-warning-500 fill-amber-500" aria-hidden="true" />
+          <Star className="w-6 h-6 text-status-warning-500 fill-status-warning-500" aria-hidden="true" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('events.featuredEvents')}
           </h2>

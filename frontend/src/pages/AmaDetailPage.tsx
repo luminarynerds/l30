@@ -269,7 +269,7 @@ function QuestionCard({
       {/* Featured badge */}
       {question.is_featured && (
         <div className="flex items-center gap-1 mb-2">
-          <Star className="w-3.5 h-3.5 text-status-warning-500 fill-amber-500" />
+          <Star className="w-3.5 h-3.5 text-status-warning-500 fill-status-warning-500" />
           <span className="text-xs font-medium text-status-warning-700 dark:text-status-warning-400">Featured</span>
         </div>
       )}

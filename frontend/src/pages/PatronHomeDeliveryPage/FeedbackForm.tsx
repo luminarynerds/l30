@@ -24,7 +24,7 @@ function StarRating({ value, onChange }: { value: number; onChange: (v: number) 
           className="min-h-[44px] min-w-[44px] flex items-center justify-center"
         >
           <Star
-            className={`w-6 h-6 transition-colors ${n <= value ? "fill-amber-400 text-status-warning-400" : "text-lsc-dark/70 dark:text-earth-600"}`}
+            className={`w-6 h-6 transition-colors ${n <= value ? "fill-status-warning-400 text-status-warning-400" : "text-lsc-dark/70 dark:text-earth-600"}`}
           />
         </button>
       ))}

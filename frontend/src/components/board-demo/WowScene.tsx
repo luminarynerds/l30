@@ -21,7 +21,7 @@ export function WowScene() {
       title: 'Real-Time Notifications',
       detail: 'Hold ready? Know in seconds via WebSocket push. No refreshing, no waiting for email.',
       icon: Wifi,
-      gradient: 'from-amber-400 to-orange-500',
+      gradient: 'from-status-warning-400 to-orange-500',
     },
     {
       title: 'RFID Inventory Scanning',
@@ -78,7 +78,7 @@ export function WowScene() {
       </div>
 
       <div className="bg-gradient-to-r from-earth-800 to-earth-900 dark:from-earth-700 dark:to-earth-800 rounded-xl p-8 text-center text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10 motion-safe:animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-r from-status-warning-500/10 to-orange-500/10 motion-safe:animate-pulse" />
         <div className="relative">
           <Sparkles className="w-8 h-8 text-status-warning-400 mx-auto mb-3 motion-safe:animate-bounce" />
           <h3 className="text-2xl font-serif font-bold mb-2">This Is L30</h3>

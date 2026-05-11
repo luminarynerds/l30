@@ -32,7 +32,7 @@ const PATH_KEYWORDS: [string[], PathTheme][] = [
   [['leadership', 'management', 'staff'], { icon: Target, from: 'from-lsc-rose', to: 'to-violet-600' }],
   [['beginner', 'intro', 'getting started', 'essentials'], { icon: Compass, from: 'from-emerald-400', to: 'to-green-600' }],
   [['advanced', 'expert', 'mastery'], { icon: Rocket, from: 'from-orange-400', to: 'to-red-500' }],
-  [['creative', 'maker', 'design'], { icon: Lightbulb, from: 'from-amber-400', to: 'to-yellow-600' }],
+  [['creative', 'maker', 'design'], { icon: Lightbulb, from: 'from-status-warning-400', to: 'to-yellow-600' }],
   [['literacy', 'reading', 'book'], { icon: BookOpen, from: 'from-fuchsia-400', to: 'to-pink-600' }],
 ];
 

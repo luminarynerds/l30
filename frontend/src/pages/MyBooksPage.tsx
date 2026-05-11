@@ -124,7 +124,7 @@ function RatingDialog({
                 className={clsx(
                   'w-7 h-7 transition-colors',
                   (hovering || rating) >= star
-                    ? 'text-status-warning-400 fill-amber-400'
+                    ? 'text-status-warning-400 fill-status-warning-400'
                     : 'text-earth-300 dark:text-earth-600'
                 )}
               />

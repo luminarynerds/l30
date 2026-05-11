@@ -22,10 +22,10 @@ function StatCard({ icon, label, value, color }: {
   color: string
 }) {
   const colorClasses: Record<string, string> = {
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
-    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400',
-    amber: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 dark:text-status-warning-400',
-    purple: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400',
+    accent: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 dark:text-status-warning-400',
+    category: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400',
   }
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
@@ -68,10 +68,10 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
     <div className="space-y-6">
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard icon={<Users className="w-5 h-5" />} label="People" value={dashboard.project.person_count} color="blue" />
-        <StatCard icon={<FileText className="w-5 h-5" />} label="Documents" value={dashboard.project.document_count} color="green" />
-        <StatCard icon={<Link2 className="w-5 h-5" />} label="Pending Links" value={dashboard.pending_record_links} color="amber" />
-        <StatCard icon={<MessageSquare className="w-5 h-5" />} label="Open Notes" value={dashboard.unresolved_notes} color="purple" />
+        <StatCard icon={<Users className="w-5 h-5" />} label="People" value={dashboard.project.person_count} color="accent" />
+        <StatCard icon={<FileText className="w-5 h-5" />} label="Documents" value={dashboard.project.document_count} color="success" />
+        <StatCard icon={<Link2 className="w-5 h-5" />} label="Pending Links" value={dashboard.pending_record_links} color="warning" />
+        <StatCard icon={<MessageSquare className="w-5 h-5" />} label="Open Notes" value={dashboard.unresolved_notes} color="category" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

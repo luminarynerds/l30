@@ -167,7 +167,7 @@ export default function DonatePage(): React.ReactElement {
       </section>
 
       {/* Why Donate Banner */}
-      <section className="bg-gradient-to-r from-lsc-rose/10 to-amber-100 dark:from-lsc-rose/20 dark:to-amber-900/20 border border-lsc-rose/20 dark:border-lsc-rose/30 rounded-xl p-6">
+      <section className="bg-gradient-to-r from-lsc-rose/10 to-status-warning-100 dark:from-lsc-rose/20 dark:to-status-warning-900/20 border border-lsc-rose/20 dark:border-lsc-rose/30 rounded-xl p-6">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-full bg-lsc-rose/20 dark:bg-lsc-rose/30 flex items-center justify-center flex-shrink-0">
             <CircleDollarSign aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
@@ -440,7 +440,7 @@ export default function DonatePage(): React.ReactElement {
         </div>
 
         {/* Indie Vault Callout */}
-        <div className="mt-6 bg-gradient-to-r from-amber-50 to-lsc-cream dark:from-amber-900/20 dark:to-earth-700 rounded-xl p-5 border border-status-warning-200 dark:border-status-warning-800">
+        <div className="mt-6 bg-gradient-to-r from-status-warning-50 to-lsc-cream dark:from-status-warning-900/20 dark:to-earth-700 rounded-xl p-5 border border-status-warning-200 dark:border-status-warning-800">
           <div className="flex items-start gap-4">
             <div className="w-10 h-10 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 flex items-center justify-center flex-shrink-0">
               <Feather aria-hidden="true" className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />

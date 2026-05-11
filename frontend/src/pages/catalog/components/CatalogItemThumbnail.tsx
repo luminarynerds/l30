@@ -48,7 +48,7 @@ const THEME_KEYWORDS: [string[], { from: string; to: string }][] = [
   [['mystery', 'detective', 'crime', 'thriller', 'suspense'], { from: 'from-blue-500', to: 'to-category-600' }],
   [['romance', 'love', 'heart', 'wedding', 'kiss'], { from: 'from-pink-400', to: 'to-rose-500' }],
   [['science', 'space', 'cosmos', 'physics', 'quantum'], { from: 'from-lsc-rose', to: 'to-cyan-500' }],
-  [['history', 'war', 'ancient', 'empire', 'civil'], { from: 'from-amber-400', to: 'to-orange-500' }],
+  [['history', 'war', 'ancient', 'empire', 'civil'], { from: 'from-status-warning-400', to: 'to-orange-500' }],
   [['cooking', 'recipe', 'food', 'kitchen', 'baking'], { from: 'from-green-400', to: 'to-emerald-500' }],
   [['children', 'kids', 'baby', 'toddler', 'young'], { from: 'from-sky-400', to: 'to-violet-500' }],
   [['fantasy', 'magic', 'dragon', 'wizard', 'quest'], { from: 'from-category-400', to: 'to-lsc-rose/70' }],
@@ -63,12 +63,12 @@ const THEME_KEYWORDS: [string[], { from: string; to: string }][] = [
 ]
 
 const FALLBACK_GRADIENTS: { from: string; to: string }[] = [
-  { from: 'from-orange-400', to: 'to-amber-500' },
+  { from: 'from-orange-400', to: 'to-status-warning-500' },
   { from: 'from-lsc-rose', to: 'to-violet-500' },
   { from: 'from-teal-400', to: 'to-emerald-500' },
   { from: 'from-rose-400', to: 'to-pink-500' },
   { from: 'from-sky-400', to: 'to-blue-500' },
-  { from: 'from-amber-400', to: 'to-orange-500' },
+  { from: 'from-status-warning-400', to: 'to-orange-500' },
   { from: 'from-violet-400', to: 'to-category-500' },
 ]
 

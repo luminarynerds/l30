@@ -380,7 +380,7 @@ export default function IndieMyBorrowsPage() {
                             {Array.from({ length: 5 }, (_, i) => (
                               <Star
                                 key={i}
-                                className={`h-3 w-3 ${i < b.rating! ? 'text-status-warning-500 fill-amber-500' : 'text-earth-300 dark:text-earth-600'}`}
+                                className={`h-3 w-3 ${i < b.rating! ? 'text-status-warning-500 fill-status-warning-500' : 'text-earth-300 dark:text-earth-600'}`}
                               />
                             ))}
                           </span>

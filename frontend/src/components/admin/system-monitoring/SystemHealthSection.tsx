@@ -202,7 +202,7 @@ export function SystemHealthSection({ onBack }: SystemHealthSectionProps) {
 
   const overallGradient: Record<string, string> = {
     healthy: 'from-green-500 to-emerald-600',
-    degraded: 'from-amber-500 to-amber-600',
+    degraded: 'from-status-warning-500 to-status-warning-600',
     unhealthy: 'from-red-500 to-rose-600',
   }
 

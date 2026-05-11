@@ -15,7 +15,7 @@ export const SCENES: DemoScene[] = [
     subtitle: 'The Library System That Serves Our Community',
     icon: BookOpen,
     color: 'text-status-warning-600',
-    bgGradient: 'from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30',
+    bgGradient: 'from-status-warning-50 to-orange-50 dark:from-status-warning-900/30 dark:to-orange-950/30',
     durationMinutes: 2,
     talkingPoints: [
       'Welcome, board members. Today we\'ll walk through what L30 does for our community.',
@@ -134,7 +134,7 @@ export const SCENES: DemoScene[] = [
     subtitle: 'What Makes L30 Special',
     icon: Sparkles,
     color: 'text-status-warning-600',
-    bgGradient: 'from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30',
+    bgGradient: 'from-status-warning-50 to-yellow-50 dark:from-status-warning-900/30 dark:to-yellow-950/30',
     durationMinutes: 3,
     talkingPoints: [
       'Patron notifications for holds, due dates, and events\u2014delivered by email, SMS, or push.',

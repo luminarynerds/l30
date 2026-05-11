@@ -94,7 +94,7 @@ interface CollapsibleSectionProps {
 
 const statusBorder = {
   active: 'border-l-4 border-l-green-500',
-  attention: 'border-l-4 border-l-amber-500',
+  attention: 'border-l-4 border-l-status-warning-500',
   info: '',
 }
 
