@@ -13,7 +13,6 @@ import {
   getLegalTopics,
   getUpcomingLegalClinics,
 } from '@/api/legal-api'
-import Breadcrumb from '../components/legal/Breadcrumb'
 import FeaturedCollections from '../components/legal/FeaturedCollections'
 import QuickAccessProviders from '../components/legal/QuickAccessProviders'
 import ClinicsTab from '../components/legal/tabs/ClinicsTab'
@@ -21,6 +20,7 @@ import FormsTab from '../components/legal/tabs/FormsTab'
 import PrivacyTab from '../components/legal/tabs/PrivacyTab'
 import ResourcesTab from '../components/legal/tabs/ResourcesTab'
 import { useTranslation } from '@/i18n'
+import LegalTriageWizard, { RestartTriageLink } from '../components/legal/LegalTriageWizard'
 
 type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
@@ -37,6 +37,7 @@ export default function LegalResourcesPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState('')
   const [guidesLimit, setGuidesLimit] = useState(6)
   const [activeCategory, setActiveCategory] = useState<number | null>(null)
+  const [triageKey, setTriageKey] = useState(0)
 
   const { data: topicsData, isLoading: topicsLoading } = useQuery({
     queryKey: ['legal-topics'],
@@ -114,12 +115,18 @@ export default function LegalResourcesPage(): React.ReactElement {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-4">
-        <Breadcrumb items={[{ label: 'Legal Resources', isCurrentPage: true }]} />
-      </div>
-
       <div className="max-w-6xl mx-auto px-4 py-8">
+        <LegalTriageWizard
+          key={triageKey}
+          topics={topics}
+          providers={providers}
+          onSelectTopic={setActiveCategory}
+          onSelectTab={(tab) => setActiveTab(tab as TabId)}
+        />
         <QuickAccessProviders providers={providers} />
+        <div className="mb-6">
+          <RestartTriageLink onRestart={() => setTriageKey((k) => k + 1)} />
+        </div>
         <FeaturedCollections collections={collections} isLoading={collectionsLoading} />
 
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">

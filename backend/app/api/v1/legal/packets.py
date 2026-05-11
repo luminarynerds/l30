@@ -10,6 +10,7 @@ including listing, viewing, and CRUD operations.
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query, status
+from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
@@ -20,6 +21,7 @@ from ....schemas.legal import (
     LegalFormPacketItemCreate,
 )
 from ....services import legal_service
+from ....services.pdf_packet import generate_packet_cover_pdf
 from .dependencies import get_current_user, get_current_user_optional
 from .helpers import paginated_response, require_resource
 
@@ -87,6 +89,42 @@ async def get_packet_by_slug(
         message="Form packet not found",
     )
     return _packet_to_response(packet)
+
+
+
+@router.get("/packets/{packet_id}/pdf")
+async def download_packet_pdf(
+    packet_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Download a form packet as a PDF with cover sheet."""
+    packet = require_resource(
+        await legal_service.get_packet_by_id(db, packet_id),
+        message="Form packet not found",
+    )
+
+    forms = []
+    for item in sorted(packet.forms, key=lambda f: f.order):
+        form = item.form
+        if not form:
+            continue
+        forms.append({
+            "title": form.title,
+            "form_number": form.form_number,
+            "description": form.description,
+            "when_to_use": form.when_to_use,
+            "form_url": form.form_url,
+        })
+
+    topic_name = packet.topic.name if packet.topic else packet.name
+    pdf_bytes = generate_packet_cover_pdf(topic_name=topic_name, forms=forms)
+
+    filename = f"{packet.slug or 'packet'}-forms.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.post("/packets", response_model=LegalFormPacketResponse, status_code=status.HTTP_201_CREATED)

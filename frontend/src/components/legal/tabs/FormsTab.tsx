@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { FileText, Loader2, Search } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { getLegalFormPackets } from '@/api/legal-api'
+import DownloadPacketButton from '../DownloadPacketButton'
 import type { LegalForm } from '@/api/legal-api'
 import { useTranslation } from '@/i18n'
 import ExpandableFormCard from '../ExpandableFormCard'
@@ -22,6 +25,12 @@ export default function FormsTab({
 }: FormsTabProps): React.ReactElement {
   const { t } = useTranslation()
 
+  const { data: packetsData } = useQuery({
+    queryKey: ['legal-packets-for-forms'],
+    queryFn: () => getLegalFormPackets({ limit: 50 }),
+  })
+  const packets = packetsData?.packets || []
+
   return (
     <div role="tabpanel" id="tabpanel-forms" aria-labelledby="tab-forms" className="space-y-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
@@ -39,6 +48,19 @@ export default function FormsTab({
           </div>
         </div>
       </div>
+
+      {packets.length > 0 && (
+        <div className="flex flex-wrap gap-2 mb-4">
+          {packets.map((p) => (
+            <DownloadPacketButton
+              key={p.id}
+              packetId={p.id}
+              packetName={p.name}
+              formCount={p.form_count}
+            />
+          ))}
+        </div>
+      )}
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">

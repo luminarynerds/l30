@@ -128,6 +128,8 @@ export interface LegalClinic {
   languages_available: string[]
   topic_name: string | null
   provider_name: string | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export interface LegalClinicSummary {
@@ -143,6 +145,8 @@ export interface LegalClinicSummary {
   capacity: number
   spots_available: number
   topic_name: string | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export interface LegalClinicListResponse {
@@ -1556,6 +1560,16 @@ export async function getLegalFormPacket(packetId: number): Promise<LegalFormPac
   return fetchApi<LegalFormPacket>(`/legal/packets/${packetId}`)
 }
 
+
+/**
+ * Download a form packet as a PDF blob
+ */
+export async function downloadPacketPdf(packetId: number): Promise<Blob> {
+  const resp = await fetch(`/api/v1/legal/packets/${packetId}/pdf`)
+  if (!resp.ok) throw new Error('Failed to download packet PDF')
+  return resp.blob()
+}
+
 // ==================== Reviews / Audit ====================
 
 export interface LegalReviewCycle {
@@ -1592,4 +1606,33 @@ export async function getLegalReviewCycles(params?: {
   if (params?.offset !== undefined) searchParams.set('offset', String(params.offset))
   const query = searchParams.toString()
   return fetchApi<LegalReviewCycleListResponse>(`/legal/reviews/cycles${query ? `?${query}` : ''}`)
+}
+
+
+// ==================== Eligibility Check ====================
+
+export interface EligibilityResult {
+  provider_id: number
+  provider_name: string
+  phone: string | null
+  virtual_services: boolean
+  status: 'likely_eligible' | 'may_be_eligible' | 'over_limit'
+  income_limit: number
+  percentage_of_fpl: number
+}
+
+export interface EligibilityCheckResponse {
+  results: EligibilityResult[]
+  household_size: number
+  income: number
+}
+
+export async function checkEligibility(
+  params: { household_size: number; income: number }
+): Promise<EligibilityCheckResponse> {
+  const searchParams = new URLSearchParams({
+    household_size: params.household_size.toString(),
+    income: params.income.toString(),
+  })
+  return fetchApi(`/legal/eligibility/check?${searchParams}`)
 }

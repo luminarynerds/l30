@@ -145,6 +145,8 @@ class LegalClinic(Base):
     virtual_link = Column(String(500))
     virtual_platform = Column(String(100))  # Zoom, Teams, etc.
     location = Column(Text)  # e.g., "Main Library - Meeting Room A, 123 Main St"
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
 
     # Capacity
     capacity = Column(Integer, default=20)
