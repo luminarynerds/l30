@@ -296,7 +296,7 @@ export default function BlogDetailPage(): React.ReactElement {
 
         {/* TL;DR */}
         {post.tldr && (
-          <aside className="px-5 py-4 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl border-l-4 border-lsc-rose">
+          <aside className="px-5 py-4 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl border-l-2 border-lsc-rose">
             <p className="text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-1">
               Quick version
             </p>
@@ -325,8 +325,8 @@ export default function BlogDetailPage(): React.ReactElement {
 
         {/* Body */}
         <div
-          className="prose prose-lg dark:prose-invert max-w-none
-            prose-headings:font-serif prose-headings:text-lsc-dark dark:prose-headings:text-lsc-cream
+          className="prose prose-lg leading-relaxed dark:prose-invert max-w-none
+            prose-headings:font-serif prose-headings:tracking-tight prose-headings:text-lsc-dark dark:prose-headings:text-lsc-cream
             prose-p:text-lsc-dark/80 dark:prose-p:text-lsc-cream/80
             prose-a:text-lsc-rose hover:prose-a:underline
             prose-blockquote:border-lsc-rose prose-blockquote:text-lsc-dark/70 dark:prose-blockquote:text-lsc-cream/70
