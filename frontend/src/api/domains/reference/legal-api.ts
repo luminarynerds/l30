@@ -1593,3 +1593,32 @@ export async function getLegalReviewCycles(params?: {
   const query = searchParams.toString()
   return fetchApi<LegalReviewCycleListResponse>(`/legal/reviews/cycles${query ? `?${query}` : ''}`)
 }
+
+
+// ==================== Eligibility Check ====================
+
+export interface EligibilityResult {
+  provider_id: number
+  provider_name: string
+  phone: string | null
+  virtual_services: boolean
+  status: 'likely_eligible' | 'may_be_eligible' | 'over_limit'
+  income_limit: number
+  percentage_of_fpl: number
+}
+
+export interface EligibilityCheckResponse {
+  results: EligibilityResult[]
+  household_size: number
+  income: number
+}
+
+export async function checkEligibility(
+  params: { household_size: number; income: number }
+): Promise<EligibilityCheckResponse> {
+  const searchParams = new URLSearchParams({
+    household_size: params.household_size.toString(),
+    income: params.income.toString(),
+  })
+  return fetchApi(`/legal/eligibility/check?${searchParams}`)
+}
