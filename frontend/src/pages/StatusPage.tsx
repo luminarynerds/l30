@@ -164,6 +164,7 @@ export default function StatusPage(): React.ReactElement {
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [uptimeData, setUptimeData] = useState<Record<string, number>>({})
 
   // Fetch real status from API
   const fetchStatus = useCallback(async () => {
@@ -205,6 +206,31 @@ export default function StatusPage(): React.ReactElement {
       })))
 
       setLastUpdated(now)
+
+      // Fetch uptime from health summary (approximation based on recent metrics)
+      try {
+        const uptimeResp = await api.get(`${API_BASE}/system-status/recoveries?hours=720`)
+        const recoveries = uptimeResp.recoveries || []
+        const totalMinutes = 30 * 24 * 60 // 30 days in minutes
+        const downtimeByService: Record<string, number> = {}
+        for (const r of recoveries) {
+          const comp = r.component || 'website'
+          downtimeByService[comp] = (downtimeByService[comp] || 0) + (r.duration_minutes || 0)
+        }
+        const uptimeMap: Record<string, number> = {}
+        for (const def of SERVICE_DEFINITIONS) {
+          const downtime = downtimeByService[def.id] || 0
+          uptimeMap[def.id] = Math.max(0, Math.min(100, ((totalMinutes - downtime) / totalMinutes) * 100))
+        }
+        setUptimeData(uptimeMap)
+      } catch {
+        // Default to 100% if we can't fetch
+        const defaultUptime: Record<string, number> = {}
+        for (const def of SERVICE_DEFINITIONS) {
+          defaultUptime[def.id] = 100
+        }
+        setUptimeData(defaultUptime)
+      }
     } catch {
       // If API call fails, also check basic health endpoint
       try {
@@ -456,13 +482,13 @@ export default function StatusPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Current Status Summary */}
+      {/* Service Uptime */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+            <Activity aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
             <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
-              Current Status
+              30-Day Uptime
             </h2>
           </div>
           <div className="text-right">
@@ -472,42 +498,41 @@ export default function StatusPage(): React.ReactElement {
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Services Operational</p>
           </div>
         </div>
-
-        {/* Status bar */}
-        <div className="mb-4">
-          <div className="flex gap-1" role="img" aria-label={t('aria.status.serviceStatusOverview')}>
-            {services.map((service) => (
-              <div
-                key={service.id}
-                className={`flex-1 h-8 rounded ${
-                  service.status === 'operational' ? 'bg-green-500 dark:bg-green-600' :
-                  service.status === 'degraded' ? 'bg-yellow-500 dark:bg-yellow-600' :
-                  service.status === 'outage' ? 'bg-red-500 dark:bg-red-600' :
-                  'bg-earth-500 dark:bg-earth-600'
-                }`}
-                title={`${service.name}: ${getStatusLabel(service.status)}`}
-              />
-            ))}
-          </div>
+        <div className="space-y-3">
+          {services.map((service) => {
+            const uptime = uptimeData[service.id] ?? 100
+            return (
+              <div key={service.id} className="flex items-center gap-3">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 w-32 truncate">{service.name}</span>
+                <div className="flex-1 h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      uptime >= 99.5 ? 'bg-green-500' : uptime >= 95 ? 'bg-yellow-500' : 'bg-red-500'
+                    }`}
+                    style={{ width: `${uptime}%` }}
+                  />
+                </div>
+                <span className={`text-xs font-mono font-medium w-14 text-right ${
+                  uptime >= 99.5 ? 'text-green-600 dark:text-green-400' : uptime >= 95 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'
+                }`}>
+                  {uptime.toFixed(1)}%
+                </span>
+              </div>
+            )
+          })}
         </div>
-
-        {/* Legend */}
-        <div className="flex flex-wrap gap-4 text-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-green-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Operational</span>
+        <div className="flex flex-wrap gap-4 text-xs mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="flex items-center gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
+            <span className="text-lsc-dark/60 dark:text-lsc-cream/60">99.5%+</span>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-yellow-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Degraded</span>
+          <div className="flex items-center gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500" />
+            <span className="text-lsc-dark/60 dark:text-lsc-cream/60">95-99.5%</span>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-red-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Outage</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-earth-500" />
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Maintenance</span>
+          <div className="flex items-center gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
+            <span className="text-lsc-dark/60 dark:text-lsc-cream/60">&lt;95%</span>
           </div>
         </div>
       </section>
