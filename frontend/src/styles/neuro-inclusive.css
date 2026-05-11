@@ -195,8 +195,8 @@
 .muted-colors {
   --bg-cream: #22202A;
   --text-dark: #E0DCE4;
-  --accent-orange: #B89898;
-  --accent-orange-light: #C8AAAA;
+  --accent-rose: #B89898;
+  --accent-rose-light: #C8AAAA;
   --card-white: #282434;
   --border-light: #353040;
   --text-muted: #908C98;
@@ -212,8 +212,8 @@
 .muted-colors.light {
   --bg-cream: #F8F6F8;
   --text-dark: #3A3540;
-  --accent-orange: #A07070;
-  --accent-orange-light: #B08888;
+  --accent-rose: #A07070;
+  --accent-rose-light: #B08888;
   --card-white: #FFFFFF;
   --border-light: #E8E4EC;
   --text-muted: #807880;
@@ -422,7 +422,7 @@
 
 /* Enhanced focus indicator only (no dimming) */
 .enhanced-focus-indicator-only *:focus-visible {
-  outline: 3px solid var(--accent-orange, #7C6545) !important;
+  outline: 3px solid var(--accent-rose, #7C6545) !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 0 6px rgba(124, 101, 69, 0.25) !important;
 }
@@ -436,8 +436,8 @@
 .quiet-mode {
   --bg-cream: #201E28;
   --text-dark: #D8D4DC;
-  --accent-orange: #A88888;
-  --accent-orange-light: #B89898;
+  --accent-rose: #A88888;
+  --accent-rose-light: #B89898;
   --card-white: #262230;
   --border-light: #322E3A;
   --text-muted: #888490;
@@ -454,8 +454,8 @@
 .quiet-mode.light {
   --bg-cream: #FAF8FA;
   --text-dark: #484050;
-  --accent-orange: #987070;
-  --accent-orange-light: #A88080;
+  --accent-rose: #987070;
+  --accent-rose-light: #A88080;
   --card-white: #FEFEFE;
   --border-light: #ECE8F0;
   --text-muted: #888088;
@@ -508,8 +508,8 @@
 
 /* Quiet mode lite — keeps functional animations, gentler palette */
 .quiet-mode-lite {
-  --accent-orange: #B88888;
-  --accent-orange-light: #C89898;
+  --accent-rose: #B88888;
+  --accent-rose-light: #C89898;
   --text-muted: #948C98;
   --text-muted-light: #847C88;
 }
@@ -826,7 +826,7 @@
    =============================================== */
 
 :root {
-  --focus-ring-color: var(--accent-orange);
+  --focus-ring-color: var(--accent-rose);
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
 }

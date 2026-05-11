@@ -71,7 +71,7 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
             <div className="space-y-2">
               {relationshipOptions.map(opt => (
                 <label key={opt.value} className="flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition-colors"
-                  style={{ borderColor: relationshipType === opt.value ? 'var(--accent-orange)' : undefined }}>
+                  style={{ borderColor: relationshipType === opt.value ? 'var(--accent-rose)' : undefined }}>
                   <input type="radio" value={opt.value} checked={relationshipType === opt.value}
                     onChange={() => setRelationshipType(opt.value)} className="mt-0.5 accent-amber-500" />
                   <div>

@@ -97,12 +97,12 @@ function RecommendationQuiz({ onComplete }: { onComplete: (answers: QuizAnswers)
   const [step, setStep] = useState(0)
   const [interest, setInterest] = useState<QuizInterest | null>(null)
   const [comfort, setComfort] = useState<QuizComfort | null>(null)
-  const optionBtn = 'w-full text-left p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-sm text-lsc-dark dark:text-lsc-cream'
+  const optionBtn = 'w-full text-left p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose-light hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-sm text-lsc-dark dark:text-lsc-cream'
   return (<div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
-    <div className="flex items-center gap-2 mb-1"><HelpCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" /><h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Not sure where to start?</h2></div>
+    <div className="flex items-center gap-2 mb-1"><HelpCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" /><h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Not sure where to start?</h2></div>
     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Answer 3 quick questions and we&apos;ll highlight the best services for you.</p>
-    <div className="flex items-center gap-1.5 mb-4">{[0, 1, 2].map(i => (<div key={i} className={clsx('w-2 h-2 rounded-full transition-colors', i <= step ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700')} />))}<span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{step + 1} of 3</span></div>
-    {step === 0 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">What are you most interested in?</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{[{v:'books' as QuizInterest,l:'Books & Reading',I:BookOpen},{v:'music',l:'Music',I:Music},{v:'research',l:'Research & Reviews',I:ScrollText},{v:'languages',l:'Languages',I:Languages},{v:'news',l:'News & Magazines',I:Newspaper}].map(opt => (<button key={opt.v} type="button" onClick={() => {setInterest(opt.v as QuizInterest);setStep(1)}} className={optionBtn}><span className="flex items-center gap-2"><opt.I className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />{opt.l}</span></button>))}</div></div>)}
+    <div className="flex items-center gap-1.5 mb-4">{[0, 1, 2].map(i => (<div key={i} className={clsx('w-2 h-2 rounded-full transition-colors', i <= step ? 'bg-lsc-rose' : 'bg-lsc-border dark:bg-earth-700')} />))}<span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{step + 1} of 3</span></div>
+    {step === 0 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">What are you most interested in?</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{[{v:'books' as QuizInterest,l:'Books & Reading',I:BookOpen},{v:'music',l:'Music',I:Music},{v:'research',l:'Research & Reviews',I:ScrollText},{v:'languages',l:'Languages',I:Languages},{v:'news',l:'News & Magazines',I:Newspaper}].map(opt => (<button key={opt.v} type="button" onClick={() => {setInterest(opt.v as QuizInterest);setStep(1)}} className={optionBtn}><span className="flex items-center gap-2"><opt.I className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />{opt.l}</span></button>))}</div></div>)}
     {step === 1 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">How comfortable are you with technology?</p><div className="grid grid-cols-1 gap-2">{[{v:'beginner' as QuizComfort,l:'Beginner',d:'I need simple tools'},{v:'comfortable',l:'Comfortable',d:'I use apps regularly'},{v:'advanced',l:'Advanced',d:'I can figure most things out'}].map(opt => (<button key={opt.v} type="button" onClick={() => {setComfort(opt.v as QuizComfort);setStep(2)}} className={optionBtn}><span className="font-medium">{opt.l}</span><span className="text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{opt.d}</span></button>))}</div></div>)}
     {step === 2 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Do you need offline access?</p><div className="grid grid-cols-1 gap-2">{[{v:'yes' as QuizOffline,l:'Yes, I need offline access'},{v:'no',l:'No, online is fine'},{v:'any',l:"Doesn't matter"}].map(opt => (<button key={opt.v} type="button" onClick={() => {if(interest&&comfort){const a:QuizAnswers={interest,comfort,offline:opt.v as QuizOffline};saveQuizAnswers(a);onComplete(a)}}} className={optionBtn}>{opt.l}</button>))}</div></div>)}
   </div>)
@@ -339,7 +339,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                   { id: 'features' as MobileTab, label: 'Features' },
                   { id: 'getting-started' as MobileTab, label: 'Getting Started' },
                 ] as const).map(tab => (
-                  <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} className={clsx('flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold rounded-lg transition-colors', activeTab === tab.id ? 'bg-lsc-orange text-white' : 'bg-lsc-cream/50 dark:bg-lsc-brown/30 text-lsc-dark/70 dark:text-lsc-cream/70')}>
+                  <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} className={clsx('flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold rounded-lg transition-colors', activeTab === tab.id ? 'bg-lsc-rose text-white' : 'bg-lsc-cream/50 dark:bg-lsc-brown/30 text-lsc-dark/70 dark:text-lsc-cream/70')}>
                     {tab.label}
                   </button>
                 ))}
@@ -923,10 +923,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <section aria-labelledby="recs-heading">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h2 id="recs-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Recommended for You</h2>
             </div>
-            <button type="button" onClick={handleRetakeQuiz} className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors">
+            <button type="button" onClick={handleRetakeQuiz} className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors">
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />Retake quiz
             </button>
           </div>
@@ -944,7 +944,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
           { key: 'languages', label: 'Languages' },
           { key: 'news', label: 'News & Magazines' },
         ].map(f => (
-          <button key={f.key} type="button" onClick={() => setActiveFilter(f.key)} className={clsx('px-4 py-2 rounded-full text-sm font-medium transition-colors', activeFilter === f.key ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10')}>
+          <button key={f.key} type="button" onClick={() => setActiveFilter(f.key)} className={clsx('px-4 py-2 rounded-full text-sm font-medium transition-colors', activeFilter === f.key ? 'bg-lsc-rose text-white' : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-rose/10')}>
             {f.label}
           </button>
         ))}
@@ -1005,7 +1005,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* About These Resources - collapsed */}
       <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl">
         <button onClick={() => setExpandedItems(prev => { const next = new Set(prev); if (next.has('__about__')) next.delete('__about__'); else next.add('__about__'); return next })} className="w-full p-4 flex items-center gap-3 text-left" aria-expanded={expandedItems.has('__about__')}>
-          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
           <span className="flex-1 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">About These Resources</span>
           <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{expandedItems.has('__about__') ? <ChevronUp className="w-5 h-5" aria-hidden="true" /> : <ChevronDown className="w-5 h-5" aria-hidden="true" />}</span>
         </button>

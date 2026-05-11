@@ -34,10 +34,10 @@
   --accent-800-rgb: 96 46 46;
   --accent-900-rgb: 72 32 32;
   /* Legacy aliases */
-  --accent-orange: var(--accent-rose);
-  --accent-orange-light: var(--accent-rose-light);
-  --accent-orange-rgb: 139 94 94;
-  --accent-orange-light-rgb: 212 152 152;
+  --accent-rose: var(--accent-rose);
+  --accent-rose-light: var(--accent-rose-light);
+  --accent-rose-rgb: 139 94 94;
+  --accent-rose-light-rgb: 212 152 152;
   --card-white: #252030;
   --border-light: #3A3540;
   --ai-blue: #7BA098;
@@ -133,10 +133,10 @@ h1, h2, h3, h4, h5, h6 {
   --accent-700-rgb: 80 38 38;
   --accent-800-rgb: 62 28 28;
   --accent-900-rgb: 46 18 18;
-  --accent-orange: var(--accent-rose);
-  --accent-orange-light: var(--accent-rose-light);
-  --accent-orange-rgb: 122 64 64;
-  --accent-orange-light-rgb: 139 80 80;
+  --accent-rose: var(--accent-rose);
+  --accent-rose-light: var(--accent-rose-light);
+  --accent-rose-rgb: 122 64 64;
+  --accent-rose-light-rgb: 139 80 80;
   --card-white: #FFFFFF;
   --border-light: #E0DCE4;
   --text-muted: #6E6A76;
@@ -183,10 +183,10 @@ h1, h2, h3, h4, h5, h6 {
   --accent-700-rgb: 118 10 10;
   --accent-800-rgb: 90 0 0;
   --accent-900-rgb: 64 0 0;
-  --accent-orange: var(--accent-rose);
-  --accent-orange-light: var(--accent-rose-light);
-  --accent-orange-rgb: 178 34 34;
-  --accent-orange-light-rgb: 204 51 51;
+  --accent-rose: var(--accent-rose);
+  --accent-rose-light: var(--accent-rose-light);
+  --accent-rose-rgb: 178 34 34;
+  --accent-rose-light-rgb: 204 51 51;
   --card-white: #FFFFFF;
   --border-light: #000000;
   --text-muted: #222222;
@@ -694,9 +694,9 @@ textarea:focus-visible,
     --accent-rose: #FFB4B4;
     --accent-rose-rgb: 255 180 180;
     --accent-rose-light-rgb: 255 200 200;
-    --accent-orange: var(--accent-rose);
-    --accent-orange-rgb: 255 180 180;
-    --accent-orange-light-rgb: 255 200 200;
+    --accent-rose: var(--accent-rose);
+    --accent-rose-rgb: 255 180 180;
+    --accent-rose-light-rgb: 255 200 200;
     --text-muted: #CCCCCC;
   }
 

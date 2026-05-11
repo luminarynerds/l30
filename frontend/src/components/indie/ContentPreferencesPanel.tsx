@@ -74,7 +74,7 @@ export default function ContentPreferencesPanel({ onClose }: ContentPreferencesP
         </h3>
         <button
           onClick={onClose}
-          className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange"
+          className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-rose"
           aria-label="Close preferences"
         >
           Done
@@ -83,7 +83,7 @@ export default function ContentPreferencesPanel({ onClose }: ContentPreferencesP
 
       {isLoading ? (
         <div className="flex justify-center py-6">
-          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : (
         <div className="space-y-1">

@@ -816,7 +816,7 @@ export default function IndieCatalogPage(): React.ReactElement {
               >
                 <Settings className="w-5 h-5" />
                 {(contentPrefs?.hidden_warnings?.length || 0) > 0 && (
-                  <span className="text-xs bg-lsc-orange text-white px-1.5 rounded-full">
+                  <span className="text-xs bg-lsc-rose text-white px-1.5 rounded-full">
                     {contentPrefs?.hidden_warnings?.length}
                   </span>
                 )}

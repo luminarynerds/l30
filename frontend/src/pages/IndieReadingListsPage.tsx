@@ -52,14 +52,14 @@ export default function IndieReadingListsPage() {
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <List className="w-6 h-6 text-lsc-orange" />
+          <List className="w-6 h-6 text-lsc-rose" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             My Reading Lists
           </h1>
         </div>
         <button
           onClick={() => setShowCreate(!showCreate)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
           New List
@@ -74,20 +74,20 @@ export default function IndieReadingListsPage() {
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             maxLength={200}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-transparent text-lsc-dark dark:text-lsc-cream mb-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-transparent text-lsc-dark dark:text-lsc-cream mb-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
           <textarea
             placeholder="Description (optional)"
             value={newDesc}
             onChange={(e) => setNewDesc(e.target.value)}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-transparent text-lsc-dark dark:text-lsc-cream mb-3 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-transparent text-lsc-dark dark:text-lsc-cream mb-3 focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none"
             rows={2}
           />
           <div className="flex gap-2">
             <button
               onClick={() => createMutation.mutate()}
               disabled={!newName.trim() || createMutation.isPending}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+              className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 transition-colors"
             >
               {createMutation.isPending ? "Creating..." : "Create"}
             </button>
@@ -103,7 +103,7 @@ export default function IndieReadingListsPage() {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : !lists || lists.length === 0 ? (
         <div className="text-center py-12">
@@ -125,7 +125,7 @@ export default function IndieReadingListsPage() {
               <div className="flex-1 min-w-0">
                 <Link
                   to={`/indie/lists/${list.id}`}
-                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange block truncate"
+                  className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose block truncate"
                 >
                   {list.name}
                 </Link>

@@ -30,12 +30,12 @@ export default function AuthorEventsSection({ authorId, authorName }: AuthorEven
     <section>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <Calendar className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
           Upcoming Events
         </h2>
         <Link
           to="/events"
-          className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+          className="flex items-center gap-1 text-sm text-lsc-rose hover:underline"
         >
           All events <ChevronRight className="w-4 h-4" />
         </Link>
