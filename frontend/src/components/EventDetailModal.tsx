@@ -462,7 +462,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm font-medium"
+                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-lsc-dark/60 dark:bg-earth-800/70 text-white dark:text-lsc-cream backdrop-blur-sm font-medium"
                     >
                       <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                       {tag}
@@ -512,7 +512,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-lsc-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream font-medium"
+                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-lsc-dark/60 dark:bg-earth-800/70 text-white dark:text-lsc-cream font-medium"
                       >
                         <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                         {tag}
