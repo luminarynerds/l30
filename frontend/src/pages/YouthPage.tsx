@@ -4,9 +4,11 @@
  */
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Baby, BookOpen, Code2, Cpu, Users, Archive } from 'lucide-react'
+import { ArrowRight, Baby, BookOpen, Code2, Cpu, Users, Archive, Trophy, Clock, UserPlus } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
+import { getActiveReadingPrograms, type ActiveReadingProgram } from '@/api/domains/reading/youth-reading-api'
 
 interface YouthProgram {
   title: string
@@ -43,8 +45,104 @@ function ProgramCard({ program }: { program: YouthProgram }) {
   )
 }
 
+function ReadingProgramBanner({ programs }: { programs: ActiveReadingProgram[] }) {
+  if (programs.length === 0) return null
+
+  return (
+    <section className="mb-10">
+      <div className="flex items-center gap-3 mb-4">
+        <Trophy aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
+        <h2 className="font-serif text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">
+          Active Reading Programs
+        </h2>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        {programs.map((program) => {
+          const today = new Date()
+          const start = new Date(program.start_date)
+          const end = new Date(program.end_date)
+          const totalDays = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / 86_400_000))
+          const elapsed = Math.max(0, Math.ceil((today.getTime() - start.getTime()) / 86_400_000))
+          const remaining = Math.max(0, Math.ceil((end.getTime() - today.getTime()) / 86_400_000))
+          const progress = Math.min(100, Math.round((elapsed / totalDays) * 100))
+
+          return (
+            <div
+              key={program.id}
+              className="rounded-xl border border-lsc-orange/30 bg-gradient-to-br from-lsc-cream to-lsc-white p-5 dark:border-lsc-orange/20 dark:from-earth-800 dark:to-earth-900"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 truncate">
+                    {program.name}
+                  </h3>
+                  {program.description && (
+                    <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+                      {program.description}
+                    </p>
+                  )}
+                </div>
+                {program.age_group && (
+                  <span className="shrink-0 rounded-full bg-lsc-orange/10 px-2.5 py-1 text-xs font-medium text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light">
+                    {program.age_group}
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-4 flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock aria-hidden="true" className="h-4 w-4" />
+                  {remaining} {remaining === 1 ? 'day' : 'days'} left
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <UserPlus aria-hidden="true" className="h-4 w-4" />
+                  {program.enrollment_count} enrolled
+                </span>
+                {program.reading_goal_type && program.reading_goal_value && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <BookOpen aria-hidden="true" className="h-4 w-4" />
+                    Goal: {program.reading_goal_value} {program.reading_goal_type}
+                  </span>
+                )}
+              </div>
+
+              {/* Progress bar */}
+              <div className="mt-3">
+                <div className="flex justify-between text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-1">
+                  <span>{progress}% of program elapsed</span>
+                  <span>{remaining}d remaining</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-earth-200 dark:bg-earth-700">
+                  <div
+                    className="h-2 rounded-full bg-lsc-orange transition-all"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              </div>
+
+              <Link
+                to="/programs"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange-light/80"
+              >
+                Sign up
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 export default function YouthPage(): React.ReactElement {
   const { t } = useTranslation()
+
+  const { data: activePrograms } = useQuery({
+    queryKey: ['youth', 'active-reading-programs'],
+    queryFn: getActiveReadingPrograms,
+    staleTime: 5 * 60 * 1000,
+  })
 
   const kidsPrograms: YouthProgram[] = useMemo(() => [
     {
@@ -93,6 +191,10 @@ export default function YouthPage(): React.ReactElement {
       subtitle={t('youth.exploreYouthFocusedProgramsDesigned')}
       icon={Baby}
     >
+      {activePrograms && activePrograms.length > 0 && (
+        <ReadingProgramBanner programs={activePrograms} />
+      )}
+
       <section className="mb-12">
         <div className="flex items-center gap-3 mb-2">
           <Baby aria-hidden="true" className="h-6 w-6 text-lsc-orange" />
