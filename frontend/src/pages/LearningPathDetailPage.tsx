@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
 import LearningPathRoadmap, { type PathStep } from "../components/learning-paths/LearningPathRoadmap";
 import { useAuth } from "../contexts/AuthContext";
-import { getLearningPath, enrollInLearningPath, type LearningPathDetail as LearningPathDetailType } from "../api/learning-paths-api";
+import { getLearningPath, enrollInLearningPath, getWaitlistStatus, joinWaitlist, type LearningPathDetail as LearningPathDetailType } from "../api/learning-paths-api";
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { Button } from '@/components/ui/Button'
 import { ErrorAlert } from '@/components/ui/ErrorAlert'
@@ -22,6 +22,8 @@ export default function LearningPathDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(false);
+  const [waitlistJoined, setWaitlistJoined] = useState(false);
+  const [waitlistCount, setWaitlistCount] = useState(0);
 
   const fetchPath = async () => {
     if (!id) return;
@@ -30,6 +32,16 @@ export default function LearningPathDetailPage() {
       setError(null);
       const data = await getLearningPath(Number(id));
       setPath(data);
+
+      if (data.status !== 'published') {
+        try {
+          const wl = await getWaitlistStatus(Number(id));
+          setWaitlistJoined(wl.joined);
+          setWaitlistCount(wl.waitlist_count);
+        } catch {
+          // Waitlist fetch is non-critical
+        }
+      }
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       setError(friendlyErrorMessage(err));
@@ -48,7 +60,6 @@ export default function LearningPathDetailPage() {
     try {
       setEnrolling(true);
       await enrollInLearningPath(Number(id));
-      // Refresh path data
       const data = await getLearningPath(Number(id));
       setPath(data);
     } catch (err: unknown) {
@@ -56,6 +67,18 @@ export default function LearningPathDetailPage() {
       toast.error(friendlyErrorMessage(err));
     } finally {
       setEnrolling(false);
+    }
+  };
+
+  const handleJoinWaitlist = async () => {
+    if (!id) return;
+    try {
+      const result = await joinWaitlist(Number(id));
+      setWaitlistJoined(result.joined);
+      setWaitlistCount(result.waitlist_count);
+      toast.success("You'll be notified when this path launches!");
+    } catch (err: unknown) {
+      toast.error(friendlyErrorMessage(err));
     }
   };
 
@@ -135,8 +158,12 @@ export default function LearningPathDetailPage() {
         courses={path.courses as unknown as React.ComponentProps<typeof LearningPathDetail>['courses']}
         is_enrolled={path.is_enrolled}
         enrollment_progress={path.enrollment_progress}
+        status={path.status}
         isAuthenticated={isAuthenticated}
         onEnroll={handleEnroll}
+        onJoinWaitlist={handleJoinWaitlist}
+        waitlistJoined={waitlistJoined}
+        waitlistCount={waitlistCount}
       />
 
       {roadmapSteps.length > 0 && (

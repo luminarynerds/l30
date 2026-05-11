@@ -16,6 +16,7 @@ interface LearningPath {
   total_courses?: number;
   progress?: number;
   is_enrolled?: boolean;
+  status?: "draft" | "published" | "archived";
 }
 
 interface LearningPathListProps {
