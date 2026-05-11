@@ -40,27 +40,27 @@ const MetricCard: React.FC<{
   value: string | number
   unit?: string
   trend?: number
-  color?: 'green' | 'blue' | 'orange' | 'red'
-}> = ({ icon, label, value, unit = '', trend, color = 'blue' }) => {
+  color?: 'success' | 'accent' | 'warning' | 'danger'
+}> = ({ icon, label, value, unit = '', trend, color = 'accent' }) => {
   const bgColor = {
-    green: 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700',
-    orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800',
-    red: 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800',
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800',
+    accent: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800',
+    danger: 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800',
   }[color]
 
   const textColor = {
-    green: 'text-status-success-900 dark:text-status-success-200',
-    blue: 'text-earth-900 dark:text-lsc-rose-light/80',
-    orange: 'text-status-warning-900 dark:text-status-warning-200',
-    red: 'text-status-danger-900 dark:text-status-danger-200',
+    success: 'text-status-success-900 dark:text-status-success-200',
+    accent: 'text-earth-900 dark:text-lsc-rose-light/80',
+    warning: 'text-status-warning-900 dark:text-status-warning-200',
+    danger: 'text-status-danger-900 dark:text-status-danger-200',
   }[color]
 
   const iconColor = {
-    green: 'text-status-success-600',
-    blue: 'text-lsc-rose dark:text-lsc-rose-light',
-    orange: 'text-status-warning-600',
-    red: 'text-status-danger-600',
+    success: 'text-status-success-600',
+    accent: 'text-lsc-rose dark:text-lsc-rose-light',
+    warning: 'text-status-warning-600',
+    danger: 'text-status-danger-600',
   }[color]
 
   return (

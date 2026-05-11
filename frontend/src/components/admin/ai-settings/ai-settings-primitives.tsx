@@ -84,10 +84,10 @@ export function DangerButton({ children, onClick, disabled }: { children: React.
 export function AIStatCard({ value, label, color }: { value: string | number; label: string; color: string }) {
   const colorClasses: Record<string, string> = {
     default: "bg-lsc-cream dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream",
-    green: "bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300",
-    red: "bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300",
-    blue: "bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light",
-    orange: "bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300",
+    success: "bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300",
+    danger: "bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300",
+    accent: "bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light",
+    warning: "bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300",
   };
   return (
     <div className={`rounded-xl p-4 text-center ${colorClasses[color] || colorClasses.default}`}>
