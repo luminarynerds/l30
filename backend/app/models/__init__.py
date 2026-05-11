@@ -1462,10 +1462,12 @@ from .session import ModuleSession, SessionRSVP  # noqa: F401
 from .blog import BlogPost, BlogPostStatus, BlogPostTag, BlogPostVersion, BlogPostView, BlogTag
 
 from .indie_bookmark import IndieBookmark  # noqa: F401
+from .indie_reading_list import IndieReadingList, IndieReadingListItem  # noqa: F401
 
 from .indie_author import IndieAuthor  # noqa: F401
 
 from .indie_ebook_borrow import IndieEbook, IndieEbookBorrow, IndieEbookWaitlist, BorrowStatus  # noqa: F401
+from .indie_reading_progress import IndieReadingProgress  # noqa: F401
 from .royalty_transaction import RoyaltyTransaction, RoyaltyTransactionStatus  # noqa: F401
 
 from .support_agent import DocChunk, AgentSupportTicket, AgentSupportTicketReply  # noqa: F401
@@ -1479,3 +1481,5 @@ from .report_audit import ReportGenerationLog  # noqa: F401
 
 from .report_schedule import UnifiedReportSchedule  # noqa: F401
 from .learning_path_waitlist import LearningPathWaitlist  # noqa: F401
+
+from .indie_content_preference import IndieContentPreference  # noqa: F401

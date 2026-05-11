@@ -36,12 +36,10 @@ import { useAuth } from '@/contexts/AuthContext'
 import {
   getPublicBookDetail,
   getPublicBookReviews,
-  getPublicBookRecommendations,
   getBookEmbedUrl,
   generateSlug,
   getUserBorrowForEbook,
   submitReview,
-  type BookCard,
   type PublicReview,
 } from '@/api/indie-catalog-api'
 import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
@@ -55,12 +53,16 @@ import {
   getFollowStatus,
   getMyReadingLists,
   addToReadingList,
+  getReadingProgress,
 } from '@/api/indie-engagement-api'
 import { useTranslation} from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { clean } from '@/lib/utils'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
+import ReadersAlsoEnjoyed from '@/components/indie/ReadersAlsoEnjoyed'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { getContentPreferences } from '@/api/indie-engagement-api'
+import ContentWarningBadges from '@/components/indie/ContentWarningBadges'
 
 import { getRatingInfo } from '@/utils/content-ratings'
 import { useBranding } from '@/contexts/BrandingContext'
@@ -285,6 +287,12 @@ export default function IndieBookDetailPage(): React.ReactElement {
     queryFn: () => getFavoriteCount(book!.id),
     enabled: !!book,
   })
+  const { data: contentPrefs } = useQuery({
+    queryKey: ['indie-content-prefs'],
+    queryFn: getContentPreferences,
+    enabled: !!user,
+  })
+
   const { data: followStatus } = useQuery({
     queryKey: ['follow-status', book?.author_id],
     queryFn: () => getFollowStatus(book!.author_id),
@@ -296,6 +304,13 @@ export default function IndieBookDetailPage(): React.ReactElement {
     enabled: !!user && showListDropdown,
   })
 
+
+  const { data: readingProgress } = useQuery({
+    queryKey: ['indie-reading-progress', book?.id],
+    queryFn: () => getReadingProgress(book!.id),
+    enabled: !!book && !!user,
+    staleTime: 60_000,
+  })
   const favMutation = useMutation({
     mutationFn: () =>
       favStatus?.favorited ? unfavoriteEbook(book!.id) : favoriteEbook(book!.id),
@@ -320,12 +335,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
       setShowListDropdown(false)
     },
     onError: (err: Error) => toast.error(friendlyErrorMessage(err)),
-  })
-
-  const { data: recommendations } = useQuery({
-    queryKey: ['indie-book-recommendations', slug],
-    queryFn: () => getPublicBookRecommendations(slug!),
-    enabled: !!slug,
   })
 
 
@@ -433,7 +442,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
             </div>
 
             {/* Action Panel */}
-            <EbookActionPanel book={book} />
+            <EbookActionPanel book={book} readingPercent={readingProgress?.percent} />
 
             {/* Share & Embed */}
             <div className="flex gap-2">
@@ -569,9 +578,11 @@ export default function IndieBookDetailPage(): React.ReactElement {
                   <AlertCircle className="w-5 h-5" aria-hidden="true" />
                   <span className="font-medium">Content Warnings</span>
                 </div>
-                <p className="text-sm text-amber-700/80 dark:text-amber-400/80">
-                  {book.content_warnings.join(', ')}
-                </p>
+                <ContentWarningBadges
+                  warnings={book.content_warnings}
+                  flaggedWarnings={contentPrefs?.flagged_warnings || []}
+                  hiddenWarnings={contentPrefs?.hidden_warnings || []}
+                />
               </div>
             )}
 
@@ -721,20 +732,8 @@ export default function IndieBookDetailPage(): React.ReactElement {
             </p>
           )}
         </section>
-
-        {/* Recommendations */}
-        {recommendations && recommendations.length > 0 && (
-          <section>
-            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-              You Might Also Like
-            </h2>
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {recommendations.map((rec) => (
-                <RecommendationCard key={rec.id} book={rec} />
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Readers Also Enjoyed */}
+        {book && <ReadersAlsoEnjoyed ebookId={book.id} />}
 
         {/* Embed Modal */}
         {showEmbedModal && book && (
