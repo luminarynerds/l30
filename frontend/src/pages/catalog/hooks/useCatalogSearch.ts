@@ -87,6 +87,7 @@ export function useCatalogSearch() {
     const urlType = initialParams.current.get('type') || initialParams.current.get('item_type')
     const urlStatus = initialParams.current.get('status')
     return {
+      subject: urlSubject || '',
       ...EMPTY_FILTERS,
       subject: urlSubject || '',
       item_type: urlType || '',
@@ -156,6 +157,7 @@ export function useCatalogSearch() {
           year_max: typeof prefs.filters.year_max === 'string' ? prefs.filters.year_max : '',
           location: typeof prefs.filters.location === 'string' ? prefs.filters.location.slice(0, 50) : '',
           character: typeof prefs.filters.character === 'string' ? prefs.filters.character.slice(0, 100) : '',
+          subject: typeof prefs.filters.subject === 'string' ? prefs.filters.subject : '',
           publisher: typeof prefs.filters.publisher === 'string' ? prefs.filters.publisher.slice(0, 100) : '',
           reading_time: typeof prefs.filters.reading_time === 'string' ? prefs.filters.reading_time : '',
           subject: typeof prefs.filters.subject === 'string' ? prefs.filters.subject : '',
@@ -208,6 +210,7 @@ export function useCatalogSearch() {
     if (subjectFilter) params.set('subject', subjectFilter)
     else if (searchQuery) params.set('q', searchQuery)
     if (debouncedFilters.item_type) params.set('type', debouncedFilters.item_type)
+    if (filters.subject) params.set('subject', filters.subject)
     if (debouncedFilters.status && debouncedFilters.status !== 'all') params.set('status', debouncedFilters.status)
     if (debouncedFilters.year_min) params.set('year_min', debouncedFilters.year_min)
     if (debouncedFilters.year_max) params.set('year_max', debouncedFilters.year_max)
@@ -264,13 +267,13 @@ export function useCatalogSearch() {
 
       const response = await unifiedSearch(clean({
         query: subjectFilter || activeQuery || '*',
-        subject: subjectFilter || undefined,
         formats,
+        subject: subjectFilter || filters.subject || undefined,
         sources,
         available_only: availableOnly,
         year_min: yearMin && !isNaN(yearMin) ? yearMin : undefined,
         year_max: yearMax && !isNaN(yearMax) ? yearMax : undefined,
-        subject: filters.subject || undefined,
+        subject: subjectFilter || filters.subject || undefined,
         limit,
         offset,
         sort_by: sortBy,
