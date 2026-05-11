@@ -55,10 +55,10 @@ function StatCard({
 function StatusBadge({ status }: { status: string }) {
   const base = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium'
   const colors: Record<string, string> = {
-    scheduled: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    scheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
     completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     no_show: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
     confirmed: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
     rescheduled: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
@@ -102,12 +102,12 @@ export default function ParentOnboardingDashboardPage() {
   if (error || !dashboard) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
-          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-          <p className="text-red-700 dark:text-red-300">{t('Failed to load dashboard data')}</p>
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" />
+          <p className="text-status-danger-700 dark:text-status-danger-300">{t('Failed to load dashboard data')}</p>
           <button
             onClick={() => refetch()}
-            className="mt-3 px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm hover:bg-red-200 dark:hover:bg-red-900/50"
+            className="mt-3 px-4 py-2 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-lg text-sm hover:bg-status-danger-200 dark:hover:bg-status-danger-900/50"
           >
             {t('Retry')}
           </button>
@@ -156,8 +156,8 @@ export default function ParentOnboardingDashboardPage() {
         <StatCard
           label={t('Overdue Check-ins')}
           value={dashboard.overdue_check_ins}
-          icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
-          {...(dashboard.overdue_check_ins > 0 && { color: 'text-red-600 dark:text-red-400' })}
+          icon={<AlertTriangle className="w-5 h-5 text-status-danger-500" />}
+          {...(dashboard.overdue_check_ins > 0 && { color: 'text-status-danger-600 dark:text-status-danger-400' })}
         />
         <StatCard
           label={t('Active Childcare')}
@@ -227,7 +227,7 @@ export default function ParentOnboardingDashboardPage() {
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               {t('Overdue Check-ins')}
             </h2>
-            <Clock className="w-5 h-5 text-red-400" />
+            <Clock className="w-5 h-5 text-status-danger-400" />
           </div>
           {dashboard.overdue_assignments.length === 0 ? (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
@@ -238,19 +238,19 @@ export default function ParentOnboardingDashboardPage() {
               {dashboard.overdue_assignments.map((assignment: CareCoordinatorAssignment) => (
                 <div
                   key={assignment.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20"
+                  className="flex items-center justify-between p-3 rounded-lg bg-status-danger-50 dark:bg-status-danger-900/10 border border-status-danger-100 dark:border-status-danger-900/20"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={assignment.patron_name ?? `Patron #${assignment.patron_id}`}>
                       {assignment.patron_name ?? `Patron #${assignment.patron_id}`}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-xs text-red-600 dark:text-red-400">
+                      <span className="text-xs text-status-danger-600 dark:text-status-danger-400">
                         {t('Due')}: {assignment.next_check_in_due ? formatDate(assignment.next_check_in_due) : t('N/A')}
                       </span>
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                         assignment.risk_level === 'high'
-                          ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                          ? 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
                           : assignment.risk_level === 'medium'
                           ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
                           : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
@@ -259,7 +259,7 @@ export default function ParentOnboardingDashboardPage() {
                       </span>
                     </div>
                   </div>
-                  <Heart className="w-4 h-4 text-red-400" />
+                  <Heart className="w-4 h-4 text-status-danger-400" />
                 </div>
               ))}
             </div>

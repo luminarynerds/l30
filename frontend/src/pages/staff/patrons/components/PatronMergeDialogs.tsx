@@ -41,7 +41,7 @@ interface PatronMergeDialogsProps {
 function MatchBadge({ type, score }: { type: string; score: number }) {
   const color =
     score >= 90
-      ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+      ? "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300"
       : score >= 70
         ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
         : "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light"

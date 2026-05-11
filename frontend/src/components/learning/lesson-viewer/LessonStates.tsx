@@ -76,7 +76,7 @@ export function ErrorState({ message }: { message: string }) {
   return (
     <div className={SHELL}>
       <div className="max-w-4xl mx-auto">
-        <div className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl mb-4">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 px-4 py-3 rounded-xl mb-4">
           {message}
         </div>
         <Link

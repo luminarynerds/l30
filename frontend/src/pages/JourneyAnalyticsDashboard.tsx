@@ -236,7 +236,7 @@ const DropOffAnalysis: React.FC<{
     <div className="space-y-4">
       <div className="flex justify-between items-center mb-4">
         <h3 className="font-serif text-lg font-semibold">Drop-off Points</h3>
-        <div className="text-2xl font-bold text-red-600">
+        <div className="text-2xl font-bold text-status-danger-600">
           {abandonment_rate.toFixed(1)}%
         </div>
       </div>
@@ -246,10 +246,10 @@ const DropOffAnalysis: React.FC<{
           .sort((a, b) => b.dropoff_count - a.dropoff_count)
           .slice(0, 5)
           .map((point, idx) => (
-            <div key={idx} className="border-l-4 border-red-500 pl-3 py-2">
+            <div key={idx} className="border-l-4 border-status-danger-500 pl-3 py-2">
               <div className="flex justify-between mb-1">
                 <span className="font-medium text-sm">{point.stage}</span>
-                <span className="text-red-600 font-semibold">
+                <span className="text-status-danger-600 font-semibold">
                   {point.dropoff_count} users
                 </span>
               </div>
@@ -289,9 +289,9 @@ const AlertsPanel: React.FC<{ alerts: RegressionAlert[] }> = ({ alerts }) => {
           key={alert.alert_id}
           className={cn(
             alert.severity === 'high'
-              ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+              ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800'
               : alert.severity === 'medium'
-                ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800'
+                ? 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800'
                 : 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700'
           )}
         >
@@ -299,9 +299,9 @@ const AlertsPanel: React.FC<{ alerts: RegressionAlert[] }> = ({ alerts }) => {
             className={cn(
               'h-4 w-4',
               alert.severity === 'high'
-                ? 'text-red-600'
+                ? 'text-status-danger-600'
                 : alert.severity === 'medium'
-                  ? 'text-yellow-600'
+                  ? 'text-status-warning-600'
                   : 'text-lsc-rose dark:text-lsc-rose-light'
             )}
           />
@@ -401,7 +401,7 @@ const SegmentMetricsView: React.FC<{
                 </div>
                 <div>
                   <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Error Rate</div>
-                  <div className="text-2xl font-bold text-red-600">
+                  <div className="text-2xl font-bold text-status-danger-600">
                     {accessibilitySegments[0]!.error_rate.toFixed(1)}%
                   </div>
                 </div>
@@ -534,7 +534,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
 
         {/* Alerts */}
         {dashboardData?.alerts && dashboardData.alerts.length > 0 && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4">
             <AlertsPanel alerts={dashboardData.alerts} />
           </div>
         )}

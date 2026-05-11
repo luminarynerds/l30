@@ -133,7 +133,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               ref={errorRef}
               id="reset-password-error"
               tabIndex={-1}
-              className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg text-red-800 dark:text-red-200 text-sm"
+              className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-500 rounded-lg text-status-danger-800 dark:text-status-danger-200 text-sm"
               role="alert"
             >
               {error}

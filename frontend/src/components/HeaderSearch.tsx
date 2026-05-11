@@ -527,7 +527,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                         onClick={toggleVoice}
                         className={clsx(
                           'absolute right-3 top-1/2 -translate-y-1/2 p-1 transition-colors',
-                          isListening ? 'text-red-400 motion-safe:animate-pulse' : 'text-[#999] hover:text-[#F5F5F0]'
+                          isListening ? 'text-status-danger-400 motion-safe:animate-pulse' : 'text-[#999] hover:text-[#F5F5F0]'
                         )}
                         aria-label={isListening ? 'Stop listening' : 'Voice search'}
                       >

@@ -179,9 +179,9 @@ export default function ModulesSection({
                         type="button"
                         onClick={() => onDeleteModule(actualIndex, module.title || `Module ${mIndex + 1}`)}
                         className="
-                          p-2 rounded-lg text-red-600 dark:text-red-400
-                          hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/20
-                          focus:outline-none focus:ring-2 focus:ring-red-500
+                          p-2 rounded-lg text-status-danger-600 dark:text-status-danger-400
+                          hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/20
+                          focus:outline-none focus:ring-2 focus:ring-status-danger-500
                           min-w-[44px] min-h-[44px] flex items-center justify-center
                         "
                         aria-label={`Delete ${module.title || 'module'}`}
@@ -295,9 +295,9 @@ export default function ModulesSection({
                                   type="button"
                                   onClick={() => onDeleteLesson(actualIndex, actualLessonIndex, lesson.title || 'this lesson')}
                                   className="
-                                    p-2 rounded-lg text-red-600 dark:text-red-400
-                                    hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/20
-                                    focus:outline-none focus:ring-2 focus:ring-red-500
+                                    p-2 rounded-lg text-status-danger-600 dark:text-status-danger-400
+                                    hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/20
+                                    focus:outline-none focus:ring-2 focus:ring-status-danger-500
                                     min-w-[44px] min-h-[44px] flex items-center justify-center
                                   "
                                   aria-label={`Delete lesson: ${lesson.title}`}

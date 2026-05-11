@@ -11,7 +11,7 @@ function StatusBadge({ patron }: { patron: Patron }): React.ReactElement | null 
   const status = patron.patron_status ?? (patron.is_active ? "active" : "blocked")
   const config: Record<string, { label: string; className: string }> = {
     active: { label: "Active", className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" },
-    blocked: { label: "Blocked", className: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" },
+    blocked: { label: "Blocked", className: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400" },
     suspended: { label: "Suspended", className: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400" },
     deceased: { label: "Deceased", className: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" },
   }

@@ -138,7 +138,7 @@ export default function PrerequisitesSection({
                 type="button"
                 onClick={onClearAll}
                 className="
-                  text-sm text-red-600 dark:text-red-400
+                  text-sm text-status-danger-600 dark:text-status-danger-400
                   hover:underline focus:outline-none focus:underline
                   min-h-[44px] px-2
                 "

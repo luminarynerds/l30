@@ -157,7 +157,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <h3 className="font-serif font-bold text-lg mb-3 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-orange-600" />
+              <Clock className="w-5 h-5 text-status-warning-600" />
               Claims Timeline
             </h3>
             <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 list-disc list-inside">
@@ -209,7 +209,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                       SUBMITTED
                     </span>
                   ) : (
-                    <span className="px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 rounded-full text-xs font-bold">
+                    <span className="px-3 py-1 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 rounded-full text-xs font-bold">
                       PENDING
                     </span>
                   )}
@@ -263,7 +263,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     <span className="text-sm">Photos</span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
-                    <AlertCircle className="w-4 h-4 text-yellow-600" />
+                    <AlertCircle className="w-4 h-4 text-status-warning-600" />
                     <span className="text-sm">Inventory List</span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
@@ -271,11 +271,11 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     <span className="text-sm">Estimates</span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
-                    <AlertCircle className="w-4 h-4 text-yellow-600" />
+                    <AlertCircle className="w-4 h-4 text-status-warning-600" />
                     <span className="text-sm">Receipts</span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
-                    <AlertCircle className="w-4 h-4 text-yellow-600" />
+                    <AlertCircle className="w-4 h-4 text-status-warning-600" />
                     <span className="text-sm">Assessment</span>
                   </div>
                 </div>

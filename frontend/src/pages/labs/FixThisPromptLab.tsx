@@ -154,11 +154,11 @@ export default function FixThisPromptLab() {
             {/* Bad Prompt */}
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-2">
-                <ThumbsDown aria-hidden="true" className="w-4 h-4 text-red-500" />
-                <span className="text-sm font-medium text-red-600 dark:text-red-400">Vague Prompt:</span>
+                <ThumbsDown aria-hidden="true" className="w-4 h-4 text-status-danger-500" />
+                <span className="text-sm font-medium text-status-danger-600 dark:text-status-danger-400">Vague Prompt:</span>
               </div>
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3">
-                <p className="font-mono text-sm text-red-800 dark:text-red-200">"{round.badPrompt}"</p>
+              <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-3">
+                <p className="font-mono text-sm text-status-danger-800 dark:text-status-danger-200">"{round.badPrompt}"</p>
               </div>
             </div>
 
@@ -186,7 +186,7 @@ export default function FixThisPromptLab() {
                       revealed
                         ? option.isGood
                           ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
-                          : 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
+                          : 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/20'
                         : selected === i
                           ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20'
                           : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border'
@@ -196,7 +196,7 @@ export default function FixThisPromptLab() {
                     {revealed && (
                       <p className={clsx(
                         'mt-2 text-sm',
-                        option.isGood ? 'text-green-700 dark:text-green-300' : 'text-red-600 dark:text-red-400'
+                        option.isGood ? 'text-green-700 dark:text-green-300' : 'text-status-danger-600 dark:text-status-danger-400'
                       )}>
                         {option.isGood ? 'Correct: ' : 'Incorrect: '}{option.explanation}
                       </p>

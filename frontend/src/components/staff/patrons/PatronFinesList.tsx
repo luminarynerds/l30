@@ -21,11 +21,11 @@ function fineStatusBadgeClass(status: string): string {
     case 'paid':
       return 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-200'
     case 'partial':
-      return 'bg-yellow-100 dark:bg-yellow-950 text-yellow-800 dark:text-yellow-200'
+      return 'bg-status-warning-100 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-200'
     case 'waived':
       return 'bg-earth-100 dark:bg-earth-900 text-earth-800 dark:text-lsc-rose-light/80'
     case 'unpaid':
-      return 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-200'
+      return 'bg-status-danger-100 dark:bg-status-danger-900 text-status-danger-800 dark:text-status-danger-200'
     default:
       return 'bg-earth-100 dark:bg-earth-950 text-earth-800 dark:text-earth-200'
   }
@@ -85,11 +85,11 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
 
   if (error) {
     return (
-      <div className="p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-xl flex gap-3">
-        <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+      <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex gap-3">
+        <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm font-medium text-red-900 dark:text-red-100">Error loading fines</p>
-          <p className="text-xs text-red-800 dark:text-red-200">{error}</p>
+          <p className="text-sm font-medium text-status-danger-900 dark:text-status-danger-100">Error loading fines</p>
+          <p className="text-xs text-status-danger-800 dark:text-status-danger-200">{error}</p>
         </div>
       </div>
     )

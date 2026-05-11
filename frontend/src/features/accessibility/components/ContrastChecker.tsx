@@ -62,8 +62,8 @@ function getLevelDisplay(level: WCAGLevel) {
     case 'fail':
       return {
         icon: X,
-        color: 'text-red-600 dark:text-red-400',
-        bg: 'bg-red-100 dark:bg-red-900/30',
+        color: 'text-status-danger-600 dark:text-status-danger-400',
+        bg: 'bg-status-danger-100 dark:bg-status-danger-900/30',
         label: 'Fails',
       };
   }

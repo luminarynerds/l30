@@ -49,11 +49,11 @@ interface BoardMember {
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    pending_approval: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    pending_approval: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     inactive: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70',
     on_leave: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-    suspended: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    suspended: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     completed: 'bg-earth-100 text-earth-700 dark:bg-earth-800/30 dark:text-earth-300',
   }
   const labels: Record<string, string> = {
@@ -159,7 +159,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
         )}
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg">
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 text-status-danger-700 dark:text-status-danger-400 px-4 py-3 rounded-lg">
             {error}
           </div>
         )}

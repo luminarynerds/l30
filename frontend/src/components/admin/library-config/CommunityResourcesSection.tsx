@@ -197,7 +197,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                                 ))}
                               </div>
                               <button onClick={() => deleteMutation.mutate(resource.id)}
-                                className="p-1 text-red-500 hover:text-red-700" aria-label={`Delete ${resource.name}`}>
+                                className="p-1 text-status-danger-500 hover:text-status-danger-700" aria-label={`Delete ${resource.name}`}>
                                 <Trash2 className="w-4 h-4" />
                               </button>
                             </div>

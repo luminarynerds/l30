@@ -133,7 +133,7 @@ async function toggleUpvote(
 
 const STATUS_META: Record<string, { label: string; color: string; icon: typeof Radio }> = {
   upcoming: { label: 'Upcoming', color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300', icon: Calendar },
-  live: { label: 'Live Now', color: 'bg-red-500/10 text-red-600 dark:text-red-400', icon: Radio },
+  live: { label: 'Live Now', color: 'bg-status-danger-500/10 text-status-danger-600 dark:text-status-danger-400', icon: Radio },
   grace_period: { label: 'Grace Period', color: 'bg-amber-500/10 text-amber-700 dark:text-amber-300', icon: Clock },
   archived: { label: 'Archived', color: 'bg-earth-200/60 text-lsc-dark/70 dark:bg-earth-700/60 dark:text-lsc-cream/60', icon: Archive },
 }
@@ -229,10 +229,10 @@ function LiveIndicator() {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className="relative flex h-2.5 w-2.5">
-        <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600" />
+        <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-status-danger-500 opacity-75" />
+        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-status-danger-600" />
       </span>
-      <span className="text-xs font-semibold text-red-600 dark:text-red-400 uppercase tracking-wide">
+      <span className="text-xs font-semibold text-status-danger-600 dark:text-status-danger-400 uppercase tracking-wide">
         Live
       </span>
     </span>
@@ -436,7 +436,7 @@ function QuestionForm({
           className={clsx(
             'text-xs tabular-nums',
             charCount > maxLength * 0.9
-              ? 'text-red-500'
+              ? 'text-status-danger-500'
               : 'text-lsc-dark/70 dark:text-lsc-cream/60',
           )}
         >
@@ -649,7 +649,7 @@ export default function AmaDetailPage(): React.ReactElement {
   if (isError || !session) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4 px-4 text-center">
-        <AlertCircle className="w-12 h-12 text-red-500/70" />
+        <AlertCircle className="w-12 h-12 text-status-danger-500/70" />
         <h1 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           AMA Session Not Found
         </h1>

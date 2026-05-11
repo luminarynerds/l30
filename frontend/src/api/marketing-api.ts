@@ -707,11 +707,11 @@ export function getStatusColor(status: SubscriptionStatus): string {
     case 'active':
       return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
     case 'pending':
-      return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
+      return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     case 'unsubscribed':
       return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
     case 'bounced':
-      return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+      return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
     default:
       return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
   }
@@ -743,13 +743,13 @@ export function getCampaignStatusColor(status: MarketingCampaign['status']): str
     case 'scheduled':
       return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
     case 'sending':
-      return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
+      return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     case 'sent':
       return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
     case 'paused':
-      return 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
+      return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     case 'cancelled':
-      return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+      return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
     default:
       return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
   }

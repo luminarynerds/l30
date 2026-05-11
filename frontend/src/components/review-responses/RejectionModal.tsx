@@ -33,7 +33,7 @@ export function RejectionModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <XCircle className="w-5 h-5 text-red-500" />
+            <XCircle className="w-5 h-5 text-status-danger-500" />
             Reject Response{count > 1 ? 's' : ''}
           </h2>
         </div>
@@ -43,7 +43,7 @@ export function RejectionModal({
           </p>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Reason <span className="text-red-500">*</span>
+              Reason <span className="text-status-danger-500">*</span>
             </label>
             <textarea
               value={reason}
@@ -65,7 +65,7 @@ export function RejectionModal({
             <button
               type="submit"
               disabled={!reason.trim() || isSubmitting}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 disabled:opacity-50"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Reject

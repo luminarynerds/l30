@@ -158,7 +158,7 @@ export function OverviewTab({
             const d = item.type === 'library' ? item.data.due_date : item.data.due_at
             return isOverdue(d)
           })
-            ? 'border-red-300 dark:border-red-700 bg-red-50/50 dark:bg-red-900/10'
+            ? 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50/50 dark:bg-status-danger-900/10'
             : dueSoonItems.length > 0
               ? 'border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-900/10'
               : 'border-sage/20 dark:border-earth-700 bg-sage/5 dark:bg-sage/10'
@@ -196,7 +196,7 @@ export function OverviewTab({
                         {title}
                       </p>
                       <p className={`text-xs font-medium ${
-                        overdue ? 'text-red-600 dark:text-red-400' :
+                        overdue ? 'text-status-danger-600 dark:text-status-danger-400' :
                         (dueToday || dueTomorrow) ? 'text-amber-600 dark:text-amber-400' :
                         'text-lsc-dark/70 dark:text-lsc-cream/60'
                       }`}>
@@ -298,7 +298,7 @@ export function OverviewTab({
         {/* -- Fines/Fees Card -- */}
         <div className={`rounded-xl border-2 p-4 ${
           outstandingFines > 0
-            ? 'border-red-300 dark:border-red-700 bg-red-50/50 dark:bg-red-900/10'
+            ? 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50/50 dark:bg-status-danger-900/10'
             : 'border-sage/20 dark:border-earth-700 bg-sage/5 dark:bg-sage/10'
         }`}>
           <div className="flex items-center gap-2 mb-3">
@@ -307,7 +307,7 @@ export function OverviewTab({
           </div>
           {outstandingFines > 0 ? (
             <div>
-              <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+              <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
                 ${outstandingFines.toFixed(2)}
               </p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
@@ -383,7 +383,7 @@ export function OverviewTab({
                       </div>
                     </div>
                     {isOverdue(dueDate) && (
-                      <AlertCircle className="w-5 h-5 text-red-600" />
+                      <AlertCircle className="w-5 h-5 text-status-danger-600" />
                     )}
                   </div>
                 )

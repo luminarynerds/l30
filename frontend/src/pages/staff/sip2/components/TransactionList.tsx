@@ -153,7 +153,7 @@ export function TransactionList({
                           Success
                         </span>
                       ) : (
-                        <span className="flex items-center gap-1 text-red-600 dark:text-red-400">
+                        <span className="flex items-center gap-1 text-status-danger-600 dark:text-status-danger-400">
                           <XCircle className="w-4 h-4" />
                           Failed
                         </span>

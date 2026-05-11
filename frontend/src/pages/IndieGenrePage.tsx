@@ -35,18 +35,18 @@ import { useBranding } from '@/contexts/BrandingContext'
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; description: string; color: string }> = {
   g: { label: 'All Ages', description: 'Content rating: All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
   pg: { label: 'PG', description: 'Content rating: Parental Guidance suggested', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
-  pg13: { label: 'PG-13', description: 'Content rating: Parents strongly cautioned (13+)', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  t: { label: 'Teen', description: 'Content rating: Teen (13+)', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  m: { label: '18+', description: 'Content rating: Mature (18+)', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  r: { label: 'R', description: 'Content rating: Restricted (17+)', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
-  nc17: { label: 'NC-17', description: 'Content rating: Adults only (18+)', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+  pg13: { label: 'PG-13', description: 'Content rating: Parents strongly cautioned (13+)', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
+  t: { label: 'Teen', description: 'Content rating: Teen (13+)', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
+  m: { label: '18+', description: 'Content rating: Mature (18+)', color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },
+  r: { label: 'R', description: 'Content rating: Restricted (17+)', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
+  nc17: { label: 'NC-17', description: 'Content rating: Adults only (18+)', color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },
   e: { label: 'Everyone', description: 'Content rating: Everyone', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
   e10: { label: '10+', description: 'Content rating: Everyone 10+', color: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200' },
   general: { label: 'All Ages', description: 'Content rating: All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  teen: { label: '13+', description: 'Content rating: Teen (13+)', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  mature: { label: '18+', description: 'Content rating: Mature (18+)', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  ao: { label: 'Adults Only', description: 'Content rating: Adults Only', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
-  explicit: { label: 'Explicit', description: 'Content rating: Explicit', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
+  teen: { label: '13+', description: 'Content rating: Teen (13+)', color: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' },
+  mature: { label: '18+', description: 'Content rating: Mature (18+)', color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' },
+  ao: { label: 'Adults Only', description: 'Content rating: Adults Only', color: 'bg-status-danger-200 text-status-danger-800 dark:bg-status-danger-900 dark:text-status-danger-200' },
+  explicit: { label: 'Explicit', description: 'Content rating: Explicit', color: 'bg-status-danger-200 text-status-danger-800 dark:bg-status-danger-900 dark:text-status-danger-200' },
   clean: { label: 'Clean', description: 'Content rating: Clean', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
   unrated: { label: 'Unrated', description: 'Content rating: Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
   not_rated: { label: 'Not Rated', description: 'Content rating: Not Rated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
@@ -110,7 +110,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
 
           <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             <span className="flex items-center gap-1">
-              <Star aria-hidden="true" className={clsx('w-3 h-3', book.average_rating ? 'text-yellow-500 fill-yellow-500' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
+              <Star aria-hidden="true" className={clsx('w-3 h-3', book.average_rating ? 'text-status-warning-500 fill-yellow-500' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
               {book.average_rating
                 ? <>{book.average_rating.toFixed(1)} ({book.rating_count})</>
                 : <span className="text-lsc-dark/70 dark:text-lsc-cream/50">No ratings yet</span>
@@ -175,7 +175,7 @@ export default function IndieGenrePage(): React.ReactElement {
   if (error || !data) {
     return (
       <div className="text-center py-16">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Genre Not Found
         </h1>
@@ -226,7 +226,7 @@ export default function IndieGenrePage(): React.ReactElement {
               className="p-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800"
               title="RSS Feed"
             >
-              <Rss className="w-5 h-5 text-orange-500" />
+              <Rss className="w-5 h-5 text-status-warning-500" />
             </a>
           </div>
 

@@ -77,7 +77,7 @@ function ReviewCard({ audiobook, onAction }: {
 
   const fileSizeMB = (audiobook.file_size_bytes / 1024 / 1024).toFixed(2)
   const qualityBadge = audiobook.ai_quality_score > 0.8 ? 'High' : audiobook.ai_quality_score > 0.6 ? 'Good' : 'Low'
-  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : audiobook.ai_quality_score > 0.6 ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light/80' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
+  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : audiobook.ai_quality_score > 0.6 ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light/80' : 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-200'
 
   return (
     <Card className="mb-4">
@@ -193,8 +193,8 @@ function ReviewCard({ audiobook, onAction }: {
               </div>
 
               {/* Revision Section */}
-              <div className="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                <h4 className="font-medium text-yellow-800 dark:text-yellow-200 text-sm mb-2 flex items-center gap-2">
+              <div className="bg-status-warning-50 dark:bg-status-warning-900/20 p-3 rounded-lg border border-status-warning-200 dark:border-status-warning-800">
+                <h4 className="font-medium text-status-warning-800 dark:text-status-warning-200 text-sm mb-2 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4" />
                   Request Revision
                 </h4>
@@ -202,12 +202,12 @@ function ReviewCard({ audiobook, onAction }: {
                   value={revisionNotes}
                   onChange={(e) => setRevisionNotes(e.target.value)}
                   placeholder={t('staffAudiobookReview.whatNeedsToBeRevised')}
-                  className="w-full text-sm p-2 border border-yellow-200 dark:border-yellow-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-status-warning-200 dark:border-status-warning-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('revision')}
                   variant="outline"
-                  className="w-full text-yellow-700 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800 hover:bg-yellow-50 dark:bg-yellow-900/20 dark:hover:bg-yellow-900/30 text-sm"
+                  className="w-full text-status-warning-700 dark:text-status-warning-200 border-status-warning-200 dark:border-status-warning-800 hover:bg-status-warning-50 dark:bg-status-warning-900/20 dark:hover:bg-status-warning-900/30 text-sm"
                   disabled={!revisionNotes.trim()}
                 >
                   Request Revision
@@ -215,8 +215,8 @@ function ReviewCard({ audiobook, onAction }: {
               </div>
 
               {/* Rejection Section */}
-              <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
-                <h4 className="font-medium text-red-800 dark:text-red-200 text-sm mb-2 flex items-center gap-2">
+              <div className="bg-status-danger-50 dark:bg-status-danger-900/20 p-3 rounded-lg border border-status-danger-200 dark:border-status-danger-800">
+                <h4 className="font-medium text-status-danger-800 dark:text-status-danger-200 text-sm mb-2 flex items-center gap-2">
                   <XCircle className="w-4 h-4" />
                   Reject
                 </h4>
@@ -224,12 +224,12 @@ function ReviewCard({ audiobook, onAction }: {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder={t('staffAudiobookReview.whyIsThisAudiobookBeing')}
-                  className="w-full text-sm p-2 border border-red-200 dark:border-red-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-status-danger-200 dark:border-status-danger-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('reject')}
                   variant="outline"
-                  className="w-full text-red-700 dark:text-red-200 border-red-200 dark:border-red-800 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/30 text-sm"
+                  className="w-full text-status-danger-700 dark:text-status-danger-200 border-status-danger-200 dark:border-status-danger-800 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/30 text-sm"
                   disabled={!rejectionReason.trim()}
                 >
                   Reject Audiobook
@@ -314,11 +314,11 @@ export default function StaffAudiobookReviewPage() {
 
   if (error) {
     return (
-      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 flex gap-4">
-        <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-6 flex gap-4">
+        <AlertCircle className="w-6 h-6 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
         <div>
-          <h2 className="font-serif font-semibold text-red-800 dark:text-red-200">{t('staffAudiobookReview.errorLoadingReviewQueue')}</h2>
-          <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+          <h2 className="font-serif font-semibold text-status-danger-800 dark:text-status-danger-200">{t('staffAudiobookReview.errorLoadingReviewQueue')}</h2>
+          <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1">
             {error instanceof Error ? error.message : 'An unexpected error occurred'}
           </p>
         </div>

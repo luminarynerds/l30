@@ -330,7 +330,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                         onClick={() => setDeleteConfirm(tag.id)}
                         aria-label="Delete"
                         title="Delete"
-                        className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
+                        className="p-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded-lg"
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>

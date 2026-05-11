@@ -381,8 +381,8 @@ export default function EventDetailPage() {
               <div
                 className={`flex items-center gap-2 px-4 py-3 rounded-xl font-semibold ${
                   capacityInfo.level === 'critical'
-                    ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 motion-safe:animate-pulse'
-                    : 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300'
+                    ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse'
+                    : 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300'
                 }`}
                 role="status"
                 aria-live="polite"
@@ -467,7 +467,7 @@ export default function EventDetailPage() {
                     <div className="flex items-center gap-2">
                       <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.capacity')}</p>
                       {!isPastEvent && isFull && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-semibold" role="status">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 font-semibold" role="status">
                           {t('events.full')}
                         </span>
                       )}
@@ -475,8 +475,8 @@ export default function EventDetailPage() {
                     <p className={`text-sm ${
                       !isPastEvent && (capacityInfo.level === 'critical' || capacityInfo.level === 'urgent')
                         ? capacityInfo.level === 'critical'
-                          ? 'text-red-600 dark:text-red-400 font-semibold'
-                          : 'text-orange-600 dark:text-orange-400 font-medium'
+                          ? 'text-status-danger-600 dark:text-status-danger-400 font-semibold'
+                          : 'text-status-warning-600 dark:text-status-warning-400 font-medium'
                         : capacityInfo.level === 'full'
                         ? 'text-lsc-dark/70 dark:text-lsc-cream/70 font-medium'
                         : 'text-lsc-dark/70 dark:text-lsc-cream/70'

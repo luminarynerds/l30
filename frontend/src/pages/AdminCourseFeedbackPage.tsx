@@ -57,8 +57,8 @@ interface FeedbackListResponse {
 const FEEDBACK_TYPE_CONFIG: Record<string, { label: string; icon: React.ElementType; classes: string }> = {
   helpful: { label: 'Helpful', icon: ThumbsUp, classes: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' },
   not_helpful: { label: 'Not Helpful', icon: ThumbsDown, classes: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' },
-  content_error: { label: 'Content Error', icon: AlertTriangle, classes: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' },
-  broken_link: { label: 'Broken Link', icon: Link2, classes: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' },
+  content_error: { label: 'Content Error', icon: AlertTriangle, classes: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400' },
+  broken_link: { label: 'Broken Link', icon: Link2, classes: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400' },
   accessibility: { label: 'Accessibility', icon: Eye, classes: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400' },
   other: { label: 'Other', icon: HelpCircle, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400' },
 };
@@ -172,8 +172,8 @@ export default function AdminCourseFeedbackPage() {
             <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{pendingCount}</p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-            <p className="text-sm text-red-700 dark:text-red-400">Reported Issues</p>
-            <p className="text-2xl font-bold text-red-700 dark:text-red-400">{issueCount}</p>
+            <p className="text-sm text-status-danger-700 dark:text-status-danger-400">Reported Issues</p>
+            <p className="text-2xl font-bold text-status-danger-700 dark:text-status-danger-400">{issueCount}</p>
           </div>
         </div>
       )}

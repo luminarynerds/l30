@@ -64,7 +64,7 @@ const sessionStatusBadgeClass = (status: string) => {
     case "completed":
       return "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
     case "cancelled":
-      return "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+      return "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
     default:
       return "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
   }
@@ -271,7 +271,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               <AlertCircle className="w-4 h-4" />
               <span className="text-xs uppercase">Exceptions</span>
             </div>
-            <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+            <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
               {pendingExceptionsCount}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Pending resolution</p>
@@ -373,7 +373,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                         </button>
                         <button
                           onClick={() => handleEndSession(session.id)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                         >
                           <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                           End

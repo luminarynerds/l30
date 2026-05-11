@@ -166,7 +166,7 @@ export function renderStars(count: number, className?: string): React.ReactNode 
   return Array.from({ length: count }, (_, i) =>
     createElement(Star, {
       key: i,
-      className: `${className || 'w-4 h-4'} fill-current text-yellow-400`,
+      className: `${className || 'w-4 h-4'} fill-current text-status-warning-400`,
       'aria-hidden': true
     })
   )

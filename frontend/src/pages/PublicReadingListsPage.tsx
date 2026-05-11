@@ -527,7 +527,7 @@ export default function PublicReadingListsPage() {
           {listsError && (
             <div className={clsx(
               'rounded-lg p-6 border-2',
-              isDark ? 'bg-earth-800 border-red-900 text-red-300' : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+              isDark ? 'bg-earth-800 border-status-danger-900 text-status-danger-300' : 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800 text-status-danger-700 dark:text-status-danger-300'
             )}>
               <p className="font-semibold">{t('publicReadingLists.failedToLoadReadingLists')}</p>
               <p className="text-sm mt-1">{t('publicReadingLists.pleaseTryAgainLater')}</p>

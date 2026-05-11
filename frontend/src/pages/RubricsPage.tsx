@@ -150,7 +150,7 @@ export default function RubricsPage() {
       {/* Error State */}
       {error && (
         <div className="text-center py-12">
-          <p className="text-red-500">{error}</p>
+          <p className="text-status-danger-500">{error}</p>
           <button
             onClick={loadRubrics}
             className="mt-4 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:underline"

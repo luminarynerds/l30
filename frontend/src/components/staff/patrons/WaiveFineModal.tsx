@@ -120,13 +120,13 @@ export function WaiveFineModal({
 
           <div className="p-4">
             {/* Warning banner */}
-            <div className="p-3 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-xl mb-4 flex gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-800 rounded-xl mb-4 flex gap-3">
+              <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-red-900 dark:text-red-100">
+                <p className="text-sm font-medium text-status-danger-900 dark:text-status-danger-100">
                   This action cannot be undone
                 </p>
-                <p className="text-xs text-red-800 dark:text-red-200 mt-1">
+                <p className="text-xs text-status-danger-800 dark:text-status-danger-200 mt-1">
                   The fine will be marked as waived and removed from patron's balance.
                 </p>
               </div>
@@ -158,7 +158,7 @@ export function WaiveFineModal({
 
               <div>
                 <label htmlFor="waive-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                  Reason for Waiving <span className="text-red-600">*</span>
+                  Reason for Waiving <span className="text-status-danger-600">*</span>
                 </label>
                 <textarea
                   id="waive-reason"
@@ -179,7 +179,7 @@ export function WaiveFineModal({
               {isHighValue && (
                 <div>
                   <label htmlFor="confirm-amount" className="block text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">
-                    Type &ldquo;{Number(balance).toFixed(2)}&rdquo; to confirm <span className="text-red-600">*</span>
+                    Type &ldquo;{Number(balance).toFixed(2)}&rdquo; to confirm <span className="text-status-danger-600">*</span>
                   </label>
                   <input
                     id="confirm-amount"
@@ -189,7 +189,7 @@ export function WaiveFineModal({
                     onChange={(e) => setConfirmAmount(e.target.value)}
                     className={`w-full px-3 py-2 border-2 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-amber-500 focus:border-transparent font-mono text-lg ${
                       confirmAmount && !amountConfirmed
-                        ? 'border-red-400 dark:border-red-600'
+                        ? 'border-status-danger-400 dark:border-status-danger-600'
                         : amountConfirmed
                           ? 'border-green-400 dark:border-green-600'
                           : 'border-amber-300 dark:border-amber-700'
@@ -198,7 +198,7 @@ export function WaiveFineModal({
                     autoComplete="off"
                   />
                   {confirmAmount && !amountConfirmed && (
-                    <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                    <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-1">
                       Amount does not match. Please type exactly: {Number(balance).toFixed(2)}
                     </p>
                   )}
@@ -217,7 +217,7 @@ export function WaiveFineModal({
                 <button
                   type="submit"
                   disabled={isProcessing || !reason.trim() || !amountConfirmed}
-                  className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-600/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
+                  className="flex-1 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 disabled:bg-status-danger-600/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
                 >
                   {isProcessing ? (
                     <>

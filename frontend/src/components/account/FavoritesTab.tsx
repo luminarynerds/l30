@@ -70,7 +70,7 @@ export function FavoritesTab({
                 <button
                   onClick={() => onRemove(favorite.catalog_item_id)}
                   disabled={removingFavId === favorite.catalog_item_id}
-                  className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  className="ml-4 px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {removingFavId === favorite.catalog_item_id ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

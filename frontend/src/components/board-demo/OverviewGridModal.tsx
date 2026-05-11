@@ -24,7 +24,7 @@ export function OverviewGridModal({ onSelect, currentScene }: { onSelect: (i: nu
               onClick={() => onSelect(i)}
               className={`rounded-xl p-4 text-left transition-all hover:scale-[1.03] hover:shadow-md border-2 ${
                 i === currentScene
-                  ? 'border-lsc-rose bg-orange-50 dark:bg-orange-950/20'
+                  ? 'border-lsc-rose bg-status-warning-50 dark:bg-status-warning-900/20'
                   : 'border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800/50'
               }`}
             >

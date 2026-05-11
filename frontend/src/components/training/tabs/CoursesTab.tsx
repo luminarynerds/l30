@@ -344,7 +344,7 @@ export function CoursesTab(): React.ReactElement {
       completed: 'bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-rose dark:text-lsc-cream/70',
       in_progress: 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light',
       not_started: 'bg-lsc-cream dark:bg-lsc-brown/50 text-lsc-dark/70 dark:text-lsc-cream/70',
-      overdue: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+      overdue: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
     };
     const labels = {
       completed: 'Completed',
@@ -548,7 +548,7 @@ export function CoursesTab(): React.ReactElement {
               <p
                 className={clsx(
                   'text-3xl font-bold mt-1',
-                  kpis.overdueCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream',
+                  kpis.overdueCount > 0 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-lsc-dark dark:text-lsc-cream',
                 )}
               >
                 {isLoading ? '-' : kpis.overdueCount}
@@ -557,13 +557,13 @@ export function CoursesTab(): React.ReactElement {
             <div
               className={clsx(
                 'w-10 h-10 rounded-xl flex items-center justify-center',
-                kpis.overdueCount > 0 ? 'bg-red-100 dark:bg-red-900/30' : 'bg-lsc-cream dark:bg-lsc-brown',
+                kpis.overdueCount > 0 ? 'bg-status-danger-100 dark:bg-status-danger-900/30' : 'bg-lsc-cream dark:bg-lsc-brown',
               )}
             >
               <AlertTriangle
                 className={clsx(
                   'w-5 h-5',
-                  kpis.overdueCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70',
+                  kpis.overdueCount > 0 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70',
                 )}
               />
             </div>
@@ -635,13 +635,13 @@ export function CoursesTab(): React.ReactElement {
                 className={clsx(
                   'flex items-center justify-between p-4 rounded-xl border',
                   alert.type === 'overdue'
-                    ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+                    ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800'
                     : 'bg-lsc-cream dark:bg-lsc-dark/20 border-lsc-border dark:border-earth-800',
                 )}
               >
                 <div className="flex items-center gap-3">
                   {alert.type === 'overdue' ? (
-                    <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
+                    <AlertTriangle aria-hidden="true" className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                   ) : (
                     <Clock aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
                   )}
@@ -650,7 +650,7 @@ export function CoursesTab(): React.ReactElement {
                       className={clsx(
                         'font-medium',
                         alert.type === 'overdue'
-                          ? 'text-red-800 dark:text-red-200'
+                          ? 'text-status-danger-800 dark:text-status-danger-200'
                           : 'text-lsc-dark dark:text-lsc-rose-light/50',
                       )}
                     >
@@ -660,7 +660,7 @@ export function CoursesTab(): React.ReactElement {
                       className={clsx(
                         'text-sm',
                         alert.type === 'overdue'
-                          ? 'text-red-600 dark:text-red-300'
+                          ? 'text-status-danger-600 dark:text-status-danger-300'
                           : 'text-lsc-rose dark:text-lsc-rose-light',
                       )}
                     >
@@ -674,7 +674,7 @@ export function CoursesTab(): React.ReactElement {
                     className={clsx(
                       'px-3 py-1.5 text-sm font-medium rounded-xl transition-colors',
                       alert.type === 'overdue'
-                        ? 'bg-red-600 hover:bg-red-700 text-white'
+                        ? 'bg-status-danger-600 hover:bg-status-danger-700 text-white'
                         : 'bg-lsc-rose hover:bg-lsc-rose/90 text-white',
                     )}
                   >
@@ -743,7 +743,7 @@ export function CoursesTab(): React.ReactElement {
         <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
           <AlertTriangle
             aria-hidden="true"
-            className="w-4 h-4 text-red-600 dark:text-red-400"
+            className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400"
           />
           <h2
             id="required-trainings-heading"

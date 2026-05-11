@@ -64,7 +64,7 @@ export const PublicClosureAlert: React.FC<PublicClosureAlertProps> = ({
   }
 
   return (
-    <div className="bg-red-600 text-white">
+    <div className="bg-status-danger-600 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3 flex-1">
@@ -73,22 +73,22 @@ export const PublicClosureAlert: React.FC<PublicClosureAlertProps> = ({
               <h3 className="font-serif font-bold text-lg">
                 {branchName} is Closed Today
               </h3>
-              <p className="text-red-100 mt-1 font-medium">
+              <p className="text-status-danger-100 mt-1 font-medium">
                 {closure.reason}
               </p>
               {closure.description && (
-                <p className="text-red-100 mt-2 text-sm">
+                <p className="text-status-danger-100 mt-2 text-sm">
                   {closure.description}
                 </p>
               )}
-              <p className="text-red-100 mt-3 text-sm">
+              <p className="text-status-danger-100 mt-3 text-sm">
                 We apologize for any inconvenience. We will reopen tomorrow.
               </p>
             </div>
           </div>
           <button
             onClick={() => setIsVisible(false)}
-            className="text-red-100 hover:text-white transition flex-shrink-0"
+            className="text-status-danger-100 hover:text-white transition flex-shrink-0"
             aria-label={t('aria.account.dismiss')}
           >
             <X className="w-5 h-5" />

@@ -473,12 +473,12 @@ export default function CirculationReportsPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
-                  <DollarSign aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
+                <div className="w-10 h-10 bg-status-danger-100 dark:bg-status-danger-900/30 rounded-xl flex items-center justify-center">
+                  <DollarSign aria-hidden="true" className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                 </div>
                 <div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</p>
-                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                  <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
                     {formatMoney(fineStats?.outstanding_total || 0)}
                   </p>
                 </div>
@@ -712,7 +712,7 @@ export default function CirculationReportsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-500" />
+                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-status-danger-500" />
                   Overdue Items
                 </h2>
                 <button
@@ -731,7 +731,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.item_title}>{item.item_title}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.patron_name}</p>
                       </div>
-                      <span className="text-sm font-medium text-red-600 dark:text-red-400 whitespace-nowrap">
+                      <span className="text-sm font-medium text-status-danger-600 dark:text-status-danger-400 whitespace-nowrap">
                         {item.days_overdue} {item.days_overdue === 1 ? 'day' : 'days'} late
                       </span>
                     </div>
@@ -785,7 +785,7 @@ export default function CirculationReportsPage(): React.ReactElement {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
-                <p className="text-xl font-semibold text-red-600 dark:text-red-400">
+                <p className="text-xl font-semibold text-status-danger-600 dark:text-status-danger-400">
                   {formatMoney(fineStats?.outstanding_total || 0)}
                 </p>
               </div>

@@ -202,7 +202,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
           <div
             className={`
               absolute inset-0 rounded-full
-              border-2 border-red-500
+              border-2 border-status-danger-500
               transition-all duration-100
             `}
             style={{

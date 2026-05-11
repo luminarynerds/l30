@@ -86,10 +86,10 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
   if (error) {
     return (
-      <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+      <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-red-800 dark:text-red-300">{error}</div>
+          <AlertCircle className="w-5 h-5 text-status-danger-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</div>
         </div>
       </div>
     );

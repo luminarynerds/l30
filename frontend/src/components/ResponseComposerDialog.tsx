@@ -101,8 +101,8 @@ export default function ResponseComposerDialog({
   const contentLength = content.length
   const isValid = contentLength >= MIN_CONTENT_LENGTH && contentLength <= MAX_CONTENT_LENGTH
   const charCountColor =
-    contentLength < MIN_CONTENT_LENGTH ? 'text-red-600' :
-    contentLength > MAX_CONTENT_LENGTH ? 'text-red-600' :
+    contentLength < MIN_CONTENT_LENGTH ? 'text-status-danger-600' :
+    contentLength > MAX_CONTENT_LENGTH ? 'text-status-danger-600' :
     'text-lsc-dark/70 dark:text-lsc-cream/70'
 
   return (
@@ -171,7 +171,7 @@ export default function ResponseComposerDialog({
                   {contentLength} / {MAX_CONTENT_LENGTH}
                 </span>
                 {contentLength < MIN_CONTENT_LENGTH && (
-                  <span className="text-xs text-red-600">
+                  <span className="text-xs text-status-danger-600">
                     {MIN_CONTENT_LENGTH - contentLength} more characters needed
                   </span>
                 )}
@@ -180,9 +180,9 @@ export default function ResponseComposerDialog({
 
             {/* Error Message */}
             {error && (
-              <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+              <div className="flex items-start gap-3 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+                <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p>
               </div>
             )}
 

@@ -125,13 +125,13 @@ export default function VotingForm({
               disabled={isLoading}
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.title
-                  ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                  ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                   : 'border-earth-200 dark:border-earth-700'
               } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
               placeholder={t('placeholder.board.egApprove2026Budget')}
             />
             {errors.title && (
-              <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
+              <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.title}</p>
             )}
           </div>
 

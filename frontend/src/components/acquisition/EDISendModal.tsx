@@ -143,13 +143,13 @@ export default function EDISendModal({
           )}
 
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-red-900 dark:text-red-200">
+                <p className="font-medium text-status-danger-900 dark:text-status-danger-200">
                   Error Loading Profile
                 </p>
-                <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1">
                   {error}
                 </p>
               </div>

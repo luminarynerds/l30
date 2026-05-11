@@ -122,7 +122,7 @@ export default function ReadingGoalModal({
                 <button
                   type="button"
                   onClick={() => { onRemove(); onClose() }}
-                  className="px-4 py-2.5 rounded-xl text-sm font-medium text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                  className="px-4 py-2.5 rounded-xl text-sm font-medium text-status-danger-500 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors"
                 >
                   Remove
                 </button>

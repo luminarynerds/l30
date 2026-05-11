@@ -126,7 +126,7 @@ const PLATFORM_CONFIG: Record<
   reddit: {
     label: 'Reddit',
     icon: <Share2 aria-hidden="true" className="w-4 h-4" />,
-    color: 'bg-orange-600 hover:bg-orange-700',
+    color: 'bg-status-warning-600 hover:bg-status-warning-700',
   },
   email: {
     label: 'Email',

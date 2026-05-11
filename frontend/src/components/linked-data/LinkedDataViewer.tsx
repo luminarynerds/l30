@@ -132,7 +132,7 @@ export default function LinkedDataViewer({
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
             <span className="text-lsc-dark dark:text-lsc-cream">: </span>
-            <span className="text-orange-600 dark:text-orange-400">null</span>
+            <span className="text-status-warning-600 dark:text-status-warning-400">null</span>
             <span className="text-lsc-dark dark:text-lsc-cream">{comma}</span>
           </div>
         )
@@ -170,7 +170,7 @@ export default function LinkedDataViewer({
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
             <span className="text-lsc-dark dark:text-lsc-cream">: </span>
-            <span className="text-orange-600 dark:text-orange-400">{String(value)}</span>
+            <span className="text-status-warning-600 dark:text-status-warning-400">{String(value)}</span>
             <span className="text-lsc-dark dark:text-lsc-cream">{comma}</span>
           </div>
         )
@@ -291,7 +291,7 @@ export default function LinkedDataViewer({
       else if (line.includes('"')) {
         styledLine = line.split(/("[^"]*"(?:@\w+|\^\^<[^>]+>)?)/).map((part, i) => {
           if (part.startsWith('"')) {
-            return <span key={i} className="text-orange-600 dark:text-orange-400">{part}</span>
+            return <span key={i} className="text-status-warning-600 dark:text-status-warning-400">{part}</span>
           }
           return <span key={i}>{part}</span>
         })
@@ -371,7 +371,7 @@ export default function LinkedDataViewer({
             Loading {format === 'jsonld' ? 'JSON-LD' : 'Turtle'} data...
           </div>
         ) : error ? (
-          <div className="p-4 text-center text-red-600 dark:text-red-400">
+          <div className="p-4 text-center text-status-danger-600 dark:text-status-danger-400">
             {error}
           </div>
         ) : (

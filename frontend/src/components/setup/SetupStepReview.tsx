@@ -193,8 +193,8 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
 
       {/* Error */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl mb-6">
-          <p className="text-red-700 dark:text-red-400 text-sm">{error}</p>
+        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl mb-6">
+          <p className="text-status-danger-700 dark:text-status-danger-400 text-sm">{error}</p>
         </div>
       )}
 

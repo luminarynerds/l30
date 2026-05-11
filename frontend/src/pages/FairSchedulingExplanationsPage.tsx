@@ -83,7 +83,7 @@ function ExplanationTable({ explanations }: { explanations: ScheduleExplanation[
               </td>
               <td className="px-4 py-3 max-w-md">{exp.explanation_text}</td>
               <td className="px-4 py-3">
-                <span className={exp.fairness_impact >= 0 ? 'text-lsc-green' : 'text-red-500'}>
+                <span className={exp.fairness_impact >= 0 ? 'text-lsc-green' : 'text-status-danger-500'}>
                   {exp.fairness_impact >= 0 ? '+' : ''}{exp.fairness_impact.toFixed(2)}
                 </span>
               </td>

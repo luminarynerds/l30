@@ -180,7 +180,7 @@ export function SpeakersTab({
                   {activeSpeaker === comment.id && (
                     <button
                       onClick={() => onStopSpeaking(comment.id)}
-                      className="flex items-center gap-1 px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg"
+                      className="flex items-center gap-1 px-3 py-1 text-sm bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300 hover:bg-status-danger-200 dark:hover:bg-status-danger-900/50 rounded-lg"
                     >
                       <Square className="w-4 h-4" />
                       Stop

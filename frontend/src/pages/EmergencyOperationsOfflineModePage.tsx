@@ -177,26 +177,26 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         <div
           className={`mb-8 p-6 rounded-lg border-2 ${
             offlineStatus?.is_offline
-              ? "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700"
+              ? "bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-300 dark:border-status-danger-700"
               : "bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700"
           }`}
         >
           <div className="flex items-start gap-4">
             {offlineStatus?.is_offline ? (
-              <WifiOff className="w-8 h-8 text-red-600 mt-1 flex-shrink-0" />
+              <WifiOff className="w-8 h-8 text-status-danger-600 mt-1 flex-shrink-0" />
             ) : (
               <Wifi className="w-8 h-8 text-green-600 mt-1 flex-shrink-0" />
             )}
             <div className="flex-1">
               <h2
                 className={`text-2xl font-bold ${
-                  offlineStatus?.is_offline ? "text-red-900" : "text-green-900 dark:text-green-200"
+                  offlineStatus?.is_offline ? "text-status-danger-900" : "text-green-900 dark:text-green-200"
                 }`}
               >
                 {offlineStatus?.is_offline ? "OFFLINE" : "ONLINE"}
               </h2>
               {offlineStatus?.is_offline ? (
-                <div className="mt-3 space-y-2 text-red-800 dark:text-red-300">
+                <div className="mt-3 space-y-2 text-status-danger-800 dark:text-status-danger-300">
                   <p>
                     <strong>Reason:</strong> {offlineStatus.reason}
                   </p>
@@ -221,7 +221,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               {!offlineStatus?.is_offline ? (
                 <button
                   onClick={() => setShowActivateModal(true)}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold flex items-center gap-2"
+                  className="px-4 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition-colors font-semibold flex items-center gap-2"
                 >
                   <AlertTriangle className="w-4 h-4" />
                   Activate Offline Mode
@@ -269,13 +269,13 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                     <div className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{syncData.synced}</div>
                     <div className="text-sm text-earth-800 dark:text-lsc-rose-light">Synced</div>
                   </div>
-                  <div className="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded border border-yellow-200 dark:border-yellow-800">
-                    <div className="text-2xl font-bold text-yellow-600">{syncData.pending}</div>
-                    <div className="text-sm text-yellow-800 dark:text-yellow-300">Pending</div>
+                  <div className="bg-status-warning-50 dark:bg-status-warning-900/20 p-3 rounded border border-status-warning-200 dark:border-status-warning-800">
+                    <div className="text-2xl font-bold text-status-warning-600">{syncData.pending}</div>
+                    <div className="text-sm text-status-warning-800 dark:text-status-warning-300">Pending</div>
                   </div>
-                  <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded border border-red-200 dark:border-red-800">
-                    <div className="text-2xl font-bold text-red-600">{syncData.failed}</div>
-                    <div className="text-sm text-red-800 dark:text-red-300">Failed</div>
+                  <div className="bg-status-danger-50 dark:bg-status-danger-900/20 p-3 rounded border border-status-danger-200 dark:border-status-danger-800">
+                    <div className="text-2xl font-bold text-status-danger-600">{syncData.failed}</div>
+                    <div className="text-sm text-status-danger-800 dark:text-status-danger-300">Failed</div>
                   </div>
                   <div className="bg-earth-50 dark:bg-earth-900 p-3 rounded border border-lsc-border dark:border-earth-700">
                     <div className="text-2xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">{syncData.total_items}</div>
@@ -299,7 +299,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               <div className="space-y-2">
                 {offlineStatus?.affected_services?.map((service: string) => (
                   <div key={service} className="flex items-center gap-3 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700">
-                    <AlertCircle className="w-5 h-5 text-orange-600" />
+                    <AlertCircle className="w-5 h-5 text-status-warning-600" />
                     <span className="font-semibold text-earth-800 dark:text-earth-100">{service}</span>
                   </div>
                 ))}
@@ -328,7 +328,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         {/* Paper Backup Information */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6 mb-8">
           <h3 className="font-serif text-xl font-bold mb-4 flex items-center gap-2">
-            <FileText className="w-5 h-5 text-orange-600" />
+            <FileText className="w-5 h-5 text-status-warning-600" />
             Paper Backup Procedures
           </h3>
 
@@ -376,12 +376,12 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         </div>
 
         {/* Offline Instructions */}
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-300 dark:border-yellow-700 rounded-lg p-6">
-          <h3 className="font-serif font-bold text-yellow-900 dark:text-yellow-200 mb-3 flex items-center gap-2">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-2 border-status-warning-300 dark:border-status-warning-700 rounded-lg p-6">
+          <h3 className="font-serif font-bold text-status-warning-900 dark:text-status-warning-200 mb-3 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5" />
             Staff Instructions During Offline Mode
           </h3>
-          <ol className="space-y-2 text-sm text-yellow-900 dark:text-yellow-200 list-decimal list-inside">
+          <ol className="space-y-2 text-sm text-status-warning-900 dark:text-status-warning-200 list-decimal list-inside">
             <li>{t('emergencyOperationsOfflineMode.printPaperBackupFormsFor')}</li>
             <li>{t('emergencyOperationsOfflineMode.recordAllPatronActivityOn')}</li>
             <li>{t('emergencyOperationsOfflineMode.verifyPatronInformationManuallyFrom')}</li>
@@ -397,7 +397,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
-                <WifiOff className="w-6 h-6 text-red-600" />
+                <WifiOff className="w-6 h-6 text-status-danger-600" />
                 Activate Offline Mode
               </h2>
               <button onClick={() => setShowActivateModal(false)}>
@@ -480,7 +480,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <button
                   onClick={handleActivateOfflineMode}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <WifiOff className="w-4 h-4" />}
                   Activate Offline Mode

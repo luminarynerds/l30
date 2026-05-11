@@ -113,7 +113,7 @@ export default function BookmarkedArticles() {
             <button
               onClick={() => removeBookmarkMutation.mutate(article.id)}
               disabled={removeBookmarkMutation.isPending}
-              className="flex-shrink-0 p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 hover:bg-red-50 dark:bg-red-900/20 rounded-lg transition disabled:opacity-50"
+              className="flex-shrink-0 p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 hover:bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg transition disabled:opacity-50"
               title="Remove bookmark"
             >
               <Trash2 className="w-5 h-5" />

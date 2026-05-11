@@ -194,7 +194,7 @@ export default function PatronQuickActionsMenu({
             <ShoppingCart className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
             <span>Quick Checkout</span>
             {!patron.is_active && (
-              <span className="ml-auto text-xs text-red-500 dark:text-red-400">Blocked</span>
+              <span className="ml-auto text-xs text-status-danger-500 dark:text-status-danger-400">Blocked</span>
             )}
           </button>
 
@@ -207,8 +207,8 @@ export default function PatronQuickActionsMenu({
           >
             {patron.is_active ? (
               <>
-                <Ban className="w-4 h-4 text-red-500 dark:text-red-400" aria-hidden="true" />
-                <span className="text-red-600 dark:text-red-400">Block Patron</span>
+                <Ban className="w-4 h-4 text-status-danger-500 dark:text-status-danger-400" aria-hidden="true" />
+                <span className="text-status-danger-600 dark:text-status-danger-400">Block Patron</span>
               </>
             ) : (
               <>

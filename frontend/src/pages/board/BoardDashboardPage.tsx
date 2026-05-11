@@ -68,7 +68,7 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; color
   failed: {
     label: "Failed",
     icon: <XCircle className="h-4 w-4" />,
-    color: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+    color: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   },
   tabled: {
     label: "Tabled",
@@ -88,7 +88,7 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; color
   pending: {
     label: "Pending",
     icon: <Clock className="h-4 w-4" />,
-    color: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+    color: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   },
 }
 

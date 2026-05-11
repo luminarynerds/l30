@@ -200,7 +200,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
       case "in_progress":
         return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
       case "denied":
-        return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
+        return "text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30"
       default:
         return "text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700"
     }
@@ -298,7 +298,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                   <AlertCircle className="w-4 h-4" />
                   <span className="text-xs font-semibold">Overdue</span>
                 </div>
-                <p className={`text-2xl font-bold ${stats.overdue > 0 ? "text-red-600 dark:text-red-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                <p className={`text-2xl font-bold ${stats.overdue > 0 ? "text-status-danger-600 dark:text-status-danger-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
                   {stats.overdue}
                 </p>
               </div>
@@ -460,7 +460,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                 <div className="p-4 space-y-4">
                   <div>
                     <label htmlFor="pr-requester-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                      Requester Name <span className="text-red-500">*</span>
+                      Requester Name <span className="text-status-danger-500">*</span>
                     </label>
                     <input
                       id="pr-requester-name"
@@ -533,7 +533,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                   </div>
                   <div>
                     <label htmlFor="pr-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                      Description <span className="text-red-500">*</span>
+                      Description <span className="text-status-danger-500">*</span>
                     </label>
                     <textarea
                       id="pr-description"

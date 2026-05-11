@@ -31,7 +31,7 @@ export function ViewModeTabs({ viewMode, onViewModeChange, expiredCount }: ViewM
         onClick={() => onViewModeChange("expiring")}
         className={`px-4 py-2 -mb-px font-medium transition-colors ${
           viewMode === "expiring"
-            ? "border-b-2 border-red-600 text-red-600"
+            ? "border-b-2 border-status-danger-600 text-status-danger-600"
             : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900"
         }`}
       >
@@ -44,7 +44,7 @@ export function ViewModeTabs({ viewMode, onViewModeChange, expiredCount }: ViewM
         onClick={() => onViewModeChange("expired")}
         className={`px-4 py-2 -mb-px font-medium transition-colors ${
           viewMode === "expired"
-            ? "border-b-2 border-red-800 text-red-800"
+            ? "border-b-2 border-status-danger-800 text-status-danger-800"
             : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-900"
         }`}
       >
@@ -52,7 +52,7 @@ export function ViewModeTabs({ viewMode, onViewModeChange, expiredCount }: ViewM
           <AlertTriangle className="h-4 w-4" />
           Expired
           {expiredCount !== undefined && expiredCount > 0 && (
-            <span className="ml-1 px-1.5 py-0.5 text-xs font-bold rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">
+            <span className="ml-1 px-1.5 py-0.5 text-xs font-bold rounded-full bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300">
               {expiredCount}
             </span>
           )}

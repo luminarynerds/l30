@@ -101,9 +101,9 @@ export function CurrentCheckoutsList({
       </div>
       {/* Fine projection summary */}
       {!loadingCheckouts && overdueCheckouts.length > 0 && (
-        <div className="flex items-center gap-2 mb-3 p-2 md:p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40">
-          <DollarSign className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
-          <p className="text-xs md:text-sm text-red-700 dark:text-red-300 flex-1">
+        <div className="flex items-center gap-2 mb-3 p-2 md:p-3 rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800/40">
+          <DollarSign className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0" aria-hidden="true" />
+          <p className="text-xs md:text-sm text-status-danger-700 dark:text-status-danger-300 flex-1">
             <span className="font-medium">
               {overdueCheckouts.length} overdue {overdueCheckouts.length === 1 ? 'item' : 'items'}
             </span>
@@ -113,7 +113,7 @@ export function CurrentCheckoutsList({
             <button
               type="button"
               onClick={() => setShowFineInfo((v) => !v)}
-              className="p-0.5 rounded-full text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-800/30 transition-colors"
+              className="p-0.5 rounded-full text-status-danger-500 dark:text-status-danger-400 hover:bg-status-danger-100 dark:hover:bg-status-danger-800/30 transition-colors"
               aria-label="Fine rate information"
               aria-expanded={showFineInfo}
             >
@@ -144,19 +144,19 @@ export function CurrentCheckoutsList({
             const daysOver = getDaysOverdue(checkout.due_date)
 
             return (
-              <div key={checkout.id} className={`flex items-start gap-2 md:gap-3 p-2 md:p-3 rounded-xl ${overdue ? "bg-red-50 dark:bg-red-900/10 border border-red-200/60 dark:border-red-800/30" : dueToday ? "bg-amber-50 dark:bg-amber-900/10 border border-amber-200/60 dark:border-amber-800/30" : dueSoon ? "bg-amber-50/50 dark:bg-amber-900/5 border border-amber-100 dark:border-amber-900/20" : "bg-lsc-cream dark:bg-lsc-brown/50"}`}>
-                <Book className={`w-4 h-4 md:w-5 md:h-5 mt-0.5 flex-shrink-0 ${overdue ? "text-red-500 dark:text-red-400" : dueToday ? "text-amber-600 dark:text-amber-400" : dueSoon ? "text-amber-500 dark:text-amber-400" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
+              <div key={checkout.id} className={`flex items-start gap-2 md:gap-3 p-2 md:p-3 rounded-xl ${overdue ? "bg-status-danger-50 dark:bg-status-danger-900/10 border border-status-danger-200/60 dark:border-status-danger-800/30" : dueToday ? "bg-amber-50 dark:bg-amber-900/10 border border-amber-200/60 dark:border-amber-800/30" : dueSoon ? "bg-amber-50/50 dark:bg-amber-900/5 border border-amber-100 dark:border-amber-900/20" : "bg-lsc-cream dark:bg-lsc-brown/50"}`}>
+                <Book className={`w-4 h-4 md:w-5 md:h-5 mt-0.5 flex-shrink-0 ${overdue ? "text-status-danger-500 dark:text-status-danger-400" : dueToday ? "text-amber-600 dark:text-amber-400" : dueSoon ? "text-amber-500 dark:text-amber-400" : "text-lsc-dark dark:text-lsc-cream/80"}`} />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={checkout.item_title || "Unknown Item"}>{checkout.item_title || "Unknown Item"}</p>
                   {checkout.item_author && <p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${checkout.item_author}`}>by {checkout.item_author}</p>}
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                     {overdue ? (
                       <>
-                        <span className="flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
+                        <span className="flex items-center gap-1 text-xs font-medium text-status-danger-600 dark:text-status-danger-400">
                           <AlertTriangle aria-hidden="true" className="w-3 h-3" />
                           Overdue - was due {formatDate(checkout.due_date)}
                         </span>
-                        <span className="text-xs font-semibold text-red-600 dark:text-red-400">
+                        <span className="text-xs font-semibold text-status-danger-600 dark:text-status-danger-400">
                           {formatCurrency(fine)} accrued ({daysOver} {daysOver === 1 ? 'day' : 'days'})
                         </span>
                       </>

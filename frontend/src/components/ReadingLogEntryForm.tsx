@@ -241,7 +241,7 @@ export default function ReadingLogEntryForm({
             <div
               role="alert"
               aria-live="polite"
-              className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-xl text-sm"
+              className="p-3 bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-xl text-sm"
             >
               {mutation.error?.message || 'Failed to log reading'}
             </div>
@@ -401,7 +401,7 @@ export default function ReadingLogEntryForm({
             <div
               role="alert"
               aria-live="polite"
-              className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-xl text-sm"
+              className="p-3 bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-xl text-sm"
             >
               {mutation.error?.message || 'Failed to log reading'}
             </div>

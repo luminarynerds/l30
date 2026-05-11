@@ -46,10 +46,10 @@ const REGULATION_LABELS: Record<string, string> = {
 }
 
 const SEVERITY_COLORS: Record<string, string> = {
-  critical: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200',
-  major: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
-  high: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
-  medium: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200',
+  critical: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-200',
+  major: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
+  high: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
+  medium: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200',
   minor: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light/80',
   low: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light/80',
   near_miss: 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200',
@@ -68,7 +68,7 @@ function ScoreRing({ score }: { score: number }) {
   const circumference = 2 * Math.PI * radius
   const offset = circumference - (score / 100) * circumference
   const color =
-    score >= 90 ? 'text-green-500' : score >= 70 ? 'text-yellow-500' : 'text-red-500'
+    score >= 90 ? 'text-green-500' : score >= 70 ? 'text-status-warning-500' : 'text-status-danger-500'
 
   return (
     <div className="relative w-32 h-32">
@@ -156,21 +156,21 @@ export function AuditSection({ onBack }: AuditSectionProps) {
   if (error && !dashboard) {
     return (
       <div className="p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
+            <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
             <div>
-              <h3 className="font-serif font-semibold text-red-800 dark:text-red-200">
+              <h3 className="font-serif font-semibold text-status-danger-800 dark:text-status-danger-200">
                 Error Loading Dashboard
               </h3>
-              <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+              <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1">
                 {error}
               </p>
             </div>
           </div>
           <button
             onClick={fetchDashboard}
-            className="mt-4 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg"
+            className="mt-4 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg"
           >
             Retry
           </button>
@@ -248,7 +248,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                         (dashboard.requirements.by_status.implemented ?? 0)}{' '}
                       compliant
                     </span>
-                    <span className="text-red-600 dark:text-red-400">
+                    <span className="text-status-danger-600 dark:text-status-danger-400">
                       {dashboard.requirements.by_status.non_compliant ?? 0} non-compliant
                     </span>
                   </div>
@@ -257,8 +257,8 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                 {/* Open Violations */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
-                      <ShieldAlert className="w-5 h-5 text-red-600 dark:text-red-400" />
+                    <div className="w-10 h-10 bg-status-danger-100 dark:bg-status-danger-900/30 rounded-lg flex items-center justify-center">
+                      <ShieldAlert className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                     </div>
                     <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                       Open Violations
@@ -287,8 +287,8 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                 {/* Open Incidents */}
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
-                      <AlertTriangle className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                    <div className="w-10 h-10 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-lg flex items-center justify-center">
+                      <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />
                     </div>
                     <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                       Open Incidents
@@ -298,7 +298,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                     {totalIncidents}
                   </p>
                   {pendingNotifications > 0 && (
-                    <p className="text-xs text-red-600 dark:text-red-400 mt-2 font-medium">
+                    <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-2 font-medium">
                       {pendingNotifications} pending notification(s)
                     </p>
                   )}
@@ -351,8 +351,8 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                                 data.score >= 90
                                   ? 'bg-green-500'
                                   : data.score >= 70
-                                    ? 'bg-yellow-500'
-                                    : 'bg-red-500'
+                                    ? 'bg-status-warning-500'
+                                    : 'bg-status-danger-500'
                               )}
                               style={{ width: `${data.score}%` }}
                             />
@@ -389,7 +389,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                           className={clsx(
                             'flex items-center justify-between p-3 rounded-lg',
                             dl.overdue
-                              ? 'bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800'
+                              ? 'bg-status-danger-50 dark:bg-status-danger-900/10 border border-status-danger-200 dark:border-status-danger-800'
                               : 'bg-lsc-cream/50 dark:bg-earth-700/50'
                           )}
                         >
@@ -403,7 +403,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
                           </div>
                           <div className="text-right flex-shrink-0 ml-3">
                             {dl.overdue ? (
-                              <span className="text-xs font-bold text-red-600 dark:text-red-400">
+                              <span className="text-xs font-bold text-status-danger-600 dark:text-status-danger-400">
                                 {Math.abs(dl.days_until)}d overdue
                               </span>
                             ) : (
@@ -479,7 +479,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
           {activeTab === 'violations' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <ShieldAlert className="w-5 h-5 text-red-500" />
+                <ShieldAlert className="w-5 h-5 text-status-danger-500" />
                 Compliance Violations
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -494,13 +494,13 @@ export function AuditSection({ onBack }: AuditSectionProps) {
           {activeTab === 'incidents' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-orange-500" />
+                <AlertTriangle className="w-5 h-5 text-status-warning-500" />
                 Incident Reporting
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Report, track, and manage compliance incidents through their full lifecycle.
                 {pendingNotifications > 0 && (
-                  <span className="ml-2 font-medium text-red-600 dark:text-red-400">
+                  <span className="ml-2 font-medium text-status-danger-600 dark:text-status-danger-400">
                     {pendingNotifications} incident(s) require regulatory notification.
                   </span>
                 )}

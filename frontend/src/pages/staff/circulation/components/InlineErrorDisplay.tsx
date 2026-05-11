@@ -28,17 +28,17 @@ const errorConfig: Record<CheckoutErrorType, {
 }> = {
   not_found: {
     icon: AlertTriangle,
-    bg: "bg-yellow-50 dark:bg-yellow-900/20",
-    border: "border-yellow-300 dark:border-yellow-700",
-    text: "text-yellow-800 dark:text-yellow-200",
-    iconColor: "text-yellow-600 dark:text-yellow-400",
+    bg: "bg-status-warning-50 dark:bg-status-warning-900/20",
+    border: "border-status-warning-300 dark:border-status-warning-700",
+    text: "text-status-warning-800 dark:text-status-warning-200",
+    iconColor: "text-status-warning-600 dark:text-status-warning-400",
   },
   blocked: {
     icon: XCircle,
-    bg: "bg-red-50 dark:bg-red-900/20",
-    border: "border-red-300 dark:border-red-700",
-    text: "text-red-800 dark:text-red-200",
-    iconColor: "text-red-600 dark:text-red-400",
+    bg: "bg-status-danger-50 dark:bg-status-danger-900/20",
+    border: "border-status-danger-300 dark:border-status-danger-700",
+    text: "text-status-danger-800 dark:text-status-danger-200",
+    iconColor: "text-status-danger-600 dark:text-status-danger-400",
   },
   hold_conflict: {
     icon: Info,
@@ -49,17 +49,17 @@ const errorConfig: Record<CheckoutErrorType, {
   },
   patron_issue: {
     icon: AlertCircle,
-    bg: "bg-orange-50 dark:bg-orange-900/20",
-    border: "border-orange-300 dark:border-orange-700",
-    text: "text-orange-800 dark:text-orange-200",
-    iconColor: "text-orange-600 dark:text-orange-400",
+    bg: "bg-status-warning-50 dark:bg-status-warning-900/20",
+    border: "border-status-warning-300 dark:border-status-warning-700",
+    text: "text-status-warning-800 dark:text-status-warning-200",
+    iconColor: "text-status-warning-600 dark:text-status-warning-400",
   },
   unknown: {
     icon: AlertCircle,
-    bg: "bg-red-50 dark:bg-red-900/20",
-    border: "border-red-300 dark:border-red-700",
-    text: "text-red-800 dark:text-red-200",
-    iconColor: "text-red-600 dark:text-red-400",
+    bg: "bg-status-danger-50 dark:bg-status-danger-900/20",
+    border: "border-status-danger-300 dark:border-status-danger-700",
+    text: "text-status-danger-800 dark:text-status-danger-200",
+    iconColor: "text-status-danger-600 dark:text-status-danger-400",
   },
 }
 

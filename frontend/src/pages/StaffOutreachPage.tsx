@@ -377,9 +377,9 @@ export default function StaffOutreachPage(): React.ReactElement {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { icon: <Building2 className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />, value: engagementAudit?.total_partners || 0, label: 'Active Partners' },
-            { icon: <AlertTriangle className="w-8 h-8 text-red-500" />, value: overdueSummary?.total_overdue_checkouts || 0, label: 'Overdue Checkouts' },
+            { icon: <AlertTriangle className="w-8 h-8 text-status-danger-500" />, value: overdueSummary?.total_overdue_checkouts || 0, label: 'Overdue Checkouts' },
             { icon: <DollarSign className="w-8 h-8 text-green-500" />, value: formatCurrency(depositSummary?.total_amount_held || 0), label: 'Deposits Held' },
-            { icon: <Clock className="w-8 h-8 text-yellow-500" />, value: (depositSummary?.expiring_within_30_days?.length || 0) + (depositSummary?.expired_deposits?.length || 0), label: 'Deposits Expiring' },
+            { icon: <Clock className="w-8 h-8 text-status-warning-500" />, value: (depositSummary?.expiring_within_30_days?.length || 0) + (depositSummary?.expired_deposits?.length || 0), label: 'Deposits Expiring' },
           ].map((stat, i) => (
             <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
@@ -409,7 +409,7 @@ export default function StaffOutreachPage(): React.ReactElement {
               {tab.icon}
               <span className="font-medium">{tab.label}</span>
               {tab.badge !== undefined && tab.badge > 0 && (
-                <span className="px-2 py-0.5 text-xs bg-red-500 text-white rounded-full">{tab.badge}</span>
+                <span className="px-2 py-0.5 text-xs bg-status-danger-500 text-white rounded-full">{tab.badge}</span>
               )}
             </button>
           ))}

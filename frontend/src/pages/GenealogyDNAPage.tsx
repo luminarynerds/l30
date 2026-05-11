@@ -40,7 +40,7 @@ const RELATIONSHIP_RANGES: Record<string, { cm: string; desc: string; color: str
   'Full Sibling': { cm: '~2,300–3,900 cM', desc: 'Full sibling', color: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light' },
   '1st Cousin': { cm: '~550–1,200 cM', desc: 'First cousin or grandparent/grandchild', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' },
   '2nd Cousin': { cm: '~200–650 cM', desc: 'Second cousin or great-grandparent', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
-  '3rd Cousin': { cm: '~50–200 cM', desc: 'Third cousin or more distant', color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' },
+  '3rd Cousin': { cm: '~50–200 cM', desc: 'Third cousin or more distant', color: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300' },
   'Distant': { cm: '<50 cM', desc: 'Fourth cousin or more distant', color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300' },
 }
 
@@ -107,7 +107,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
     if (cM >= 900) return { label: 'Close', color: 'text-lsc-rose dark:text-lsc-rose-light' }
     if (cM >= 400) return { label: 'Moderate', color: 'text-green-600 dark:text-green-400' }
     if (cM >= 100) return { label: 'Distant', color: 'text-amber-600 dark:text-amber-400' }
-    return { label: 'Very Distant', color: 'text-red-600 dark:text-red-400' }
+    return { label: 'Very Distant', color: 'text-status-danger-600 dark:text-status-danger-400' }
   }
 
   if (loading) {
@@ -254,7 +254,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                       <span className={`text-xs px-2 py-0.5 rounded-full ${
                         profile.consent_given
                           ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                          : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
+                          : 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300'
                       }`}>
                         {profile.consent_given ? 'Consent Given' : 'No Consent'}
                       </span>
@@ -383,7 +383,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                             </div>
                             <span className={`text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ${
                               match.status === 'confirmed' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
-                              match.status === 'disputed' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
+                              match.status === 'disputed' ? 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300' :
                               'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300'
                             }`}>
                               {match.status}

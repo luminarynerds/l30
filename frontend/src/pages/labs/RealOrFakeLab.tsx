@@ -177,8 +177,8 @@ export default function RealOrFakeLab() {
                   className={clsx(
                     'flex-1 max-w-[150px] py-4 rounded-xl font-medium transition-all flex items-center justify-center gap-2',
                     guess === 'fake'
-                      ? 'bg-red-500 text-white scale-105'
-                      : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 hover:bg-red-200'
+                      ? 'bg-status-danger-500 text-white scale-105'
+                      : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 hover:bg-status-danger-200'
                   )}
                 >
                   <Bot className="w-4 h-4" aria-hidden="true" /> AI Fake
@@ -187,11 +187,11 @@ export default function RealOrFakeLab() {
             ) : (
               <div className={clsx(
                 'rounded-xl p-4 mb-6',
-                round.isAI ? 'bg-red-50 dark:bg-red-900/20' : 'bg-green-50 dark:bg-green-900/20'
+                round.isAI ? 'bg-status-danger-50 dark:bg-status-danger-900/20' : 'bg-green-50 dark:bg-green-900/20'
               )}>
                 <p className={clsx(
                   'font-bold text-lg mb-2 flex items-center gap-2',
-                  round.isAI ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'
+                  round.isAI ? 'text-status-danger-700 dark:text-status-danger-300' : 'text-green-700 dark:text-green-300'
                 )}>
                   {round.isAI ? <><Bot className="w-5 h-5" aria-hidden="true" /> AI Generated!</> : <><Camera className="w-5 h-5" aria-hidden="true" /> Real Photo!</>}
                 </p>

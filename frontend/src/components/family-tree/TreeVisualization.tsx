@@ -133,7 +133,7 @@ export function RelationshipBadge({ type }: { type: string }) {
     child: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light',
     spouse: 'bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300',
     sibling: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
-    partner: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
+    partner: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
   };
   return (
     <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${colors[type] || 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>

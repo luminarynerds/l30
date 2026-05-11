@@ -29,9 +29,9 @@ export function FinancialSummary({ data }: { data: ReportStats }) {
               ${data.financial.total_revenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </p>
           </div>
-          <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-3">
-            <p className="text-xs text-red-700 dark:text-red-400">Outstanding Balance</p>
-            <p className="text-xl font-bold text-red-800 dark:text-red-300">
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg p-3">
+            <p className="text-xs text-status-danger-700 dark:text-status-danger-400">Outstanding Balance</p>
+            <p className="text-xl font-bold text-status-danger-800 dark:text-status-danger-300">
               ${data.financial.outstanding_balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </p>
           </div>

@@ -68,22 +68,22 @@ export default function SessionTimeoutWarning({
       aria-describedby="timeout-warning-description"
       aria-modal="true"
     >
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border-2 border-orange-400 dark:border-orange-600 overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border-2 border-status-warning-400 dark:border-status-warning-600 overflow-hidden">
         {/* Header */}
-        <div className="bg-orange-100 dark:bg-orange-900/30 px-4 py-3 flex items-center justify-between border-b border-orange-200 dark:border-orange-800">
+        <div className="bg-status-warning-100 dark:bg-status-warning-900/30 px-4 py-3 flex items-center justify-between border-b border-status-warning-200 dark:border-status-warning-800">
           <div className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-orange-600 dark:text-orange-400" aria-hidden="true" />
-            <h2 id="timeout-warning-title" className="font-serif font-semibold text-orange-900 dark:text-orange-100">
+            <Clock className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
+            <h2 id="timeout-warning-title" className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-100">
               Session Expiring Soon
             </h2>
           </div>
           {onDismiss && (
             <button
               onClick={onDismiss}
-              className="p-1 hover:bg-orange-200 dark:hover:bg-orange-800 rounded transition-colors"
+              className="p-1 hover:bg-status-warning-200 dark:hover:bg-status-warning-800 rounded transition-colors"
               aria-label={t('aria.sessionTimeoutWarning.dismissWarning')}
             >
-              <X className="w-4 h-4 text-orange-700 dark:text-orange-300" aria-hidden="true" />
+              <X className="w-4 h-4 text-status-warning-700 dark:text-status-warning-300" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -92,9 +92,9 @@ export default function SessionTimeoutWarning({
         <div className="p-5">
           {/* Time remaining display */}
           <div className="text-center mb-4">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-50 dark:bg-orange-900/20 rounded-xl border border-orange-200 dark:border-orange-800">
-              <AlertTriangle className="w-5 h-5 text-orange-600 dark:text-orange-400" aria-hidden="true" />
-              <span className="text-2xl font-bold text-orange-700 dark:text-orange-300" aria-live="polite">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl border border-status-warning-200 dark:border-status-warning-800">
+              <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
+              <span className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-300" aria-live="polite">
                 {timeDisplay}
               </span>
             </div>

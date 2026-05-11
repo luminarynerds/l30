@@ -36,8 +36,8 @@ export function SecurityScene() {
             <div className="text-green-400">
               <span className="text-earth-600">2026-02-27 09:14:22</span> {t('boardDemo.staffLookupPatronIdBy')} <span className="text-earth-600">[ROUTINE]</span>
             </div>
-            <div className="text-yellow-400">
-              <span className="text-earth-600">2026-02-27 09:30:01</span> {t('boardDemo.adminExportTypeQuotReading')} <span className="text-red-400">[REQUIRES_CONSENT]</span> status=BLOCKED
+            <div className="text-status-warning-400">
+              <span className="text-earth-600">2026-02-27 09:30:01</span> {t('boardDemo.adminExportTypeQuotReading')} <span className="text-status-danger-400">[REQUIRES_CONSENT]</span> status=BLOCKED
             </div>
             <div className="text-green-400">
               <span className="text-earth-600">2026-02-27 09:30:15</span> PATRON_CONSENT patron_id=4821 grant=&quot;reading_history_export&quot; expires=2026-03-27

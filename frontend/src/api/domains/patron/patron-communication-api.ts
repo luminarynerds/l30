@@ -320,7 +320,7 @@ export function getNoteCategoryColor(category: NoteCategory): string {
     case 'account':
       return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
     case 'behavior':
-      return 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
+      return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
     case 'special_needs':
       return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400'
     case 'payment':
@@ -336,13 +336,13 @@ export function getNoteCategoryColor(category: NoteCategory): string {
 export function getMessageTypeColor(type: MessageType): string {
   switch (type) {
     case 'overdue_notice':
-      return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+      return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
     case 'hold_ready':
       return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
     case 'fine_reminder':
       return 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
     case 'account_blocked':
-      return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+      return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
     case 'welcome_new_patron':
       return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
     case 'custom':

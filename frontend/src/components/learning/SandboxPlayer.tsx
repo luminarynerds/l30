@@ -189,9 +189,9 @@ export function SandboxPlayer({ content, onComplete }: { content: SandboxContent
       {content.hints && content.hints.length > 0 && (
         <div className="mt-4">
           {showHint > 0 && (
-            <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800 mb-3">
-              <span className="text-xs text-yellow-600 dark:text-yellow-400 block mb-1">Hint {showHint}:</span>
-              <p className="text-sm text-yellow-700 dark:text-yellow-300">{content.hints[showHint - 1]}</p>
+            <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg border border-status-warning-200 dark:border-status-warning-800 mb-3">
+              <span className="text-xs text-status-warning-600 dark:text-status-warning-400 block mb-1">Hint {showHint}:</span>
+              <p className="text-sm text-status-warning-700 dark:text-status-warning-300">{content.hints[showHint - 1]}</p>
             </div>
           )}
           {showHint < content.hints.length && (
@@ -209,9 +209,9 @@ export function SandboxPlayer({ content, onComplete }: { content: SandboxContent
         <div className={`mt-4 p-4 rounded-xl ${
           isCorrect
             ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
-            : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
+            : 'bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800'
         }`}>
-          <p className={`font-medium ${isCorrect ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
+          <p className={`font-medium ${isCorrect ? 'text-green-700 dark:text-green-300' : 'text-status-danger-700 dark:text-status-danger-300'}`}>
             {isCorrect ? 'Correct! Well done!' : 'Not quite right. Try again!'}
           </p>
         </div>

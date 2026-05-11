@@ -159,8 +159,8 @@ export default function MeetingDetailPage() {
         <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4 print:hidden">
           <ChevronLeft className="h-4 w-4" /> Back to Meetings
         </Link>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
-          <p className="text-red-700 dark:text-red-300">{error || "Meeting not found"}</p>
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6">
+          <p className="text-status-danger-700 dark:text-status-danger-300">{error || "Meeting not found"}</p>
         </div>
       </div>
     );
@@ -196,7 +196,7 @@ export default function MeetingDetailPage() {
               </div>
               <div className="flex items-center gap-2">
                 {meeting.is_cancelled && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">Cancelled</span>
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300">Cancelled</span>
                 )}
                 <button
                   onClick={() => window.print()}
@@ -293,15 +293,15 @@ export default function MeetingDetailPage() {
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/90">Generating AI brief...</p>
                 </div>
               ) : brief.status === "failed" ? (
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 print:hidden">
-                  <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
+                <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 print:hidden">
+                  <div className="flex items-center gap-2 text-status-danger-700 dark:text-status-danger-300">
                     <AlertCircle className="h-5 w-5" />
                     <span>Brief generation failed: {brief.error_message}</span>
                   </div>
                   <button
                     onClick={generateBrief}
                     disabled={generatingBrief}
-                    className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700"
+                    className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700"
                   >
                     Retry
                   </button>
@@ -365,7 +365,7 @@ export default function MeetingDetailPage() {
                     {item.completed ? (
                       <CheckCircle className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
                     ) : (
-                      <div className={"h-5 w-5 rounded-full border-2 shrink-0 mt-0.5 " + (item.priority === "high" ? "border-red-400" : "border-lsc-border")}></div>
+                      <div className={"h-5 w-5 rounded-full border-2 shrink-0 mt-0.5 " + (item.priority === "high" ? "border-status-danger-400" : "border-lsc-border")}></div>
                     )}
                     <span className={"text-sm " + (item.completed ? "text-lsc-dark/70 line-through" : "text-lsc-dark/70 dark:text-lsc-cream/90")}>
                       {item.item}

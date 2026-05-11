@@ -102,13 +102,13 @@ export function ErrorAlert({
 
   const variantStyles = {
     error: {
-      container: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
-      icon: 'text-red-600 dark:text-red-400',
-      title: 'text-red-900 dark:text-red-100',
-      message: 'text-red-800 dark:text-red-200',
-      code: 'text-red-600/70 dark:text-red-400/70',
-      button: 'bg-red-600 hover:bg-red-700 text-white',
-      buttonOutline: 'border-red-600 text-red-600 hover:bg-red-600 hover:text-white dark:border-red-400 dark:text-red-400 dark:hover:bg-red-400 dark:hover:text-white',
+      container: 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800',
+      icon: 'text-status-danger-600 dark:text-status-danger-400',
+      title: 'text-status-danger-900 dark:text-status-danger-100',
+      message: 'text-status-danger-800 dark:text-status-danger-200',
+      code: 'text-status-danger-600/70 dark:text-status-danger-400/70',
+      button: 'bg-status-danger-600 hover:bg-status-danger-700 text-white',
+      buttonOutline: 'border-status-danger-600 text-status-danger-600 hover:bg-status-danger-600 hover:text-white dark:border-status-danger-400 dark:text-status-danger-400 dark:hover:bg-status-danger-400 dark:hover:text-white',
     },
     warning: {
       container: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
@@ -236,7 +236,7 @@ export function ErrorAlertCompact({
   if (isDismissed) return null
 
   const variantStyles = {
-    error: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200',
+    error: 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800 text-status-danger-800 dark:text-status-danger-200',
     warning: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200',
     info: 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700 text-earth-800 dark:text-lsc-rose-light/80',
   }

@@ -194,7 +194,7 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
                                 <td className="py-2 px-2 text-lsc-dark/70 dark:text-lsc-cream/70">{policy.renewal_limit}</td>
                                 <td className="py-2 px-2 text-lsc-dark/70 dark:text-lsc-cream/70">${policy.fine_rate}</td>
                                 <td className="py-2 px-2 text-right">
-                                  <button onClick={() => handleEditType(name)} className="p-1.5 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded-lg" aria-label={`Edit ${name}`}><Pencil className="w-4 h-4" /></button>
+                                  <button onClick={() => handleEditType(name)} className="p-1.5 text-status-warning-600 hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20 rounded-lg" aria-label={`Edit ${name}`}><Pencil className="w-4 h-4" /></button>
                                 </td>
                               </>
                             )}
@@ -260,7 +260,7 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <div className="flex items-center">{renderToggle(config.default_reading_history_tracking as boolean, () => toggleField('default_reading_history_tracking'), 'Default reading history tracking')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Default reading history tracking</span></div>
-                  <p className="text-xs text-yellow-700 dark:text-yellow-400 mt-1 ml-14">Warning: Enabling this by default may raise patron privacy concerns.</p>
+                  <p className="text-xs text-status-warning-700 dark:text-status-warning-400 mt-1 ml-14">Warning: Enabling this by default may raise patron privacy concerns.</p>
                 </div>
                 <div className="flex items-center">{renderToggle(config.allow_opt_out_of_history as boolean, () => toggleField('allow_opt_out_of_history'), 'Allow opt out')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow patrons to opt out of history</span></div>
                 <div className="flex items-center">{renderToggle(config.anonymous_usage_statistics as boolean, () => toggleField('anonymous_usage_statistics'), 'Anonymous usage statistics')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Anonymous usage statistics</span></div>

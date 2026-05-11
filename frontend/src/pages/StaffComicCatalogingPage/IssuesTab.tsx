@@ -376,10 +376,10 @@ export function IssuesTab({ series }: IssuesTabProps) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-sm bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded">#{issue.issue_number}</span>
                     {issue.issue_title && <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{issue.issue_title}</span>}
-                    {issue.is_annual && <span className="text-xs px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded-full">Annual</span>}
+                    {issue.is_annual && <span className="text-xs px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded-full">Annual</span>}
                     {issue.is_special && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded-full">Special</span>}
                     {issue.is_part_of_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
-                    {issue.has_variant_covers && <span className="text-xs px-2 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full">Variants</span>}
+                    {issue.has_variant_covers && <span className="text-xs px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded-full">Variants</span>}
                   </div>
                   <div className="flex gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     {issue.cover_date && <span>{issue.cover_date}</span>}

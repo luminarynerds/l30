@@ -95,7 +95,7 @@ function DeadlineCalculator() {
   }
 
   const getDaysClass = (days: number) => {
-    if (days < 0) return 'text-red-600 dark:text-red-400'
+    if (days < 0) return 'text-status-danger-600 dark:text-status-danger-400'
     if (days <= 7) return 'text-amber-600 dark:text-amber-400'
     return 'text-green-600 dark:text-green-400'
   }
@@ -242,7 +242,7 @@ function DeadlineCalculator() {
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Deadline</p>
               <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.deadline_date)}</p>
             </div>
-            <div className={`rounded-xl p-4 text-center ${result.days_until_deadline < 0 ? 'bg-red-50 dark:bg-red-900/20' : result.days_until_deadline <= 7 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-green-50 dark:bg-green-900/20'}`}>
+            <div className={`rounded-xl p-4 text-center ${result.days_until_deadline < 0 ? 'bg-status-danger-50 dark:bg-status-danger-900/20' : result.days_until_deadline <= 7 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-green-50 dark:bg-green-900/20'}`}>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Days Until Deadline</p>
               <p className={`text-2xl font-bold ${getDaysClass(result.days_until_deadline)}`}>
                 {result.days_until_deadline < 0 ? 'PASSED' : result.days_until_deadline}
@@ -252,10 +252,10 @@ function DeadlineCalculator() {
           </div>
 
           {result.days_until_deadline < 0 && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-4">
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 mb-4">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
-                <p className="text-sm text-red-700 dark:text-red-300">
+                <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0" />
+                <p className="text-sm text-status-danger-700 dark:text-status-danger-300">
                   This deadline has passed. You may need to file a motion explaining the delay or seek emergency legal assistance.
                   Contact a legal aid provider immediately.
                 </p>
@@ -439,7 +439,7 @@ function FeeWaiverCalculator() {
             {result.is_eligible ? (
               <CheckCircle className="w-7 h-7 text-green-600 dark:text-green-400" />
             ) : (
-              <XCircle className="w-7 h-7 text-red-500 dark:text-red-400" />
+              <XCircle className="w-7 h-7 text-status-danger-500 dark:text-status-danger-400" />
             )}
             <div>
               <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
@@ -659,7 +659,7 @@ function ExpungementCalculator() {
             {result.is_eligible ? (
               <CheckCircle className="w-7 h-7 text-green-600 dark:text-green-400" />
             ) : (
-              <XCircle className="w-7 h-7 text-red-500 dark:text-red-400" />
+              <XCircle className="w-7 h-7 text-status-danger-500 dark:text-status-danger-400" />
             )}
             <div>
               <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
@@ -697,7 +697,7 @@ function ExpungementCalculator() {
               <ul className="space-y-1">
                 {result.exclusions.map((excl, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <XCircle className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0 mt-0.5" />
+                    <XCircle className="w-4 h-4 text-status-danger-500 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
                     {excl}
                   </li>
                 ))}
@@ -788,12 +788,12 @@ export default function LegalCalculatorsPage(): React.ReactElement {
 
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* Emergency Help */}
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-6">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 mb-6">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-red-800 dark:text-red-200 text-sm">{t('legalCalculators.needImmediateLegalHelp')}</p>
-              <p className="text-xs text-red-700 dark:text-red-300 mt-0.5">
+              <p className="font-semibold text-status-danger-800 dark:text-status-danger-200 text-sm">{t('legalCalculators.needImmediateLegalHelp')}</p>
+              <p className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-0.5">
                 For emergencies, contact the Legal Aid Hotline:&nbsp;
                 <a href="tel:18005555555" className="font-medium underline">1-800-555-5555</a>
                 &nbsp;or visit the <a href="/legal" className="font-medium underline">Legal Resource Center</a>.

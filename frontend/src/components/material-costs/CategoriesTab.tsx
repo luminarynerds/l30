@@ -214,7 +214,7 @@ export function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactEleme
                           setPendingAction(() => () => deleteMutation.mutate(category.id))
                           setConfirmOpen(true)
                         }}
-                        className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600"
+                        className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

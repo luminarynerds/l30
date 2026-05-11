@@ -317,7 +317,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
     return (
       <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark">
         <div className="text-center">
-          <p className="text-red-600 dark:text-red-400">{error || 'Failed to load data'}</p>
+          <p className="text-status-danger-600 dark:text-status-danger-400">{error || 'Failed to load data'}</p>
         </div>
       </div>
     )

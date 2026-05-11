@@ -251,7 +251,7 @@ export default function CourseDetailPage() {
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
-        <div className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl">{error}</div>
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 px-4 py-3 rounded-xl">{error}</div>
       </div>
     </div>
   );
@@ -457,7 +457,7 @@ export default function CourseDetailPage() {
                     {[1, 2, 3, 4, 5].map(star => (
                       <Star
                         key={star}
-                        className={`w-5 h-5 ${star <= Math.round(ratingSummary.average_rating) ? 'text-yellow-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-300'}`}
+                        className={`w-5 h-5 ${star <= Math.round(ratingSummary.average_rating) ? 'text-status-warning-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-300'}`}
                       />
                     ))}
                   </div>
@@ -470,9 +470,9 @@ export default function CourseDetailPage() {
                     return (
                       <div key={rating} className="flex items-center gap-2 mb-1">
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 w-3">{rating}</span>
-                        <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                        <Star className="w-3 h-3 text-status-warning-400 fill-yellow-400" />
                         <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
-                          <div className="h-full bg-yellow-400 rounded-full" style={{ width: `${percentage}%` }} />
+                          <div className="h-full bg-status-warning-400 rounded-full" style={{ width: `${percentage}%` }} />
                         </div>
                         <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 w-8">{count}</span>
                       </div>
@@ -495,7 +495,7 @@ export default function CourseDetailPage() {
                       aria-label={`Rate ${star} stars`}
                     >
                       <Star
-                        className={`w-8 h-8 ${star <= userRating ? 'text-yellow-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-300'}`}
+                        className={`w-8 h-8 ${star <= userRating ? 'text-status-warning-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-300'}`}
                       />
                     </button>
                   ))}
@@ -540,7 +540,7 @@ export default function CourseDetailPage() {
                         {[1, 2, 3, 4, 5].map(star => (
                           <Star
                             key={star}
-                            className={`w-4 h-4 ${star <= review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-300'}`}
+                            className={`w-4 h-4 ${star <= review.rating ? 'text-status-warning-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-300'}`}
                           />
                         ))}
                       </div>

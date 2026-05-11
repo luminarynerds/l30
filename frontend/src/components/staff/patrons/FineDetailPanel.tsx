@@ -9,7 +9,7 @@ import { clsx } from '@/utils/helpers'
 import { getPatronFinesDetail, type FineDetailItem, type FinePaymentDetail } from '@/api/staff-api/fines'
 
 const STATUS_STYLES: Record<string, string> = {
-  unpaid: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+  unpaid: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300',
   partial: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
   paid: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
   waived: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
@@ -189,7 +189,7 @@ export default function FineDetailPanel({ patronId }: FineDetailPanelProps) {
 
   if (error) {
     return (
-      <p className="text-sm text-red-600 dark:text-red-400 py-4">
+      <p className="text-sm text-status-danger-600 dark:text-status-danger-400 py-4">
         Failed to load fine details.
       </p>
     )
@@ -211,7 +211,7 @@ export default function FineDetailPanel({ patronId }: FineDetailPanelProps) {
           Fines ({data.total_fines})
         </h3>
         {data.total_outstanding > 0 && (
-          <span className="text-sm font-bold text-red-600 dark:text-red-400">
+          <span className="text-sm font-bold text-status-danger-600 dark:text-status-danger-400">
             {formatCurrency(data.total_outstanding)} outstanding
           </span>
         )}

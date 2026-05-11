@@ -105,6 +105,24 @@ Enum drift has caused repeated production issues. These rules are non-negotiable
 - Use `ondelete="SET NULL"` for entities with independent lifecycle
 - Use `ondelete="RESTRICT"` to prevent deletion when children exist
 
+## Frontend Design Mandates (MANDATORY)
+
+The L/30 experience must feel Nordic, institutional, and ergonomically comfortable.
+
+### Design Philosophy
+- **Sensory Goal**: The site should feel like it is "humming in the background"—comfortable and reliable, like "wearing a glove."
+- **Aesthetic Intent**: Strictly adhere to the **Nordic Clean Heritage** style. Warm neutrals only (Earth/Sage palettes). **NO AI SLOP** (no generic purple gradients, no Inter/Roboto).
+
+### Motion & Interaction
+- **Easing**: Always use **Exponential Ease-Out** for all transitions: `cubic-bezier(0.16, 1, 0.3, 1)`.
+- **Feedback**: Use "Magnetic Hover" feedback (subtle scale 1.01-1.05 and shadow shifts) on interactive cards and buttons.
+- **Rhythm**: Break 3-column grid monotony with asymmetric editorial layouts.
+
+### Implementation Rules
+- **Typography**: DM Serif Display for storytelling/headings; Instrument Sans for UI/interface.
+- **Hierarchy**: Distill information by urgency and context. Avoid boxing content into fragmented cards when a unified "Pulse" flow is possible.
+- **Color Tokens**: Never use Tailwind grays. Use `lsc-dark`, `lsc-cream`, `earth-*`, and `sage-*` tokens.
+
 ## Frontend Style Guide (MANDATORY)
 
 Staff portal has accumulated inconsistent patterns. These are the canonical choices.

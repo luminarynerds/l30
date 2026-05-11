@@ -37,7 +37,7 @@ export function EmbeddingStatsPanel({ expanded, onToggle }: Props) {
             <StatCard label="Total Entries" value={stats.total_embeddings.toLocaleString()} />
             <StatCard label="Generated" value={stats.embedded_count.toLocaleString()} color="text-green-700 dark:text-green-300" bg="bg-green-50 dark:bg-green-900/20" />
             <StatCard label="Pending" value={stats.pending_count.toLocaleString()} color="text-amber-700 dark:text-amber-300" bg="bg-amber-50 dark:bg-amber-900/20" />
-            <StatCard label="Failed" value={stats.failed_count.toLocaleString()} color="text-red-700 dark:text-red-300" bg="bg-red-50 dark:bg-red-900/20" />
+            <StatCard label="Failed" value={stats.failed_count.toLocaleString()} color="text-status-danger-700 dark:text-status-danger-300" bg="bg-status-danger-50 dark:bg-status-danger-900/20" />
           </div>
           <div>
             <div className="flex items-center justify-between mb-1">

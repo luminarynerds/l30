@@ -39,10 +39,10 @@ const ID_TYPES = [
 
 function StatusBadge({ status }: { status: string }) {
   const styles = {
-    pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    denied: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   }
 
   const labels = {
@@ -517,9 +517,9 @@ export default function CardApplicationPage(): React.ReactElement {
 
                 {/* Error Message */}
                 {submitStatus === 'error' && (
-                  <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-                    <p className="text-red-700 dark:text-red-400">{errorMessage}</p>
+                  <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+                    <p className="text-status-danger-700 dark:text-status-danger-400">{errorMessage}</p>
                   </div>
                 )}
 
@@ -572,9 +572,9 @@ export default function CardApplicationPage(): React.ReactElement {
             </div>
 
             {errorMessage && !checkedApplication && (
-              <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-                <p className="text-red-700 dark:text-red-400">{errorMessage}</p>
+              <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+                <p className="text-status-danger-700 dark:text-status-danger-400">{errorMessage}</p>
               </div>
             )}
             </fieldset>
@@ -643,9 +643,9 @@ export default function CardApplicationPage(): React.ReactElement {
                   </div>
                 )}
                 {checkedApplication.denial_reason && (
-                  <div className="col-span-2 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                    <dt className="text-red-700 dark:text-red-400 font-medium mb-1">Reason for Denial</dt>
-                    <dd className="text-red-800 dark:text-red-300">{checkedApplication.denial_reason}</dd>
+                  <div className="col-span-2 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg">
+                    <dt className="text-status-danger-700 dark:text-status-danger-400 font-medium mb-1">Reason for Denial</dt>
+                    <dd className="text-status-danger-800 dark:text-status-danger-300">{checkedApplication.denial_reason}</dd>
                   </div>
                 )}
               </dl>

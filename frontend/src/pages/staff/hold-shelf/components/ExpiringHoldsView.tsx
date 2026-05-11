@@ -28,11 +28,11 @@ export function ExpiringHoldsView({
 
   return (
     <div className="rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden bg-lsc-white dark:bg-earth-800">
-      <div className="bg-red-50 dark:bg-red-900/20 px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-        <h3 className="font-serif font-semibold text-red-900 dark:text-red-200">
+      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 px-6 py-4 border-b border-lsc-border dark:border-earth-700">
+        <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-200">
           Holds Expiring in 48 Hours ({expiringHolds.total_expiring})
         </h3>
-        <p className="text-sm text-red-800 dark:text-red-300 mt-1">
+        <p className="text-sm text-status-danger-800 dark:text-status-danger-300 mt-1">
           Sorted by expiration time - most urgent first
         </p>
       </div>
@@ -114,11 +114,11 @@ export function ExpiringHoldsView({
                     <span
                       className={`font-bold text-sm ${
                         hold.hours_until_expiry !== null && hold.hours_until_expiry <= 6
-                          ? "text-red-600"
+                          ? "text-status-danger-600"
                           : hold.hours_until_expiry !== null &&
                               hold.hours_until_expiry <= 24
-                            ? "text-orange-600"
-                            : "text-yellow-600"
+                            ? "text-status-warning-600"
+                            : "text-status-warning-600"
                       }`}
                     >
                       {hold.hours_until_expiry !== null
@@ -149,7 +149,7 @@ export function ExpiringHoldsView({
                       <button
                         onClick={() => onMarkNotPickedUp(hold.hold_id)}
                         disabled={processingHoldId === hold.hold_id}
-                        className="flex items-center gap-1 px-2 py-1 text-xs bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-1 px-2 py-1 text-xs bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded hover:bg-status-danger-100 transition-colors disabled:opacity-50"
                         title={t('staffHoldShelf.expireAndAdvanceQueue')}
                       >
                         <Trash2 className="h-3 w-3" />

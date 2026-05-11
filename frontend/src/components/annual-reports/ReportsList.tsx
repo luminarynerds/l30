@@ -19,7 +19,7 @@ const STATUS_COLORS = {
   generated: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-earth-800 dark:text-lsc-rose-light', icon: 'text-earth-600' },
   validated: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-800 dark:text-green-300', icon: 'text-green-500' },
   submitted: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-800 dark:text-purple-300', icon: 'text-purple-500' },
-  rejected: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-800 dark:text-red-300', icon: 'text-red-500' },
+  rejected: { bg: 'bg-status-danger-100 dark:bg-status-danger-900/30', text: 'text-status-danger-800 dark:text-status-danger-300', icon: 'text-status-danger-500' },
 }
 
 export default function ReportsList({
@@ -98,7 +98,7 @@ export default function ReportsList({
                       {report.is_validated ? (
                         <CheckCircle className="w-4 h-4 text-green-600" />
                       ) : (
-                        <AlertCircle className="w-4 h-4 text-yellow-600" />
+                        <AlertCircle className="w-4 h-4 text-status-warning-600" />
                       )}
                       <span
                         className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${statusConfig.bg} ${statusConfig.text}`}

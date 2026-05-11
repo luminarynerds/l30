@@ -5,16 +5,16 @@
 import type { DeliveryStatus } from '../../api/homeDeliveryApi';
 
 export const STATUS_COLORS: Record<string, string> = {
-  scheduled: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+  scheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   items_selected: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   packed: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
   out_for_delivery: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   delivered: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-  delivery_failed: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+  delivery_failed: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   picked_up: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400',
   cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   draft: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
-  planned: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+  planned: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   in_progress: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
 };

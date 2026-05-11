@@ -101,7 +101,7 @@ describe('Button Component', () => {
     it('renders danger variant correctly', () => {
       render(<Button variant="danger">Delete</Button>)
       const button = screen.getByRole('button')
-      expect(button).toHaveClass('bg-red-600')
+      expect(button).toHaveClass('bg-status-danger-600')
       expect(button).toHaveClass('text-white')
     })
 

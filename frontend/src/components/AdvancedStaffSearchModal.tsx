@@ -279,9 +279,9 @@ export function AdvancedStaffSearchModal({
             {isListening ? (
               <button
                 onClick={stopVoiceSearch}
-                className="p-2 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 rounded-lg"
+                className="p-2 bg-status-danger-100 dark:bg-status-danger-900/30 hover:bg-status-danger-200 rounded-lg"
               >
-                <Mic className="h-5 w-5 text-red-600" />
+                <Mic className="h-5 w-5 text-status-danger-600" />
               </button>
             ) : (
               <button
@@ -318,17 +318,17 @@ export function AdvancedStaffSearchModal({
             <div ref={resultsListRef} className="divide-y divide-lsc-border" role="listbox" id="search-results-listbox">
               {/* Suggestions */}
               {filteredResults.suggestions && filteredResults.suggestions.length > 0 && (
-                <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800">
+                <div className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800">
                   <div className="flex items-start gap-2">
-                    <AlertCircle className="h-4 w-4 text-yellow-600 mt-0.5" />
+                    <AlertCircle className="h-4 w-4 text-status-warning-600 mt-0.5" />
                     <div>
-                      <p className="text-sm font-medium text-yellow-900 dark:text-yellow-200">Did you mean?</p>
+                      <p className="text-sm font-medium text-status-warning-900 dark:text-status-warning-200">Did you mean?</p>
                       <div className="flex gap-2 mt-1 flex-wrap">
                         {filteredResults.suggestions.map((suggestion, idx) => (
                           <button
                             key={idx}
                             onClick={() => setQuery(suggestion)}
-                            className="text-sm text-yellow-700 dark:text-yellow-300 underline hover:no-underline"
+                            className="text-sm text-status-warning-700 dark:text-status-warning-300 underline hover:no-underline"
                           >
                             {suggestion}
                           </button>

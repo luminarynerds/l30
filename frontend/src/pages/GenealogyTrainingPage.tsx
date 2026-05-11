@@ -43,7 +43,7 @@ function CourseCard({
   const difficultyColors = {
     beginner: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
     intermediate: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
-    advanced: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
+    advanced: 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
   }
 
   const difficultyLabel = {

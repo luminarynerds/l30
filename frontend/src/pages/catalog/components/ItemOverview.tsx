@@ -151,7 +151,7 @@ export function ItemOverview({
                 className={clsx(
                   'text-sm px-3 py-1.5 rounded-lg flex items-center gap-2',
                   complexity.level === 'easy' && 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-300',
-                  complexity.level === 'medium' && 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-300',
+                  complexity.level === 'medium' && 'bg-status-warning-50 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-300',
                   complexity.level === 'complex' && 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-300'
                 )}
                 title={complexity.description}

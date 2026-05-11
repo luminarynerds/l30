@@ -107,7 +107,7 @@ function TrendIndicator({ value }: { value: number }) {
     )
   if (value < 0)
     return (
-      <span className="inline-flex items-center gap-0.5 text-xs font-medium text-red-500 dark:text-red-400">
+      <span className="inline-flex items-center gap-0.5 text-xs font-medium text-status-danger-500 dark:text-status-danger-400">
         <ArrowDown className="w-3 h-3" />{value}
       </span>
     )
@@ -165,7 +165,7 @@ function StatCard({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 md:p-4 shadow-sm">
       <div className="flex items-center gap-2 mb-1">
         <Icon
-          className={`w-4 h-4 ${warn ? "text-red-500 dark:text-red-400" : "text-lsc-rose"}`}
+          className={`w-4 h-4 ${warn ? "text-status-danger-500 dark:text-status-danger-400" : "text-lsc-rose"}`}
         />
         <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
           {label}
@@ -175,7 +175,7 @@ function StatCard({
         <span
           className={`text-2xl font-semibold tabular-nums ${
             warn
-              ? "text-red-600 dark:text-red-400"
+              ? "text-status-danger-600 dark:text-status-danger-400"
               : "text-lsc-dark dark:text-lsc-cream"
           }`}
         >

@@ -199,12 +199,12 @@ function getConfidenceColor(level: 'high' | 'medium' | 'low'): {
       text: 'text-green-700 dark:text-green-300',
     },
     medium: {
-      bg: 'bg-yellow-100 dark:bg-yellow-900/30',
-      text: 'text-yellow-700 dark:text-yellow-300',
+      bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+      text: 'text-status-warning-700 dark:text-status-warning-300',
     },
     low: {
-      bg: 'bg-orange-100 dark:bg-orange-900/30',
-      text: 'text-orange-700 dark:text-orange-300',
+      bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+      text: 'text-status-warning-700 dark:text-status-warning-300',
     },
   }
   return colors[level]

@@ -34,12 +34,12 @@ const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
 
 function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
   const styles: Record<string, string> = {
-    pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     ordered: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
     received: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
-    declined: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    declined: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     cancelled: 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700/30 dark:text-lsc-cream/70',
   }
   const labels: Record<string, string> = {
@@ -345,7 +345,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               <button
                 onClick={() => setShowBulkDecline(true)}
                 disabled={actionableSelected.length === 0}
-                className="inline-flex items-center px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                className="inline-flex items-center px-3 py-1.5 text-sm bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 disabled:opacity-50"
               >
                 <X className="w-4 h-4 mr-1" /> Decline All
               </button>
@@ -441,7 +441,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => { setDeclineModal({ id: req.id, title: req.title }); setDeclineReason('') }}
-                            className="inline-flex items-center px-3 py-1.5 text-xs bg-red-600 text-white rounded-lg hover:bg-red-700"
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700"
                           >
                             <X className="w-3.5 h-3.5 mr-1" /> Decline
                           </button>
@@ -518,12 +518,12 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
                 { label: 'Total Requests', value: stats.total_requests, color: 'text-lsc-dark' },
-                { label: 'Pending', value: stats.pending_count, color: 'text-yellow-600' },
+                { label: 'Pending', value: stats.pending_count, color: 'text-status-warning-600' },
                 { label: 'Under Review', value: stats.under_review_count, color: 'text-lsc-rose dark:text-lsc-rose-light' },
                 { label: 'Approved', value: stats.approved_count, color: 'text-green-600' },
                 { label: 'Ordered', value: stats.ordered_count, color: 'text-lsc-rose' },
                 { label: 'Received', value: stats.received_count, color: 'text-emerald-600' },
-                { label: 'Declined', value: stats.declined_count, color: 'text-red-600' },
+                { label: 'Declined', value: stats.declined_count, color: 'text-status-danger-600' },
                 { label: 'Cancelled', value: stats.cancelled_count, color: 'text-earth-600 dark:text-earth-400' },
               ].map(stat => (
                 <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
@@ -607,7 +607,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                     )}
                     <button
                       onClick={() => handleDeleteTemplate(t.id)}
-                      className="px-3 py-1.5 text-xs text-red-600 border border-red-300 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
+                      className="px-3 py-1.5 text-xs text-status-danger-600 border border-status-danger-300 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20"
                     >
                       Delete
                     </button>
@@ -659,7 +659,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               <button
                 onClick={handleDeclineSubmit}
                 disabled={!declineReason.trim()}
-                className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                className="px-4 py-2 text-sm bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 disabled:opacity-50"
               >
                 Decline
               </button>
@@ -708,7 +708,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               <button
                 onClick={handleBulkDeclineSubmit}
                 disabled={!bulkDeclineReason.trim()}
-                className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                className="px-4 py-2 text-sm bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 disabled:opacity-50"
               >
                 Decline All
               </button>

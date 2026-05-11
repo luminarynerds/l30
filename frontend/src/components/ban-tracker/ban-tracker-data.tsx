@@ -99,7 +99,7 @@ export function getBanTypeBadge(banType: string): { label: string; className: st
     case 'banned':
       return {
         label: 'Banned',
-        className: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+        className: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
       }
     case 'restricted':
       return {
@@ -109,7 +109,7 @@ export function getBanTypeBadge(banType: string): { label: string; className: st
     case 'challenged':
       return {
         label: 'Challenged',
-        className: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
+        className: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
       }
     case 'pending':
       return {
@@ -142,11 +142,11 @@ export function getBanTypeIcon(banType: string): React.ReactElement {
 export function banTypeBadgeClasses(type: string): string {
   switch (type) {
     case 'banned':
-      return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+      return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
     case 'restricted':
-      return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
+      return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
     case 'challenged':
-      return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
+      return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
     case 'pending':
       return 'bg-lsc-cream text-lsc-dark dark:bg-earth-700/50 dark:text-lsc-cream/70'
     default:

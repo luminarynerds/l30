@@ -186,7 +186,7 @@ export default function StaffDirectoryPage() {
                             className={`inline-block px-2 py-1 rounded text-xs ${
                               selectedStaff.is_active
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-                                : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
+                                : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'
                             }`}
                           >
                             {selectedStaff.is_active ? 'Active' : 'Inactive'}

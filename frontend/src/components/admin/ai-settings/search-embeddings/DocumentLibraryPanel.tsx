@@ -293,7 +293,7 @@ export function DocumentLibraryPanel({ expanded, onToggle }: Props) {
                   <button
                     onClick={() => { setConfirmTitle(doc.title); setPendingAction(() => () => deleteMutation.mutate(doc.id)); setConfirmOpen(true) }}
                     disabled={deleteMutation.isPending}
-                    className="ml-3 p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                    className="ml-3 p-1.5 text-status-danger-500 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg transition-colors"
                     title="Delete document"
                   >
                     <Trash2 className="w-4 h-4" />

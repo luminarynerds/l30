@@ -119,7 +119,7 @@ export default function DailyDrillDownModal({
               <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : error ? (
-            <div className="flex flex-col items-center justify-center h-64 text-red-600 dark:text-red-400">
+            <div className="flex flex-col items-center justify-center h-64 text-status-danger-600 dark:text-status-danger-400">
               <p className="text-lg font-medium">Error loading data</p>
               <p className="text-sm mt-2">{error}</p>
             </div>

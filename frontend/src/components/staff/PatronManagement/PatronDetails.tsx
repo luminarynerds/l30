@@ -61,7 +61,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
               disabled={isTogglingBlock}
               className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors ${
                 selectedPatron.is_active
-                  ? "bg-red-600 hover:bg-red-700 text-white"
+                  ? "bg-status-danger-600 hover:bg-status-danger-700 text-white"
                   : "bg-green-600 hover:bg-green-700 text-white"
               }`}
             >

@@ -49,9 +49,9 @@ export function QuickCheckoutSection({
         <div className="min-w-0">
           <p className="text-lg md:text-xl font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={`${selectedPatron.first_name} ${selectedPatron.last_name}`}>{selectedPatron.first_name} {selectedPatron.last_name}</p>
           <div className="flex flex-wrap items-center gap-1.5 mt-1">
-            {!selectedPatron.is_active && <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded">Blocked</span>}
+            {!selectedPatron.is_active && <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400 rounded">Blocked</span>}
             {selectedPatron.fines_balance > 0 ? (
-              <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded">${selectedPatron.fines_balance.toFixed(2)} owed</span>
+              <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded">${selectedPatron.fines_balance.toFixed(2)} owed</span>
             ) : (
               <span className="inline-block px-2 py-0.5 text-xs font-medium bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded">No fines</span>
             )}
@@ -87,7 +87,7 @@ export function QuickCheckoutSection({
           onDismiss={onDismissError ?? (() => {})}
           onShowDetails={onShowErrorDetails}
         />
-        {!selectedPatron.is_active && <p className="text-sm text-red-600 dark:text-red-400 mt-2">{t('staffCirculation.thisPatronIsBlockedAnd')}</p>}
+        {!selectedPatron.is_active && <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-2">{t('staffCirculation.thisPatronIsBlockedAnd')}</p>}
         {/* Screen reader announcement for checkout status */}
         <div aria-live="polite" aria-atomic="true" className="sr-only">
           {isCheckingOut ? 'Checking out item...' : checkoutSuccess ? 'Item checked out successfully' : ''}

@@ -157,7 +157,7 @@ export function FavoriteActionsSettings() {
                     >
                       ↓
                     </button>
-                    <span className="text-yellow-500 text-lg">★</span>
+                    <span className="text-status-warning-500 text-lg">★</span>
                   </div>
                 </div>
               );

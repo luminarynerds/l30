@@ -120,9 +120,9 @@ function SuccessMetricsTab() {
             </ul>
           </div>
           {/* Bottom-left: Consider Retiring (low attendance, high cost) */}
-          <div className={`${quadrantStyle} bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800`}>
-            <p className={`${titleStyle} text-red-800 dark:text-red-200`}>Consider Retiring</p>
-            <ul className={`${listStyle} text-red-700 dark:text-red-300`}>
+          <div className={`${quadrantStyle} bg-status-danger-50 dark:bg-status-danger-900/30 border border-status-danger-200 dark:border-status-danger-800`}>
+            <p className={`${titleStyle} text-status-danger-800 dark:text-status-danger-200`}>Consider Retiring</p>
+            <ul className={`${listStyle} text-status-danger-700 dark:text-status-danger-300`}>
               {quadrants.retire.length ? quadrants.retire.map(p => (
                 <li key={p.program_id}>{p.program_title} ({p.attendance_rate}%, ${p.cost_per_attendee})</li>
               )) : <li className="italic opacity-60">None</li>}
@@ -264,7 +264,7 @@ function SuccessMetricsTab() {
                   <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{p.target_attendance ?? '---'}</td>
                   <td className="p-3 text-right">
                     {p.attendance_rate != null ? (
-                      <span className={p.attendance_rate >= 80 ? 'text-green-600' : p.attendance_rate >= 50 ? 'text-amber-600' : 'text-red-600'}>
+                      <span className={p.attendance_rate >= 80 ? 'text-green-600' : p.attendance_rate >= 50 ? 'text-amber-600' : 'text-status-danger-600'}>
                         {p.attendance_rate}%
                       </span>
                     ) : '---'}

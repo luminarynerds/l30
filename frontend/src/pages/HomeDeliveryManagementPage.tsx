@@ -306,12 +306,12 @@ export default function HomeDeliveryManagementPage() {
       case 'pending_approval':
       case 'scheduled':
       case 'draft':
-        return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300';
+        return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300';
       case 'denied':
       case 'terminated':
       case 'cancelled':
       case 'delivery_failed':
-        return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300';
+        return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300';
       case 'paused':
       case 'under_review':
       case 'items_selected':
@@ -358,7 +358,7 @@ export default function HomeDeliveryManagementPage() {
                   <tab.icon className="w-4 h-4" />
                   {tab.label}
                   {tab.badge ? (
-                    <span className="ml-1 px-2 py-0.5 text-xs bg-red-500 text-white rounded-full">
+                    <span className="ml-1 px-2 py-0.5 text-xs bg-status-danger-500 text-white rounded-full">
                       {tab.badge}
                     </span>
                   ) : null}

@@ -128,7 +128,7 @@ export function PartnersTab({
                       <span className={`px-2 py-1 text-xs font-medium rounded-full ${
                         partner.engagement_score >= 50 ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" :
                         partner.engagement_score >= 20 ? "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light" :
-                        partner.engagement_score > 0 ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400" :
+                        partner.engagement_score > 0 ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400" :
                         "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300"
                       }`}>
                         {partner.engagement_score} pts

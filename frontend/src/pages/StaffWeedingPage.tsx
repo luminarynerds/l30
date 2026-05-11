@@ -52,7 +52,7 @@ const STATUS_COLORS: Record<string, string> = {
   candidate: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
   under_review: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
   approved: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
-  rejected: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+  rejected: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
   disposed: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 }
 
@@ -68,8 +68,8 @@ const CONDITION_COLORS: Record<string, string> = {
   new: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   good: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
   fair: "bg-lsc-cream text-lsc-rose",
-  poor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
-  damaged: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+  poor: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300",
+  damaged: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
   withdrawn: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 }
 
@@ -78,7 +78,7 @@ const CONDITION_COLORS: Record<string, string> = {
 function CrewScoreBadge({ score }: { score: number | null }) {
   if (score === null || score === undefined) return null
   let color = "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-  if (score >= 75) color = "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+  if (score >= 75) color = "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300"
   else if (score >= 50) color = "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${color}`}>
@@ -90,9 +90,9 @@ function CrewScoreBadge({ score }: { score: number | null }) {
 function FillRateBar({ rate }: { rate: number }) {
   const pct = Math.min(100, Math.round(rate * 100))
   let barColor = "bg-green-500"
-  if (rate > 1.0) barColor = "bg-red-500"
+  if (rate > 1.0) barColor = "bg-status-danger-500"
   else if (rate > 0.85) barColor = "bg-amber-500"
-  else if (rate > 0.7) barColor = "bg-yellow-500"
+  else if (rate > 0.7) barColor = "bg-status-warning-500"
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
@@ -174,7 +174,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg"><AlertTriangle className="h-5 w-5 text-red-600" /></div>
+            <div className="p-2 bg-status-danger-100 dark:bg-status-danger-900/30 rounded-lg"><AlertTriangle className="h-5 w-5 text-status-danger-600" /></div>
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outdated Content</span>
           </div>
           <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{summary.outdated_items}</p>
@@ -224,9 +224,9 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
 
       {/* Sections over capacity */}
       {summary.sections_over_capacity > 0 && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-center gap-3">
-          <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0" />
-          <p className="text-sm text-red-700 dark:text-red-300">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 flex items-center gap-3">
+          <AlertTriangle className="h-5 w-5 text-status-danger-600 flex-shrink-0" />
+          <p className="text-sm text-status-danger-700 dark:text-status-danger-300">
             <strong>{summary.sections_over_capacity}</strong> section{summary.sections_over_capacity > 1 ? "s" : ""} over capacity.
             Review the Section Pressure tab to prioritize weeding.
           </p>
@@ -528,7 +528,7 @@ function CandidateRow({
                 <button onClick={onApprove} title="Approve" className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors">
                   <Check className="h-4 w-4" />
                 </button>
-                <button onClick={onReject} title="Reject" className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+                <button onClick={onReject} title="Reject" className="p-1.5 text-status-danger-600 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg transition-colors">
                   <X className="h-4 w-4" />
                 </button>
               </>
@@ -562,7 +562,7 @@ function CandidateRow({
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Total Checkouts: {c.total_checkouts}</p>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Last Checkout: {c.last_checkout_date || "Never"}</p>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Age: {c.years_since_acquisition ? c.years_since_acquisition + " years" : "N/A"}</p>
-                {c.never_circulated && <p className="text-red-600 dark:text-red-400 font-medium">{t('staffWeeding.neverCirculatedSinceAcquisition')}</p>}
+                {c.never_circulated && <p className="text-status-danger-600 dark:text-status-danger-400 font-medium">{t('staffWeeding.neverCirculatedSinceAcquisition')}</p>}
               </div>
               <div className="space-y-1">
                 <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Analysis</p>

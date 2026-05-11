@@ -289,7 +289,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                         <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose rounded-xl" aria-label={`Edit vendor ${v.name}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
-                        <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-red-600 hover:text-red-700 dark:text-red-300 rounded-xl" aria-label={`Delete vendor ${v.name}`}>
+                        <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-status-danger-600 hover:text-status-danger-700 dark:text-status-danger-300 rounded-xl" aria-label={`Delete vendor ${v.name}`}>
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </td>
@@ -325,7 +325,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                         <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose rounded-xl" aria-label={`Edit order ${o.po_number}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
-                        <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-red-600 hover:text-red-700 dark:text-red-300 rounded-xl" aria-label={`Delete order ${o.po_number}`}>
+                        <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-status-danger-600 hover:text-status-danger-700 dark:text-status-danger-300 rounded-xl" aria-label={`Delete order ${o.po_number}`}>
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </td>

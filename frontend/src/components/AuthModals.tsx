@@ -408,8 +408,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Error Message */}
                 {error && (
-                  <div className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg" role="alert">
-                    <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                  <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-500 rounded-lg" role="alert">
+                    <p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p>
                   </div>
                 )}
 
@@ -589,8 +589,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Error Message */}
                 {error && (
-                  <div className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg" role="alert">
-                    <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                  <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-500 rounded-lg" role="alert">
+                    <p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p>
                   </div>
                 )}
 

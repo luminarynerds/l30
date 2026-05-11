@@ -188,7 +188,7 @@ export default function ReportDetailsModal({
                   {report.is_validated ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                   ) : (
-                    <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                    <AlertCircle className="w-5 h-5 text-status-warning-600 flex-shrink-0 mt-0.5" />
                   )}
                   <div>
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -227,7 +227,7 @@ export default function ReportDetailsModal({
                 <button
                   onClick={handleExportPdf}
                   disabled={isExporting}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition disabled:opacity-50 flex items-center gap-2"
+                  className="px-4 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition disabled:opacity-50 flex items-center gap-2"
                 >
                   {isExporting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   <Download className="w-4 h-4" />
@@ -394,8 +394,8 @@ export default function ReportDetailsModal({
                       </>
                     ) : (
                       <>
-                        <AlertCircle className="w-5 h-5 text-red-600" />
-                        <p className="text-red-800 dark:text-red-300">
+                        <AlertCircle className="w-5 h-5 text-status-danger-600" />
+                        <p className="text-status-danger-800 dark:text-status-danger-300">
                           <strong>Invalid:</strong> {validationData.error_count} error(s) found
                         </p>
                       </>
@@ -407,9 +407,9 @@ export default function ReportDetailsModal({
                       <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Validation Errors</h3>
                       <div className="space-y-2">
                         {validationData.errors.map((error, idx) => (
-                          <div key={idx} className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-3">
-                            <p className="font-medium text-red-900 dark:text-red-200">{error.field}</p>
-                            <p className="text-sm text-red-700 dark:text-red-300 mt-1">{error.message}</p>
+                          <div key={idx} className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded p-3">
+                            <p className="font-medium text-status-danger-900 dark:text-status-danger-200">{error.field}</p>
+                            <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1">{error.message}</p>
                           </div>
                         ))}
                       </div>
@@ -466,11 +466,11 @@ function YoYCard({
   const isPositive = value !== 'N/A' && !value.includes('-')
 
   return (
-    <div className={`rounded p-3 ${isPositive ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'}`}>
-      <p className={`text-xs font-medium ${isPositive ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
+    <div className={`rounded p-3 ${isPositive ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 'bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800'}`}>
+      <p className={`text-xs font-medium ${isPositive ? 'text-green-700 dark:text-green-300' : 'text-status-danger-700 dark:text-status-danger-300'}`}>
         {label}
       </p>
-      <p className={`text-xl font-bold mt-1 ${isPositive ? 'text-green-900 dark:text-green-200' : 'text-red-900'}`}>
+      <p className={`text-xl font-bold mt-1 ${isPositive ? 'text-green-900 dark:text-green-200' : 'text-status-danger-900'}`}>
         {value}
       </p>
       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">

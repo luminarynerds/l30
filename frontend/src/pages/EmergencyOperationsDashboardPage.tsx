@@ -140,15 +140,15 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
 
         {/* Offline Status Alert */}
         {stats.offline_status && (
-          <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
-            <WifiOff className="w-6 h-6 text-red-600 mt-1 flex-shrink-0" />
+          <div className="mb-6 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-200 dark:border-status-danger-800 rounded-lg flex items-start gap-3">
+            <WifiOff className="w-6 h-6 text-status-danger-600 mt-1 flex-shrink-0" />
             <div>
-              <h3 className="font-serif font-bold text-red-900 dark:text-red-200">System Offline</h3>
-              <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+              <h3 className="font-serif font-bold text-status-danger-900 dark:text-status-danger-200">System Offline</h3>
+              <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1">
                 Offline mode is active. Paper backup procedures are in effect.
               </p>
               {offlineStatus?.estimated_restoration && (
-                <p className="text-sm text-red-600 mt-1">
+                <p className="text-sm text-status-danger-600 mt-1">
                   Estimated restoration: {new Date(offlineStatus.estimated_restoration).toLocaleString()}
                 </p>
               )}
@@ -161,13 +161,13 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           {!stats.offline_status && (
             <button
               onClick={() => navigate("/emergency-operations/offline-mode")}
-              className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-200 dark:border-yellow-800 rounded-lg hover:bg-yellow-100 transition-colors text-left"
+              className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border-2 border-status-warning-200 dark:border-status-warning-800 rounded-lg hover:bg-status-warning-100 transition-colors text-left"
             >
               <div className="flex items-center gap-3 mb-2">
-                <WifiOff className="w-5 h-5 text-yellow-700 dark:text-yellow-300" />
-                <span className="font-bold text-yellow-900 dark:text-yellow-200">Activate Offline Mode</span>
+                <WifiOff className="w-5 h-5 text-status-warning-700 dark:text-status-warning-300" />
+                <span className="font-bold text-status-warning-900 dark:text-status-warning-200">Activate Offline Mode</span>
               </div>
-              <p className="text-sm text-yellow-700 dark:text-yellow-300">{t('emergencyOperationsDashboard.prepareForSystemOutage')}</p>
+              <p className="text-sm text-status-warning-700 dark:text-status-warning-300">{t('emergencyOperationsDashboard.prepareForSystemOutage')}</p>
             </button>
           )}
 
@@ -197,13 +197,13 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
 
           <button
             onClick={() => navigate("/emergency-operations/closures")}
-            className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 transition-colors text-left"
+            className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-200 dark:border-status-danger-800 rounded-lg hover:bg-status-danger-100 transition-colors text-left"
           >
             <div className="flex items-center gap-3 mb-2">
-              <Building2 className="w-5 h-5 text-red-700 dark:text-red-300" />
-              <span className="font-bold text-red-900 dark:text-red-200">Building Closures</span>
+              <Building2 className="w-5 h-5 text-status-danger-700 dark:text-status-danger-300" />
+              <span className="font-bold text-status-danger-900 dark:text-status-danger-200">Building Closures</span>
             </div>
-            <p className="text-sm text-red-700 dark:text-red-300">{stats.active_closures} active closures</p>
+            <p className="text-sm text-status-danger-700 dark:text-status-danger-300">{stats.active_closures} active closures</p>
           </button>
         </div>
 
@@ -213,7 +213,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
             icon={FileText}
             title="Paper Submissions"
             value={stats.paper_submissions}
-            color="bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800"
+            color="bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800"
             onClick={() => navigate("/emergency-operations/paper-backup")}
           />
 
@@ -253,7 +253,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
             icon={AlertTriangle}
             title="System Status"
             value={stats.offline_status ? "OFFLINE" : "ONLINE"}
-            color={stats.offline_status ? "bg-red-50 border-red-200" : "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"}
+            color={stats.offline_status ? "bg-status-danger-50 border-status-danger-200" : "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"}
             onClick={() => navigate("/emergency-operations/status")}
           />
         </div>
@@ -263,16 +263,16 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           {/* Critical Actions */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-lsc-border dark:border-earth-700 p-6">
             <h2 className="font-serif text-xl font-bold mb-4 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-red-600" />
+              <AlertTriangle className="w-5 h-5 text-status-danger-600" />
               Critical Actions
             </h2>
             <div className="space-y-3">
               <button
                 onClick={() => navigate("/emergency-operations/closures")}
-                className="w-full p-3 text-left bg-red-50 dark:bg-red-900/20 hover:bg-red-100 border border-red-200 dark:border-red-800 rounded-lg transition-colors"
+                className="w-full p-3 text-left bg-status-danger-50 dark:bg-status-danger-900/20 hover:bg-status-danger-100 border border-status-danger-200 dark:border-status-danger-800 rounded-lg transition-colors"
               >
-                <div className="font-semibold text-red-900 dark:text-red-200">Announce Building Closure</div>
-                <div className="text-sm text-red-700 dark:text-red-300">{t('emergencyOperationsDashboard.notifyAllPatronsAndStaff')}</div>
+                <div className="font-semibold text-status-danger-900 dark:text-status-danger-200">Announce Building Closure</div>
+                <div className="text-sm text-status-danger-700 dark:text-status-danger-300">{t('emergencyOperationsDashboard.notifyAllPatronsAndStaff')}</div>
               </button>
               <button
                 onClick={() => navigate("/emergency-operations/cascades")}
@@ -300,10 +300,10 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
             <div className="space-y-3">
               <button
                 onClick={() => navigate("/emergency-operations/recovery")}
-                className="w-full p-3 text-left bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 border border-orange-200 dark:border-orange-800 rounded-lg transition-colors"
+                className="w-full p-3 text-left bg-status-warning-50 dark:bg-status-warning-900/20 hover:bg-status-warning-100 border border-status-warning-200 dark:border-status-warning-800 rounded-lg transition-colors"
               >
-                <div className="font-semibold text-orange-900 dark:text-orange-200">Collection Recovery Projects</div>
-                <div className="text-sm text-orange-700 dark:text-orange-300">{t('emergencyOperationsDashboard.trackDamagedItemsAndRepairs')}</div>
+                <div className="font-semibold text-status-warning-900 dark:text-status-warning-200">Collection Recovery Projects</div>
+                <div className="text-sm text-status-warning-700 dark:text-status-warning-300">{t('emergencyOperationsDashboard.trackDamagedItemsAndRepairs')}</div>
               </button>
               <button
                 onClick={() => navigate("/emergency-operations/assessment")}

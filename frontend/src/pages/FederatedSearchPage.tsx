@@ -124,7 +124,7 @@ export default function FederatedSearchPage() {
       {/* Error State */}
       {isError && (
         <div className="text-center py-12">
-          <p className="text-red-600 dark:text-red-400">
+          <p className="text-status-danger-600 dark:text-status-danger-400">
             {t('catalog.federatedSearch.error', 'Search failed. Please try again.')}
           </p>
         </div>

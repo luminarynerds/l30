@@ -131,8 +131,8 @@ export default function StaffBookChallengesPage() {
   const getStatusColor = (status: ChallengeStatus) => {
     if (status.startsWith('RESOLVED')) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
     if (status === 'withdrawn') return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
-    if (status === 'board_review') return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
-    if (status === 'committee_review') return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
+    if (status === 'board_review') return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
+    if (status === 'committee_review') return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
     return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
   }
 
@@ -190,7 +190,7 @@ export default function StaffBookChallengesPage() {
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
-              <AlertTriangle className="w-5 h-5 text-yellow-500" />
+              <AlertTriangle className="w-5 h-5 text-status-warning-500" />
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">This Year</span>
             </div>
             <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">

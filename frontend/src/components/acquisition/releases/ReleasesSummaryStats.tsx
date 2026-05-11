@@ -36,7 +36,7 @@ export default function ReleasesSummaryStats({ total, thisWeek, thisMonth, highD
         </div>
         <p className="text-2xl font-bold text-green-700 dark:text-green-300 mt-1">{thisMonth}</p>
       </div>
-      <div className="bg-orange-50 dark:bg-orange-900/20 rounded-xl p-4">
+      <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl p-4">
         <div className="flex items-center gap-2 text-sm text-lsc-rose">
           <TrendingUp aria-hidden="true" className="w-4 h-4" />
           High Demand

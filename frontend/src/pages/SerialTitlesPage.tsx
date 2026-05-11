@@ -444,7 +444,7 @@ function Field({
     <label className="block">
       <span className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
         {label}
-        {required && <span className="text-red-500 ml-0.5">*</span>}
+        {required && <span className="text-status-danger-500 ml-0.5">*</span>}
       </span>
       {children}
     </label>

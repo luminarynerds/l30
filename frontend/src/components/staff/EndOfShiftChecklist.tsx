@@ -58,7 +58,7 @@ const CATEGORY_CONFIG = {
   },
   tomorrow: {
     icon: Zap,
-    color: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200',
+    color: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200',
     label: "Tomorrow's Priorities",
     emoji: '📅',
   },
@@ -242,7 +242,7 @@ export function EndOfShiftChecklist() {
           <div className="flex items-start justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Sparkles className="w-6 h-6 text-yellow-500" />
+                <Sparkles className="w-6 h-6 text-status-warning-500" />
                 End-of-Shift Wrap-Up
               </CardTitle>
               <CardDescription>
@@ -363,7 +363,7 @@ export function EndOfShiftChecklist() {
                             >
                               {item.title}
                               {item.required && (
-                                <span className="ml-1 text-red-500" title="Required">
+                                <span className="ml-1 text-status-danger-500" title="Required">
                                   *
                                 </span>
                               )}
@@ -395,7 +395,7 @@ export function EndOfShiftChecklist() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-yellow-500" />
+            <Trophy className="w-5 h-5 text-status-warning-500" />
             Celebrate Your Wins
           </CardTitle>
           <CardDescription>
@@ -409,7 +409,7 @@ export function EndOfShiftChecklist() {
               {loggedWins.slice(0, 3).map((win) => (
                 <div
                   key={win.id}
-                  className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800 flex items-start gap-2"
+                  className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg border border-status-warning-200 dark:border-status-warning-800 flex items-start gap-2"
                 >
                   <span className="text-xl mt-1">{win.emoji}</span>
                   <span className="text-sm">{win.description}</span>

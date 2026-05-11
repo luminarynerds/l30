@@ -295,7 +295,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                             <button
                               onClick={() => setShowRejectModal(log.id)}
                               disabled={reviewingId === log.id}
-                              className="p-2 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-xl transition-colors disabled:opacity-50"
+                              className="p-2 bg-status-danger-100 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/50 text-status-danger-700 dark:text-status-danger-300 rounded-xl transition-colors disabled:opacity-50"
                               title="Reject"
                             >
                               <XCircle aria-hidden="true" className="w-5 h-5" />
@@ -461,7 +461,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               <button
                 onClick={() => handleReview(showRejectModal, false, rejectionReason)}
                 disabled={reviewingId === showRejectModal}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl transition-colors disabled:opacity-50"
               >
                 Reject
               </button>

@@ -152,7 +152,7 @@ export function PatronSearchPanel({
           <button
             type="button"
             onClick={onClearAdvancedFilters}
-            className="text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 flex items-center gap-0.5 transition-colors"
+            className="text-xs text-status-danger-600 dark:text-status-danger-400 hover:text-status-danger-700 dark:hover:text-status-danger-300 flex items-center gap-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
             {t('patronSearchPanel.clearFilters')}

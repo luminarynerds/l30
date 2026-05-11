@@ -56,7 +56,7 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Loading...</p>
           )}
           {error && (
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p className="text-sm text-status-danger-600 dark:text-status-danger-400">{error}</p>
           )}
           {!isLoading && !error && branches.length === 0 && (
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">No copy information available.</p>
@@ -90,7 +90,7 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
                           className={`w-2 h-2 rounded-full ${
                             b.available > 0
                               ? "bg-green-500"
-                              : "bg-red-500"
+                              : "bg-status-danger-500"
                           }`}
                           aria-hidden="true"
                         />

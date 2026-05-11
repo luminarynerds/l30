@@ -264,10 +264,10 @@ export function LetterTemplatesTab({
                       e.stopPropagation()
                       onDelete(template.id)
                     }}
-                    className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    className="p-1.5 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors"
                     title="Delete"
                   >
-                    <Trash2 className="w-4 h-4 text-red-500" />
+                    <Trash2 className="w-4 h-4 text-status-danger-500" />
                   </button>
                 </div>
               </div>

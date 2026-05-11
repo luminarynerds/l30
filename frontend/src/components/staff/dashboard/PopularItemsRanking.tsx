@@ -26,7 +26,7 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
       'Creative Expression': 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-200',
       'Digital & AI Literacy': 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200',
       'Wellness & Growth': 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200',
-      'Adventure & Escape': 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200',
+      'Adventure & Escape': 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-200',
     };
 
     return colors[theme] || 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-200';

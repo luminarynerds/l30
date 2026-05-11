@@ -124,7 +124,7 @@ export default function ReleasesTable({
               return (
                 <tr
                   key={release.book.id}
-                  className={"hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 cursor-pointer " + (isUrgent ? "bg-orange-50/50 dark:bg-orange-900/10" : "")}
+                  className={"hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 cursor-pointer " + (isUrgent ? "bg-status-warning-50/50 dark:bg-status-warning-900/10" : "")}
                   onClick={() => onRowClick(release)}
                 >
                   <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>

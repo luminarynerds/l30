@@ -243,7 +243,7 @@ export default function BookRequestPage() {
                 />
               </div>
               {addError && (
-                <p className="text-xs text-red-500">{addError}</p>
+                <p className="text-xs text-status-danger-500">{addError}</p>
               )}
               <div className="flex gap-2">
                 <button

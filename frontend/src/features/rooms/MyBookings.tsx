@@ -7,10 +7,10 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/ca
 import { useRoomBookings } from './useRoomBookings'
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
+  pending: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300',
   confirmed: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
   cancelled: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
-  rejected: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  rejected: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300',
   completed: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light',
 }
 
@@ -36,12 +36,12 @@ export function MyBookings() {
                       {new Date(booking.start_time).toLocaleString()} - {new Date(booking.end_time).toLocaleTimeString()}
                     </div>
                     {booking.purpose && <div className="text-sm text-earth-600 dark:text-earth-400">{booking.purpose}</div>}
-                    {booking.rejection_reason && <div className="text-sm text-red-500">Reason: {booking.rejection_reason}</div>}
+                    {booking.rejection_reason && <div className="text-sm text-status-danger-500">Reason: {booking.rejection_reason}</div>}
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_STYLES[booking.status] || 'bg-earth-100 dark:bg-earth-700'}`}>{booking.status}</span>
                     {['pending', 'confirmed'].includes(booking.status) && (
-                      <button onClick={() => cancelBooking(booking.id)} className="px-2 py-1 border border-lsc-border dark:border-earth-700 text-red-600 dark:text-red-400 text-xs rounded">Cancel</button>
+                      <button onClick={() => cancelBooking(booking.id)} className="px-2 py-1 border border-lsc-border dark:border-earth-700 text-status-danger-600 dark:text-status-danger-400 text-xs rounded">Cancel</button>
                     )}
                   </div>
                 </div>

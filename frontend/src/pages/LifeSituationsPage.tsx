@@ -105,7 +105,7 @@ const situations: Situation[] = [
     id: 'hardship',
     title: "I'm Experiencing Hardship",
     icon: <Heart aria-hidden="true" className="w-6 h-6" />,
-    color: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
+    color: 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
     links: [
       { label: 'Food Assistance', to: '#community', description: 'Local food banks, community kitchens, and meal programs' },
       { label: 'Housing & Shelter Info', to: '#community', description: 'Emergency shelter, affordable housing, and rent assistance' },
@@ -253,22 +253,22 @@ export default function LifeSituationsPage(): React.ReactElement {
         </div>
 
         {/* Crisis Help Banner */}
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-6">
-          <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-2">Need Immediate Help?</h3>
-          <p className="text-red-700 dark:text-red-300 text-sm mb-4">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 mb-6">
+          <h3 className="font-serif font-semibold text-status-danger-800 dark:text-status-danger-200 mb-2">Need Immediate Help?</h3>
+          <p className="text-status-danger-700 dark:text-status-danger-300 text-sm mb-4">
             You don&apos;t need to explain. You don&apos;t need an appointment. Just call.
           </p>
           <div className="flex flex-wrap gap-4">
             <a
               href="tel:211"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl text-sm font-medium transition-colors"
             >
               <Phone aria-hidden="true" className="w-4 h-4" />
               Call 211 for Community Services
             </a>
             <a
               href="tel:988"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl text-sm font-medium transition-colors"
             >
               <Phone aria-hidden="true" className="w-4 h-4" />
               988 Crisis Line

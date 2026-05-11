@@ -104,7 +104,7 @@ export function PatronStatisticsDashboard({
                     </span>
                   </div>
                   {statistics.blocked_patrons > 0 && (
-                    <p className="mt-1 text-xs text-red-500 dark:text-red-400">
+                    <p className="mt-1 text-xs text-status-danger-500 dark:text-status-danger-400">
                       {statistics.blocked_patrons} blocked
                     </p>
                   )}
@@ -165,8 +165,8 @@ export function PatronStatisticsDashboard({
                 {/* Overdue Items */}
                 <div className="bg-gradient-to-br from-red-50 to-white dark:from-red-900/20 dark:to-earth-800 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <AlertTriangle className="w-5 h-5 text-red-500 dark:text-red-400" />
-                    <span className="text-xs font-medium text-red-600 dark:text-red-400">Overdue</span>
+                    <AlertTriangle className="w-5 h-5 text-status-danger-500 dark:text-status-danger-400" />
+                    <span className="text-xs font-medium text-status-danger-600 dark:text-status-danger-400">Overdue</span>
                   </div>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {statistics.total_overdue_items}
@@ -193,7 +193,7 @@ export function PatronStatisticsDashboard({
                         strokeWidth="2"
                         strokeDasharray={`${Math.min(100, statistics.total_overdue_items * 2) * 0.628} 62.8`}
                         strokeLinecap="round"
-                        className="text-red-500 dark:text-red-400"
+                        className="text-status-danger-500 dark:text-status-danger-400"
                         transform="rotate(-90 12 12)"
                       />
                     </svg>
@@ -214,7 +214,7 @@ export function PatronStatisticsDashboard({
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Patrons need attention</p>
                   <div className="mt-2 flex items-center gap-2 flex-wrap">
-                    <span className="text-xs px-1.5 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded">
+                    <span className="text-xs px-1.5 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400 rounded">
                       {statistics.at_risk_counts.patrons_with_many_overdue} overdue
                     </span>
                     <span className="text-xs px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded">
@@ -250,16 +250,16 @@ export function PatronStatisticsDashboard({
                       onClick={() => onAlertClick("overdue")}
                       className={`text-left p-4 rounded-xl border-2 transition-all ${
                         activeAlertFilter === "overdue"
-                          ? "border-red-500 bg-red-50 dark:bg-red-900/20"
-                          : "border-transparent bg-red-50/50 dark:bg-red-900/10 hover:border-red-300 dark:border-red-700 dark:hover:border-red-700"
+                          ? "border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20"
+                          : "border-transparent bg-status-danger-50/50 dark:bg-status-danger-900/10 hover:border-status-danger-300 dark:border-status-danger-700 dark:hover:border-status-danger-700"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <AlertTriangle className="w-4 h-4 text-red-500" />
-                          <span className="font-medium text-red-700 dark:text-red-400">3+ Overdue Items</span>
+                          <AlertTriangle className="w-4 h-4 text-status-danger-500" />
+                          <span className="font-medium text-status-danger-700 dark:text-status-danger-400">3+ Overdue Items</span>
                         </div>
-                        <span className="px-2 py-0.5 text-sm font-bold bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 rounded-full">
+                        <span className="px-2 py-0.5 text-sm font-bold bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-400 rounded-full">
                           {statistics.at_risk_counts.patrons_with_many_overdue}
                         </span>
                       </div>
@@ -271,7 +271,7 @@ export function PatronStatisticsDashboard({
                             </div>
                           ))}
                           {statistics.patrons_with_many_overdue.length > 3 && (
-                            <div className="text-xs text-red-500 dark:text-red-400">
+                            <div className="text-xs text-status-danger-500 dark:text-status-danger-400">
                               +{statistics.patrons_with_many_overdue.length - 3} more
                             </div>
                           )}

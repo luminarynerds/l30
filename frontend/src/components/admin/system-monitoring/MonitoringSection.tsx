@@ -191,15 +191,15 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
     switch (status.toLowerCase()) {
       case 'healthy': return 'text-green-600 dark:text-green-400'
       case 'degraded': return 'text-amber-600 dark:text-amber-400'
-      case 'unhealthy': return 'text-red-600 dark:text-red-400'
+      case 'unhealthy': return 'text-status-danger-600 dark:text-status-danger-400'
       default: return 'text-lsc-dark/70 dark:text-lsc-cream/70'
     }
   }
 
   const getSeverityColor = (severity: string) => {
     switch (severity.toLowerCase()) {
-      case 'critical': return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
-      case 'high': return 'text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/30'
+      case 'critical': return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
+      case 'high': return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
       case 'medium': return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
       default: return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
@@ -237,7 +237,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                   <div className={`p-4 rounded-xl ${
                     systemHealth.status === 'healthy' ? 'bg-green-100 dark:bg-green-900/30'
                     : systemHealth.status === 'degraded' ? 'bg-amber-100 dark:bg-amber-900/30'
-                    : 'bg-red-100 dark:bg-red-900/30'
+                    : 'bg-status-danger-100 dark:bg-status-danger-900/30'
                   }`}>
                     <div className="flex items-center gap-3">
                       {systemHealth.status === 'healthy' ? (
@@ -279,7 +279,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         <AlertTriangle className="w-4 h-4" /><span className="text-xs uppercase">Error Rate</span>
                       </div>
-                      <p className={`text-2xl font-bold ${systemHealth.error_rate_percent > 1 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+                      <p className={`text-2xl font-bold ${systemHealth.error_rate_percent > 1 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-green-600 dark:text-green-400'}`}>
                         {systemHealth.error_rate_percent.toFixed(2)}%
                       </p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{systemHealth.error_count_last_hour} errors/hour</p>
@@ -302,7 +302,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                       <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                         <BarChart3 className="w-4 h-4" /><span className="text-xs uppercase">Errors (24h)</span>
                       </div>
-                      <p className={`text-2xl font-bold ${systemHealth.error_count_last_24h > 100 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                      <p className={`text-2xl font-bold ${systemHealth.error_count_last_24h > 100 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                         {systemHealth.error_count_last_24h}
                       </p>
                     </div>
@@ -334,7 +334,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
                     <div key={alert.id} className="p-4 flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3">
                         <AlertTriangle className={`w-5 h-5 mt-0.5 ${
-                          alert.severity === 'critical' ? 'text-red-500' : alert.severity === 'high' ? 'text-orange-500' : 'text-amber-500'
+                          alert.severity === 'critical' ? 'text-status-danger-500' : alert.severity === 'high' ? 'text-status-warning-500' : 'text-amber-500'
                         }`} />
                         <div>
                           <div className="flex items-center gap-2">

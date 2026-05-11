@@ -87,7 +87,7 @@ function Toast({ message, type, onDismiss }: { message: string; type: ToastType;
   return (
     <div className={clsx(
       'fixed top-4 right-4 z-[60] flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium animate-in slide-in-from-right',
-      type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white',
+      type === 'success' ? 'bg-green-600 text-white' : 'bg-status-danger-600 text-white',
     )}>
       {type === 'success' ? <Check className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
       {message}
@@ -365,7 +365,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
   if (error) {
     return (
       <div className="text-center py-16">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Error Loading</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Could not load homepage content. Please try again.</p>
       </div>
@@ -468,7 +468,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                             'inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full',
                             link.is_active
                               ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
-                              : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
+                              : 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-300',
                           )}>
                             {link.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
                             {link.is_active ? 'Yes' : 'No'}
@@ -507,7 +507,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => qlDeleteMut.mutate(link.id)}
-                                  className="text-xs px-2 py-1 bg-red-500 text-white rounded"
+                                  className="text-xs px-2 py-1 bg-status-danger-500 text-white rounded"
                                 >
                                   Confirm
                                 </button>
@@ -521,10 +521,10 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                             ) : (
                               <button
                                 onClick={() => setQlDeleteId(link.id)}
-                                className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                                className="p-1.5 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg transition-colors"
                                 aria-label={t('aria.ui.delete')}
                               >
-                                <Trash2 className="w-4 h-4 text-red-500" />
+                                <Trash2 className="w-4 h-4 text-status-danger-500" />
                               </button>
                             )}
                           </div>
@@ -581,7 +581,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                     </tr>
                   ) : (
                     [...weekly].sort((a, b) => a.day_of_week - b.day_of_week).map((day) => (
-                      <tr key={day.day_of_week} className={clsx(day.is_closed && 'bg-red-50/50 dark:bg-red-900/10')}>
+                      <tr key={day.day_of_week} className={clsx(day.is_closed && 'bg-status-danger-50/50 dark:bg-status-danger-900/10')}>
                         <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">
                           {DAY_NAMES[day.day_of_week] ?? `Day ${day.day_of_week}`}
                         </td>
@@ -609,9 +609,9 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               type="checkbox"
                               checked={day.is_closed}
                               onChange={(e) => updateDay(day.day_of_week, { is_closed: e.target.checked })}
-                              className="rounded border-lsc-border dark:border-earth-600 text-red-500 focus:ring-red-500"
+                              className="rounded border-lsc-border dark:border-earth-600 text-status-danger-500 focus:ring-status-danger-500"
                             />
-                            <span className={clsx('text-sm', day.is_closed ? 'text-red-600 dark:text-red-400 font-medium' : 'text-lsc-dark/70 dark:text-lsc-cream/60')}>
+                            <span className={clsx('text-sm', day.is_closed ? 'text-status-danger-600 dark:text-status-danger-400 font-medium' : 'text-lsc-dark/70 dark:text-lsc-cream/60')}>
                               Closed
                             </span>
                           </label>
@@ -668,7 +668,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                         </td>
                         <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">
                           {o.is_closed ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300">
+                            <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-300">
                               Closed
                             </span>
                           ) : (
@@ -689,7 +689,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => overrideDeleteMut.mutate(o.id)}
-                                  className="text-xs px-2 py-1 bg-red-500 text-white rounded"
+                                  className="text-xs px-2 py-1 bg-status-danger-500 text-white rounded"
                                 >
                                   Confirm
                                 </button>
@@ -703,10 +703,10 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                             ) : (
                               <button
                                 onClick={() => setOverrideDeleteId(o.id)}
-                                className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                                className="p-1.5 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg transition-colors"
                                 aria-label={t('aria.ui.delete')}
                               >
-                                <Trash2 className="w-4 h-4 text-red-500" />
+                                <Trash2 className="w-4 h-4 text-status-danger-500" />
                               </button>
                             )}
                           </div>
@@ -864,7 +864,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                   type="checkbox"
                   checked={overrideForm.is_closed}
                   onChange={(e) => setOverrideForm({ ...overrideForm, is_closed: e.target.checked })}
-                  className="rounded border-lsc-border dark:border-earth-600 text-red-500 focus:ring-red-500"
+                  className="rounded border-lsc-border dark:border-earth-600 text-status-danger-500 focus:ring-status-danger-500"
                 />
                 Closed all day
               </label>

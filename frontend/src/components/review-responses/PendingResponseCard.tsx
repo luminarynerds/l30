@@ -96,7 +96,7 @@ export function PendingResponseCard({
           <div className="flex-1" />
           <button
             onClick={onReject}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded-lg transition-colors"
           >
             <XCircle className="w-4 h-4" />
             Reject

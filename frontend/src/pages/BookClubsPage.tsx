@@ -121,8 +121,8 @@ export default function BookClubsPage(): React.ReactElement {
 
       {/* Error State */}
       {error && !loading && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-center justify-between">
-          <span className="text-red-700 dark:text-red-300 text-sm">{error}</span>
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 flex items-center justify-between">
+          <span className="text-status-danger-700 dark:text-status-danger-300 text-sm">{error}</span>
           <button
             onClick={() => { setError(null); setRetryKey(k => k + 1) }}
             className="text-sm font-medium text-lsc-rose hover:underline ml-4 shrink-0"

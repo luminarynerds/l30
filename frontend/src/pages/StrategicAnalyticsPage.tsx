@@ -86,8 +86,8 @@ interface ActivePlan {
 const statusColors: Record<string, { bg: string; text: string; ring: string }> = {
   not_started: { bg: "bg-earth-100 dark:bg-earth-800", text: "text-lsc-dark/70 dark:text-lsc-cream/70", ring: "ring-earth-300" },
   on_track: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-300", ring: "ring-green-300" },
-  at_risk: { bg: "bg-yellow-100 dark:bg-yellow-900/30", text: "text-yellow-700 dark:text-yellow-300", ring: "ring-yellow-300" },
-  delayed: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-300", ring: "ring-red-300" },
+  at_risk: { bg: "bg-status-warning-100 dark:bg-status-warning-900/30", text: "text-status-warning-700 dark:text-status-warning-300", ring: "ring-status-warning-300" },
+  delayed: { bg: "bg-status-danger-100 dark:bg-status-danger-900/30", text: "text-status-danger-700 dark:text-status-danger-300", ring: "ring-status-danger-300" },
   completed: { bg: "bg-earth-100 dark:bg-earth-800/30", text: "text-lsc-rose dark:text-lsc-rose-light", ring: "ring-lsc-rose/60" },
 };
 
@@ -162,8 +162,8 @@ function SummaryCard({
   const colorClasses = {
     orange: "bg-lsc-rose/10 text-lsc-rose",
     green: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
-    yellow: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400",
-    red: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
+    yellow: "bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400",
+    red: "bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400",
     blue: "bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light",
     purple: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
   };
@@ -424,7 +424,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
                       {goal.target_date ? new Date(goal.target_date).toLocaleDateString() : "-"}
                     </p>
                     {daysOverdue > 0 && (
-                      <p className="text-xs text-red-600 dark:text-red-400">{daysOverdue} days overdue</p>
+                      <p className="text-xs text-status-danger-600 dark:text-status-danger-400">{daysOverdue} days overdue</p>
                     )}
                   </div>
                 </td>
@@ -478,7 +478,7 @@ function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
         <tbody>
           {goals.map((goal) => {
             const daysRemaining = goal.target_date ? getDaysFromNow(goal.target_date) : 0;
-            const urgencyColor = daysRemaining <= 7 ? "text-red-600 dark:text-red-400" : daysRemaining <= 14 ? "text-yellow-600 dark:text-yellow-400" : "text-green-600 dark:text-green-400";
+            const urgencyColor = daysRemaining <= 7 ? "text-status-danger-600 dark:text-status-danger-400" : daysRemaining <= 14 ? "text-status-warning-600 dark:text-status-warning-400" : "text-green-600 dark:text-green-400";
 
             return (
               <tr key={goal.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50">
@@ -492,7 +492,7 @@ function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-16 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${goal.progress >= 75 ? "bg-green-500" : goal.progress >= 50 ? "bg-lsc-rose" : "bg-yellow-500"}`}
+                        className={`h-full rounded-full ${goal.progress >= 75 ? "bg-green-500" : goal.progress >= 50 ? "bg-lsc-rose" : "bg-status-warning-500"}`}
                         style={{ width: `${goal.progress}%` }}
                       />
                     </div>
@@ -686,7 +686,7 @@ export default function StrategicAnalyticsPage() {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
-            <AlertCircle className="w-16 h-16 mx-auto text-red-500 mb-4" />
+            <AlertCircle className="w-16 h-16 mx-auto text-status-danger-500 mb-4" />
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('strategicAnalytics.unableToLoadAnalytics')}</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               {error || "No active strategic plan found. Please create a plan first."}
@@ -856,7 +856,7 @@ export default function StrategicAnalyticsPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 mb-8">
           <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-yellow-500" />
+              <AlertTriangle className="w-5 h-5 text-status-warning-500" />
               At-Risk & Delayed Goals
             </h2>
           </div>

@@ -57,7 +57,7 @@ export default function ClinicMapView({ clinics }: ClinicMapViewProps): React.Re
               <div className="text-sm">
                 <p className="font-semibold">{clinic.title}</p>
                 <p className="text-earth-600">{formatDate(clinic.date)}</p>
-                <p className={clinic.spots_available > 0 ? 'text-green-700' : 'text-red-700'}>
+                <p className={clinic.spots_available > 0 ? 'text-green-700' : 'text-status-danger-700'}>
                   {clinic.spots_available > 0
                     ? `${clinic.spots_available} spots available`
                     : 'Full'}

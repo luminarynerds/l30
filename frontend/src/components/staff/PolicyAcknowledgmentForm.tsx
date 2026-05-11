@@ -125,7 +125,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                         {isAcknowledged ? (
                           <CheckCircle2 className="w-6 h-6 text-green-600" />
                         ) : (
-                          <AlertCircle className="w-6 h-6 text-orange-600" />
+                          <AlertCircle className="w-6 h-6 text-status-warning-600" />
                         )}
                       </div>
 
@@ -133,7 +133,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="font-serif font-semibold">{policy.title}</h3>
                           {isMandatory && (
-                            <Badge className="bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300">Mandatory</Badge>
+                            <Badge className="bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300">Mandatory</Badge>
                           )}
                           {isAcknowledged && (
                             <Badge className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">

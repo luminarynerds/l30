@@ -71,7 +71,7 @@ export function SubscribersTab({ token }: { token: string }): React.ReactElement
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending</p>
-          <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+          <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
             {subscribers.filter((s) => s.status === 'pending').length}
           </p>
         </div>

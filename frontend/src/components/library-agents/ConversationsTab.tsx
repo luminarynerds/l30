@@ -94,7 +94,7 @@ export function ConversationsTab({
                     'text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1',
                     conv.helpful
                       ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                      : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
+                      : 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300'
                   )}>
                     {conv.helpful ? (
                       <><ThumbsUp className="w-3 h-3" aria-hidden="true" /> Helpful</>

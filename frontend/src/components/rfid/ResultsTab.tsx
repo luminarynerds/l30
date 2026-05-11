@@ -32,7 +32,7 @@ export function ResultsTab({
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Tag className="w-4 h-4" />Scan Results ({scanResults.length})
           </h3>
-          <button onClick={onClearScanResults} className="text-sm text-red-600 hover:underline">Clear</button>
+          <button onClick={onClearScanResults} className="text-sm text-status-danger-600 hover:underline">Clear</button>
         </div>
         {scanResults.length === 0 ? (
           <p className="text-center py-4 text-lsc-dark/70 dark:text-lsc-cream/70">{t('rFIDSimulator.noScanResultsYet')}</p>
@@ -64,7 +64,7 @@ export function ResultsTab({
                           <span className="px-1.5 py-0.5 text-xs bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">Unknown</span>
                         )}
                         {result.is_misplaced && (
-                          <span className="px-1.5 py-0.5 text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded">Misplaced</span>
+                          <span className="px-1.5 py-0.5 text-xs bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded">Misplaced</span>
                         )}
                       </div>
                     </td>
@@ -83,7 +83,7 @@ export function ResultsTab({
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Settings className="w-4 h-4" />Status Changes ({statusChanges.length})
           </h3>
-          <button onClick={onClearStatusChanges} className="text-sm text-red-600 hover:underline">Clear</button>
+          <button onClick={onClearStatusChanges} className="text-sm text-status-danger-600 hover:underline">Clear</button>
         </div>
         {statusChanges.length === 0 ? (
           <p className="text-center py-4 text-lsc-dark/70 dark:text-lsc-cream/70">{t('rFIDSimulator.noStatusChangesYet')}</p>
@@ -114,7 +114,7 @@ export function ResultsTab({
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Tag className="w-4 h-4" />Created Test Tags ({createdTags.length})
             </h3>
-            <button onClick={onClearCreatedTags} className="text-sm text-red-600 hover:underline">Clear</button>
+            <button onClick={onClearCreatedTags} className="text-sm text-status-danger-600 hover:underline">Clear</button>
           </div>
           <div className="grid md:grid-cols-2 gap-2">
             {createdTags.slice(0, 20).map((tag, idx) => (

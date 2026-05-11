@@ -82,7 +82,7 @@ export function CheckoutsTab({
               <div
                 key={key}
                 className={`p-4 rounded-xl border-2 ${
-                  overdue ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20' : 'border-lsc-border bg-lsc-cream dark:bg-earth-800'
+                  overdue ? 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/20' : 'border-lsc-border bg-lsc-cream dark:bg-earth-800'
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -106,7 +106,7 @@ export function CheckoutsTab({
                         <span>{checkedOutDate ? (isLibrary ? t('account.checkedOut', { date: formatDate(checkedOutDate) }) : t('account.borrowed', { date: formatDate(checkedOutDate) })) : t('account.ebook')}</span>
                       </div>
                       <div className={`flex items-center gap-1 ${
-                        overdue ? 'text-red-600 font-semibold' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                        overdue ? 'text-status-danger-600 font-semibold' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}>
                         <Clock className="w-4 h-4" />
                         <span>{dueDate ? t('account.dueDate', { date: formatDate(dueDate) }) : t('account.noExpiry')}</span>

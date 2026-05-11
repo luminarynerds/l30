@@ -93,7 +93,7 @@ export default function RubricDetailPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
-          <p className="text-red-500 mb-4">{error || 'Rubric not found'}</p>
+          <p className="text-status-danger-500 mb-4">{error || 'Rubric not found'}</p>
           <Link to="/rubrics" className="text-lsc-rose dark:text-lsc-rose-light hover:underline">
             Back to Rubrics
           </Link>
@@ -213,8 +213,8 @@ export default function RubricDetailPage() {
                           assessment.percentage && assessment.percentage >= 75
                             ? 'text-green-600 dark:text-green-400'
                             : assessment.percentage && assessment.percentage >= 50
-                            ? 'text-yellow-600 dark:text-yellow-400'
-                            : 'text-red-600 dark:text-red-400'
+                            ? 'text-status-warning-600 dark:text-status-warning-400'
+                            : 'text-status-danger-600 dark:text-status-danger-400'
                         }`}
                       >
                         {assessment.percentage !== undefined ? `${assessment.percentage}%` : 'In Progress'}

@@ -44,7 +44,7 @@ const EVENT_MARKETING_API = `${API_BASE}/event-marketing`;
 // Consolidated status icon helper -- used by both CampaignDetail and DistributionStatus
 const getStatusIcon = (status: string) => {
   if (status === 'posted') return <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />;
-  if (status === 'failed') return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />;
+  if (status === 'failed') return <XCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />;
   if (status === 'scheduled') return <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />;
   return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-600" />;
 };

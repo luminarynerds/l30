@@ -101,7 +101,7 @@ export function ConditionalConfirm({
   const getIcon = () => {
     switch (action) {
       case 'destructive':
-        return <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
+        return <AlertTriangle className="w-6 h-6 text-status-danger-600 dark:text-status-danger-400" />
       case 'important':
         return <Info className="w-6 h-6 text-lsc-rose" />
       default:

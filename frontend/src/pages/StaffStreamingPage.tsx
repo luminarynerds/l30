@@ -195,9 +195,9 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
               <div
                 className={`h-full rounded-full transition-all ${
                   stats.budget_utilization_percentage > 90
-                    ? 'bg-red-500'
+                    ? 'bg-status-danger-500'
                     : stats.budget_utilization_percentage > 75
-                    ? 'bg-yellow-500'
+                    ? 'bg-status-warning-500'
                     : 'bg-green-500'
                 }`}
                 style={{ width: `${Math.min(stats.budget_utilization_percentage, 100)}%` }}
@@ -495,18 +495,18 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                     </div>
                     <div className="flex items-center gap-2">
                       {budget.utilization_percentage > 90 ? (
-                        <AlertTriangle className="w-5 h-5 text-red-500" />
+                        <AlertTriangle className="w-5 h-5 text-status-danger-500" />
                       ) : budget.utilization_percentage > 75 ? (
-                        <AlertTriangle className="w-5 h-5 text-yellow-500" />
+                        <AlertTriangle className="w-5 h-5 text-status-warning-500" />
                       ) : (
                         <CheckCircle className="w-5 h-5 text-green-500" />
                       )}
                       <span
                         className={`text-lg font-bold ${
                           budget.utilization_percentage > 90
-                            ? 'text-red-600'
+                            ? 'text-status-danger-600'
                             : budget.utilization_percentage > 75
-                            ? 'text-yellow-600'
+                            ? 'text-status-warning-600'
                             : 'text-green-600'
                         }`}
                       >
@@ -547,9 +547,9 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                     <div
                       className={`h-full rounded-full transition-all ${
                         budget.utilization_percentage > 90
-                          ? 'bg-red-500'
+                          ? 'bg-status-danger-500'
                           : budget.utilization_percentage > 75
-                          ? 'bg-yellow-500'
+                          ? 'bg-status-warning-500'
                           : 'bg-green-500'
                       }`}
                       style={{ width: `${Math.min(budget.utilization_percentage, 100)}%` }}
@@ -803,7 +803,7 @@ function StatCard({
     blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
     green: 'bg-green-100 dark:bg-green-900/30 text-green-600',
     purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
-    orange: 'bg-orange-100 dark:bg-orange-900/30 text-orange-600',
+    orange: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600',
   }
 
   return (

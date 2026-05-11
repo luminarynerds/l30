@@ -62,7 +62,7 @@ export function TeamTab(): React.ReactElement {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-red-300 dark:border-red-800 bg-lsc-white dark:bg-earth-800 p-4 text-lsc-dark dark:text-lsc-cream"
+        className="rounded-xl border border-status-danger-300 dark:border-status-danger-800 bg-lsc-white dark:bg-earth-800 p-4 text-lsc-dark dark:text-lsc-cream"
       >
         <p className="font-serif text-lg font-semibold">
           Couldn't load team progress

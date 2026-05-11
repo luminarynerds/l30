@@ -133,7 +133,7 @@ export function FinePaymentModal({
 
               <div>
                 <label htmlFor="payment-amount" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                  Payment Amount <span className="text-red-600">*</span>
+                  Payment Amount <span className="text-status-danger-600">*</span>
                 </label>
                 <div className="flex gap-2">
                   <div className="flex-1 relative">
@@ -165,7 +165,7 @@ export function FinePaymentModal({
 
               <div>
                 <label htmlFor="payment-method" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                  Payment Method <span className="text-red-600">*</span>
+                  Payment Method <span className="text-status-danger-600">*</span>
                 </label>
                 <select
                   id="payment-method"

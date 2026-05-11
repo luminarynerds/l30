@@ -109,7 +109,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
           <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {book.average_rating && (
               <span className="flex items-center gap-1">
-                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                <Star className="w-3 h-3 text-status-warning-500 fill-yellow-500" />
                 {book.average_rating.toFixed(1)} ({book.rating_count})
               </span>
             )}
@@ -199,7 +199,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   if (error || !author) {
     return (
       <div className="text-center py-16">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Author Not Found
         </h1>

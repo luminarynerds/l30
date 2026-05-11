@@ -166,11 +166,11 @@ export default function SiteSearchPage(): React.ReactElement {
       )}
 
       {error && (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/20 dark:text-red-300 flex items-center justify-between gap-4">
+        <div className="rounded-xl border border-status-danger-300 bg-status-danger-50 p-4 text-sm text-status-danger-700 dark:border-status-danger-700 dark:bg-status-danger-900/20 dark:text-status-danger-300 flex items-center justify-between gap-4">
           <span>{error}</span>
           <button
             onClick={runSearch}
-            className="shrink-0 rounded-lg bg-red-100 dark:bg-red-800/30 px-3 py-1.5 text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800/50 transition"
+            className="shrink-0 rounded-lg bg-status-danger-100 dark:bg-status-danger-800/30 px-3 py-1.5 text-sm font-medium text-status-danger-700 dark:text-status-danger-300 hover:bg-status-danger-200 dark:hover:bg-status-danger-800/50 transition"
           >
             Try Again
           </button>

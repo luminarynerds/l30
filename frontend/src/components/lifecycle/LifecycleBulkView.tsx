@@ -139,7 +139,7 @@ export function LifecycleBulkView({
                     </span>
                   )}
                   {item.status === "error" && (
-                    <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400" title={item.message}>
+                    <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400" title={item.message}>
                       <XCircle className="w-3 h-3" /> Error
                     </span>
                   )}
@@ -147,7 +147,7 @@ export function LifecycleBulkView({
                 {item.status === "queued" && (
                   <button
                     onClick={() => onRemoveQueueItem(i)}
-                    className="p-1 text-lsc-dark/70 dark:text-lsc-cream/40 hover:text-red-500 dark:hover:text-red-400"
+                    className="p-1 text-lsc-dark/70 dark:text-lsc-cream/40 hover:text-status-danger-500 dark:hover:text-status-danger-400"
                   >
                     <X className="w-4 h-4" />
                   </button>

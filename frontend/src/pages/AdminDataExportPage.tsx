@@ -363,12 +363,12 @@ export default function AdminDataExportPage(): React.ReactElement {
 
       {/* Wipe section -- collapsed */}
       <details className="mb-6">
-        <summary className="flex items-center gap-2 cursor-pointer text-sm text-red-600 dark:text-red-400 font-medium py-2">
+        <summary className="flex items-center gap-2 cursor-pointer text-sm text-status-danger-600 dark:text-status-danger-400 font-medium py-2">
           <Trash2 className="w-4 h-4" />
           Planning to leave? Request a data wipe
         </summary>
-        <div className="mt-2 rounded-xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4">
-          <div className="text-sm text-red-900 dark:text-red-200">
+        <div className="mt-2 rounded-xl border border-status-danger-300 dark:border-status-danger-800 bg-status-danger-50 dark:bg-status-danger-900/20 p-4">
+          <div className="text-sm text-status-danger-900 dark:text-status-danger-200">
             <p className="mb-3">
               Download and verify the archive above, then email{' '}
               <a href={`mailto:${branding.contact_email}`} className="underline font-medium">{branding.contact_email}</a>{' '}
@@ -379,7 +379,7 @@ export default function AdminDataExportPage(): React.ReactElement {
               <span>I have verified my export and would like to request a data wipe.</span>
             </label>
             {ackWipe && (
-              <a href={`mailto:${branding.contact_email}?subject=Data%20Wipe%20Request`} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 transition-colors text-sm">
+              <a href={`mailto:${branding.contact_email}?subject=Data%20Wipe%20Request`} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-status-danger-600 text-white font-medium hover:bg-status-danger-700 transition-colors text-sm">
                 <Mail aria-hidden="true" className="w-4 h-4" />
                 Request Data Wipe
               </a>

@@ -149,7 +149,7 @@ export default function BoardMemberForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="member-full-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Full Name <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                  Full Name <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <input
                   ref={firstInputRef}
@@ -164,13 +164,13 @@ export default function BoardMemberForm({
                   aria-describedby={errors.full_name ? 'full-name-error' : undefined}
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.full_name
-                      ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                      ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                       : 'border-lsc-border dark:border-earth-700'
                   } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
                   placeholder={t('placeholder.addUserModal.john')}
                 />
                 {errors.full_name && (
-                  <p id="full-name-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.full_name}</p>
+                  <p id="full-name-error" role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.full_name}</p>
                 )}
               </div>
 
@@ -181,7 +181,7 @@ export default function BoardMemberForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="member-email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Email <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                  Email <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <input
                   type="email"
@@ -195,13 +195,13 @@ export default function BoardMemberForm({
                   aria-describedby={errors.email ? 'email-error' : undefined}
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.email
-                      ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                      ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                       : 'border-lsc-border dark:border-earth-700'
                   } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
                   placeholder={t('placeholder.registrationModal.johnexamplecom')}
                 />
                 {errors.email && (
-                  <p id="email-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.email}</p>
+                  <p id="email-error" role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.email}</p>
                 )}
               </div>
 
@@ -220,12 +220,12 @@ export default function BoardMemberForm({
                   aria-describedby={errors.phone ? 'phone-error' : undefined}
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.phone
-                      ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                      ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                       : 'border-lsc-border dark:border-earth-700'
                   } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
                 />
                 {errors.phone && (
-                  <p id="phone-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.phone}</p>
+                  <p id="phone-error" role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.phone}</p>
                 )}
               </div>
             </div>
@@ -234,7 +234,7 @@ export default function BoardMemberForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="board-member-role" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Role <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                  Role <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <select
                   id="board-member-role"

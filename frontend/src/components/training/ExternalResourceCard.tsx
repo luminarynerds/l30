@@ -36,13 +36,13 @@ const RESOURCE_TYPE_ICONS = {
 
 const TOPIC_COLORS: Record<string, string> = {
   // WCAG AA: All topic tag colors meet 4.5:1+ contrast ratio
-  AI: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300', // WCAG AA: 6.19:1
+  AI: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300', // WCAG AA: 6.19:1
   Ethics: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300', // WCAG AA: 5.14:1
   'Data Management': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300', // WCAG AA: 5.11:1
   Governance: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light', // WCAG AA: 6.66:1
   Leadership: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300', // WCAG AA: 4.51:1
-  'Data Visualization': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300', // WCAG AA: 5.30:1
-  Privacy: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300', // WCAG AA: 4.76:1
+  'Data Visualization': 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300', // WCAG AA: 5.30:1
+  Privacy: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300', // WCAG AA: 4.76:1
   Application: 'bg-lime-100 text-lime-800 dark:bg-lime-900/30 dark:text-lime-300', // WCAG AA: 7.52:1
   Partnerships: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300', // WCAG AA: 7.29:1
   Talent: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/30 dark:text-fuchsia-300', // WCAG AA: 5.43:1
@@ -96,7 +96,7 @@ export default function ExternalResourceCard({
             }`}
           />
           {is_featured && (
-            <div className="absolute top-3 right-3 bg-yellow-400 text-yellow-900 dark:text-yellow-200 px-3 py-1 rounded-full flex items-center gap-1 text-sm font-semibold">
+            <div className="absolute top-3 right-3 bg-status-warning-400 text-status-warning-900 dark:text-status-warning-200 px-3 py-1 rounded-full flex items-center gap-1 text-sm font-semibold">
               <Star className="w-4 h-4 fill-current" />
               Featured
             </div>

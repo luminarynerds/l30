@@ -71,7 +71,7 @@ export default function KnowledgeBaseSection() {
         </button>
       </form>
 
-      {error && <p className="text-sm text-red-600 dark:text-red-400 mb-3">{error}</p>}
+      {error && <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mb-3">{error}</p>}
 
       {hasSearched && results.length === 0 && !isSearching && !error && (
         <p className="text-sm text-earth-600 dark:text-earth-400 text-center py-4">

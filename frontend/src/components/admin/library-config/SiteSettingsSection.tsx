@@ -167,13 +167,13 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
             </div>
           )}
 
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
-            <p className="text-sm text-yellow-800 dark:text-yellow-200">These settings control circulation policies, fines, holds, and other system-wide defaults.</p>
+          <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4">
+            <p className="text-sm text-status-warning-800 dark:text-status-warning-200">These settings control circulation policies, fines, holds, and other system-wide defaults.</p>
           </div>
 
           {/* Circulation Policies */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
-            <div className="flex items-center gap-2 mb-4"><BookOpen className="w-5 h-5 text-yellow-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Circulation Policies</h3></div>
+            <div className="flex items-center gap-2 mb-4"><BookOpen className="w-5 h-5 text-status-warning-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Circulation Policies</h3></div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Default Loan Period (days)</label><input type="number" min="1" max="365" value={settings.default_loan_period_days} onChange={(e) => handleNumberChange('default_loan_period_days', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Default Renewal Limit</label><input type="number" min="0" max="20" value={settings.default_renewal_limit} onChange={(e) => handleNumberChange('default_renewal_limit', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
@@ -184,7 +184,7 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
 
           {/* Fine Policies */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
-            <div className="flex items-center gap-2 mb-4"><DollarSign className="w-5 h-5 text-yellow-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Fine Policies</h3></div>
+            <div className="flex items-center gap-2 mb-4"><DollarSign className="w-5 h-5 text-status-warning-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Fine Policies</h3></div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Overdue Fine Per Day ($)</label><input type="number" min="0" max="10" step="0.01" value={settings.default_overdue_fine_per_day} onChange={(e) => handleDecimalChange('default_overdue_fine_per_day', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Maximum Fine ($)</label><input type="number" min="0" max="1000" step="0.01" value={settings.default_max_fine} onChange={(e) => handleDecimalChange('default_max_fine', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
@@ -195,7 +195,7 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
 
           {/* Lost Item Policies */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
-            <div className="flex items-center gap-2 mb-4"><Clock className="w-5 h-5 text-yellow-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Lost Item Policies</h3></div>
+            <div className="flex items-center gap-2 mb-4"><Clock className="w-5 h-5 text-status-warning-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Lost Item Policies</h3></div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Lost Item Threshold (days)</label><input type="number" min="1" max="365" value={settings.lost_item_threshold_days} onChange={(e) => handleNumberChange('lost_item_threshold_days', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Default Replacement Cost ($)</label><input type="number" min="0" max="1000" step="0.01" value={settings.default_replacement_cost} onChange={(e) => handleDecimalChange('default_replacement_cost', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
@@ -205,7 +205,7 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
 
           {/* Hold & Transit Policies */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
-            <div className="flex items-center gap-2 mb-4"><Layers className="w-5 h-5 text-yellow-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Hold & Transit Policies</h3></div>
+            <div className="flex items-center gap-2 mb-4"><Layers className="w-5 h-5 text-status-warning-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Hold & Transit Policies</h3></div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Hold Pickup Days</label><input type="number" min="1" max="30" value={settings.hold_pickup_days} onChange={(e) => handleNumberChange('hold_pickup_days', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
               <div className="flex items-center pt-6">{renderToggle(settings.allow_hold_on_available, () => handleBooleanChange('allow_hold_on_available'), 'Allow hold on available items')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow hold on available</span></div>
@@ -216,7 +216,7 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
 
           {/* Patron Policies */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
-            <div className="flex items-center gap-2 mb-4"><Users className="w-5 h-5 text-yellow-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Patron Policies</h3></div>
+            <div className="flex items-center gap-2 mb-4"><Users className="w-5 h-5 text-status-warning-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Patron Policies</h3></div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="flex items-center">{renderToggle(settings.require_address_verification, () => handleBooleanChange('require_address_verification'), 'Require address verification')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Require address verification</span></div>
               <div className="flex items-center">{renderToggle(settings.allow_self_registration, () => handleBooleanChange('allow_self_registration'), 'Allow self-registration')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Allow self-registration</span></div>
@@ -231,7 +231,7 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
 
           {/* Notifications */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
-            <div className="flex items-center gap-2 mb-4"><Bell className="w-5 h-5 text-yellow-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Notifications</h3></div>
+            <div className="flex items-center gap-2 mb-4"><Bell className="w-5 h-5 text-status-warning-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Notifications</h3></div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Overdue Notice Days (comma-separated)</label><input type="text" value={overdueNoticeDaysInput} onChange={(e) => setOverdueNoticeDaysInput(e.target.value)} placeholder="1, 7, 14, 21" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Courtesy Notice Days Before Due</label><input type="number" min="0" max="14" value={settings.courtesy_notice_days} onChange={(e) => handleNumberChange('courtesy_notice_days', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
@@ -240,7 +240,7 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
 
           {/* Feature Flags */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
-            <div className="flex items-center gap-2 mb-4"><Settings className="w-5 h-5 text-yellow-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Feature Flags</h3></div>
+            <div className="flex items-center gap-2 mb-4"><Settings className="w-5 h-5 text-status-warning-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Feature Flags</h3></div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="flex items-center">{renderToggle(settings.enable_floating_collections, () => handleBooleanChange('enable_floating_collections'), 'Floating collections')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Floating collections</span></div>
               <div className="flex items-center">{renderToggle(settings.enable_reciprocal_borrowing, () => handleBooleanChange('enable_reciprocal_borrowing'), 'Reciprocal borrowing')}<span className="ml-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Reciprocal borrowing</span></div>

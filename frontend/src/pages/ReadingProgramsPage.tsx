@@ -314,7 +314,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                   <ProgramCardSkeletonGrid count={4} />
                 </div>
               ) : programsError ? (
-                <div className="text-center text-red-500 dark:text-red-400 py-12">
+                <div className="text-center text-status-danger-500 dark:text-status-danger-400 py-12">
                   <p className="mb-2">{t('readingPrograms.unableToLoadReadingPrograms')}</p>
                   <p className="text-sm">{t('readingPrograms.pleaseRefreshThePageOr')}</p>
                 </div>

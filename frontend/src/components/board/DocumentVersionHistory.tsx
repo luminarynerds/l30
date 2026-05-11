@@ -141,9 +141,9 @@ export default function DocumentVersionHistory({
           )}
 
           {error && (
-            <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg flex gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+            <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-900/50 rounded-lg flex gap-3">
+              <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</p>
             </div>
           )}
 
@@ -273,12 +273,12 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
             onChange={handleChange}
             disabled={loading}
             className={`w-full px-3 py-2 text-sm rounded-lg border ${
-              errors.file_url ? 'border-red-500' : 'border-lsc-border dark:border-earth-700'
+              errors.file_url ? 'border-status-danger-500' : 'border-lsc-border dark:border-earth-700'
             } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
             placeholder={t('placeholder.board.documentsboard2026documentv2pdf')}
           />
           {errors.file_url && (
-            <p className="text-xs text-red-600 mt-1">{errors.file_url}</p>
+            <p className="text-xs text-status-danger-600 mt-1">{errors.file_url}</p>
           )}
         </div>
 

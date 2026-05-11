@@ -67,13 +67,13 @@ export default function HappeningNowSection({
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Live AMA indicator */}
         {data.live_amas.length > 0 && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
             <div className="flex items-center gap-2 mb-2">
               <span className="relative flex h-3 w-3" aria-hidden="true">
-                <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
+                <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-status-danger-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-status-danger-500" />
               </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-status-danger-600 dark:text-status-danger-400">
                 Live
               </span>
               <span className="sr-only">Live event in progress</span>

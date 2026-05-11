@@ -107,18 +107,18 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
 
       {/* Error State */}
       {error && (
-        <div className="mb-8 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+        <div className="mb-8 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="text-red-800 dark:text-red-300 font-medium">Error</p>
-            <p className="text-red-700 dark:text-red-400 text-sm">{error}</p>
+            <p className="text-status-danger-800 dark:text-status-danger-300 font-medium">Error</p>
+            <p className="text-status-danger-700 dark:text-status-danger-400 text-sm">{error}</p>
           </div>
           <button
             onClick={() => {
               setError(null)
               fetchUsers(currentPage, searchQuery)
             }}
-            className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium text-sm whitespace-nowrap"
+            className="text-status-danger-600 dark:text-status-danger-400 hover:text-status-danger-700 dark:hover:text-status-danger-300 font-medium text-sm whitespace-nowrap"
           >
             Retry
           </button>

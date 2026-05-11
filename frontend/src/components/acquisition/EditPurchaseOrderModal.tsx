@@ -336,7 +336,7 @@ export default function EditPurchaseOrderModal({
               Edit Purchase Order {purchaseOrder.po_number}
             </h2>
             {!isEditable && (
-              <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+              <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">
                 This PO cannot be edited (Status: {purchaseOrder.status.replace('_', ' ').toUpperCase()})
               </p>
             )}
@@ -418,25 +418,25 @@ export default function EditPurchaseOrderModal({
           {budgetWarning && (
             <div className={`flex items-start gap-3 p-4 rounded-xl border ${
               budgetWarning.level === 'danger'
-                ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+                ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800'
                 : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
             }`}>
               <AlertTriangle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
                 budgetWarning.level === 'danger'
-                  ? 'text-red-600 dark:text-red-400'
+                  ? 'text-status-danger-600 dark:text-status-danger-400'
                   : 'text-amber-600 dark:text-amber-400'
               }`} />
               <div>
                 <p className={`text-sm font-medium ${
                   budgetWarning.level === 'danger'
-                    ? 'text-red-800 dark:text-red-300'
+                    ? 'text-status-danger-800 dark:text-status-danger-300'
                     : 'text-amber-800 dark:text-amber-300'
                 }`}>
                   {budgetWarning.level === 'danger' ? 'Budget Exceeded' : 'Budget Warning'}
                 </p>
                 <p className={`text-sm mt-0.5 ${
                   budgetWarning.level === 'danger'
-                    ? 'text-red-700 dark:text-red-400'
+                    ? 'text-status-danger-700 dark:text-status-danger-400'
                     : 'text-amber-700 dark:text-amber-400'
                 }`}>
                   {budgetWarning.message}
@@ -642,7 +642,7 @@ export default function EditPurchaseOrderModal({
                             <button
                               onClick={() => setDeleteLineItemConfirm({ id: item.id, title: item.title })}
                               disabled={!isEditable || loading}
-                              className="p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="p-2 text-status-danger-600 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>

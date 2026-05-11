@@ -27,8 +27,8 @@ const CONDITION_COLORS: Record<string, string> = {
   new: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   good: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
   fair: "bg-lsc-cream dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light",
-  poor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
-  damaged: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+  poor: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300",
+  damaged: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
   withdrawn: "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70",
 }
 
@@ -259,7 +259,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                             <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{copy.location || "-"}</td>
                             <td className="px-4 py-3 text-right flex gap-2 justify-end">
                               <button onClick={() => handleViewLifecycle(copy.id)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose rounded-xl" title="View Lifecycle" aria-label={`View lifecycle for ${copy.barcode}`}><Clock aria-hidden="true" className="w-4 h-4" /></button>
-                              {copy.condition !== "withdrawn" && <button onClick={() => handleWithdraw(copy.id)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 rounded-xl" title="Withdraw" aria-label={`Withdraw copy ${copy.barcode}`}><Trash2 aria-hidden="true" className="w-4 h-4" /></button>}
+                              {copy.condition !== "withdrawn" && <button onClick={() => handleWithdraw(copy.id)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 rounded-xl" title="Withdraw" aria-label={`Withdraw copy ${copy.barcode}`}><Trash2 aria-hidden="true" className="w-4 h-4" /></button>}
                             </td>
                           </tr>
                         ))}
@@ -283,7 +283,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                     <div className="grid grid-cols-4 gap-4">
                       <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4 text-center"><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{activeAudit.items_expected}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expected</p></div>
                       <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-green-600">{activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Found</p></div>
-                      <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-red-600">{activeAudit.items_expected - activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Missing</p></div>
+                      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-status-danger-600">{activeAudit.items_expected - activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Missing</p></div>
                       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{activeAudit.items_misplaced}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Misplaced</p></div>
                     </div>
 
@@ -321,7 +321,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                             <div className="mt-3 grid grid-cols-4 gap-2 text-sm">
                               <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Expected:</span> <span className="font-medium text-lsc-dark dark:text-lsc-cream">{audit.items_expected}</span></div>
                               <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Found:</span> <span className="font-medium text-green-600 dark:text-green-400">{audit.items_found}</span></div>
-                              <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Missing:</span> <span className="font-medium text-red-600 dark:text-red-400">{audit.items_missing}</span></div>
+                              <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Missing:</span> <span className="font-medium text-status-danger-600 dark:text-status-danger-400">{audit.items_missing}</span></div>
                               <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Misplaced:</span> <span className="font-medium text-lsc-rose dark:text-lsc-rose-light">{audit.items_misplaced}</span></div>
                             </div>
                           </div>

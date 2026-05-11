@@ -34,7 +34,7 @@ const TABS = [
 ]
 
 const STATUS_COLORS: Record<string, string> = {
-  unpaid: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+  unpaid: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
   partial: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
   paid: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   waived: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-200",
@@ -44,13 +44,13 @@ const PLAN_STATUS_COLORS: Record<string, string> = {
   active: "bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light",
   completed: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   cancelled: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-200",
-  defaulted: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+  defaulted: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
 }
 
 const CHECK_STATUS_COLORS: Record<string, string> = {
   pending: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
   cleared: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
-  bounced: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+  bounced: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300",
 }
 
 const FINE_TYPE_LABELS: Record<string, string> = {
@@ -676,7 +676,7 @@ function PendingChecksTab({ token }: { token: string }) {
                       </button>
                       <button
                         onClick={() => handleBounce(check.id)}
-                        className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400"
+                        className="p-1.5 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400"
                         title="Mark Bounced"
                       >
                         <XCircle className="h-4 w-4" />
@@ -742,7 +742,7 @@ function AnalyticsTab({ token }: { token: string }) {
   if (!analytics) return null
 
   const statCards = [
-    { label: "Outstanding", value: formatCurrency(analytics.total_outstanding), icon: DollarSign, color: "text-red-500" },
+    { label: "Outstanding", value: formatCurrency(analytics.total_outstanding), icon: DollarSign, color: "text-status-danger-500" },
     { label: "Collected", value: formatCurrency(analytics.total_collected), icon: TrendingUp, color: "text-green-500" },
     { label: "Waived", value: formatCurrency(analytics.total_waived), icon: Ban, color: "text-earth-600" },
     { label: "Collection Rate", value: `${analytics.collection_rate}%`, icon: BarChart3, color: "text-earth-600" },

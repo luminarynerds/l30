@@ -98,7 +98,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
 
   if (!article) {
     return (
-      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-red-800 dark:text-red-300">
+      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4 text-status-danger-800 dark:text-status-danger-300">
         Article not found.
       </div>
     );
@@ -168,7 +168,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
           </button>
           <button
             onClick={() => helpfulMutation.mutate(false)}
-            className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300 font-medium transition"
+            className="flex items-center gap-2 px-4 py-2 bg-status-danger-50 dark:bg-status-danger-900/20 hover:bg-status-danger-100 border border-status-danger-200 dark:border-status-danger-800 rounded-lg text-status-danger-700 dark:text-status-danger-300 font-medium transition"
           >
             <ThumbsDown className="w-4 h-4" />
             No ({article.unhelpful_count})
@@ -177,7 +177,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
             onClick={() => bookmarkMutation.mutate()}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
               isBookmarked
-                ? 'bg-yellow-100 dark:bg-yellow-900/30 hover:bg-yellow-200 border border-yellow-300 dark:border-yellow-700 text-yellow-700 dark:text-yellow-300'
+                ? 'bg-status-warning-100 dark:bg-status-warning-900/30 hover:bg-status-warning-200 border border-status-warning-300 dark:border-status-warning-700 text-status-warning-700 dark:text-status-warning-300'
                 : 'bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}
           >
@@ -186,7 +186,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
           </button>
           <button
             onClick={() => setShowFlagForm(!showFlagForm)}
-            className="flex items-center gap-2 px-4 py-2 bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 border border-orange-200 dark:border-orange-800 rounded-lg text-orange-700 dark:text-orange-300 font-medium transition"
+            className="flex items-center gap-2 px-4 py-2 bg-status-warning-50 dark:bg-status-warning-900/20 hover:bg-status-warning-100 border border-status-warning-200 dark:border-status-warning-800 rounded-lg text-status-warning-700 dark:text-status-warning-300 font-medium transition"
           >
             <Flag className="w-4 h-4" />
             Flag
@@ -196,8 +196,8 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
 
       {/* Flag Form */}
       {showFlagForm && (
-        <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-6 mb-6">
-          <div className="flex items-center gap-2 mb-4 text-orange-800 dark:text-orange-300">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-6 mb-6">
+          <div className="flex items-center gap-2 mb-4 text-status-warning-800 dark:text-status-warning-300">
             <AlertCircle className="w-5 h-5" />
             <h4 className="font-serif font-semibold">Flag for Review</h4>
           </div>
@@ -209,7 +209,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
               <select
                 value={flagReason}
                 onChange={e => setFlagReason(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-earth-800 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500 dark:bg-earth-800 dark:text-earth-50"
               >
                 <option value="">Select a reason...</option>
                 <option value="outdated">Outdated Information</option>
@@ -228,14 +228,14 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
                 onChange={e => setFlagDescription(e.target.value)}
                 placeholder={t('components.knowledgeBase.articleViewer.pleaseDescribeTheIssue')}
                 rows={4}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-earth-800 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500 dark:bg-earth-800 dark:text-earth-50"
               />
             </div>
             <div className="flex gap-3">
               <button
                 onClick={() => flagMutation.mutate()}
                 disabled={!flagReason || !flagDescription || flagMutation.isPending}
-                className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
+                className="px-4 py-2 bg-status-warning-600 hover:bg-status-warning-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
               >
                 Submit Flag
               </button>

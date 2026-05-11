@@ -230,8 +230,8 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                 className={clsx(
                   'inline-block w-2.5 h-2.5 rounded-full flex-shrink-0',
                   serviceStatus.status === 'operational' && 'bg-lsc-green',
-                  serviceStatus.status === 'degraded' && 'bg-yellow-500',
-                  serviceStatus.status === 'down' && 'bg-red-600',
+                  serviceStatus.status === 'degraded' && 'bg-status-warning-500',
+                  serviceStatus.status === 'down' && 'bg-status-danger-600',
                 )}
                 aria-label={`${resource.name} service ${serviceStatus.status}`}
               />

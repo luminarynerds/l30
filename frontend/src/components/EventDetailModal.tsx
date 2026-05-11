@@ -108,7 +108,7 @@ const avatarColors = [
   'bg-amber-500',
   'bg-teal-500',
   'bg-lsc-rose',
-  'bg-red-500',
+  'bg-status-danger-500',
 ]
 
 // Share button component
@@ -550,7 +550,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               <div
                 className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold ${
                   isUrgent
-                    ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 motion-safe:animate-pulse motion-reduce:animate-none'
+                    ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse motion-reduce:animate-none'
                     : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
                 }`}
                 role="timer"
@@ -566,8 +566,8 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               <div
                 className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold ${
                   capacityInfo.level === 'critical'
-                    ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 motion-safe:animate-pulse'
-                    : 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300'
+                    ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse'
+                    : 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300'
                 }`}
                 role="status"
                 aria-live="polite"
@@ -618,8 +618,8 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     <p className={`text-sm ${
                       !isPastEvent && (capacityInfo.level === 'critical' || capacityInfo.level === 'urgent')
                         ? capacityInfo.level === 'critical'
-                          ? 'text-red-600 dark:text-red-400 font-semibold'
-                          : 'text-orange-600 dark:text-orange-400 font-medium'
+                          ? 'text-status-danger-600 dark:text-status-danger-400 font-semibold'
+                          : 'text-status-warning-600 dark:text-status-warning-400 font-medium'
                         : capacityInfo.level === 'full'
                         ? 'text-lsc-dark/70 dark:text-lsc-cream/70 font-medium'
                         : 'text-lsc-dark/70 dark:text-lsc-cream/70'

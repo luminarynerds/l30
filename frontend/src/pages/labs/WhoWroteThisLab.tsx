@@ -205,7 +205,7 @@ export default function WhoWroteThisLab() {
                     'w-full text-left rounded-xl border-2 p-4 transition-all',
                     revealed
                       ? sample.isAI
-                        ? 'border-red-400 dark:border-red-600 bg-red-50 dark:bg-red-900/20'
+                        ? 'border-status-danger-400 dark:border-status-danger-600 bg-status-danger-50 dark:bg-status-danger-900/20'
                         : 'border-green-400 dark:border-green-600 bg-green-50 dark:bg-green-900/20'
                       : selected === i
                         ? 'border-teal-400 dark:border-teal-500 bg-teal-50 dark:bg-teal-900/20'
@@ -217,12 +217,12 @@ export default function WhoWroteThisLab() {
                   {revealed && (
                     <div className="mt-3 flex items-start gap-2">
                       {sample.isAI ? (
-                        <Bot aria-hidden="true" className="w-5 h-5 text-red-500 flex-shrink-0" />
+                        <Bot aria-hidden="true" className="w-5 h-5 text-status-danger-500 flex-shrink-0" />
                       ) : (
                         <User aria-hidden="true" className="w-5 h-5 text-green-500 flex-shrink-0" />
                       )}
                       <div>
-                        <p className={clsx('font-medium text-sm', sample.isAI ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300')}>
+                        <p className={clsx('font-medium text-sm', sample.isAI ? 'text-status-danger-700 dark:text-status-danger-300' : 'text-green-700 dark:text-green-300')}>
                           {sample.isAI ? 'AI wrote this!' : 'Human wrote this'}
                         </p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{sample.tell}</p>

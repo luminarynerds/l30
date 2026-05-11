@@ -99,13 +99,13 @@ const LibraryDashboardPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-earth-50 to-earth-100 dark:from-earth-900 dark:to-earth-800 p-8">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 flex items-start gap-4">
-            <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 flex items-start gap-4">
+            <AlertCircle className="h-6 w-6 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-serif font-semibold text-red-900 dark:text-red-100">
+              <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-100">
                 Failed to load dashboard
               </h3>
-              <p className="text-red-800 dark:text-red-200 mt-1">
+              <p className="text-status-danger-800 dark:text-status-danger-200 mt-1">
                 Please try refreshing the page or contact support.
               </p>
             </div>
@@ -340,7 +340,7 @@ const LibraryDashboardPage: React.FC = () => {
             </p>
             <p className="mt-1">
               Dashboard refreshes automatically every minute • WebSocket connection{' '}
-              <span className={isConnected ? 'text-green-600' : 'text-red-600'}>
+              <span className={isConnected ? 'text-green-600' : 'text-status-danger-600'}>
                 {isConnected ? 'active' : 'inactive'}
               </span>
             </p>

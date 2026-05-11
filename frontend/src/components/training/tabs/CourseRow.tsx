@@ -69,7 +69,7 @@ export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): R
         dateTime={dueDate.toISOString()}
         aria-label={ariaLabel}
         className={clsx(
-          isOverdue ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70',
+          isOverdue ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70',
         )}
       >
         Due {shortLabel}
@@ -122,7 +122,7 @@ export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): R
                  */
                 <span
                   aria-label="Required training"
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300"
                 >
                   <AlertCircle aria-hidden="true" className="w-3.5 h-3.5" />
                   Required

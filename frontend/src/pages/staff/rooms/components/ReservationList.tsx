@@ -50,10 +50,10 @@ export function ReservationList({
     <div className="space-y-4">
       {/* Pending Reservations Alert */}
       {pendingReservations && pendingReservations.length > 0 && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/50 rounded-xl p-4">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800/50 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
-            <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-            <h3 className="font-serif font-semibold text-yellow-800 dark:text-yellow-300">
+            <AlertCircle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />
+            <h3 className="font-serif font-semibold text-status-warning-800 dark:text-status-warning-300">
               {pendingReservations.length} Pending Approval{pendingReservations.length !== 1 ? "s" : ""}
             </h3>
           </div>
@@ -61,7 +61,7 @@ export function ReservationList({
             {pendingReservations.slice(0, 5).map((res) => (
               <div
                 key={res.id}
-                className="flex items-center justify-between bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-yellow-100 dark:border-yellow-900/30"
+                className="flex items-center justify-between bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-status-warning-100 dark:border-status-warning-900/30"
               >
                 <div className="min-w-0">
                   <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
@@ -81,7 +81,7 @@ export function ReservationList({
               </div>
             ))}
             {pendingReservations.length > 5 && (
-              <p className="text-sm text-yellow-700 dark:text-yellow-400 text-center">
+              <p className="text-sm text-status-warning-700 dark:text-status-warning-400 text-center">
                 +{pendingReservations.length - 5} more pending
               </p>
             )}

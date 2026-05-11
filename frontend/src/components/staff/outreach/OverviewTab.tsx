@@ -26,10 +26,10 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
   return (
     <div className="space-y-6">
       {overdueSummary && overdueSummary.total_overdue_checkouts > 0 && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
-            <h3 className="font-serif font-semibold text-red-800 dark:text-red-300">
+            <AlertTriangle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
+            <h3 className="font-serif font-semibold text-status-danger-800 dark:text-status-danger-300">
               Overdue Bulk Checkouts ({overdueSummary.total_overdue_checkouts})
             </h3>
           </div>
@@ -42,7 +42,7 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
                     {checkout.partner_name} - {checkout.items_outstanding} items outstanding
                   </p>
                 </div>
-                <span className="text-red-600 dark:text-red-400 font-medium">
+                <span className="text-status-danger-600 dark:text-status-danger-400 font-medium">
                   {checkout.days_overdue} days overdue
                 </span>
               </div>
@@ -50,7 +50,7 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
           </div>
           <button
             onClick={onViewCheckouts}
-            className="mt-3 text-sm text-red-600 dark:text-red-400 hover:underline"
+            className="mt-3 text-sm text-status-danger-600 dark:text-status-danger-400 hover:underline"
           >
             View all overdue checkouts
           </button>
@@ -76,11 +76,11 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
               </p>
               <p className="text-sm text-earth-800 dark:text-lsc-rose-light">Medium</p>
             </div>
-            <div className="text-center p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-              <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+            <div className="text-center p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
+              <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
                 {engagementAudit.engagement_breakdown.low}
               </p>
-              <p className="text-sm text-yellow-800 dark:text-yellow-300">Low</p>
+              <p className="text-sm text-status-warning-800 dark:text-status-warning-300">Low</p>
             </div>
             <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/50 rounded-lg">
               <p className="text-2xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -115,8 +115,8 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
       {depositSummary && (
         <div className="grid md:grid-cols-2 gap-4">
           {depositSummary.expired_deposits.length > 0 && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
-              <h4 className="font-serif font-semibold text-red-800 dark:text-red-300 mb-3 flex items-center gap-2">
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
+              <h4 className="font-serif font-semibold text-status-danger-800 dark:text-status-danger-300 mb-3 flex items-center gap-2">
                 <XCircle className="w-4 h-4" />
                 Expired Deposits ({depositSummary.expired_deposits.length})
               </h4>
@@ -124,15 +124,15 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
                 {depositSummary.expired_deposits.slice(0, 3).map((dep) => (
                   <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-lsc-white dark:bg-earth-800 rounded">
                     <span className="text-lsc-dark dark:text-lsc-cream">{dep.partner_name}</span>
-                    <span className="text-red-600 dark:text-red-400">{formatCurrency(dep.remaining)}</span>
+                    <span className="text-status-danger-600 dark:text-status-danger-400">{formatCurrency(dep.remaining)}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
           {depositSummary.expiring_within_30_days.length > 0 && (
-            <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
-              <h4 className="font-serif font-semibold text-yellow-800 dark:text-yellow-300 mb-3 flex items-center gap-2">
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
+              <h4 className="font-serif font-semibold text-status-warning-800 dark:text-status-warning-300 mb-3 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 Expiring Soon ({depositSummary.expiring_within_30_days.length})
               </h4>
@@ -140,7 +140,7 @@ export function OverviewTab({ overdueSummary, depositSummary, engagementAudit, f
                 {depositSummary.expiring_within_30_days.slice(0, 3).map((dep) => (
                   <div key={dep.deposit_id} className="flex justify-between text-sm p-2 bg-lsc-white dark:bg-earth-800 rounded">
                     <span className="text-lsc-dark dark:text-lsc-cream">{dep.partner_name}</span>
-                    <span className="text-yellow-600 dark:text-yellow-400">{dep.days_until_expiry} days</span>
+                    <span className="text-status-warning-600 dark:text-status-warning-400">{dep.days_until_expiry} days</span>
                   </div>
                 ))}
               </div>

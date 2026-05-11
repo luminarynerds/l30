@@ -339,17 +339,17 @@ export default function AdminDashboardPage() {
                 }
                 if (hasError) {
                   return (
-                    <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2">
-                      <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
-                      <span className="text-sm font-medium text-red-700 dark:text-red-300">System Status: System Error</span>
+                    <div className="flex items-center gap-2 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg px-3 py-2">
+                      <AlertCircle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400" />
+                      <span className="text-sm font-medium text-status-danger-700 dark:text-status-danger-300">System Status: System Error</span>
                     </div>
                   );
                 }
                 if (hasDegraded) {
                   return (
-                    <div className="flex items-center gap-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg px-3 py-2">
-                      <AlertTriangle className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
-                      <span className="text-sm font-medium text-yellow-700 dark:text-yellow-300">System Status: Degraded</span>
+                    <div className="flex items-center gap-2 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg px-3 py-2">
+                      <AlertTriangle className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400" />
+                      <span className="text-sm font-medium text-status-warning-700 dark:text-status-warning-300">System Status: Degraded</span>
                     </div>
                   );
                 }
@@ -542,9 +542,9 @@ export default function AdminDashboardPage() {
                         <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
                       )}
                       {health.status === 'degraded' && (
-                        <AlertTriangle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
+                        <AlertTriangle className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" />
                       )}
-                      {health.status === 'error' && <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />}
+                      {health.status === 'error' && <AlertCircle className="w-6 h-6 text-status-danger-600 dark:text-status-danger-400" />}
                     </div>
                   </div>
                 </div>
@@ -577,11 +577,11 @@ export default function AdminDashboardPage() {
 
           {/* Critical Configurations Check */}
           {!features?.email_notifications_enabled && (
-            <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 flex gap-3">
-              <AlertTriangle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4 flex gap-3">
+              <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-yellow-900 dark:text-yellow-100">Unconfigured: Email Notifications</p>
-                <p className="text-sm text-yellow-800 dark:text-yellow-200 mt-1">
+                <p className="font-semibold text-status-warning-900 dark:text-status-warning-100">Unconfigured: Email Notifications</p>
+                <p className="text-sm text-status-warning-800 dark:text-status-warning-200 mt-1">
                   Email notifications are currently disabled. Consider enabling them for better user communication.
                 </p>
               </div>

@@ -551,7 +551,7 @@ function CheckoutsTab({
                     </p>
                     <div className="flex items-center gap-2 mt-2">
                       {isCheckoutExpiringSoon(checkout) ? (
-                        <span className="text-sm text-orange-600 flex items-center gap-1">
+                        <span className="text-sm text-status-warning-600 flex items-center gap-1">
                           <AlertTriangle className="w-4 h-4" />
                           {getCheckoutTimeRemaining(checkout)}
                         </span>
@@ -629,7 +629,7 @@ function CheckoutsTab({
                     className={`text-sm px-3 py-1 rounded-full ${
                       checkout.status === 'returned'
                         ? 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
-                        : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'
+                        : 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300'
                     }`}
                   >
                     {checkout.status === 'returned' ? 'Returned' : 'Expired'}
@@ -693,9 +693,9 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                 <div
                   className={`h-full rounded-full transition-all ${
                     service.remaining_checkouts === 0
-                      ? 'bg-red-500'
+                      ? 'bg-status-danger-500'
                       : service.remaining_checkouts <= 2
-                      ? 'bg-yellow-500'
+                      ? 'bg-status-warning-500'
                       : 'bg-green-500'
                   }`}
                   style={{

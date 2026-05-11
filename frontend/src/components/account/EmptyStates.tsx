@@ -233,26 +233,26 @@ export const ErrorState: React.FC<{
   onRetry,
 }) => (
   <div
-    className="flex flex-col items-center justify-center text-center py-8 px-6 bg-red-50 dark:bg-red-900/10 rounded-xl"
+    className="flex flex-col items-center justify-center text-center py-8 px-6 bg-status-danger-50 dark:bg-status-danger-900/10 rounded-xl"
     role="alert"
   >
-    <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-4">
+    <div className="w-16 h-16 rounded-full bg-status-danger-100 dark:bg-status-danger-900/30 flex items-center justify-center mb-4">
       <span className="text-3xl" role="img" aria-label={t('aria.account.error')}>
-        <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className="w-8 h-8 text-status-danger-600 dark:text-status-danger-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
       </span>
     </div>
-    <h3 className="font-serif text-lg font-semibold text-red-800 dark:text-red-200 mb-2">
+    <h3 className="font-serif text-lg font-semibold text-status-danger-800 dark:text-status-danger-200 mb-2">
       {title}
     </h3>
-    <p className="text-red-700 dark:text-red-300 max-w-sm mb-4">
+    <p className="text-status-danger-700 dark:text-status-danger-300 max-w-sm mb-4">
       {description}
     </p>
     {onRetry && (
       <button
         onClick={onRetry}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+        className="inline-flex items-center gap-2 px-4 py-2 bg-status-danger-600 text-white rounded-xl font-medium hover:bg-status-danger-700 transition-colors focus:outline-none focus:ring-2 focus:ring-status-danger-500 focus:ring-offset-2"
       >
         Try Again
       </button>

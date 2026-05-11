@@ -147,7 +147,7 @@ describe('ConfirmDialog', () => {
     it('should render danger variant', () => {
       render(<ConfirmDialog {...defaultProps} confirmVariant="danger" />)
       const confirmButton = screen.getByRole('button', { name: /yes, proceed/i })
-      expect(confirmButton).toHaveClass('bg-red-600')
+      expect(confirmButton).toHaveClass('bg-status-danger-600')
     })
 
     it('should render success variant', () => {

@@ -116,13 +116,13 @@ export function TerminalList({
                       statusInfo.status === "online"
                         ? "bg-green-100 dark:bg-green-900/30"
                         : statusInfo.status === "offline"
-                        ? "bg-red-100 dark:bg-red-900/30"
+                        ? "bg-status-danger-100 dark:bg-status-danger-900/30"
                         : "bg-earth-100 dark:bg-earth-700"
                     }`}>
                       {statusInfo.status === "online" ? (
                         <Wifi className="w-5 h-5 text-green-600 dark:text-green-400" />
                       ) : statusInfo.status === "offline" ? (
-                        <WifiOff className="w-5 h-5 text-red-600 dark:text-red-400" />
+                        <WifiOff className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                       ) : (
                         <PowerOff className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                       )}
@@ -136,7 +136,7 @@ export function TerminalList({
                           statusInfo.status === "online"
                             ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                             : statusInfo.status === "offline"
-                            ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+                            ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
                             : "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
                         }`}>
                           {statusInfo.label}
@@ -173,7 +173,7 @@ export function TerminalList({
                     </button>
                     <button
                       onClick={() => onDelete(terminal)}
-                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                       title="Delete terminal"
                     >
                       <Trash2 className="w-4 h-4" />

@@ -522,7 +522,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                       className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border ${
                         item.is_active
                           ? 'border-lsc-border dark:border-earth-700'
-                          : 'border-red-200 dark:border-red-900/50 opacity-60'
+                          : 'border-status-danger-200 dark:border-status-danger-900/50 opacity-60'
                       }`}
                     >
                       <div className="flex justify-between items-start mb-2">
@@ -536,7 +536,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           className={`px-2 py-0.5 rounded text-xs font-medium ${
                             item.is_active
                               ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                              : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+                              : 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400'
                           }`}
                         >
                           {item.is_active ? 'Active' : 'Inactive'}

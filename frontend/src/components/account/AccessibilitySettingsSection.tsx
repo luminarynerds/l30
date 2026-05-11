@@ -124,7 +124,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
           </div>
           <button
             onClick={handleReset}
-            className="flex items-center gap-2 px-4 py-2 text-red-600 dark:text-red-400 border-2 border-red-200 dark:border-red-800 rounded-xl hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-status-danger-600 dark:text-status-danger-400 border-2 border-status-danger-200 dark:border-status-danger-800 rounded-xl hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
             Reset to Defaults

@@ -128,7 +128,7 @@ function HistoryTab({ token }: { token: string }) {
             onClick={() => setFavoritesOnly(!favoritesOnly)}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl border transition-colors ${
               favoritesOnly
-                ? 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-700 dark:text-yellow-400'
+                ? 'bg-status-warning-100 dark:bg-status-warning-900/30 border-status-warning-300 dark:border-status-warning-700 text-status-warning-700 dark:text-status-warning-400'
                 : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}
           >
@@ -187,7 +187,7 @@ function HistoryTab({ token }: { token: string }) {
                     <Star
                       className={`w-4 h-4 ${
                         item.is_favorite
-                          ? 'text-yellow-500 fill-current'
+                          ? 'text-status-warning-500 fill-current'
                           : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                     />
@@ -201,7 +201,7 @@ function HistoryTab({ token }: { token: string }) {
                   </button>
                   <button
                     onClick={() => setDeleteConfirm(item)}
-                    className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                    className="p-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors"
                     title="Delete"
                   >
                     <Trash2 className="w-4 h-4" />

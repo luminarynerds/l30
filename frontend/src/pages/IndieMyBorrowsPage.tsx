@@ -199,7 +199,7 @@ export default function IndieMyBorrowsPage() {
                         <span className="flex items-center gap-1 text-earth-600">
                           <Clock className="h-3 w-3" aria-hidden="true" />
                           {overdue ? (
-                            <span className="text-red-600 dark:text-red-400 font-medium">Overdue by {Math.abs(days)} day{Math.abs(days) !== 1 ? 's' : ''}</span>
+                            <span className="text-status-danger-600 dark:text-status-danger-400 font-medium">Overdue by {Math.abs(days)} day{Math.abs(days) !== 1 ? 's' : ''}</span>
                           ) : urgent ? (
                             <span className="text-amber-600 dark:text-amber-400 font-medium">Due in {days} day{days !== 1 ? 's' : ''}</span>
                           ) : (
@@ -281,7 +281,7 @@ export default function IndieMyBorrowsPage() {
                               className="p-0.5"
                               aria-label={`Rate ${star} star${star !== 1 ? 's' : ''}`}
                             >
-                              <Star className={`h-5 w-5 ${star <= returnRating ? 'text-yellow-500 fill-yellow-500' : 'text-earth-300 dark:text-earth-600'}`} />
+                              <Star className={`h-5 w-5 ${star <= returnRating ? 'text-status-warning-500 fill-yellow-500' : 'text-earth-300 dark:text-earth-600'}`} />
                             </button>
                           ))}
                           {returnRating > 0 && <span className="text-xs text-earth-600 ml-1">{returnRating}/5</span>}
@@ -517,7 +517,7 @@ export function IndieBorrowsTab() {
                   {b.ebook_title}
                 </Link>
                 <p className="text-xs text-earth-600">{b.author_pen_name}</p>
-                <p className={`text-xs mt-0.5 ${overdue ? 'text-red-600 dark:text-red-400' : 'text-earth-600'}`}>
+                <p className={`text-xs mt-0.5 ${overdue ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-earth-600'}`}>
                   {overdue ? `Overdue by ${Math.abs(days)}d` : `${days}d left`}
                 </p>
               </div>

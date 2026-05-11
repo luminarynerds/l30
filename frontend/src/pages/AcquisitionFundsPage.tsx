@@ -134,9 +134,9 @@ export default function AcquisitionFundsPage(): React.ReactElement {
 
   const getUtilizationColor = (spent: number, initial: number) => {
     const pct = initial > 0 ? (spent / initial) * 100 : 0
-    if (pct >= 90) return 'bg-red-500'
-    if (pct >= 75) return 'bg-orange-500'
-    if (pct >= 50) return 'bg-yellow-500'
+    if (pct >= 90) return 'bg-status-danger-500'
+    if (pct >= 75) return 'bg-status-warning-500'
+    if (pct >= 50) return 'bg-status-warning-500'
     return 'bg-green-500'
   }
 
@@ -237,10 +237,10 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Encumbered</p>
-                <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">${totals.encumbered.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">${totals.encumbered.toLocaleString()}</p>
               </div>
-              <div className="p-3 rounded-full bg-orange-100 dark:bg-orange-900/30">
-                <AlertTriangle className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+              <div className="p-3 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30">
+                <AlertTriangle className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" />
               </div>
             </div>
           </div>
@@ -297,7 +297,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         <td className="py-3 px-4 font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{fund.code}</td>
                         <td className="py-3 px-4 text-right text-lsc-dark dark:text-lsc-cream">${Number(fund.allocated_amount).toLocaleString()}</td>
                         <td className="py-3 px-4 text-right text-green-600 dark:text-green-400">${Number(fund.available_amount).toLocaleString()}</td>
-                        <td className="py-3 px-4 text-right text-orange-600 dark:text-orange-400">${Number(fund.encumbered_amount).toLocaleString()}</td>
+                        <td className="py-3 px-4 text-right text-status-warning-600 dark:text-status-warning-400">${Number(fund.encumbered_amount).toLocaleString()}</td>
                         <td className="py-3 px-4 text-right text-lsc-dark dark:text-lsc-cream">${Number(fund.spent_amount).toLocaleString()}</td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
@@ -459,8 +459,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                     <option value={currentYear + 2}>FY {currentYear + 2}</option>
                   </select>
                 </div>
-                <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-                  <p className="text-sm text-yellow-700 dark:text-yellow-400">
+                <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
+                  <p className="text-sm text-status-warning-700 dark:text-status-warning-400">
                     <AlertTriangle className="w-4 h-4 inline mr-1" />
                     This will create new funds with zero balances. Initial amounts must be set separately.
                   </p>

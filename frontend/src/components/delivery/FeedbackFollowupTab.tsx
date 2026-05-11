@@ -18,7 +18,7 @@ function StarRating({ rating }: { rating: number }) {
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
-          className={`w-4 h-4 ${i <= rating ? 'text-yellow-500 fill-yellow-500' : 'text-earth-300 dark:text-earth-600'}`}
+          className={`w-4 h-4 ${i <= rating ? 'text-status-warning-500 fill-yellow-500' : 'text-earth-300 dark:text-earth-600'}`}
         />
       ))}
     </div>
@@ -145,8 +145,8 @@ export function FeedbackFollowupTab() {
 
   if (error) {
     return (
-      <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-6 text-center">
-        <p className="text-red-600 dark:text-red-400">Failed to load follow-up queue.</p>
+      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-6 text-center">
+        <p className="text-status-danger-600 dark:text-status-danger-400">Failed to load follow-up queue.</p>
       </div>
     );
   }
@@ -164,7 +164,7 @@ export function FeedbackFollowupTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
-        <AlertTriangle className="w-5 h-5 text-red-500" />
+        <AlertTriangle className="w-5 h-5 text-status-danger-500" />
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           {feedbackItems.length} {feedbackItems.length === 1 ? 'delivery needs' : 'deliveries need'} follow-up
         </h3>

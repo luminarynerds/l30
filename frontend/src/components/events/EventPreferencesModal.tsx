@@ -202,7 +202,7 @@ export default function EventPreferencesModal({
             {hasPreferences ? (
               <button
                 onClick={onClearPreferences}
-                className="text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium"
+                className="text-sm text-status-danger-600 dark:text-status-danger-400 hover:text-status-danger-700 dark:hover:text-status-danger-300 font-medium"
               >
                 Clear all preferences
               </button>

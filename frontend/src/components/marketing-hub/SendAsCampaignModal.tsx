@@ -174,7 +174,7 @@ export function SendAsCampaignModal({
           <div
             id={ids.formError}
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-3 py-2 text-sm text-red-700 dark:text-red-300"
+            className="flex items-start gap-2 rounded-lg border border-status-danger-300 dark:border-status-danger-800 bg-status-danger-50 dark:bg-status-danger-900/20 px-3 py-2 text-sm text-status-danger-700 dark:text-status-danger-300"
           >
             <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <span>
@@ -208,7 +208,7 @@ export function SendAsCampaignModal({
             <p
               id={ids.nameError}
               role="alert"
-              className="mt-1 flex items-center gap-1 text-xs text-red-700 dark:text-red-300"
+              className="mt-1 flex items-center gap-1 text-xs text-status-danger-700 dark:text-status-danger-300"
             >
               <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
               <span>
@@ -243,7 +243,7 @@ export function SendAsCampaignModal({
             <p
               id={ids.subjectError}
               role="alert"
-              className="mt-1 flex items-center gap-1 text-xs text-red-700 dark:text-red-300"
+              className="mt-1 flex items-center gap-1 text-xs text-status-danger-700 dark:text-status-danger-300"
             >
               <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
               <span>
@@ -301,7 +301,7 @@ export function SendAsCampaignModal({
             <p
               id={ids.contentError}
               role="alert"
-              className="mt-1 flex items-center gap-1 text-xs text-red-700 dark:text-red-300"
+              className="mt-1 flex items-center gap-1 text-xs text-status-danger-700 dark:text-status-danger-300"
             >
               <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
               <span>

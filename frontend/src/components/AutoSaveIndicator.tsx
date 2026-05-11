@@ -61,8 +61,8 @@ export default function AutoSaveIndicator({
 
       {status === 'error' && (
         <>
-          <AlertCircle className="w-4 h-4 text-red-500" aria-hidden="true" />
-          <span className="text-red-600 dark:text-red-400">
+          <AlertCircle className="w-4 h-4 text-status-danger-500" aria-hidden="true" />
+          <span className="text-status-danger-600 dark:text-status-danger-400">
             {error?.message || 'Failed to save'}
           </span>
         </>

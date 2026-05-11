@@ -205,7 +205,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       case "update":
         return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
       case "delete":
-        return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
+        return "text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30"
       default:
         return "text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700"
     }
@@ -435,7 +435,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                             </button>
                             <button
                               onClick={() => handleRejectReversal(request.id)}
-                              className="px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
+                              className="px-3 py-1.5 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded-lg"
                             >
                               Reject
                             </button>
@@ -478,7 +478,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Reason for Reversal <span className="text-red-500" aria-hidden="true">*</span>
+                  Reason for Reversal <span className="text-status-danger-500" aria-hidden="true">*</span>
                 </label>
                 <textarea
                   value={reversalReason}

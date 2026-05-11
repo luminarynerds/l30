@@ -27,9 +27,9 @@ import { listBranches, type Branch } from "../../api/branch-api"
 function StatusBadge({ status }: { status: ShelfReadingStatus }) {
   const styles: Record<ShelfReadingStatus, string> = {
     in_progress: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-    paused: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+    paused: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300",
     completed: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-    cancelled: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+    cancelled: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300",
   }
   const labels: Record<ShelfReadingStatus, string> = {
     in_progress: "In Progress",
@@ -54,13 +54,13 @@ function ScanResultBadge({ result }: { result: string }) {
   }
   if (result === "out_of_order") {
     return (
-      <span className="inline-flex items-center gap-1 text-yellow-700 dark:text-yellow-400 text-sm">
+      <span className="inline-flex items-center gap-1 text-status-warning-700 dark:text-status-warning-400 text-sm">
         <ArrowUpDown className="w-4 h-4" /> Out of Order
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 text-red-700 dark:text-red-400 text-sm">
+    <span className="inline-flex items-center gap-1 text-status-danger-700 dark:text-status-danger-400 text-sm">
       <XCircle className="w-4 h-4" /> Wrong Shelf
     </span>
   )
@@ -68,7 +68,7 @@ function ScanResultBadge({ result }: { result: string }) {
 
 function ProgressStats({ progress }: { progress: ShelfReadingProgress }) {
   const accuracy = progress.accuracy_percentage
-  const accuracyColor = accuracy >= 90 ? "text-green-600 dark:text-green-400" : accuracy >= 70 ? "text-yellow-600 dark:text-yellow-400" : "text-red-600 dark:text-red-400"
+  const accuracyColor = accuracy >= 90 ? "text-green-600 dark:text-green-400" : accuracy >= 70 ? "text-status-warning-600 dark:text-status-warning-400" : "text-status-danger-600 dark:text-status-danger-400"
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -81,7 +81,7 @@ function ProgressStats({ progress }: { progress: ShelfReadingProgress }) {
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">In Order</div>
       </div>
       <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
-        <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{progress.items_out_of_order}</div>
+        <div className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{progress.items_out_of_order}</div>
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Out of Order</div>
       </div>
       <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
@@ -290,13 +290,13 @@ const StaffShelfReadingPage: React.FC = () => {
           {/* Action buttons */}
           {isActive && (
             <div className="flex gap-2 flex-wrap">
-              <button onClick={() => handleSessionAction("pause")} disabled={actionLoading} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 hover:bg-yellow-200 dark:hover:bg-yellow-900/50 transition-colors min-h-[44px]">
+              <button onClick={() => handleSessionAction("pause")} disabled={actionLoading} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300 hover:bg-status-warning-200 dark:hover:bg-status-warning-900/50 transition-colors min-h-[44px]">
                 <Pause className="w-4 h-4" /> Pause
               </button>
               <button onClick={() => handleSessionAction("complete")} disabled={actionLoading} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors min-h-[44px]">
                 <Square className="w-4 h-4" /> Complete
               </button>
-              <button onClick={() => handleSessionAction("cancel")} disabled={actionLoading} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors min-h-[44px]">
+              <button onClick={() => handleSessionAction("cancel")} disabled={actionLoading} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300 hover:bg-status-danger-200 dark:hover:bg-status-danger-900/50 transition-colors min-h-[44px]">
                 <XCircle className="w-4 h-4" /> Cancel
               </button>
             </div>
@@ -347,7 +347,7 @@ const StaffShelfReadingPage: React.FC = () => {
               </div>
             )}
             {scanError && (
-              <div className="mt-3 p-3 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 text-sm flex items-center gap-2">
+              <div className="mt-3 p-3 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300 text-sm flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 flex-shrink-0" /> {scanError}
               </div>
             )}
@@ -442,7 +442,7 @@ const StaffShelfReadingPage: React.FC = () => {
               <textarea id="session-desc" rows={2} value={newSession.description} onChange={(e) => setNewSession((s) => ({ ...s, description: e.target.value }))} placeholder="Optional notes..." className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
             </div>
             {createError && (
-              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 text-sm">{createError}</div>
+              <div className="p-3 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300 text-sm">{createError}</div>
             )}
             <div className="flex gap-3 justify-end">
               <button type="button" onClick={() => setShowNewForm(false)} className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors min-h-[44px]">

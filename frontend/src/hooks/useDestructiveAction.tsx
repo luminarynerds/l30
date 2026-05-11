@@ -133,7 +133,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
               <div
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg max-w-sm ${
                   config.type === 'destructive'
-                    ? 'bg-red-600'
+                    ? 'bg-status-danger-600'
                     : config.type === 'important'
                       ? 'bg-amber-600'
                       : 'bg-lsc-dark'

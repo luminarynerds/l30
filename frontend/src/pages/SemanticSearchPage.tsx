@@ -662,17 +662,17 @@ export default function SemanticSearchPage() {
       )}
 
       {error && (
-        <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
-          <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+        <div className="mb-4 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-start gap-3">
+          <AlertCircle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-red-700 dark:text-red-300">Search Error</p>
-            <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">{error}</p>
+            <p className="text-sm font-medium text-status-danger-700 dark:text-status-danger-300">Search Error</p>
+            <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-0.5">{error}</p>
           </div>
           <button
             onClick={() => setError(null)}
-            className="ml-auto p-1 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/40 rounded"
+            className="ml-auto p-1 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/40 rounded"
           >
-            <X className="w-3.5 h-3.5 text-red-500" />
+            <X className="w-3.5 h-3.5 text-status-danger-500" />
           </button>
         </div>
       )}

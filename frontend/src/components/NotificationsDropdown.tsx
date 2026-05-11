@@ -16,18 +16,18 @@ import { t } from '@/i18n'
 const notificationConfig: Record<string, { icon: React.ElementType; colorClass: string; bgClass: string }> = {
   panic_alert: {
     icon: ShieldAlert,
-    colorClass: 'text-red-600 dark:text-red-400',
-    bgClass: 'bg-red-100 dark:bg-red-900/40',
+    colorClass: 'text-status-danger-600 dark:text-status-danger-400',
+    bgClass: 'bg-status-danger-100 dark:bg-status-danger-900/40',
   },
   goal_risk: {
     icon: AlertTriangle,
-    colorClass: 'text-yellow-600 dark:text-yellow-400',
-    bgClass: 'bg-yellow-100 dark:bg-yellow-900/30',
+    colorClass: 'text-status-warning-600 dark:text-status-warning-400',
+    bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
   },
   deadline: {
     icon: Clock,
-    colorClass: 'text-orange-600 dark:text-orange-400',
-    bgClass: 'bg-orange-100 dark:bg-orange-900/30',
+    colorClass: 'text-status-warning-600 dark:text-status-warning-400',
+    bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
   },
   milestone: {
     icon: Award,

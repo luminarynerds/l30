@@ -143,7 +143,7 @@ export default function LabsPage() {
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${lab.bgColor} ${
                       lab.difficulty === 'Easy' ? 'text-green-700 dark:text-green-300' :
                       lab.difficulty === 'Medium' ? 'text-lsc-rose dark:text-lsc-rose-light' :
-                      'text-red-700 dark:text-red-300'
+                      'text-status-danger-700 dark:text-status-danger-300'
                     }`}>
                       {lab.difficulty}
                     </span>

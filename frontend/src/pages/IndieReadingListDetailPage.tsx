@@ -152,7 +152,7 @@ export default function IndieReadingListDetailPage() {
               <button
                 onClick={() => removeMutation.mutate(item.ebook_id)}
                 disabled={removeMutation.isPending}
-                className="p-2 text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-red-500 transition-colors"
+                className="p-2 text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-status-danger-500 transition-colors"
                 aria-label="Remove from list"
               >
                 <Trash2 className="w-4 h-4" />

@@ -352,7 +352,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         case 'limited':
           return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
         case 'unavailable':
-          return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+          return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
         default:
           return 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-100'
       }
@@ -543,11 +543,11 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
         {/* Error State */}
         {error && (
-          <div className="flex gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg" role="alert">
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex gap-3 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-900/50 rounded-lg" role="alert">
+            <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-red-800 dark:text-red-300">Search Error</p>
-              <p className="text-sm text-red-700 dark:text-red-300 mt-1">{error}</p>
+              <p className="text-sm font-medium text-status-danger-800 dark:text-status-danger-300">Search Error</p>
+              <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1">{error}</p>
             </div>
           </div>
         )}

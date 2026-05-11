@@ -96,9 +96,9 @@ export default function BannedBooksPage() {
       case 'retained_with_changes':
         return <CheckCircle className="w-5 h-5 text-green-600" />
       case 'removed':
-        return <XCircle className="w-5 h-5 text-red-600" />
+        return <XCircle className="w-5 h-5 text-status-danger-600" />
       case 'restricted':
-        return <AlertTriangle className="w-5 h-5 text-yellow-600" />
+        return <AlertTriangle className="w-5 h-5 text-status-warning-600" />
       case 'withdrawn':
         return <Clock className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
       default:
@@ -112,9 +112,9 @@ export default function BannedBooksPage() {
       case 'retained_with_changes':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
       case 'removed':
-        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+        return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
       case 'restricted':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
+        return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
       case 'withdrawn':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
       default:
@@ -437,7 +437,7 @@ export default function BannedBooksPage() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="rc-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Title of Material <span className="text-red-500" aria-hidden="true">*</span>
+                    Title of Material <span className="text-status-danger-500" aria-hidden="true">*</span>
                   </label>
                   <input
                     id="rc-title"
@@ -480,7 +480,7 @@ export default function BannedBooksPage() {
                 </div>
                 <div>
                   <label htmlFor="rc-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Primary Reason for Concern <span className="text-red-500" aria-hidden="true">*</span>
+                    Primary Reason for Concern <span className="text-status-danger-500" aria-hidden="true">*</span>
                   </label>
                   <select
                     id="rc-reason"
@@ -500,7 +500,7 @@ export default function BannedBooksPage() {
 
               <div>
                 <label htmlFor="rc-complaint" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Describe Your Concern <span className="text-red-500" aria-hidden="true">*</span>
+                  Describe Your Concern <span className="text-status-danger-500" aria-hidden="true">*</span>
                 </label>
                 <textarea
                   id="rc-complaint"
@@ -516,7 +516,7 @@ export default function BannedBooksPage() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="rc-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Your Name <span className="text-red-500" aria-hidden="true">*</span>
+                    Your Name <span className="text-status-danger-500" aria-hidden="true">*</span>
                   </label>
                   <input
                     id="rc-name"
@@ -552,7 +552,7 @@ export default function BannedBooksPage() {
                   className="mt-1 h-4 w-4 text-lsc-rose border-lsc-border rounded focus:ring-lsc-rose"
                 />
                 <label htmlFor="rc-read" className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-                  I confirm that I have read or viewed the material in its entirety. <span className="text-red-500" aria-hidden="true">*</span>
+                  I confirm that I have read or viewed the material in its entirety. <span className="text-status-danger-500" aria-hidden="true">*</span>
                 </label>
               </div>
 
@@ -620,8 +620,8 @@ export default function BannedBooksPage() {
             to="/ban-tracker"
             className="group flex items-center gap-4 p-5 bg-lsc-white/60 dark:bg-lsc-dark/40 rounded-xl border border-lsc-brown/10 dark:border-lsc-cream/10 hover:border-lsc-rose/30 dark:hover:border-lsc-rose/30 transition-all hover:shadow-md"
           >
-            <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-              <ShieldAlert className="w-6 h-6 text-red-600 dark:text-red-400" />
+            <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-status-danger-100 dark:bg-status-danger-900/30 flex items-center justify-center">
+              <ShieldAlert className="w-6 h-6 text-status-danger-600 dark:text-status-danger-400" />
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">

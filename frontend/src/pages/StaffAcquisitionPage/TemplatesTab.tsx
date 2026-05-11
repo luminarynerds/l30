@@ -203,7 +203,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                       <div className="flex items-center gap-2">
                         <button onClick={() => openCreatePOFromTemplate(tmpl)} className="p-1.5 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Create PO from Template" aria-label={`Create PO from template ${tmpl.name}`}><Copy aria-hidden="true" className="w-4 h-4" /></button>
                         <button onClick={() => openEditTemplate(tmpl)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Edit" aria-label={`Edit template ${tmpl.name}`}><Edit2 aria-hidden="true" className="w-4 h-4" /></button>
-                        <button onClick={() => handleDeleteTemplate(tmpl.id)} className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Delete" aria-label={`Delete template ${tmpl.name}`}><Trash2 aria-hidden="true" className="w-4 h-4" /></button>
+                        <button onClick={() => handleDeleteTemplate(tmpl.id)} className="p-1.5 text-status-danger-500 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded" title="Delete" aria-label={`Delete template ${tmpl.name}`}><Trash2 aria-hidden="true" className="w-4 h-4" /></button>
                       </div>
                     </td>
                   </tr>
@@ -279,7 +279,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                             <td className="px-2 py-1"><input type="text" value={item.isbn || ""} onChange={(e) => updateTemplateItem(idx, "isbn", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder={t('placeholder.acquisition.isbn')} /></td>
                             <td className="px-2 py-1"><input type="number" min={1} value={item.quantity} onChange={(e) => updateTemplateItem(idx, "quantity", parseInt(e.target.value) || 1)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" /></td>
                             <td className="px-2 py-1"><input type="number" min={0} step="0.01" value={item.unit_price ?? 0} onChange={(e) => updateTemplateItem(idx, "unit_price", parseFloat(e.target.value) || 0)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" /></td>
-                            <td className="px-2 py-1"><button type="button" onClick={() => removeTemplateItem(idx)} className="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" aria-label={t('aria.templatesTab.removeRow')}><Trash2 aria-hidden="true" className="w-3.5 h-3.5" /></button></td>
+                            <td className="px-2 py-1"><button type="button" onClick={() => removeTemplateItem(idx)} className="p-1 text-status-danger-500 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded" aria-label={t('aria.templatesTab.removeRow')}><Trash2 aria-hidden="true" className="w-3.5 h-3.5" /></button></td>
                           </tr>
                         ))}
                       </tbody>

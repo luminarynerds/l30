@@ -27,8 +27,8 @@ function StrengthBar({ strength }: { strength: number }) {
   const pct = Math.round(strength * 100);
   const color =
     strength >= 0.7 ? 'bg-lsc-green' :
-    strength >= 0.4 ? 'bg-yellow-500' :
-    'bg-red-500';
+    strength >= 0.4 ? 'bg-status-warning-500' :
+    'bg-status-danger-500';
 
   return (
     <div className="flex items-center gap-2">
@@ -50,7 +50,7 @@ function ConfirmedStatus({ value }: { value: boolean | null }) {
     return <CheckCircle aria-label="Confirmed" className="w-5 h-5 text-lsc-green" />;
   }
   if (value === false) {
-    return <XCircle aria-label="Denied" className="w-5 h-5 text-red-500" />;
+    return <XCircle aria-label="Denied" className="w-5 h-5 text-status-danger-500" />;
   }
   return <HelpCircle aria-label="Unconfirmed" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40" />;
 }

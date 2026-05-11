@@ -201,7 +201,7 @@ export function AllDeliveriesTab({
                             </button>
                             <button
                               onClick={() => onUpdateStatusWithReason(delivery.id, 'delivery_failed')}
-                              className="px-2 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded"
+                              className="px-2 py-1 text-xs bg-status-danger-600 hover:bg-status-danger-700 text-white rounded"
                             >
                               Failed
                             </button>

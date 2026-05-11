@@ -550,7 +550,7 @@ export default function CheckoutModal({
                       className={`flex items-start gap-2 p-2 rounded-lg text-sm ${
                         result.success
                           ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-200'
-                          : 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-200'
+                          : 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-200'
                       }`}
                     >
                       {result.success ? (
@@ -592,7 +592,7 @@ export default function CheckoutModal({
                       key={checkout.id}
                       className={`p-3 rounded-lg border ${
                         checkout.status === 'overdue'
-                          ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+                          ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800'
                           : 'bg-lsc-cream/50 dark:bg-earth-900/50 border-lsc-border dark:border-earth-700'
                       }`}
                     >
@@ -607,7 +607,7 @@ export default function CheckoutModal({
                         </div>
                         <div className="ml-2 flex-shrink-0">
                           {checkout.status === 'overdue' ? (
-                            <div className="flex items-center gap-1 text-xs text-red-700 dark:text-red-200 bg-red-100 dark:bg-red-900/40 px-2 py-1 rounded">
+                            <div className="flex items-center gap-1 text-xs text-status-danger-700 dark:text-status-danger-200 bg-status-danger-100 dark:bg-status-danger-900/40 px-2 py-1 rounded">
                               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                               <span>Overdue</span>
                             </div>

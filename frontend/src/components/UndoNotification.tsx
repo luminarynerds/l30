@@ -77,15 +77,15 @@ export function UndoNotification({
 
   if (error) {
     return (
-      <div className="fixed bottom-4 right-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 shadow-lg flex items-center gap-3" role="alert">
-        <XCircle aria-hidden="true" className="text-red-600" size={20} />
+      <div className="fixed bottom-4 right-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4 shadow-lg flex items-center gap-3" role="alert">
+        <XCircle aria-hidden="true" className="text-status-danger-600" size={20} />
         <div className="flex-1">
-          <p className="text-sm font-medium text-red-900 dark:text-red-200">{actionDescription}</p>
-          <p className="text-xs text-red-700 dark:text-red-300">{error}</p>
+          <p className="text-sm font-medium text-status-danger-900 dark:text-status-danger-200">{actionDescription}</p>
+          <p className="text-xs text-status-danger-700 dark:text-status-danger-300">{error}</p>
         </div>
         <button
           onClick={onDismiss}
-          className="text-red-600 hover:text-red-900 dark:text-red-200 ml-2"
+          className="text-status-danger-600 hover:text-status-danger-900 dark:text-status-danger-200 ml-2"
           aria-label={t('aria.notificationCenter.dismissNotification')}
         >
           <span aria-hidden="true">✕</span>

@@ -48,7 +48,7 @@ export function StaffTagsTab({ tags, onProgramNew, onToggleSecurity }: Props) {
                     {tag.item_author && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{tag.item_author}</p>}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={"px-2 py-1 text-xs font-medium rounded " + (tag.security_bit ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300" : "bg-yellow-100 text-yellow-700")}>
+                    <span className={"px-2 py-1 text-xs font-medium rounded " + (tag.security_bit ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300" : "bg-status-warning-100 text-status-warning-700")}>
                       {tag.security_bit ? "Secured" : "Desensitized"}
                     </span>
                   </td>
@@ -59,7 +59,7 @@ export function StaffTagsTab({ tags, onProgramNew, onToggleSecurity }: Props) {
                   <td className="px-4 py-3 text-right">
                     <button
                       onClick={() => onToggleSecurity(tag.tag_id, tag.security_bit)}
-                      className={"px-3 py-1 text-xs font-medium rounded-xl " + (tag.security_bit ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200" : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200")}
+                      className={"px-3 py-1 text-xs font-medium rounded-xl " + (tag.security_bit ? "bg-status-warning-100 text-status-warning-700 hover:bg-status-warning-200" : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200")}
                     >
                       {tag.security_bit ? "Desensitize" : "Secure"}
                     </button>

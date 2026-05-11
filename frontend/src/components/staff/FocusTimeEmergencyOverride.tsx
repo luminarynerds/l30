@@ -126,7 +126,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
       <Button
         onClick={() => setShowWarning(true)}
         variant="outline"
-        className="border-red-300 dark:border-red-700 text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20"
+        className="border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20"
       >
         <AlertTriangle className="w-4 h-4 mr-2" />
         Emergency Override
@@ -136,7 +136,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
       <Dialog open={showWarning} onOpenChange={setShowWarning}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-red-600">
+            <DialogTitle className="flex items-center gap-2 text-status-danger-600">
               <AlertCircle className="w-5 h-5" />
               Emergency Override
             </DialogTitle>
@@ -147,9 +147,9 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
 
           <div className="space-y-4 py-4">
             {/* Warning Box */}
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg p-3 space-y-2">
-              <div className="font-semibold text-red-900 dark:text-red-200">Important Reminders:</div>
-              <ul className="text-sm text-red-800 dark:text-red-300 space-y-1 ml-4 list-disc">
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-300 dark:border-status-danger-700 rounded-lg p-3 space-y-2">
+              <div className="font-semibold text-status-danger-900 dark:text-status-danger-200">Important Reminders:</div>
+              <ul className="text-sm text-status-danger-800 dark:text-status-danger-300 space-y-1 ml-4 list-disc">
                 <li>{t('components.staff.focusTimeEmergencyOverride.onlyUseForGenuineEmergencies')}</li>
                 <li>{t('components.staff.focusTimeEmergencyOverride.staffMemberMayBeFrustrated')}</li>
                 <li>{t('components.staff.focusTimeEmergencyOverride.thisWillBeLoggedAnd')}</li>
@@ -171,7 +171,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
                     <SelectItem key={r.value} value={r.value}>
                       <div className="flex items-center gap-2">
                         {r.severity === 'critical' && (
-                          <AlertTriangle className="w-4 h-4 text-red-600" />
+                          <AlertTriangle className="w-4 h-4 text-status-danger-600" />
                         )}
                         {r.label}
                       </div>
@@ -243,7 +243,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
           <div className="flex gap-2">
             <Button
               onClick={handleInitiateOverride}
-              className="bg-red-600 hover:bg-red-700 flex-1"
+              className="bg-status-danger-600 hover:bg-status-danger-700 flex-1"
               disabled={!formData.reason || !formData.description.trim()}
             >
               <AlertTriangle className="w-4 h-4 mr-2" />
@@ -258,9 +258,9 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
 
       {/* Confirmation Dialog */}
       <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
-        <DialogContent className="sm:max-w-md border-red-300 dark:border-red-700">
+        <DialogContent className="sm:max-w-md border-status-danger-300 dark:border-status-danger-700">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-red-600 text-lg">
+            <DialogTitle className="flex items-center gap-2 text-status-danger-600 text-lg">
               <AlertTriangle className="w-6 h-6" />
               Confirm Emergency Override
             </DialogTitle>
@@ -268,12 +268,12 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
 
           {/* Critical Warning */}
           {isCritical && (
-            <div className="bg-red-100 dark:bg-red-900/30 border-2 border-red-600 rounded-lg p-4 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-red-900 dark:text-red-200">
+            <div className="bg-status-danger-100 dark:bg-status-danger-900/30 border-2 border-status-danger-600 rounded-lg p-4 space-y-2">
+              <div className="flex items-center gap-2 font-bold text-status-danger-900 dark:text-status-danger-200">
                 <AlertTriangle className="w-5 h-5" />
                 CRITICAL INCIDENT
               </div>
-              <p className="text-sm text-red-800 dark:text-red-300">
+              <p className="text-sm text-status-danger-800 dark:text-status-danger-300">
                 This is a critical emergency. Ensure proper protocols are being followed.
               </p>
             </div>
@@ -292,7 +292,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{formData.description}</p>
             </div>
             {formData.requires_escalation && (
-              <div className="text-red-700 dark:text-red-300 font-semibold">
+              <div className="text-status-danger-700 dark:text-status-danger-300 font-semibold">
                 ⚠️ Management escalation enabled
               </div>
             )}
@@ -326,7 +326,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
             <Button
               onClick={() => overrideMutation.mutate()}
               disabled={overrideMutation.isPending}
-              className="bg-red-600 hover:bg-red-700 flex-1"
+              className="bg-status-danger-600 hover:bg-status-danger-700 flex-1"
             >
               {overrideMutation.isPending ? (
                 <>

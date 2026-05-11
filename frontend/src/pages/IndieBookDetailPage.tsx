@@ -85,7 +85,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
           key={star}
           className={clsx(
             'w-4 h-4',
-            star <= rating ? 'text-yellow-500 fill-yellow-500' : 'text-earth-300'
+            star <= rating ? 'text-status-warning-500 fill-yellow-500' : 'text-earth-300'
           )}
           aria-hidden="true"
         />
@@ -119,7 +119,7 @@ function RecommendationCard({ book }: { book: BookCard }): React.ReactElement {
           <div className="flex items-center gap-2 mt-1">
             {book.average_rating && (
               <span className="flex items-center gap-0.5 text-xs">
-                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                <Star className="w-3 h-3 text-status-warning-500 fill-yellow-500" />
                 {book.average_rating.toFixed(1)}
               </span>
             )}
@@ -212,7 +212,7 @@ function WriteReviewForm({ bookId, onReviewSubmitted }: { bookId: number; onRevi
               className={clsx(
                 'w-6 h-6 transition-colors',
                 star <= (hoverRating || rating)
-                  ? 'text-yellow-500 fill-yellow-500'
+                  ? 'text-status-warning-500 fill-yellow-500'
                   : 'text-earth-300'
               )}
             />
@@ -390,7 +390,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
   if (error || !book) {
     return (
       <div className="text-center py-16" role="alert">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" aria-hidden="true" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Book Not Found
         </h1>
@@ -473,7 +473,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 className={clsx(
                   'flex-1 py-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium transition-colors border',
                   favStatus?.favorited
-                    ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400'
+                    ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 dark:text-status-danger-400'
                     : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
                 )}
                 aria-label={favStatus?.favorited ? 'Remove from favorites' : 'Add to favorites'}

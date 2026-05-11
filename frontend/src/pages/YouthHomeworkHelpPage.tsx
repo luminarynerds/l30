@@ -48,7 +48,7 @@ function getDifficultyColor(difficulty: string): string {
     case 'intermediate':
       return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light'
     case 'advanced':
-      return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
+      return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300'
     default:
       return 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-300'
   }
@@ -280,12 +280,12 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
 
         {/* Resources */}
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-8">
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 mb-8">
             <div className="flex gap-3">
-              <AlertCircle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+              <AlertCircle aria-hidden="true" className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-serif font-semibold text-red-900 dark:text-red-100 mb-1">Error Loading Resources</h3>
-                <p className="text-red-800 dark:text-red-300 text-sm">
+                <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-100 mb-1">Error Loading Resources</h3>
+                <p className="text-status-danger-800 dark:text-status-danger-300 text-sm">
                   We encountered an error loading the resources. Please try again.
                 </p>
               </div>
@@ -352,7 +352,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                         </div>
                       )}
                       {resource.is_featured && (
-                        <span className="px-3 py-1 rounded-full font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300">
+                        <span className="px-3 py-1 rounded-full font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300">
                           Featured
                         </span>
                       )}

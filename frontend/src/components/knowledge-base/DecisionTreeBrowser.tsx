@@ -36,7 +36,7 @@ export default function DecisionTreeBrowser() {
   const { data: trees, isLoading } = useQuery({
     queryKey: ['decision-trees'],
     queryFn: async () => {
-      const response = await api.get('/staff-knowledge/decision-trees');
+      const response = await api.get('/knowledge/decision-trees');
       return response.data as DecisionTree[];
     },
   });
@@ -45,7 +45,7 @@ export default function DecisionTreeBrowser() {
     queryKey: ['decision-tree', selectedTreeId],
     queryFn: async () => {
       if (!selectedTreeId) return null;
-      const response = await api.get(`/staff-knowledge/decision-trees/${selectedTreeId}`);
+      const response = await api.get(`/knowledge/decision-trees/${selectedTreeId}`);
       return response.data as DecisionTree;
     },
     enabled: !!selectedTreeId,
@@ -124,7 +124,7 @@ export default function DecisionTreeBrowser() {
                       : ''
                   )
                 }
-                className="px-8 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition"
+                className="px-8 py-3 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg font-medium transition"
               >
                 No
               </button>
@@ -139,9 +139,9 @@ export default function DecisionTreeBrowser() {
           )}
 
           {isNoResult && typeof currentNode.no_next === 'object' && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-              <h3 className="font-serif font-semibold text-red-900 dark:text-red-200 mb-2">Result (No path):</h3>
-              <p className="text-red-800 dark:text-red-300">{currentNode.no_next.result}</p>
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-6">
+              <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-200 mb-2">Result (No path):</h3>
+              <p className="text-status-danger-800 dark:text-status-danger-300">{currentNode.no_next.result}</p>
             </div>
           )}
         </div>

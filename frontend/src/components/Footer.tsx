@@ -197,7 +197,7 @@ export default function Footer() {
             </div>
             <Link
               to="/donate"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-orange-600 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-status-warning-600 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
             >
               {t('footer.donate')}
             </Link>

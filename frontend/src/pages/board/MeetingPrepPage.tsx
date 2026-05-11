@@ -179,7 +179,7 @@ export default function MeetingPrepPage(): React.ReactElement {
             Back to Board Management
           </Link>
           <div className="flex flex-col items-center justify-center py-24 text-center">
-            <AlertCircle className="w-10 h-10 text-red-500 mb-4" />
+            <AlertCircle className="w-10 h-10 text-status-danger-500 mb-4" />
             <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">Unable to load prep packet</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{error}</p>
             <button
@@ -331,7 +331,7 @@ export default function MeetingPrepPage(): React.ReactElement {
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p>
                       <span className={`flex-shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${
                         item.status === 'overdue'
-                          ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                          ? 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
                           : item.status === 'in_progress'
                           ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
                           : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'

@@ -330,7 +330,7 @@ export default function BoardReportsPage() {
                                   ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                                   : report.status === "sent"
                                     ? "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-rose-light/80"
-                                    : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+                                    : "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900 dark:text-status-warning-200"
                               }`}
                             >
                               {report.status}
@@ -344,7 +344,7 @@ export default function BoardReportsPage() {
                                 </span>
                               )}
                               {report.file_pdf && (
-                                <span className="px-2 py-1 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded text-xs">
+                                <span className="px-2 py-1 bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900 dark:text-status-danger-200 rounded text-xs">
                                   PDF
                                 </span>
                               )}
@@ -385,7 +385,7 @@ export default function BoardReportsPage() {
                               {report.file_pdf && (
                                 <button
                                   onClick={() => downloadFile(report.id, "pdf")}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-status-danger-500 text-white rounded hover:bg-status-danger-600 transition-colors"
                                   title="Download PDF"
                                 >
                                   <Download className="w-3 h-3" />

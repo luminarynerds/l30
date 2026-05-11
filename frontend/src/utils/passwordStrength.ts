@@ -10,9 +10,9 @@ export interface PasswordStrength {
 
 const LABELS = ['Weak', 'Fair', 'Good', 'Strong', 'Excellent']
 const COLORS = [
-  'bg-red-500',
-  'bg-orange-500',
-  'bg-yellow-500',
+  'bg-status-danger-500',
+  'bg-status-warning-500',
+  'bg-status-warning-500',
   'bg-green-500',
   'bg-green-600',
 ]

@@ -83,7 +83,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-              Date <span className="text-red-500">*</span>
+              Date <span className="text-status-danger-500">*</span>
             </label>
             <input
               type="date"
@@ -96,7 +96,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
 
           <div>
             <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-              Time <span className="text-red-500">*</span>
+              Time <span className="text-status-danger-500">*</span>
             </label>
             <input
               type="time"

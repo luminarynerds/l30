@@ -81,9 +81,9 @@ export function DeliveryDetailModal({ delivery, onClose }: DeliveryDetailModalPr
               </div>
             )}
             {delivery.failure_reason && (
-              <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                <p className="text-xs font-medium text-red-700 dark:text-red-400 mb-1">Failure Reason</p>
-                <p className="text-sm text-red-800 dark:text-red-300">{delivery.failure_reason}</p>
+              <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+                <p className="text-xs font-medium text-status-danger-700 dark:text-status-danger-400 mb-1">Failure Reason</p>
+                <p className="text-sm text-status-danger-800 dark:text-status-danger-300">{delivery.failure_reason}</p>
               </div>
             )}
           </div>

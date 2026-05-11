@@ -258,12 +258,12 @@ export default function GuidedWalkthrough({
 
           {/* Troubleshooting */}
           {currentStep.troubleshooting && (
-            <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-900/50 rounded-xl p-4 mb-6">
-              <h3 className="font-serif font-semibold text-orange-900 dark:text-orange-100 mb-2 flex items-center gap-2">
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-900/50 rounded-xl p-4 mb-6">
+              <h3 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-100 mb-2 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 Troubleshooting
               </h3>
-              <div className="text-sm text-orange-800 dark:text-orange-200 space-y-2">
+              <div className="text-sm text-status-warning-800 dark:text-status-warning-200 space-y-2">
                 {parseGuideContent(currentStep.troubleshooting)}
               </div>
             </div>

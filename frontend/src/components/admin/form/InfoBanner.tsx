@@ -19,9 +19,9 @@ const TONE_STYLES: Record<BannerTone, { wrap: string; icon: React.ElementType; i
     iconColor: 'text-amber-600 dark:text-amber-400',
   },
   danger: {
-    wrap: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200',
+    wrap: 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800 text-status-danger-800 dark:text-status-danger-200',
     icon: AlertCircle,
-    iconColor: 'text-red-600 dark:text-red-400',
+    iconColor: 'text-status-danger-600 dark:text-status-danger-400',
   },
   success: {
     wrap: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200',

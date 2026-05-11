@@ -349,11 +349,11 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       case "green":
         return "bg-green-500"
       case "yellow":
-        return "bg-yellow-500"
+        return "bg-status-warning-500"
       case "blue":
         return "bg-earth-500"
       case "red":
-        return "bg-red-500"
+        return "bg-status-danger-500"
       default:
         return "bg-earth-500"
     }
@@ -419,17 +419,17 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                   <div className="text-sm font-semibold text-green-700 dark:text-green-300">Shelve</div>
                   <div className="text-4xl font-bold text-green-600">{activeSession?.successful_checkins || 0}</div>
                 </div>
-                <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg shadow p-4 border-l-4 border-yellow-500">
-                  <div className="text-sm font-semibold text-yellow-700 dark:text-yellow-300">Holds</div>
-                  <div className="text-4xl font-bold text-yellow-600">{activeSession?.holds_trapped || 0}</div>
+                <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg shadow p-4 border-l-4 border-status-warning-500">
+                  <div className="text-sm font-semibold text-status-warning-700 dark:text-status-warning-300">Holds</div>
+                  <div className="text-4xl font-bold text-status-warning-600">{activeSession?.holds_trapped || 0}</div>
                 </div>
                 <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg shadow p-4 border-l-4 border-lsc-rose/50">
                   <div className="text-sm font-semibold text-lsc-rose dark:text-lsc-rose-light">Transit</div>
                   <div className="text-4xl font-bold text-lsc-rose dark:text-lsc-rose-light">{activeSession?.transits_created || 0}</div>
                 </div>
-                <div className="bg-red-50 dark:bg-red-900/20 rounded-lg shadow p-4 border-l-4 border-red-500">
-                  <div className="text-sm font-semibold text-red-700 dark:text-red-300">Exceptions</div>
-                  <div className="text-4xl font-bold text-red-600">{activeSession?.exceptions_count || 0}</div>
+                <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg shadow p-4 border-l-4 border-status-danger-500">
+                  <div className="text-sm font-semibold text-status-danger-700 dark:text-status-danger-300">Exceptions</div>
+                  <div className="text-4xl font-bold text-status-danger-600">{activeSession?.exceptions_count || 0}</div>
                 </div>
               </div>
 
@@ -455,7 +455,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                     </button>
                     <button
                       onClick={handleEndSession}
-                      className="flex items-center gap-2 px-6 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition"
+                      className="flex items-center gap-2 px-6 py-2 bg-status-danger-600 text-white font-semibold rounded-lg hover:bg-status-danger-700 transition"
                     >
                       <Square className="w-5 h-5" />
                       End Session

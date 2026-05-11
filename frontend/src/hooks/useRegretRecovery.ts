@@ -147,15 +147,15 @@ export const SEVERITY_COLORS: Record<RegretRecoveryTimeline['severity'], {
     icon: 'text-amber-600 dark:text-amber-400',
   },
   high: {
-    bg: 'bg-orange-50 dark:bg-orange-900/20',
-    text: 'text-orange-800 dark:text-orange-200',
-    border: 'border-orange-200 dark:border-orange-800',
-    icon: 'text-orange-600 dark:text-orange-400',
+    bg: 'bg-status-warning-50 dark:bg-status-warning-900/20',
+    text: 'text-status-warning-800 dark:text-status-warning-200',
+    border: 'border-status-warning-200 dark:border-status-warning-800',
+    icon: 'text-status-warning-600 dark:text-status-warning-400',
   },
   critical: {
-    bg: 'bg-red-50 dark:bg-red-900/20',
-    text: 'text-red-800 dark:text-red-200',
-    border: 'border-red-200 dark:border-red-800',
-    icon: 'text-red-600 dark:text-red-400',
+    bg: 'bg-status-danger-50 dark:bg-status-danger-900/20',
+    text: 'text-status-danger-800 dark:text-status-danger-200',
+    border: 'border-status-danger-200 dark:border-status-danger-800',
+    icon: 'text-status-danger-600 dark:text-status-danger-400',
   },
 }

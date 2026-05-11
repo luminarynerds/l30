@@ -57,7 +57,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
       'w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors'
 
     const errorInputClass = error
-      ? 'border-red-500 dark:border-red-400'
+      ? 'border-status-danger-500 dark:border-status-danger-400'
       : 'border-lsc-border dark:border-earth-700'
 
     const finalInputClassName = inputClassName
@@ -86,7 +86,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
           >
             {label}
             {isRequired && (
-              <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>
+              <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>
                 {' '}
                 *
               </span>
@@ -118,7 +118,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
             role="alert"
             className={
               errorClassName ||
-              'text-red-600 dark:text-red-400 text-sm mt-1'
+              'text-status-danger-600 dark:text-status-danger-400 text-sm mt-1'
             }
           >
             {error}

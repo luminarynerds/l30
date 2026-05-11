@@ -44,7 +44,7 @@ export function TagModal({ form, onChange, isEditing, isSaving, onSave, onClose 
         <div className="p-4 space-y-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Name <span className="text-red-500">*</span>
+              Name <span className="text-status-danger-500">*</span>
             </label>
             <input
               type="text"

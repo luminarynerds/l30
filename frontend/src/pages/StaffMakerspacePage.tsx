@@ -271,7 +271,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           <button
             onClick={() => readyPickupMutation.mutate(job.id)}
             disabled={readyPickupMutation.isPending}
-            className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-sm"
+            className="flex items-center gap-1 px-3 py-1.5 bg-status-warning-600 hover:bg-status-warning-700 text-white rounded-lg text-sm"
           >
             <Truck className="w-3 h-3" /> Ready Pickup
           </button>
@@ -500,26 +500,26 @@ export default function StaffMakerspacePage(): React.ReactElement {
                   onClick={() => setCertStatusFilter("pending")}
                   className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border text-center transition-colors ${
                     certStatusFilter === "pending"
-                      ? "border-yellow-500 ring-2 ring-yellow-500/20"
-                      : "border-lsc-border dark:border-earth-700 hover:border-yellow-300"
+                      ? "border-status-warning-500 ring-2 ring-status-warning-500/20"
+                      : "border-lsc-border dark:border-earth-700 hover:border-status-warning-300"
                   }`}
                 >
-                  <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{certStats.pending}</p>
+                  <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{certStats.pending}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending</p>
                 </button>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 text-center">
-                  <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{certStats.expiring}</p>
+                  <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{certStats.expiring}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expiring Soon</p>
                 </div>
                 <button
                   onClick={() => setCertStatusFilter("suspended")}
                   className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border text-center transition-colors ${
                     certStatusFilter === "suspended"
-                      ? "border-red-500 ring-2 ring-red-500/20"
-                      : "border-lsc-border dark:border-earth-700 hover:border-red-300"
+                      ? "border-status-danger-500 ring-2 ring-status-danger-500/20"
+                      : "border-lsc-border dark:border-earth-700 hover:border-status-danger-300"
                   }`}
                 >
-                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">{certStats.suspended}</p>
+                  <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">{certStats.suspended}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Suspended</p>
                 </button>
               </div>
@@ -619,7 +619,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                                 {cert.status === "active" && (
                                   <button
                                     onClick={() => setSuspendModalCert(cert)}
-                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-400 rounded"
+                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-status-danger-100 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/50 text-status-danger-700 dark:text-status-danger-400 rounded"
                                   >
                                     <Pause className="w-3 h-3" /> Suspend
                                   </button>
@@ -650,8 +650,8 @@ export default function StaffMakerspacePage(): React.ReactElement {
 
               {/* Expiring Soon Warning */}
               {expiringCertsData && expiringCertsData.length > 0 && (
-                <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
-                  <div className="flex items-center gap-2 text-yellow-800 dark:text-yellow-400 mb-3">
+                <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
+                  <div className="flex items-center gap-2 text-status-warning-800 dark:text-status-warning-400 mb-3">
                     <AlertTriangle className="w-5 h-5" />
                     <span className="font-medium">{t('staffMakerspace.certificationsExpiringWithinDays')}</span>
                   </div>
@@ -659,7 +659,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                     {expiringCertsData.slice(0, 5).map((cert) => (
                       <div
                         key={cert.id}
-                        className="flex items-center justify-between text-sm text-yellow-700 dark:text-yellow-500"
+                        className="flex items-center justify-between text-sm text-status-warning-700 dark:text-status-warning-500"
                       >
                         <span>
                           {cert.user_name || `User #${cert.user_id}`} - {cert.certification_type_name}
@@ -670,7 +670,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                       </div>
                     ))}
                     {expiringCertsData.length > 5 && (
-                      <p className="text-sm text-yellow-600 dark:text-yellow-500 mt-2">
+                      <p className="text-sm text-status-warning-600 dark:text-status-warning-500 mt-2">
                         And {expiringCertsData.length - 5} more...
                       </p>
                     )}
@@ -722,7 +722,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                           }
                         }}
                         disabled={!suspendReason.trim() || suspendCertMutation.isPending}
-                        className="px-4 py-2 text-sm bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-lg"
+                        className="px-4 py-2 text-sm bg-status-danger-600 hover:bg-status-danger-700 disabled:bg-status-danger-400 text-white rounded-lg"
                       >
                         {suspendCertMutation.isPending ? "Suspending..." : "Suspend"}
                       </button>
@@ -746,12 +746,12 @@ export default function StaffMakerspacePage(): React.ReactElement {
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 Track filament, vinyl, resin, and other consumable materials.
               </p>
-              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-yellow-800 dark:text-yellow-400">
+              <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4">
+                <div className="flex items-center gap-2 text-status-warning-800 dark:text-status-warning-400">
                   <AlertTriangle className="w-5 h-5" />
                   <span className="font-medium">Low Stock Alert</span>
                 </div>
-                <p className="text-sm text-yellow-700 dark:text-yellow-500 mt-1">
+                <p className="text-sm text-status-warning-700 dark:text-status-warning-500 mt-1">
                   No low stock items configured yet.
                 </p>
               </div>
@@ -764,7 +764,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Safety Incidents
                 </h3>
-                <button className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm">
+                <button className="flex items-center gap-2 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg text-sm">
                   <AlertTriangle className="w-4 h-4" /> Report Incident
                 </button>
               </div>

@@ -58,13 +58,13 @@ import { t } from '@/i18n'
 // ==================== Status Styles ====================
 
 const STATUS_COLORS: Record<ILLRequestStatus, string> = {
-  pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+  pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
   searching: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   located: 'bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light',
-  not_found: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+  not_found: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   submitted: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-  denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+  denied: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   received: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400',
   checked_out: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
@@ -72,7 +72,7 @@ const STATUS_COLORS: Record<ILLRequestStatus, string> = {
   return_in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
   completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
-  lost: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+  lost: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
 }
 
 function StatusBadge({ status }: { status: ILLRequestStatus }) {
@@ -347,7 +347,7 @@ function PatronRequestCard({
         <button
           onClick={() => cancelMutation.mutate()}
           disabled={cancelMutation.isPending}
-          className="mt-3 text-xs text-red-600 dark:text-red-400 hover:underline flex items-center gap-1"
+          className="mt-3 text-xs text-status-danger-600 dark:text-status-danger-400 hover:underline flex items-center gap-1"
         >
           {cancelMutation.isPending ? <Loader2 className="w-3 h-3 motion-safe:animate-spin" /> : <XCircle className="w-3 h-3" />}
           Cancel request
@@ -443,9 +443,9 @@ function DueRemindersCard({ reminders }: { reminders: DueRemindersResponse }) {
           <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{reminders.upcoming_count}</div>
           <div className="text-xs text-amber-700 dark:text-amber-300">Due Soon</div>
         </div>
-        <div className="text-center p-3 rounded-lg bg-red-50 dark:bg-red-900/20">
-          <div className="text-2xl font-bold text-red-600 dark:text-red-400">{reminders.overdue_count}</div>
-          <div className="text-xs text-red-700 dark:text-red-300">Overdue</div>
+        <div className="text-center p-3 rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20">
+          <div className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">{reminders.overdue_count}</div>
+          <div className="text-xs text-status-danger-700 dark:text-status-danger-300">Overdue</div>
         </div>
       </div>
     </div>

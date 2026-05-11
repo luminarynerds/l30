@@ -117,9 +117,9 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 p-2 mb-3 rounded bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
-          <AlertTriangle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
-          <span className="text-sm text-red-800 dark:text-red-300">{error}</span>
+        <div className="flex items-start gap-2 p-2 mb-3 rounded bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800">
+          <AlertTriangle className="w-4 h-4 text-status-danger-600 mt-0.5 shrink-0" />
+          <span className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</span>
         </div>
       )}
 
@@ -150,7 +150,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Confirm departure?</span>
             <button
               onClick={() => { depart(); setConfirmDepart(false) }}
-              className="px-3 py-1.5 text-sm font-medium rounded bg-red-600 hover:bg-red-700 text-white transition-colors"
+              className="px-3 py-1.5 text-sm font-medium rounded bg-status-danger-600 hover:bg-status-danger-700 text-white transition-colors"
             >
               Yes, Depart
             </button>

@@ -304,7 +304,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
             aria-pressed={favoritesOnly}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg border motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose ${
               favoritesOnly
-                ? 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-800 dark:text-yellow-300'
+                ? 'bg-status-warning-100 dark:bg-status-warning-900/30 border-status-warning-300 dark:border-status-warning-700 text-status-warning-800 dark:text-status-warning-300'
                 : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70'
             }`}
           >
@@ -336,7 +336,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
             >
               <Star
                 aria-hidden="true"
-                className={`w-4 h-4 ${allFavoritedInSelection ? 'fill-current text-yellow-500' : ''}`}
+                className={`w-4 h-4 ${allFavoritedInSelection ? 'fill-current text-status-warning-500' : ''}`}
               />
               {allFavoritedInSelection ? 'Unfavorite all' : 'Favorite all'}
             </button>
@@ -359,7 +359,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
             <button
               type="button"
               onClick={() => setBulkDeleteConfirm(true)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-red-600 text-lsc-cream hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 motion-safe:transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-status-danger-600 text-lsc-cream hover:bg-status-danger-700 focus:outline-none focus:ring-2 focus:ring-status-danger-500 motion-safe:transition-colors"
             >
               <Trash2 aria-hidden="true" className="w-4 h-4" />
               Delete selected
@@ -464,7 +464,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
                           aria-hidden="true"
                           className={`w-4 h-4 ${
                             item.is_favorite
-                              ? 'text-yellow-500 fill-current'
+                              ? 'text-status-warning-500 fill-current'
                               : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                           }`}
                         />
@@ -492,7 +492,7 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
                         onClick={() => setDeleteConfirm(item)}
                         aria-label="Delete saved content"
                         title="Delete"
-                        className="p-2 text-red-700 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
+                        className="p-2 text-status-danger-700 dark:text-status-danger-400 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-status-danger-500"
                       >
                         <Trash2 aria-hidden="true" className="w-4 h-4" />
                       </button>

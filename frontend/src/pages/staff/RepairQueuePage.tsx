@@ -167,8 +167,8 @@ export default function RepairQueuePage() {
   const conditionBadge = (condition: string) => {
     const colors =
       condition === "damaged"
-        ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
-        : "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300"
+        ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300"
+        : "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300"
     return (
       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${colors}`}>
         {condition}
@@ -190,11 +190,11 @@ export default function RepairQueuePage() {
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wider">Damaged</p>
-          <p className="text-2xl font-serif font-bold text-red-600 dark:text-red-400 mt-1">{stats.damaged}</p>
+          <p className="text-2xl font-serif font-bold text-status-danger-600 dark:text-status-danger-400 mt-1">{stats.damaged}</p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wider">Poor</p>
-          <p className="text-2xl font-serif font-bold text-orange-600 dark:text-orange-400 mt-1">{stats.poor}</p>
+          <p className="text-2xl font-serif font-bold text-status-warning-600 dark:text-status-warning-400 mt-1">{stats.poor}</p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wider flex items-center gap-1">
@@ -243,7 +243,7 @@ export default function RepairQueuePage() {
 
       {/* Error state */}
       {isError && (
-        <div className="flex items-center gap-2 p-4 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+        <div className="flex items-center gap-2 p-4 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 border border-status-danger-200 dark:border-status-danger-800">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <p>Failed to load repair queue. Please try again.</p>
         </div>
@@ -324,7 +324,7 @@ export default function RepairQueuePage() {
                           className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                             repairCostNum <= item.replacement_cost
                               ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-                              : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                              : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300"
                           }`}
                         >
                           {repairCostNum <= item.replacement_cost
@@ -368,7 +368,7 @@ export default function RepairQueuePage() {
                     onClick={() => updateDecision(item.id, { decision: "withdraw_replace" })}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                       d.decision === "withdraw_replace"
-                        ? "bg-red-600 text-white"
+                        ? "bg-status-danger-600 text-white"
                         : "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream/50 dark:hover:bg-earth-600"
                     }`}
                   >
@@ -378,7 +378,7 @@ export default function RepairQueuePage() {
                     onClick={() => updateDecision(item.id, { decision: "withdraw_no_replace" })}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                       d.decision === "withdraw_no_replace"
-                        ? "bg-red-600 text-white"
+                        ? "bg-status-danger-600 text-white"
                         : "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream/50 dark:hover:bg-earth-600"
                     }`}
                   >

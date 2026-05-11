@@ -29,14 +29,14 @@ export default function HappeningNowSection({
     <section className="mb-8 space-y-4" aria-label={t('events.upcomingEvents')}>
       {/* Today's Events */}
       {todayEvents.length > 0 && (
-        <div className={`rounded-xl p-4 border ${settings.quietMode ? "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700" : "bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 dark:from-red-900/20 dark:via-orange-900/20 dark:to-amber-900/20 border-red-200 dark:border-red-800/50"}`}>
+        <div className={`rounded-xl p-4 border ${settings.quietMode ? "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700" : "bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 dark:from-red-900/20 dark:via-orange-900/20 dark:to-amber-900/20 border-status-danger-200 dark:border-status-danger-800/50"}`}>
           <div className="flex items-center gap-2 mb-3">
-            <Zap className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
+            <Zap className="w-5 h-5 text-status-danger-500 dark:text-status-danger-400" aria-hidden="true" />
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {t('events.happeningToday')}
             </h2>
             {!settings.noFOMO && (
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-700 text-white">
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-status-danger-700 text-white">
                 {t('events.eventCount', { count: todayEvents.length })}
               </span>
             )}
@@ -53,8 +53,8 @@ export default function HappeningNowSection({
                 aria-label={t('events.eventLabel', { title: event.title })}
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-14 h-12 flex-shrink-0 bg-red-100 dark:bg-red-900/40 rounded-lg flex items-center justify-center">
-                    <span className="text-xs font-bold text-red-800 dark:text-red-400 text-center leading-tight">
+                  <div className="w-14 h-12 flex-shrink-0 bg-status-danger-100 dark:bg-status-danger-900/40 rounded-lg flex items-center justify-center">
+                    <span className="text-xs font-bold text-status-danger-800 dark:text-status-danger-400 text-center leading-tight">
                       {formatTime(event.start_time)}
                     </span>
                   </div>
@@ -66,7 +66,7 @@ export default function HappeningNowSection({
                       {formatTime(event.start_time)} {event.location && `at ${event.location}`}
                     </p>
                     {event.registration_required && event.spots_remaining !== null && (
-                      <span className={`text-xs ${settings.noUrgentLanguage ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : event.spots_remaining === 0 ? 'text-red-500' : 'text-green-600 dark:text-green-400'}`}>
+                      <span className={`text-xs ${settings.noUrgentLanguage ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : event.spots_remaining === 0 ? 'text-status-danger-500' : 'text-green-600 dark:text-green-400'}`}>
                         {event.spots_remaining === 0 ? t('events.waitlistAvailable') : t('events.spotsLeft', { count: event.spots_remaining })}
                       </span>
                     )}

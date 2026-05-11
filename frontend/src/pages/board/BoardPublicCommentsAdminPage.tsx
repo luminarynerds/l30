@@ -365,7 +365,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       case 'approved':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
       case 'rejected':
-        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+        return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
       case 'read_into_record':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
       case 'pending':
@@ -538,9 +538,9 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg flex gap-3 mb-6">
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-900/50 rounded-lg flex gap-3 mb-6">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</p>
         </div>
       )}
 
@@ -666,7 +666,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                 disabled={submitting}
                 className={`px-4 py-2 rounded-lg text-white disabled:opacity-50 ${
                   moderationAction.type === 'reject' || moderationAction.type === 'delete'
-                    ? 'bg-red-600 hover:bg-red-700'
+                    ? 'bg-status-danger-600 hover:bg-status-danger-700'
                     : 'bg-lsc-rose hover:bg-lsc-rose/90'
                 }`}
               >

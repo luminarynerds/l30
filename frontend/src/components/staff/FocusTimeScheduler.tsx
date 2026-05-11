@@ -383,9 +383,9 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
                       {block.status === 'approved' ? (
                         <CheckCircle2 className="w-6 h-6 text-green-600" />
                       ) : block.status === 'PENDING_APPROVAL' ? (
-                        <AlertCircle className="w-6 h-6 text-yellow-600" />
+                        <AlertCircle className="w-6 h-6 text-status-warning-600" />
                       ) : (
-                        <AlertCircle className="w-6 h-6 text-red-600" />
+                        <AlertCircle className="w-6 h-6 text-status-danger-600" />
                       )}
                     </div>
                   </div>

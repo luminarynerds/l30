@@ -175,7 +175,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
       planned: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-      cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     }
     return colors[status] || colors.planned
   }
@@ -294,7 +294,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => setDeleteConfirm(cohortDetail)}
-                            className="p-2 text-red-500 hover:text-red-700 dark:text-red-300 rounded-lg hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20"
+                            className="p-2 text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300 rounded-lg hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20"
                           >
                             <Trash2 className="w-5 h-5" />
                           </button>
@@ -352,7 +352,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                                 <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{member.progress_percentage}%</span>
                                 <button
                                   onClick={() => removeMemberMutation.mutate({ cohortId: cohortDetail.id, userId: member.user_id })}
-                                  className="p-1 text-red-500 hover:text-red-700 dark:text-red-300"
+                                  className="p-1 text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300"
                                 >
                                   <UserMinus className="w-4 h-4" />
                                 </button>
@@ -388,13 +388,13 @@ export default function TrainingCohortsPage(): React.ReactElement {
                               </div>
                               <div className="flex items-center gap-2">
                                 {training.required && (
-                                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
+                                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400">
                                     Required
                                   </span>
                                 )}
                                 <button
                                   onClick={() => removeTrainingMutation.mutate({ cohortId: cohortDetail.id, trainingId: training.training_id })}
-                                  className="p-1 text-red-500 hover:text-red-700 dark:text-red-300"
+                                  className="p-1 text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>

@@ -108,7 +108,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
               <span className="text-sm">Loading accounts...</span>
             </div>
           ) : error ? (
-            <div className="p-4 text-sm text-red-600">{error}</div>
+            <div className="p-4 text-sm text-status-danger-600">{error}</div>
           ) : (
             <div className="py-1">
               {linkedAccounts.map((account) => (

@@ -275,11 +275,11 @@ export function formatClaimStatus(status: ClaimDisputeStatus): string {
  */
 export function getClaimStatusColor(status: ClaimDisputeStatus): string {
   const colors: Record<ClaimDisputeStatus, string> = {
-    pending: 'bg-yellow-100 text-yellow-700',
+    pending: 'bg-status-warning-100 text-status-warning-700',
     under_review: 'bg-earth-100 text-lsc-rose',
     search_in_progress: 'bg-purple-100 text-purple-700',
     approved: 'bg-green-100 text-green-700',
-    denied: 'bg-red-100 text-red-700',
+    denied: 'bg-status-danger-100 text-status-danger-700',
     item_found: 'bg-green-100 text-green-700',
   }
   return colors[status] || 'bg-earth-100 text-earth-700 dark:text-earth-200'

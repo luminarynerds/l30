@@ -156,7 +156,7 @@ export default function RepLookupSection({
       )}
 
       {repResults?.error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-4 text-red-700 dark:text-red-300 text-sm">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-700 rounded-xl p-4 text-status-danger-700 dark:text-status-danger-300 text-sm">
           {repResults.error}
         </div>
       )}

@@ -156,9 +156,9 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
   return (
     <div className="space-y-4">
       {error && (
-        <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-red-800 dark:text-red-300">{error}</div>
+        <div className="flex items-start gap-3 p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+          <AlertCircle className="w-5 h-5 text-status-danger-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</div>
         </div>
       )}
 
@@ -206,7 +206,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                 <button
                   onClick={() => handleDecline(link.id)}
                   disabled={processingId === link.id}
-                  className="px-3 py-1.5 text-sm text-white bg-red-600 rounded hover:bg-red-700 disabled:bg-red-400 flex items-center gap-1"
+                  className="px-3 py-1.5 text-sm text-white bg-status-danger-600 rounded hover:bg-status-danger-700 disabled:bg-status-danger-400 flex items-center gap-1"
                 >
                   {processingId === link.id && <Loader className="w-3 h-3 motion-safe:animate-spin" />}
                   Confirm Decline

@@ -7,7 +7,7 @@ import type { ResourceItem } from './types'
 export function getPartyColor(party: string): string {
   const p = party?.toLowerCase() ?? ''
   if (p.startsWith('d') || p.includes('democrat')) return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
-  if (p.startsWith('r') || p.includes('republican')) return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
+  if (p.startsWith('r') || p.includes('republican')) return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300'
   return 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
 }
 

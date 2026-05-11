@@ -59,7 +59,7 @@ export function ActiveSession() {
           </button>
           <button
             onClick={endSession}
-            className="px-4 py-2 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 rounded hover:bg-red-50 dark:hover:bg-red-900/20"
+            className="px-4 py-2 border border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 dark:text-status-danger-400 rounded hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20"
           >
             End Session
           </button>

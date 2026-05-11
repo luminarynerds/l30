@@ -144,14 +144,14 @@ export const FocusTimeWidget: React.FC = () => {
 
         {/* Pending Approvals Alert */}
         {approvals.length > 0 && (
-          <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded p-2">
+          <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded p-2">
             <div className="flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-orange-600 mt-0.5 flex-shrink-0" />
+              <AlertCircle className="w-4 h-4 text-status-warning-600 mt-0.5 flex-shrink-0" />
               <div className="text-xs">
-                <strong className="text-orange-900 dark:text-orange-200">
+                <strong className="text-status-warning-900 dark:text-status-warning-200">
                   {approvals.length} Approval{approvals.length > 1 ? 's' : ''}
                 </strong>
-                <p className="text-orange-800 dark:text-orange-300">Pending your review</p>
+                <p className="text-status-warning-800 dark:text-status-warning-300">Pending your review</p>
               </div>
             </div>
           </div>

@@ -104,7 +104,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-lg flex items-center gap-2">
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400 text-sm px-4 py-3 rounded-lg flex items-center gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               {error}
             </div>
@@ -214,7 +214,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
               {form.specialties?.map(s => (
                 <span key={s} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {s}
-                  <button type="button" onClick={() => removeSpecialty(s)} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600" aria-label={`Remove specialty: ${s}`}>
+                  <button type="button" onClick={() => removeSpecialty(s)} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-danger-600" aria-label={`Remove specialty: ${s}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -241,7 +241,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
               {form.can_help_with?.map(h => (
                 <span key={h} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {h}
-                  <button type="button" onClick={() => removeHelp(h)} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-red-600" aria-label={`Remove topic: ${h}`}>
+                  <button type="button" onClick={() => removeHelp(h)} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-status-danger-600" aria-label={`Remove topic: ${h}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>

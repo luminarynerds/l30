@@ -70,7 +70,7 @@ export default function AddUserModal({
         {/* Email */}
         <div>
           <label htmlFor="add-user-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Email <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+            Email <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <input
             type="email"
@@ -84,12 +84,12 @@ export default function AddUserModal({
             aria-describedby={form.errors.email ? 'add-user-email-error' : undefined}
             className={`w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
               form.errors.email
-                ? 'border-red-500 dark:border-red-400'
+                ? 'border-status-danger-500 dark:border-status-danger-400'
                 : 'border-lsc-border dark:border-earth-700'
             }`}
           />
           {form.errors.email && (
-            <p id="add-user-email-error" role="alert" className="text-red-600 dark:text-red-400 text-sm mt-1">
+            <p id="add-user-email-error" role="alert" className="text-status-danger-600 dark:text-status-danger-400 text-sm mt-1">
               {form.errors.email}
             </p>
           )}
@@ -98,7 +98,7 @@ export default function AddUserModal({
         {/* Password */}
         <div>
           <label htmlFor="add-user-password" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Password <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+            Password <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <div className="relative">
             <input
@@ -114,7 +114,7 @@ export default function AddUserModal({
               aria-describedby={form.errors.password ? 'add-user-password-error' : undefined}
               className={`w-full px-4 py-2 pr-12 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
                 form.errors.password
-                  ? 'border-red-500 dark:border-red-400'
+                  ? 'border-status-danger-500 dark:border-status-danger-400'
                   : 'border-lsc-border dark:border-earth-700'
               }`}
             />
@@ -132,7 +132,7 @@ export default function AddUserModal({
             </button>
           </div>
           {form.errors.password && (
-            <p id="add-user-password-error" role="alert" className="text-red-600 dark:text-red-400 text-sm mt-1">
+            <p id="add-user-password-error" role="alert" className="text-status-danger-600 dark:text-status-danger-400 text-sm mt-1">
               {form.errors.password}
             </p>
           )}
@@ -173,7 +173,7 @@ export default function AddUserModal({
         {/* Role */}
         <div>
           <label htmlFor="add-user-role" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Role <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+            Role <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <select
             id="add-user-role"
@@ -185,7 +185,7 @@ export default function AddUserModal({
             aria-describedby={form.errors.role ? 'add-user-role-error' : undefined}
             className={`w-full px-4 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
               form.errors.role
-                ? 'border-red-500 dark:border-red-400'
+                ? 'border-status-danger-500 dark:border-status-danger-400'
                 : 'border-lsc-border dark:border-earth-700'
             }`}
           >
@@ -196,7 +196,7 @@ export default function AddUserModal({
             ))}
           </select>
           {form.errors.role && (
-            <p id="add-user-role-error" role="alert" className="text-red-600 dark:text-red-400 text-sm mt-1">
+            <p id="add-user-role-error" role="alert" className="text-status-danger-600 dark:text-status-danger-400 text-sm mt-1">
               {form.errors.role}
             </p>
           )}
@@ -204,8 +204,8 @@ export default function AddUserModal({
 
         {/* Submit Error */}
         {form.errors.submit && (
-          <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
-            <p className="text-red-700 dark:text-red-400 text-sm">
+          <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg" role="alert">
+            <p className="text-status-danger-700 dark:text-status-danger-400 text-sm">
               {form.errors.submit}
             </p>
           </div>

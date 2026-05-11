@@ -76,7 +76,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
             </p>
           )}
           {!member.is_active && (
-            <div className="mt-2 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs rounded w-fit">
+            <div className="mt-2 px-2 py-1 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 text-xs rounded w-fit">
               Inactive
             </div>
           )}

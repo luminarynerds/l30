@@ -299,7 +299,7 @@ export default function CsvImportExportPanel({
                   </span>
                 )}
                 {errorCount > 0 && (
-                  <span className="px-3 py-1 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 font-medium">
+                  <span className="px-3 py-1 rounded-lg bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400 font-medium">
                     {errorCount} errors
                   </span>
                 )}
@@ -324,7 +324,7 @@ export default function CsvImportExportPanel({
                         key={row.rowNumber}
                         className={
                           row.errors.length > 0
-                            ? "bg-red-50 dark:bg-red-900/10"
+                            ? "bg-status-danger-50 dark:bg-status-danger-900/10"
                             : row.isDuplicate
                             ? "bg-amber-50 dark:bg-amber-900/10"
                             : ""
@@ -333,14 +333,14 @@ export default function CsvImportExportPanel({
                         <td className="px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">
                           {row.rowNumber}
                           {row.errors.length > 0 && (
-                            <AlertTriangle className="inline w-3 h-3 ml-1 text-red-500" />
+                            <AlertTriangle className="inline w-3 h-3 ml-1 text-status-danger-500" />
                           )}
                           {row.isDuplicate && (
                             <span className="ml-1 text-xs text-amber-600 dark:text-amber-400">dup</span>
                           )}
                         </td>
                         <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream truncate max-w-[200px]">
-                          {row.data.title || <span className="text-red-500 italic">missing</span>}
+                          {row.data.title || <span className="text-status-danger-500 italic">missing</span>}
                         </td>
                         <td className="px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-[150px]">
                           {row.data.author || "-"}
@@ -367,9 +367,9 @@ export default function CsvImportExportPanel({
 
               {/* Error details */}
               {errorCount > 0 && (
-                <div className="rounded-xl border border-red-200 dark:border-red-800 p-3">
-                  <p className="text-sm font-medium text-red-700 dark:text-red-400 mb-1">Validation Errors</p>
-                  <ul className="text-xs text-red-600 dark:text-red-400 space-y-0.5">
+                <div className="rounded-xl border border-status-danger-200 dark:border-status-danger-800 p-3">
+                  <p className="text-sm font-medium text-status-danger-700 dark:text-status-danger-400 mb-1">Validation Errors</p>
+                  <ul className="text-xs text-status-danger-600 dark:text-status-danger-400 space-y-0.5">
                     {parsedRows
                       .filter((r) => r.errors.length > 0)
                       .slice(0, 5)
@@ -409,7 +409,7 @@ export default function CsvImportExportPanel({
                     {importResults.errors > 0 && `, ${importResults.errors} errors`}
                   </p>
                   {importResults.details.length > 0 && (
-                    <ul className="text-xs text-red-600 dark:text-red-400 space-y-0.5 mt-1">
+                    <ul className="text-xs text-status-danger-600 dark:text-status-danger-400 space-y-0.5 mt-1">
                       {importResults.details.slice(0, 5).map((d, i) => (
                         <li key={i}>{d}</li>
                       ))}

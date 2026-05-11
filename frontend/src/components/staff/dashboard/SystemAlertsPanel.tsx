@@ -59,10 +59,10 @@ const SystemAlertsPanel: React.FC = () => {
 
   const alertStyles = {
     critical: {
-      bg: 'bg-red-50 dark:bg-red-900/20',
-      border: 'border-red-200 dark:border-red-800',
-      icon: <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400 flex-shrink-0" />,
-      badge: 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200',
+      bg: 'bg-status-danger-50 dark:bg-status-danger-900/20',
+      border: 'border-status-danger-200 dark:border-status-danger-800',
+      icon: <AlertCircle className="h-5 w-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0" />,
+      badge: 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-800 dark:text-status-danger-200',
     },
     warning: {
       bg: 'bg-amber-50 dark:bg-amber-900/20',

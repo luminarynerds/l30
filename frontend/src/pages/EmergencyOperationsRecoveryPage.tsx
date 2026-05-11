@@ -195,12 +195,12 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
               <div className="text-3xl font-bold text-green-600">{totalSalvaged}</div>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-red-200 dark:border-red-800 p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-status-danger-200 dark:border-status-danger-800 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-serif font-semibold text-red-900 dark:text-red-200">Lost/Unsalvageable</h3>
-                <AlertCircle className="w-5 h-5 text-red-600" />
+                <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-200">Lost/Unsalvageable</h3>
+                <AlertCircle className="w-5 h-5 text-status-danger-600" />
               </div>
-              <div className="text-3xl font-bold text-red-600">{totalLost}</div>
+              <div className="text-3xl font-bold text-status-danger-600">{totalLost}</div>
             </div>
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border-2 border-purple-200 dark:border-purple-800 p-6">
@@ -309,15 +309,15 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                       <div className="text-2xl font-bold text-green-600">{project.items_salvaged}</div>
                       <div className="text-xs text-green-800 dark:text-green-300 font-semibold">Salvaged</div>
                     </div>
-                    <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-center">
-                      <div className="text-2xl font-bold text-red-600">{project.items_lost}</div>
-                      <div className="text-xs text-red-800 dark:text-red-300 font-semibold">Lost</div>
+                    <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded text-center">
+                      <div className="text-2xl font-bold text-status-danger-600">{project.items_lost}</div>
+                      <div className="text-xs text-status-danger-800 dark:text-status-danger-300 font-semibold">Lost</div>
                     </div>
-                    <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded text-center">
-                      <div className="text-2xl font-bold text-yellow-600">
+                    <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded text-center">
+                      <div className="text-2xl font-bold text-status-warning-600">
                         {project.total_items_assessed - project.items_salvaged - project.items_lost}
                       </div>
-                      <div className="text-xs text-yellow-800 dark:text-yellow-300 font-semibold">Assessing</div>
+                      <div className="text-xs text-status-warning-800 dark:text-status-warning-300 font-semibold">Assessing</div>
                     </div>
                   </div>
                 </div>

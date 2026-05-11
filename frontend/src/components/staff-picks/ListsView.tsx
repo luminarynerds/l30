@@ -63,7 +63,7 @@ export function ListsView({
                   {list.title}
                 </h3>
                 {list.display_order === 0 && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-xs font-medium rounded-full">
+                  <span className="flex items-center gap-1 px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400 text-xs font-medium rounded-full">
                     <Star className="w-3 h-3" />
                     Featured
                   </span>
@@ -118,7 +118,7 @@ export function ListsView({
               {list.display_order !== 0 && (
                 <button
                   onClick={() => onSetFeatured(list)}
-                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-warning-600 dark:hover:text-status-warning-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                   title="Set as featured"
                 >
                   <Star className="w-5 h-5" />
@@ -126,7 +126,7 @@ export function ListsView({
               )}
               <button
                 onClick={() => onDeleteList(list)}
-                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
                 title="Delete list"
               >
                 <Trash2 className="w-5 h-5" />

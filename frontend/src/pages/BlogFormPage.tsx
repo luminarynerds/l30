@@ -859,7 +859,7 @@ export default function BlogFormPage(): React.ReactElement {
                                 editor.chain().focus().unsetCallout().run()
                                 setShowCalloutPicker(false)
                               }}
-                              className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                              className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
                             >
                               <X className="w-4 h-4" />
                               Remove callout
@@ -934,7 +934,7 @@ export default function BlogFormPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => handleRemoveTag(tag)}
-                    className="hover:text-red-500"
+                    className="hover:text-status-danger-500"
                     aria-label={`Remove tag ${tag}`}
                   >
                     &times;
@@ -1084,7 +1084,7 @@ export default function BlogFormPage(): React.ReactElement {
             <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Pre-publish checklist</h2>
             <ul className="space-y-2 text-sm">
               <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.title.trim() ? "bg-forest-100 text-forest-700" : "bg-red-100 text-red-700"}`}>
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.title.trim() ? "bg-forest-100 text-forest-700" : "bg-status-danger-100 text-status-danger-700"}`}>
                   {formData.title.trim() ? "\u2713" : "!"}
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">Title is set</span>
@@ -1102,7 +1102,7 @@ export default function BlogFormPage(): React.ReactElement {
                 <span className="text-lsc-dark dark:text-lsc-cream">TL;DR summary</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.author_name.trim() ? "bg-forest-100 text-forest-700" : "bg-red-100 text-red-700"}`}>
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.author_name.trim() ? "bg-forest-100 text-forest-700" : "bg-status-danger-100 text-status-danger-700"}`}>
                   {formData.author_name.trim() ? "\u2713" : "!"}
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">Author name</span>

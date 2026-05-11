@@ -281,7 +281,7 @@ export default function TeacherReadingListsPage() {
             >
               My Requests
               {listRequests.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                   {listRequests.length}
                 </span>
               )}
@@ -338,7 +338,7 @@ export default function TeacherReadingListsPage() {
 
                     <div className="mb-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-yellow-500 dark:text-yellow-400">★</span>
+                        <span className="text-status-warning-500 dark:text-status-warning-400">★</span>
                         <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                           {list.averageRating.toFixed(1)} / 5
                         </span>
@@ -418,8 +418,8 @@ export default function TeacherReadingListsPage() {
                                 : request.status === 'approved'
                                   ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                                   : request.status === 'pending'
-                                    ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
-                                    : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'
+                                    ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
+                                    : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
                             }`}
                           >
                             {request.status.charAt(0).toUpperCase() + request.status.slice(1)}

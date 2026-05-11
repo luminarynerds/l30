@@ -9,8 +9,8 @@ import { useEquipmentLoans } from './useEquipmentLoans'
 const STATUS_STYLES: Record<string, string> = {
   active: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
   returned: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70',
-  overdue: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
-  lost: 'bg-red-200 dark:bg-red-900/30 text-red-900 dark:text-red-300',
+  overdue: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300',
+  lost: 'bg-status-danger-200 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-300',
 }
 
 export function MyLoans() {
@@ -41,7 +41,7 @@ export function MyLoans() {
                       <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Checked out: {new Date(loan.checked_out_at).toLocaleDateString()}
                       </div>
-                      <div className={`text-sm ${isOverdue ? 'text-red-600 dark:text-red-400 font-medium' : isDueSoon ? 'text-yellow-600 dark:text-yellow-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
+                      <div className={`text-sm ${isOverdue ? 'text-status-danger-600 dark:text-status-danger-400 font-medium' : isDueSoon ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
                         Due: {dueDate.toLocaleDateString()}
                         {isOverdue && ' (OVERDUE)'}
                         {isDueSoon && !isOverdue && ` (${daysLeft} day${daysLeft !== 1 ? 's' : ''} left)`}

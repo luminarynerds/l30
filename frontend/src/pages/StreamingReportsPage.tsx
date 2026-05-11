@@ -277,7 +277,7 @@ export default function StreamingReportsPage() {
               {/* Content Type Breakdown */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-orange-600" />
+                  <BookOpen className="w-5 h-5 text-status-warning-600" />
                   Content Type Distribution
                 </h3>
                 <div className="space-y-4">
@@ -300,7 +300,7 @@ export default function StreamingReportsPage() {
                         </div>
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-orange-500 rounded-full"
+                            className="h-full bg-status-warning-500 rounded-full"
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
@@ -434,7 +434,7 @@ function SummaryCard({
     blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
     green: 'bg-green-100 dark:bg-green-900/30 text-green-600',
     purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
-    orange: 'bg-orange-100 dark:bg-orange-900/30 text-orange-600',
+    orange: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600',
   }
 
   return (

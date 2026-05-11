@@ -294,7 +294,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="firstName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-                First Name <span className="text-red-500">*</span>
+                First Name <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="text"
@@ -309,7 +309,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
             </div>
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-                Last Name <span className="text-red-500">*</span>
+                Last Name <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="text"
@@ -328,7 +328,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
                 <span className="flex items-center gap-1">
                   <Mail className="w-4 h-4" />
-                  Email <span className="text-red-500">*</span>
+                  Email <span className="text-status-danger-500">*</span>
                 </span>
               </label>
               <input
@@ -387,7 +387,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
         <div className="space-y-4">
           <div>
             <label htmlFor="researchTopic" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-              Topic Area <span className="text-red-500">*</span>
+              Topic Area <span className="text-status-danger-500">*</span>
             </label>
             <select
               id="researchTopic"
@@ -405,7 +405,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
           </div>
           <div>
             <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-              Describe Your Question or Research Goal <span className="text-red-500">*</span>
+              Describe Your Question or Research Goal <span className="text-status-danger-500">*</span>
             </label>
             <textarea
               id="description"

@@ -103,9 +103,9 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
       case 'in_progress':
         return 'text-lsc-rose dark:text-lsc-rose-light';
       case 'overdue':
-        return 'text-red-600';
+        return 'text-status-danger-600';
       default:
-        return 'text-orange-600';
+        return 'text-status-warning-600';
     }
   };
 
@@ -233,9 +233,9 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                     {assignment.status === 'completed' ? (
                       <CheckCircle2 className="w-6 h-6 text-green-600 flex-shrink-0" />
                     ) : isOverdue ? (
-                      <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0" />
+                      <AlertCircle className="w-6 h-6 text-status-danger-600 flex-shrink-0" />
                     ) : (
-                      <AlertCircle className="w-6 h-6 text-orange-600 flex-shrink-0" />
+                      <AlertCircle className="w-6 h-6 text-status-warning-600 flex-shrink-0" />
                     )}
                   </div>
 
@@ -258,9 +258,9 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                         <span
                           className={`font-medium ${
                             isOverdue
-                              ? 'text-red-600'
+                              ? 'text-status-danger-600'
                               : daysLeft <= 7
-                                ? 'text-orange-600'
+                                ? 'text-status-warning-600'
                                 : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                           }`}
                         >

@@ -46,7 +46,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Applications</p>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.pending_applications}</p>
             </div>
-            <ClipboardList className="w-10 h-10 text-yellow-500" />
+            <ClipboardList className="w-10 h-10 text-status-warning-500" />
           </div>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
@@ -55,7 +55,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Volunteers</p>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{summary.active_volunteers}</p>
             </div>
-            <Heart className="w-10 h-10 text-red-500" />
+            <Heart className="w-10 h-10 text-status-danger-500" />
           </div>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
@@ -81,7 +81,7 @@ export function DashboardTab({ summary, onScheduleDelivery, onCreateRoute, onRev
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center gap-3">
-            <Star className="w-8 h-8 text-yellow-500" />
+            <Star className="w-8 h-8 text-status-warning-500" />
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Average Rating</p>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">

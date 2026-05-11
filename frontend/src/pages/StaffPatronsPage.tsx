@@ -422,7 +422,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                           {
                             active: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
                             suspended: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
-                            blocked: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+                            blocked: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300",
                             deceased: "bg-gray-100 text-gray-600 dark:bg-gray-800/50 dark:text-gray-400",
                           }[selectedPatron.patron_status] || ""
                         }`}>
@@ -469,7 +469,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                         return (
                           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                             isExpired
-                              ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                              ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300"
                               : isExpiringSoon
                                 ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
                                 : "bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70"

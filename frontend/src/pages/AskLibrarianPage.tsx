@@ -281,8 +281,8 @@ export default function AskLibrarianPage() {
                 </div>
               </div>
             ) : agentsError ? (
-              <div className="max-w-2xl bg-lsc-white dark:bg-earth-800 border border-red-200 dark:border-red-900/40 rounded-xl p-6 shadow-sm">
-                <h3 className="font-serif text-lg font-semibold text-red-700 dark:text-red-400 mb-2">
+              <div className="max-w-2xl bg-lsc-white dark:bg-earth-800 border border-status-danger-200 dark:border-status-danger-900/40 rounded-xl p-6 shadow-sm">
+                <h3 className="font-serif text-lg font-semibold text-status-danger-700 dark:text-status-danger-400 mb-2">
                   Unable to load librarians right now
                 </h3>
                 <p className="text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">

@@ -75,7 +75,7 @@ const LibraryStatsOverview: React.FC = () => {
     return (
       <span
         className={`flex items-center gap-1 ${
-          isPositive ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+          isPositive ? 'text-green-600 dark:text-green-400' : 'text-status-danger-600 dark:text-status-danger-400'
         }`}
       >
         {isPositive ? (
@@ -219,7 +219,7 @@ const LibraryStatsOverview: React.FC = () => {
             <Zap
               className={`h-5 w-5 ${
                 busiest?.is_peak_now
-                  ? 'text-red-600 dark:text-red-400'
+                  ? 'text-status-danger-600 dark:text-status-danger-400'
                   : 'text-amber-600 dark:text-amber-400'
               }`}
             />
@@ -235,7 +235,7 @@ const LibraryStatsOverview: React.FC = () => {
               <span className="font-medium">{busiest?.activity_count} events</span>
             </div>
             {busiest?.is_peak_now && (
-              <div className="mt-2 p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-red-800 dark:text-red-200 text-xs font-medium">
+              <div className="mt-2 p-2 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded text-status-danger-800 dark:text-status-danger-200 text-xs font-medium">
                 PEAK ACTIVITY NOW
               </div>
             )}

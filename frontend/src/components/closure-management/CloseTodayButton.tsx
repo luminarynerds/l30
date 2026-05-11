@@ -64,7 +64,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition"
+        className="flex items-center gap-2 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded font-medium transition"
       >
         <AlertCircle className="w-5 h-5" />
         Close Today
@@ -74,12 +74,12 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
         <ModalBackdrop onClose={() => setIsOpen(false)} title="Close Branch Today" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-md w-full">
             {/* Header */}
-            <div className="bg-red-600 text-white p-6">
+            <div className="bg-status-danger-600 text-white p-6">
               <div className="flex items-center gap-2 mb-2">
                 <AlertTriangle className="w-6 h-6" />
                 <h2 className="font-serif text-xl font-bold">Close Branch Today</h2>
               </div>
-              <p className="text-red-100 text-sm">
+              <p className="text-status-danger-100 text-sm">
                 This action will immediately close the branch for today and notify
                 patrons and staff.
               </p>
@@ -96,7 +96,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder={t('placeholder.closure-management.egEmergencyEquipmentFailure')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-status-danger-500 dark:bg-earth-700 dark:text-lsc-cream"
                   disabled={isLoading}
                 />
               </div>
@@ -110,7 +110,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   onChange={(e) => setDocumentation(e.target.value)}
                   placeholder={t('components.closureManagement.closeTodayButton.detailedExplanationOfTheClosure')}
                   rows={3}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded focus:outline-none focus:ring-2 focus:ring-status-danger-500 dark:bg-earth-700 dark:text-lsc-cream"
                   disabled={isLoading}
                 />
               </div>
@@ -169,7 +169,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
               <button
                 onClick={handleSubmit}
                 disabled={isLoading || !reason.trim()}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition disabled:opacity-50"
+                className="px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded font-medium transition disabled:opacity-50"
               >
                 {isLoading ? 'Closing...' : 'Close Today'}
               </button>

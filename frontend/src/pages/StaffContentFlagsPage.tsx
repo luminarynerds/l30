@@ -223,7 +223,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 <p className={`text-2xl font-bold ${
                   stats.avg_confidence >= 80 ? "text-green-600 dark:text-green-400" :
                   stats.avg_confidence >= 60 ? "text-amber-600 dark:text-amber-400" :
-                  "text-red-600 dark:text-red-400"
+                  "text-status-danger-600 dark:text-status-danger-400"
                 }`}>
                   {stats.avg_confidence}%
                 </p>
@@ -347,7 +347,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                                 <div className="w-16 h-2 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
                                   <div
                                     className={`h-full rounded-full ${
-                                      flag.confidence_score >= 90 ? "bg-red-500" :
+                                      flag.confidence_score >= 90 ? "bg-status-danger-500" :
                                       flag.confidence_score >= 70 ? "bg-amber-500" :
                                       "bg-green-500"
                                     }`}
@@ -407,7 +407,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                             {flag.review_type.replace("_", " ")}
                           </span>
                           <span className={`font-medium ${
-                            flag.confidence_score >= 90 ? "text-red-600 dark:text-red-400" :
+                            flag.confidence_score >= 90 ? "text-status-danger-600 dark:text-status-danger-400" :
                             flag.confidence_score >= 70 ? "text-amber-600 dark:text-amber-400" :
                             "text-green-600 dark:text-green-400"
                           }`}>

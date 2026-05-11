@@ -290,7 +290,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
   /* Sub-component: Enhanced Release Card */
   const ReleaseCard = ({ item }: { item: ReleaseFeedItem }) => {
     const urgency = item.days_until_release !== null && item.days_until_release <= 7
-    const urgencyColor = urgency ? "bg-red-500 dark:bg-red-600" : "bg-lsc-rose dark:bg-lsc-rose-light"
+    const urgencyColor = urgency ? "bg-status-danger-500 dark:bg-status-danger-600" : "bg-lsc-rose dark:bg-lsc-rose-light"
 
     return (
       <div className="relative pl-16 pb-8">
@@ -318,7 +318,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{formatDate(item.book.release_date, item.book.is_date_exact)}</span>
                 {item.days_until_release !== null && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${urgency ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300" : "bg-lsc-cream text-lsc-dark/70 dark:bg-lsc-brown dark:text-lsc-cream/70"}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${urgency ? "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300" : "bg-lsc-cream text-lsc-dark/70 dark:bg-lsc-brown dark:text-lsc-cream/70"}`}>
                     {getDaysLabel(item.days_until_release)}
                   </span>
                 )}
@@ -353,21 +353,21 @@ export default function ReleaseRadarPage(): React.ReactElement {
         </div>
         <button
           onClick={() => setUnfollowConfirm(unfollowConfirm === follow.author.id ? null : follow.author.id)}
-          className={`p-2 rounded-xl transition-colors ${unfollowConfirm === follow.author.id ? "bg-red-100 dark:bg-red-900/30 text-red-600" : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400"}`}
+          className={`p-2 rounded-xl transition-colors ${unfollowConfirm === follow.author.id ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600" : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400"}`}
           title={unfollowConfirm === follow.author.id ? "Click again to confirm" : "Unfollow"}
         >
           <X aria-hidden="true" className="w-4 h-4" />
         </button>
       </div>
       {unfollowConfirm === follow.author.id && (
-        <div className="mt-3 p-2 bg-red-50 dark:bg-red-900/20 rounded-lg text-sm text-red-700 dark:text-red-300">
+        <div className="mt-3 p-2 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg text-sm text-status-danger-700 dark:text-status-danger-300">
           <p className="mb-2">{t('releaseRadar.sureThisCanTBe')}</p>
           <button
             onClick={() => {
               handleUnfollowAuthor(follow.author.id)
               setUnfollowConfirm(null)
             }}
-            className="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium"
+            className="px-3 py-1 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg text-xs font-medium"
           >
             Yes, Unfollow
           </button>

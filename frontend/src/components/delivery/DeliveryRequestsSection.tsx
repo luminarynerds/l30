@@ -31,7 +31,7 @@ interface DeliveryRequestsSectionProps {
 const STATUS_ICONS = {
   pending: <Clock className="w-5 h-5 text-amber" />,
   approved: <CheckCircle className="w-5 h-5 text-green" />,
-  declined: <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />,
+  declined: <XCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />,
   in_delivery: <Truck className="w-5 h-5 text-blue" />,
   completed: <CheckCircle className="w-5 h-5 text-green" />,
   cancelled: <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />,
@@ -108,11 +108,11 @@ export const DeliveryRequestsSection: React.FC<
 
   if (error) {
     return (
-      <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
-        <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3 p-4 bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+        <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
         <div>
-          <p className="font-medium text-red-600 dark:text-red-400 mb-1">Error</p>
-          <p className="text-sm text-red-600/80 dark:text-red-400/8080">{error}</p>
+          <p className="font-medium text-status-danger-600 dark:text-status-danger-400 mb-1">Error</p>
+          <p className="text-sm text-status-danger-600/80 dark:text-status-danger-400/8080">{error}</p>
         </div>
       </div>
     )
@@ -174,7 +174,7 @@ export const DeliveryRequestsSection: React.FC<
                       <p>Preferred: {request.preferred_window}</p>
                     )}
                     {request.declined_at && request.decline_reason && (
-                      <p className="text-red-600 dark:text-red-400">Reason: {request.decline_reason}</p>
+                      <p className="text-status-danger-600 dark:text-status-danger-400">Reason: {request.decline_reason}</p>
                     )}
                   </div>
                 </div>
@@ -186,7 +186,7 @@ export const DeliveryRequestsSection: React.FC<
               <button
                 onClick={() => handleCancel(request.id)}
                 disabled={cancellingId === request.id}
-                className="ml-4 px-3 py-1 text-sm rounded-lg border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-950 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="ml-4 px-3 py-1 text-sm rounded-lg border border-status-danger-200 dark:border-status-danger-800 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {cancellingId === request.id ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

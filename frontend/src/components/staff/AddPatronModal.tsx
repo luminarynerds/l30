@@ -140,7 +140,7 @@ export default function AddPatronModal({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="patron-first-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
-              First Name <span className="text-red-600">*</span>
+              First Name <span className="text-status-danger-600">*</span>
             </label>
             <input
               id="patron-first-name"
@@ -151,16 +151,16 @@ export default function AddPatronModal({
               autoFocus
               maxLength={100}
               className={`w-full px-3 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
-                form.errors.first_name ? "border-red-500" : "border-lsc-border dark:border-earth-700"
+                form.errors.first_name ? "border-status-danger-500" : "border-lsc-border dark:border-earth-700"
               }`}
             />
             {form.errors.first_name && (
-              <p className="text-red-600 text-sm mt-1">{form.errors.first_name}</p>
+              <p className="text-status-danger-600 text-sm mt-1">{form.errors.first_name}</p>
             )}
           </div>
           <div>
             <label htmlFor="patron-last-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
-              Last Name <span className="text-red-600">*</span>
+              Last Name <span className="text-status-danger-600">*</span>
             </label>
             <input
               id="patron-last-name"
@@ -170,11 +170,11 @@ export default function AddPatronModal({
               onChange={form.handleChange}
               maxLength={100}
               className={`w-full px-3 py-2 rounded-lg border bg-lsc-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-colors ${
-                form.errors.last_name ? "border-red-500" : "border-lsc-border dark:border-earth-700"
+                form.errors.last_name ? "border-status-danger-500" : "border-lsc-border dark:border-earth-700"
               }`}
             />
             {form.errors.last_name && (
-              <p className="text-red-600 text-sm mt-1">{form.errors.last_name}</p>
+              <p className="text-status-danger-600 text-sm mt-1">{form.errors.last_name}</p>
             )}
           </div>
         </div>
@@ -225,8 +225,8 @@ export default function AddPatronModal({
         </div>
 
         {form.errors.submit && (
-          <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-            <p className="text-red-700 dark:text-red-400 text-sm">{form.errors.submit}</p>
+          <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+            <p className="text-status-danger-700 dark:text-status-danger-400 text-sm">{form.errors.submit}</p>
           </div>
         )}
 

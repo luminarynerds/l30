@@ -109,15 +109,15 @@ export function SystemLimitsSection({ onBack }: SystemLimitsSectionProps) {
           <div>
             <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               {config.label}
-              {config.readOnly && <span className="ml-2 text-xs font-normal text-red-600 dark:text-red-400">(Read-only)</span>}
+              {config.readOnly && <span className="ml-2 text-xs font-normal text-status-danger-600 dark:text-status-danger-400">(Read-only)</span>}
             </label>
             <input type="number" value={value}
               onChange={(e) => handleChange(config.key, parseFloat(e.target.value))}
               disabled={saving || config.readOnly}
               min={config.minValue} max={config.maxValue}
-              className={`w-full px-4 py-2 border rounded-lg mb-2 font-semibold text-lg transition-colors ${error ? 'border-red-500 bg-red-50 dark:bg-red-900/20' : 'border-lsc-border dark:border-earth-700'} disabled:opacity-50 disabled:cursor-not-allowed text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-lsc-brown`} />
+              className={`w-full px-4 py-2 border rounded-lg mb-2 font-semibold text-lg transition-colors ${error ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20' : 'border-lsc-border dark:border-earth-700'} disabled:opacity-50 disabled:cursor-not-allowed text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-lsc-brown`} />
             {error && (
-              <div className="flex items-start gap-2 text-red-600 dark:text-red-400 text-sm mb-2">
+              <div className="flex items-start gap-2 text-status-danger-600 dark:text-status-danger-400 text-sm mb-2">
                 <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{error}</span>
               </div>

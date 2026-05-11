@@ -63,7 +63,7 @@ export function UrlCheckModal({ urlToCheck, checkResult, isRunningCheck, onUrlCh
                   <p>SSL: {checkResult.ssl_valid ? "Valid" : "Invalid"}</p>
                 )}
                 {checkResult.error_message && (
-                  <p className="text-red-600 dark:text-red-400">Error: {checkResult.error_message}</p>
+                  <p className="text-status-danger-600 dark:text-status-danger-400">Error: {checkResult.error_message}</p>
                 )}
                 {checkResult.final_url && checkResult.final_url !== urlToCheck && (
                   <p>Final URL: {checkResult.final_url}</p>

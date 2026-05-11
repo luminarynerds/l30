@@ -321,7 +321,7 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {error && (
-        <div className="text-center text-red-500 dark:text-red-400 py-12" role="alert">
+        <div className="text-center text-status-danger-500 dark:text-status-danger-400 py-12" role="alert">
           <p className="mb-2">{t('events.loadError')}</p>
           <p className="text-sm">{t('events.loadErrorHelp')}</p>
         </div>

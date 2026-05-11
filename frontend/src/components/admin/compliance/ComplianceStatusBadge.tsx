@@ -28,7 +28,7 @@ const CONFIG: Record<ComplianceStatus, { icon: typeof CheckCircle; label: string
     icon: AlertCircle,
     label: 'Action required',
     ariaLabel: 'Urgent items need immediate attention',
-    classes: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800',
+    classes: 'bg-status-danger-50 text-status-danger-700 border-status-danger-200 dark:bg-status-danger-900/20 dark:text-status-danger-300 dark:border-status-danger-800',
   },
   info: {
     icon: Info,

@@ -52,7 +52,7 @@ export default function HoldsPullListModal({ isOpen, onClose }: Props) {
           )}
 
           {error && (
-            <div className="flex items-center gap-2 py-8 justify-center text-red-600 dark:text-red-400">
+            <div className="flex items-center gap-2 py-8 justify-center text-status-danger-600 dark:text-status-danger-400">
               <AlertCircle className="w-5 h-5" />
               <span>{error}</span>
             </div>

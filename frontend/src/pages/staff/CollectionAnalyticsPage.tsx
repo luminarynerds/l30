@@ -190,7 +190,7 @@ export default function CollectionAnalyticsPage() {
           </Section>
         )}
         {details && details.leastCirculated.length > 0 && (
-          <Section title="Least Circulated" icon={<TrendingDown className="w-5 h-5 text-orange-500" />}>
+          <Section title="Least Circulated" icon={<TrendingDown className="w-5 h-5 text-status-warning-500" />}>
             <CirculationTable items={details.leastCirculated} />
           </Section>
         )}
@@ -215,7 +215,7 @@ function StatCard({ label, value, icon, accent }: { label: string; value: string
         <span className="text-lsc-rose">{icon}</span>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
       </div>
-      <p className={`text-2xl font-bold ${accent ? 'text-orange-500' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+      <p className={`text-2xl font-bold ${accent ? 'text-status-warning-500' : 'text-lsc-dark dark:text-lsc-cream'}`}>
         {value}
       </p>
     </div>

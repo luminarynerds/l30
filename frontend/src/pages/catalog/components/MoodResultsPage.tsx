@@ -109,7 +109,7 @@ export default function MoodResultsPage() {
       {/* Error */}
       {error && (
         <div className="text-center py-12">
-          <p className="text-sm text-red-600 dark:text-red-400 mb-3">{error}</p>
+          <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mb-3">{error}</p>
           <button
             onClick={() => window.location.reload()}
             className="text-sm text-lsc-rose hover:underline"

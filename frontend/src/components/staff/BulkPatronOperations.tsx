@@ -432,7 +432,7 @@ export default function BulkPatronOperations({
             </span>
           )}
           {blockedCount > 0 && (
-            <span className="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-full">
+            <span className="px-2 py-1 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400 rounded-full">
               {blockedCount} blocked
             </span>
           )}

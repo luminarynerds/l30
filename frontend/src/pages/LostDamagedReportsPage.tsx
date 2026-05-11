@@ -215,8 +215,8 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
-                    <DollarSign aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
+                  <div className="w-10 h-10 bg-status-danger-100 dark:bg-status-danger-900/30 rounded-xl flex items-center justify-center">
+                    <DollarSign aria-hidden="true" className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
                   </div>
                   <div>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Total Charges</p>
@@ -243,12 +243,12 @@ export default function LostDamagedReportsPage(): React.ReactElement {
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/30 rounded-xl flex items-center justify-center">
-                    <DollarSign aria-hidden="true" className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
+                  <div className="w-10 h-10 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-xl flex items-center justify-center">
+                    <DollarSign aria-hidden="true" className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />
                   </div>
                   <div>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
-                    <p className="text-lg font-bold text-yellow-600 dark:text-yellow-400">
+                    <p className="text-lg font-bold text-status-warning-600 dark:text-status-warning-400">
                       {formatMoney(financialSummary.total_outstanding)}
                     </p>
                   </div>
@@ -361,11 +361,11 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Lost</p>
-                    <p className="text-2xl font-bold text-red-600 dark:text-red-400">{inventorySummary.total_lost}</p>
+                    <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">{inventorySummary.total_lost}</p>
                   </div>
                   <div className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Damaged</p>
-                    <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{inventorySummary.total_damaged}</p>
+                    <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{inventorySummary.total_damaged}</p>
                   </div>
                   <div className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Lost by Patron</p>
@@ -556,13 +556,13 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                         <td className="py-3 px-4 text-sm text-lsc-dark dark:text-lsc-cream">{patron.patron_name}</td>
                         <td className="py-3 px-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{patron.patron_email}</td>
                         <td className="py-3 px-4 text-sm text-center">
-                          <span className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 rounded-full">
+                          <span className="inline-flex items-center gap-1 px-2 py-1 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-400 rounded-full">
                             <XCircle className="w-3 h-3" aria-hidden="true" />
                             {patron.lost_item_count}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-sm text-center">
-                          <span className="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400 rounded-full">
+                          <span className="inline-flex items-center gap-1 px-2 py-1 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-400 rounded-full">
                             <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                             {patron.damaged_item_count}
                           </span>
@@ -571,15 +571,15 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                         <td className="py-3 px-4 text-sm text-right font-medium text-lsc-dark dark:text-lsc-cream">
                           {formatMoney(patron.total_charges)}
                         </td>
-                        <td className="py-3 px-4 text-sm text-right font-medium text-red-600 dark:text-red-400">
+                        <td className="py-3 px-4 text-sm text-right font-medium text-status-danger-600 dark:text-status-danger-400">
                           {formatMoney(patron.outstanding_balance)}
                         </td>
                         <td className="py-3 px-4 text-sm text-center">
                           <span className={`inline-flex px-2 py-1 rounded-full font-medium ${
                             patron.risk_score >= 8
-                              ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400'
+                              ? 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-400'
                               : patron.risk_score >= 5
-                              ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400'
+                              ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-400'
                               : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light'
                           }`}>
                             {patron.risk_score.toFixed(1)}

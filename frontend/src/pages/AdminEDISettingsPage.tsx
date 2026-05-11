@@ -315,7 +315,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   <AlertTriangle className="w-4 h-4" />
                   <span className="text-xs uppercase">Failed</span>
                 </div>
-                <p className={`text-2xl font-bold ${stats.failed_transactions > 0 ? "text-red-600 dark:text-red-400" : "text-green-600 dark:text-green-400"}`}>
+                <p className={`text-2xl font-bold ${stats.failed_transactions > 0 ? "text-status-danger-600 dark:text-status-danger-400" : "text-green-600 dark:text-green-400"}`}>
                   {stats.failed_transactions}
                 </p>
               </div>
@@ -461,7 +461,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => setDeleteConfirm(profile.id)}
-                            className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
+                            className="p-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded-lg"
                             title="Delete profile"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -505,7 +505,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                           {tx.sent_at && <span>Sent: {formatDate(tx.sent_at)}</span>}
                         </div>
                         {tx.last_error && (
-                          <p className="text-xs text-red-600 dark:text-red-400 mt-1">{tx.last_error}</p>
+                          <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-1">{tx.last_error}</p>
                         )}
                       </div>
                       {tx.status === "failed" && (
@@ -570,7 +570,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
             <div className="p-4 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Vendor <span className="text-red-500" aria-hidden="true">*</span>
+                  Vendor <span className="text-status-danger-500" aria-hidden="true">*</span>
                 </label>
                 <select
                   value={profileForm.vendor_id || 0}

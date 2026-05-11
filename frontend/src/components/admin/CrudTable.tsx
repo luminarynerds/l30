@@ -44,7 +44,7 @@ const ALIGN_CLASSES: Record<NonNullable<CrudTableColumn<unknown>['align']>, stri
 const ACTION_TONE: Record<NonNullable<CrudTableAction<unknown>['tone']>, string> = {
   default: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose',
   primary: 'text-lsc-rose hover:text-lsc-rose/80',
-  danger: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600',
+  danger: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600',
 }
 
 export function CrudTable<T>({

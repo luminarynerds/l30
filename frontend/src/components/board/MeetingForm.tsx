@@ -159,7 +159,7 @@ export default function MeetingForm({
           {/* Title */}
           <div>
             <label htmlFor="meeting-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Meeting Title <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+              Meeting Title <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <input
               ref={titleInputRef}
@@ -174,13 +174,13 @@ export default function MeetingForm({
               aria-describedby={errors.title ? 'meeting-title-error' : undefined}
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.title
-                  ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                  ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                   : 'border-lsc-border dark:border-earth-700'
               } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
               placeholder={t('placeholder.board.boardMeetingJanuary2026')}
             />
             {errors.title && (
-              <p id="meeting-title-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
+              <p id="meeting-title-error" role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.title}</p>
             )}
           </div>
 
@@ -204,7 +204,7 @@ export default function MeetingForm({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="meeting-scheduled-date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Date <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+                Date <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <input
                 type="date"
@@ -219,13 +219,13 @@ export default function MeetingForm({
                 aria-describedby={errors.scheduled_date ? 'meeting-date-error' : 'meeting-date-hint'}
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.scheduled_date
-                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                     : 'border-lsc-border dark:border-earth-700'
                 } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
               />
               <p id="meeting-date-hint" className="sr-only">{t('components.board.meetingForm.selectADateForThe')}</p>
               {errors.scheduled_date && (
-                <p id="meeting-date-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">
+                <p id="meeting-date-error" role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">
                   {errors.scheduled_date}
                 </p>
               )}
@@ -243,12 +243,12 @@ export default function MeetingForm({
                 disabled={isLoading}
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.start_time
-                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                     : 'border-lsc-border dark:border-earth-700'
                 } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
               />
               {errors.start_time && (
-                <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.start_time}</p>
+                <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.start_time}</p>
               )}
             </div>
 
@@ -264,12 +264,12 @@ export default function MeetingForm({
                 disabled={isLoading}
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.end_time
-                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
+                    ? 'border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20'
                     : 'border-lsc-border dark:border-earth-700'
                 } bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose disabled:opacity-50`}
               />
               {errors.end_time && (
-                <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.end_time}</p>
+                <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{errors.end_time}</p>
               )}
             </div>
           </div>

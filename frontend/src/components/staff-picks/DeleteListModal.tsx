@@ -24,7 +24,7 @@ export function DeleteListModal({ list, onConfirm, onCancel, isDeleting }: Delet
         </div>
         <div className="p-4">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="w-6 h-6 text-status-danger-500 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-lsc-dark dark:text-lsc-cream">
                 Are you sure you want to delete "{list.title}"?
@@ -45,7 +45,7 @@ export function DeleteListModal({ list, onConfirm, onCancel, isDeleting }: Delet
           <button
             onClick={onConfirm}
             disabled={isDeleting}
-            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition-colors disabled:opacity-50"
           >
             {isDeleting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <Trash2 className="w-4 h-4" />

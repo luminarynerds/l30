@@ -213,7 +213,7 @@ export default function ReportScheduleModal({ isOpen, onClose }: ReportScheduleM
                       className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${
                         s.is_active
                           ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                          : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                          : "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900 dark:text-status-danger-200"
                       }`}
                     >
                       {s.is_active ? "Active" : "Inactive"}
@@ -263,7 +263,7 @@ export default function ReportScheduleModal({ isOpen, onClose }: ReportScheduleM
                     <button
                       onClick={() => setPendingDeleteId(s.id)}
                       disabled={deleteMutation.isPending}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
+                      className="flex items-center gap-1 px-3 py-1.5 text-xs bg-status-danger-500 text-white rounded hover:bg-status-danger-600 disabled:opacity-50 transition-colors"
                     >
                       <Trash2 className="w-3 h-3" /> Delete
                     </button>
@@ -521,7 +521,7 @@ function ScheduleForm({ scheduleId, onClose, onSuccess }: ScheduleFormProps) {
               className="px-2 py-1 bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-rose-light/80 rounded text-xs flex items-center gap-1"
             >
               {email}
-              <button type="button" onClick={() => removeEmail(email)} className="ml-1 hover:text-red-600">
+              <button type="button" onClick={() => removeEmail(email)} className="ml-1 hover:text-status-danger-600">
                 x
               </button>
             </span>

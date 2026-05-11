@@ -118,7 +118,7 @@ export function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                   <Check className="w-4 h-4" />
                 </button>
                 <button onClick={() => handleAction(ex.id, 'reject')} disabled={actionLoading === ex.id}
-                  aria-label="Reject example" className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20" title="Reject">
+                  aria-label="Reject example" className="p-1.5 rounded-lg text-status-danger-600 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20" title="Reject">
                   <X className="w-4 h-4" />
                 </button>
                 <button onClick={() => setExpandedId(expandedId === ex.id ? null : ex.id)}

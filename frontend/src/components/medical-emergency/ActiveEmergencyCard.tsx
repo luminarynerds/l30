@@ -70,7 +70,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
           <button
             onClick={() => call911Mutation.mutate()}
             disabled={call911Mutation.isPending}
-            className="flex items-center gap-1 bg-red-600 text-white text-sm px-3 py-1 rounded font-semibold hover:bg-red-700"
+            className="flex items-center gap-1 bg-status-danger-600 text-white text-sm px-3 py-1 rounded font-semibold hover:bg-status-danger-700"
           >
             <Phone className="w-4 h-4" />
             {call911Mutation.isPending ? 'Calling...' : 'Call 911'}
@@ -78,7 +78,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
         )}
 
         {alert.emergency_services_called && (
-          <span className="flex items-center gap-1 bg-red-600 text-white text-sm px-3 py-1 rounded font-semibold">
+          <span className="flex items-center gap-1 bg-status-danger-600 text-white text-sm px-3 py-1 rounded font-semibold">
             <CheckCircle2 className="w-4 h-4" />
             911 Called
           </span>
@@ -105,7 +105,7 @@ export default function ActiveEmergencyCard({ alert, onRefresh }: ActiveEmergenc
         <div className="mt-3 p-3 bg-lsc-white dark:bg-earth-800/50 rounded space-y-2">
           <button
             onClick={() => resolveMutation.mutate('stabilized')}
-            className="w-full bg-yellow-600 text-white py-1 rounded hover:bg-yellow-700 text-sm"
+            className="w-full bg-status-warning-600 text-white py-1 rounded hover:bg-status-warning-700 text-sm"
           >
             Stabilized
           </button>

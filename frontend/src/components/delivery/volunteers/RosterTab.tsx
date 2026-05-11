@@ -124,7 +124,7 @@ export function RosterTab({
               </div>
 
               {volunteer.status === 'pending_approval' && (
-                <div className="p-2 mb-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded text-xs text-yellow-800 dark:text-yellow-300">
+                <div className="p-2 mb-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded text-xs text-status-warning-800 dark:text-status-warning-300">
                   Awaiting background check and approval
                 </div>
               )}

@@ -178,11 +178,11 @@ export function BranchFinder({
 
   if (error) {
     return (
-      <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-        <p className="text-red-700 dark:text-red-300">{error}</p>
+      <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+        <p className="text-status-danger-700 dark:text-status-danger-300">{error}</p>
         <button
           onClick={() => window.location.reload()}
-          className="mt-2 text-red-600 underline hover:text-red-800 dark:text-red-300"
+          className="mt-2 text-status-danger-600 underline hover:text-status-danger-800 dark:text-status-danger-300"
         >
           Try again
         </button>
@@ -249,7 +249,7 @@ export function BranchFinder({
 
       {/* Location status/error */}
       {locationError && (
-        <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-yellow-800 dark:text-yellow-300 text-sm">
+        <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg text-status-warning-800 dark:text-status-warning-300 text-sm">
           {locationError}
         </div>
       )}

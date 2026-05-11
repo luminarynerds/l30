@@ -477,8 +477,8 @@ export default function BulkItemOperations({
             className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-full bg-red-100 dark:bg-red-900/30">
-                <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" aria-hidden="true" />
+              <div className="p-2 rounded-full bg-status-danger-100 dark:bg-status-danger-900/30">
+                <AlertTriangle className="w-6 h-6 text-status-danger-600 dark:text-status-danger-400" aria-hidden="true" />
               </div>
               <div>
                 <h3
@@ -568,7 +568,7 @@ export default function BulkItemOperations({
                 </button>
                 <button
                   onClick={() => handleBulkMarkLost(selectedIds)}
-                  className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl font-medium transition-colors"
                 >
                   Mark as Lost
                 </button>
@@ -747,9 +747,9 @@ export default function BulkItemOperations({
                       className={`py-3 rounded-xl font-medium text-lg transition-colors ${
                         newPriority === p
                           ? p === 1
-                            ? 'bg-red-500 text-white'
+                            ? 'bg-status-danger-500 text-white'
                             : p === 2
-                            ? 'bg-orange-500 text-white'
+                            ? 'bg-status-warning-500 text-white'
                             : p === 3
                             ? 'bg-amber-500 text-white'
                             : p === 4

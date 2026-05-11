@@ -102,11 +102,11 @@ export default function DatabasesPage(): React.ReactElement {
   if (error) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center" role="alert">
-          <h2 className="font-serif text-lg font-semibold text-red-800 dark:text-red-200">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-6 text-center" role="alert">
+          <h2 className="font-serif text-lg font-semibold text-status-danger-800 dark:text-status-danger-200">
             Unable to load databases
           </h2>
-          <p className="mt-2 text-red-600 dark:text-red-300">
+          <p className="mt-2 text-status-danger-600 dark:text-status-danger-300">
             Please try again later or contact the library for assistance.
           </p>
         </div>
@@ -172,7 +172,7 @@ export default function DatabasesPage(): React.ReactElement {
               className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light border-lsc-border dark:border-earth-700 rounded focus:ring-lsc-rose"
             />
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
-              <Star className="h-4 w-4 text-yellow-500" />
+              <Star className="h-4 w-4 text-status-warning-500" />
               Featured Only
             </span>
           </label>
@@ -208,7 +208,7 @@ export default function DatabasesPage(): React.ReactElement {
       {!isLoading && featuredDatabases.length > 0 && !showFeaturedOnly && !searchQuery && (
         <div className="mb-8">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <Star className="h-5 w-5 text-yellow-500" />
+            <Star className="h-5 w-5 text-status-warning-500" />
             Featured Databases
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -333,7 +333,7 @@ function DatabaseCard({
       onClick={onClick}
       className={`text-left p-4 rounded-lg border transition-all hover:shadow-md ${
         featured
-          ? 'bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 border-yellow-200 dark:border-yellow-800 hover:border-yellow-300'
+          ? 'bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 border-status-warning-200 dark:border-status-warning-800 hover:border-status-warning-300'
           : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-border'
       }`}
     >
@@ -402,7 +402,7 @@ function DatabaseListItem({
               {database.name}
             </h3>
             {database.is_featured && (
-              <Star className="h-4 w-4 text-yellow-500 fill-current" />
+              <Star className="h-4 w-4 text-status-warning-500 fill-current" />
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-1">

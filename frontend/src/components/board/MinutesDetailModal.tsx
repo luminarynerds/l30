@@ -175,5 +175,5 @@ Generated on: ${new Date().toLocaleDateString()}
 
 function getStatusColor(approved: boolean | undefined) {
   if (approved) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
-  return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
+  return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300';
 }

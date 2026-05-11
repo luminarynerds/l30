@@ -471,7 +471,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
                 {t.name}
                 <button
                   onClick={() => handleDeleteTemplate(t.id)}
-                  className="ml-0.5 text-library-400 hover:text-red-500 transition-colors"
+                  className="ml-0.5 text-library-400 hover:text-status-danger-500 transition-colors"
                   aria-label={`Delete template ${t.name}`}
                 >
                   <Trash2 className="w-3 h-3" />
@@ -675,8 +675,8 @@ export default function CustomReportBuilderPage(): React.ReactElement {
 
       {/* Error */}
       {errorMsg && (
-        <div role="alert" className="mt-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
-          <p className="text-sm text-red-700 dark:text-red-300">{errorMsg}</p>
+        <div role="alert" className="mt-6 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
+          <p className="text-sm text-status-danger-700 dark:text-status-danger-300">{errorMsg}</p>
         </div>
       )}
 

@@ -247,7 +247,7 @@ export function GuardrailsTab({
                   {ruleTypeLabels[g.rule_type] || g.rule_type}
                 </span>
               </div>
-              {!g.enabled && <span className="text-xs text-red-500">Disabled</span>}
+              {!g.enabled && <span className="text-xs text-status-danger-500">Disabled</span>}
             </div>
             <div className="flex items-center gap-1">
               <button onClick={() => setEditingGuardrail(g)} className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700">

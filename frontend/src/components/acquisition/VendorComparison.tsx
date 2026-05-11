@@ -108,7 +108,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
   const getRatingColor = (rate: number, thresholds: [number, number] = [80, 95]) => {
     if (rate >= thresholds[1]) return "text-green-600 dark:text-green-400"
     if (rate >= thresholds[0]) return "text-amber-600 dark:text-amber-400"
-    return "text-red-600 dark:text-red-400"
+    return "text-status-danger-600 dark:text-status-danger-400"
   }
 
   const getRatingBadge = (rate: number, thresholds: [number, number] = [80, 95]) => {
@@ -116,7 +116,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
       return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
     if (rate >= thresholds[0])
       return "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
-    return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+    return "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300"
   }
 
   const formatDate = (dateStr: string): string => {

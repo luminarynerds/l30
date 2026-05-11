@@ -148,7 +148,7 @@ export default function OnboardingChecklist() {
                       item.completed
                         ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
                         : isOverdue
-                          ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+                          ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800'
                           : 'bg-earth-50 dark:bg-earth-900 border-lsc-border dark:border-earth-700'
                     }`}
                   >
@@ -158,7 +158,7 @@ export default function OnboardingChecklist() {
                         item.completed
                           ? 'bg-green-600 border-green-600'
                           : isOverdue
-                            ? 'border-red-400 hover:border-red-600'
+                            ? 'border-status-danger-400 hover:border-status-danger-600'
                             : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
                       }`}
                     >
@@ -190,7 +190,7 @@ export default function OnboardingChecklist() {
                           </span>
                         )}
                         {isOverdue && (
-                          <span className="ml-2 text-red-700 dark:text-red-300 font-medium flex items-center gap-1">
+                          <span className="ml-2 text-status-danger-700 dark:text-status-danger-300 font-medium flex items-center gap-1">
                             <AlertCircle className="w-3 h-3" />
                             Overdue
                           </span>

@@ -259,7 +259,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                           key={r}
                           className={`w-4 h-4 ${
                             r <= (item.rating ?? 0)
-                              ? 'fill-yellow-400 text-yellow-400'
+                              ? 'fill-yellow-400 text-status-warning-400'
                               : 'text-earth-300 dark:text-earth-600'
                           }`}
                         />

@@ -88,7 +88,7 @@ function SkillCoursesDisclosure({ skill }: { skill: Skill }): React.ReactElement
             </div>
           )}
           {isError && !isLoading && (
-            <p className="text-sm text-red-600 dark:text-red-400">
+            <p className="text-sm text-status-danger-600 dark:text-status-danger-400">
               Could not load courses for this skill. Try again later.
             </p>
           )}
@@ -281,7 +281,7 @@ export const SkillsList: React.FC<{
 
       {/* Error message */}
       {error && (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
+        <div className="rounded-xl border border-status-danger-300 bg-status-danger-50 p-4 text-status-danger-700 dark:border-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-200">
           {error}
         </div>
       )}
@@ -385,7 +385,7 @@ export const SkillsList: React.FC<{
                       <button
                         onClick={() => setDeleteSkillConfirm({ id: skill.id, name: skill.name })}
                         disabled={deleting === skill.id}
-                        className="rounded-xl p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 disabled:opacity-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-xl p-2 text-status-danger-600 hover:bg-status-danger-50 dark:bg-status-danger-900/20 disabled:opacity-50 dark:text-status-danger-400 dark:hover:bg-lsc-brown transition-colors"
                         aria-label={`Delete skill ${skill.name}`}
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />

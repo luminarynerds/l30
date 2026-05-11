@@ -55,7 +55,7 @@ export default function QuickContactCard({ variant = 'full' }: QuickContactCardP
               <a
                 key={label}
                 href={`tel:${tel}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded-lg text-sm font-medium hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded-lg text-sm font-medium hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 transition-colors"
               >
                 <Phone aria-hidden="true" className="w-3 h-3" />
                 {label} &mdash; {description}

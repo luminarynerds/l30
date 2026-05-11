@@ -44,8 +44,8 @@ interface PaymentModalState {
 // Status badge styles
 const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: React.ReactNode }> = {
   pending: {
-    bg: 'bg-yellow-100 dark:bg-yellow-900/30',
-    text: 'text-yellow-700 dark:text-yellow-400',
+    bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+    text: 'text-status-warning-700 dark:text-status-warning-400',
     icon: <Clock className="w-4 h-4" />,
   },
   invoiced: {
@@ -59,13 +59,13 @@ const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: Rea
     icon: <CheckCircle className="w-4 h-4" />,
   },
   overdue: {
-    bg: 'bg-red-100 dark:bg-red-900/30',
-    text: 'text-red-700 dark:text-red-400',
+    bg: 'bg-status-danger-100 dark:bg-status-danger-900/30',
+    text: 'text-status-danger-700 dark:text-status-danger-400',
     icon: <AlertCircle className="w-4 h-4" />,
   },
   disputed: {
-    bg: 'bg-orange-100 dark:bg-orange-900/30',
-    text: 'text-orange-700 dark:text-orange-400',
+    bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+    text: 'text-status-warning-700 dark:text-status-warning-400',
     icon: <AlertCircle className="w-4 h-4" />,
   },
   cancelled: {
@@ -133,7 +133,7 @@ export default function TreasurerDashboardPage() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-lsc-cream to-lsc-cream/50 dark:from-earth-900 dark:to-earth-900/50 flex items-center justify-center">
         <div className="text-center">
-          <Lock className="w-16 h-16 text-red-600 dark:text-red-400 mx-auto mb-4" />
+          <Lock className="w-16 h-16 text-status-danger-600 dark:text-status-danger-400 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff-Only Area</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('treasurerDashboard.youDonTHavePermission')}</p>
         </div>
@@ -376,9 +376,9 @@ export default function TreasurerDashboardPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Overdue</p>
-              <AlertCircle className="w-5 h-5 text-red-600" />
+              <AlertCircle className="w-5 h-5 text-status-danger-600" />
             </div>
-            <p className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.overdue}</p>
+            <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">{stats.overdue}</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Requires action</p>
           </div>
         </div>

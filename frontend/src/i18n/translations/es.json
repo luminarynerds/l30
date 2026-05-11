@@ -6316,7 +6316,8 @@
     "tabs": {
       "allArticles": "Todos los artículos",
       "faqs": "Preguntas frecuentes",
-      "readAlikes": "Lecturas similares"
+      "readAlikes": "Lecturas similares",
+      "troubleshooting": "Solución de problemas"
     },
     "entryType": {
       "faq": "Pregunta frecuente",

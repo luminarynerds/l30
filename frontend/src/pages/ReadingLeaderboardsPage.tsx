@@ -41,7 +41,7 @@ function RankChange({ change }: { change: number | null }) {
     )
   }
   return (
-    <span className="flex items-center gap-0.5 text-red-500 dark:text-red-400 text-xs font-medium">
+    <span className="flex items-center gap-0.5 text-status-danger-500 dark:text-status-danger-400 text-xs font-medium">
       <TrendingDown className="w-3.5 h-3.5" aria-hidden="true" />
       {Math.abs(change)}
     </span>
@@ -51,7 +51,7 @@ function RankChange({ change }: { change: number | null }) {
 function RankBadge({ rank }: { rank: number }) {
   if (rank === 1) {
     return (
-      <div className="w-10 h-10 rounded-full bg-yellow-500 text-yellow-900 flex items-center justify-center font-bold text-lg">
+      <div className="w-10 h-10 rounded-full bg-status-warning-500 text-status-warning-900 flex items-center justify-center font-bold text-lg">
         <Crown className="w-5 h-5" aria-hidden="true" />
       </div>
     )
@@ -160,7 +160,7 @@ function EntriesTable({ data }: { data: LeaderboardWithEntries }) {
             <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
               {entry.display_name || 'Anonymous Reader'}
               {entry.rank === 1 && (
-                <Sparkles className="w-4 h-4 text-yellow-500 inline ml-1.5" aria-label="Champion" />
+                <Sparkles className="w-4 h-4 text-status-warning-500 inline ml-1.5" aria-label="Champion" />
               )}
             </p>
           </div>
@@ -285,8 +285,8 @@ export default function ReadingLeaderboardsPage(): React.ReactElement {
             {/* Content */}
             {entriesError ? (
               <div className="p-6 text-center space-y-3" role="alert">
-                <AlertCircle className="w-8 h-8 text-red-500 mx-auto" aria-hidden="true" />
-                <p className="text-sm text-red-600 dark:text-red-400">
+                <AlertCircle className="w-8 h-8 text-status-danger-500 mx-auto" aria-hidden="true" />
+                <p className="text-sm text-status-danger-600 dark:text-status-danger-400">
                   Failed to load leaderboard entries. Please try again.
                 </p>
                 <button
@@ -313,14 +313,14 @@ export default function ReadingLeaderboardsPage(): React.ReactElement {
 
           {/* List error */}
           {listError && (
-            <div className="mt-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-center gap-3" role="alert">
-              <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" aria-hidden="true" />
-              <p className="text-sm text-red-700 dark:text-red-300 flex-1">
+            <div className="mt-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 flex items-center gap-3" role="alert">
+              <AlertCircle className="w-5 h-5 text-status-danger-500 flex-shrink-0" aria-hidden="true" />
+              <p className="text-sm text-status-danger-700 dark:text-status-danger-300 flex-1">
                 Failed to load leaderboards.
               </p>
               <button
                 onClick={() => refetchList()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-status-danger-700 dark:text-status-danger-300 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors min-h-[44px]"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
                 Retry

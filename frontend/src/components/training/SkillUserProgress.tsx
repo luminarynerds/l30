@@ -235,7 +235,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                                   ? 'bg-lsc-rose'
                                   : progressPercent >= 50
                                     ? 'bg-lsc-rose'
-                                    : 'bg-red-500'
+                                    : 'bg-status-danger-500'
                               }`}
                               style={{ width: `${progressPercent}%` }}
                             ></div>
@@ -252,7 +252,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
                                 ? 'bg-lsc-rose'
                                 : user.score >= 50
                                   ? 'bg-lsc-rose'
-                                  : 'bg-red-500'
+                                  : 'bg-status-danger-500'
                             }`}
                             style={{ width: `${Math.min(user.score, 100)}%` }}
                           ></div>

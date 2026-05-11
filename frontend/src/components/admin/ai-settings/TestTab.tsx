@@ -53,7 +53,7 @@ export function TestTab({
           Run Test
         </button>
         {testResult && (
-          <div className={`p-4 rounded-xl ${testResult.success ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"}`}>
+          <div className={`p-4 rounded-xl ${testResult.success ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" : "bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800"}`}>
             {testResult.success ? (
               <>
                 <div className="flex items-center gap-2 text-green-700 dark:text-green-300 mb-2">
@@ -64,7 +64,7 @@ export function TestTab({
                 <p className="text-lsc-dark dark:text-lsc-cream/80 whitespace-pre-wrap text-sm">{testResult.response}</p>
               </>
             ) : (
-              <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
+              <div className="flex items-center gap-2 text-status-danger-700 dark:text-status-danger-300">
                 <XCircle className="h-4 w-4" />
                 <span>{testResult.error}</span>
               </div>

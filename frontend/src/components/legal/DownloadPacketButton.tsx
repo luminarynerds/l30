@@ -58,7 +58,7 @@ export default function DownloadPacketButton({
         )}
       </button>
       {error && (
-        <p className="text-xs text-red-600 dark:text-red-400 mt-2">{error}</p>
+        <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-2">{error}</p>
       )}
     </div>
   )

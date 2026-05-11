@@ -63,10 +63,10 @@ export default function BetaInvitePage() {
         )}
 
         {status === 'invalid' && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center mb-8">
-            <XCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
-            <h2 className="font-serif text-lg font-semibold text-red-700 dark:text-red-300 mb-1">Invite Not Valid</h2>
-            <p className="text-red-600/70 dark:text-red-400/70">{message}</p>
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center mb-8">
+            <XCircle className="w-10 h-10 text-status-danger-500 mx-auto mb-3" />
+            <h2 className="font-serif text-lg font-semibold text-status-danger-700 dark:text-status-danger-300 mb-1">Invite Not Valid</h2>
+            <p className="text-status-danger-600/70 dark:text-status-danger-400/70">{message}</p>
           </div>
         )}
 

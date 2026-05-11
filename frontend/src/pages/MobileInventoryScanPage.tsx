@@ -68,12 +68,12 @@ function ScanStatusBadge({ status }: { status: ScanRecord['status'] }) {
       label: 'Found',
     },
     not_on_shelf: {
-      bg: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+      bg: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
       icon: <XCircle className="w-4 h-4" />,
       label: 'Not on shelf',
     },
     out_of_order: {
-      bg: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300',
+      bg: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
       icon: <ArrowUpDown className="w-4 h-4" />,
       label: 'Out of order',
     },
@@ -211,7 +211,7 @@ function ScanFeed({
                 <div className="flex items-center gap-2 flex-shrink-0 ml-2">
                   <ScanStatusBadge status={record.status} />
                   {!record.synced && (
-                    <CloudOff className="w-3 h-3 text-yellow-500" aria-label={t('aria.mobileInventoryScan.pendingSync')} />
+                    <CloudOff className="w-3 h-3 text-status-warning-500" aria-label={t('aria.mobileInventoryScan.pendingSync')} />
                   )}
                 </div>
               </div>
@@ -237,7 +237,7 @@ function MissingItemsPanel({
     <ModalBackdrop onClose={onClose} title="Dialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-serif font-semibold text-red-600 dark:text-red-400">
+          <h3 className="font-serif font-semibold text-status-danger-600 dark:text-status-danger-400">
             Missing Items ({items.length})
           </h3>
           <button onClick={onClose} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 rounded-lg" aria-label={t('aria.mobileInventoryScan.closeMissingItems')}>
@@ -252,7 +252,7 @@ function MissingItemsPanel({
             </div>
           ) : (
             items.map((item) => (
-              <div key={item.id} className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-900/40">
+              <div key={item.id} className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg border border-status-danger-200 dark:border-status-danger-900/40">
                 <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   {item.catalog_title || 'Unknown Title'}
                 </p>
@@ -444,12 +444,12 @@ export default function MobileInventoryScanPage(): React.ReactElement {
             {scanner.isOnline ? (
               <Wifi className="w-4 h-4 text-green-500" aria-label={t('aria.mobileInventoryScan.online')} />
             ) : (
-              <WifiOff className="w-4 h-4 text-red-500" aria-label={t('aria.mobileInventoryScan.offline')} />
+              <WifiOff className="w-4 h-4 text-status-danger-500" aria-label={t('aria.mobileInventoryScan.offline')} />
             )}
 
             {/* Pending sync count */}
             {scanner.pendingOfflineCount > 0 && (
-              <span className="flex items-center gap-1 text-xs text-yellow-600 dark:text-yellow-400">
+              <span className="flex items-center gap-1 text-xs text-status-warning-600 dark:text-status-warning-400">
                 <CloudOff className="w-3 h-3" />
                 {scanner.pendingOfflineCount}
               </span>
@@ -538,13 +538,13 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                     label="Out of Order"
                     value={scanner.stats.totalOutOfOrder}
                     icon={<ArrowUpDown className="w-5 h-5" />}
-                    color="text-yellow-600 dark:text-yellow-400"
+                    color="text-status-warning-600 dark:text-status-warning-400"
                   />
                   <StatCard
                     label="Not on Shelf"
                     value={scanner.stats.totalNotOnShelf}
                     icon={<XCircle className="w-5 h-5" />}
-                    color="text-red-600 dark:text-red-400"
+                    color="text-status-danger-600 dark:text-status-danger-400"
                   />
                 </div>
 
@@ -572,9 +572,9 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                     scanner.lastScanResult.status === 'found'
                       ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900/40'
                       : scanner.lastScanResult.status === 'not_on_shelf'
-                        ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-900/40'
+                        ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-900/40'
                         : scanner.lastScanResult.status === 'out_of_order'
-                          ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-900/40'
+                          ? 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-900/40'
                           : 'bg-earth-50 dark:bg-earth-700/50 border-lsc-border dark:border-earth-700'
                   }`}>
                     <div className="flex items-center justify-between">
@@ -645,13 +645,13 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                 label="Missing"
                 value={scanner.stats.totalMissing}
                 icon={<XCircle className="w-5 h-5" />}
-                color="text-red-600 dark:text-red-400"
+                color="text-status-danger-600 dark:text-status-danger-400"
               />
               <StatCard
                 label="Out of Order"
                 value={scanner.stats.totalOutOfOrder}
                 icon={<ArrowUpDown className="w-5 h-5" />}
-                color="text-yellow-600 dark:text-yellow-400"
+                color="text-status-warning-600 dark:text-status-warning-400"
               />
               <StatCard
                 label="Time Taken"
@@ -663,7 +663,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
             {scanner.missingItems.length > 0 && (
               <button
                 onClick={() => setShowMissing(true)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/40 text-red-700 dark:text-red-300 font-medium"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 font-medium"
               >
                 <Eye className="w-4 h-4" />
                 View {scanner.missingItems.length} Missing Items

@@ -35,10 +35,10 @@ function SessionStatusBadge({ status }: { status: ChildcareSessionStatus }) {
   const base = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium'
   const colors: Record<ChildcareSessionStatus, string> = {
     available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    full: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    full: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
     in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
     completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
-    cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
   }
   return (
     <span className={`${base} ${colors[status]}`}>
@@ -132,9 +132,9 @@ export default function ChildcarePage() {
   if (error) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
-          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-          <p className="text-red-700 dark:text-red-300">{t('Failed to load childcare sessions')}</p>
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" />
+          <p className="text-status-danger-700 dark:text-status-danger-300">{t('Failed to load childcare sessions')}</p>
         </div>
       </div>
     )

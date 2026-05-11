@@ -582,22 +582,22 @@ export default function UnifiedReportsPage(): React.ReactElement {
       {errorDetail && (
         <div
           role="alert"
-          className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-6"
+          className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 mb-6"
         >
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-red-800 dark:text-red-200">
+              <p className="text-sm font-semibold text-status-danger-800 dark:text-status-danger-200">
                 {t('unifiedReports.errorTitle')}
               </p>
-              <p className="text-sm text-red-700 dark:text-red-300 mt-1 break-words font-mono">
+              <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1 break-words font-mono">
                 {errorDetail}
               </p>
             </div>
             <button
               type="button"
               onClick={handleCopyError}
-              className="flex items-center gap-1 px-2 py-1 text-xs rounded border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40"
+              className="flex items-center gap-1 px-2 py-1 text-xs rounded border border-status-danger-300 dark:border-status-danger-700 text-status-danger-700 dark:text-status-danger-300 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/40"
             >
               <Copy className="w-3 h-3" aria-hidden="true" />
               {t('unifiedReports.copyError')}

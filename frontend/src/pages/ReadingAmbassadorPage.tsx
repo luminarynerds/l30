@@ -27,7 +27,7 @@ interface Certification {
 const LEVEL_COLORS: { [key: string]: string } = {
   bronze: 'bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200',
   silver: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream',
-  gold: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200',
+  gold: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200',
   platinum: 'bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:text-purple-200',
 }
 
@@ -230,7 +230,7 @@ export default function ReadingAmbassadorPage() {
             <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               Pending
             </h3>
-            <p className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
+            <p className="text-3xl font-bold text-status-warning-600 dark:text-status-warning-400">
               {certifications.filter((c) => c.status === 'pending').length}
             </p>
           </div>
@@ -238,7 +238,7 @@ export default function ReadingAmbassadorPage() {
             <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
               Expired
             </h3>
-            <p className="text-3xl font-bold text-red-600 dark:text-red-400">
+            <p className="text-3xl font-bold text-status-danger-600 dark:text-status-danger-400">
               {certifications.filter((c) => c.status === 'expired').length}
             </p>
           </div>
@@ -372,8 +372,8 @@ export default function ReadingAmbassadorPage() {
                       cert.status === 'active'
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                         : cert.status === 'pending'
-                          ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
-                          : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'
+                          ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
+                          : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
                     }`}
                   >
                     {cert.status.charAt(0).toUpperCase() + cert.status.slice(1)}
@@ -420,7 +420,7 @@ export default function ReadingAmbassadorPage() {
                 Reading Ambassador Certificate
               </h2>
 
-              <div className="border-4 border-yellow-400 rounded-lg p-8 bg-yellow-50 dark:bg-yellow-900/10 text-center space-y-6 mb-8">
+              <div className="border-4 border-status-warning-400 rounded-lg p-8 bg-status-warning-50 dark:bg-status-warning-900/10 text-center space-y-6 mb-8">
                 <div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">This certifies that</p>
                   <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">

@@ -180,7 +180,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
                     </span>
                   )}
                   {geocodeStatus === 'failed' && (
-                    <span className="text-xs text-red-600 dark:text-red-400">
+                    <span className="text-xs text-status-danger-600 dark:text-status-danger-400">
                       Geocoding failed -- enter coordinates manually
                     </span>
                   )}

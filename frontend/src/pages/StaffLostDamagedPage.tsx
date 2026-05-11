@@ -510,8 +510,8 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                   Item: <strong>{selectedLostItem.item_title || `Item #${selectedLostItem.item_copy_id}`}</strong>
                 </p>
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 mb-4">
-                  <p className="text-sm text-red-700 dark:text-red-400">
+                <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-3 mb-4">
+                  <p className="text-sm text-status-danger-700 dark:text-status-danger-400">
                     This action is permanent. The item will be removed from inventory.
                   </p>
                 </div>
@@ -538,7 +538,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       ...(writeOffNotes && { notes: writeOffNotes }),
                     })}
                     disabled={writeOffMutation.isPending}
-                    className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg disabled:opacity-50"
                   >
                     {writeOffMutation.isPending ? "Processing..." : "Write Off"}
                   </button>
@@ -614,7 +614,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                           type="radio"
                           checked={!claimApproved}
                           onChange={() => setClaimApproved(false)}
-                          className="text-red-600"
+                          className="text-status-danger-600"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Deny</span>
                       </label>
@@ -646,7 +646,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       resolution_reason: claimResolutionReason,
                     })}
                     disabled={resolveClaimMutation.isPending || !claimResolutionReason.trim()}
-                    className={`flex-1 px-4 py-2 ${claimApproved ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"} text-white rounded-lg disabled:opacity-50`}
+                    className={`flex-1 px-4 py-2 ${claimApproved ? "bg-green-600 hover:bg-green-700" : "bg-status-danger-600 hover:bg-status-danger-700"} text-white rounded-lg disabled:opacity-50`}
                   >
                     {resolveClaimMutation.isPending ? "Processing..." : claimApproved ? "Approve Claim" : "Deny Claim"}
                   </button>
@@ -682,8 +682,8 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     <span className="text-sm text-lsc-dark dark:text-lsc-cream">{t('staffLostDamaged.previewOnlyDryRun')}</span>
                   </label>
                   {!autoConvertDryRun && (
-                    <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
-                      <p className="text-sm text-yellow-700 dark:text-yellow-400">
+                    <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-3">
+                      <p className="text-sm text-status-warning-700 dark:text-status-warning-400">
                         Warning: This will mark items as lost and charge patrons.
                       </p>
                     </div>
@@ -781,7 +781,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       ...(writeOffNotes && { notes: writeOffNotes }),
                     })}
                     disabled={bulkWriteOffMutation.isPending || selectedLostItems.length === 0}
-                    className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg disabled:opacity-50"
                   >
                     {bulkWriteOffMutation.isPending ? "Processing..." : `Write Off ${selectedLostItems.length} Items`}
                   </button>

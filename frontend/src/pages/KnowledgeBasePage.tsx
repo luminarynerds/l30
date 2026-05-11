@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -16,6 +16,9 @@ import {
   Loader2,
   X,
   GitFork,
+  MessageCircle,
+  AlertCircle,
+  Star,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -29,6 +32,8 @@ import {
 import { useTranslation} from '@/i18n'
 import DecisionTreeBrowser from '@/components/knowledge-base/DecisionTreeBrowser'
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { usePageTitle } from '@/hooks/usePageTitle'
+import { Link } from 'react-router-dom'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const ENTRY_TYPE_KEYS = [
@@ -86,17 +91,25 @@ export default function KnowledgeBasePage(): React.ReactElement {
   )
   const [activeTab, setActiveTab] = useState<'all' | 'faqs' | 'read-alikes' | 'troubleshooting'>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery)
   const [categoryFilter, setCategoryFilter] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
   const [page, setPage] = useState(1)
   const [selectedEntry, setSelectedEntry] = useState<KnowledgeBaseEntry | null>(null)
   const [readAlikeSearch, setReadAlikeSearch] = useState({ title: '', author: '' })
 
+  usePageTitle(t('knowledgeBase.title'))
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300)
+    return () => clearTimeout(timer)
+  }, [searchQuery])
+
   // Queries
-  const { data: entriesData, isLoading: loadingEntries } = useQuery({
-    queryKey: ['knowledge-base', 'entries', page, searchQuery, categoryFilter, typeFilter],
+  const { data: entriesData, isLoading: loadingEntries, isError: errorEntries } = useQuery({
+    queryKey: ['knowledge-base', 'entries', page, debouncedSearch, categoryFilter, typeFilter],
     queryFn: () => getKnowledgeBaseEntries({
-      ...(searchQuery ? { q: searchQuery } : {}),
+      ...(debouncedSearch ? { q: debouncedSearch } : {}),
       ...(categoryFilter ? { category: categoryFilter } : {}),
       ...(typeFilter ? { entry_type: typeFilter } : {}),
       page,
@@ -105,13 +118,13 @@ export default function KnowledgeBasePage(): React.ReactElement {
     enabled: activeTab === 'all',
   })
 
-  const { data: faqsData, isLoading: loadingFaqs } = useQuery({
+  const { data: faqsData, isLoading: loadingFaqs, isError: errorFaqs } = useQuery({
     queryKey: ['knowledge-base', 'faqs', categoryFilter],
     queryFn: () => getFAQs({ ...(categoryFilter ? { category: categoryFilter } : {}),}),
     enabled: activeTab === 'faqs',
   })
 
-  const { data: readAlikesData, isLoading: loadingReadAlikes } = useQuery({
+  const { data: readAlikesData, isLoading: loadingReadAlikes, isError: errorReadAlikes } = useQuery({
     queryKey: ['knowledge-base', 'read-alikes', readAlikeSearch],
     queryFn: () => getReadAlikes(readAlikeSearch),
     enabled: activeTab === 'read-alikes' && (!!readAlikeSearch.title || !!readAlikeSearch.author),
@@ -136,7 +149,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
       guide: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
       policy: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       'how-to': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      'read-alike': 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
+      'read-alike': 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
     }
     return colors[type] || colors.guide
   }
@@ -171,7 +184,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
         )}
 
         {/* Tabs */}
-        <div className="flex justify-center gap-2 mb-6">
+        <div className="flex justify-center gap-2 mb-6" role="tablist">
           {[
             { id: 'all' as const, label: t('knowledgeBase.tabs.allArticles'), icon: FileText },
             { id: 'faqs' as const, label: t('knowledgeBase.tabs.faqs'), icon: HelpCircle },
@@ -180,6 +193,8 @@ export default function KnowledgeBasePage(): React.ReactElement {
           ].map((tab) => (
             <button
               key={tab.id}
+              role="tab"
+              aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 activeTab === tab.id
@@ -195,7 +210,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
         {/* All Articles Tab */}
         {activeTab === 'all' && (
-          <>
+          <div role="tabpanel">
             {/* Filters */}
             <div className="flex flex-wrap gap-4 mb-6">
               <select
@@ -220,10 +235,21 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </select>
             </div>
 
+            {!loadingEntries && entriesData && entriesData.items.length > 0 && (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                {t('knowledgeBase.resultCount', { count: entriesData.total })}
+              </p>
+            )}
+
             {/* Articles Grid */}
             {loadingEntries ? (
               <div className="flex items-center justify-center h-64" role="status" aria-label={t('aria.knowledgeBase.loadingArticles')}>
                 <Loader2 aria-hidden="true" className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
+              </div>
+            ) : errorEntries ? (
+              <div className="text-center py-12">
+                <AlertCircle aria-hidden="true" className="w-12 h-12 mx-auto text-status-danger-400 mb-4" />
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('knowledgeBase.errorLoading', 'Unable to load articles. Please try again later.')}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -257,8 +283,36 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {entriesData?.items.length === 0 && (
               <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
-                <FileText aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('knowledgeBase.noArticlesFound')}</p>
+                {(searchQuery || categoryFilter || typeFilter) ? (
+                  <>
+                    <Search aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      {t('knowledgeBase.noResultsFor', { query: searchQuery || categoryFilter || typeFilter })}
+                    </p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('knowledgeBase.tryBroaderSearch')}</p>
+                    <button
+                      onClick={() => { setSearchQuery(''); setCategoryFilter(''); setTypeFilter(''); setPage(1) }}
+                      className="text-sm text-lsc-rose hover:underline"
+                    >
+                      {t('knowledgeBase.clearFilters')}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <BookOpen aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('knowledgeBase.kbComingSoon')}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('knowledgeBase.kbComingSoonDesc')}</p>
+                    <div className="flex items-center justify-center gap-4">
+                      <Link to="/ask-librarian" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-lsc-rose text-white text-sm font-medium hover:bg-lsc-rose/90 transition-colors">
+                        <MessageCircle aria-hidden="true" className="w-4 h-4" />
+                        {t('knowledgeBase.askALibrarian')}
+                      </Link>
+                      <Link to="/contact" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors">
+                        {t('knowledgeBase.contactUs')}
+                      </Link>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
@@ -284,12 +338,12 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 </button>
               </div>
             )}
-          </>
+          </div>
         )}
 
         {/* FAQs Tab */}
         {activeTab === 'faqs' && (
-          <>
+          <div role="tabpanel">
             <div className="mb-6">
               <select
                 value={categoryFilter}
@@ -303,9 +357,20 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </select>
             </div>
 
+            {!loadingFaqs && faqsData && faqsData.length > 0 && (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                {t('knowledgeBase.resultCountFaqs', { count: faqsData.length })}
+              </p>
+            )}
+
             {loadingFaqs ? (
               <div className="flex items-center justify-center h-64">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
+              </div>
+            ) : errorFaqs ? (
+              <div className="text-center py-12">
+                <AlertCircle aria-hidden="true" className="w-12 h-12 mx-auto text-status-danger-400 mb-4" />
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('knowledgeBase.errorLoading', 'Unable to load articles. Please try again later.')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -339,16 +404,45 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {faqsData?.length === 0 && (
               <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
-                <HelpCircle className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('knowledgeBase.noFaqsFound')}</p>
+                {categoryFilter ? (
+                  <>
+                    <Search aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      {t('knowledgeBase.noResultsFor', { query: categoryFilter })}
+                    </p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('knowledgeBase.tryBroaderSearch')}</p>
+                    <button
+                      onClick={() => setCategoryFilter('')}
+                      className="text-sm text-lsc-rose hover:underline"
+                    >
+                      {t('knowledgeBase.clearFilters')}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <HelpCircle aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('knowledgeBase.kbComingSoon')}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('knowledgeBase.kbComingSoonDesc')}</p>
+                    <div className="flex items-center justify-center gap-4">
+                      <Link to="/ask-librarian" className="inline-flex items-center gap-2 text-sm text-lsc-rose hover:underline">
+                        <MessageCircle aria-hidden="true" className="w-4 h-4" />
+                        {t('knowledgeBase.askALibrarian')}
+                      </Link>
+                      <Link to="/contact" className="inline-flex items-center gap-2 text-sm text-lsc-rose hover:underline">
+                        <HelpCircle aria-hidden="true" className="w-4 h-4" />
+                        {t('knowledgeBase.contactUs')}
+                      </Link>
+                    </div>
+                  </>
+                )}
               </div>
             )}
-          </>
+          </div>
         )}
 
         {/* Read-Alikes Tab */}
         {activeTab === 'read-alikes' && (
-          <>
+          <div role="tabpanel">
             <div className="max-w-xl mx-auto mb-8 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('knowledgeBase.findSimilarBooks')}</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -375,6 +469,11 @@ export default function KnowledgeBasePage(): React.ReactElement {
             {loadingReadAlikes ? (
               <div className="flex items-center justify-center h-32">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
+              </div>
+            ) : errorReadAlikes ? (
+              <div className="text-center py-12">
+                <AlertCircle aria-hidden="true" className="w-12 h-12 mx-auto text-status-danger-400 mb-4" />
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('knowledgeBase.errorLoading', 'Unable to load articles. Please try again later.')}</p>
               </div>
             ) : readAlikesData?.items && readAlikesData.items.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -404,14 +503,33 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 {t('knowledgeBase.noRecommendationsFound')}
               </div>
             ) : null}
-          </>
+          </div>
         )}
 
         {/* Troubleshooting Tab */}
         {activeTab === 'troubleshooting' && (
-          <DecisionTreeBrowser />
+          <div role="tabpanel"><DecisionTreeBrowser /></div>
         )}
 
+
+        {/* Ask a Librarian CTA */}
+        <div className="mt-10 rounded-lg bg-earth-100/60 dark:bg-earth-800/60 border border-lsc-border dark:border-earth-700 px-6 py-5 flex flex-col sm:flex-row items-center gap-4">
+          <div className="flex-shrink-0 w-10 h-10 rounded-full bg-lsc-rose/10 flex items-center justify-center">
+            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
+          </div>
+          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 text-center sm:text-left flex-1">
+            {t('knowledgeBase.needMoreHelp')}
+          </p>
+          <div className="flex items-center gap-3">
+            <Link to="/ask-librarian" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-lsc-rose text-white text-sm font-medium hover:bg-lsc-rose/90 transition-colors">
+              <MessageCircle aria-hidden="true" className="w-4 h-4" />
+              {t('knowledgeBase.askLibrarian')}
+            </Link>
+            <Link to="/contact" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors">
+              {t('knowledgeBase.contactUs')}
+            </Link>
+          </div>
+        </div>
         {/* Entry Detail Modal */}
         {selectedEntry && (
           <ModalBackdrop onClose={() => setSelectedEntry(null)} title={selectedEntry.title}>

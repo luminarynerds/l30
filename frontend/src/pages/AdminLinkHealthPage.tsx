@@ -312,7 +312,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       case "degraded":
         return <AlertTriangle className="w-4 h-4 text-amber-500" />
       case "broken":
-        return <XCircle className="w-4 h-4 text-red-500" />
+        return <XCircle className="w-4 h-4 text-status-danger-500" />
       default:
         return <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
     }
@@ -378,10 +378,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
               <div className="flex items-center gap-2 mb-1">
-                <XCircle className="w-4 h-4 text-red-500" />
+                <XCircle className="w-4 h-4 text-status-danger-500" />
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Broken</span>
               </div>
-              <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+              <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
                 {stats.by_status["broken"] || 0}
               </p>
             </div>
@@ -396,10 +396,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
               <div className="flex items-center gap-2 mb-1">
-                <Bell className="w-4 h-4 text-orange-500" />
+                <Bell className="w-4 h-4 text-status-warning-500" />
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Open Alerts</span>
               </div>
-              <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
+              <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
                 {stats.open_alerts}
               </p>
             </div>
@@ -424,7 +424,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                         a 15.9155 15.9155 0 0 1 0 -31.831"
                     />
                     <path
-                      className={stats.avg_uptime_percentage >= 95 ? "text-green-500" : stats.avg_uptime_percentage >= 80 ? "text-amber-500" : "text-red-500"}
+                      className={stats.avg_uptime_percentage >= 95 ? "text-green-500" : stats.avg_uptime_percentage >= 80 ? "text-amber-500" : "text-status-danger-500"}
                       stroke="currentColor"
                       strokeWidth="3"
                       strokeDasharray={`${stats.avg_uptime_percentage}, 100`}

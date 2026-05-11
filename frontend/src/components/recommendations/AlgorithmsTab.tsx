@@ -33,11 +33,11 @@ export function AlgorithmsTab({
   return (
     <div className="space-y-6">
       {hasError && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 flex items-start gap-3">
-          <Info className="h-5 w-5 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4 flex items-start gap-3">
+          <Info className="h-5 w-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-yellow-800 dark:text-yellow-200 font-medium">Using Default Algorithms</p>
-            <p className="text-yellow-700 dark:text-yellow-300 text-sm mt-1">
+            <p className="text-status-warning-800 dark:text-status-warning-200 font-medium">Using Default Algorithms</p>
+            <p className="text-status-warning-700 dark:text-status-warning-300 text-sm mt-1">
               The algorithms API endpoint is not available. Showing default configuration.
             </p>
           </div>

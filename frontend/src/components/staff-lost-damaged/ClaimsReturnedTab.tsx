@@ -95,7 +95,7 @@ export function ClaimsReturnedTab({
                     </td>
                     <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
                       {claim.patron_previous_claims_count > 0 && (
-                        <span className={`${claim.patron_previous_claims_count >= 3 ? "text-red-600 dark:text-red-400" : ""}`}>
+                        <span className={`${claim.patron_previous_claims_count >= 3 ? "text-status-danger-600 dark:text-status-danger-400" : ""}`}>
                           {claim.patron_previous_claims_count}
                         </span>
                       )}

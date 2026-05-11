@@ -19,7 +19,7 @@ interface ExpandableFormCardProps {
 const difficultyColors = {
   simple: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
   moderate: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
-  complex: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+  complex: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
 }
 
 export default function ExpandableFormCard({

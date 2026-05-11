@@ -47,7 +47,7 @@ export function StatusTab({
           {ollamaStatus?.connected ? (
             <span className="flex items-center gap-1 text-green-600 text-sm"><CheckCircle className="h-4 w-4" /> Connected</span>
           ) : (
-            <span className="flex items-center gap-1 text-red-600 text-sm"><XCircle className="h-4 w-4" /> Disconnected</span>
+            <span className="flex items-center gap-1 text-status-danger-600 text-sm"><XCircle className="h-4 w-4" /> Disconnected</span>
           )}
         </div>
 
@@ -56,7 +56,7 @@ export function StatusTab({
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Server URL</p>
             <p className="font-mono text-lsc-dark dark:text-earth-300">{ollamaStatus?.base_url}</p>
             {ollamaStatus?.error && (
-              <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
+              <p className="text-status-danger-600 text-sm mt-2 flex items-center gap-1">
                 <AlertCircle className="h-4 w-4" /> {ollamaStatus.error}
               </p>
             )}

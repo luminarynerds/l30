@@ -20,7 +20,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           'focus:ring-2 focus:ring-lsc-rose focus:border-transparent',
           'transition-all duration-200',
           'disabled:opacity-50 disabled:cursor-not-allowed',
-          error && 'border-red-500 dark:border-red-500 focus:ring-red-500',
+          error && 'border-status-danger-500 dark:border-status-danger-500 focus:ring-status-danger-500',
           success && 'border-green-500 dark:border-green-500 focus:ring-green-500',
           !error && !success && 'border-lsc-border dark:border-earth-700',
           className

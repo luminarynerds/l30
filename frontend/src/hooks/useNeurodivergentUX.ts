@@ -215,7 +215,7 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
         const variants = {
           primary: 'bg-lsc-rose text-white hover:bg-lsc-rose/90',
           secondary: 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80',
-          danger: 'bg-red-600 text-white hover:bg-red-700'
+          danger: 'bg-status-danger-600 text-white hover:bg-status-danger-700'
         }
 
         return `${base} ${variants[variant]} ${motion}`

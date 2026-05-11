@@ -166,7 +166,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                     {item.icon}
                   </div>
                   {item.certificationRequired && (
-                    <span className="px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 rounded-full text-xs font-medium flex items-center gap-1">
+                    <span className="px-3 py-1 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 rounded-full text-xs font-medium flex items-center gap-1">
                       <Lock aria-hidden="true" className="w-3 h-3" />
                       Cert Required
                     </span>

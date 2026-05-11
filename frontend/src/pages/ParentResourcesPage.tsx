@@ -26,7 +26,7 @@ import { useState } from 'react'
 import { AdminShell } from '../components/shells/AdminShell'
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
-  health: <Heart className="w-5 h-5 text-red-500" />,
+  health: <Heart className="w-5 h-5 text-status-danger-500" />,
   education: <BookOpen className="w-5 h-5 text-blue-500" />,
 }
 
@@ -76,9 +76,9 @@ export default function ParentResourcesPage() {
   if (error || !sections) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
-          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-          <p className="text-red-700 dark:text-red-300">{t('Failed to load resources')}</p>
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" />
+          <p className="text-status-danger-700 dark:text-status-danger-300">{t('Failed to load resources')}</p>
         </div>
       </div>
     )

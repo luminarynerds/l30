@@ -81,9 +81,9 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
   ]
 
   const priorities = [
-    { id: "critical", label: "Critical", color: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-300 dark:border-red-700" },
-    { id: "high", label: "High", color: "bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 border-orange-300 dark:border-orange-700" },
-    { id: "medium", label: "Medium", color: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700" },
+    { id: "critical", label: "Critical", color: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300 border-status-danger-300 dark:border-status-danger-700" },
+    { id: "high", label: "High", color: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 border-status-warning-300 dark:border-status-warning-700" },
+    { id: "medium", label: "Medium", color: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 border-status-warning-300 dark:border-status-warning-700" },
     { id: "low", label: "Low", color: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-300 dark:border-green-700" },
   ]
 
@@ -191,22 +191,22 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
         {/* Priority Summary */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-red-50 dark:bg-red-900/20 border-2 border-red-300 dark:border-red-700 rounded-lg p-6">
-            <div className="text-3xl font-bold text-red-600">{priorityCounts.critical}</div>
-            <div className="text-sm font-semibold text-red-900 dark:text-red-200">Critical Services</div>
-            <p className="text-xs text-red-700 dark:text-red-300 mt-1">RTO: 0-1 hour</p>
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-300 dark:border-status-danger-700 rounded-lg p-6">
+            <div className="text-3xl font-bold text-status-danger-600">{priorityCounts.critical}</div>
+            <div className="text-sm font-semibold text-status-danger-900 dark:text-status-danger-200">Critical Services</div>
+            <p className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-1">RTO: 0-1 hour</p>
           </div>
 
-          <div className="bg-orange-50 dark:bg-orange-900/20 border-2 border-orange-300 dark:border-orange-700 rounded-lg p-6">
-            <div className="text-3xl font-bold text-orange-600">{priorityCounts.high}</div>
-            <div className="text-sm font-semibold text-orange-900 dark:text-orange-200">High Priority</div>
-            <p className="text-xs text-orange-700 dark:text-orange-300 mt-1">RTO: 1-4 hours</p>
+          <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-2 border-status-warning-300 dark:border-status-warning-700 rounded-lg p-6">
+            <div className="text-3xl font-bold text-status-warning-600">{priorityCounts.high}</div>
+            <div className="text-sm font-semibold text-status-warning-900 dark:text-status-warning-200">High Priority</div>
+            <p className="text-xs text-status-warning-700 dark:text-status-warning-300 mt-1">RTO: 1-4 hours</p>
           </div>
 
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-300 dark:border-yellow-700 rounded-lg p-6">
-            <div className="text-3xl font-bold text-yellow-600">{priorityCounts.medium}</div>
-            <div className="text-sm font-semibold text-yellow-900 dark:text-yellow-200">Medium Priority</div>
-            <p className="text-xs text-yellow-700 dark:text-yellow-300 mt-1">RTO: 4-24 hours</p>
+          <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-2 border-status-warning-300 dark:border-status-warning-700 rounded-lg p-6">
+            <div className="text-3xl font-bold text-status-warning-600">{priorityCounts.medium}</div>
+            <div className="text-sm font-semibold text-status-warning-900 dark:text-status-warning-200">Medium Priority</div>
+            <p className="text-xs text-status-warning-700 dark:text-status-warning-300 mt-1">RTO: 4-24 hours</p>
           </div>
 
           <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-300 dark:border-green-700 rounded-lg p-6">
@@ -316,7 +316,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                         {service.has_paper_process || service.has_phone_process ? (
                           <CheckCircle2 className="w-5 h-5 text-green-600" />
                         ) : (
-                          <AlertTriangle className="w-5 h-5 text-red-600" />
+                          <AlertTriangle className="w-5 h-5 text-status-danger-600" />
                         )}
                       </div>
                     </div>

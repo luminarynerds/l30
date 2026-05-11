@@ -65,7 +65,7 @@ export function CarbonMetricsCard() {
           <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">Carbon Footprint</h3>
         </div>
         {trend !== null && (
-          <div className={`flex items-center gap-1 text-xs font-medium ${trend <= 0 ? 'text-green-600' : 'text-red-600'}`}>
+          <div className={`flex items-center gap-1 text-xs font-medium ${trend <= 0 ? 'text-green-600' : 'text-status-danger-600'}`}>
             {trend <= 0 ? <TrendingDown className="w-3 h-3" /> : <TrendingUp className="w-3 h-3" />}
             {Math.abs(trend).toFixed(1)}% vs last month
           </div>

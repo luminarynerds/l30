@@ -44,7 +44,7 @@ export function TerminalModal({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Terminal ID <span className="text-red-500">*</span>
+                Terminal ID <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="text"
@@ -57,7 +57,7 @@ export function TerminalModal({
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Name <span className="text-red-500">*</span>
+                Name <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="text"

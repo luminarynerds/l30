@@ -630,7 +630,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                           <div className="border-t border-lsc-border dark:border-earth-700 py-1">
                             <button
                               onClick={() => logout()}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 transition-colors"
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 transition-colors"
                             >
                               <LogOut aria-hidden="true" className="w-4 h-4" />
                               {t('navigation.logout')}
@@ -790,7 +790,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                   <Icon aria-hidden="true" className="w-6 h-6" />
                   {/* Notification badge for Account tab */}
                   {to === '/account' && isAuthenticated && (
-                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full ring-2 ring-lsc-cream dark:ring-lsc-brown" aria-hidden="true" />
+                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-status-danger-500 rounded-full ring-2 ring-lsc-cream dark:ring-lsc-brown" aria-hidden="true" />
                   )}
                 </div>
                 <span className="text-xs leading-tight max-w-[60px] sm:max-w-none whitespace-normal">{label}</span>

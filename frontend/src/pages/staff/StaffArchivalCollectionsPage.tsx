@@ -537,7 +537,7 @@ export default function StaffArchivalCollectionsPage() {
 
         <section className="lg:col-span-8 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
           {error && (
-            <div className="mb-3 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 text-sm">
+            <div className="mb-3 px-3 py-2 rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300 text-sm">
               {error}
             </div>
           )}
@@ -572,7 +572,7 @@ export default function StaffArchivalCollectionsPage() {
                   type="button"
                   disabled={saving}
                   onClick={onDelete}
-                  className="inline-flex items-center gap-1 rounded-lg bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 text-sm disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-lg bg-status-danger-600 hover:bg-status-danger-700 text-white px-3 py-1.5 text-sm disabled:opacity-60"
                 >
                   <Trash2 className="w-4 h-4" /> Delete
                 </button>
@@ -644,7 +644,7 @@ export default function StaffArchivalCollectionsPage() {
                           type="button"
                           disabled={saving}
                           onClick={() => onRemoveItem(it.id)}
-                          className="text-red-600 hover:text-red-700 disabled:opacity-60"
+                          className="text-status-danger-600 hover:text-status-danger-700 disabled:opacity-60"
                           aria-label="Remove"
                         >
                           <Trash2 className="w-4 h-4" />

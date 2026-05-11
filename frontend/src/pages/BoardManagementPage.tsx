@@ -159,7 +159,7 @@ export default function BoardManagementPage(): React.ReactElement {
             )}
 
             {prepError && (
-              <p className="text-red-600 dark:text-red-400 text-sm">{prepError}</p>
+              <p className="text-status-danger-600 dark:text-status-danger-400 text-sm">{prepError}</p>
             )}
 
             {!prepLoading && !prepError && prepMeetings.length === 0 && (

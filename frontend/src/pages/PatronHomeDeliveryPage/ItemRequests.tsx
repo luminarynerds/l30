@@ -99,7 +99,7 @@ export function RequestsTab() {
                     </span>
                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
                       req.priority === "high"
-                        ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                        ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300"
                         : req.priority === "medium"
                           ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
                           : "bg-lsc-cream text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream/70"

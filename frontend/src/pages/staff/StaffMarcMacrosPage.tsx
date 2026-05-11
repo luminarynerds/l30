@@ -128,7 +128,7 @@ function StepRow({
       <button
         type="button"
         onClick={onRemove}
-        className="col-span-1 justify-self-end p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 rounded-lg"
+        className="col-span-1 justify-self-end p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400 rounded-lg"
         aria-label="Remove step"
       >
         <X className="w-4 h-4" />
@@ -450,7 +450,7 @@ export default function StaffMarcMacrosPage(): React.ReactElement {
                     </button>
                     <button
                       onClick={() => onDelete(m)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-earth-700"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400 hover:bg-lsc-cream dark:hover:bg-earth-700"
                       aria-label={`Delete ${m.name}`}
                     >
                       <Trash2 className="w-4 h-4" />

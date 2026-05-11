@@ -34,12 +34,12 @@ export function StaffSecurityTab({ alerts, onRefresh, onResolve }: Props) {
       ) : (
         <div className="space-y-3">
           {alerts.map((alert) => (
-            <div key={alert.id} className="border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-xl p-4">
+            <div key={alert.id} className="border border-status-danger-200 dark:border-status-danger-800 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-3">
-                  <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
+                  <AlertTriangle className="w-5 h-5 text-status-danger-600 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-red-700 dark:text-red-300">{alert.alert_type.replace(/_/g, " ").toUpperCase()}</p>
+                    <p className="font-semibold text-status-danger-700 dark:text-status-danger-300">{alert.alert_type.replace(/_/g, " ").toUpperCase()}</p>
                     <p className="text-sm text-lsc-dark dark:text-lsc-cream">{alert.item_title || `Tag: ${alert.tag_id}`}</p>
                     {alert.item_barcode && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Barcode: {alert.item_barcode}</p>}
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

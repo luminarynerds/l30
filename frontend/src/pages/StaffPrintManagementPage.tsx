@@ -193,7 +193,7 @@ export default function StaffPrintManagementPage() {
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Active Alerts</p>
-              <p className={`text-2xl font-bold ${alerts.length > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+              <p className={`text-2xl font-bold ${alerts.length > 0 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                 {alerts.length}
               </p>
             </div>
@@ -201,8 +201,8 @@ export default function StaffPrintManagementPage() {
 
           {/* Alerts */}
           {alerts.length > 0 && (
-            <div className="bg-red-50 dark:bg-red-900/10 rounded-xl p-4 border border-red-200 dark:border-red-900/30">
-              <h2 className="text-sm font-semibold text-red-800 dark:text-red-300 mb-3 flex items-center gap-2">
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/10 rounded-xl p-4 border border-status-danger-200 dark:border-status-danger-900/30">
+              <h2 className="text-sm font-semibold text-status-danger-800 dark:text-status-danger-300 mb-3 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4" />
                 Active Alerts ({alerts.length})
               </h2>
@@ -276,7 +276,7 @@ export default function StaffPrintManagementPage() {
                           className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border ${
                             printer.status === 'online'
                               ? 'border-lsc-border dark:border-earth-700'
-                              : 'border-red-200 dark:border-red-900/50'
+                              : 'border-status-danger-200 dark:border-status-danger-900/50'
                           }`}
                         >
                           <div className="flex justify-between items-start mb-4">
@@ -288,7 +288,7 @@ export default function StaffPrintManagementPage() {
                               className={`px-2 py-0.5 rounded text-xs font-medium ${
                                 printer.status === 'online'
                                   ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                                  : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+                                  : 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400'
                               }`}
                             >
                               {printer.status.toUpperCase()}
@@ -305,7 +305,7 @@ export default function StaffPrintManagementPage() {
                                 <div className="w-full bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
                                   <div
                                     className={`h-2 rounded-full transition-all ${
-                                      printer.black_toner_level > 20 ? 'bg-lsc-dark dark:bg-lsc-cream' : 'bg-red-500'
+                                      printer.black_toner_level > 20 ? 'bg-lsc-dark dark:bg-lsc-cream' : 'bg-status-danger-500'
                                     }`}
                                     style={{ width: `${printer.black_toner_level}%` }}
                                   />

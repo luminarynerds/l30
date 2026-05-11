@@ -47,7 +47,7 @@ const CATEGORY_COLORS: { [key: string]: string } = {
   'reading-strategies': 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80',
   'engagement': 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200',
   'assessment': 'bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:text-purple-200',
-  'technology': 'bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:text-orange-200',
+  'technology': 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200',
 }
 
 export default function ProfessionalDevelopmentPage() {
@@ -332,7 +332,7 @@ export default function ProfessionalDevelopmentPage() {
                             status === 'completed'
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                               : status === 'in_progress'
-                                ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
+                                ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
                                 : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                           }`}
                         >
@@ -420,7 +420,7 @@ export default function ProfessionalDevelopmentPage() {
                               completion.status === 'completed'
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                                 : completion.status === 'in_progress'
-                                  ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
+                                  ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
                                   : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
                             }`}
                           >
@@ -464,10 +464,10 @@ export default function ProfessionalDevelopmentPage() {
               certificates.map((cert) => (
                 <div
                   key={cert.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 border-4 border-yellow-400"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 border-4 border-status-warning-400"
                 >
                   <div className="text-center">
-                    <h3 className="text-2xl font-serif font-bold text-yellow-700 dark:text-yellow-300 mb-4">Certificate of Completion</h3>
+                    <h3 className="text-2xl font-serif font-bold text-status-warning-700 dark:text-status-warning-300 mb-4">Certificate of Completion</h3>
                     <p className="text-lg text-lsc-dark dark:text-lsc-cream font-semibold mb-2">
                       This certifies that
                     </p>

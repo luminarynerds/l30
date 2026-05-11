@@ -154,7 +154,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             p-4 rounded-xl flex items-start gap-4
             ${
               overdueCheckouts.length > 0
-                ? 'bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800'
+                ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-200 dark:border-status-danger-800'
                 : 'bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800'
             }
           `}
@@ -164,13 +164,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center
             ${
               overdueCheckouts.length > 0
-                ? 'bg-red-100 dark:bg-red-900/30'
+                ? 'bg-status-danger-100 dark:bg-status-danger-900/30'
                 : 'bg-green-100 dark:bg-green-900/30'
             }
           `}
           >
             {overdueCheckouts.length > 0 ? (
-              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
+              <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
             ) : (
               <Sparkles className="w-5 h-5 text-green-600 dark:text-green-400" />
             )}
@@ -178,11 +178,11 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <div className="flex-1">
             {overdueCheckouts.length > 0 ? (
               <>
-                <h3 className="font-serif font-semibold text-red-800 dark:text-red-200 mb-1">
+                <h3 className="font-serif font-semibold text-status-danger-800 dark:text-status-danger-200 mb-1">
                   You have {overdueCheckouts.length} overdue{' '}
                   {overdueCheckouts.length === 1 ? 'item' : 'items'}
                 </h3>
-                <p className="text-sm text-red-700 dark:text-red-300">
+                <p className="text-sm text-status-danger-700 dark:text-status-danger-300">
                   No worries - you can renew most items online right now, or return them at any branch.
                   Late fees are capped, so they won't keep growing indefinitely.
                 </p>
@@ -353,7 +353,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                     p-4 rounded-xl border-2 transition-colors
                     ${
                       overdue
-                        ? 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10'
+                        ? 'border-status-danger-200 dark:border-status-danger-800 bg-status-danger-50 dark:bg-status-danger-900/10'
                         : daysUntil <= 3
                         ? 'border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10'
                         : 'border-sage/20 dark:border-earth-700 bg-lsc-white dark:bg-earth-800'

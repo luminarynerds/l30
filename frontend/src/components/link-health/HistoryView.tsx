@@ -90,14 +90,14 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
                       <span className={`px-2 py-0.5 rounded ${
                         check.ssl_valid
                           ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                          : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+                          : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
                       }`}>
                         SSL {check.ssl_valid ? "Valid" : "Invalid"}
                       </span>
                     )}
                   </div>
                   {check.error_message && (
-                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                    <p className="mt-1 text-xs text-status-danger-600 dark:text-status-danger-400">
                       {check.error_message}
                     </p>
                   )}

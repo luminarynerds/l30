@@ -211,7 +211,7 @@ export default function AdminReadingListsPage() {
                               <>
                                 <button
                                   onClick={() => deleteMutation.mutate(list.id)}
-                                  className="px-2 py-1 rounded bg-red-600 text-white text-xs hover:bg-red-700"
+                                  className="px-2 py-1 rounded bg-status-danger-600 text-white text-xs hover:bg-status-danger-700"
                                 >
                                   Confirm
                                 </button>
@@ -223,7 +223,7 @@ export default function AdminReadingListsPage() {
                                 </button>
                               </>
                             ) : (
-                              <button onClick={() => setConfirmDelete(list.id)} className="p-1.5 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-500" title="Delete">
+                              <button onClick={() => setConfirmDelete(list.id)} className="p-1.5 rounded hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 text-status-danger-500" title="Delete">
                                 <Trash2 className="w-4 h-4" />
                               </button>
                             )}

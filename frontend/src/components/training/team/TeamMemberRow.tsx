@@ -90,7 +90,7 @@ export function TeamMemberRow({
       <td className="px-4 py-3">
         {overdue_count > 0 ? (
           <span
-            className="inline-flex items-center gap-1 rounded-full bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200 px-2.5 py-1 text-xs font-medium"
+            className="inline-flex items-center gap-1 rounded-full bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-800 dark:text-status-danger-200 px-2.5 py-1 text-xs font-medium"
             aria-label={overdueLabel}
           >
             <AlertTriangle aria-hidden="true" className="w-3.5 h-3.5" />

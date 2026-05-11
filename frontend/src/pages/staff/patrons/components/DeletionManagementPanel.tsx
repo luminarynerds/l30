@@ -11,9 +11,9 @@ interface DeletionManagementPanelProps {
 
 export function DeletionManagementPanel({ patronId, onInitiateDeletion }: DeletionManagementPanelProps) {
   return (
-    <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-6">
+    <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-6">
       <div className="flex items-center gap-3 mb-4">
-        <AlertTriangle className="w-5 h-5 text-red-500" />
+        <AlertTriangle className="w-5 h-5 text-status-danger-500" />
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Account Deletion</h3>
       </div>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -21,7 +21,7 @@ export function DeletionManagementPanel({ patronId, onInitiateDeletion }: Deleti
       </p>
       <button
         onClick={onInitiateDeletion}
-        className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700"
+        className="px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700"
       >
         Initiate Deletion
       </button>

@@ -44,7 +44,7 @@ export function MessageModal({ selectedGroup, form, onChange, isSaving, onSend, 
           </p>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Subject <span className="text-red-500">*</span>
+              Subject <span className="text-status-danger-500">*</span>
             </label>
             <input
               type="text"
@@ -56,7 +56,7 @@ export function MessageModal({ selectedGroup, form, onChange, isSaving, onSend, 
           </div>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Message <span className="text-red-500">*</span>
+              Message <span className="text-status-danger-500">*</span>
             </label>
             <textarea
               value={form.message}

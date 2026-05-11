@@ -216,7 +216,7 @@ export default function EventForm({
           htmlFor="title"
           className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
         >
-          Event Title <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+          Event Title <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
         </label>
         <input
           type="text"
@@ -232,7 +232,7 @@ export default function EventForm({
           placeholder={t('components.eventForm.storyTimeForKids')}
         />
         {touched.title && errors.title && (
-          <p id="title-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+          <p id="title-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
             {errors.title}
           </p>
         )}
@@ -328,7 +328,7 @@ export default function EventForm({
             htmlFor="start_time"
             className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
           >
-            Start Time <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+            Start Time <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <input
             type="datetime-local"
@@ -343,7 +343,7 @@ export default function EventForm({
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
           {touched.start_time && errors.start_time && (
-            <p id="start-time-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+            <p id="start-time-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
               {errors.start_time}
             </p>
           )}
@@ -368,7 +368,7 @@ export default function EventForm({
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
           {touched.end_time && errors.end_time && (
-            <p id="end-time-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+            <p id="end-time-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
               {errors.end_time}
             </p>
           )}
@@ -414,7 +414,7 @@ export default function EventForm({
             placeholder={t('placeholder.eventForm.25')}
           />
           {touched.max_attendees && errors.max_attendees && (
-            <p id="max-attendees-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+            <p id="max-attendees-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
               {errors.max_attendees}
             </p>
           )}

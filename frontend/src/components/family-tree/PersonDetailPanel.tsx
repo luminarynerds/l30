@@ -43,7 +43,7 @@ export function PersonDetailPanel({
     death: 'bg-earth-500',
     marriage: 'bg-pink-500',
     immigration: 'bg-earth-500',
-    military_service: 'bg-red-500',
+    military_service: 'bg-status-danger-500',
     education: 'bg-purple-500',
     occupation: 'bg-amber-500',
     residence: 'bg-teal-500',
@@ -65,7 +65,7 @@ export function PersonDetailPanel({
           <button onClick={onEdit} className="p-1.5 text-earth-600 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded" title="Edit">
             <Edit3 className="w-4 h-4" />
           </button>
-          <button onClick={onDelete} className="p-1.5 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded" title="Delete">
+          <button onClick={onDelete} className="p-1.5 text-status-danger-500 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded" title="Delete">
             <Trash2 className="w-4 h-4" />
           </button>
           <button onClick={onClose} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" title="Close">

@@ -25,7 +25,7 @@ const CONFIG: Record<ChannelType, { icon: typeof Mail; label: string; classes: s
   campaign: {
     icon: Megaphone,
     label: 'Campaign tool',
-    classes: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800',
+    classes: 'bg-status-warning-50 text-status-warning-700 border-status-warning-200 dark:bg-status-warning-900/20 dark:text-status-warning-300 dark:border-status-warning-800',
   },
   ai: {
     icon: Sparkles,

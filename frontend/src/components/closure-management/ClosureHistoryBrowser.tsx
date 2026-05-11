@@ -87,9 +87,9 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
   const getImpactColor = (impact: string) => {
     switch (impact) {
       case 'high':
-        return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
+        return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300'
       case 'medium':
-        return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
+        return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300'
       case 'low':
         return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
       default:
@@ -121,20 +121,20 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
           <p className="text-2xl font-bold text-earth-900 dark:text-earth-200 mt-1">{stats.total}</p>
         </div>
 
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
-          <p className="text-xs font-medium text-yellow-600 dark:text-yellow-400 uppercase">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4">
+          <p className="text-xs font-medium text-status-warning-600 dark:text-status-warning-400 uppercase">
             Avg Duration
           </p>
-          <p className="text-2xl font-bold text-yellow-900 dark:text-yellow-100 mt-1">
+          <p className="text-2xl font-bold text-status-warning-900 dark:text-status-warning-100 mt-1">
             {stats.avgDuration} hrs
           </p>
         </div>
 
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-          <p className="text-xs font-medium text-red-600 dark:text-red-400 uppercase">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4">
+          <p className="text-xs font-medium text-status-danger-600 dark:text-status-danger-400 uppercase">
             High Impact
           </p>
-          <p className="text-2xl font-bold text-red-900 dark:text-red-100 mt-1">
+          <p className="text-2xl font-bold text-status-danger-900 dark:text-status-danger-100 mt-1">
             {stats.highImpact}
           </p>
         </div>

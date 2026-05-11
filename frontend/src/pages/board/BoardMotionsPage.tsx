@@ -73,12 +73,12 @@ const statusLabels: Record<string, string> = {
 
 const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
-  pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+  pending: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   seconded: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
-  called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
+  called_to_vote: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-  failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  failed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   referred: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
   withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
@@ -140,12 +140,12 @@ const OutcomeBadge = ({ motion }: { motion: BoardMotion }) => {
       label: "Passed",
     },
     failed: {
-      bg: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 ring-1 ring-red-300 dark:ring-red-700",
+      bg: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300 ring-1 ring-status-danger-300 dark:ring-status-danger-700",
       icon: <XCircle className="h-4 w-4" />,
       label: "Failed",
     },
     tabled: {
-      bg: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 ring-1 ring-yellow-300 dark:ring-yellow-700",
+      bg: "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 ring-1 ring-status-warning-300 dark:ring-status-warning-700",
       icon: <Pause className="h-4 w-4" />,
       label: "Tabled",
     },
@@ -349,12 +349,12 @@ export default function BoardMotionsPage() {
       </div>
 
       {error ? (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-6 mb-6">
-          <div className="flex items-center gap-2 text-yellow-700 dark:text-yellow-300">
+        <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-6 mb-6">
+          <div className="flex items-center gap-2 text-status-warning-700 dark:text-status-warning-300">
             <AlertCircle className="h-5 w-5" />
             <span>{error}</span>
           </div>
-          <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-2">
+          <p className="text-sm text-status-warning-600 dark:text-status-warning-400 mt-2">
             Board members and staff can view motion details by logging in.
           </p>
         </div>
@@ -370,15 +370,15 @@ export default function BoardMotionsPage() {
               <div className="text-2xl font-bold text-green-700 dark:text-green-400">{statusCounts.passed || 0}</div>
               <div className="text-sm text-green-600 dark:text-green-400">Passed</div>
             </div>
-            <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 shadow">
-              <div className="text-2xl font-bold text-red-700 dark:text-red-400">{statusCounts.failed || 0}</div>
-              <div className="text-sm text-red-600 dark:text-red-400">Failed</div>
+            <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-status-danger-700 dark:text-status-danger-400">{statusCounts.failed || 0}</div>
+              <div className="text-sm text-status-danger-600 dark:text-status-danger-400">Failed</div>
             </div>
-            <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 shadow">
-              <div className="text-2xl font-bold text-yellow-700 dark:text-yellow-400">
+            <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-status-warning-700 dark:text-status-warning-400">
                 {(statusCounts.pending || 0) + (statusCounts.seconded || 0) + (statusCounts.under_discussion || 0) + (statusCounts.called_to_vote || 0)}
               </div>
-              <div className="text-sm text-yellow-600 dark:text-yellow-400">In Progress</div>
+              <div className="text-sm text-status-warning-600 dark:text-status-warning-400">In Progress</div>
             </div>
             <div className="bg-earth-50 dark:bg-earth-800 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-earth-700 dark:text-earth-300">{statusCounts.tabled || 0}</div>

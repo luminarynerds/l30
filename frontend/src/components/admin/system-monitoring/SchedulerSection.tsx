@@ -233,7 +233,7 @@ export function SchedulerSection({ onBack }: SchedulerSectionProps) {
                 onChange={(v) => setField('job_alert_critical_threshold', v)}
                 help={
                   <>
-                    <AlertCircle className="w-3 h-3 inline text-red-500" aria-hidden="true" /> Critical
+                    <AlertCircle className="w-3 h-3 inline text-status-danger-500" aria-hidden="true" /> Critical
                     alert threshold
                   </>
                 }

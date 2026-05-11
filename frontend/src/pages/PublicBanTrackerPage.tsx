@@ -216,7 +216,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
       {/* Stats Bar */}
       {statsError && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-4 text-red-700 dark:text-red-300 text-sm">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-700 rounded-xl p-4 text-status-danger-700 dark:text-status-danger-300 text-sm">
           {statsError}
         </div>
       )}
@@ -229,7 +229,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               value={stats.total_reports}
               label="Total Ban Reports"
               icon={Ban}
-              colorClass="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
+              colorClass="bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400"
             />
             <StatCard
               value={stats.total_states}
@@ -313,12 +313,12 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
         {/* Error state */}
         {reportsError && !reportsLoading && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-6 text-center">
-            <AlertTriangle className="w-8 h-8 text-red-400 mx-auto mb-2" aria-hidden="true" />
-            <p className="text-red-700 dark:text-red-300 text-sm">{reportsError}</p>
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-700 rounded-xl p-6 text-center">
+            <AlertTriangle className="w-8 h-8 text-status-danger-400 mx-auto mb-2" aria-hidden="true" />
+            <p className="text-status-danger-700 dark:text-status-danger-300 text-sm">{reportsError}</p>
             <button
               onClick={loadReports}
-              className="mt-3 px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
+              className="mt-3 px-4 py-2 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-lg text-sm font-medium hover:bg-status-danger-200 dark:hover:bg-status-danger-900/50 transition-colors"
             >
               Try again
             </button>

@@ -26,10 +26,10 @@ export const getStoredPageSize = (): number => {
 // Role badge configuration with colors
 export const ROLE_BADGE_CONFIG: Record<string, { bg: string; text: string; darkBg: string; darkText: string }> = {
   SUPER_ADMIN: {
-    bg: 'bg-red-100 dark:bg-red-900/30',
-    text: 'text-red-700 dark:text-red-300',
-    darkBg: 'dark:bg-red-900/30',
-    darkText: 'dark:text-red-400',
+    bg: 'bg-status-danger-100 dark:bg-status-danger-900/30',
+    text: 'text-status-danger-700 dark:text-status-danger-300',
+    darkBg: 'dark:bg-status-danger-900/30',
+    darkText: 'dark:text-status-danger-400',
   },
   ADMIN: {
     bg: 'bg-purple-100 dark:bg-purple-900/30',
@@ -62,10 +62,10 @@ export const ROLE_BADGE_CONFIG: Record<string, { bg: string; text: string; darkB
     darkText: 'dark:text-teal-400',
   },
   HOME_DELIVERY: {
-    bg: 'bg-orange-100 dark:bg-orange-900/30',
-    text: 'text-orange-700 dark:text-orange-300',
-    darkBg: 'dark:bg-orange-900/30',
-    darkText: 'dark:text-orange-400',
+    bg: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+    text: 'text-status-warning-700 dark:text-status-warning-300',
+    darkBg: 'dark:bg-status-warning-900/30',
+    darkText: 'dark:text-status-warning-400',
   },
 }
 
@@ -85,8 +85,8 @@ export const AVATAR_COLORS = [
   'bg-green-500 dark:bg-green-600',
   'bg-lime-500 dark:bg-lime-600',
   'bg-amber-500 dark:bg-amber-600',
-  'bg-orange-500 dark:bg-orange-600',
-  'bg-red-500 dark:bg-red-600',
+  'bg-status-warning-500 dark:bg-status-warning-600',
+  'bg-status-danger-500 dark:bg-status-danger-600',
 ]
 
 // Get user initials

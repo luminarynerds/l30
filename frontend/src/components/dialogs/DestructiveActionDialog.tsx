@@ -64,10 +64,10 @@ export function DestructiveActionDialog({
     switch (type) {
       case 'destructive':
         return {
-          icon: 'bg-red-100 dark:bg-red-900/30',
-          iconColor: 'text-red-600 dark:text-red-400',
-          button: 'bg-red-600 hover:bg-red-700 text-white',
-          title: 'text-red-900 dark:text-red-100',
+          icon: 'bg-status-danger-100 dark:bg-status-danger-900/30',
+          iconColor: 'text-status-danger-600 dark:text-status-danger-400',
+          button: 'bg-status-danger-600 hover:bg-status-danger-700 text-white',
+          title: 'text-status-danger-900 dark:text-status-danger-100',
         }
       case 'important':
         return {
@@ -121,11 +121,11 @@ export function DestructiveActionDialog({
 
         {/* Warning for dangerous actions */}
         {isDangerous && (
-          <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800 flex gap-2">
-            <svg className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+          <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg border border-status-danger-200 dark:border-status-danger-800 flex gap-2">
+            <svg className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
-            <p className="text-xs font-medium text-red-700 dark:text-red-400">
+            <p className="text-xs font-medium text-status-danger-700 dark:text-status-danger-400">
               This action cannot be undone.
             </p>
           </div>

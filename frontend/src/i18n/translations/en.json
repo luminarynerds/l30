@@ -6370,7 +6370,11 @@
     "allCategories": "All Categories",
     "allTypes": "All Types",
     "noArticlesFound": "No articles found.",
+    "needMoreHelp": "Can't find what you're looking for?",
+    "askLibrarian": "Ask a Librarian",
+    "contactUs": "Contact Us",
     "noFaqsFound": "No FAQs found.",
+    "errorLoading": "Unable to load articles. Please try again later.",
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {page} of {total}",
@@ -6382,10 +6386,12 @@
     "ifYouLiked": "If you liked \"{title}\" by {author}",
     "byAuthor": "by {author}",
     "noRecommendationsFound": "No recommendations found. Try a different search.",
+    "relatedArticles": "Related Articles",
     "tabs": {
       "allArticles": "All Articles",
       "faqs": "FAQs",
-      "readAlikes": "Read-Alikes"
+      "readAlikes": "Read-Alikes",
+      "troubleshooting": "Troubleshooting"
     },
     "entryType": {
       "faq": "FAQ",
@@ -6406,7 +6412,16 @@
       "aiTools": "AI Tools",
       "learningCourses": "Learning & Courses",
       "indieCatalog": "Indie Catalog"
-    }
+    },
+    "noResultsFor": "No results for \"{query}\"",
+    "tryBroaderSearch": "Try broader search terms or clear your filters",
+    "kbComingSoon": "We are building our knowledge base",
+    "kbComingSoonDesc": "In the meantime, you can ask a librarian or contact us directly.",
+    "resultCount": "{count} articles",
+    "resultCountFaqs": "{count} FAQs",
+    "clearFilters": "Clear filters",
+    "askALibrarian": "Ask a Librarian",
+    "contactUs": "Contact Us"
   },
   "labs": {
     "canYouSpotAiGenerated": "Can you spot AI-generated images? Test your eye against the machines.",

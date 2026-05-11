@@ -111,7 +111,7 @@ export default function BetaFeedbackPage() {
         {/* Subject */}
         <div>
           <label htmlFor="subject" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-            Subject <span className="text-red-500">*</span>
+            Subject <span className="text-status-danger-500">*</span>
           </label>
           <input
             id="subject"
@@ -128,7 +128,7 @@ export default function BetaFeedbackPage() {
         {/* Description */}
         <div>
           <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-            Details <span className="text-red-500">*</span>
+            Details <span className="text-status-danger-500">*</span>
           </label>
           <textarea
             id="description"
@@ -160,7 +160,7 @@ export default function BetaFeedbackPage() {
         )}
 
         {error && (
-          <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300 text-sm">
+          <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg text-status-danger-700 dark:text-status-danger-300 text-sm">
             {error}
           </div>
         )}

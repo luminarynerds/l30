@@ -225,7 +225,7 @@ export function ReadingMask({
         {/* Close button */}
         <button
           onClick={onClose}
-          className="p-1.5 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded transition-colors mt-1"
+          className="p-1.5 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400 rounded transition-colors mt-1"
           aria-label={t('aria.accessibility.closeReadingMask')}
         >
           <X className="w-4 h-4" aria-hidden="true" />

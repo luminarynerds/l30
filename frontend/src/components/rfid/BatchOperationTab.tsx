@@ -100,7 +100,7 @@ export function BatchOperationTab({
             {scannedTags.map((tag) => (
               <span key={tag} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-rose/10 text-lsc-rose rounded-full text-sm font-mono">
                 {tag}
-                <button onClick={() => onRemoveTag(tag)} className="hover:text-red-600" aria-label={`Remove tag ${tag}`}><X aria-hidden="true" className="w-3 h-3" /></button>
+                <button onClick={() => onRemoveTag(tag)} className="hover:text-status-danger-600" aria-label={`Remove tag ${tag}`}><X aria-hidden="true" className="w-3 h-3" /></button>
               </span>
             ))}
           </div>
@@ -122,18 +122,18 @@ export function BatchOperationTab({
         <div className="space-y-2">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Results</h3>
           {results.map((result, idx) => (
-            <div key={idx} className={"flex items-center justify-between p-3 rounded-lg " + (result.success ? "bg-green-50 dark:bg-green-900/20" : "bg-red-50 dark:bg-red-900/20")}>
+            <div key={idx} className={"flex items-center justify-between p-3 rounded-lg " + (result.success ? "bg-green-50 dark:bg-green-900/20" : "bg-status-danger-50 dark:bg-status-danger-900/20")}>
               <div className="flex items-center gap-3">
-                {result.success ? <CheckCircle className="w-5 h-5 text-green-600" /> : <XCircle className="w-5 h-5 text-red-600" />}
+                {result.success ? <CheckCircle className="w-5 h-5 text-green-600" /> : <XCircle className="w-5 h-5 text-status-danger-600" />}
                 <div>
                   <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{result.item_title || result.tag_id}</p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{result.item_barcode}</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className={"text-sm " + (result.success ? "text-green-600" : "text-red-600")}>{result.message}</p>
+                <p className={"text-sm " + (result.success ? "text-green-600" : "text-status-danger-600")}>{result.message}</p>
                 {result.due_date && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Due: {new Date(result.due_date).toLocaleDateString()}</p>}
-                {result.fine_amount && <p className="text-xs text-red-600">Fine: ${result.fine_amount.toFixed(2)}</p>}
+                {result.fine_amount && <p className="text-xs text-status-danger-600">Fine: ${result.fine_amount.toFixed(2)}</p>}
                 {result.next_hold_patron && <p className="text-xs text-lsc-rose">Hold for: {result.next_hold_patron}</p>}
               </div>
             </div>

@@ -254,7 +254,7 @@ export default function LibraryVisitSchedulingPage() {
                             ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                             : visit.status === 'completed'
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
-                              : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'
+                              : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
                         }`}
                       >
                         {visit.status.charAt(0).toUpperCase() + visit.status.slice(1)}
@@ -371,8 +371,8 @@ export default function LibraryVisitSchedulingPage() {
                                 : request.status === 'scheduled'
                                   ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-rose-light/80'
                                   : request.status === 'pending'
-                                    ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
-                                    : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'
+                                    ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
+                                    : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
                             }`}
                           >
                             {request.status.charAt(0).toUpperCase() + request.status.slice(1)}

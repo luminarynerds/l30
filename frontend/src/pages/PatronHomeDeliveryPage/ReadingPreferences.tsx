@@ -108,8 +108,8 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
               onClick={() => toggleGenre(g, excludedGenres, setExcludedGenres)}
               className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors min-h-[36px] ${
                 excludedGenres.includes(g)
-                  ? "bg-red-600 text-white border-red-600"
-                  : "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-sage/30 dark:border-earth-600 hover:border-red-400"
+                  ? "bg-status-danger-600 text-white border-status-danger-600"
+                  : "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-sage/30 dark:border-earth-600 hover:border-status-danger-400"
               }`}
               aria-pressed={excludedGenres.includes(g)}
               aria-label={`Exclude ${g}`}
@@ -150,7 +150,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
                 <button
                   type="button"
                   onClick={() => setFavoriteAuthors(favoriteAuthors.filter(x => x !== a))}
-                  className="hover:text-red-600 min-w-[20px] min-h-[20px] flex items-center justify-center"
+                  className="hover:text-status-danger-600 min-w-[20px] min-h-[20px] flex items-center justify-center"
                   aria-label={`Remove ${a}`}
                 >
                   <X className="w-3 h-3" />

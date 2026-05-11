@@ -6030,7 +6030,13 @@
   "knowledgeBase": {
     "thanksForYourFeedback": "Thanks for your feedback!",
     "couldNotRecordFeedback": "Could not record feedback",
-    "findAnswersGuidesAndRecommendations": "Find answers, guides, and recommendations"
+    "findAnswersGuidesAndRecommendations": "Find answers, guides, and recommendations",
+    "tabs": {
+      "allArticles": "Alle Artikel",
+      "faqs": "FAQs",
+      "readAlikes": "Leseempfehlungen",
+      "troubleshooting": "Fehlerbehebung"
+    }
   },
   "labs": {
     "canYouSpotAiGenerated": "Can you spot AI-generated images? Test your eye against the machines.",

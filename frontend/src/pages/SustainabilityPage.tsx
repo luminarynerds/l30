@@ -60,7 +60,7 @@ export default function SustainabilityPage() {
               </p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 text-center">
-              <Zap className="w-6 h-6 text-yellow-600 dark:text-yellow-400 mx-auto mb-2" />
+              <Zap className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400 mx-auto mb-2" />
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {summary.avg_co2_per_page_grams < 0.01
                   ? '<0.01g'

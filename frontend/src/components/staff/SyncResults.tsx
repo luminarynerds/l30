@@ -37,7 +37,7 @@ export function SyncResults({ results, onDismiss }: SyncResultsProps) {
             </span>
           )}
           {failed > 0 && (
-            <span className="flex items-center gap-1.5 text-sm text-red-700 dark:text-red-400">
+            <span className="flex items-center gap-1.5 text-sm text-status-danger-700 dark:text-status-danger-400">
               <XCircle className="w-4 h-4" />
               {failed} failed
             </span>
@@ -69,14 +69,14 @@ export function SyncResults({ results, onDismiss }: SyncResultsProps) {
                   className={`text-xs rounded p-2 border ${
                     r.conflict
                       ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
-                      : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+                      : 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 mb-0.5">
                     {r.conflict ? (
                       <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                     ) : (
-                      <XCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
+                      <XCircle className="w-3.5 h-3.5 text-status-danger-600 dark:text-status-danger-400 shrink-0" />
                     )}
                     <span className="font-mono font-semibold text-lsc-dark dark:text-lsc-cream">
                       {r.operation.itemBarcode}

@@ -183,7 +183,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                 {isCompleted ? (
                   <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
                 ) : (
-                  <Clock className="w-6 h-6 text-yellow-600 flex-shrink-0" />
+                  <Clock className="w-6 h-6 text-status-warning-600 flex-shrink-0" />
                 )}
               </button>
 

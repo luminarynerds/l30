@@ -95,7 +95,7 @@ function InlineSlotEditor({
       <button onClick={handleSave} className="text-green-600 hover:text-green-700" title="Save">
         <Check className="h-3.5 w-3.5" />
       </button>
-      <button onClick={handleCancel} className="text-red-500 hover:text-red-600" title="Cancel">
+      <button onClick={handleCancel} className="text-status-danger-500 hover:text-status-danger-600" title="Cancel">
         <X className="h-3.5 w-3.5" />
       </button>
     </div>
@@ -237,7 +237,7 @@ export function PullListView({
                           {item.patron_on_way ? "On Way" : "On Way?"}
                         </button>
                         {item.no_show_count > 0 && (
-                          <span className="inline-flex items-center gap-1 text-orange-600 text-xs font-medium">
+                          <span className="inline-flex items-center gap-1 text-status-warning-600 text-xs font-medium">
                             <UserX className="h-3 w-3" /> {item.no_show_count} no-show
                             {item.no_show_count > 1 ? "s" : ""}
                           </span>
@@ -283,7 +283,7 @@ export function PullListView({
                         <button
                           onClick={() => onMarkNotPickedUp(item.hold_id)}
                           disabled={processingHoldId === item.hold_id}
-                          className="flex items-center gap-1 px-2 py-1 text-xs bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
+                          className="flex items-center gap-1 px-2 py-1 text-xs bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded hover:bg-status-danger-100 transition-colors disabled:opacity-50"
                           title={t('staffHoldShelf.markNotPickedUp')}
                         >
                           <Trash2 className="h-3 w-3" />

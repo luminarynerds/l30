@@ -119,7 +119,7 @@ function AccessibilityErrorBoundary({
     return (
       <div
         role="alert"
-        className="fixed bottom-4 right-4 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-400 text-yellow-700 dark:text-yellow-300 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
+        className="fixed bottom-4 right-4 bg-status-warning-100 dark:bg-status-warning-900/30 border border-status-warning-400 text-status-warning-700 dark:text-status-warning-300 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
         aria-live="assertive"
       >
         <div className="flex items-center">
@@ -136,7 +136,7 @@ function AccessibilityErrorBoundary({
             setError(null);
             window.location.reload();
           }}
-          className="mt-2 bg-yellow-200 hover:bg-yellow-300 text-yellow-800 dark:text-yellow-300 px-3 py-1 rounded text-sm font-medium transition-colors"
+          className="mt-2 bg-status-warning-200 hover:bg-status-warning-300 text-status-warning-800 dark:text-status-warning-300 px-3 py-1 rounded text-sm font-medium transition-colors"
           aria-label={t('aria.common.reloadPageToRestoreAccessibility')}
         >
           Reload Page
@@ -500,7 +500,7 @@ export function UnifiedAccessibilityProvider({
         {_error && (
           <div
             role="alert"
-            className="fixed top-4 right-4 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
+            className="fixed top-4 right-4 bg-status-danger-100 dark:bg-status-danger-900/30 border border-status-danger-400 text-status-danger-700 dark:text-status-danger-300 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
             aria-live="assertive"
           >
             <div className="flex items-center">

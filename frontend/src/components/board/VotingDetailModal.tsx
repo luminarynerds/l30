@@ -77,7 +77,7 @@ export default function VotingDetailModal({
                   ? 'bg-amber-100 dark:bg-amber-900/30'
                   : passed
                   ? 'bg-green-100 dark:bg-green-900/30'
-                  : 'bg-red-100 dark:bg-red-900/30'
+                  : 'bg-status-danger-100 dark:bg-status-danger-900/30'
               }`}
             >
               <div className="flex items-center gap-2 mb-1">
@@ -88,7 +88,7 @@ export default function VotingDetailModal({
                 ) : passed ? (
                   <CheckCircle className="w-5 h-5 text-green-700 dark:text-green-300" />
                 ) : (
-                  <XCircle className="w-5 h-5 text-red-700 dark:text-red-300" />
+                  <XCircle className="w-5 h-5 text-status-danger-700 dark:text-status-danger-300" />
                 )}
                 <span
                   className={`font-semibold ${
@@ -98,7 +98,7 @@ export default function VotingDetailModal({
                       ? 'text-amber-800 dark:text-amber-200'
                       : passed
                       ? 'text-green-800 dark:text-green-200'
-                      : 'text-red-800 dark:text-red-200'
+                      : 'text-status-danger-800 dark:text-status-danger-200'
                   }`}
                 >
                   {noVotes ? 'No votes cast' : isTie ? 'Tied' : passed ? 'Motion Passed' : 'Motion Failed'}
@@ -112,7 +112,7 @@ export default function VotingDetailModal({
                     ? 'text-amber-700 dark:text-amber-300'
                     : passed
                     ? 'text-green-700 dark:text-green-300'
-                    : 'text-red-700 dark:text-red-300'
+                    : 'text-status-danger-700 dark:text-status-danger-300'
                 }`}
               >
                 {vote.votes_for || 0} votes for, {vote.votes_against || 0} votes against,{' '}
@@ -144,7 +144,7 @@ export default function VotingDetailModal({
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-red-700 dark:text-red-300">
+                <span className="text-sm font-medium text-status-danger-700 dark:text-status-danger-300">
                   Against ({vote.votes_against || 0})
                 </span>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -153,7 +153,7 @@ export default function VotingDetailModal({
               </div>
               <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-3">
                 <div
-                  className="bg-red-600 h-3 rounded-full transition-all"
+                  className="bg-status-danger-600 h-3 rounded-full transition-all"
                   style={{ width: `${againstPercent}%` }}
                 />
               </div>

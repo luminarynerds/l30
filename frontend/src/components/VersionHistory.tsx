@@ -67,7 +67,7 @@ export function VersionHistory({
       case 'UPDATE':
         return 'bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700';
       case 'DELETE':
-        return 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800';
+        return 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-200 dark:border-status-danger-800';
       case 'RESTORE':
         return 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800';
       default:
@@ -181,7 +181,7 @@ export function VersionHistory({
                           {typeof change === 'object' && change.old !== undefined && (
                             <div className="text-xs mt-1 space-y-1">
                               <p>
-                                <span className="text-red-600">Old:</span>{' '}
+                                <span className="text-status-danger-600">Old:</span>{' '}
                                 <span className="font-mono">
                                   {JSON.stringify(change.old)}
                                 </span>

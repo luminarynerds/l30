@@ -40,7 +40,7 @@ const EMPLOYMENT_TYPES: { value: EmploymentType; label: string }[] = [
 const EMPLOYMENT_BADGE_COLORS: Record<EmploymentType, string> = {
   full_time: 'bg-lsc-green text-white',
   part_time: 'bg-blue-500 text-white',
-  temporary: 'bg-yellow-500 text-white',
+  temporary: 'bg-status-warning-500 text-white',
   seasonal: 'bg-purple-500 text-white',
 }
 
@@ -339,7 +339,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
               <button
                 type="button"
                 onClick={() => removeSkill(skill)}
-                className="hover:text-red-500"
+                className="hover:text-status-danger-500"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -475,7 +475,7 @@ export default function FairSchedulingProfilesPage(): React.ReactElement {
           profile.is_active ? (
             <span className="text-lsc-green font-medium">Active</span>
           ) : (
-            <span className="text-red-500 font-medium">Inactive</span>
+            <span className="text-status-danger-500 font-medium">Inactive</span>
           )
         )}
         {row('Desirable Shift Score', profile.desirable_shift_score.toFixed(2))}

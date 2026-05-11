@@ -149,12 +149,12 @@ export default function PurchaseOrderTimeline({
 
         {/* Rejection Alert */}
         {isRejected && rejectionNotes && (
-          <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+          <div className="mb-4 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl">
             <div className="flex items-start gap-3">
-              <X className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+              <X className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-red-800 dark:text-red-200">Purchase Order Rejected</p>
-                <p className="text-sm text-red-700 dark:text-red-300 mt-1">{rejectionNotes}</p>
+                <p className="font-medium text-status-danger-800 dark:text-status-danger-200">Purchase Order Rejected</p>
+                <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1">{rejectionNotes}</p>
               </div>
             </div>
           </div>
@@ -175,7 +175,7 @@ export default function PurchaseOrderTimeline({
                     ${stepStatus === 'completed' ? 'bg-green-500' : ''}
                     ${stepStatus === 'current' ? config.bgColor : ''}
                     ${stepStatus === 'upcoming' ? 'bg-earth-200 dark:bg-earth-700' : ''}
-                    ${stepStatus === 'rejected' ? 'bg-red-500' : ''}
+                    ${stepStatus === 'rejected' ? 'bg-status-danger-500' : ''}
                     ${stepStatus === 'cancelled' ? 'bg-earth-400' : ''}
                   `}
                 >
@@ -239,12 +239,12 @@ export default function PurchaseOrderTimeline({
 
       {/* Rejection Alert */}
       {isRejected && rejectionNotes && (
-        <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+        <div className="mb-4 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl">
           <div className="flex items-start gap-3">
-            <X className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <X className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium text-red-800 dark:text-red-200">Purchase Order Rejected</p>
-              <p className="text-sm text-red-700 dark:text-red-300 mt-1">{rejectionNotes}</p>
+              <p className="font-medium text-status-danger-800 dark:text-status-danger-200">Purchase Order Rejected</p>
+              <p className="text-sm text-status-danger-700 dark:text-status-danger-300 mt-1">{rejectionNotes}</p>
             </div>
           </div>
         </div>
@@ -280,7 +280,7 @@ export default function PurchaseOrderTimeline({
                       ${stepStatus === 'completed' ? 'bg-green-500 shadow-green-200 shadow-md' : ''}
                       ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-lsc-rose` : ''}
                       ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-lsc-border dark:border-earth-700' : ''}
-                      ${stepStatus === 'rejected' ? 'bg-red-500 shadow-red-200 shadow-md' : ''}
+                      ${stepStatus === 'rejected' ? 'bg-status-danger-500 shadow-red-200 shadow-md' : ''}
                       ${stepStatus === 'cancelled' ? 'bg-earth-400' : ''}
                     `}
                   >
@@ -314,7 +314,7 @@ export default function PurchaseOrderTimeline({
                         ${stepStatus === 'current' ? `${config.textColor} ${config.darkTextColor}` : ''}
                         ${stepStatus === 'completed' ? 'text-green-700 dark:text-green-400' : ''}
                         ${stepStatus === 'upcoming' ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : ''}
-                        ${stepStatus === 'rejected' ? 'text-red-700 dark:text-red-400' : ''}
+                        ${stepStatus === 'rejected' ? 'text-status-danger-700 dark:text-status-danger-400' : ''}
                         ${stepStatus === 'cancelled' ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : ''}
                       `}
                     >
@@ -367,7 +367,7 @@ export function MiniTimeline({ currentStatus, className = '' }: MiniTimelineProp
               w-2 h-2 rounded-full transition-all
               ${isCompleted ? 'bg-green-500' : ''}
               ${isCurrent && !isRejected && !isCancelled ? config.bgColor : ''}
-              ${isRejected && status === 'pending_approval' ? 'bg-red-500' : ''}
+              ${isRejected && status === 'pending_approval' ? 'bg-status-danger-500' : ''}
               ${isCancelled && index <= currentStepIndex ? 'bg-earth-400' : ''}
               ${!isCompleted && !isCurrent ? 'bg-earth-200 dark:bg-earth-700' : ''}
             `}

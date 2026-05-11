@@ -113,7 +113,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                     <span
                       className={`inline-block px-2 py-1 rounded text-xs font-semibold ${
                         item.days_overdue > 30
-                          ? 'bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-200'
+                          ? 'bg-status-danger-100 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-200'
                           : 'bg-amber-100 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200'
                       }`}
                     >

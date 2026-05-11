@@ -24,7 +24,7 @@ export function StatCard({
       <div className="flex items-start justify-between mb-2">
         <div className="p-2 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">{icon}</div>
         {trend && (
-          <div className={`flex items-center gap-1 text-xs font-medium ${trend.direction === 'up' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+          <div className={`flex items-center gap-1 text-xs font-medium ${trend.direction === 'up' ? 'text-green-600 dark:text-green-400' : 'text-status-danger-600 dark:text-status-danger-400'}`}>
             {trend.direction === 'up' ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
             {trend.value}
           </div>

@@ -170,7 +170,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
           <div className="space-y-4">
             <div>
               <label htmlFor="submitterName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Your Name <span className="text-red-600">*</span>
+                Your Name <span className="text-status-danger-600">*</span>
               </label>
               <input
                 type="text"
@@ -185,7 +185,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
 
             <div>
               <label htmlFor="submitterEmail" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Email <span className="text-red-600">*</span>
+                Email <span className="text-status-danger-600">*</span>
               </label>
               <input
                 type="email"
@@ -238,7 +238,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
           <div className="space-y-4">
             <div>
               <label htmlFor="materialType" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Material Type <span className="text-red-600">*</span>
+                Material Type <span className="text-status-danger-600">*</span>
               </label>
               <select
                 id="materialType"
@@ -264,7 +264,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
 
             <div>
               <label htmlFor="title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Title <span className="text-red-600">*</span>
+                Title <span className="text-status-danger-600">*</span>
               </label>
               <input
                 type="text"
@@ -280,7 +280,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
 
             <div>
               <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Description <span className="text-red-600">*</span>
+                Description <span className="text-status-danger-600">*</span>
               </label>
               <textarea
                 id="description"

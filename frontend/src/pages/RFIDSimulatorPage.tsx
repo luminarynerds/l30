@@ -310,7 +310,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('rFIDSimulator.testRfidFunctionalityWithoutPhysical')}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-sm font-medium rounded-full flex items-center gap-1">
+              <span className="px-3 py-1 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 text-sm font-medium rounded-full flex items-center gap-1">
                 <Wrench className="w-4 h-4" />
                 Dev/Test Mode
               </span>

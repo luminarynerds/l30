@@ -90,22 +90,22 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
     <div className="space-y-6">
       {/* Active Closure */}
       {activeClosure && (
-        <div className="bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-lg p-6">
+        <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-200 dark:border-status-danger-800 rounded-lg p-6">
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
+              <AlertCircle className="w-6 h-6 text-status-danger-600 flex-shrink-0 mt-1" />
               <div>
-                <h3 className="font-serif text-lg font-bold text-red-900 dark:text-red-200">
+                <h3 className="font-serif text-lg font-bold text-status-danger-900 dark:text-status-danger-200">
                   Active Closure Today
                 </h3>
-                <p className="text-red-700 dark:text-red-300 font-medium mt-1">
+                <p className="text-status-danger-700 dark:text-status-danger-300 font-medium mt-1">
                   {activeClosure.reason}
                 </p>
               </div>
             </div>
             <button
               onClick={() => setSelectedClosure(activeClosure)}
-              className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium flex items-center gap-2 transition"
+              className="px-3 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded font-medium flex items-center gap-2 transition"
             >
               <Eye className="w-4 h-4" />
               Manage
@@ -115,16 +115,16 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
           {/* Completion Progress */}
           <div className="mb-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-red-800 dark:text-red-300">
+              <span className="text-sm font-medium text-status-danger-800 dark:text-status-danger-300">
                 Completion
               </span>
-              <span className="text-sm font-bold text-red-900 dark:text-red-200">
+              <span className="text-sm font-bold text-status-danger-900 dark:text-status-danger-200">
                 {getCompletionPercentage(activeClosure)}%
               </span>
             </div>
-            <div className="h-2 bg-red-200 rounded-full overflow-hidden">
+            <div className="h-2 bg-status-danger-200 rounded-full overflow-hidden">
               <div
-                className="h-full bg-red-600 rounded-full transition-all"
+                className="h-full bg-status-danger-600 rounded-full transition-all"
                 style={{
                   width: `${getCompletionPercentage(activeClosure)}%`,
                 }}
@@ -138,33 +138,33 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
               {activeClosure.patrons_with_holds_notified ? (
                 <CheckCircle className="w-4 h-4 text-green-600" />
               ) : (
-                <Clock className="w-4 h-4 text-yellow-600" />
+                <Clock className="w-4 h-4 text-status-warning-600" />
               )}
-              <span className="text-red-800 dark:text-red-200">Patrons Notified</span>
+              <span className="text-status-danger-800 dark:text-status-danger-200">Patrons Notified</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               {activeClosure.staff_notified ? (
                 <CheckCircle className="w-4 h-4 text-green-600" />
               ) : (
-                <Clock className="w-4 h-4 text-yellow-600" />
+                <Clock className="w-4 h-4 text-status-warning-600" />
               )}
-              <span className="text-red-800 dark:text-red-200">Staff Notified</span>
+              <span className="text-status-danger-800 dark:text-status-danger-200">Staff Notified</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               {activeClosure.website_updated ? (
                 <CheckCircle className="w-4 h-4 text-green-600" />
               ) : (
-                <Clock className="w-4 h-4 text-yellow-600" />
+                <Clock className="w-4 h-4 text-status-warning-600" />
               )}
-              <span className="text-red-800 dark:text-red-200">Website Updated</span>
+              <span className="text-status-danger-800 dark:text-status-danger-200">Website Updated</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               {activeClosure.events_canceled ? (
                 <CheckCircle className="w-4 h-4 text-green-600" />
               ) : (
-                <Clock className="w-4 h-4 text-yellow-600" />
+                <Clock className="w-4 h-4 text-status-warning-600" />
               )}
-              <span className="text-red-800 dark:text-red-200">Events Canceled</span>
+              <span className="text-status-danger-800 dark:text-status-danger-200">Events Canceled</span>
             </div>
           </div>
         </div>

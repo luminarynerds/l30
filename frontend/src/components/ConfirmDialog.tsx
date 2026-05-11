@@ -97,9 +97,9 @@ export default function ConfirmDialog({
     switch (confirmVariant) {
       case 'danger':
         return {
-          bg: 'bg-red-600 hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-600',
-          icon: 'text-red-600',
-          iconBg: 'bg-red-100 dark:bg-red-900/30',
+          bg: 'bg-status-danger-600 hover:bg-status-danger-700 dark:bg-status-danger-700 dark:hover:bg-status-danger-600',
+          icon: 'text-status-danger-600',
+          iconBg: 'bg-status-danger-100 dark:bg-status-danger-900/30',
         }
       case 'warning':
         return {
