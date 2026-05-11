@@ -5,6 +5,7 @@
 import { lazy } from 'react'
 import { Navigate, Route } from 'react-router-dom'
 
+const DiscoverPage = lazy(() => import('../pages/DiscoverPage'))
 const CatalogPage = lazy(() => import('../pages/CatalogPage'))
 const BibframeCatalogPage = lazy(() => import('../pages/BibframeCatalogPage'))
 const CatalogItemPage = lazy(() => import('../pages/CatalogItemPage'))
@@ -20,6 +21,7 @@ const MoodResultsPage = lazy(() => import('../pages/catalog/components/MoodResul
 
 export const catalogRoutes: React.ReactElement = (
   <>
+      <Route path="discover" element={<DiscoverPage />} />
       <Route path="catalog" element={<CatalogPage />} />
       <Route path="catalog/bibframe" element={<BibframeCatalogPage />} />
       <Route path="catalog/search" element={<SemanticSearchPage />} />
