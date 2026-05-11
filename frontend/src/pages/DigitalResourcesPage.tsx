@@ -17,6 +17,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
+import DigitalActivityPanel from '@/components/DigitalActivityPanel'
 
 // Enhanced Resource interface with new fields for better user guidance
 interface Resource {
@@ -561,6 +562,9 @@ export default function DigitalResourcesPage(): React.ReactElement {
       subtitle={t('digitalResources.everyResourceOnThisPage')}
       icon={Monitor}
     >
+
+      {/* Patron digital activity summary - visible to logged-in users */}
+      <DigitalActivityPanel />
 
       {/* Use-case guide - replaces the old single-option decision helper */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
