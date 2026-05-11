@@ -191,21 +191,18 @@ export default function DonatePage(): React.ReactElement {
         </div>
       </section>
 
-
       {/* Donation Progress */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <div className="flex items-center justify-around text-center mb-4">
-          <div>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-0 sm:divide-x sm:divide-lsc-border sm:dark:divide-earth-700 mb-6">
+          <div className="text-center sm:px-8">
             <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">47</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Community Donors This Year</p>
           </div>
-          <div className="w-px h-12 bg-lsc-border dark:bg-earth-700" />
-          <div>
+          <div className="text-center sm:px-8">
             <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">$4,200</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Raised in 2026</p>
           </div>
-          <div className="w-px h-12 bg-lsc-border dark:bg-earth-700" />
-          <div>
+          <div className="text-center sm:px-8">
             <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">$10,000</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Annual Goal</p>
           </div>
