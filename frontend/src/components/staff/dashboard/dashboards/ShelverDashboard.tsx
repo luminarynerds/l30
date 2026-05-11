@@ -8,6 +8,8 @@ import { getShelverDashboard, ShelverDashboardData } from '@/api/staff-api/shelv
 import ShelverShiftInfo from '../panels/ShelverShiftInfo'
 import ShelverTaskList from '../panels/ShelverTaskList'
 import ShelverActions from '../panels/ShelverActions'
+import StaffMessages from '../panels/StaffMessages'
+import MyCourses from '../panels/MyCourses'
 
 export default function ShelverDashboard() {
   const { token, user } = useAuth()
@@ -25,6 +27,8 @@ export default function ShelverDashboard() {
       <ShelverShiftInfo firstName={firstName} shift={data?.shift ?? null} />
       {data && <ShelverTaskList tasks={data.tasks} />}
       <ShelverActions />
+      <StaffMessages />
+      <MyCourses />
     </div>
   )
 }

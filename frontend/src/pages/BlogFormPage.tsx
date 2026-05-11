@@ -72,7 +72,7 @@ export default function BlogFormPage(): React.ReactElement {
     tldr: "",
     meta_description: "",
     featured_image: "",
-    author_name: "Sam Chada, Director",
+    author_name: "Marlene W., Director",
     author_role: "Director",
     status: "draft",
     series_name: "",

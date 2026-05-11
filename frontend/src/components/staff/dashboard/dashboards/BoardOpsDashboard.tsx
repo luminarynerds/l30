@@ -6,6 +6,8 @@ import BoardAttentionItems from '../panels/BoardAttentionItems'
 import BoardQuickActions from '../panels/BoardQuickActions'
 import BoardStatusByArea from '../panels/BoardStatusByArea'
 import BoardActivity from '../panels/BoardActivity'
+import StaffMessages from '../panels/StaffMessages'
+import MyCourses from '../panels/MyCourses'
 
 export default function BoardOpsDashboard() {
   return (
@@ -14,6 +16,8 @@ export default function BoardOpsDashboard() {
       <BoardQuickActions />
       <BoardStatusByArea />
       <BoardActivity />
+      <StaffMessages />
+      <MyCourses />
     </div>
   )
 }

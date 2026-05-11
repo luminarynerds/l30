@@ -7,6 +7,8 @@ import FrontDeskStatePanel from '../panels/FrontDeskState'
 import FrontDeskQuickActions from '../panels/FrontDeskQuickActions'
 import FrontDeskSchedule from '../panels/FrontDeskSchedule'
 import FrontDeskLessCommon from '../panels/FrontDeskLessCommon'
+import StaffMessages from '../panels/StaffMessages'
+import MyCourses from '../panels/MyCourses'
 
 export default function FrontDeskDashboard() {
   return (
@@ -16,6 +18,8 @@ export default function FrontDeskDashboard() {
       <FrontDeskQuickActions />
       <FrontDeskSchedule />
       <FrontDeskLessCommon />
+      <StaffMessages />
+      <MyCourses />
     </div>
   )
 }

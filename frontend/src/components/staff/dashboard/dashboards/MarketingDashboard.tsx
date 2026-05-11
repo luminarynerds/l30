@@ -9,6 +9,8 @@ import MarketingInFlight from '../panels/MarketingInFlight'
 import MarketingMetrics from '../panels/MarketingMetrics'
 import MarketingQuickActions from '../panels/MarketingQuickActions'
 import MarketingNeedsPromo from '../panels/MarketingNeedsPromo'
+import StaffMessages from '../panels/StaffMessages'
+import MyCourses from '../panels/MyCourses'
 
 export default function MarketingDashboard() {
   const { token } = useAuth()
@@ -27,6 +29,8 @@ export default function MarketingDashboard() {
       <MarketingInFlight data={data.in_flight} />
       <MarketingMetrics data={data.last_30_days} />
       <MarketingNeedsPromo programs={data.needs_promo} />
+      <StaffMessages />
+      <MyCourses />
     </div>
   )
 }

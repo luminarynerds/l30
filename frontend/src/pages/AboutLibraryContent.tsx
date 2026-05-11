@@ -251,7 +251,10 @@ export default function AboutLibraryContent(): React.ReactElement {
               </p>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                 {t('about.directorNoteParagraph2')}
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 font-medium italic">— Sam C., Director</p>
+              </p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 font-medium italic">— Marlene W., Director</p>
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                Marlene leads the Little Schitt Creek Public Library with a focus on accessible technology and community-driven services. Before becoming director, Marlene worked in academic libraries and community tech support.
               </p>
             </div>
           </div>
