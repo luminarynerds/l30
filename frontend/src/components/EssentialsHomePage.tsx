@@ -10,8 +10,10 @@ import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { useBranding } from '@/contexts/BrandingContext'
+import api from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 
-import { Search } from 'lucide-react'
+import { Search, Clock, Calendar, CheckCircle2 } from 'lucide-react'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -42,6 +44,12 @@ export default function EssentialsHomePage() {
     refetchInterval: 60_000,
   })
 
+  const { data: pulseData } = useQuery({
+    queryKey: ['community-pulse'],
+    queryFn: () => api.get(`${API_BASE}/stats/community-pulse`).catch(() => null),
+    staleTime: 60_000,
+  })
+
   const { data: hoursData } = useQuery({
     queryKey: ['library-hours-weekly'],
     queryFn: getLibraryHours,
@@ -66,57 +74,60 @@ export default function EssentialsHomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAFAF8] dark:bg-[#111111]">
+    <main className="min-h-screen bg-earth-50 dark:bg-earth-950 transition-colors duration-500">
       {/* Search-first header area */}
-      <div className="border-b border-[#E2E2DE] dark:border-[#333330] bg-lsc-white dark:bg-[#1A1A18]">
-        <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
+      <div className="border-b border-earth-200 dark:border-earth-800 bg-lsc-white dark:bg-earth-900 shadow-soft-sm transition-colors duration-500">
+        <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
           <h1 className="sr-only">{branding.library_name}</h1>
-          {/* Status line */}
-          <div className="flex items-center gap-3 mb-8 font-mono text-sm">
+          
+          {/* Status line - The "Comforting Hum" */}
+          <div className="flex flex-wrap items-center gap-4 mb-10 font-mono text-xs tracking-widest uppercase">
             <span
-              className={`inline-flex items-center gap-2 px-2 py-0.5 text-xs font-medium tracking-wide uppercase ${
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full font-bold ${
                 isOpen
-                  ? 'text-[#2B7A5F] dark:text-[#4ADE80]'
-                  : 'text-[#A86060] dark:text-[#E07254]'
+                  ? 'bg-forest-50 text-forest-700 dark:bg-forest-900/30 dark:text-forest-400'
+                  : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
               }`}
               role="status"
               aria-live="polite"
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  isOpen ? 'bg-[#2B7A5F] dark:bg-[#4ADE80]' : 'bg-[#A86060] dark:bg-[#E07254]'
-                }`}
-                aria-hidden="true"
-              />
+              <Clock className="w-3.5 h-3.5" />
               {statusText}
             </span>
-            <span className="text-[#8A8A85]" aria-hidden="true">|</span>
-            <time className="text-[#8A8A85]" dateTime={now.toISOString()}>
-              {now.toLocaleDateString(language, { weekday: 'long', month: 'long', day: 'numeric' })}
+            
+            {pulseData?.checkouts_today > 0 && (
+              <span className="flex items-center gap-2 text-earth-500 dark:text-earth-400">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {pulseData.checkouts_today.toLocaleString()} borrowed today
+              </span>
+            )}
+
+            <time className="text-earth-400 dark:text-earth-500" dateTime={now.toISOString()}>
+              {now.toLocaleDateString(language, { weekday: 'short', month: 'short', day: 'numeric' })}
             </time>
           </div>
 
           {/* Search */}
-          <form onSubmit={handleSearch} role="search" aria-label={t('components.essentialsHome.searchTheLibraryCatalog')}>
-            <label htmlFor="home-search" className="block text-sm text-[#6B6B66] dark:text-[#A8A8A2] mb-3">
+          <form onSubmit={handleSearch} role="search" aria-label={t('components.essentialsHome.searchTheLibraryCatalog')} className="space-y-4">
+            <label htmlFor="home-search" className="block text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Search books, media, and resources
             </label>
-            <div className="flex gap-0">
+            <div className="flex gap-2">
               <input
                 id="home-search"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('components.essentialsHome.titleAuthorSubjectIsbn')}
-                className="flex-1 px-4 py-3 text-base bg-lsc-white dark:bg-[#1E1E1C] border border-[#C8C8C2] dark:border-[#444440] border-r-0 rounded-l-xl text-[#111111] dark:text-[#F5F5F0] placeholder:text-[#A8A8A2] dark:placeholder:text-[#6B6B66] focus:outline-none focus:border-[#A86060] dark:focus:border-[#D49898] focus:ring-1 focus:ring-[#A86060] dark:focus:ring-[#D49898]"
+                className="flex-1 px-5 py-4 text-lg bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange transition-all duration-300"
                 autoComplete="off"
               />
               <button
                 type="submit"
-                className="px-5 py-3 bg-[#A86060] hover:bg-[#A53D22] text-white font-medium text-sm rounded-r-xl transition-colors focus-visible:outline-2 focus-visible:outline-[#A86060] focus-visible:outline-offset-2"
+                className="px-6 py-4 bg-lsc-dark dark:bg-lsc-cream text-white dark:text-lsc-dark font-bold rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 focus:ring-2 focus:ring-lsc-orange"
                 aria-label={t('aria.essentialsHomePage.search')}
               >
-                <Search className="w-5 h-5" aria-hidden="true" />
+                <Search className="w-6 h-6" aria-hidden="true" />
               </button>
             </div>
           </form>
@@ -124,94 +135,81 @@ export default function EssentialsHomePage() {
       </div>
 
       {/* Main content: dense, useful links */}
-      <div className="max-w-3xl mx-auto px-4 py-8 sm:py-12">
-        {/* Quick actions as a simple list with borders */}
+      <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
         <nav aria-label={t('aria.essentialsHomePage.quickActions')}>
-          <div className="border border-[#E2E2DE] dark:border-[#333330] divide-y divide-[#E2E2DE] dark:divide-[#333330] rounded-xl overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-900 border border-earth-200 dark:border-earth-800 divide-y divide-earth-100 dark:divide-earth-800 rounded-3xl overflow-hidden shadow-soft-sm">
             <Link
               to="/catalog"
-              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+              className="flex items-center justify-between px-6 py-5 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors group"
             >
               <div>
-                <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Browse Full Catalog</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.booksAudiobooksDvdsGamesDigital')}</span>
+                <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream">Browse Full Catalog</span>
+                <span className="block text-sm text-earth-500 dark:text-earth-400 mt-0.5">{t('components.essentialsHome.booksAudiobooksDvdsGamesDigital')}</span>
               </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
+              <ArrowRight className="w-5 h-5 text-earth-300 dark:text-earth-700 group-hover:text-lsc-orange group-hover:translate-x-1 transition-all" aria-hidden="true" />
             </Link>
 
             <Link
               to="/account"
-              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+              className="flex items-center justify-between px-6 py-5 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors group"
             >
               <div>
-                <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">My Account</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">
+                <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream">My Account</span>
+                <span className="block text-sm text-earth-500 dark:text-earth-400 mt-0.5">
                   {isAuthenticated ? 'Checkouts, holds, fines, reading history' : 'Sign in to view your account'}
                 </span>
               </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
+              <ArrowRight className="w-5 h-5 text-earth-300 dark:text-earth-700 group-hover:text-lsc-orange group-hover:translate-x-1 transition-all" aria-hidden="true" />
             </Link>
 
             {isFeatureEnabled('events_enabled') && (
               <Link
                 to="/events"
-                className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+                className="flex items-center justify-between px-6 py-5 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors group"
               >
                 <div>
-                  <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Events &amp; Programs</span>
-                  <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.classesReadingsKidsProgramsCommunity')}</span>
+                  <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream">Events &amp; Programs</span>
+                  <span className="block text-sm text-earth-500 dark:text-earth-400 mt-0.5">{t('components.essentialsHome.classesReadingsKidsProgramsCommunity')}</span>
                 </div>
-                <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
+                <ArrowRight className="w-5 h-5 text-earth-300 dark:text-earth-700 group-hover:text-lsc-orange group-hover:translate-x-1 transition-all" aria-hidden="true" />
               </Link>
             )}
 
             {isFeatureEnabled('meeting_rooms_enabled') && (
               <Link
                 to="/rooms"
-                className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+                className="flex items-center justify-between px-6 py-5 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors group"
               >
                 <div>
-                  <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Book a Room</span>
-                  <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.studyRoomsMeetingSpacesRecording')}</span>
+                  <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream">Book a Room</span>
+                  <span className="block text-sm text-earth-500 dark:text-earth-400 mt-0.5">{t('components.essentialsHome.studyRoomsMeetingSpacesRecording')}</span>
                 </div>
-                <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
+                <ArrowRight className="w-5 h-5 text-earth-300 dark:text-earth-700 group-hover:text-lsc-orange group-hover:translate-x-1 transition-all" aria-hidden="true" />
               </Link>
-            )}
-
-            {isFeatureEnabled('collection_management_enabled') && (
-            <Link
-              to="/digital"
-              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
-            >
-              <div>
-                <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Digital Resources</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.databasesStreamingEBooksResearch')}</span>
-              </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
-            </Link>
             )}
 
             <Link
               to="/ask-librarian"
-              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+              className="flex items-center justify-between px-6 py-5 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors group"
             >
               <div>
-                <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Ask a Librarian</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.chatEmailOrCallFor')}</span>
+                <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream">Ask a Librarian</span>
+                <span className="block text-sm text-earth-500 dark:text-earth-400 mt-0.5">{t('components.essentialsHome.chatEmailOrCallFor')}</span>
               </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
+              <ArrowRight className="w-5 h-5 text-earth-300 dark:text-earth-700 group-hover:text-lsc-orange group-hover:translate-x-1 transition-all" aria-hidden="true" />
             </Link>
           </div>
         </nav>
 
         {/* Hours table */}
-        <div className="mt-10">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-[#8A8A85] dark:text-[#6B6B66] mb-3">
-            This week's hours
+        <div className="mt-16">
+          <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-earth-500 dark:text-earth-500 mb-6">
+            <Calendar className="w-4 h-4" />
+            Weekly Schedule
           </h2>
-          <div className="border border-[#E2E2DE] dark:border-[#333330] rounded-xl overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-900 border border-earth-200 dark:border-earth-800 rounded-3xl overflow-hidden shadow-soft-sm transition-colors duration-500">
             <table className="w-full text-sm" role="table">
-              <tbody>
+              <tbody className="divide-y divide-earth-50 dark:divide-earth-800">
                 {hoursData?.weekly
                   ? hoursData.weekly.map((dayHours) => {
                       const isToday = dayHours.day_of_week === today
@@ -221,23 +219,23 @@ export default function EssentialsHomePage() {
                       return (
                         <tr
                           key={dayHours.day_of_week}
-                          className={`border-b border-[#E2E2DE] dark:border-[#333330] last:border-b-0 ${
-                            isToday ? 'bg-[#FEF7F5] dark:bg-[#2A1A15]' : ''
+                          className={`transition-colors ${
+                            isToday ? 'bg-sage-50/50 dark:bg-lsc-orange/5' : ''
                           }`}
                         >
-                          <td className={`px-4 py-2 font-mono text-xs ${isToday ? 'font-semibold text-[#A86060] dark:text-[#D49898]' : 'text-[#6B6B66] dark:text-[#A8A8A2]'}`}>
+                          <td className={`px-6 py-4 font-mono text-xs ${isToday ? 'font-bold text-lsc-dark dark:text-lsc-cream' : 'text-earth-500 dark:text-earth-500'}`}>
                             {dayHours.label || DAY_NAMES[dayHours.day_of_week]}
                           </td>
-                          <td className={`px-4 py-2 text-right font-mono text-xs ${isToday ? 'font-semibold text-[#111111] dark:text-[#F5F5F0]' : 'text-[#4D4D4A] dark:text-[#C8C8C2]'}`}>
+                          <td className={`px-6 py-4 text-right font-mono text-xs ${isToday ? 'font-bold text-lsc-dark dark:text-lsc-cream underline decoration-lsc-orange/30' : 'text-earth-600 dark:text-earth-400'}`}>
                             {hoursText}
                           </td>
                         </tr>
                       )
                     })
                   : [0, 1, 2, 3, 4, 5, 6].map((day) => (
-                      <tr key={day} className="border-b border-[#E2E2DE] dark:border-[#333330] last:border-b-0">
-                        <td className="px-4 py-2 font-mono text-xs text-[#6B6B66]">{DAY_NAMES[day]}</td>
-                        <td className="px-4 py-2 text-right font-mono text-xs text-[#C8C8C2]">&mdash;</td>
+                      <tr key={day}>
+                        <td className="px-6 py-4 font-mono text-xs text-earth-400">{DAY_NAMES[day]}</td>
+                        <td className="px-6 py-4 text-right font-mono text-xs text-earth-200">&mdash;</td>
                       </tr>
                     ))
                 }
@@ -248,14 +246,14 @@ export default function EssentialsHomePage() {
 
         {/* Card signup CTA */}
         {!isAuthenticated && (
-          <div className="mt-10 border border-[#E2E2DE] dark:border-[#333330] px-4 py-4 flex items-center justify-between gap-4 flex-wrap rounded-xl">
-            <div>
-              <p className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">{t('components.essentialsHome.getALibraryCard')}</p>
-              <p className="text-sm text-[#8A8A85] dark:text-[#6B6B66]">{t('components.essentialsHome.freeForAllResidentsApply')}</p>
+          <div className="mt-16 bg-gradient-to-br from-earth-50 to-sage-50 dark:from-earth-900 dark:to-earth-950 border border-earth-200 dark:border-earth-800 px-8 py-8 flex items-center justify-between gap-6 flex-wrap rounded-3xl shadow-soft-sm">
+            <div className="max-w-md">
+              <p className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('components.essentialsHome.getALibraryCard')}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{t('components.essentialsHome.freeForAllResidentsApply')}</p>
             </div>
             <button
               onClick={() => navigate('/card-application')}
-              className="px-4 py-2 bg-[#A86060] hover:bg-[#A53D22] text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#A86060] focus-visible:outline-offset-2"
+              className="px-8 py-3 bg-lsc-orange text-white font-bold rounded-2xl transition-all duration-300 hover:scale-105 hover:bg-lsc-dark focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
             >
               Apply now
             </button>
