@@ -570,6 +570,114 @@ async def get_catalog_item_by_id(
     return response_data
 
 
+@router.get("/items/{item_id}/availability")
+@limiter.limit("60/minute")
+async def get_item_branch_availability(
+    request: Request,
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get per-branch copy availability for a catalog item."""
+    from ....models.multi_branch import Branch, BranchItemCopy, BranchStatus
+
+    item_q = select(CatalogItem.id, CatalogItem.call_number).where(CatalogItem.id == item_id)
+    item_row = (await db.execute(item_q)).first()
+    if not item_row:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    item_call_number = item_row.call_number
+    active_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
+
+    branch_query = (
+        select(
+            Branch.id.label("branch_id"),
+            Branch.name.label("branch_name"),
+            func.count(ItemCopy.id).label("total_copies"),
+            func.count(ItemCopy.id).filter(
+                ItemCopy.condition.notin_(["withdrawn", "damaged"]),
+                Checkout.id.is_(None),
+            ).label("available"),
+        )
+        .select_from(ItemCopy)
+        .join(BranchItemCopy, BranchItemCopy.item_copy_id == ItemCopy.id)
+        .join(Branch, Branch.id == BranchItemCopy.current_branch_id)
+        .outerjoin(
+            Checkout,
+            (Checkout.item_copy_id == ItemCopy.id)
+            & (Checkout.status.in_(active_statuses)),
+        )
+        .where(
+            ItemCopy.catalog_item_id == item_id,
+            Branch.status == BranchStatus.ACTIVE,
+        )
+        .group_by(Branch.id, Branch.name)
+        .order_by(Branch.name)
+    )
+
+    rows = (await db.execute(branch_query)).all()
+
+    if rows:
+        return [
+            {
+                "branch_id": r.branch_id,
+                "branch_name": r.branch_name,
+                "total_copies": r.total_copies,
+                "available": r.available,
+                "call_number": item_call_number,
+            }
+            for r in rows
+        ]
+
+    sep = " - "
+    loc_query = (
+        select(
+            func.split_part(ItemCopy.location, sep, 1).label("branch_name"),
+            func.count(ItemCopy.id).label("total_copies"),
+            func.count(ItemCopy.id).filter(
+                ItemCopy.condition.notin_(["withdrawn", "damaged"]),
+                Checkout.id.is_(None),
+            ).label("available"),
+        )
+        .select_from(ItemCopy)
+        .outerjoin(
+            Checkout,
+            (Checkout.item_copy_id == ItemCopy.id)
+            & (Checkout.status.in_(active_statuses)),
+        )
+        .where(
+            ItemCopy.catalog_item_id == item_id,
+            ItemCopy.location.isnot(None),
+            ItemCopy.location != "",
+        )
+        .group_by(func.split_part(ItemCopy.location, sep, 1))
+        .order_by(func.split_part(ItemCopy.location, sep, 1))
+    )
+
+    loc_rows = (await db.execute(loc_query)).all()
+
+    branch_lookup: dict[str, int] = {}
+    if loc_rows:
+        branch_names = [r.branch_name for r in loc_rows]
+        branches_q = select(Branch.id, Branch.name).where(
+            Branch.name.in_(branch_names),
+            Branch.status == BranchStatus.ACTIVE,
+        )
+        for b in (await db.execute(branches_q)).all():
+            branch_lookup[b.name] = b.id
+
+    return [
+        {
+            "branch_id": branch_lookup.get(r.branch_name),
+            "branch_name": r.branch_name,
+            "total_copies": r.total_copies,
+            "available": r.available,
+            "call_number": item_call_number,
+        }
+        for r in loc_rows
+    ]
+
+
+
 @router.get("/items/{item_id}/state-history")
 @limiter.limit("60/minute")
 async def get_item_state_history(

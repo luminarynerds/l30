@@ -30,6 +30,7 @@ import { ItemActions } from './components/ItemActions'
 import { ItemReviews } from './components/ItemReviews'
 import { PlaceHoldModal } from './components/PlaceHoldModal'
 import { WayfindingModal } from './components/WayfindingModal'
+import { BranchAvailability } from './components/BranchAvailability'
 import { t } from '@/i18n'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { searchCatalog } from '@/api'
@@ -535,6 +536,12 @@ export default function CatalogItemPage(): React.ReactElement {
           />
         </div>
 
+
+        {/* Branch availability */}
+        <div className="border-t border-lsc-border dark:border-earth-700" />
+        <div className="p-6 md:p-8">
+          <BranchAvailability itemId={item.id} />
+        </div>
         {/* Reading Status + Rating */}
         {user && token && item && (
           <>
