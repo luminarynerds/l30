@@ -31,8 +31,13 @@ export default function BlogCard({ post }: BlogCardProps): React.ReactElement {
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Newspaper className="w-8 h-8 text-earth-400 dark:text-earth-500" aria-hidden="true" />
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100 dark:from-earth-700 dark:via-earth-700 dark:to-earth-800">
+              <Newspaper className="w-10 h-10 text-lsc-orange/40 dark:text-lsc-orange/30" aria-hidden="true" />
+              {post.tags?.[0] && (
+                <span className="text-xs font-medium text-lsc-dark/40 dark:text-lsc-cream/30 uppercase tracking-wider">
+                  {post.tags[0].name}
+                </span>
+              )}
             </div>
           )}
         </div>
