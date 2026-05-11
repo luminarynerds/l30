@@ -39,6 +39,7 @@ interface Resource {
   offlineAccess?: boolean // Can access offline
   downloadLimits?: string // e.g., "5 per week"
   noSignupRequired?: boolean // True when no account/library card needed
+  category?: 'books' | 'music' | 'research' | 'languages' | 'news'
   tryItUrl?: string // URL for inline preview (no-signup resources only)
   inLibraryOnly?: boolean // Resource only available on library computers
   // Transparency fields
@@ -65,6 +66,60 @@ interface ServiceStatusEntry {
 }
 
 // useCaseGuide and faqs moved inside DigitalResourcesPage component for i18n
+
+
+type QuizInterest = 'books' | 'music' | 'research' | 'languages' | 'news'
+type QuizComfort = 'beginner' | 'comfortable' | 'advanced'
+type QuizOffline = 'yes' | 'no' | 'any'
+interface QuizAnswers { interest: QuizInterest; comfort: QuizComfort; offline: QuizOffline }
+
+const QUIZ_STORAGE_KEY = 'l30-digital-recs-quiz'
+function loadQuizAnswers(): QuizAnswers | null {
+  try { const raw = localStorage.getItem(QUIZ_STORAGE_KEY); if (!raw) return null; const p = JSON.parse(raw); if (p.interest && p.comfort && p.offline) return p as QuizAnswers; return null } catch { return null }
+}
+function saveQuizAnswers(a: QuizAnswers): void { localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(a)) }
+function clearQuizAnswers(): void { localStorage.removeItem(QUIZ_STORAGE_KEY) }
+
+function scoreResource(resource: Resource, answers: QuizAnswers): number {
+  let score = 0
+  if (resource.category === answers.interest) score += 10
+  const m: Record<QuizComfort, Resource['difficulty'][]> = { beginner: ['easy'], comfortable: ['easy', 'medium'], advanced: ['easy', 'medium', 'advanced'] }
+  if (resource.difficulty && m[answers.comfort].includes(resource.difficulty)) { score += 3; if (answers.comfort === 'beginner' && resource.difficulty === 'easy') score += 2 }
+  if (answers.offline === 'yes' && resource.offlineAccess) score += 4
+  return score
+}
+
+function getRecommendations(all: Resource[], a: QuizAnswers): Resource[] {
+  return all.map(r => ({ resource: r, score: scoreResource(r, a) })).sort((a, b) => b.score - a.score).filter(s => s.score > 0).slice(0, 3).map(s => s.resource)
+}
+
+function RecommendationQuiz({ onComplete }: { onComplete: (answers: QuizAnswers) => void }): React.ReactElement {
+  const [step, setStep] = useState(0)
+  const [interest, setInterest] = useState<QuizInterest | null>(null)
+  const [comfort, setComfort] = useState<QuizComfort | null>(null)
+  const optionBtn = 'w-full text-left p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-sm text-lsc-dark dark:text-lsc-cream'
+  return (<div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
+    <div className="flex items-center gap-2 mb-1"><HelpCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" /><h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Not sure where to start?</h2></div>
+    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Answer 3 quick questions and we&apos;ll highlight the best services for you.</p>
+    <div className="flex items-center gap-1.5 mb-4">{[0, 1, 2].map(i => (<div key={i} className={clsx('w-2 h-2 rounded-full transition-colors', i <= step ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700')} />))}<span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{step + 1} of 3</span></div>
+    {step === 0 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">What are you most interested in?</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{[{v:'books' as QuizInterest,l:'Books & Reading',I:BookOpen},{v:'music',l:'Music',I:Music},{v:'research',l:'Research & Reviews',I:ScrollText},{v:'languages',l:'Languages',I:Languages},{v:'news',l:'News & Magazines',I:Newspaper}].map(opt => (<button key={opt.v} type="button" onClick={() => {setInterest(opt.v as QuizInterest);setStep(1)}} className={optionBtn}><span className="flex items-center gap-2"><opt.I className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />{opt.l}</span></button>))}</div></div>)}
+    {step === 1 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">How comfortable are you with technology?</p><div className="grid grid-cols-1 gap-2">{[{v:'beginner' as QuizComfort,l:'Beginner',d:'I need simple tools'},{v:'comfortable',l:'Comfortable',d:'I use apps regularly'},{v:'advanced',l:'Advanced',d:'I can figure most things out'}].map(opt => (<button key={opt.v} type="button" onClick={() => {setComfort(opt.v as QuizComfort);setStep(2)}} className={optionBtn}><span className="font-medium">{opt.l}</span><span className="text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{opt.d}</span></button>))}</div></div>)}
+    {step === 2 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Do you need offline access?</p><div className="grid grid-cols-1 gap-2">{[{v:'yes' as QuizOffline,l:'Yes, I need offline access'},{v:'no',l:'No, online is fine'},{v:'any',l:"Doesn't matter"}].map(opt => (<button key={opt.v} type="button" onClick={() => {if(interest&&comfort){const a:QuizAnswers={interest,comfort,offline:opt.v as QuizOffline};saveQuizAnswers(a);onComplete(a)}}} className={optionBtn}>{opt.l}</button>))}</div></div>)}
+  </div>)
+}
+
+type MobileTab = 'overview' | 'features' | 'getting-started'
+function useIsMobile(): boolean {
+  const [isMobile, setIsMobile] = useState(false)
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 639px)')
+    setIsMobile(mql.matches)
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    mql.addEventListener('change', handler)
+    return () => mql.removeEventListener('change', handler)
+  }, [])
+  return isMobile
+}
 
 // localStorage-backed favorites for digital resources
 function useFavorites(): {
@@ -138,6 +193,8 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
 }): React.ReactElement {
   const { t } = useTranslation()
   const resourceId = sanitizeId(resource.name)
+  const isMobile = useIsMobile()
+  const [activeTab, setActiveTab] = useState<MobileTab>('overview')
   const [showPreview, setShowPreview] = useState(false)
   const [iframeLoaded, setIframeLoaded] = useState(false)
 
@@ -491,7 +548,13 @@ export default function DigitalResourcesPage(): React.ReactElement {
   usePageTitle('Digital Resources', `Access free digital resources including ebooks, databases, and online learning tools at ${branding.library_short_name}.`)
   const { t } = useTranslation()
   const { favorites, toggle: toggleFavorite } = useFavorites()
+  const [quizAnswers, setQuizAnswers] = useState<QuizAnswers | null>(null)
+  const [showQuiz, setShowQuiz] = useState(false)
+  useEffect(() => { const saved = loadQuizAnswers(); if (saved) setQuizAnswers(saved); else setShowQuiz(true) }, [])
+  const handleQuizComplete = useCallback((answers: QuizAnswers) => { setQuizAnswers(answers); setShowQuiz(false) }, [])
+  const handleRetakeQuiz = useCallback(() => { clearQuizAnswers(); setQuizAnswers(null); setShowQuiz(true) }, [])
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
+  const [activeFilter, setActiveFilter] = useState<string>('all')
   const [faqSearch, setFaqSearch] = useState('')
   const useCaseGuide = useMemo(() => [
     { need: t('digitalResources.useCaseGuide.sharedEbookLending'), service: 'MetisLibrary', note: t('digitalResources.useCaseGuide.multiLibraryIndieCatalog') },
@@ -562,6 +625,13 @@ export default function DigitalResourcesPage(): React.ReactElement {
       linkHref: '/about/digital-transition',
       group: t('digitalResources.faqGroupAboutServices'),
     },
+    {
+      question: 'Where did Libby and OverDrive go?',
+      answer: t('digitalResources.oldPlatformExplanation'),
+      linkText: t('digitalResources.readFullTransitionPlan'),
+      linkHref: 'about/digital-transition',
+      group: t('digitalResources.faqGroupAboutServices'),
+    },
   ], [t])
 
   const filteredFaqs = useMemo(() => {
@@ -576,6 +646,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
   const startHereResources: Resource[] = useMemo(() => [
     {
       name: 'MetisLibrary',
+      category: 'books',
       description: t('digitalResources.metisLibrary.description'),
       icon: Library,
       link: '/indie/discover',
@@ -607,6 +678,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
     },
     {
       name: 'Palace Project',
+      category: 'books',
       description: t('digitalResources.palaceProject.description'),
       icon: Headphones,
       badge: 'App',
@@ -637,6 +709,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
     },
     {
       name: 'Project Gutenberg',
+      category: 'books',
       description: t('digitalResources.projectGutenberg.description'),
       icon: BookOpen,
       details: t('digitalResources.projectGutenberg.details'),
@@ -670,6 +743,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
   const otherResources: Resource[] = useMemo(() => [
     {
       name: 'Freegal Music',
+      category: 'music',
       description: t('digitalResources.streamAndDownloadMillionsOf'),
       icon: Music,
       details: t('digitalResources.freegalMusic.details'),
@@ -689,6 +763,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
     },
     {
       name: 'PressReader',
+      category: 'news',
       description: t('digitalResources.pressReader.description'),
       icon: Newspaper,
       details: t('digitalResources.pressReader.details'),
@@ -707,6 +782,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
     },
     {
       name: 'Consumer Reports',
+      category: 'research',
       description: t('digitalResources.unbiasedProductReviewsAndRatings'),
       icon: ClipboardCheck,
       details: t('digitalResources.consumerReports.details'),
@@ -725,6 +801,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
     },
     {
       name: 'Mango Languages',
+      category: 'languages',
       description: t('digitalResources.learnLanguagesWithConversationBased'),
       icon: Languages,
       details: t('digitalResources.mangoLanguages.details'),
@@ -743,6 +820,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
     },
     {
       name: 'Ancestry Library Edition',
+      category: 'research',
       description: t('digitalResources.billionsOfGenealogyRecordsFor'),
       icon: ScrollText,
       badge: t('digitalResources.ancestryLibrary.badge'),
@@ -769,6 +847,12 @@ export default function DigitalResourcesPage(): React.ReactElement {
       },
     },
   ], [t])
+
+  const filteredStartHere = useMemo(() => activeFilter === 'all' ? startHereResources : startHereResources.filter(r => r.category === activeFilter), [startHereResources, activeFilter])
+  const filteredOther = useMemo(() => activeFilter === 'all' ? otherResources : otherResources.filter(r => r.category === activeFilter), [otherResources, activeFilter])
+
+  const allResources = useMemo(() => [...startHereResources, ...otherResources], [startHereResources, otherResources])
+  const recommendations = useMemo(() => quizAnswers ? getRecommendations(allResources, quizAnswers) : [], [allResources, quizAnswers])
 
   const toggleItem = (name: string): void => {
     setExpandedItems(prev => {
@@ -811,33 +895,36 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Patron digital activity summary - visible to logged-in users */}
       <DigitalActivityPanel />
 
-      {/* Use-case guide - replaces the old single-option decision helper */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
-        <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 text-center">
-          {t('digitalResources.useCaseGuide.heading')}
-        </h2>
-        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {useCaseGuide.map(item => (
-            <div key={item.need} className="flex items-baseline gap-2 p-2 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20">
-              <dt className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
-                {item.need}
-              </dt>
-              <span className="border-b border-dotted border-lsc-dark/30 dark:border-lsc-cream/30 flex-1 min-w-4" aria-hidden="true" />
-              <dd className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">
-                <button
-                  type="button"
-                  onClick={() => openAndScrollTo(item.service)}
-                  className="hover:text-lsc-rose dark:hover:text-lsc-rose-light underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
-                >
-                  {item.service}
-                </button>
-              </dd>
+      {showQuiz && !quizAnswers && <RecommendationQuiz onComplete={handleQuizComplete} />}
+      {quizAnswers && recommendations.length > 0 && (
+        <section aria-labelledby="recs-heading">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h2 id="recs-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Recommended for You</h2>
             </div>
-          ))}
-        </dl>
-        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center mt-4">
-          {t('digitalResources.useCaseGuide.noSingleVendorNote')}
-        </p>
+            <button type="button" onClick={handleRetakeQuiz} className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors">
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />Retake quiz
+            </button>
+          </div>
+          <div className="space-y-3">{recommendations.map(resource => (<ResourceCard key={resource.name} resource={resource} expanded={expandedItems.has(resource.name)} onToggle={() => toggleItem(resource.name)} serviceStatus={serviceStatuses.get(resource.name)} isFavorite={favorites.has(resource.name)} onToggleFavorite={() => toggleFavorite(resource.name)} />))}</div>
+        </section>
+      )}
+
+      {/* Filter bar */}
+      <div className="flex flex-wrap gap-2 justify-center">
+        {[
+          { key: 'all', label: 'All' },
+          { key: 'books', label: 'Books & Reading' },
+          { key: 'music', label: 'Music' },
+          { key: 'research', label: 'Research' },
+          { key: 'languages', label: 'Languages' },
+          { key: 'news', label: 'News & Magazines' },
+        ].map(f => (
+          <button key={f.key} type="button" onClick={() => setActiveFilter(f.key)} className={clsx('px-4 py-2 rounded-full text-sm font-medium transition-colors', activeFilter === f.key ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10')}>
+            {f.label}
+          </button>
+        ))}
       </div>
 
       {/* Start Here */}
@@ -852,7 +939,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
           {t('digitalResources.theEssentialsDesc')}
         </p>
         <div className="space-y-3">
-          {sortByFavorites(startHereResources, favorites).map(resource => (
+          {sortByFavorites(filteredStartHere, favorites).map(resource => (
             <ResourceCard
               key={resource.name}
               resource={resource}
@@ -878,7 +965,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
           {t('digitalResources.goDeeperGrant')}
         </p>
         <div className="space-y-3">
-          {sortByFavorites(otherResources, favorites).map(resource => (
+          {sortByFavorites(filteredOther, favorites).map(resource => (
             <ResourceCard
               key={resource.name}
               resource={resource}
@@ -892,21 +979,19 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Reassurance for overwhelmed users */}
-      <div className="text-center py-4">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
-          {t('digitalResources.reassurance')}
-        </p>
-      </div>
-
-      {/* Transparency note - streamlined */}
-      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 flex gap-3">
-        <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">
-            <strong>{t('digitalResources.aboutOurNumbers')}</strong> {t('digitalResources.aboutOurNumbersText')}
-          </p>
-        </div>
+      {/* About These Resources - collapsed */}
+      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl">
+        <button onClick={() => setExpandedItems(prev => { const next = new Set(prev); if (next.has('__about__')) next.delete('__about__'); else next.add('__about__'); return next })} className="w-full p-4 flex items-center gap-3 text-left" aria-expanded={expandedItems.has('__about__')}>
+          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+          <span className="flex-1 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">About These Resources</span>
+          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{expandedItems.has('__about__') ? <ChevronUp className="w-5 h-5" aria-hidden="true" /> : <ChevronDown className="w-5 h-5" aria-hidden="true" />}</span>
+        </button>
+        {expandedItems.has('__about__') && (
+          <div className="px-4 pb-4 space-y-3 border-t border-lsc-border dark:border-earth-700 pt-3">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">{t('digitalResources.reassurance')}</p>
+            <p className="text-sm text-lsc-dark dark:text-lsc-cream/90"><strong>{t('digitalResources.aboutOurNumbers')}</strong> {t('digitalResources.aboutOurNumbersText')}</p>
+          </div>
+        )}
       </div>
 
       {/* Open Content Philosophy */}
@@ -932,32 +1017,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* Migration notice for patrons looking for old services */}
-      <div className="bg-lsc-cream dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
-        <div className="flex gap-4">
-          <AlertCircle aria-hidden="true" className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" />
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                {t('digitalResources.lookingForOldPlatforms')}
-              </h2>
-              <span className="text-xs font-medium text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 px-2 py-0.5 rounded-full">
-                {t('digitalResources.transitionCompleted')}
-              </span>
-            </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              {t('digitalResources.oldPlatformExplanation')}
-            </p>
 
-            <p className="text-sm mt-2">
-              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 italic mr-2">{t('digitalResources.completedMarch2026')}</span>
-              <Link to="/about/digital-transition" className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline">
-                {t('digitalResources.readFullTransitionPlan')} &rarr;
-              </Link>
-            </p>
-          </div>
-        </div>
-      </div>
 
       {/* Honest Answers */}
       <section aria-labelledby="faq-heading">
