@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useTranslation} from '@/i18n'
+import YouthSubNav from '@/pages/youth/YouthSubNav'
 
 interface Submission {
   id: string
@@ -175,6 +176,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <YouthSubNav />
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
