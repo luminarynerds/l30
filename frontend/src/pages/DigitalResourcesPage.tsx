@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 import {
   Monitor, Newspaper, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
-  Sparkles, Clock, Zap, ExternalLink, Shield,
+  Sparkles, Clock, Zap, ExternalLink, Shield, Search,
   ClipboardCheck,
   ArrowRight, Library, BookOpen, Headphones,
 } from 'lucide-react'
@@ -275,6 +275,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
   usePageTitle('Digital Resources', `Access free digital resources including ebooks, databases, and online learning tools at ${branding.library_short_name}.`)
   const { t } = useTranslation()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
+  const [faqSearch, setFaqSearch] = useState('')
   const useCaseGuide = useMemo(() => [
     { need: t('digitalResources.useCaseGuide.sharedEbookLending'), service: 'MetisLibrary', note: t('digitalResources.useCaseGuide.multiLibraryIndieCatalog') },
     { need: t('digitalResources.useCaseGuide.musicToKeep'), service: 'Freegal Music', note: t('digitalResources.useCaseGuide.fiveDownloadsWeekYoursForever') },
@@ -283,52 +284,77 @@ export default function DigitalResourcesPage(): React.ReactElement {
     { need: t('digitalResources.useCaseGuide.productReviews'), service: 'Consumer Reports', note: t('digitalResources.useCaseGuide.unbiasedTesting') },
   ], [t])
 
+  const faqGroupOrder = [
+    t('digitalResources.faqGroupGettingStarted'),
+    t('digitalResources.faqGroupPrivacyData'),
+    t('digitalResources.faqGroupAboutServices'),
+  ]
+
   const faqs = useMemo(() => [
     {
       question: t('digitalResources.faq.q1'),
       answer: t('digitalResources.faq.a1'),
-    },
-    {
-      question: t('digitalResources.faq.q2'),
-      answer: t('digitalResources.faq.a2'),
+      group: t('digitalResources.faqGroupGettingStarted'),
     },
     {
       question: t('digitalResources.faq.q3'),
       answer: t('digitalResources.faq.a3'),
+      group: t('digitalResources.faqGroupGettingStarted'),
     },
     {
-      question: t('digitalResources.faq.q4'),
-      answer: t('digitalResources.faq.a4'),
+      question: t('digitalResources.faq.q10'),
+      answer: t('digitalResources.faq.a10'),
+      group: t('digitalResources.faqGroupGettingStarted'),
+    },
+    {
+      question: t('digitalResources.faq.q8'),
+      answer: t('digitalResources.faq.a8'),
+      group: t('digitalResources.faqGroupGettingStarted'),
     },
     {
       question: t('digitalResources.faq.q5'),
       answer: t('digitalResources.faq.a5'),
       linkText: t('digitalResources.faq.a5LinkText'),
       linkHref: '/about/ai-policy',
+      group: t('digitalResources.faqGroupPrivacyData'),
     },
     {
       question: t('digitalResources.faq.q6'),
       answer: t('digitalResources.faq.a6'),
+      group: t('digitalResources.faqGroupPrivacyData'),
+    },
+    {
+      question: t('digitalResources.faq.q2'),
+      answer: t('digitalResources.faq.a2'),
+      group: t('digitalResources.faqGroupAboutServices'),
+    },
+    {
+      question: t('digitalResources.faq.q4'),
+      answer: t('digitalResources.faq.a4'),
+      group: t('digitalResources.faqGroupAboutServices'),
     },
     {
       question: t('digitalResources.faq.q7'),
       answer: t('digitalResources.faq.a7'),
-    },
-    {
-      question: t('digitalResources.faq.q8'),
-      answer: t('digitalResources.faq.a8'),
+      group: t('digitalResources.faqGroupAboutServices'),
     },
     {
       question: t('digitalResources.faq.q9'),
       answer: t('digitalResources.faq.a9'),
       linkText: t('digitalResources.faq.a9LinkText'),
       linkHref: '/about/digital-transition',
-    },
-    {
-      question: t('digitalResources.faq.q10'),
-      answer: t('digitalResources.faq.a10'),
+      group: t('digitalResources.faqGroupAboutServices'),
     },
   ], [t])
+
+  const filteredFaqs = useMemo(() => {
+    if (!faqSearch.trim()) return faqs
+    const query = faqSearch.toLowerCase()
+    return faqs.filter(faq =>
+      faq.question.toLowerCase().includes(query) ||
+      faq.answer.toLowerCase().includes(query)
+    )
+  }, [faqs, faqSearch])
 
   const startHereResources: Resource[] = useMemo(() => [
     {
@@ -705,36 +731,72 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Honest Answers */}
-      <section aria-labelledby="faq-heading" className="text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 id="faq-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            {t('digitalResources.faqHeading')}
-          </h2>
+      <section aria-labelledby="faq-heading">
+        <div className="text-center mb-6">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <h2 id="faq-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              {t('digitalResources.faqHeading')}
+            </h2>
+          </div>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            {t('digitalResources.faqSubheading')}
+          </p>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-          {t('digitalResources.faqSubheading')}
-        </p>
-        <div className="grid md:grid-cols-2 gap-4">
-          {faqs.map(faq => (
-            <div key={faq.question} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 text-left">
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                {faq.question}
-              </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                {faq.answer}
-                {'linkHref' in faq && faq.linkHref && (
-                  <>
-                    {' '}
-                    <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium" aria-label={'linkText' in faq && faq.linkText ? undefined : `Learn more about ${faq.question}`}>
-                      {'linkText' in faq && faq.linkText ? faq.linkText : t('digitalResources.learnMore')} &rarr;
-                    </Link>
-                  </>
-                )}
-              </p>
-            </div>
-          ))}
+
+        {/* FAQ search */}
+        <div className="relative max-w-md mx-auto mb-8">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+          <input
+            type="text"
+            value={faqSearch}
+            onChange={e => setFaqSearch(e.target.value)}
+            placeholder={t('digitalResources.faqSearchPlaceholder')}
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          />
         </div>
+
+        {filteredFaqs.length === 0 ? (
+          <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+            {t('digitalResources.faqNoResults')}
+          </p>
+        ) : (
+          <div className="space-y-8">
+            {faqGroupOrder
+              .filter(group => filteredFaqs.some(faq => faq.group === group))
+              .map(group => (
+              <div key={group}>
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  {group}
+                </h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {filteredFaqs.filter(faq => faq.group === group).map(faq => (
+                    <div
+                      key={faq.question}
+                      id={`faq-${sanitizeId(faq.question)}`}
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 text-left"
+                    >
+                      <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                        {faq.question}
+                      </h4>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        {faq.answer}
+                        {'linkHref' in faq && faq.linkHref && (
+                          <>
+                            {' '}
+                            <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium" aria-label={'linkText' in faq && faq.linkText ? undefined : `Learn more about ${faq.question}`}>
+                              {'linkText' in faq && faq.linkText ? faq.linkText : t('digitalResources.learnMore')} &rarr;
+                            </Link>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Need help? */}
