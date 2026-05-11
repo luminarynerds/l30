@@ -6,7 +6,7 @@ import { useEffect, useState, useRef, useMemo, useCallback } from "react"
 import { useParams, Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import {
-  ArrowLeft, ArrowUp, Calendar, Clock, User, ChevronLeft, ChevronRight,
+  ArrowLeft, ArrowUp, Calendar, Clock, User, ChevronLeft, ChevronRight, BookOpen,
   Link2, Share2, Mail,
 } from "lucide-react"
 import DOMPurify from "dompurify"
@@ -234,14 +234,47 @@ export default function BlogDetailPage(): React.ReactElement {
             </div>
           )}
 
-          {/* Series indicator */}
-          {post.series_name && (
-            <div className="px-4 py-3 bg-lsc-cream dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 text-sm">
-              Part of the series: <strong>{post.series_name}</strong>
-              {post.series_order != null && ` (Part ${post.series_order})`}
-            </div>
-          )}
+
         </header>
+
+        {/* Series chapter navigation */}
+        {post.series_name && seriesPosts && seriesPosts.length > 1 && (
+          <div className="mb-8 bg-lsc-cream/30 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+            {/* Catalog card header */}
+            <div className="px-5 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/30">
+              <span className="font-serif text-sm font-semibold text-lsc-dark dark:text-lsc-cream tracking-wide uppercase">
+                Series: {post.series_name}
+              </span>
+            </div>
+            {/* Chapter list */}
+            <nav aria-label="Series navigation">
+              <ol className="divide-y divide-lsc-border/50 dark:divide-earth-700/50">
+                {seriesPosts.map((sp, idx) => {
+                  const isCurrent = sp.slug === post.slug
+                  return (
+                    <li key={sp.slug}>
+                      {isCurrent ? (
+                        <div className="flex items-center gap-3 px-5 py-3 bg-lsc-rose/5 dark:bg-lsc-rose/10 border-l-3 border-lsc-rose">
+                          <span className="text-xs font-mono text-lsc-dark/40 dark:text-lsc-cream/40 w-6">{idx + 1}.</span>
+                          <span className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{sp.title}</span>
+                          <span className="ml-auto text-xs bg-lsc-rose/10 text-lsc-rose px-2 py-0.5 rounded-full">Reading</span>
+                        </div>
+                      ) : (
+                        <Link
+                          to={`/blog/${sp.slug}`}
+                          className="flex items-center gap-3 px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-800 transition-colors text-sm no-underline"
+                        >
+                          <span className="text-xs font-mono text-lsc-dark/40 dark:text-lsc-cream/40 w-6">{idx + 1}.</span>
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">{sp.title}</span>
+                        </Link>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </nav>
+          </div>
+        )}
 
         {/* Share buttons */}
         <div className="flex flex-wrap items-center gap-2" data-print-hide>
