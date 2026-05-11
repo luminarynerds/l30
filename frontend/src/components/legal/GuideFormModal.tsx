@@ -23,7 +23,7 @@ export function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormMod
     topic_id: '',
     summary: '',
     content: '',
-    reading_level: 'plain',
+    reading_level: 'middle_school',
     is_published: false,
     is_featured: false,
   })
@@ -85,9 +85,10 @@ export function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormMod
                 onChange={e => setForm(f => ({ ...f, reading_level: e.target.value }))}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
               >
-                <option value="plain">Plain Language</option>
-                <option value="standard">Standard</option>
-                <option value="advanced">Advanced</option>
+                <option value="elementary">Elementary (grades 3-5)</option>
+                <option value="middle_school">Middle school (grades 6-8)</option>
+                <option value="high_school">High school (grades 9-12)</option>
+                <option value="college">College level</option>
               </select>
             </div>
           </div>
