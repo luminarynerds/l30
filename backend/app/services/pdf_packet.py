@@ -76,7 +76,7 @@ def generate_packet_cover_pdf(
     # Forms table
     elements.append(Paragraph("Included Forms", heading_style))
 
-    table_data = [["#", "Form", "Description"]]
+    table_data: list[list] = [["#", "Form", "Description"]]]
     online_only = []
     row_num = 0
 
