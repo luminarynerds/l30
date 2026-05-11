@@ -36,10 +36,12 @@ interface ItemReviewsProps {
 export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const { preferences, showSettings, setShowSettings, similarItems, isLoading, handlePreferenceChange } = useItemReviews(item)
+  const { preferences, showSettings, setShowSettings, similarItems, availableCount, isLoading, handlePreferenceChange } = useItemReviews(item)
   const [showCuration, setShowCuration] = useState(false)
 
   const isStaff = user && STAFF_ROLES.includes(user.role)
+  const allCheckedOut = similarItems.length > 0 && availableCount === 0
+  const someAvailable = availableCount > 0
 
   const similarItemStrategies: Array<{ value: SimilarItemsPreferences["strategy"]; label: string; desc: string }> = [
     { value: "mixed", label: t("catalog.similarItems.strategyMixed"), desc: t("catalog.similarItems.strategyMixedDesc") },
@@ -168,11 +170,22 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
     )
   }
 
+  const helperText = allCheckedOut
+    ? t("catalog.similarItems.allCheckedOut")
+    : someAvailable
+      ? t("catalog.similarItems.availableHighlighted")
+      : t("catalog.similarItems.foundSimilar", { count: similarItems.length })
+
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-          {t("catalog.similarItems.foundSimilar", { count: similarItems.length })}
+        <p className={clsx(
+          "text-sm",
+          allCheckedOut
+            ? "text-amber-700 dark:text-amber-300"
+            : "text-lsc-dark/80 dark:text-lsc-cream/80"
+        )}>
+          {helperText}
         </p>
         <div className="flex items-center gap-2">
           {isStaff && (
@@ -207,7 +220,12 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           <Link
             key={recItem.id}
             to={`/catalog/${recItem.id}`}
-            className="block p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange relative"
+            className={clsx(
+              "block p-4 rounded-xl transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange relative border-l-4",
+              recItem.available
+                ? "bg-lsc-cream dark:bg-lsc-dark border-l-green-500 dark:border-l-green-400 hover:shadow-md"
+                : "bg-lsc-cream/60 dark:bg-lsc-dark/60 border-l-transparent opacity-75 hover:opacity-100 hover:shadow-md"
+            )}
           >
             {recItem.is_pinned && (
               <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">
@@ -216,7 +234,12 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
               </span>
             )}
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 bg-lsc-white dark:bg-earth-800 rounded flex items-center justify-center flex-shrink-0">
+              <div className={clsx(
+                "w-10 h-10 rounded flex items-center justify-center flex-shrink-0",
+                recItem.available
+                  ? "bg-lsc-white dark:bg-earth-800"
+                  : "bg-lsc-white/60 dark:bg-earth-800/60"
+              )}>
                 {recItem.cover_image ? (
                   <img src={recItem.cover_image} alt="" className="w-10 h-10 rounded object-cover" />
                 ) : (

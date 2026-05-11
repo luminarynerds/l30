@@ -1010,7 +1010,13 @@ from .book_drop import (
 )
 from .catalog_state_event import CatalogStateEvent
 
+from .availability_watch import AvailabilityWatch
+from .shelf_note import ShelfNote, ShelfNoteCategory
+
 __all__ = [
+    'AvailabilityWatch',
+    'ShelfNote',
+    'ShelfNoteCategory',
     # Base
     'Base',
     # User and Auth
