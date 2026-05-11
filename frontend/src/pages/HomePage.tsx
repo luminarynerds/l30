@@ -176,11 +176,9 @@ export default function HomePage(): React.ReactElement {
                 </div>
               )}
               {/* Secondary Posts - Stacked */}
-              <div className="md:col-span-4 space-y-8">
+              <div className="md:col-span-4 flex flex-col gap-4 justify-center">
                 {blogPostsData?.items?.slice(1, 3).map(post => (
-                  <div key={post.id} className="h-full hover:scale-[1.02] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
-                    <BlogCard post={post} />
-                  </div>
+                  <BlogCard key={post.id} post={post} variant="compact" />
                 ))}
               </div>
             </div>
