@@ -14,35 +14,29 @@
  * @module defaults.config
  */
 
-import type { AccessibilitySettings } from '../types/accessibility.types';
+import type { AccessibilitySettings, AccessibilityProfile } from '../types/accessibility.types';
 
 /**
  * Culture-aware accessibility defaults
  *
- * Different cultures and regions may have different accessibility preferences.
- * These defaults are tailored based on research and cultural considerations.
+ * Returns empty defaults for all locales. Culture-specific suggestions
+ * (e.g. CJK readability) are offered via CultureSuggestionBanner instead
+ * of being applied silently.
  */
 function getCultureAwareDefaults(locale: string = 'en'): Partial<AccessibilitySettings> {
+  // Culture-specific defaults are now offered via prompt, not applied silently
   const cultureDefaults: Record<string, Partial<AccessibilitySettings>> = {
-    // East Asian cultures often prefer higher contrast for better readability
-    'zh': { highContrast: true, fontSize: 'large' },
-    'ja': { highContrast: true, fontSize: 'large' },
-    'ko': { highContrast: true, fontSize: 'large' },
-
-    // RTL languages - no theme override, use system preference
-    'ar': {}, // RTL considerations handled by CSS, not theme
-
-    // European cultures may prefer system themes
-    'de': { theme: 'system' },
-    'fr': { theme: 'system' },
-    'es': { theme: 'system' },
-
-    // Default fallback
+    'ar': {}, // RTL handled by CSS
     'default': {}
   };
-
   return (cultureDefaults[locale] || cultureDefaults.default) as Partial<AccessibilitySettings>;
 }
+
+export const CULTURE_SUGGESTIONS: Record<string, { message: string; settings: Partial<AccessibilitySettings> }> = {
+  'zh': { message: 'Would you like larger text and higher contrast for better CJK character readability?', settings: { highContrast: true, fontSize: 'large' } },
+  'ja': { message: 'Would you like larger text and higher contrast for better readability?', settings: { highContrast: true, fontSize: 'large' } },
+  'ko': { message: 'Would you like larger text and higher contrast for better readability?', settings: { highContrast: true, fontSize: 'large' } },
+};
 
 /**
  * Default accessibility settings
@@ -52,6 +46,52 @@ function getCultureAwareDefaults(locale: string = 'en'): Partial<AccessibilitySe
  *
  * Culture-aware defaults are applied based on the user's locale.
  */
+/**
+ * Built-in accessibility profiles
+ *
+ * These provide quick-apply presets for common use cases.
+ * Users can also save their own custom profiles.
+ */
+export const BUILT_IN_PROFILES: AccessibilityProfile[] = [
+  {
+    id: 'reading',
+    name: 'Reading Mode',
+    icon: 'BookOpen',
+    settings: {
+      focusMode: true,
+      dyslexiaFont: false,
+      lineSpacing: 'relaxed',
+      fontSize: 'large',
+      reduceMotion: true,
+    },
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'presenting',
+    name: 'Presenting',
+    icon: 'Monitor',
+    settings: {
+      fontSize: 'xlarge',
+      highContrast: true,
+      lineSpacing: 'loose',
+      reduceMotion: true,
+    },
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'low-light',
+    name: 'Low Light',
+    icon: 'Moon',
+    settings: {
+      theme: 'dark',
+      highContrast: false,
+      mutedColors: true,
+      reduceMotion: true,
+    },
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+];
+
 /**
  * Get default accessibility settings with culture-aware adjustments
  */
@@ -82,6 +122,9 @@ function createDefaultSettings(): AccessibilitySettings {
 
     // Visual Theme
     theme: 'light',
+    autoThemeSchedule: 'system',
+    autoThemeDarkStart: 19,
+    autoThemeLightStart: 7,
     reduceMotion: false,
     highContrast: false,
     colorBlindMode: 'none',
@@ -167,6 +210,10 @@ function createDefaultSettings(): AccessibilitySettings {
     // Session Awareness
     showSessionTime: false, // Opt-in to avoid pressure
     sessionTimeWarningMinutes: 60, // Gentle reminder after 1 hour
+
+    // Profiles
+    builtInProfiles: BUILT_IN_PROFILES,
+    savedProfiles: [],
   };
 
   // Merge culture-aware defaults with base defaults

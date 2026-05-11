@@ -80,6 +80,7 @@ export type {
   Theme,
   ColorBlindMode,
   EnhancedFocusOpacity,
+  AutoThemeSchedule,
 
   // Type utilities
   SettingKey,
@@ -122,6 +123,7 @@ export {
   THEMES,
   COLOR_BLIND_MODES,
   ENHANCED_FOCUS_OPACITIES,
+  AUTO_THEME_SCHEDULES,
 } from './types/accessibility.types';
 
 // ============================================================================
@@ -138,6 +140,7 @@ export {
   isColorBlindMode,
   isEnhancedFocusOpacity,
   isSettingKey,
+  isAutoThemeSchedule,
 } from './types/accessibility.types';
 
 // ============================================================================
