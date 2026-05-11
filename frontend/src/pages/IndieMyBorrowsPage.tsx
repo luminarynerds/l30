@@ -163,7 +163,7 @@ export default function IndieMyBorrowsPage() {
                 const urgent = days >= 0 && days <= 2
 
                 return (
-                  <div key={b.id} className="flex gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
+                  <div key={b.id} className="flex flex-wrap gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
                     {b.ebook_cover_url ? (
                       <img
                         src={b.ebook_cover_url}
