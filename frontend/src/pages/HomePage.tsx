@@ -11,7 +11,7 @@ import { getNewArrivals } from '@/api/catalog-api'
 import { getAnnouncements } from '@/api/announcements-api'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { listBranches } from '@/api/branch-api'
-import { Heart } from 'lucide-react'
+import { Heart, ArrowRight } from 'lucide-react'
 
 import HeroSection from '../components/HeroSection'
 import LibraryPulse from '@/components/LibraryPulse'
@@ -131,52 +131,85 @@ export default function HomePage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-16 md:space-y-24">
+    <div className="space-y-24 md:space-y-32">
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
 
-      <LibraryPulse 
-        openStatus={openStatus ?? null}
-        mainBranch={mainBranch}
-        todayHoursLabel={todayHoursLabel}
-        announcements={announcementsData?.items ?? null}
-        upcomingEvent={eventsData?.data?.[0]}
-      />
+      <div className="max-w-6xl mx-auto px-6">
+        <LibraryPulse 
+          openStatus={openStatus ?? null}
+          mainBranch={mainBranch}
+          todayHoursLabel={todayHoursLabel}
+          announcements={announcementsData?.items ?? null}
+          upcomingEvent={eventsData?.data?.[0]}
+        />
+      </div>
 
-      <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
-        <ActionGrid />
-      </Suspense>
-
-      <SectionDivider />
+      <div className="max-w-6xl mx-auto px-6">
+        <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
+          <ActionGrid />
+        </Suspense>
+      </div>
 
       {isFeatureEnabled('community_features_enabled') && (
-        <section className="space-y-8">
-          <div className="flex items-center justify-between">
-            <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">{t('home.blog.title')}</h2>
-            <Link to="/blog" className="text-sm font-semibold text-sage-600 dark:text-lsc-orange hover:underline">{t('home.blog.viewAll')} →</Link>
+        <section className="max-w-6xl mx-auto px-6 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="max-w-xl space-y-4">
+              <h2 className="font-serif text-3xl md:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight">
+                {t('home.blog.title')}
+              </h2>
+              <p className="text-lg text-earth-600 dark:text-earth-400">
+                Voices from the stacks—stories, updates, and community highlights.
+              </p>
+            </div>
+            <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-orange hover:text-sage-700 transition-colors">
+              {t('home.blog.viewAll')} 
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
           </div>
-          <Suspense fallback={<div className="grid grid-cols-1 md:grid-cols-3 gap-6"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-64" /></div>}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {blogPostsData?.items?.slice(0, 3).map(post => <BlogCard key={post.id} post={post} />)}
+
+          <Suspense fallback={<div className="grid grid-cols-1 md:grid-cols-3 gap-8"><Skeleton className="h-72" /><Skeleton className="h-72" /><Skeleton className="h-72" /></div>}>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+              {/* Featured Post - Large */}
+              {blogPostsData?.items?.[0] && (
+                <div className="md:col-span-8">
+                  <BlogCard post={blogPostsData.items[0]} />
+                </div>
+              )}
+              {/* Secondary Posts - Stacked */}
+              <div className="md:col-span-4 space-y-8">
+                {blogPostsData?.items?.slice(1, 3).map(post => (
+                  <div key={post.id} className="h-full">
+                    <BlogCard post={post} />
+                  </div>
+                ))}
+              </div>
             </div>
           </Suspense>
         </section>
       )}
 
-      <section className="py-16 text-center max-w-2xl mx-auto space-y-12">
-        <blockquote className="space-y-4">
-          <p className="font-serif text-2xl md:text-3xl font-bold text-gradient-warm leading-tight italic">
+      <div className="max-w-4xl mx-auto px-6">
+        <SectionDivider />
+      </div>
+
+      <section className="py-24 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-16">
+        <blockquote className="space-y-6">
+          <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-tight italic tracking-tight">
             "{LIBRARY_QUOTES[quoteIndex]?.text}"
           </p>
-          <cite className="text-sm text-earth-500 font-mono uppercase tracking-widest not-italic">
+          <cite className="block text-sm text-earth-500 font-mono uppercase tracking-[0.2em] not-italic">
             — {LIBRARY_QUOTES[quoteIndex]?.author}
           </cite>
         </blockquote>
         
-        <div className="flex flex-wrap items-center justify-center gap-6">
-          <Link to="/donate" className="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-lsc-orange text-white font-bold hover:scale-105 transition-transform">
-            <Heart className="w-4 h-4" /> {t('home.support.donateButton')}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
+          <Link to="/donate" className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-4 rounded-full bg-lsc-orange text-white font-bold hover:scale-105 transition-transform shadow-lg shadow-lsc-orange/20">
+            <Heart className="w-5 h-5" /> {t('home.support.donateButton')}
           </Link>
-          <Link to="/about" className="text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-orange">{t('home.about.learnMore')} →</Link>
+          <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-orange transition-colors">
+            {t('home.about.learnMore')} 
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
         </div>
       </section>
     </div>
