@@ -141,7 +141,7 @@ async def export_my_data(
     favorites = [
         {
             "id": f.id,
-            "item_id": f.item_id,
+            "catalog_item_id": f.catalog_item_id,
             "created_at": f.created_at.isoformat() if f.created_at else None,
         }
         for f in favorites_result.scalars().all()
@@ -390,7 +390,7 @@ async def export_complete_data(
     favorites = [
         {
             "id": f.id,
-            "item_id": f.item_id,
+            "catalog_item_id": f.catalog_item_id,
             "created_at": f.created_at.isoformat() if f.created_at else None,
         }
         for f in favorites_result.scalars().all()
