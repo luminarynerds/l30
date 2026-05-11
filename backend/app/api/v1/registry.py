@@ -112,6 +112,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     indie_lending = _lazy_import('app.api.v1.indie_lending')
     indie_bookmarks = _lazy_import("app.api.v1.indie_bookmarks")
     indie_reading_progress = _lazy_import("app.api.v1.indie_reading_progress")
+    indie_recommendations = _lazy_import("app.api.v1.indie_recommendations")
 
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(account_security.router, prefix="/api/v1")
@@ -133,6 +134,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(indie_lending.router, prefix="/api/v1")
     app.include_router(indie_bookmarks.router, prefix="/api/v1")
     app.include_router(indie_reading_progress.router, prefix="/api/v1")
+    app.include_router(indie_recommendations.router, prefix="/api/v1")
     blog = _lazy_import("app.api.v1.blog")
     app.include_router(blog.router, prefix="/api/v1")
     setup_wizard = _lazy_import("app.api.v1.setup")

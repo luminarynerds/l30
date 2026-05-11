@@ -36,12 +36,10 @@ import { useAuth } from '@/contexts/AuthContext'
 import {
   getPublicBookDetail,
   getPublicBookReviews,
-  getPublicBookRecommendations,
   getBookEmbedUrl,
   generateSlug,
   getUserBorrowForEbook,
   submitReview,
-  type BookCard,
   type PublicReview,
 } from '@/api/indie-catalog-api'
 import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
@@ -61,6 +59,7 @@ import { useTranslation} from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { clean } from '@/lib/utils'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
+import ReadersAlsoEnjoyed from '@/components/indie/ReadersAlsoEnjoyed'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { getContentPreferences } from '@/api/indie-engagement-api'
 import ContentWarningBadges from '@/components/indie/ContentWarningBadges'
@@ -336,12 +335,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
       setShowListDropdown(false)
     },
     onError: (err: Error) => toast.error(friendlyErrorMessage(err)),
-  })
-
-  const { data: recommendations } = useQuery({
-    queryKey: ['indie-book-recommendations', slug],
-    queryFn: () => getPublicBookRecommendations(slug!),
-    enabled: !!slug,
   })
 
 
@@ -739,20 +732,8 @@ export default function IndieBookDetailPage(): React.ReactElement {
             </p>
           )}
         </section>
-
-        {/* Recommendations */}
-        {recommendations && recommendations.length > 0 && (
-          <section>
-            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-              You Might Also Like
-            </h2>
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {recommendations.map((rec) => (
-                <RecommendationCard key={rec.id} book={rec} />
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Readers Also Enjoyed */}
+        {book && <ReadersAlsoEnjoyed ebookId={book.id} />}
 
         {/* Embed Modal */}
         {showEmbedModal && book && (

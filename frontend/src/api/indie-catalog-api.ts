@@ -576,8 +576,30 @@ export async function purchaseDigitalAccess(
   throw new Error('Digital access purchases are no longer available')
 }
 
-// ==================== Helpers ====================
+// ======================= Recommendations ========================
 
+export interface IndieRecommendation {
+  ebook_id: number
+  title: string
+  author_pen_name: string
+  cover_url: string | null
+  genre: string | null
+  average_rating: number | null
+  score: number
+  reason: string
+}
+
+export interface IndieRecommendationsResponse {
+  items: IndieRecommendation[]
+  algorithm: string
+}
+
+export async function getIndieRecommendations(ebookId: number, limit = 6): Promise<IndieRecommendationsResponse> {
+  return fetchApi<IndieRecommendationsResponse>(`/indie/books/${ebookId}/recommendations?limit=${limit}`)
+}
+
+
+// ==================== Helpers ====================
 function extractIdFromSlug(slugOrId: string): string {
   if (/^\d+$/.test(slugOrId)) return slugOrId
   const match = slugOrId.match(/-(\d+)$/)
