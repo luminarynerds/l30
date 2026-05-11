@@ -82,6 +82,9 @@ function createDefaultSettings(): AccessibilitySettings {
 
     // Visual Theme
     theme: 'light',
+    autoThemeSchedule: 'system',
+    autoThemeDarkStart: 19,
+    autoThemeLightStart: 7,
     reduceMotion: false,
     highContrast: false,
     colorBlindMode: 'none',
