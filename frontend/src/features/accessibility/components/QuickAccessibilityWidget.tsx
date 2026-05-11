@@ -23,6 +23,7 @@ import {
   Settings,
   ChevronUp,
   Monitor,
+  Keyboard,
 } from 'lucide-react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { t } from '@/i18n'
@@ -92,6 +93,16 @@ function QuickToggle({
   );
 }
 
+const SHORTCUT_LIST = [
+  { keys: 'Alt+Shift+T', action: 'Cycle theme' },
+  { keys: 'Alt+Shift+C', action: 'Toggle high contrast' },
+  { keys: 'Alt+Shift+F', action: 'Toggle focus mode' },
+  { keys: 'Alt+Shift+D', action: 'Toggle dyslexia font' },
+  { keys: 'Alt+Shift+M', action: 'Toggle reduce motion' },
+  { keys: 'Alt+Shift+R', action: 'Toggle reading guide' },
+  { keys: 'Alt+Shift+A', action: 'Open/close widget' },
+] as const;
+
 interface QuickAccessibilityWidgetProps {
   /** Position of the widget */
   position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
@@ -106,7 +117,10 @@ export function QuickAccessibilityWidget({
   const { settings, updateSetting } = useUnifiedAccessibility();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const widgetRef = useRef<HTMLDivElement>(null);
+  const announcementTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   // Position classes
   const positionClasses = {
@@ -116,17 +130,109 @@ export function QuickAccessibilityWidget({
     'top-left': 'top-4 left-4',
   };
 
-  // Close on escape
+  const announce = useCallback((message: string) => {
+    if (announcementTimerRef.current) {
+      clearTimeout(announcementTimerRef.current);
+    }
+    setAnnouncement(message);
+    announcementTimerRef.current = setTimeout(() => setAnnouncement(''), 3000);
+  }, []);
+
+  // Clean up announcement timer on unmount
+  useEffect(() => {
+    return () => {
+      if (announcementTimerRef.current) {
+        clearTimeout(announcementTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Toggle functions
+  const toggleTheme = useCallback(() => {
+    const themes = ['light', 'dark', 'high-contrast', 'system'] as const;
+    const currentIndex = themes.indexOf(settings.theme);
+    const nextIndex = (currentIndex + 1) % themes.length;
+    const next = themes[nextIndex]!;
+    updateSetting('theme', next);
+    return next;
+  }, [settings.theme, updateSetting]);
+
+  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Escape closes the widget
       if (e.key === 'Escape' && isOpen) {
         setIsOpen(false);
+        return;
+      }
+
+      // ? toggles shortcut reference when widget is open
+      if (e.key === '?' && isOpen && !isMinimized) {
+        const target = e.target as HTMLElement;
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+        e.preventDefault();
+        setShowShortcuts((prev) => !prev);
+        return;
+      }
+
+      // Alt+Shift shortcuts
+      if (e.altKey && e.shiftKey) {
+        const key = e.key.toUpperCase();
+
+        switch (key) {
+          case 'T': {
+            e.preventDefault();
+            const next = toggleTheme();
+            announce(`Theme changed to ${next}`);
+            break;
+          }
+          case 'C': {
+            e.preventDefault();
+            const next = !settings.highContrast;
+            updateSetting('highContrast', next);
+            announce(`High contrast ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'F': {
+            e.preventDefault();
+            const next = !settings.focusMode;
+            updateSetting('focusMode', next);
+            announce(`Focus mode ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'D': {
+            e.preventDefault();
+            const next = !settings.dyslexiaFont;
+            updateSetting('dyslexiaFont', next);
+            announce(`Dyslexia font ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'M': {
+            e.preventDefault();
+            const next = !settings.reduceMotion;
+            updateSetting('reduceMotion', next);
+            announce(`Reduce motion ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'R': {
+            e.preventDefault();
+            const next = !settings.lineFocusGuide;
+            updateSetting('lineFocusGuide', next);
+            announce(`Reading guide ${next ? 'enabled' : 'disabled'}`);
+            break;
+          }
+          case 'A': {
+            e.preventDefault();
+            setIsOpen((prev) => !prev);
+            break;
+          }
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, isMinimized, settings, toggleTheme, updateSetting, announce]);
 
   // Close on click outside
   useEffect(() => {
@@ -141,14 +247,6 @@ export function QuickAccessibilityWidget({
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
   }, [isOpen]);
-
-  // Toggle functions
-  const toggleTheme = useCallback(() => {
-    const themes = ['light', 'dark', 'high-contrast', 'system'] as const;
-    const currentIndex = themes.indexOf(settings.theme);
-    const nextIndex = (currentIndex + 1) % themes.length;
-    updateSetting('theme', themes[nextIndex]!);
-  }, [settings.theme, updateSetting]);
 
   const getThemeIcon = () => {
     switch (settings.theme) {
@@ -167,13 +265,18 @@ export function QuickAccessibilityWidget({
   return (
     <div
       ref={widgetRef}
-      className={`fixed ${positionClasses[settings.quickSettingsPosition || position]} z-[9980] hidden lg:block`}
+      className={`fixed ${positionClasses[settings.quickSettingsPosition || position]} z-[9980]`}
     >
+      {/* Screen reader announcements */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </div>
+
       {/* Floating button when closed */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-lg transition-all"
+          className={`p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-lg ${settings.reduceMotion ? '' : 'transition-all'}`}
           aria-label={t('aria.accessibility.openAccessibilityQuickSettings')}
           aria-expanded={isOpen}
         >
@@ -184,154 +287,190 @@ export function QuickAccessibilityWidget({
       {/* Expanded widget */}
       {isOpen && (
         <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
-        <div
-          className={`
-            bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700
-            w-[min(20rem,calc(100vw-2rem))] overflow-hidden transition-all
-            ${isMinimized ? 'h-14' : ''}
-          `}
-          role="dialog"
-          aria-label={t('aria.accessibility.quickAccessibilitySettings')}
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between p-3 border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
-            <div className="flex items-center gap-2">
-              <Settings className="w-5 h-5 text-amber-500" aria-hidden="true" />
-              <span className="font-medium text-lsc-dark dark:text-lsc-cream">
-                Quick Settings
-              </span>
+        <div>
+          {/* Mobile backdrop */}
+          <div className="fixed inset-0 bg-black/30 z-[9979] lg:hidden" onClick={() => setIsOpen(false)} />
+
+          <div
+            className={`
+              fixed inset-x-0 bottom-0 z-[9980]
+              lg:relative lg:inset-auto
+              bg-lsc-white dark:bg-earth-900
+              rounded-t-xl lg:rounded-xl
+              shadow-lg border border-lsc-border dark:border-earth-700
+              max-h-[70vh] lg:max-h-none
+              lg:w-[min(20rem,calc(100vw-2rem))] overflow-hidden transition-all
+              ${isMinimized ? 'lg:h-14' : ''}
+            `}
+            role="dialog"
+            aria-label={t('aria.accessibility.quickAccessibilitySettings')}
+          >
+            {/* Drag handle - mobile only */}
+            <div className="flex justify-center pt-2 pb-1 lg:hidden">
+              <div className="w-10 h-1 rounded-full bg-earth-300 dark:bg-earth-600" />
             </div>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => setIsMinimized(!isMinimized)}
-                className="p-1.5 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 transition-colors"
-                aria-label={isMinimized ? 'Expand' : 'Minimize'}
-              >
-                <ChevronUp
-                  className={`w-4 h-4 transition-transform ${isMinimized ? 'rotate-180' : ''}`}
-                  aria-hidden="true"
-                />
-              </button>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="p-1.5 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 transition-colors"
-                aria-label={t('aria.accessibility.closeQuickSettings')}
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
+
+            {/* Header */}
+            <div className="flex items-center justify-between p-3 border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
+              <div className="flex items-center gap-2">
+                <Settings className="w-5 h-5 text-amber-500" aria-hidden="true" />
+                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  Quick Settings
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => setIsMinimized(!isMinimized)}
+                  className="p-1.5 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 transition-colors hidden lg:block"
+                  aria-label={isMinimized ? 'Expand' : 'Minimize'}
+                >
+                  <ChevronUp
+                    className={`w-4 h-4 transition-transform ${isMinimized ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="p-1.5 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 transition-colors"
+                  aria-label={t('aria.accessibility.closeQuickSettings')}
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
 
-          {/* Quick toggles */}
-          {!isMinimized && (
-            <div className="p-2 space-y-1 max-h-96 overflow-y-auto">
-              {/* Theme toggle */}
-              <button
-                onClick={toggleTheme}
-                className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
-              >
-                <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
-                  {getThemeIcon()}
-                </div>
-                <div className="flex-1">
-                  <div className="font-medium text-sm">Theme</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
-                    {settings.theme}
-                  </div>
-                </div>
-              </button>
-
-              <QuickToggle
-                label="High Contrast"
-                description="Increases contrast for better readability"
-                icon={<Eye className="w-4 h-4" />}
-                isActive={settings.highContrast}
-                onClick={() => updateSetting('highContrast', !settings.highContrast)}
-              />
-
-              <QuickToggle
-                label="Large Text"
-                description={`Currently: ${settings.fontSize}`}
-                icon={<Type className="w-4 h-4" />}
-                isActive={settings.fontSize !== 'normal'}
-                onClick={() =>
-                  updateSetting(
-                    'fontSize',
-                    settings.fontSize === 'normal' ? 'large' : 'normal'
-                  )
-                }
-              />
-
-              <QuickToggle
-                label="Dyslexia Font"
-                description="Uses OpenDyslexic for easier reading"
-                icon={<BookOpen className="w-4 h-4" />}
-                isActive={settings.dyslexiaFont}
-                onClick={() => updateSetting('dyslexiaFont', !settings.dyslexiaFont)}
-              />
-
-              <QuickToggle
-                label="Focus Mode"
-                description="Dims surrounding content to reduce distractions"
-                icon={<Focus className="w-4 h-4" />}
-                isActive={settings.focusMode}
-                onClick={() => updateSetting('focusMode', !settings.focusMode)}
-              />
-
-              <QuickToggle
-                label="Reduce Motion"
-                description="Minimizes animations and transitions"
-                icon={<Sparkles className="w-4 h-4" />}
-                isActive={settings.reduceMotion}
-                onClick={() => updateSetting('reduceMotion', !settings.reduceMotion)}
-              />
-
-              <QuickToggle
-                label="Reading Guide"
-                description="Highlights the line you are reading"
-                icon={<BookOpen className="w-4 h-4" />}
-                isActive={settings.lineFocusGuide}
-                onClick={() =>
-                  updateSetting('lineFocusGuide', !settings.lineFocusGuide)
-                }
-              />
-
-              <QuickToggle
-                label="Voice Control"
-                description="Navigate using voice commands"
-                icon={<Volume2 className="w-4 h-4" />}
-                isActive={settings.voiceControlEnabled}
-                onClick={() =>
-                  updateSetting('voiceControlEnabled', !settings.voiceControlEnabled)
-                }
-              />
-
-              {/* Open full settings */}
-              {onOpenSettings && (
+            {/* Quick toggles */}
+            {!isMinimized && (
+              <div className="p-2 space-y-1 max-h-[calc(70vh-8rem)] lg:max-h-96 overflow-y-auto">
+                {/* Theme toggle */}
                 <button
                   onClick={() => {
-                    setIsOpen(false);
-                    onOpenSettings();
+                    const next = toggleTheme();
+                    announce(`Theme changed to ${next}`);
                   }}
-                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors mt-2 border-t border-lsc-border dark:border-earth-700 pt-3"
+                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
                 >
                   <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
-                    <Settings className="w-4 h-4" />
+                    {getThemeIcon()}
                   </div>
-                  <span className="font-medium text-sm">All Settings</span>
+                  <div className="flex-1">
+                    <div className="font-medium text-sm">Theme</div>
+                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+                      {settings.theme}
+                    </div>
+                  </div>
                 </button>
-              )}
-            </div>
-          )}
 
-          {/* Keyboard hint */}
-          {!isMinimized && (
-            <div className="px-3 py-2 bg-earth-50 dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
-                Press <kbd className="px-1 py-0.5 bg-earth-200 dark:bg-earth-700 rounded">?</kbd> for keyboard shortcuts
-              </p>
-            </div>
-          )}
+                <QuickToggle
+                  label="High Contrast"
+                  description="Increases contrast for better readability"
+                  icon={<Eye className="w-4 h-4" />}
+                  isActive={settings.highContrast}
+                  onClick={() => updateSetting('highContrast', !settings.highContrast)}
+                />
+
+                <QuickToggle
+                  label="Large Text"
+                  description={`Currently: ${settings.fontSize}`}
+                  icon={<Type className="w-4 h-4" />}
+                  isActive={settings.fontSize !== 'normal'}
+                  onClick={() =>
+                    updateSetting(
+                      'fontSize',
+                      settings.fontSize === 'normal' ? 'large' : 'normal'
+                    )
+                  }
+                />
+
+                <QuickToggle
+                  label="Dyslexia Font"
+                  description="Uses OpenDyslexic for easier reading"
+                  icon={<BookOpen className="w-4 h-4" />}
+                  isActive={settings.dyslexiaFont}
+                  onClick={() => updateSetting('dyslexiaFont', !settings.dyslexiaFont)}
+                />
+
+                <QuickToggle
+                  label="Focus Mode"
+                  description="Dims surrounding content to reduce distractions"
+                  icon={<Focus className="w-4 h-4" />}
+                  isActive={settings.focusMode}
+                  onClick={() => updateSetting('focusMode', !settings.focusMode)}
+                />
+
+                <QuickToggle
+                  label="Reduce Motion"
+                  description="Minimizes animations and transitions"
+                  icon={<Sparkles className="w-4 h-4" />}
+                  isActive={settings.reduceMotion}
+                  onClick={() => updateSetting('reduceMotion', !settings.reduceMotion)}
+                />
+
+                <QuickToggle
+                  label="Reading Guide"
+                  description="Highlights the line you are reading"
+                  icon={<BookOpen className="w-4 h-4" />}
+                  isActive={settings.lineFocusGuide}
+                  onClick={() =>
+                    updateSetting('lineFocusGuide', !settings.lineFocusGuide)
+                  }
+                />
+
+                <QuickToggle
+                  label="Voice Control"
+                  description="Navigate using voice commands"
+                  icon={<Volume2 className="w-4 h-4" />}
+                  isActive={settings.voiceControlEnabled}
+                  onClick={() =>
+                    updateSetting('voiceControlEnabled', !settings.voiceControlEnabled)
+                  }
+                />
+
+                {/* Open full settings */}
+                {onOpenSettings && (
+                  <button
+                    onClick={() => {
+                      setIsOpen(false);
+                      onOpenSettings();
+                    }}
+                    className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors mt-2 border-t border-lsc-border dark:border-earth-700 pt-3"
+                  >
+                    <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
+                      <Settings className="w-4 h-4" />
+                    </div>
+                    <span className="font-medium text-sm">All Settings</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Keyboard shortcut reference */}
+            {!isMinimized && showShortcuts && (
+              <div className="px-3 py-2 border-t border-lsc-border dark:border-earth-700">
+                <div className="flex items-center gap-2 mb-2">
+                  <Keyboard className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+                  <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">Keyboard Shortcuts</span>
+                </div>
+                <div className="space-y-1">
+                  {SHORTCUT_LIST.map(({ keys, action }) => (
+                    <div key={keys} className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span>{action}</span>
+                      <kbd className="px-1.5 py-0.5 bg-earth-200 dark:bg-earth-700 rounded font-mono text-[10px]">{keys}</kbd>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Keyboard hint */}
+            {!isMinimized && (
+              <div className="px-3 py-2 bg-earth-50 dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
+                  Press <kbd className="px-1 py-0.5 bg-earth-200 dark:bg-earth-700 rounded">?</kbd> for keyboard shortcuts
+                </p>
+              </div>
+            )}
+          </div>
         </div>
         </FocusTrap>
       )}
