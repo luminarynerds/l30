@@ -220,7 +220,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
       {/* Year in Review Tab */}
       {activeTab === 'year-in-review' && (
         <div className="space-y-6">
-          <div className="bg-gradient-to-br from-lsc-rose/10 via-purple-50 to-lsc-cream dark:from-lsc-rose/20 dark:via-purple-900/20 dark:to-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+          <div className="bg-gradient-to-br from-lsc-rose/10 via-category-50 to-lsc-cream dark:from-lsc-rose/20 dark:via-category-900/20 dark:to-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
             <Award className="w-16 h-16 text-lsc-rose mx-auto mb-4" />
             <h3 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-2">
               {selectedYear - 1} Year in Review

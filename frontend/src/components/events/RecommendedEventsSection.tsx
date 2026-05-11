@@ -43,7 +43,7 @@ export default function RecommendedEventsSection({
     return (
       <section
         aria-labelledby="for-you-heading"
-        className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-xl p-4 sm:p-6"
+        className="bg-gradient-to-r from-category-50 to-blue-50 dark:from-category-900/20 dark:to-blue-900/20 rounded-xl p-4 sm:p-6"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm">
@@ -90,7 +90,7 @@ export default function RecommendedEventsSection({
     return (
       <section
         aria-labelledby="for-you-heading"
-        className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-xl p-4 sm:p-6"
+        className="bg-gradient-to-r from-category-50 to-blue-50 dark:from-category-900/20 dark:to-blue-900/20 rounded-xl p-4 sm:p-6"
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
@@ -147,7 +147,7 @@ export default function RecommendedEventsSection({
   return (
     <section
       aria-labelledby="for-you-heading"
-      className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-xl p-4 sm:p-6"
+      className="bg-gradient-to-r from-category-50 to-blue-50 dark:from-category-900/20 dark:to-blue-900/20 rounded-xl p-4 sm:p-6"
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">

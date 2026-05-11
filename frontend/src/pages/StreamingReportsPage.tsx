@@ -154,25 +154,25 @@ export default function StreamingReportsPage() {
                 icon={DollarSign}
                 label="Total Cost"
                 value={`$${parseFloat(report.total_cost).toLocaleString()}`}
-                color="green"
+                color="success"
               />
               <SummaryCard
                 icon={Users}
                 label="Unique Patrons"
                 value={report.total_unique_patrons.toLocaleString()}
-                color="blue"
+                color="accent"
               />
               <SummaryCard
                 icon={TrendingUp}
                 label="Repeat User Rate"
                 value={`${(report.repeat_user_rate * 100).toFixed(1)}%`}
-                color="purple"
+                color="category"
               />
               <SummaryCard
                 icon={BarChart3}
                 label="Report Period"
                 value={`${daysBetween(startDate, endDate)} days`}
-                color="orange"
+                color="warning"
               />
             </div>
 

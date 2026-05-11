@@ -13,7 +13,7 @@ interface CategoryTheme {
 
 const CATEGORY_THEMES: Record<string, CategoryTheme> = {
   'Business': { icon: Briefcase, from: 'from-blue-400', to: 'to-blue-600' },
-  'Makerspace': { icon: Wrench, from: 'from-purple-400', to: 'to-purple-600' },
+  'Makerspace': { icon: Wrench, from: 'from-category-400', to: 'to-category-600' },
   'Workshop': { icon: Monitor, from: 'from-green-400', to: 'to-emerald-600' },
   'Storytime': { icon: Baby, from: 'from-pink-400', to: 'to-rose-500' },
   'Story Time': { icon: Baby, from: 'from-pink-400', to: 'to-rose-500' },

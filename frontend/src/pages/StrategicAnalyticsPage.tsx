@@ -150,17 +150,17 @@ function SummaryCard({
   title,
   value,
   icon: Icon,
-  color = "orange",
+  color = 'warning',
   subtitle,
 }: {
   title: string;
   value: string | number;
   icon: React.ElementType;
-  color?: "orange" | "green" | "yellow" | "red" | "blue" | "purple";
+  color?: 'warning' | 'green' | 'yellow' | 'red' | 'blue' | 'purple';
   subtitle?: string;
 }) {
   const colorClasses = {
-    orange: "bg-lsc-rose/10 text-lsc-rose",
+    warning: 'bg-lsc-rose/10 text-lsc-rose",
     green: "bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400",
     yellow: "bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400",
     red: "bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400",
@@ -792,7 +792,7 @@ export default function StrategicAnalyticsPage() {
             title="Goals Completed"
             value={analytics.goals_completed}
             icon={CheckCircle2}
-            color="green"
+            color="success"
             subtitle={`${Math.round((analytics.goals_completed / (analytics.total_goals || 1)) * 100)}% of total`}
           />
 
@@ -808,7 +808,7 @@ export default function StrategicAnalyticsPage() {
             title="Upcoming Deadlines"
             value={analytics.upcoming_deadlines_count}
             icon={Clock}
-            color="blue"
+            color="accent"
             subtitle="Next 30 days"
           />
         </div>

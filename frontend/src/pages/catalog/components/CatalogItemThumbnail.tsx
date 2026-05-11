@@ -45,13 +45,13 @@ const ITEM_TYPE_ICONS: Record<string, LucideIcon> = {
 }
 
 const THEME_KEYWORDS: [string[], { from: string; to: string }][] = [
-  [['mystery', 'detective', 'crime', 'thriller', 'suspense'], { from: 'from-blue-500', to: 'to-purple-600' }],
+  [['mystery', 'detective', 'crime', 'thriller', 'suspense'], { from: 'from-blue-500', to: 'to-category-600' }],
   [['romance', 'love', 'heart', 'wedding', 'kiss'], { from: 'from-pink-400', to: 'to-rose-500' }],
   [['science', 'space', 'cosmos', 'physics', 'quantum'], { from: 'from-lsc-rose', to: 'to-cyan-500' }],
   [['history', 'war', 'ancient', 'empire', 'civil'], { from: 'from-amber-400', to: 'to-orange-500' }],
   [['cooking', 'recipe', 'food', 'kitchen', 'baking'], { from: 'from-green-400', to: 'to-emerald-500' }],
   [['children', 'kids', 'baby', 'toddler', 'young'], { from: 'from-sky-400', to: 'to-violet-500' }],
-  [['fantasy', 'magic', 'dragon', 'wizard', 'quest'], { from: 'from-purple-400', to: 'to-lsc-rose/70' }],
+  [['fantasy', 'magic', 'dragon', 'wizard', 'quest'], { from: 'from-category-400', to: 'to-lsc-rose/70' }],
   [['horror', 'ghost', 'dark', 'haunted', 'zombie'], { from: 'from-slate-600', to: 'to-gray-800' }],
   [['nature', 'garden', 'animal', 'wildlife', 'plant'], { from: 'from-emerald-400', to: 'to-teal-600' }],
   [['music', 'song', 'band', 'guitar', 'piano'], { from: 'from-fuchsia-400', to: 'to-pink-500' }],
@@ -69,7 +69,7 @@ const FALLBACK_GRADIENTS: { from: string; to: string }[] = [
   { from: 'from-rose-400', to: 'to-pink-500' },
   { from: 'from-sky-400', to: 'to-blue-500' },
   { from: 'from-amber-400', to: 'to-orange-500' },
-  { from: 'from-violet-400', to: 'to-purple-500' },
+  { from: 'from-violet-400', to: 'to-category-500' },
 ]
 
 function getTheme(title: string, itemType?: string, subjects?: string | null): ThemeMatch {

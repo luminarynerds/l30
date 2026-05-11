@@ -150,7 +150,7 @@ export default function StreamingAvailability({
   }
 
   return (
-    <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-lg border border-category-100 dark:border-category-800 p-4">
+    <div className="bg-gradient-to-r from-category-50 to-blue-50 dark:from-category-900/20 dark:to-blue-900/20 rounded-lg border border-category-100 dark:border-category-800 p-4">
       <div className="flex items-center gap-2 mb-3">
         <Play className="w-5 h-5 text-category-600" />
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Streaming Available</h3>

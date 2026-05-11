@@ -530,7 +530,7 @@ export function EmailNotificationsSection({ onBack }: EmailNotificationsSectionP
                 icon={config.notifications_enabled ? CheckCircle2 : XCircle}
                 color={config.notifications_enabled ? 'green' : 'red'}
               />
-              <StatCard title="Types Enabled" value={typesEnabled} icon={Bell} color="blue" />
+              <StatCard title="Types Enabled" value={typesEnabled} icon={Bell} color="accent" />
               <StatCard
                 title="Email Default"
                 value={config.patron_default_email_notifications ? 'ON' : 'OFF'}

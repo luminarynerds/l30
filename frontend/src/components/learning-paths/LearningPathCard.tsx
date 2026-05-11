@@ -44,7 +44,7 @@ function getPathTheme(title: string): PathTheme {
   const hash = [...title].reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0);
   const fallbacks: PathTheme[] = [
     { icon: GraduationCap, from: 'from-teal-400', to: 'to-cyan-600' },
-    { icon: BookOpen, from: 'from-violet-400', to: 'to-purple-600' },
+    { icon: BookOpen, from: 'from-violet-400', to: 'to-category-600' },
     { icon: Compass, from: 'from-lime-400', to: 'to-green-600' },
   ];
   return fallbacks[Math.abs(hash) % fallbacks.length]!;

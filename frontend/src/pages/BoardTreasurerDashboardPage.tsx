@@ -498,21 +498,21 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
             title="Total Revenue"
             value={formatCurrency(revenueSummary?.total_revenue || 0)}
             icon={<DollarSign className="w-6 h-6" />}
-            color="green"
+            color="success"
             loading={revenueLoading}
           />
           <StatCard
             title="Collection Rate"
             value={formatPercentage(fineTrends?.collection_rate || 0)}
             icon={<TrendingUp className="w-6 h-6" />}
-            color="blue"
+            color="accent"
             loading={trendsLoading}
           />
           <StatCard
             title="Outstanding Balance"
             value={formatCurrency(outstandingBalances?.total_outstanding || 0)}
             icon={<AlertCircle className="w-6 h-6" />}
-            color="red"
+            color="danger"
             loading={balancesLoading}
           />
           <StatCard

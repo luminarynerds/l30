@@ -82,10 +82,10 @@ export default function SelectorDashboardPage(): React.ReactElement {
     <AdminShell title="Selector Dashboard" subtitle="Collection development workflow">
       {/* ─── Summary bar ──────────────────────────────────────── */}
       <StatGrid columns={4}>
-        <StatCard title="Patron Requests" value={requestCount} icon={Inbox} color="orange" onClick={() => scrollToTab('requests')} />
-        <StatCard title="Selection List" value={selectionCount} icon={ListChecks} color="blue" onClick={() => scrollToTab('selection')} />
-        <StatCard title="Active Orders" value={draftOrPendingCount} icon={ShoppingCart} color="green" onClick={() => scrollToTab('orders')} />
-        <StatCard title="Insights" value={insightCount} icon={Lightbulb} color="purple" onClick={() => scrollToTab('intelligence')} />
+        <StatCard title="Patron Requests" value={requestCount} icon={Inbox} color="warning" onClick={() => scrollToTab('requests')} />
+        <StatCard title="Selection List" value={selectionCount} icon={ListChecks} color="accent" onClick={() => scrollToTab('selection')} />
+        <StatCard title="Active Orders" value={draftOrPendingCount} icon={ShoppingCart} color="success" onClick={() => scrollToTab('orders')} />
+        <StatCard title="Insights" value={insightCount} icon={Lightbulb} color="category" onClick={() => scrollToTab('intelligence')} />
       </StatGrid>
 
       {/* ─── Tab bar ──────────────────────────────────────────── */}

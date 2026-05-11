@@ -321,7 +321,7 @@ export default function ReadToReducePage(): React.ReactElement {
             <div className="flex items-center justify-center gap-1 mb-1"><Flame className="w-5 h-5 text-status-warning-500" /><span className="text-2xl font-bold text-status-warning-600">{stats.streak}</span></div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Day Streak</p>
           </div>
-          <div className="bg-gradient-to-br from-purple-50 to-lsc-rose/10 dark:from-purple-900/20 dark:to-lsc-rose/20 rounded-xl p-4 text-center border border-category-100 dark:border-category-800">
+          <div className="bg-gradient-to-br from-category-50 to-lsc-rose/10 dark:from-category-900/20 dark:to-lsc-rose/20 rounded-xl p-4 text-center border border-category-100 dark:border-category-800">
             <div className="flex items-center justify-center gap-2 mb-1"><div className="relative"><ProgressRing progress={((100 - stats.xp_to_next_level) / 100) * 100} size={40} strokeWidth={4} /><span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-category-600">{stats.level}</span></div></div>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Level ({stats.xp} XP)</p>
           </div>

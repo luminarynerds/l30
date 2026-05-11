@@ -165,25 +165,25 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     title="Total Checkouts"
                     value={circulation?.total_checkouts?.toLocaleString() ?? 0}
                     icon={BookOpen}
-                    color="blue"
+                    color="accent"
                   />
                   <StatCard
                     title="Active Patrons"
                     value={patronEngagement?.active_patrons?.toLocaleString() ?? 0}
                     icon={Users}
-                    color="green"
+                    color="success"
                   />
                   <StatCard
                     title="Collection Size"
                     value={collectionHealth?.total_items?.toLocaleString() ?? 0}
                     icon={BarChart3}
-                    color="purple"
+                    color="category"
                   />
                   <StatCard
                     title="Reading Minutes"
                     value={readingAnalytics?.total_minutes_read?.toLocaleString() ?? 0}
                     icon={Clock}
-                    color="orange"
+                    color="warning"
                   />
                 </StatGrid>
 
@@ -266,10 +266,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {activeTab === 'circulation' && circulation && (
               <div className="space-y-6">
                 <StatGrid columns={4}>
-                  <StatCard title="Total Checkouts" value={circulation.total_checkouts} icon={BookOpen} color="blue" />
-                  <StatCard title="Returns Today" value={circulation.returns_today} icon={BookOpen} color="green" />
-                  <StatCard title="Active Checkouts" value={circulation.active_checkouts} icon={Clock} color="orange" />
-                  <StatCard title="Overdue Items" value={circulation.overdue_count} icon={AlertTriangle} color="red" />
+                  <StatCard title="Total Checkouts" value={circulation.total_checkouts} icon={BookOpen} color="accent" />
+                  <StatCard title="Returns Today" value={circulation.returns_today} icon={BookOpen} color="success" />
+                  <StatCard title="Active Checkouts" value={circulation.active_checkouts} icon={Clock} color="warning" />
+                  <StatCard title="Overdue Items" value={circulation.overdue_count} icon={AlertTriangle} color="danger" />
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -334,10 +334,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {activeTab === 'collection' && collectionHealth && (
               <div className="space-y-6">
                 <StatGrid columns={4}>
-                  <StatCard title="Total Items" value={collectionHealth.total_items} icon={BookOpen} color="blue" />
-                  <StatCard title="Available" value={collectionHealth.total_available} icon={BookOpen} color="green" />
-                  <StatCard title="Checked Out" value={collectionHealth.total_items - collectionHealth.total_available} icon={Clock} color="orange" />
-                  <StatCard title="Damaged" value={collectionHealth.damaged_items} icon={AlertTriangle} color="red" />
+                  <StatCard title="Total Items" value={collectionHealth.total_items} icon={BookOpen} color="accent" />
+                  <StatCard title="Available" value={collectionHealth.total_available} icon={BookOpen} color="success" />
+                  <StatCard title="Checked Out" value={collectionHealth.total_items - collectionHealth.total_available} icon={Clock} color="warning" />
+                  <StatCard title="Damaged" value={collectionHealth.damaged_items} icon={AlertTriangle} color="danger" />
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -417,10 +417,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {activeTab === 'patrons' && patronEngagement && (
               <div className="space-y-6">
                 <StatGrid columns={4}>
-                  <StatCard title="Active Patrons" value={patronEngagement.active_patrons} icon={Users} color="blue" />
-                  <StatCard title="New Patrons" value={patronEngagement.new_patrons} icon={Users} color="green" />
-                  <StatCard title="Dormant Patrons" value={patronEngagement.dormant_patrons} icon={Clock} color="orange" />
-                  <StatCard title="Avg Checkouts/Patron" value={patronEngagement.avg_checkouts_per_patron.toFixed(1)} icon={TrendingUp} color="purple" />
+                  <StatCard title="Active Patrons" value={patronEngagement.active_patrons} icon={Users} color="accent" />
+                  <StatCard title="New Patrons" value={patronEngagement.new_patrons} icon={Users} color="success" />
+                  <StatCard title="Dormant Patrons" value={patronEngagement.dormant_patrons} icon={Clock} color="warning" />
+                  <StatCard title="Avg Checkouts/Patron" value={patronEngagement.avg_checkouts_per_patron.toFixed(1)} icon={TrendingUp} color="category" />
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -481,10 +481,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {activeTab === 'reading' && readingAnalytics && (
               <div className="space-y-6">
                 <StatGrid columns={4}>
-                  <StatCard title="Total Minutes" value={readingAnalytics.total_minutes_read.toLocaleString()} icon={Clock} color="blue" />
-                  <StatCard title="Books Completed" value={readingAnalytics.total_books_completed} icon={BookOpen} color="green" />
-                  <StatCard title="Total Participants" value={readingAnalytics.total_participants} icon={Users} color="orange" />
-                  <StatCard title="Avg Min/Session" value={readingAnalytics.avg_minutes_per_session.toFixed(0)} icon={TrendingUp} color="purple" />
+                  <StatCard title="Total Minutes" value={readingAnalytics.total_minutes_read.toLocaleString()} icon={Clock} color="accent" />
+                  <StatCard title="Books Completed" value={readingAnalytics.total_books_completed} icon={BookOpen} color="success" />
+                  <StatCard title="Total Participants" value={readingAnalytics.total_participants} icon={Users} color="warning" />
+                  <StatCard title="Avg Min/Session" value={readingAnalytics.avg_minutes_per_session.toFixed(0)} icon={TrendingUp} color="category" />
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -547,10 +547,10 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {activeTab === 'fines' && fineAnalytics && (
               <div className="space-y-6">
                 <StatGrid columns={4}>
-                  <StatCard title="Outstanding" value={`$${fineAnalytics.outstanding_total.toFixed(2)}`} icon={DollarSign} color="red" />
-                  <StatCard title="Paid This Month" value={`$${fineAnalytics.paid_this_month.toFixed(2)}`} icon={DollarSign} color="green" />
-                  <StatCard title="Waived This Month" value={`$${fineAnalytics.waived_this_month.toFixed(2)}`} icon={DollarSign} color="orange" />
-                  <StatCard title="Patrons with Fines" value={fineAnalytics.patrons_with_fines} icon={Users} color="blue" />
+                  <StatCard title="Outstanding" value={`$${fineAnalytics.outstanding_total.toFixed(2)}`} icon={DollarSign} color="danger" />
+                  <StatCard title="Paid This Month" value={`$${fineAnalytics.paid_this_month.toFixed(2)}`} icon={DollarSign} color="success" />
+                  <StatCard title="Waived This Month" value={`$${fineAnalytics.waived_this_month.toFixed(2)}`} icon={DollarSign} color="warning" />
+                  <StatCard title="Patrons with Fines" value={fineAnalytics.patrons_with_fines} icon={Users} color="accent" />
                 </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

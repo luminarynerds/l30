@@ -3,23 +3,23 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 const colorClasses = {
-  blue: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light',
-  green: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400',
-  orange: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-  red: 'bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400',
+  accent: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light',
+  success: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400',
+  warning: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+  danger: 'bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400',
 }
 
 export default function StatCard({
   title,
   value,
   icon: Icon,
-  color = 'blue',
+  color = 'accent',
   trend,
 }: {
   title: string
   value: string | number
   icon: React.ElementType
-  color?: 'blue' | 'green' | 'orange' | 'red'
+  color?: 'accent' | 'success' | 'warning' | 'danger'
   trend?: number
 }): React.ReactElement {
   return (

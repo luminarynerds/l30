@@ -46,19 +46,19 @@ export function DashboardTab(): React.ReactElement {
           title="Total Categories"
           value={dashboard.total_categories}
           icon={FolderOpen}
-          color="blue"
+          color="accent"
         />
         <StatCard
           title="Total Formats"
           value={dashboard.total_formats}
           icon={Layers}
-          color="purple"
+          color="category"
         />
         <StatCard
           title="Active Formats"
           value={dashboard.active_formats}
           icon={CheckCircle}
-          color="green"
+          color="success"
         />
         <StatCard
           title="Avg Initial Cost"

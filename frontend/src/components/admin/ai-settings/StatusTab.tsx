@@ -105,9 +105,9 @@ export function StatusTab({
           </h3>
           <div className="grid md:grid-cols-4 gap-4">
             <AIStatCard value={stats.total_generations} label="Total Generations" color="default" />
-            <AIStatCard value={stats.completed} label="Completed" color="green" />
-            <AIStatCard value={stats.failed} label="Failed" color="red" />
-            <AIStatCard value={`${stats.success_rate.toFixed(0)}%`} label="Success Rate" color="blue" />
+            <AIStatCard value={stats.completed} label="Completed" color="success" />
+            <AIStatCard value={stats.failed} label="Failed" color="danger" />
+            <AIStatCard value={`${stats.success_rate.toFixed(0)}%`} label="Success Rate" color="accent" />
           </div>
           <div className="mt-4 grid md:grid-cols-2 gap-4">
             <div>

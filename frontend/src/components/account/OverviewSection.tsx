@@ -285,7 +285,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       {/* Reading Insights Link */}
       <a
         href="/my-reading-insights"
-        className="flex items-center gap-4 bg-gradient-to-r from-lsc-rose/5 to-purple-50 dark:from-lsc-rose/10 dark:to-purple-900/10 rounded-xl p-4 border border-lsc-rose/20 hover:border-lsc-rose/40 transition-colors group"
+        className="flex items-center gap-4 bg-gradient-to-r from-lsc-rose/5 to-category-50 dark:from-lsc-rose/10 dark:to-category-900/10 rounded-xl p-4 border border-lsc-rose/20 hover:border-lsc-rose/40 transition-colors group"
       >
         <div className="w-10 h-10 rounded-xl bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
           <BarChart3 className="w-5 h-5 text-lsc-rose" />

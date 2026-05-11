@@ -418,12 +418,12 @@ export const StatCardClickable: StoryObj<typeof StatCard> = {
 export const StatCardAllColors: StoryObj<typeof StatCard> = {
   render: () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <StatCard title="Blue" value="100" icon={BookOpen} color="blue" />
-      <StatCard title="Green" value="200" icon={Users} color="green" trend={{ value: 10 }} />
-      <StatCard title="Orange" value="300" icon={Calendar} color="orange" trend={{ value: -5 }} />
-      <StatCard title="Red" value="400" icon={TrendingUp} color="red" />
-      <StatCard title="Purple" value="500" icon={Heart} color="purple" />
-      <StatCard title="Clickable" value="600" icon={Download} color="blue" onClick={() => alert('Clicked!')} />
+      <StatCard title="Blue" value="100" icon={BookOpen} color="accent" />
+      <StatCard title="Green" value="200" icon={Users} color="success" trend={{ value: 10 }} />
+      <StatCard title="Orange" value="300" icon={Calendar} color="warning" trend={{ value: -5 }} />
+      <StatCard title="Red" value="400" icon={TrendingUp} color="danger" />
+      <StatCard title="Purple" value="500" icon={Heart} color="category" />
+      <StatCard title="Clickable" value="600" icon={Download} color="accent" onClick={() => alert('Clicked!')} />
     </div>
   ),
   parameters: {

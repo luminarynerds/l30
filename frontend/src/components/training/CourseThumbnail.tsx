@@ -21,7 +21,7 @@ interface ThemeMatch {
 const THEME_KEYWORDS: [string[], ThemeMatch][] = [
   [['digital', 'internet', 'email', 'online'], { icon: Monitor, from: 'from-sky-400', to: 'to-blue-600' }],
   [['makerspace', 'maker'], { icon: Wrench, from: 'from-amber-400', to: 'to-orange-600' }],
-  [['3d print', 'printer'], { icon: Printer, from: 'from-violet-400', to: 'to-purple-600' }],
+  [['3d print', 'printer'], { icon: Printer, from: 'from-violet-400', to: 'to-category-600' }],
   [['laser', 'cnc', 'router'], { icon: Cpu, from: 'from-red-400', to: 'to-rose-600' }],
   [['tour', 'getting started', 'essentials', 'orientation'], { icon: Map, from: 'from-emerald-400', to: 'to-green-600' }],
   [['customer service', 'patron service', 'staff training'], { icon: Users, from: 'from-lsc-rose', to: 'to-blue-700' }],

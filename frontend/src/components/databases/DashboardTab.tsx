@@ -38,7 +38,7 @@ export function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React
           title="Active Subscriptions"
           value={dashboard.total_active}
           icon={CheckCircle}
-          color="green"
+          color="success"
         />
         <StatCard
           title="Expiring Soon"
@@ -46,12 +46,12 @@ export function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React
           icon={AlertTriangle}
           color="amber"
         />
-        <StatCard title="Expired" value={dashboard.total_expired} icon={Clock} color="red" />
+        <StatCard title="Expired" value={dashboard.total_expired} icon={Clock} color="danger" />
         <StatCard
           title="Total Annual Cost"
           value={`$${parseFloat(dashboard.total_annual_cost).toLocaleString()}`}
           icon={DollarSign}
-          color="blue"
+          color="accent"
         />
       </StatGrid>
 

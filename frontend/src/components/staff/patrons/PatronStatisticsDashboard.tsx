@@ -202,7 +202,7 @@ export function PatronStatisticsDashboard({
                 </div>
 
                 {/* At-Risk Summary */}
-                <div className="bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-earth-800 rounded-xl p-4 col-span-2 md:col-span-1">
+                <div className="bg-gradient-to-br from-category-50 to-white dark:from-category-900/20 dark:to-earth-800 rounded-xl p-4 col-span-2 md:col-span-1">
                   <div className="flex items-center justify-between mb-2">
                     <Activity className="w-5 h-5 text-category-500 dark:text-category-400" />
                     <span className="text-xs font-medium text-category-600 dark:text-category-400">At Risk</span>

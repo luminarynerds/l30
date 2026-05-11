@@ -409,7 +409,7 @@ export default function SemanticSearchPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-gradient-to-br from-lsc-rose to-purple-600 rounded-xl">
+          <div className="p-2 bg-gradient-to-br from-lsc-rose to-category-600 rounded-xl">
             <Brain className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -615,7 +615,7 @@ export default function SemanticSearchPage() {
                 step={0.05}
                 value={minSimilarity}
                 onChange={(e) => { setMinSimilarity(parseFloat(e.target.value)); setFiltersDirty(true) }}
-                className="flex-1 h-1.5 accent-purple-600"
+                className="flex-1 h-1.5 accent-category-600"
                 aria-label={t('aria.semanticSearch.minimumSimilarityThreshold')}
               />
             </div>
