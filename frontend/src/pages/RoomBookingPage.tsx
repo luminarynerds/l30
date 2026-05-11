@@ -917,10 +917,9 @@ export default function RoomBookingPage() {
                   </button>
                 )
               })()}
+              </>)}
             </form>
           )}
-
-          </>)}
 
           {/* Questions */}
           <div className="mt-12 p-6 bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl border border-lsc-border dark:border-earth-700">
