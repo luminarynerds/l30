@@ -166,7 +166,10 @@ export default function BlogListPage(): React.ReactElement {
         <div className="space-y-8">
           {/* Featured post -- only on first page with no filters */}
           {featuredPost && (
-            <article className="group">
+            <article
+              className="group motion-safe:animate-slide-up-fade motion-safe:opacity-0"
+              key={`featured-${searchQuery}-${activeTag}-${page}`}
+            >
               <Link to={`/blog/${featuredPost.slug}`} className="block no-underline">
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-0 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow">
                   <div className={`${featuredPost.featured_image ? 'md:col-span-3' : 'hidden md:flex md:col-span-3'} aspect-[16/9] md:aspect-auto overflow-hidden bg-lsc-cream dark:bg-earth-700`}>
@@ -214,8 +217,14 @@ export default function BlogListPage(): React.ReactElement {
           {/* Remaining posts in 2-column grid */}
           {gridPosts.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {gridPosts.map((post) => (
-                <BlogCard key={post.id} post={post} />
+              {gridPosts.map((post, idx) => (
+                <div
+                  key={`${searchQuery}-${activeTag}-${page}-${post.id}`}
+                  className="motion-safe:animate-slide-up-fade motion-safe:opacity-0"
+                  style={{ animationDelay: `${(featuredPost ? idx + 1 : idx) * 60}ms` }}
+                >
+                  <BlogCard post={post} />
+                </div>
               ))}
             </div>
           )}
