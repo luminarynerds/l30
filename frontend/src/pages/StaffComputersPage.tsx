@@ -13,6 +13,7 @@ import toast from 'react-hot-toast'
 import api from '../lib/api-client'
 import { API_BASE } from '../api/types'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { useFloorViewSocket, FloorSocketStatus } from '../hooks/useFloorViewSocket'
 
 type Tab = 'floor' | 'reservations' | 'guests' | 'stats'
 
@@ -38,6 +39,34 @@ interface MaintenanceTarget {
 }
 
 const UNDO_WINDOW_MS = 10000
+
+function SocketIndicator({ status }: { status: FloorSocketStatus }) {
+  if (status === 'live') {
+    return (
+      <span className="flex items-center gap-1.5 text-xs text-status-success-700 dark:text-status-success-400">
+        <span className="w-2 h-2 rounded-full bg-status-success-500 motion-safe:animate-pulse" />
+        Live
+      </span>
+    )
+  }
+  if (status === 'connecting') {
+    return (
+      <span className="flex items-center gap-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <span className="w-2 h-2 rounded-full bg-lsc-dark/30 dark:bg-lsc-cream/30" />
+        Connecting…
+      </span>
+    )
+  }
+  if (status === 'fallback') {
+    return (
+      <span className="flex items-center gap-1.5 text-xs text-status-warning-700 dark:text-status-warning-400" title="Live updates unavailable; polling every 30s">
+        <span className="w-2 h-2 rounded-full bg-status-warning-500" />
+        Polling
+      </span>
+    )
+  }
+  return null
+}
 
 function UndoEndSessionToast({ toastId, sessionId, patronName, onUndo }: {
   toastId: string
@@ -289,12 +318,19 @@ export default function StaffComputersPage() {
     load()
   }, [tab, fetchFloor, fetchReservations, fetchGuestPasses, fetchStats])
 
-  // Auto-refresh floor view every 30s
+  // Live updates via WebSocket; fall back to polling when not connected.
+  const { status: socketStatus } = useFloorViewSocket((event) => {
+    if (event.type === 'connected') return
+    fetchFloor()
+  })
+
   useEffect(() => {
     if (tab !== 'floor') return
-    const interval = setInterval(fetchFloor, 30000)
+    // Poll fast while we don't have a live socket, slow while we do.
+    const intervalMs = socketStatus === 'live' ? 60000 : 30000
+    const interval = setInterval(fetchFloor, intervalMs)
     return () => clearInterval(interval)
-  }, [tab, fetchFloor])
+  }, [tab, fetchFloor, socketStatus])
 
   const openEndSessionModal = (target: EndSessionTarget) => {
     setEndTarget(target)
@@ -444,9 +480,12 @@ export default function StaffComputersPage() {
             </div>
           </div>
           {tab === 'floor' && (
-            <button onClick={fetchFloor} className="flex items-center gap-2 px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose">
-              <RefreshCw className="w-4 h-4" /> Refresh
-            </button>
+            <div className="flex items-center gap-3">
+              <SocketIndicator status={socketStatus} />
+              <button onClick={fetchFloor} className="flex items-center gap-2 px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose">
+                <RefreshCw className="w-4 h-4" /> Refresh
+              </button>
+            </div>
           )}
         </div>
 

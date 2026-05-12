@@ -6,7 +6,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func as sqlfunc
 
@@ -22,6 +22,7 @@ from ...models.user import User, UserRole
 _STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)
 from ...services import computer_service
 from ...services import session_manager, waitlist_service
+from ...services import floor_view_bus
 from ...schemas.computer import (
     ComputerResponse, ComputerListResponse,
     ReservationCreateRequest, ReservationResponse,
@@ -244,6 +245,11 @@ async def check_in(
         )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "session_started",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation_id,
+    )
     return SessionResponse.model_validate(session)
 
 
@@ -291,6 +297,12 @@ async def start_walk_in_session(
     now = datetime.now(timezone.utc)
     remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
 
+    await floor_view_bus.publish(
+        "session_started",
+        computer_id=request.computer_id,
+        reservation_id=reservation.id,
+    )
+
     resp = BookingSessionResponse.model_validate(reservation)
     resp.minutes_remaining = max(remaining, 0)
     return resp
@@ -330,6 +342,13 @@ async def extend_current_session(
     now = datetime.now(timezone.utc)
     remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
 
+    await floor_view_bus.publish(
+        "session_extended",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation.id,
+        extra_minutes=request.extra_minutes,
+    )
+
     resp = BookingSessionResponse.model_validate(reservation)
     resp.minutes_remaining = max(remaining, 0)
     return resp
@@ -342,6 +361,13 @@ async def end_current_session(
 ) -> BookingSessionResponse:
     """End the current patron's active session (logout)."""
     reservation = await session_manager.end_session(db, current_user.id)
+
+    await floor_view_bus.publish(
+        "session_ended",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation.id,
+        by_staff=False,
+    )
 
     resp = BookingSessionResponse.model_validate(reservation)
     resp.minutes_remaining = 0
@@ -382,6 +408,12 @@ async def end_session(
     )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "session_ended",
+        computer_id=ended_session.computer_id if ended_session else session.computer_id,
+        reservation_id=session.reservation_id,
+        by_staff=current_user.id != session.patron_id,
+    )
     return SessionResponse.model_validate(ended_session)
 
 
@@ -416,6 +448,12 @@ async def request_extension(
         )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "extension_requested",
+        computer_id=session.computer_id,
+        reservation_id=session.reservation_id,
+        extension_id=extension_request.id,
+    )
     return ExtensionRequestResponse.model_validate(extension_request)
 
 
@@ -438,6 +476,11 @@ async def approve_extension(
     )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "extension_approved",
+        reservation_id=extension_request.reservation_id,
+        extension_id=extension_id,
+    )
     return ExtensionRequestResponse.model_validate(approved)
 
 
@@ -784,6 +827,11 @@ async def check_in_reservation(
 
     await db.commit()
     await db.refresh(reservation)
+    await floor_view_bus.publish(
+        "session_started",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation.id,
+    )
     return BookingReservationResponse.model_validate(reservation)
 
 
@@ -1013,6 +1061,12 @@ async def staff_end_session_by_reservation(
         )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "session_ended",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation_id,
+        by_staff=True,
+    )
     return {
         "ok": True,
         "reservation_id": reservation_id,
@@ -1102,6 +1156,11 @@ async def staff_reopen_session(
     )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "session_reopened",
+        computer_id=session.computer_id,
+        reservation_id=session.reservation_id,
+    )
     return {
         "ok": True,
         "session_id": session.id,
@@ -1257,3 +1316,61 @@ async def check_computer_availability(
     )
 
     return {"computer_id": computer_id, "is_available": is_available}
+
+
+# ── Floor View live updates (WebSocket) ───────────────────────────────
+
+@router.websocket("/staff/floor/ws")
+async def staff_floor_ws(websocket: WebSocket, token: str = Query(...)) -> None:
+    """Live event stream for the staff Public Computers Floor View.
+
+    Authenticated via JWT in the `token` query parameter (the standard
+    `Authorization: Bearer` header isn't usable from a browser WebSocket).
+    Connection is closed if the token is missing/invalid or the user is
+    not staff.
+
+    Server emits small JSON events of the form:
+        {"type": "session_ended", "computer_id": 12, "reservation_id": 99}
+
+    Clients refetch /staff/floor-view on any event to get the new state.
+    The keepalive loop accepts and ignores any inbound text frames so that
+    standard WebSocket idle timeouts don't drop the connection.
+    """
+    from ...core.security import verify_token
+    from ...core.database import async_session_maker
+    from ...models.user import User as UserModel, UserRole
+
+    # Authenticate before accepting so we can close cleanly on bad creds.
+    try:
+        payload = verify_token(token, check_revocation=True)
+        user_id_raw = payload.get("sub")
+        if user_id_raw is None:
+            await websocket.close(code=1008, reason="invalid_token")
+            return
+        user_id = int(user_id_raw)
+    except Exception:
+        await websocket.close(code=1008, reason="invalid_token")
+        return
+
+    async with async_session_maker() as db:
+        result = await db.execute(select(UserModel).where(UserModel.id == user_id))
+        user = result.scalar_one_or_none()
+
+    if user is None or not user.is_active or user.role not in _STAFF_ROLES:
+        await websocket.close(code=1008, reason="forbidden")
+        return
+
+    await websocket.accept()
+    await floor_view_bus.connect(websocket)
+    try:
+        await websocket.send_json({"type": "connected"})
+        while True:
+            # We don't expect inbound messages, but receive_text drains any
+            # client-sent keepalives and surfaces disconnects promptly.
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        pass
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("staff_floor_ws unexpected error user_id=%s err=%s", user_id, exc)
+    finally:
+        await floor_view_bus.disconnect(websocket)
