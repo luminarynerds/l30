@@ -131,7 +131,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
 
         {/* Challenge badge - top-right when no source badge */}
         {hasChallengeOrBan && !(source && source !== 'local') && (
-          <span className="absolute top-2 right-2 px-2 py-[2px] rounded-lg text-[10px] font-bold backdrop-blur-sm bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
+          <span className="absolute top-2 right-2 px-2 py-[2px] rounded-lg text-[10px] font-bold backdrop-blur-sm bg-category-100 text-category-800 dark:bg-category-900/60 dark:text-category-200">
             <Shield className="w-3 h-3 inline mr-0.5" aria-hidden="true" />
             Challenged
           </span>

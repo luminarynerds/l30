@@ -474,16 +474,16 @@ export default function CatalogItemPage(): React.ReactElement {
 
         {/* Challenged/banned title notice */}
         {hasChallengeOrBan && (
-          <div className="mx-6 md:mx-8 mb-4 px-4 py-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50">
+          <div className="mx-6 md:mx-8 mb-4 px-4 py-3 rounded-lg bg-category-50 dark:bg-category-950/30 border border-category-200 dark:border-category-800/50">
             <div className="flex items-start gap-3">
-              <Shield className="w-5 h-5 text-indigo-500 dark:text-indigo-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <Shield className="w-5 h-5 text-category-500 dark:text-category-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-indigo-800 dark:text-indigo-200">
+                <p className="text-sm text-category-800 dark:text-category-200">
                   {t('catalogItem.challengeNotice.message')}
                   {' '}
                   <Link
                     to="/intellectual-freedom"
-                    className="font-medium underline underline-offset-2 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors"
+                    className="font-medium underline underline-offset-2 hover:text-category-600 dark:hover:text-category-300 transition-colors"
                   >
                     {t('catalogItem.challengeNotice.learnMore')}
                   </Link>
@@ -498,7 +498,7 @@ export default function CatalogItemPage(): React.ReactElement {
           <div className="px-6 md:px-8 pb-4">
             <details className="group">
               <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream select-none">
-                <Shield className="w-4 h-4 text-indigo-500" aria-hidden="true" />
+                <Shield className="w-4 h-4 text-category-500" aria-hidden="true" />
                 Status History
                 <ChevronDown className="w-3 h-3 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
