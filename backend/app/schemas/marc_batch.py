@@ -45,6 +45,8 @@ class MarcExportRequest(BaseModel):
     date_to: datetime | None = None
     collection: str | None = None
     incremental_since: datetime | None = None
+    catalog_item_id: int | None = None
+    catalog_item_ids: list[int] | None = None
 
 
 class MarcBatchJobResponse(BaseModel):

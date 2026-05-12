@@ -3,9 +3,10 @@
 """MARC batch import/export API endpoints."""
 
 import logging
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, status
-from fastapi.responses import Response
+from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -75,9 +76,36 @@ async def create_export(
         file_format=data.format, user_id=current_user.id,
         item_type=data.item_type, date_from=data.date_from,
         date_to=data.date_to, incremental_since=data.incremental_since,
+        catalog_item_id=data.catalog_item_id,
+        catalog_item_ids=data.catalog_item_ids,
     )
     await db.commit()
     return MarcBatchJobResponse.model_validate(job)
+
+
+@router.get("/export/now")
+async def export_now(
+    format: str = Query("marc21", pattern="^(marc21|marcxml)$"),
+    item_type: str | None = Query(None),
+    incremental_since: datetime | None = Query(None),
+    catalog_item_id: int | None = Query(None),
+    current_user: User = Depends(require_staff),
+    service: MarcBatchService = Depends(_get_service),
+    db: AsyncSession = Depends(get_db),
+):
+    """One-shot synchronous export: create job, return the file in the response."""
+    job, file_bytes = await service.generate_export(
+        file_format=format, user_id=current_user.id,
+        item_type=item_type, incremental_since=incremental_since,
+        catalog_item_id=catalog_item_id,
+    )
+    await db.commit()
+    media = "application/marc" if format == "marc21" else "application/marcxml+xml"
+    return StreamingResponse(
+        iter([file_bytes]),
+        media_type=media,
+        headers={"Content-Disposition": f"attachment; filename={job.file_name}"},
+    )
 
 
 @router.get("/export/{job_id}/download")
@@ -99,10 +127,10 @@ async def download_export(
         file_format=job.file_format, user_id=current_user.id,
         **(job.filter_criteria or {}),
     )
-    content_type = "application/xml" if job.file_format == "marcxml" else "application/marc"
-    return Response(
-        content=file_bytes,
-        media_type=content_type,
+    media = "application/marc" if job.file_format == "marc21" else "application/marcxml+xml"
+    return StreamingResponse(
+        iter([file_bytes]),
+        media_type=media,
         headers={"Content-Disposition": f"attachment; filename={job.file_name}"},
     )
 

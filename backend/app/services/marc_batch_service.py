@@ -6,12 +6,13 @@ import io
 import logging
 from datetime import datetime, timezone
 
-from pymarc import MARCReader, Record, Field, Subfield, XMLWriter, MARCWriter
+from pymarc import MARCReader
 from sqlalchemy import func, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.marc_batch import MarcBatchJob, MarcBatchJobType, MarcBatchJobStatus
 from app.models.catalog import CatalogItem, ItemType, ItemStatus
+from app.services.catalog_marc_service import catalog_marc_service
 
 logger = logging.getLogger(__name__)
 
@@ -152,11 +153,13 @@ class MarcBatchService:
         return job
 
     async def generate_export(
-        self, file_format: str, user_id: int,
+        self, *, file_format: str, user_id: int,
         item_type: str | None = None, date_from: datetime | None = None,
         date_to: datetime | None = None, incremental_since: datetime | None = None,
+        catalog_item_id: int | None = None,
+        catalog_item_ids: list[int] | None = None,
     ) -> tuple[MarcBatchJob, bytes]:
-        """Generate MARC export file."""
+        """Generate MARC export file using the rich CatalogMARCService writer."""
         job = MarcBatchJob(
             job_type=MarcBatchJobType.export_job,
             status=MarcBatchJobStatus.processing,
@@ -167,35 +170,36 @@ class MarcBatchService:
                 "date_from": str(date_from) if date_from else None,
                 "date_to": str(date_to) if date_to else None,
                 "incremental_since": str(incremental_since) if incremental_since else None,
+                "catalog_item_id": catalog_item_id,
+                "catalog_item_ids": catalog_item_ids,
             },
         )
         self.db.add(job)
         await self.db.flush()
 
         query = select(CatalogItem).where(CatalogItem.status != ItemStatus.withdrawn)
-        if item_type:
-            query = query.where(CatalogItem.item_type == item_type)
-        if date_from:
-            query = query.where(CatalogItem.created_at >= date_from)
-        if date_to:
-            query = query.where(CatalogItem.created_at <= date_to)
-        if incremental_since:
-            query = query.where(CatalogItem.updated_at >= incremental_since)
+        if catalog_item_id is not None:
+            query = query.where(CatalogItem.id == catalog_item_id)
+        elif catalog_item_ids:
+            query = query.where(CatalogItem.id.in_(catalog_item_ids))
+        else:
+            if item_type:
+                query = query.where(CatalogItem.item_type == item_type)
+            if date_from:
+                query = query.where(CatalogItem.created_at >= date_from)
+            if date_to:
+                query = query.where(CatalogItem.created_at <= date_to)
+            if incremental_since:
+                query = query.where(CatalogItem.updated_at >= incremental_since)
 
         result = await self.db.execute(query.order_by(CatalogItem.id))
         items = list(result.scalars().all())
 
-        output = io.BytesIO()
-        for item in items:
-            record = self._item_to_marc(item)
-            if file_format == "marcxml":
-                writer = XMLWriter(output)
-                writer.write(record)
-                writer.close()
-            else:
-                writer = MARCWriter(output)
-                writer.write(record)
-                writer.close()
+        records = [catalog_marc_service.create_marc_record(item) for item in items]
+        if file_format == "marcxml":
+            file_bytes = catalog_marc_service.export_marcxml_batch(records).encode("utf-8")
+        else:
+            file_bytes = catalog_marc_service.export_marc21_batch(records)
 
         job.total_records = len(items)
         job.processed = len(items)
@@ -204,7 +208,7 @@ class MarcBatchService:
         job.file_name = f"export_{job.id}.{'xml' if file_format == 'marcxml' else 'mrc'}"
         await self.db.flush()
         await self.db.refresh(job)
-        return job, output.getvalue()
+        return job, file_bytes
 
     async def list_jobs(
         self, *, page: int = 1, per_page: int = 20,
@@ -221,40 +225,6 @@ class MarcBatchService:
             query.order_by(MarcBatchJob.created_at.desc()).offset(offset).limit(per_page)
         )
         return list(result.scalars().all()), total
-
-    def _item_to_marc(self, item: CatalogItem) -> Record:
-        """Convert a CatalogItem to a pymarc Record."""
-        record = Record()
-        # 245 - Title
-        if item.title:
-            record.add_field(Field(
-                tag="245", indicators=["0", "0"],
-                subfields=[Subfield(code="a", value=item.title)],
-            ))
-        # 100 - Author
-        if item.author:
-            record.add_field(Field(
-                tag="100", indicators=["1", " "],
-                subfields=[Subfield(code="a", value=item.author)],
-            ))
-        # 020 - ISBN
-        if item.isbn:
-            record.add_field(Field(
-                tag="020", indicators=[" ", " "],
-                subfields=[Subfield(code="a", value=item.isbn)],
-            ))
-        # 260 - Publisher/Year
-        subfields_260 = []
-        if item.publisher:
-            subfields_260.append(Subfield(code="b", value=item.publisher))
-        if item.publication_year:
-            subfields_260.append(Subfield(code="c", value=str(item.publication_year)))
-        if subfields_260:
-            record.add_field(Field(
-                tag="260", indicators=[" ", " "],
-                subfields=subfields_260,
-            ))
-        return record
 
     @staticmethod
     def _extract_year(year_str: str | None) -> int | None:
