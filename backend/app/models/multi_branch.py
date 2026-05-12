@@ -237,6 +237,10 @@ class SystemSettings(Base):
     grace_period_days = Column(Integer, default=0)
     fine_free_juvenile = Column(Boolean, default=False)
 
+    # Reporting basis (used by state annual report + board monthly report)
+    fte_annual_hours = Column(Integer, default=2080, nullable=True)
+    volunteer_hour_value = Column(Numeric(10, 2), default=33.49, nullable=True)
+
     # Lost item policies
     lost_item_threshold_days = Column(Integer, default=30)
     default_replacement_cost = Column(Numeric(10, 2), default=25.00)

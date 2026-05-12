@@ -19,7 +19,7 @@ from typing import Optional
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, ForeignKey, Integer,
-    String, Text, Time, UniqueConstraint, Index, JSON,
+    Numeric, String, Text, Time, UniqueConstraint, Index, JSON,
     Enum as SQLEnum
 )
 from sqlalchemy.orm import relationship
@@ -425,6 +425,16 @@ class PayrollRecord(Base):
     # Discrepancy tracking
     scheduled_hours = Column(Float, nullable=False)
     actual_hours = Column(Float, nullable=True)
+
+    # Pay rate snapshot + computed pay (populated by payroll_integration_service)
+    hourly_rate_at_pay = Column(Numeric(10, 2), nullable=True)
+    regular_pay = Column(Numeric(10, 2), nullable=True)
+    overtime_pay = Column(Numeric(10, 2), nullable=True)
+    holiday_pay = Column(Numeric(10, 2), nullable=True)
+    weekend_differential_pay = Column(Numeric(10, 2), nullable=True)
+    evening_differential_pay = Column(Numeric(10, 2), nullable=True)
+    total_pay = Column(Numeric(10, 2), nullable=True)
+
     discrepancy_notes = Column(Text, nullable=True)
     is_approved = Column(Boolean, default=False, nullable=False)
     approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
