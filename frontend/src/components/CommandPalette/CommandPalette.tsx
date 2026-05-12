@@ -223,7 +223,7 @@ const STAFF_COMMANDS: CommandItem[] = [
   { id: 'nav-admin-organization', label: 'Admin — Organization', description: 'Library organization settings', category: 'navigation', url: '/staff/admin/organization', icon: 'Briefcase', keywords: ['admin', 'organization', 'library', 'settings'] },
   { id: 'nav-admin-staff-settings', label: 'Admin — Staff Settings', description: 'Staff-facing feature configuration', category: 'navigation', url: '/staff/admin/staff-settings', icon: 'Settings', keywords: ['admin', 'staff', 'settings', 'configuration'] },
   { id: 'nav-admin-audiobooks', label: 'Admin — Audiobooks', description: 'Audiobook service configuration', category: 'navigation', url: '/staff/admin/audiobooks', icon: 'Music', keywords: ['admin', 'audiobooks', 'audio', 'settings'], featureFlag: 'indie_platform_enabled' },
-  { id: 'nav-admin-migration-wizard', label: 'Admin — Migration Wizard', description: 'Data migration tools', category: 'navigation', url: '/staff/admin/migration-wizard', icon: 'Database', keywords: ['admin', 'migration', 'data', 'import', 'export'] },
+  { id: 'nav-admin-migration-wizard', label: 'Admin — Migration Wizard', description: 'Data migration tools', category: 'navigation', url: '/staff/admin/migration', icon: 'Database', keywords: ['admin', 'migration', 'data', 'import', 'export'] },
 ]
 
 function fuzzyMatch(query: string, text: string): boolean {
