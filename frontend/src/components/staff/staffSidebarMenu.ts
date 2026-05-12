@@ -9,7 +9,7 @@ import {
   GraduationCap, BarChart3, FileText,
   Settings, Activity, Calendar,
   Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
-  MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen} from 'lucide-react'
+  MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen, Mail, Gift, MessageSquare} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -164,6 +164,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Members', path: '/board/members', icon: Users },
       { label: 'Meetings', path: '/board/meetings', icon: Calendar },
       { label: 'Documents', path: '/board/documents', icon: FileText },
+      { label: 'Public Comments', path: '/staff/admin/board/public-comments', icon: MessageSquare },
     ],
   },
   {
@@ -189,6 +190,9 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Marketing Hub', path: '/staff/marketing-nav', icon: Megaphone },
       { label: 'AI Marketing Hub', path: '/staff/marketing-hub', icon: Sparkles, featureFlag: 'ai_tools_enabled' },
       { label: 'Campaigns', path: '/staff/marketing', icon: Megaphone, featureFlag: 'outreach_enabled' },
+      { label: 'Email Marketing', path: '/staff/admin/email-marketing', icon: Mail, featureFlag: 'outreach_enabled' },
+      { label: 'Event Marketing', path: '/staff/admin/event-marketing', icon: Ticket, featureFlag: 'outreach_enabled' },
+      { label: 'Beta Invites', path: '/staff/admin/beta-invites', icon: Gift },
       { label: 'Analytics', path: '/staff/admin/analytics/sharing', icon: BarChart3 },
     ],
   },
