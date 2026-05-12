@@ -56,7 +56,7 @@ async def main() -> None:
 
     async with AsyncSessionLocal() as session:
         svc = MarcBatchService(session)
-        result = await svc.generate_export(
+        _, file_bytes = await svc.generate_export(
             file_format=args.format,
             user_id=args.user_id,
             item_type=args.item_type,
@@ -64,10 +64,6 @@ async def main() -> None:
         )
         await session.commit()
 
-    file_bytes = getattr(result, "file_bytes", None)
-    if file_bytes is None and isinstance(result, tuple):
-        # Backward-compat with the legacy (job, bytes) return shape.
-        file_bytes = result[1]
     sys.stdout.buffer.write(file_bytes)
 
 
