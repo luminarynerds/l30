@@ -100,7 +100,12 @@ async def login(
         )
         raise HTTPException(
             status_code=status.HTTP_423_LOCKED,
-            detail="Your account is locked for 30 minutes due to multiple failed login attempts. You can try again after 30 minutes, or call (613) 555-1234 for immediate help.",
+            detail=(
+                f"Your account is locked for {settings.LOCKOUT_DURATION_MINUTES} minutes "
+                "due to multiple failed login attempts. "
+                f"You can try again after {settings.LOCKOUT_DURATION_MINUTES} minutes, "
+                "or call (613) 555-1234 for immediate help."
+            ),
         )
 
     # SECURITY: Always run password verification to prevent timing-based user enumeration.
