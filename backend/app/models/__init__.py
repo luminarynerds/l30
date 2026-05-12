@@ -719,6 +719,7 @@ from .end_of_shift import (
 )
 from .staff_presence import StaffPresence, PresenceStatus
 from .staff_time_entry import StaffTimeEntry, TimeEntryType
+from .staff_pay_rate import StaffPayRate
 from .joy_capture import (
     BrightSpot, PatronThankYou, JoyJarEntry,
     JoyVisibility, MoodType, JoyMomentType,
