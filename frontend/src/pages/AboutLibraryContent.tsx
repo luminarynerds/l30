@@ -38,6 +38,7 @@ import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useBranding } from '@/contexts/BrandingContext'
 import LocationCard from '@/components/about/LocationCard'
 import { useBranchHoursSummary } from '@/components/about/useBranchHoursSummary'
+import LibraryHoursHero from '@/components/about/LibraryHoursHero'
 
 interface BranchLocationCardProps {
   branch: Branch
@@ -215,6 +216,8 @@ export default function AboutLibraryContent(): React.ReactElement {
       subtitle={t('about.notAMuseumForBooks')}
       icon={BookOpen}
     >
+
+      <LibraryHoursHero />
 
       {/* Section navigation for scanning */}
       <nav aria-label="Page sections" className="py-4 mb-2">
