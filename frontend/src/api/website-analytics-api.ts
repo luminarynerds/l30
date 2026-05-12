@@ -33,7 +33,7 @@ export interface MetricRow {
 }
 
 export type WebsiteMetricType =
-  | 'url'
+  | 'path'
   | 'referrer'
   | 'browser'
   | 'os'
