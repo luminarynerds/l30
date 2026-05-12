@@ -25,7 +25,7 @@ import {
   Eye,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import toast from 'react-hot-toast'
 import {
   getLegalClinics,
@@ -75,7 +75,7 @@ const TABS: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
 
 export default function AdminLegalPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user } = useAuth()
+  const { authLoading, isAuthorized } = useRequireRole('adminStaffOrDirector')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<AdminTab>('overview')
@@ -83,12 +83,11 @@ export default function AdminLegalPage(): React.ReactElement {
   const [showClinicModal, setShowClinicModal] = useState(false)
   const [showGuideModal, setShowGuideModal] = useState(false)
 
-  const isAuthorized = !user || ['admin', 'super_admin', 'staff', 'director'].includes(user.role)
   useEffect(() => {
-    if (user && !isAuthorized) {
+    if (!authLoading && !isAuthorized) {
       navigate('/account')
     }
-  }, [user, isAuthorized, navigate])
+  }, [authLoading, isAuthorized, navigate])
 
   const { data: topicsData } = useQuery({
     queryKey: ['legal-topics-admin'],
@@ -172,7 +171,7 @@ export default function AdminLegalPage(): React.ReactElement {
     onError: () => toast.error(t('admin.adminLegal.failedToPublishGuide')),
   })
 
-  if (!isAuthorized) {
+  if (!authLoading && !isAuthorized) {
     return <></>
   }
 

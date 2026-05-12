@@ -15,6 +15,7 @@ import {
 } from '@/api/api'
 import { AdminShell } from '../components/shells'
 import { useAuth } from '@/contexts/AuthContext'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import AdminProgramForm from '@/components/AdminProgramForm'
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
@@ -22,7 +23,8 @@ import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function AdminReadingProgramsPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token } = useAuth()
+  const { token } = useAuth()
+  const { isAuthorized } = useRequireRole('adminOrStaff')
   const queryClient = useQueryClient()
   const [showForm, setShowForm] = useState(false)
   const [editingProgram, setEditingProgram] = useState<ReadingProgram | null>(null)
@@ -116,7 +118,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   const inactivePrograms = programs.filter((p) => !p.is_active)
 
   // Check authorization
-  if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
+  if (!isAuthorized) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

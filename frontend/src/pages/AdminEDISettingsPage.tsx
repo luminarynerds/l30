@@ -6,6 +6,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
+import { useRequireRole } from '@/hooks/useRequireRole'
 import { AdminShell } from '../components/shells/AdminShell'
 import {
   FileText,
@@ -35,7 +36,8 @@ import type { StatusVariant } from '@/components/ui/StatusBadge'
 
 export default function AdminEDISettingsPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { token, isAuthenticated } = useAuth()
+  const { authLoading, isAuthorized } = useRequireRole('systemAdmin')
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -69,11 +71,11 @@ export default function AdminEDISettingsPage(): React.ReactElement {
   })
 
   useEffect(() => {
-    if (!authLoading && (!user || !["admin", "super_admin"].includes(user.role))) {
+    if (!authLoading && !isAuthorized) {
       toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate, t])
+  }, [authLoading, isAuthorized, navigate, t])
 
   const fetchProfiles = useCallback(async () => {
     setIsLoading(true)
@@ -251,7 +253,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     )
   }
 
-  if (!user || !["admin", "super_admin"].includes(user.role)) {
+  if (!isAuthorized) {
     return <></>
   }
 
