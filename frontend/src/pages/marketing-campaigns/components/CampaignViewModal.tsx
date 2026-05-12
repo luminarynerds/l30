@@ -10,7 +10,6 @@ import {
   getCampaignStatusColor,
   getCampaignTypeLabel,
 } from '@/api/marketing-api'
-import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function CampaignViewModal({
   campaign,

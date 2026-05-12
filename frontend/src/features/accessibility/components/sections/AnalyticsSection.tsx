@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { BarChart3 } from "lucide-react";
 
 interface SettingCount {

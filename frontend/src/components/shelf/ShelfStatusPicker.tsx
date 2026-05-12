@@ -7,7 +7,6 @@ import { BookOpen, Clock, Pause, CheckCircle, XCircle, Trash2 } from 'lucide-rea
 import { clsx } from '@/utils/helpers'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 import { t } from '@/i18n'
-import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const STATUS_OPTIONS: { key: ShelfStatus; label: string; icon: typeof Clock; color: string }[] = [
   { key: 'want_to_read', label: 'Want to Read', icon: Clock, color: 'text-status-info-500 dark:text-status-info-400' },

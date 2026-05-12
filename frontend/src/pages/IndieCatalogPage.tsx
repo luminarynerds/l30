@@ -24,15 +24,13 @@ import {
   User,
   BookMarked,
   ShieldCheck,
-  ShieldAlert,
   Heart,
   CalendarClock,
   Bell,
   ShoppingCart,
   TrendingUp,
   Sparkles,
-  Settings,
-} from 'lucide-react'
+  Settings} from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'

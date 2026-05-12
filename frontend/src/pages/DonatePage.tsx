@@ -14,7 +14,6 @@ import {
   Building2,
   HandHeart,
   Mail,
-  CreditCard,
   Banknote,
   CircleDollarSign,
   CheckCircle2,

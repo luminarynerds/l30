@@ -8,9 +8,7 @@ import { clsx } from '@/utils/helpers'
 import {
   getContentPreferences,
   updateContentPreferences,
-  getWarningCategories,
-  type ContentPreferences,
-} from '@/api/indie-engagement-api'
+  getWarningCategories} from '@/api/indie-engagement-api'
 
 interface ContentPreferencesPanelProps {
   onClose: () => void

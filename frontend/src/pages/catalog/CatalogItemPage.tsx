@@ -5,7 +5,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, AlertCircle, AlertTriangle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck, BookOpen, Star, ChevronDown, Library, Shield } from 'lucide-react'
+import { ArrowLeft, AlertTriangle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck, BookOpen, Star, ChevronDown, Library, Shield } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'

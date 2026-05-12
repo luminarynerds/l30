@@ -17,7 +17,7 @@ function formatEventDate(iso: string): string {
   return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 }
 
-export default function AuthorEventsSection({ authorId, authorName }: AuthorEventsSectionProps) {
+export default function AuthorEventsSection({ authorId, authorName: _authorName }: AuthorEventsSectionProps) {
   const { data: events } = useQuery({
     queryKey: ['indie-author-events', authorId],
     queryFn: () => getAuthorEvents(authorId),

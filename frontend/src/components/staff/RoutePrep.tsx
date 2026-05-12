@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { CheckCircle2, AlertTriangle, Loader2, Truck, Package, Users } from 'lucide-react'
 import { useBookmobileRoute } from '@/hooks/useBookmobileRoute'
 

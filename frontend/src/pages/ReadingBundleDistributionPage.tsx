@@ -45,7 +45,7 @@ export default function ReadingBundleDistributionPage() {
   const [showDistributionModal, setShowDistributionModal] = useState(false)
   const [studentName, setStudentName] = useState('')
   const [className, setClassName] = useState('')
-  const [distributionsLoading, setDistributionsLoading] = useState(false)
+  const [_distributionsLoading, setDistributionsLoading] = useState(false)
   const [view, setView] = useState<'bundles' | 'distributions'>('bundles')
   const [filterTheme, setFilterTheme] = useState('')
 

@@ -67,7 +67,6 @@ interface ServiceStatusEntry {
 
 // useCaseGuide and faqs moved inside DigitalResourcesPage component for i18n
 
-
 type QuizInterest = 'books' | 'music' | 'research' | 'languages' | 'news'
 type QuizComfort = 'beginner' | 'comfortable' | 'advanced'
 type QuizOffline = 'yes' | 'no' | 'any'
@@ -547,7 +546,6 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
   )
 }
 
-
 export default function DigitalResourcesPage(): React.ReactElement {
   const branding = useBranding()
   const [serviceStatuses, setServiceStatuses] = useState<Map<string, ServiceStatusEntry>>(new Map())
@@ -579,14 +577,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
   const [activeFilter, setActiveFilter] = useState<string>('all')
   const [faqSearch, setFaqSearch] = useState('')
-  const useCaseGuide = useMemo(() => [
-    { need: t('digitalResources.useCaseGuide.sharedEbookLending'), service: 'MetisLibrary', note: t('digitalResources.useCaseGuide.multiLibraryIndieCatalog') },
-    { need: t('digitalResources.useCaseGuide.musicToKeep'), service: 'Freegal Music', note: t('digitalResources.useCaseGuide.fiveDownloadsWeekYoursForever') },
-    { need: t('digitalResources.useCaseGuide.newspapersMagazines'), service: 'PressReader', note: t('digitalResources.useCaseGuide.sevenThousandPlusPublications') },
-    { need: t('digitalResources.useCaseGuide.learnALanguage'), service: 'Mango Languages', note: t('digitalResources.useCaseGuide.seventyPlusLanguages') },
-    { need: t('digitalResources.useCaseGuide.productReviews'), service: 'Consumer Reports', note: t('digitalResources.useCaseGuide.unbiasedTesting') },
-  ], [t])
-
   const faqGroupOrder = [
     t('digitalResources.faqGroupGettingStarted'),
     t('digitalResources.faqGroupPrivacyData'),
@@ -888,26 +878,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
       return next
     })
   }
-
-  const openAndScrollTo = (name: string): void => {
-    setExpandedItems(prev => {
-      if (prev.has(name)) return prev
-      const next = new Set(prev)
-      next.add(name)
-      return next
-    })
-    const targetId = `resource-card-${sanitizeId(name)}`
-    // Defer until after the expansion paint
-    requestAnimationFrame(() => {
-      const el = document.getElementById(targetId)
-      if (!el) return
-      const prefersReducedMotion = typeof window !== 'undefined'
-        && typeof window.matchMedia === 'function'
-        && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
-    })
-  }
-
   return (
     <StandardPageLayout
       title={t('digitalResources.digitalAccessForEveryone')}
@@ -1039,8 +1009,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
           </div>
         </div>
       </div>
-
-
 
       {/* Honest Answers */}
       <section aria-labelledby="faq-heading">

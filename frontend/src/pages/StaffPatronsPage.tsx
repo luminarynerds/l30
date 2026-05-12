@@ -12,7 +12,7 @@ import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
-import { getPatronStatistics, type PatronStatistics, renewCheckout, returnItem, cancelHold } from "../api/api"
+import { getPatronStatistics, renewCheckout, returnItem, cancelHold } from "../api/api"
 import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds } from "../api/staff-api"
 import { Barcode, Bell, RefreshCw, Loader2, CreditCard, Calendar, Clock, Copy, Shield } from "lucide-react"
 import toast from "react-hot-toast"

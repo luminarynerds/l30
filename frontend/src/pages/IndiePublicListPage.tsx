@@ -6,7 +6,7 @@ import { useEffect } from "react"
 import { useParams, Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { Globe, BookOpen, Loader2, User } from "lucide-react"
-import { getSharedIndieReadingList, type IndieReadingListDetail } from "@/api/indie-engagement-api"
+import { getSharedIndieReadingList } from "@/api/indie-engagement-api"
 import { useBranding } from "@/contexts/BrandingContext"
 
 export default function IndiePublicListPage() {

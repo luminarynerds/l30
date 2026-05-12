@@ -152,16 +152,6 @@ export function CoursesTab(): React.ReactElement {
     },
   });
 
-  const completedCourseIds = useMemo(() => {
-    if (!courses?.length) return new Set<number>();
-    return new Set(
-      courses
-        .filter((c: CourseProgress) => c.enrollment.completed_at)
-        .map((c: CourseProgress) => c.course?.id)
-        .filter(Boolean) as number[]
-    );
-  }, [courses]);
-
   const availableCourses = useMemo(() => {
     try {
       if (!allCourses?.length || !courses?.length) return [];

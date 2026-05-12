@@ -8,7 +8,6 @@
  * Includes format picker, ND controls, progress tracking, and Focus Mode tabs
  */
 import { useState, useEffect, useCallback, useRef } from "react";
-import DOMPurify from "dompurify";
 import { MarkdownContent } from "../learning/MarkdownContent";
 import { Link } from "react-router-dom";
 import {
@@ -23,12 +22,6 @@ import { usePreferences } from "../../contexts/PreferencesContext";
 import { t } from '@/i18n'
 
 // Security: Strict DOMPurify config to limit XSS attack surface
-const DOMPURIFY_CONFIG = {
-  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre', 'div', 'span', 'section'],
-  ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'id'],
-  KEEP_CONTENT: true
-};
-
 
 interface LessonData {
   id: number;

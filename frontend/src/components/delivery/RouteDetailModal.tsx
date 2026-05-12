@@ -10,7 +10,7 @@ import {
   Loader2, Save, ArrowDownUp, TrendingDown,
 } from 'lucide-react';
 import type { Delivery } from '../../api/homeDeliveryApi';
-import { getRoute, optimizeRoute, reorderRouteStops, updateRoute } from '../../api/homeDeliveryApi';
+import { getRoute, optimizeRoute, reorderRouteStops } from '../../api/homeDeliveryApi';
 import { DeliveryStatusBadge } from './DeliveryStatusBadge';
 import { formatDate } from './delivery-data';
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop';

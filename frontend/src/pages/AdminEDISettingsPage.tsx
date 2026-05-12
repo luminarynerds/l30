@@ -22,10 +22,7 @@ import {
   Download,
   X,
   Server,
-  Clock,
-  CheckCircle2,
-  XCircle,
-} from "lucide-react"
+  Clock} from "lucide-react"
 import toast from "react-hot-toast"
 import ConfirmDialog from "../components/ConfirmDialog"
 import * as ediApi from "../api/edi-api"

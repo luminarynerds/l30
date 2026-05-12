@@ -7,7 +7,6 @@ import { CheckCircle2, SkipForward, Loader2, RotateCcw, Circle } from "lucide-re
 import toast from "react-hot-toast"
 import { useAuth } from "../../../../contexts/AuthContext"
 import { fetchApi } from "../../../../api/fetchApi"
-import { useTranslation } from "@/i18n"
 
 interface OnboardingStatusDetail {
   patron_id: number
@@ -41,7 +40,6 @@ export function PatronOnboardingStatus({
   onboardingSkipped,
   onReset,
 }: PatronOnboardingStatusProps) {
-  const { t } = useTranslation()
   const { token } = useAuth()
   const [detail, setDetail] = useState<OnboardingStatusDetail | null>(null)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)

@@ -10,7 +10,6 @@ import {
   MapPin, Lock, Eye, Users, ArrowRight, Scale
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
-import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useTranslation } from '@/i18n'
 import AIToolCard from './ai-tools/components/AIToolCard'
 import type { AITool } from './ai-tools/data/ai-tools-data'
@@ -57,7 +56,6 @@ const aiTools: AITool[] = [
 
 export default function AIToolsPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { isFeatureEnabled } = useOrganizationFeatures()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
 
   const toggleItem = (name: string): void => {
