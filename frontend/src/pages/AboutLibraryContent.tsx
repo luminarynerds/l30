@@ -26,6 +26,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { getStaffBios, type StaffBio } from '@/api/community-api'
+import { StaffAvatar } from '@/components/about/StaffAvatar'
 import { listBranches, type Branch } from '@/api/branch-api'
 import { getPublicStats } from '@/api/book-challenges-api'
 import { fetchApi } from '@/lib/api-client'
@@ -702,23 +703,17 @@ export default function AboutLibraryContent(): React.ReactElement {
             </div>
           ) : staffBios && staffBios.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* TODO(sam): upload staff photos via /admin/about-us — currently falling back to initials */}
               {staffBios.map((member: StaffBio, index: number) => (
                 <div
                   key={member.id}
                   className="bg-lsc-white dark:bg-earth-700 rounded-xl p-5 text-center border border-lsc-border dark:border-earth-700"
                 >
-                  {member.photo_url ? (
-                    <img
-                      src={member.photo_url}
-                      alt={formatDisplayName(member.staff_name)}
-                      className="w-14 h-14 rounded-full object-cover mx-auto mb-3"
-                      onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = "none"; img.nextElementSibling?.removeAttribute("style"); }}
-                    />
-                  ) : (
-                    <div aria-hidden="true" className={`w-14 h-14 ${STAFF_COLORS[index % STAFF_COLORS.length]} rounded-full flex items-center justify-center mx-auto mb-3`}>
-                      <span className="text-lg font-bold text-white">{getInitials(member.staff_name)}</span>
-                    </div>
-                  )}
+                  <StaffAvatar
+                    name={member.staff_name}
+                    photoUrl={member.photo_url}
+                    colorClass={STAFF_COLORS[index % STAFF_COLORS.length]}
+                  />
                   <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-sm">
                     {formatDisplayName(member.staff_name)}
                   </h3>

@@ -76,6 +76,7 @@ function StaffBioForm({
         <div>
           <label className={labelClass}>Photo URL</label>
           <input type="url" value={photoUrl} onChange={e => setPhotoUrl(e.target.value)} className={inputClass} placeholder="https://..." />
+          <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Square photos work best, hosted anywhere accessible (e.g., S3, Cloudinary).</p>
         </div>
         <div>
           <label className={labelClass}>Favorite Book</label>
