@@ -5982,17 +5982,68 @@
     "bringQuestionsAndNotebookComputer": "Bring questions and notebook (computer optional)"
   },
   "guidesIndex": {
-    "getYourLibraryCard": "Get Your Library Card",
-    "applyOnlineOrInPerson": "Apply online or in person — it\\",
-    "connectYourPhoneTabletOr": "Connect your phone, tablet, or laptop to the library printers and print wirelessly.",
-    "seeIfYourPrintJob": "See if your print job is queued, printing, or ready to pick up.",
-    "setUpAnEmailAccount": "Set Up an Email Account",
-    "stepByStepInstructionsFor": "Step-by-step instructions for creating a free Gmail, Outlook, or Yahoo email account.",
-    "emailOnYourPhone": "Email on Your Phone",
-    "getYourEmailWorkingOn": "Get your email working on your iPhone or Android phone so you never miss a message.",
-    "forgotYourPasswordLearnHow": "Forgot your password? Learn how to reset it for email, library accounts, and more.",
-    "learnToSpotPhishingEmails": "Learn to spot phishing emails, fake websites, and phone scams before they trick you.",
-    "noTechExperienceNeeded": "No tech experience needed"
+    "pageTitle": "Step-by-Step Guides",
+    "pageSubtitle": "Easy-to-follow guides created by our library staff. Each one walks you through a task with clear steps, helpful tips, and troubleshooting advice.",
+    "noTechExperienceNeeded": "No tech experience needed",
+    "noTechExperienceDescription": "These guides are written in plain language with screenshots and checkpoints so you can go at your own pace. Ask any staff member if you need extra help.",
+    "searchPlaceholder": "Search guides…",
+    "searchAriaLabel": "Search guides by title or topic",
+    "filterAll": "All guides",
+    "filterAriaLabel": "Filter guides by category",
+    "estimatedMinutes": "{minutes} min",
+    "estimatedMinutesLabel": "About {minutes} minutes to complete",
+    "noResultsTitle": "No guides match that search",
+    "noResultsBody": "Try a different word, clear the filter, or ask a staff member for help.",
+    "noResultsClear": "Clear search",
+    "footerNeedHelp": "Need help with something not listed here?",
+    "footerVisitTechSupport": "Visit our Tech Support page",
+    "footerOrAskDesk": "or ask at any service desk.",
+    "openGuideAriaLabel": "Open guide: {title}",
+    "categories": {
+      "account": "Account & Card",
+      "printing": "Printing",
+      "email": "Email",
+      "connectivity": "WiFi & Connectivity",
+      "safety": "Online Safety"
+    },
+    "cards": {
+      "libraryCard": {
+        "title": "Get Your Library Card",
+        "description": "Apply online or in person — it's free and gives you access to everything the library offers."
+      },
+      "placingHolds": {
+        "title": "Placing a Hold",
+        "description": "Learn how to reserve books and other items for pickup at your preferred branch."
+      },
+      "wirelessPrinting": {
+        "title": "Wireless Printing",
+        "description": "Connect your phone, tablet, or laptop to the library printers and print wirelessly."
+      },
+      "checkPrintJobs": {
+        "title": "Check Print Jobs",
+        "description": "See if your print job is queued, printing, or ready to pick up."
+      },
+      "emailAccount": {
+        "title": "Set Up an Email Account",
+        "description": "Step-by-step instructions for creating a free Gmail, Outlook, or Yahoo email account."
+      },
+      "emailOnPhone": {
+        "title": "Email on Your Phone",
+        "description": "Get your email working on your iPhone or Android phone so you never miss a message."
+      },
+      "wifiTroubleshooting": {
+        "title": "WiFi Troubleshooting",
+        "description": "Can't connect to WiFi? This guide walks you through common fixes step by step."
+      },
+      "passwordReset": {
+        "title": "Reset Your Password",
+        "description": "Forgot your password? Learn how to reset it for email, library accounts, and more."
+      },
+      "scamRecognition": {
+        "title": "Recognizing Scams",
+        "description": "Learn to spot phishing emails, fake websites, and phone scams before they trick you."
+      }
+    }
   },
   "gutenberg": {
     "classicNovelsShortStoriesAnd": "Classic novels, short stories, and literary masterpieces from authors like Jane Austen, Charles Dickens, and Mark Twain.",
