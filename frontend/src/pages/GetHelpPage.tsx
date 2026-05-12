@@ -12,11 +12,13 @@ import {
   Phone,
   Users,
   HelpCircle,
+  LifeBuoy,
 } from "lucide-react"
 import StandardPageLayout from "@/components/StandardPageLayout"
 import { useTranslation } from "@/i18n/I18nContext"
 import { usePageTitle } from "@/hooks/usePageTitle"
 import SeasonalFAQBanner from "@/components/SeasonalFAQBanner"
+import EscalationModal from "@/components/EscalationModal"
 
 interface HelpCard {
   title: string
@@ -106,6 +108,36 @@ export default function GetHelpPage(): React.ReactElement {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="submit-ticket-heading"
+        className="mt-10 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-cream dark:bg-earth-800 p-6"
+      >
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-xl bg-lsc-rose/10 dark:bg-lsc-rose/20 flex items-center justify-center flex-shrink-0">
+            <LifeBuoy
+              className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="flex-1">
+            <h2
+              id="submit-ticket-heading"
+              className="font-serif text-lg font-semibold text-earth-700 dark:text-lsc-cream"
+            >
+              {t('getHelp.supportTicket.heading')}
+            </h2>
+            <p className="mt-1 mb-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed">
+              {t('getHelp.supportTicket.description')}
+            </p>
+            <EscalationModal
+              guideTitle={t('getHelp.supportTicket.requestTitle')}
+              stepNumber={1}
+              totalSteps={1}
+            />
+          </div>
         </div>
       </section>
     </StandardPageLayout>

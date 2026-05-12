@@ -11795,6 +11795,11 @@
     "communityResources": {
       "title": "Community Resources",
       "description": "Local services, support programs, and community connections"
+    },
+    "supportTicket": {
+      "heading": "Submit a support ticket",
+      "description": "If something's not working or you have a question, send us a message. We'll respond by email, usually within 24 hours.",
+      "requestTitle": "your question"
     }
   }
 }
