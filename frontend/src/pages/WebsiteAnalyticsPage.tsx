@@ -12,6 +12,7 @@ import {
   MapPin,
   Eye,
   Activity,
+  Download,
 } from 'lucide-react'
 import {
   BarChart,
@@ -38,6 +39,29 @@ import { AdminShell } from '@/components/shells/AdminShell'
 type DayRange = 7 | 30 | 90
 
 const DAY_OPTIONS: DayRange[] = [7, 30, 90]
+
+function csvEscape(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return ''
+  const s = String(value)
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`
+  return s
+}
+
+function csvRow(...cells: Array<string | number | null | undefined>): string {
+  return cells.map(csvEscape).join(',')
+}
+
+function downloadCsv(filename: string, content: string): void {
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+}
 
 function deltaPercent(curr: number, prev?: number): number | null {
   if (prev === undefined || prev === null || prev === 0) return null
@@ -185,6 +209,73 @@ export default function WebsiteAnalyticsPage(): React.ReactElement {
     refetchIntervalInBackground: false,
   })
 
+  const { data: pageviewsSeries, isLoading: loadingPageviews } = useQuery({
+    queryKey: ['website-analytics', 'pageviews', days],
+    queryFn: () => getWebsiteAnalyticsPageviews(days, 'day'),
+  })
+
+  const { data: topPages, isLoading: loadingPages } = useQuery<MetricRow[]>({
+    queryKey: ['website-analytics', 'metrics', 'path', days],
+    queryFn: () => getWebsiteAnalyticsMetrics('path', days, 10),
+  })
+
+  const { data: topReferrers, isLoading: loadingReferrers } = useQuery<MetricRow[]>({
+    queryKey: ['website-analytics', 'metrics', 'referrer', days],
+    queryFn: () => getWebsiteAnalyticsMetrics('referrer', days, 10),
+  })
+
+  const { data: topCountries, isLoading: loadingCountries } = useQuery<MetricRow[]>({
+    queryKey: ['website-analytics', 'metrics', 'country', days],
+    queryFn: () => getWebsiteAnalyticsMetrics('country', days, 10),
+  })
+
+  const exportDisabled =
+    loadingStats || loadingPageviews || loadingPages || loadingReferrers || loadingCountries
+
+  const handleExportCsv = (): void => {
+    const rangeLabel = `${days}d`
+    const lines: string[] = []
+    lines.push('Website Traffic Export')
+    lines.push(csvRow('Range', rangeLabel))
+    lines.push(csvRow('Generated', new Date().toISOString()))
+    lines.push('')
+    lines.push('Summary')
+    lines.push(csvRow('Pageviews', stats?.pageviews.value ?? 0))
+    lines.push(csvRow('Visitors', stats?.visitors.value ?? 0))
+    lines.push(csvRow('Visits', stats?.visits.value ?? 0))
+    const bounce =
+      stats && stats.visits.value > 0
+        ? (stats.bounces.value / stats.visits.value) * 100
+        : 0
+    lines.push(csvRow('Bounce Rate', `${bounce.toFixed(1)}%`))
+    lines.push('')
+    lines.push('Pageviews by Day')
+    lines.push(csvRow('Date', 'Pageviews'))
+    for (const p of pageviewsSeries?.pageviews ?? []) {
+      lines.push(csvRow(p.x, p.y))
+    }
+    lines.push('')
+    lines.push('Top Pages')
+    lines.push(csvRow('Path', 'Views'))
+    for (const r of topPages ?? []) {
+      lines.push(csvRow(r.x, r.y))
+    }
+    lines.push('')
+    lines.push('Top Referrers')
+    lines.push(csvRow('Referrer', 'Views'))
+    for (const r of topReferrers ?? []) {
+      lines.push(csvRow(r.x || '(direct)', r.y))
+    }
+    lines.push('')
+    lines.push('Top Countries')
+    lines.push(csvRow('Country', 'Visits'))
+    for (const r of topCountries ?? []) {
+      lines.push(csvRow(r.x || 'Unknown', r.y))
+    }
+    const today = new Date().toISOString().slice(0, 10)
+    downloadCsv(`website-traffic-${rangeLabel}-${today}.csv`, lines.join('\n'))
+  }
+
   const bounceRate =
     stats && stats.visits.value > 0
       ? (stats.bounces.value / stats.visits.value) * 100
@@ -242,6 +333,14 @@ export default function WebsiteAnalyticsPage(): React.ReactElement {
         <div className="flex items-center gap-3">
           {liveBadge}
           {rangeButtons}
+          <button
+            onClick={handleExportCsv}
+            disabled={exportDisabled}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            Export CSV
+          </button>
         </div>
       }
     >
