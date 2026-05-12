@@ -9,6 +9,7 @@ import FrontDeskQuickActions from "../panels/FrontDeskQuickActions"
 import FrontDeskToday from "../panels/FrontDeskToday"
 import FrontDeskHandoff from "../panels/FrontDeskHandoff"
 import MyHoursPanel from "../panels/MyHoursPanel"
+import StaffMessages from "../panels/StaffMessages"
 
 export default function FrontDeskDashboard() {
   return (
@@ -18,6 +19,9 @@ export default function FrontDeskDashboard() {
       </div>
       <div className="col-span-full motion-safe:animate-dashboard-enter-1">
         <FrontDeskSearchBar />
+      </div>
+      <div className="col-span-full motion-safe:animate-dashboard-enter-2">
+        <StaffMessages />
       </div>
       <div className="col-span-1 md:col-span-2 lg:col-span-2 motion-safe:animate-dashboard-enter-2">
         <FrontDeskStatePanel />
