@@ -9,7 +9,7 @@ import {
   GraduationCap, BarChart3, FileText,
   Settings, Activity, Calendar,
   Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
-  MessageCircle, Sparkles, BrainCircuit, HeartHandshake} from 'lucide-react'
+  MessageCircle, Sparkles, BrainCircuit, HeartHandshake, PhoneOff, BatteryLow} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -120,6 +120,23 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     items: [
       { label: 'Volunteers', path: '/staff/volunteers', icon: HeartHandshake },
       { label: 'Teen Volunteers', path: '/staff/teen-volunteers', icon: Users },
+    ],
+  },
+  {
+    id: 'scheduling',
+    label: 'Scheduling',
+    icon: Calendar,
+    access: ['library'],
+    featureFlag: 'staff_scheduling_enabled',
+    items: [
+      { label: 'Scheduling Hub', path: '/staff/fair-scheduling', icon: Calendar },
+      { label: 'Generate Schedule', path: '/staff/fair-scheduling/generate', icon: Sparkles },
+      { label: 'Profiles', path: '/staff/fair-scheduling/profiles', icon: Users },
+      { label: 'Preferences', path: '/staff/fair-scheduling/preferences', icon: Settings },
+      { label: 'Call-Outs', path: '/staff/fair-scheduling/call-outs', icon: PhoneOff },
+      { label: 'Fatigue', path: '/staff/fair-scheduling/fatigue', icon: BatteryLow },
+      { label: 'Explanations', path: '/staff/fair-scheduling/explanations', icon: MessageCircle },
+      { label: 'Payroll', path: '/staff/fair-scheduling/payroll', icon: Wallet },
     ],
   },
   {
