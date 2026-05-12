@@ -2486,7 +2486,20 @@
     "myEbookCheckouts": "Mes emprunts de livres numériques",
     "myPrintJobs": "Mes impressions",
     "myReports": "Mes rapports",
-    "myLibrary": "Ma bibliothèque"
+    "myLibrary": "Ma bibliothèque",
+    "forTeachers": "Pour les enseignants",
+    "teacherReadingDashboard": "Tableau de lecture",
+    "teacherReadingDashboardDesc": "Suivez les progrès et les objectifs de lecture de vos élèves",
+    "teacherReadingLists": "Listes de lecture",
+    "teacherReadingListsDesc": "Créez et partagez des listes de lecture avec votre classe",
+    "professionalDevelopment": "Développement professionnel",
+    "professionalDevelopmentDesc": "Cours et ateliers pour les enseignants",
+    "librarianConsultations": "Consultations avec un bibliothécaire",
+    "librarianConsultationsDesc": "Réservez une consultation individuelle avec un bibliothécaire",
+    "familyReadingChallenges": "Défis de lecture en famille",
+    "familyReadingChallengesDesc": "Défis de lecture à partager avec les familles des élèves",
+    "libraryVisitScheduling": "Visites de la bibliothèque",
+    "libraryVisitSchedulingDesc": "Planifiez une visite de classe à la bibliothèque"
   },
   "notFound": {
     "backToHome": "Retour à l'accueil",

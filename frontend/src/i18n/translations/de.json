@@ -2439,7 +2439,20 @@
     "myEbookCheckouts": "Meine eBook-Ausleihen",
     "myPrintJobs": "Meine Druckaufträge",
     "myReports": "Meine Berichte",
-    "myLibrary": "Meine Bibliothek"
+    "myLibrary": "Meine Bibliothek",
+    "forTeachers": "Für Lehrkräfte",
+    "teacherReadingDashboard": "Lese-Dashboard",
+    "teacherReadingDashboardDesc": "Verfolgen Sie den Lesefortschritt und die Ziele Ihrer Schüler",
+    "teacherReadingLists": "Leselisten",
+    "teacherReadingListsDesc": "Erstellen und teilen Sie Leselisten mit Ihrer Klasse",
+    "professionalDevelopment": "Berufliche Weiterbildung",
+    "professionalDevelopmentDesc": "Kurse und Workshops für Lehrkräfte",
+    "librarianConsultations": "Bibliothekarsberatung",
+    "librarianConsultationsDesc": "Buchen Sie eine persönliche Beratung mit einer Bibliothekarin",
+    "familyReadingChallenges": "Familien-Leseherausforderungen",
+    "familyReadingChallengesDesc": "Leseherausforderungen zum Teilen mit den Familien der Schüler",
+    "libraryVisitScheduling": "Bibliotheksbesuche",
+    "libraryVisitSchedulingDesc": "Planen Sie einen Klassenbesuch in der Bibliothek"
   },
   "notFound": {
     "backToHome": "Back to Home",
