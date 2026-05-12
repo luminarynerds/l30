@@ -181,7 +181,7 @@ export default function LibraryHoursHero({
           {/* CTAs */}
           <div className="flex flex-col gap-3">
             <Link
-              to="/register"
+              to="/card-application"
               className="group inline-flex items-center justify-between gap-3 px-5 py-4 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors shadow-sm"
             >
               <span className="flex items-center gap-3">
