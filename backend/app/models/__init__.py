@@ -1483,3 +1483,5 @@ from .report_schedule import UnifiedReportSchedule  # noqa: F401
 from .learning_path_waitlist import LearningPathWaitlist  # noqa: F401
 
 from .indie_content_preference import IndieContentPreference  # noqa: F401
+
+from .program_family import ProgramFamilyGroup, ProgramFamilyMember, AgeRange  # noqa: F401
