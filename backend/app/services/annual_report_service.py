@@ -54,6 +54,8 @@ from ..models.usage_statistics import (
     VisitCount,
     VisitStatistics,
 )
+from ..core.config import get_settings
+from .umami_client import UmamiUnavailable, umami_get
 
 logger = logging.getLogger(__name__)
 
@@ -111,6 +113,7 @@ class AnnualReportService:
             financial_data = await self._get_financial_data(fiscal_start, fiscal_end)
             staff_data = await self._get_staff_data()
             visitor_data = await self._get_visitor_data(fiscal_start, fiscal_end)
+            website_traffic = await self._get_website_traffic_data(fiscal_start, fiscal_end)
             prior_year_data = await self._get_prior_year_data(fiscal_year - 2)
 
             # Merge all data
@@ -124,6 +127,7 @@ class AnnualReportService:
                 **financial_data,
                 **staff_data,
                 **visitor_data,
+                "additional_metrics": {"website_traffic": website_traffic},
                 "data_sources": {
                     "circulation": "circulation_statistics + checkout/hold transactions",
                     "patrons": "patron_statistics + user registrations",
@@ -134,6 +138,7 @@ class AnnualReportService:
                     "facility": "branch locations + branch hours",
                     "technology": "computer_usage_statistics + branch settings",
                     "visits": "visit_statistics + visit_counts + reference_statistics",
+                    "website_traffic": "umami analytics (pageviews, visitors, top pages/referrers/countries)",
                 },
                 "calculation_notes": "Annual report generated automatically from FY date window with fallback to transactional records when pre-aggregated statistics are unavailable.",
             }
@@ -780,6 +785,109 @@ class AnnualReportService:
         except Exception as e:
             logger.error(f"Error getting visitor data: {str(e)}")
             return {}
+
+    # =========================================================================
+    # WEBSITE TRAFFIC (UMAMI)
+    # =========================================================================
+
+    async def _get_website_traffic_data(
+        self, start_date: date, end_date: date
+    ) -> Dict[str, Any]:
+        """Aggregate website traffic from Umami for the fiscal year.
+
+        Returns a dict with totals + top breakdowns. Degrades to a payload of
+        nulls/empty lists if Umami is unconfigured or unreachable -- this
+        must never fail the parent annual report generation.
+        """
+        empty = {
+            "available": False,
+            "pageviews": None,
+            "visitors": None,
+            "visits": None,
+            "bounces": None,
+            "totaltime": None,
+            "top_pages": [],
+            "top_referrers": [],
+            "top_countries": [],
+        }
+
+        settings = get_settings()
+        if not settings.umami_website_id:
+            logger.warning("Umami website ID not configured; website_traffic omitted")
+            return empty
+
+        period_start = datetime.combine(start_date, datetime.min.time(), tzinfo=timezone.utc)
+        period_end = datetime.combine(end_date, datetime.max.time(), tzinfo=timezone.utc)
+        start_at = int(period_start.timestamp() * 1000)
+        end_at = int(period_end.timestamp() * 1000)
+
+        website_id = settings.umami_website_id
+
+        try:
+            stats = await umami_get(
+                f"/websites/{website_id}/stats",
+                {"startAt": start_at, "endAt": end_at},
+            )
+        except UmamiUnavailable as exc:
+            logger.warning("Umami unavailable for annual report stats: %s", exc)
+            return empty
+
+        def _val(metric: Any) -> Optional[int]:
+            if isinstance(metric, dict):
+                v = metric.get("value")
+                return int(v) if isinstance(v, (int, float)) else None
+            if isinstance(metric, (int, float)):
+                return int(metric)
+            return None
+
+        async def _metric_rows(metric_type: str) -> List[Dict[str, Any]]:
+            try:
+                rows = await umami_get(
+                    f"/websites/{website_id}/metrics",
+                    {
+                        "startAt": start_at,
+                        "endAt": end_at,
+                        "type": metric_type,
+                        "limit": 10,
+                    },
+                )
+            except UmamiUnavailable as exc:
+                logger.warning(
+                    "Umami unavailable for metrics/%s: %s", metric_type, exc
+                )
+                return []
+            if not isinstance(rows, list):
+                return []
+            normalized: List[Dict[str, Any]] = []
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                label = row.get("x")
+                count = row.get("y")
+                if count is None:
+                    continue
+                try:
+                    count_int = int(count)
+                except (TypeError, ValueError):
+                    continue
+                normalized.append({"label": label, "count": count_int})
+            return normalized
+
+        top_pages = await _metric_rows("path")
+        top_referrers = await _metric_rows("referrer")
+        top_countries = await _metric_rows("country")
+
+        return {
+            "available": True,
+            "pageviews": _val(stats.get("pageviews")),
+            "visitors": _val(stats.get("visitors")),
+            "visits": _val(stats.get("visits")),
+            "bounces": _val(stats.get("bounces")),
+            "totaltime": _val(stats.get("totaltime")),
+            "top_pages": top_pages,
+            "top_referrers": top_referrers,
+            "top_countries": top_countries,
+        }
 
     # =========================================================================
     # PRIOR YEAR DATA
