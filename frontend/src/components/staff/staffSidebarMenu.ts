@@ -9,7 +9,7 @@ import {
   GraduationCap, BarChart3, FileText,
   Settings, Activity, Calendar,
   Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
-  MessageCircle, Sparkles, BrainCircuit, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen} from 'lucide-react'
+  MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -205,6 +205,8 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Website Analytics', path: '/staff/admin/website-analytics', icon: BarChart3 },
       { label: 'Support', path: '/staff/support/tickets', icon: Ticket, featureFlag: 'ai_tools_enabled' },
       { label: 'AI Settings', path: '/staff/admin/ai', icon: BrainCircuit, featureFlag: 'ai_tools_enabled' },
+      { label: 'AI Agents', path: '/staff/admin/ai/agents', icon: Bot, featureFlag: 'ai_tools_enabled' },
+      { label: 'AI Training', path: '/staff/admin/ai/training', icon: GraduationCap, featureFlag: 'ai_tools_enabled' },
     ],
   },
 ]
