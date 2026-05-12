@@ -74,12 +74,14 @@ export default function AboutPage(): React.ReactElement {
       </div>
 
       {/* Tab Content */}
+      <div className="pt-6 md:pt-8">
       <Suspense fallback={<LoadingSpinner />}>
         {activeTab === 'library' && <AboutLibraryContent />}
         {activeTab === 'story' && <AboutStoryContent />}
         {activeTab === 'approach' && <AboutApproachContent />}
         {activeTab === 'stats' && <AboutStatsContent />}
       </Suspense>
+      </div>
     </div>
   );
 }
