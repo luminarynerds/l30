@@ -44,7 +44,7 @@ class InternalURLs:
     frontend_url: str = field(
         default_factory=lambda: os.getenv(
             "INTERNAL_FRONTEND_URL",
-            "https://library2030.org"
+            "https://l30.org"
         ),
         metadata={"description": "Main frontend application URL"}
     )
@@ -53,7 +53,7 @@ class InternalURLs:
     docs_url: str = field(
         default_factory=lambda: os.getenv(
             "INTERNAL_DOCS_URL",
-            "https://library2030.org/docs"
+            "https://l30.org/docs"
         ),
         metadata={"description": "Documentation URL"}
     )
@@ -62,7 +62,7 @@ class InternalURLs:
     product_url: str = field(
         default_factory=lambda: os.getenv(
             "INTERNAL_PRODUCT_URL",
-            "https://library2030.org"
+            "https://l30.org"
         ),
         metadata={"description": "Product/landing page URL"}
     )
@@ -71,7 +71,7 @@ class InternalURLs:
     base_uri: str = field(
         default_factory=lambda: os.getenv(
             "INTERNAL_BASE_URI",
-            "https://library.library2030.org"
+            "https://l30.org"
         ),
         metadata={"description": "Base URI for RDF and schema.org resources"}
     )

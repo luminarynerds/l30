@@ -22,6 +22,10 @@ import os
 from datetime import datetime
 from typing import Any, Optional
 
+from ..core.config import get_settings
+
+settings = get_settings()
+
 from ..models.bibframe import (
     AuthorityLink,
     AuthoritySource,
@@ -60,7 +64,7 @@ class BibframeRdfService:
     """
 
     # Base URIs
-    BASE_URI = "https://library.library2030.org"
+    BASE_URI = settings.bibframe_base_uri
 
     # Namespace prefixes
     NAMESPACES = {

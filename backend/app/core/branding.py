@@ -92,9 +92,9 @@ class BrandingSettings(BaseSettings):
     ORG_SLUG: str = "l30"
 
     # URLs and identifiers
-    PRODUCT_URL: str = "https://library2030.org"
+    PRODUCT_URL: str = "https://l30.org"
     SUPPORT_EMAIL: str = "hello@l30.org"
-    DOCS_URL: str = "https://library2030.org/docs"
+    DOCS_URL: str = "https://l30.org/docs"
 
     # API metadata
     API_TITLE: str = "Library 2030 API"
