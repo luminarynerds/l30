@@ -10,7 +10,8 @@ import {
   Settings, Activity, Calendar,
   Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
   MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen, Mail, Gift, MessageSquare,
-  Receipt, Calculator, Banknote, UserCheck, Rocket, ShieldCheck, Database} from 'lucide-react'
+  Receipt, Calculator, Banknote, UserCheck, Rocket, ShieldCheck, Database,
+  Archive, Monitor, Network, Tag, MessageSquareText, Upload, Files, LineChart} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -95,6 +96,8 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Inventory', path: '/staff/inventory', icon: Package },
       { label: 'Staff Picks', path: '/staff/picks', icon: ListChecks },
       { label: 'Collection Analytics', path: '/staff/collection-analytics', icon: BarChart3 },
+      { label: 'Archival Collections', path: '/staff/admin/archival-collections', icon: Archive },
+      { label: 'Mood Categories', path: '/staff/admin/mood-categories', icon: Tag },
     ],
   },
   {
@@ -152,6 +155,18 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Connection Groups', path: '/staff/parent-onboarding/connection-groups', icon: Users },
       { label: 'Home Visits', path: '/staff/parent-onboarding/home-visits', icon: MapPin },
       { label: 'Resources', path: '/staff/parent-onboarding/resources', icon: BookOpen },
+    ],
+  },
+  {
+    id: 'courses',
+    label: 'Courses',
+    icon: GraduationCap,
+    access: ['admin'],
+    featureFlag: 'learning_platform_enabled',
+    items: [
+      { label: 'Course Templates', path: '/staff/admin/courses/templates', icon: Files },
+      { label: 'Course Import', path: '/staff/admin/courses/import', icon: Upload },
+      { label: 'Course Feedback', path: '/staff/admin/courses/feedback', icon: MessageSquareText },
     ],
   },
   {
@@ -213,8 +228,12 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Pay Rates', path: '/staff/admin/pay-rates', icon: Banknote },
       { label: 'Attendance', path: '/staff/admin/attendance', icon: UserCheck, featureFlag: 'events_enabled' },
       { label: 'Compliance', path: '/staff/admin/compliance', icon: Shield, featureFlag: 'compliance_enabled' },
+      { label: 'Unified Compliance', path: '/staff/admin/unified-compliance', icon: ShieldCheck, featureFlag: 'compliance_enabled' },
       { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
+      { label: 'Strategic Analytics', path: '/staff/admin/strategic/analytics', icon: LineChart, featureFlag: 'board_features_enabled' },
       { label: 'Website Analytics', path: '/staff/admin/website-analytics', icon: BarChart3 },
+      { label: 'Computers', path: '/staff/admin/computers', icon: Monitor },
+      { label: 'Consortium', path: '/staff/admin/consortium', icon: Network, featureFlag: 'outreach_enabled' },
       { label: 'Support', path: '/staff/support/tickets', icon: Ticket, featureFlag: 'ai_tools_enabled' },
       { label: 'AI Settings', path: '/staff/admin/ai', icon: BrainCircuit, featureFlag: 'ai_tools_enabled' },
       { label: 'AI Agents', path: '/staff/admin/ai/agents', icon: Bot, featureFlag: 'ai_tools_enabled' },
