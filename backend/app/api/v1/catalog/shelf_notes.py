@@ -15,7 +15,7 @@ from ....models.catalog import CatalogItem
 from ....models.shelf_note import ShelfNote
 from ....models.user import User
 from ....schemas.shelf_note import ShelfNoteCreate, ShelfNoteResponse
-from ..dependencies import get_current_user
+from ..dependencies import get_current_user, require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -65,14 +65,14 @@ async def create_shelf_note(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Add a shelf note to a catalog item (auth required)."""
+    """Add a shelf note to a catalog item (auth required). Auto-approved; staff can hide."""
     await get_or_404(db, CatalogItem, item_id, "Catalog item not found")
     note = ShelfNote(
         catalog_item_id=item_id,
         user_id=current_user.id,
         content=payload.content,
         category=payload.category,
-        is_approved=False,
+        is_approved=True,
     )
     db.add(note)
     await db.commit()
@@ -99,7 +99,7 @@ async def delete_shelf_note(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Delete own shelf note (auth required)."""
+    """Delete a shelf note. Author can delete their own; staff can delete any."""
     result = await db.execute(
         select(ShelfNote).where(
             ShelfNote.id == note_id,
@@ -109,7 +109,42 @@ async def delete_shelf_note(
     note = result.scalar_one_or_none()
     if not note:
         raise HTTPException(status_code=404, detail="Shelf note not found")
-    if note.user_id != current_user.id:
+    is_staff = bool(getattr(current_user, "is_staff", False) or getattr(current_user, "is_admin", False))
+    if note.user_id != current_user.id and not is_staff:
         raise HTTPException(status_code=403, detail="You can only delete your own notes")
     await db.delete(note)
     await db.commit()
+
+
+@router.patch(
+    "/items/{item_id}/shelf-notes/{note_id}/hide",
+    response_model=ShelfNoteResponse,
+)
+async def hide_shelf_note(
+    item_id: int,
+    note_id: int,
+    db: AsyncSession = Depends(get_db),
+    staff_user: User = Depends(require_staff),
+):
+    """Hide a shelf note from public view (staff only)."""
+    result = await db.execute(
+        select(ShelfNote)
+        .where(ShelfNote.id == note_id, ShelfNote.catalog_item_id == item_id)
+        .options(selectinload(ShelfNote.user))
+    )
+    note = result.scalar_one_or_none()
+    if not note:
+        raise HTTPException(status_code=404, detail="Shelf note not found")
+    note.is_approved = False
+    await db.commit()
+    await db.refresh(note, attribute_names=["user"])
+    return ShelfNoteResponse(
+        id=note.id,
+        catalog_item_id=note.catalog_item_id,
+        user_id=note.user_id,
+        user_first_name=note.user.first_name if note.user else "Anonymous",
+        content=note.content,
+        category=note.category,
+        is_approved=note.is_approved,
+        created_at=note.created_at,
+    )
