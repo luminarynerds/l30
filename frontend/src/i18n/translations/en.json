@@ -52,7 +52,7 @@
     "physicalVsEbook": "When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through commercial platforms, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Pay-per-use models look simpler, but costs add up fast and we have no say in the catalog.",
     "platformControl": "Worse, these platforms control the relationship between our library and our patrons. The reading data, the recommendations, the interface: all of it belongs to a corporation, not to us and not to you. When major platforms changed hands through private equity acquisitions, that made the stakes even clearer. Our patrons' reading habits shouldn't be a line item on a leveraged buyout spreadsheet.",
     "poweredByOpenSource": "Powered by open source",
-    "poweredByOpenSourceText": "l/30 is AGPL-3.0 licensed — free to use, modify, and share, with the requirement that improvements stay open. Your data and your future belong to you, permanently. No vendor lock-in, no export fees, no surprises.",
+    "poweredByOpenSourceText": "L/30 is AGPL-3.0 licensed — free to use, modify, and share, with the requirement that improvements stay open. Your data and your future belong to you, permanently. No vendor lock-in, no export fees, no surprises.",
     "presetADHD": "ADHD Focus",
     "presetCalm": "Calm Mode",
     "presetDyslexia": "Dyslexia Support",
@@ -6480,8 +6480,7 @@
     "resultCount": "{count} articles",
     "resultCountFaqs": "{count} FAQs",
     "clearFilters": "Clear filters",
-    "askALibrarian": "Ask a Librarian",
-    "contactUs": "Contact Us"
+    "askALibrarian": "Ask a Librarian"
   },
   "labs": {
     "canYouSpotAiGenerated": "Can you spot AI-generated images? Test your eye against the machines.",
