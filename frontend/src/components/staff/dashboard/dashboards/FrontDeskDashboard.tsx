@@ -13,6 +13,9 @@ import FrontDeskQuickActions from "../panels/FrontDeskQuickActions"
 import FrontDeskToday from "../panels/FrontDeskToday"
 import FrontDeskHandoff from "../panels/FrontDeskHandoff"
 import FrontDeskOfflineChip from "../panels/FrontDeskOfflineChip"
+import LibraryHeartbeat from "../panels/LibraryHeartbeat"
+import StaffMessages from "../panels/StaffMessages"
+import MyCourses from "../panels/MyCourses"
 import MyHoursPanel from "../panels/MyHoursPanel"
 import ClockInOutButton from "../panels/ClockInOutButton"
 import { fairSchedulingApi } from "@/api/fair-scheduling-api"
@@ -49,6 +52,21 @@ function useNearShiftEnd(): boolean {
   return diffMin > 0 && diffMin <= HANDOFF_WINDOW_MIN
 }
 
+function CollapsibleSection({ label, defaultOpen = false, children }: { label: string; defaultOpen?: boolean; children: React.ReactNode }) {
+  return (
+    <details
+      className="group rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700"
+      {...(defaultOpen ? { open: true } : {})}
+    >
+      <summary className="cursor-pointer list-none flex items-center justify-between px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+        <span>{label}</span>
+        <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="px-4 pb-4 pt-2">{children}</div>
+    </details>
+  )
+}
+
 export default function FrontDeskDashboard() {
   const isNearShiftEnd = useNearShiftEnd()
 
@@ -67,6 +85,10 @@ export default function FrontDeskDashboard() {
 
       <div className="motion-safe:animate-dashboard-enter-1">
         <FrontDeskStatusLine />
+      </div>
+
+      <div className="motion-safe:animate-dashboard-enter-1">
+        <LibraryHeartbeat />
       </div>
 
       <div className="motion-safe:animate-dashboard-enter-1">
@@ -104,6 +126,18 @@ export default function FrontDeskDashboard() {
           </div>
         </div>
       </details>
+
+      <div className="motion-safe:animate-dashboard-enter-3">
+        <CollapsibleSection label="Staff messages">
+          <StaffMessages />
+        </CollapsibleSection>
+      </div>
+
+      <div className="motion-safe:animate-dashboard-enter-3">
+        <CollapsibleSection label="My courses">
+          <MyCourses />
+        </CollapsibleSection>
+      </div>
     </div>
   )
 }
