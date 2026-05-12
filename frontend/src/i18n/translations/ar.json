@@ -6242,7 +6242,7 @@
     "notificationsWillBeHeldUntil": "Notifications will be held until quiet hours end"
   },
   "onboardingMigration": {
-    "welcomeToLscLibrary": "Welcome to {{libraryName}}"
+    "welcomeToLibrary": "Welcome to {{libraryName}}"
   },
   "partnershipTierManagement": {
     "failedToLoadPartnershipTiers": "فشل في load partnership tiers",
@@ -10041,7 +10041,7 @@
     },
     "adminStorageSettings": {
       "httpss3customprovidercom": "https://s3.custom-provider.com",
-      "lsclibraryuploads": "lsc-library-uploads"
+      "bucketNameExample": "my-library-uploads"
     },
     "adminTrainingPipeline": {
       "egSharedReference": "e.g. shared, reference",

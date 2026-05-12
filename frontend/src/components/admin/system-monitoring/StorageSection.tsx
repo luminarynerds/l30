@@ -119,7 +119,7 @@ export function StorageSection({ onBack }: StorageSectionProps) {
                   label="Bucket Name"
                   value={config.s3_bucket}
                   onChange={(v) => setField('s3_bucket', v)}
-                  placeholder={t('placeholder.adminStorageSettings.lsclibraryuploads')}
+                  placeholder={t('placeholder.adminStorageSettings.bucketNameExample')}
                 />
                 <SelectField
                   label="Region"
