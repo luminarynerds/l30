@@ -34,6 +34,7 @@ from .feature_guards import (
     require_genealogy_enabled,
     require_home_delivery_enabled,
     require_ill_enabled,
+    require_indie_platform_enabled,
     require_learning_platform_enabled,
     require_legal_services_enabled,
     require_literacy_programs_enabled,
@@ -132,13 +133,13 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(reports.router, prefix="/api/v1")
     app.include_router(patron_requests.router, prefix="/api/v1")
     app.include_router(metislib_ebooks.router, prefix="/api/v1")
-    app.include_router(indie_lending.router, prefix="/api/v1")
-    app.include_router(indie_bookmarks.router, prefix="/api/v1")
-    app.include_router(indie_reading_progress.router, prefix="/api/v1")
-    app.include_router(indie_recommendations.router, prefix="/api/v1")
-    app.include_router(indie_author_events.router, prefix="/api/v1")
+    app.include_router(indie_lending.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+    app.include_router(indie_bookmarks.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+    app.include_router(indie_reading_progress.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+    app.include_router(indie_recommendations.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+    app.include_router(indie_author_events.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     indie_reading_lists = _lazy_import("app.api.v1.indie_reading_lists")
-    app.include_router(indie_reading_lists.router, prefix="/api/v1")
+    app.include_router(indie_reading_lists.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     blog = _lazy_import("app.api.v1.blog")
     app.include_router(blog.router, prefix="/api/v1")
     setup_wizard = _lazy_import("app.api.v1.setup")
