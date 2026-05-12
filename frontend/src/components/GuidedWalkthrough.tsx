@@ -3,13 +3,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useTranslation } from "@/i18n"
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, HelpCircle, Phone, AlertCircle, CheckCircle, Printer } from 'lucide-react'
 import EscalationModal from './EscalationModal'
 import RelatedGuides from './RelatedGuides'
 import GuideFeedback from './GuideFeedback'
 import parseGuideContent from "@/utils/parseGuideContent"
+import { useSchemaOrg } from './linked-data/SchemaOrgHead'
+import { findGuide } from '@/pages/guides/_data'
 
 export interface WalkthroughStep {
   id: string
@@ -47,6 +49,34 @@ export default function GuidedWalkthrough({
   const currentStep = steps[currentStepIndex]!
   const progress = ((currentStepIndex + 1) / steps.length) * 100
   const isLastStep = currentStepIndex === steps.length - 1
+
+  // Schema.org HowTo JSON-LD — exposes each guide as structured data so search
+  // engines can surface step-by-step rich results. Only string-content steps
+  // become HowToStep nodes (React-node FAQ steps are skipped intentionally).
+  const guideMeta = findGuide(guideId)
+  const howToSchema = useMemo(() => {
+    const stepNodes = steps
+      .filter((step) => typeof step.content === 'string')
+      .map((step, index) => ({
+        '@type': 'HowToStep',
+        position: index + 1,
+        name: step.title,
+        text: step.content as string,
+        url: `https://l30.org/guides/${guideId}#${step.id}`,
+      }))
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      '@id': `https://l30.org/guides/${guideId}`,
+      name: title,
+      description,
+      ...(guideMeta?.estimatedMinutes
+        ? { totalTime: `PT${guideMeta.estimatedMinutes}M` }
+        : {}),
+      step: stepNodes,
+    }
+  }, [guideId, title, description, steps, guideMeta])
+  useSchemaOrg(howToSchema, `guide-${guideId}`)
 
   const handleMarkComplete = () => {
     const newCompleted = new Set(completedSteps)
