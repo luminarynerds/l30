@@ -120,6 +120,44 @@ class SessionResponse(BaseModel):
         from_attributes = True
 
 
+# Staff Session Termination
+
+class StaffEndSessionRequest(BaseModel):
+    """Request body when staff force-ends a patron's computer session."""
+    reason_category: str = Field(
+        ...,
+        description="One of: time_up, patron_left, policy_violation, technical_issue, other",
+    )
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
+class StaffBulkActionRequest(BaseModel):
+    """Request body for a bulk staff action across multiple computers."""
+    computer_ids: List[int] = Field(..., min_length=1, max_length=100)
+    action: str = Field(
+        ...,
+        description="One of: end_sessions, mark_available, mark_maintenance, mark_offline",
+    )
+    reason_category: Optional[str] = Field(
+        default=None,
+        description="Required for end_sessions; one of the StaffEndSessionRequest categories",
+    )
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
+class StaffBulkActionResultItem(BaseModel):
+    computer_id: int
+    success: bool
+    detail: Optional[str] = None
+
+
+class StaffBulkActionResponse(BaseModel):
+    action: str
+    succeeded: int
+    failed: int
+    results: List[StaffBulkActionResultItem]
+
+
 # Guest Pass Schemas
 
 class GuestPassCreateRequest(BaseModel):

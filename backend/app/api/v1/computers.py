@@ -6,7 +6,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func as sqlfunc
 
@@ -22,12 +22,14 @@ from ...models.user import User, UserRole
 _STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)
 from ...services import computer_service
 from ...services import session_manager, waitlist_service
+from ...services import floor_view_bus
 from ...schemas.computer import (
     ComputerResponse, ComputerListResponse,
     ReservationCreateRequest, ReservationResponse,
     SessionResponse, GuestPassCreateRequest, GuestPassResponse, GuestPassPublicResponse,
     WaitlistResponse, ExtensionRequestResponse,
-    UsageStatsResponse
+    UsageStatsResponse, StaffEndSessionRequest,
+    StaffBulkActionRequest, StaffBulkActionResponse, StaffBulkActionResultItem,
 )
 from ...schemas.computer_booking import (
     StationResponse, StationListResponse,
@@ -244,6 +246,11 @@ async def check_in(
         )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "session_started",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation_id,
+    )
     return SessionResponse.model_validate(session)
 
 
@@ -291,6 +298,12 @@ async def start_walk_in_session(
     now = datetime.now(timezone.utc)
     remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
 
+    await floor_view_bus.publish(
+        "session_started",
+        computer_id=request.computer_id,
+        reservation_id=reservation.id,
+    )
+
     resp = BookingSessionResponse.model_validate(reservation)
     resp.minutes_remaining = max(remaining, 0)
     return resp
@@ -330,6 +343,13 @@ async def extend_current_session(
     now = datetime.now(timezone.utc)
     remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
 
+    await floor_view_bus.publish(
+        "session_extended",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation.id,
+        extra_minutes=request.extra_minutes,
+    )
+
     resp = BookingSessionResponse.model_validate(reservation)
     resp.minutes_remaining = max(remaining, 0)
     return resp
@@ -342,6 +362,13 @@ async def end_current_session(
 ) -> BookingSessionResponse:
     """End the current patron's active session (logout)."""
     reservation = await session_manager.end_session(db, current_user.id)
+
+    await floor_view_bus.publish(
+        "session_ended",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation.id,
+        by_staff=False,
+    )
 
     resp = BookingSessionResponse.model_validate(reservation)
     resp.minutes_remaining = 0
@@ -382,6 +409,12 @@ async def end_session(
     )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "session_ended",
+        computer_id=ended_session.computer_id if ended_session else session.computer_id,
+        reservation_id=session.reservation_id,
+        by_staff=current_user.id != session.patron_id,
+    )
     return SessionResponse.model_validate(ended_session)
 
 
@@ -416,6 +449,12 @@ async def request_extension(
         )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "extension_requested",
+        computer_id=session.computer_id,
+        reservation_id=session.reservation_id,
+        extension_id=extension_request.id,
+    )
     return ExtensionRequestResponse.model_validate(extension_request)
 
 
@@ -438,6 +477,11 @@ async def approve_extension(
     )
 
     await db.commit()
+    await floor_view_bus.publish(
+        "extension_approved",
+        reservation_id=extension_request.reservation_id,
+        extension_id=extension_id,
+    )
     return ExtensionRequestResponse.model_validate(approved)
 
 
@@ -609,6 +653,20 @@ async def get_system_stats(
     cancellations = sum(s.cancelled_reservations for s in all_stats)
     no_shows = sum(s.no_show_count for s in all_stats)
 
+    # Auto-event counts come from the system log so they're independent
+    # of the daily-aggregate rollup cadence.
+    from ...models.computer import ComputerSystemLog
+    auto_q = (
+        select(ComputerSystemLog.event_type, sqlfunc.count(ComputerSystemLog.id))
+        .where(ComputerSystemLog.created_at >= date_from)
+        .where(ComputerSystemLog.event_type.in_(["auto_no_show", "auto_logout"]))
+        .group_by(ComputerSystemLog.event_type)
+    )
+    auto_result = await db.execute(auto_q)
+    auto_counts = {row[0]: row[1] for row in auto_result}
+    auto_no_shows = auto_counts.get("auto_no_show", 0)
+    auto_logouts = auto_counts.get("auto_logout", 0)
+
     return {
         "period_days": days,
         "total_reservations": total_reservations,
@@ -618,6 +676,8 @@ async def get_system_stats(
         "cardholders_sessions": total_sessions - guest_sessions,
         "cancelled_reservations": cancellations,
         "no_show_count": no_shows,
+        "auto_no_shows": auto_no_shows,
+        "auto_logouts": auto_logouts,
         "average_session_minutes": total_minutes // total_sessions if total_sessions > 0 else 0,
     }
 
@@ -784,6 +844,11 @@ async def check_in_reservation(
 
     await db.commit()
     await db.refresh(reservation)
+    await floor_view_bus.publish(
+        "session_started",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation.id,
+    )
     return BookingReservationResponse.model_validate(reservation)
 
 
@@ -899,6 +964,7 @@ async def staff_floor_view(
         if reservation:
             end_time = reservation.extended_until or reservation.reserved_end_time
             remaining = int((end_time - now).total_seconds() / 60) if end_time else 0
+            is_overtime = remaining < 0
             patron_name = None
             if reservation.patron_id:
                 patron_name = patron_names.get(reservation.patron_id)
@@ -911,6 +977,8 @@ async def staff_floor_view(
                 "started_at": reservation.actual_start_time.isoformat() if reservation.actual_start_time else None,
                 "ends_at": end_time.isoformat() if end_time else None,
                 "minutes_remaining": max(remaining, 0),
+                "is_overtime": is_overtime,
+                "minutes_overtime": -remaining if is_overtime else 0,
                 "extensions_used": reservation.extensions_used,
                 "is_guest": reservation.is_guest_pass,
                 "print_jobs_count": reservation.print_jobs_count,
@@ -932,6 +1000,329 @@ async def staff_floor_view(
             "pending_extensions": len(pending_extensions),
         },
     }
+
+
+_END_REASON_CATEGORIES = {
+    "time_up", "patron_left", "policy_violation", "technical_issue", "other",
+}
+
+# Window during which staff can undo a force-end via /reopen.
+_REOPEN_WINDOW_SECONDS = 60
+
+
+@router.post("/staff/reservations/{reservation_id}/end-session")
+async def staff_end_session_by_reservation(
+    reservation_id: int,
+    request: StaffEndSessionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Staff force-ends a patron's active computer session.
+
+    Resolves the active ComputerSession for the reservation, records the
+    terminating staff member + reason on the session for CIPA audit, frees
+    the workstation, and marks the reservation completed.
+
+    Falls back to completing the reservation directly if no session row
+    exists (data-recovery path for legacy walk-ins).
+    """
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    if request.reason_category not in _END_REASON_CATEGORIES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"reason_category must be one of {sorted(_END_REASON_CATEGORIES)}",
+        )
+
+    reservation = await db.get(ComputerReservation, reservation_id)
+    if not reservation:
+        raise HTTPException(status_code=404, detail="Reservation not found")
+
+    session_q = (
+        select(ComputerSession)
+        .where(ComputerSession.reservation_id == reservation_id)
+        .where(ComputerSession.is_active == True)  # noqa: E712
+    )
+    session = (await db.execute(session_q)).scalars().first()
+
+    full_reason = (
+        f"{request.reason_category}: {request.notes}"
+        if request.notes else request.reason_category
+    )
+
+    if session:
+        await computer_service.end_session(
+            db,
+            session.id,
+            logoff_reason=f"staff_terminated:{request.reason_category}",
+            terminated_by_id=current_user.id,
+            termination_reason=full_reason,
+        )
+    else:
+        # No session row exists — reservation got into in_session without
+        # a paired ComputerSession. Recover state directly.
+        now = datetime.now(timezone.utc)
+        reservation.status = ComputerReservationStatus.completed
+        reservation.actual_end_time = now
+        reservation.cancelled_by = current_user.id
+        reservation.cancellation_reason = f"staff_ended:{full_reason}"[:500]
+        computer = await db.get(Computer, reservation.computer_id)
+        if computer and computer.status in (
+            ComputerStatus.in_use, ComputerStatus.reserved,
+        ):
+            computer.status = ComputerStatus.available
+        logger.warning(
+            "staff_end_session no_active_session reservation_id=%s staff_id=%s reason=%s",
+            reservation_id, current_user.id, full_reason,
+        )
+
+    await db.commit()
+    await floor_view_bus.publish(
+        "session_ended",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation_id,
+        by_staff=True,
+    )
+    return {
+        "ok": True,
+        "reservation_id": reservation_id,
+        "session_id": session.id if session else None,
+        "reason_category": request.reason_category,
+    }
+
+
+@router.post("/staff/sessions/{session_id}/reopen")
+async def staff_reopen_session(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Undo a recent staff-initiated session end.
+
+    Only valid within `_REOPEN_WINDOW_SECONDS` of the original end and only
+    when the session was staff-terminated (`terminated_by_id` set). Restores
+    the session, reservation, and computer state, and writes an audit row.
+    """
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    session = await db.get(ComputerSession, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    if session.is_active:
+        raise HTTPException(status_code=400, detail="Session is already active")
+
+    if session.terminated_by_id is None:
+        # Patron self-logout or auto timeout — undo isn't appropriate.
+        raise HTTPException(
+            status_code=400,
+            detail="Only staff-terminated sessions can be reopened",
+        )
+
+    end_time = session.ended_at or session.actual_end_time
+    if end_time is None:
+        raise HTTPException(status_code=400, detail="Session has no end timestamp")
+
+    now = datetime.now(timezone.utc)
+    seconds_since_end = int((now - end_time).total_seconds())
+    if seconds_since_end > _REOPEN_WINDOW_SECONDS:
+        raise HTTPException(
+            status_code=410,
+            detail=f"Undo window expired ({seconds_since_end}s ago)",
+        )
+
+    # Restore session
+    from ...models.cipa_compliance import ComputerSessionStatus
+    session.is_active = True
+    session.status = ComputerSessionStatus.ACTIVE
+    session.ended_at = None
+    session.actual_end_time = None
+    session.terminated_by_id = None
+    session.termination_reason = None
+    session.logoff_reason = None
+    session.user_initiated_logout = False
+
+    # Restore reservation
+    if session.reservation_id:
+        reservation = await db.get(ComputerReservation, session.reservation_id)
+        if reservation:
+            reservation.status = ComputerReservationStatus.in_session
+            reservation.actual_end_time = None
+
+    # Restore computer
+    if session.computer_id:
+        computer = await db.get(Computer, session.computer_id)
+        if computer:
+            computer.status = ComputerStatus.in_use
+
+    from ...services import operations_audit_service as ops_audit
+    await ops_audit.log_computer_session_reopened(
+        db,
+        session_id=session.id,
+        computer_id=session.computer_id,
+        patron_id=session.patron_id,
+        reopened_by_id=current_user.id,
+        seconds_since_end=seconds_since_end,
+    )
+
+    logger.info(
+        "computer_session_reopened session_id=%s staff_id=%s seconds_since_end=%s",
+        session.id, current_user.id, seconds_since_end,
+    )
+
+    await db.commit()
+    await floor_view_bus.publish(
+        "session_reopened",
+        computer_id=session.computer_id,
+        reservation_id=session.reservation_id,
+    )
+    return {
+        "ok": True,
+        "session_id": session.id,
+        "reservation_id": session.reservation_id,
+    }
+
+
+_BULK_ACTIONS = {"end_sessions", "mark_available", "mark_maintenance", "mark_offline"}
+
+_BULK_STATUS_MAP = {
+    "mark_available": ComputerStatus.available,
+    "mark_maintenance": ComputerStatus.maintenance,
+    "mark_offline": ComputerStatus.offline,
+}
+
+
+@router.post("/staff/bulk", response_model=StaffBulkActionResponse)
+async def staff_bulk_action(
+    request: StaffBulkActionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> StaffBulkActionResponse:
+    """Apply a single staff action across many computers in one request.
+
+    Per-computer outcomes are returned independently so a partial failure
+    (e.g. one row has no active session) doesn't sink the whole batch.
+    """
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    if request.action not in _BULK_ACTIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"action must be one of {sorted(_BULK_ACTIONS)}",
+        )
+
+    if request.action == "end_sessions":
+        if request.reason_category not in _END_REASON_CATEGORIES:
+            raise HTTPException(
+                status_code=400,
+                detail="end_sessions requires reason_category",
+            )
+
+    ids = list(dict.fromkeys(request.computer_ids))  # dedupe, preserve order
+
+    # Fetch all targeted computers in one query.
+    comp_q = select(Computer).where(Computer.id.in_(ids))
+    comp_result = await db.execute(comp_q)
+    computers_by_id = {c.id: c for c in comp_result.scalars()}
+
+    results: list[StaffBulkActionResultItem] = []
+    affected_computer_ids: list[int] = []
+    ended_reservation_ids: list[int] = []
+
+    full_reason = (
+        f"{request.reason_category}: {request.notes}"
+        if request.notes else (request.reason_category or "")
+    )
+
+    if request.action == "end_sessions":
+        # Look up active sessions for the targeted computers once.
+        sess_q = (
+            select(ComputerSession)
+            .where(ComputerSession.computer_id.in_(ids))
+            .where(ComputerSession.is_active == True)  # noqa: E712
+        )
+        sess_result = await db.execute(sess_q)
+        sessions_by_computer = {s.computer_id: s for s in sess_result.scalars()}
+
+        for cid in ids:
+            if cid not in computers_by_id:
+                results.append(StaffBulkActionResultItem(
+                    computer_id=cid, success=False, detail="not_found",
+                ))
+                continue
+            session = sessions_by_computer.get(cid)
+            if session is None:
+                results.append(StaffBulkActionResultItem(
+                    computer_id=cid, success=False, detail="no_active_session",
+                ))
+                continue
+            await computer_service.end_session(
+                db,
+                session.id,
+                logoff_reason=f"staff_terminated:{request.reason_category}",
+                terminated_by_id=current_user.id,
+                termination_reason=full_reason,
+            )
+            affected_computer_ids.append(cid)
+            if session.reservation_id:
+                ended_reservation_ids.append(session.reservation_id)
+            results.append(StaffBulkActionResultItem(
+                computer_id=cid, success=True,
+            ))
+    else:
+        target_status = _BULK_STATUS_MAP[request.action]
+        for cid in ids:
+            computer = computers_by_id.get(cid)
+            if computer is None:
+                results.append(StaffBulkActionResultItem(
+                    computer_id=cid, success=False, detail="not_found",
+                ))
+                continue
+            # Refuse to overwrite an in_use station unless explicitly ending it.
+            if computer.status == ComputerStatus.in_use and target_status != ComputerStatus.available:
+                results.append(StaffBulkActionResultItem(
+                    computer_id=cid, success=False,
+                    detail="active_session_present",
+                ))
+                continue
+            computer.status = target_status
+            affected_computer_ids.append(cid)
+            results.append(StaffBulkActionResultItem(
+                computer_id=cid, success=True,
+            ))
+
+    await db.commit()
+
+    # Best-effort live fan-out per affected entity.
+    for cid in affected_computer_ids:
+        try:
+            if request.action == "end_sessions":
+                await floor_view_bus.publish(
+                    "session_ended",
+                    computer_id=cid,
+                    by_staff=True,
+                    bulk=True,
+                )
+            else:
+                computer = computers_by_id.get(cid)
+                await floor_view_bus.publish(
+                    "computer_status_changed",
+                    computer_id=cid,
+                    status=computer.status.value if computer and hasattr(computer.status, "value") else None,
+                )
+        except Exception:  # noqa: BLE001
+            pass
+
+    succeeded = sum(1 for r in results if r.success)
+    return StaffBulkActionResponse(
+        action=request.action,
+        succeeded=succeeded,
+        failed=len(results) - succeeded,
+        results=results,
+    )
 
 
 @router.get("/staff/reservations")
@@ -1082,3 +1473,61 @@ async def check_computer_availability(
     )
 
     return {"computer_id": computer_id, "is_available": is_available}
+
+
+# ── Floor View live updates (WebSocket) ───────────────────────────────
+
+@router.websocket("/staff/floor/ws")
+async def staff_floor_ws(websocket: WebSocket, token: str = Query(...)) -> None:
+    """Live event stream for the staff Public Computers Floor View.
+
+    Authenticated via JWT in the `token` query parameter (the standard
+    `Authorization: Bearer` header isn't usable from a browser WebSocket).
+    Connection is closed if the token is missing/invalid or the user is
+    not staff.
+
+    Server emits small JSON events of the form:
+        {"type": "session_ended", "computer_id": 12, "reservation_id": 99}
+
+    Clients refetch /staff/floor-view on any event to get the new state.
+    The keepalive loop accepts and ignores any inbound text frames so that
+    standard WebSocket idle timeouts don't drop the connection.
+    """
+    from ...core.security import verify_token
+    from ...core.database import async_session_maker
+    from ...models.user import User as UserModel, UserRole
+
+    # Authenticate before accepting so we can close cleanly on bad creds.
+    try:
+        payload = verify_token(token, check_revocation=True)
+        user_id_raw = payload.get("sub")
+        if user_id_raw is None:
+            await websocket.close(code=1008, reason="invalid_token")
+            return
+        user_id = int(user_id_raw)
+    except Exception:
+        await websocket.close(code=1008, reason="invalid_token")
+        return
+
+    async with async_session_maker() as db:
+        result = await db.execute(select(UserModel).where(UserModel.id == user_id))
+        user = result.scalar_one_or_none()
+
+    if user is None or not user.is_active or user.role not in _STAFF_ROLES:
+        await websocket.close(code=1008, reason="forbidden")
+        return
+
+    await websocket.accept()
+    await floor_view_bus.connect(websocket)
+    try:
+        await websocket.send_json({"type": "connected"})
+        while True:
+            # We don't expect inbound messages, but receive_text drains any
+            # client-sent keepalives and surfaces disconnects promptly.
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        pass
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("staff_floor_ws unexpected error user_id=%s err=%s", user_id, exc)
+    finally:
+        await floor_view_bus.disconnect(websocket)

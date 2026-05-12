@@ -871,6 +871,34 @@ async def log_computer_session_ended(
     ))
 
 
+async def log_computer_session_reopened(
+    db: AsyncSession,
+    *,
+    session_id: int,
+    computer_id: Optional[int],
+    patron_id: Optional[int],
+    reopened_by_id: int,
+    seconds_since_end: int,
+    correlation_id: Optional[str] = None,
+) -> bool:
+    """Log staff reopening (undoing) a force-ended computer session."""
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.SYSTEM.value,
+        operation_type=OperationType.COMPUTER_SESSION_REOPENED.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}" if patron_id else None,
+        after_state={
+            "session_id": session_id,
+            "computer_id": computer_id,
+            "patron_id": patron_id,
+            "reopened_by_id": reopened_by_id,
+            "seconds_since_end": seconds_since_end,
+        },
+        reason="staff_undo",
+        correlation_id=correlation_id,
+    ))
+
+
 # ---------------------------------------------------------------------------
 # System operation logging
 # ---------------------------------------------------------------------------

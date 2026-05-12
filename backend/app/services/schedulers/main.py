@@ -49,6 +49,10 @@ from .room_jobs import (
     complete_room_reservations,
     send_room_reservation_reminders,
 )
+from .computer_jobs import (
+    process_computer_no_shows,
+    process_computer_auto_logouts,
+)
 from .patron_lifecycle_jobs import (
     process_expired_suspensions,
     process_child_to_adult_transitions,
@@ -267,6 +271,29 @@ def init_scheduler() -> None:
         name="Room Reservation Completion",
         replace_existing=True,
         misfire_grace_time=600,
+    )
+
+    # === PUBLIC COMPUTER JOBS ===
+    # Both no-ops unless their feature flag is set in settings.
+    # Job runs every 5 min; no-op when COMPUTERS_AUTO_NO_SHOW_ENABLED=false.
+    scheduler.add_job(
+        process_computer_no_shows,
+        CronTrigger(minute="*/5"),
+        id="computer_no_show_processing",
+        name="Computer No-Show Processing",
+        replace_existing=True,
+        misfire_grace_time=300,
+    )
+
+    # Auto-logout ticks every minute so over-time sessions end promptly.
+    # No-op when COMPUTERS_AUTO_LOGOUT_ENABLED=false.
+    scheduler.add_job(
+        process_computer_auto_logouts,
+        CronTrigger(minute="*"),
+        id="computer_auto_logout_processing",
+        name="Computer Auto-Logout Processing",
+        replace_existing=True,
+        misfire_grace_time=60,
     )
 
     # Room reservation reminders at 7 AM

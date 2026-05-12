@@ -180,6 +180,17 @@ async def update_computer_status(
     computer.status = ComputerStatus(data.status)
     await db.commit()
     await db.refresh(computer)
+
+    try:
+        from ...services import floor_view_bus
+        await floor_view_bus.publish(
+            "computer_status_changed",
+            computer_id=computer_id,
+            status=computer.status.value if hasattr(computer.status, "value") else computer.status,
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
     return ComputerResponse.model_validate(computer)
 
 
