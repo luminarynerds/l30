@@ -9,7 +9,8 @@ import {
   GraduationCap, BarChart3, FileText,
   Settings, Activity, Calendar,
   Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
-  MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen, Mail, Gift, MessageSquare} from 'lucide-react'
+  MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen, Mail, Gift, MessageSquare,
+  Receipt, Calculator, Banknote, UserCheck, Rocket, ShieldCheck, Database} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -176,6 +177,8 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Report Hub', path: '/staff/report-hub', icon: BarChart3 },
       { label: 'Circulation', path: '/staff/reports', icon: ArrowRightLeft },
       { label: 'Financial', path: '/staff/admin/financial', icon: Wallet },
+      { label: 'Financial Config', path: '/staff/admin/financial-config', icon: Receipt },
+      { label: 'Material Costs', path: '/staff/admin/material-costs', icon: Calculator },
       { label: 'Annual Reports', path: '/staff/admin/annual-reports', icon: FileText },
       { label: 'Website Traffic', path: '/staff/admin/website-analytics', icon: BarChart3 },
     ],
@@ -204,6 +207,11 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     items: [
       { label: 'Settings Hub', path: '/staff/admin/settings', icon: Settings },
       { label: 'System', path: '/staff/admin/system', icon: Activity },
+      { label: 'Cache', path: '/staff/admin/cache', icon: Database },
+      { label: 'Virus Scan', path: '/staff/admin/virus-scan', icon: ShieldCheck },
+      { label: 'Releases', path: '/staff/admin/releases', icon: Rocket, featureFlag: 'acquisition_enabled' },
+      { label: 'Pay Rates', path: '/staff/admin/pay-rates', icon: Banknote },
+      { label: 'Attendance', path: '/staff/admin/attendance', icon: UserCheck, featureFlag: 'events_enabled' },
       { label: 'Compliance', path: '/staff/admin/compliance', icon: Shield, featureFlag: 'compliance_enabled' },
       { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
       { label: 'Website Analytics', path: '/staff/admin/website-analytics', icon: BarChart3 },
