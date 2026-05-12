@@ -235,6 +235,20 @@ class ReadingRegistration(Base):
     )
 
 
+class ReadingLogFormat(str, Enum):
+    """Reading format for a single log entry.
+
+    Stored as plain VARCHAR; validation happens at the schema layer so a
+    new value can be added without an ALTER TYPE migration.
+    """
+
+    print = "print"
+    large_print = "large_print"
+    ebook = "ebook"
+    audiobook = "audiobook"
+    braille = "braille"
+
+
 class ReadingLogEntry(Base):
     """Individual reading log entry for a program registration."""
 
@@ -253,6 +267,7 @@ class ReadingLogEntry(Base):
     books_read = Column(Integer, default=0, nullable=False)
     minutes_read = Column(Integer, default=0, nullable=False)
     pages_read = Column(Integer, default=0, nullable=False)
+    format = Column(String(20), nullable=True, server_default=ReadingLogFormat.print.value)
 
     # Book details (optional)
     title = Column(String(500), nullable=True)
