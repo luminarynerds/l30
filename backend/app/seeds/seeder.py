@@ -48,6 +48,7 @@ from app.seeds.seed_computers import seed_computers
 from app.seeds.seed_missing_data import seed_missing_data
 from app.seeds.seed_search_indexes import seed_search_indexes
 from app.seeds.seed_acquisitions_data import seed_acquisitions_data
+from app.seeds.seed_catalog_covers import seed_catalog_covers
 
 logger = logging.getLogger(__name__)
 
@@ -475,5 +476,13 @@ async def initialize_database(
         description="Acquisitions: selection list items, order templates, additional purchase orders",
         required=False,
     )
+    seeder.register_task(
+        name="seed_catalog_covers",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_catalog_covers(session),
+        description="Unsplash placeholder cover images for all catalog items",
+        required=False,
+    )
+
     # Execute all tasks
     return await seeder.run()
