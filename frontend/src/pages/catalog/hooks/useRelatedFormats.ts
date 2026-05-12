@@ -61,8 +61,8 @@ export function useRelatedFormats(item: CatalogItem | undefined) {
       location: item.location,
       label: FORMAT_LABELS[item.item_type] || item.item_type,
       isCurrent: true,
-      page_count: currentItem.page_count ?? null,
-      runtime_minutes: currentItem.runtime_minutes ?? null,
+      page_count: item.page_count ?? null,
+      runtime_minutes: item.runtime_minutes ?? null,
     })
 
     if (data && hasAuthor) {

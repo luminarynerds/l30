@@ -349,6 +349,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { quietMode } = useNeurodivergentUX()
+  const { settings } = useAccessibility()
   const [searchParams, setSearchParams] = useSearchParams()
 
   // URL-synced filter state (shareable, back-button friendly)
@@ -377,7 +378,7 @@ export default function IndieCatalogPage(): React.ReactElement {
 
   const scrollToBrowse = useCallback(() => {
     browseRef.current?.scrollIntoView({ behavior: settings.reduceMotion ? "auto" : "smooth", block: "start" })
-  }, [])
+  }, [settings.reduceMotion])
 
   const { data: discoveryData, isLoading: discoveryLoading } = useQuery({
     queryKey: ['indie-discovery'],
