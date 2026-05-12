@@ -37,8 +37,8 @@ import {
 const LEVELS: ArchivalLevel[] = [
   "collection",
   "fonds",
-  "record_group",
-  "subgroup",
+  "recordgrp",
+  "subgrp",
   "series",
   "subseries",
   "file",
