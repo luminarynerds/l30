@@ -229,7 +229,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="acquisitions" element={<Navigate to="/staff/acquisition" replace />} />
       <Route path="inventory" element={<Auth><StaffInventoryPage /></Auth>} />
       <Route path="shelf-reading" element={<Auth><StaffShelfReadingPage /></Auth>} />
-      <Route path="archival-collections" element={<Auth><StaffArchivalCollectionsPage /></Auth>} />
+      <Route path="archival-collections" element={<Navigate to="/staff/admin/archival-collections" replace />} />
       <Route path="reports" element={<Auth><CirculationReportsPage /></Auth>} />
       <Route path="analytics" element={<Auth><StaffAnalyticsPage /></Auth>} />
       <Route path="analytics/cohorts" element={<Auth><CohortAnalysisPage /></Auth>} />
@@ -238,7 +238,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="card-applications" element={<Auth><StaffCardApplicationsPage /></Auth>} />
       <Route path="training" element={<RequireFeature feature="training_modules_enabled"><Auth><StaffTrainingDashboard /></Auth></RequireFeature>} />
       <Route path="strategic" element={<RequireFeature feature="board_features_enabled"><Auth><StaffStrategicPage /></Auth></RequireFeature>} />
-      <Route path="strategic/analytics" element={<RequireFeature feature="board_features_enabled"><Auth><StrategicAnalyticsPage /></Auth></RequireFeature>} />
+      <Route path="strategic/analytics" element={<Navigate to="/staff/admin/strategic/analytics" replace />} />
       <Route path="rfid" element={<Auth><StaffRFIDPage /></Auth>} />
       <Route path="rfid/simulator" element={<RequireAuth requiredRoles={['admin']}><RFIDSimulatorPage /></RequireAuth>} />
       <Route path="feature-flags" element={<Auth><StaffFeatureFlagsPage /></Auth>} />

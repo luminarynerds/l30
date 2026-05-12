@@ -113,7 +113,7 @@ const STAFF_COMMANDS: CommandItem[] = [
   // Staff
   { id: 'nav-training', label: 'Staff Training', description: 'Training dashboard', category: 'navigation', url: '/staff/training', icon: 'GraduationCap', featureFlag: 'training_modules_enabled' },
   { id: 'nav-strategic', label: 'Strategic Planning', description: 'Strategic plan goals and progress', category: 'navigation', url: '/staff/strategic', icon: 'TrendingUp', keywords: ['strategic', 'plan', 'goals', 'objectives'], featureFlag: 'strategic_planning_enabled' },
-  { id: 'nav-strategic-analytics', label: 'Strategic Analytics', description: 'Analytics for strategic plan metrics', category: 'navigation', url: '/staff/strategic/analytics', icon: 'TrendingUp', keywords: ['strategic', 'analytics', 'metrics'], featureFlag: 'strategic_planning_enabled' },
+  { id: 'nav-strategic-analytics', label: 'Strategic Analytics', description: 'Analytics for strategic plan metrics', category: 'navigation', url: '/staff/admin/strategic/analytics', icon: 'TrendingUp', keywords: ['strategic', 'analytics', 'metrics'], featureFlag: 'strategic_planning_enabled' },
   { id: 'nav-shift-swap', label: 'Shift Swap Board', description: 'Manage shift swaps', category: 'navigation', url: '/staff/shift-swap', icon: 'ArrowRightLeft' },
   { id: 'nav-workflows', label: 'Workflows', description: 'Workflow automation', category: 'navigation', url: '/staff/workflows', icon: 'Settings' },
   { id: 'nav-end-of-day', label: 'End of Day', description: 'End of day procedures', category: 'navigation', url: '/staff/end-of-day', icon: 'Clock' },
