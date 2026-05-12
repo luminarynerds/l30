@@ -311,7 +311,7 @@ volumes:
     name: l30_l30_nginx_logs
     driver: local
   l30_uploads:
-    name: l30_l30_uploads
+    name: l30_uploads
     driver: local
   l30_audit_logs:
     name: l30_l30_audit_logs
