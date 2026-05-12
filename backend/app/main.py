@@ -117,6 +117,12 @@ async def startup_event():
     except Exception as e:
         logger.error(f"Failed to start scheduler: {e}")
 
+    try:
+        from .services import floor_view_bus
+        floor_view_bus.start_subscriber()
+    except Exception as e:
+        logger.error(f"Failed to start floor-view bus subscriber: {e}")
+
 
 def _validate_pii_encryption_startup() -> None:
     """
@@ -158,6 +164,11 @@ def _validate_pii_encryption_startup() -> None:
 async def shutdown_event():
     """Log application shutdown."""
     logger.info(f"{branding.library_name} API shutting down")
+    try:
+        from .services import floor_view_bus
+        await floor_view_bus.stop_subscriber()
+    except Exception as e:
+        logger.error(f"Failed to stop floor-view bus subscriber: {e}")
 
 
 @app.get("/health")

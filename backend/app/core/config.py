@@ -106,6 +106,12 @@ class Settings(BaseSettings):
     job_alert_critical_threshold: float = Field(default=15.0, alias="JOB_ALERT_CRITICAL_THRESHOLD")
     job_log_retention_days: int = Field(default=90, alias="JOB_LOG_RETENTION_DAYS")
 
+    # Public Computers — automation
+    # Both jobs default OFF; turn on per-branch after verifying behavior.
+    computers_auto_no_show_enabled: bool = Field(default=False, alias="COMPUTERS_AUTO_NO_SHOW_ENABLED")
+    computers_auto_no_show_grace_minutes: int = Field(default=10, alias="COMPUTERS_AUTO_NO_SHOW_GRACE_MINUTES")
+    computers_auto_logout_enabled: bool = Field(default=False, alias="COMPUTERS_AUTO_LOGOUT_ENABLED")
+
     # Endpoint Tracking & Monitoring
     enable_endpoint_tracking: bool = Field(default=True, alias="ENABLE_ENDPOINT_TRACKING")
     enable_memory_profiling: bool = Field(default=False, alias="ENABLE_MEMORY_PROFILING")

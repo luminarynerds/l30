@@ -8,13 +8,125 @@ import {
   Monitor, Clock, Users, Ticket, BarChart3, Loader2,
   XCircle, CheckCircle, RefreshCw,
   Wifi, Printer as PrinterIcon, Timer, UserPlus,
+  Search, X as XIcon,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../lib/api-client'
 import { API_BASE } from '../api/types'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { useFloorViewSocket, FloorSocketStatus } from '../hooks/useFloorViewSocket'
 
 type Tab = 'floor' | 'reservations' | 'guests' | 'stats'
+
+type EndReasonCategory = 'time_up' | 'patron_left' | 'policy_violation' | 'technical_issue' | 'other'
+
+const END_REASON_OPTIONS: { value: EndReasonCategory; label: string }[] = [
+  { value: 'time_up', label: 'Time expired' },
+  { value: 'patron_left', label: 'Patron left' },
+  { value: 'policy_violation', label: 'Policy violation' },
+  { value: 'technical_issue', label: 'Technical issue' },
+  { value: 'other', label: 'Other' },
+]
+
+interface EndSessionTarget {
+  reservationId: number
+  patronName: string | null
+  minutesRemaining: number
+}
+
+interface MaintenanceTarget {
+  computerId: number
+  computerName: string
+}
+
+type StatusFilter = 'all' | 'available' | 'in_use' | 'attention' | 'maintenance' | 'offline'
+type TypeFilter = 'all' | 'adult' | 'teen' | 'kids' | 'accessible'
+type BulkAction = 'end_sessions' | 'mark_available' | 'mark_maintenance' | 'mark_offline'
+
+const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'attention', label: 'Needs Attention' },
+  { value: 'available', label: 'Available' },
+  { value: 'in_use', label: 'In Use' },
+  { value: 'maintenance', label: 'Maintenance' },
+  { value: 'offline', label: 'Offline' },
+]
+
+const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
+  { value: 'all', label: 'All Types' },
+  { value: 'adult', label: 'Adult' },
+  { value: 'teen', label: 'Teen' },
+  { value: 'kids', label: "Children's" },
+  { value: 'accessible', label: 'Accessible' },
+]
+
+const BULK_ACTION_LABELS: Record<BulkAction, string> = {
+  end_sessions: 'End Sessions',
+  mark_available: 'Mark Available',
+  mark_maintenance: 'Mark Maintenance',
+  mark_offline: 'Mark Offline',
+}
+
+const UNDO_WINDOW_MS = 10000
+
+function SocketIndicator({ status }: { status: FloorSocketStatus }) {
+  if (status === 'live') {
+    return (
+      <span className="flex items-center gap-1.5 text-xs text-status-success-700 dark:text-status-success-400">
+        <span className="w-2 h-2 rounded-full bg-status-success-500 motion-safe:animate-pulse" />
+        Live
+      </span>
+    )
+  }
+  if (status === 'connecting') {
+    return (
+      <span className="flex items-center gap-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <span className="w-2 h-2 rounded-full bg-lsc-dark/30 dark:bg-lsc-cream/30" />
+        Connecting…
+      </span>
+    )
+  }
+  if (status === 'fallback') {
+    return (
+      <span className="flex items-center gap-1.5 text-xs text-status-warning-700 dark:text-status-warning-400" title="Live updates unavailable; polling every 30s">
+        <span className="w-2 h-2 rounded-full bg-status-warning-500" />
+        Polling
+      </span>
+    )
+  }
+  return null
+}
+
+function UndoEndSessionToast({ toastId, sessionId, patronName, onUndo }: {
+  toastId: string
+  sessionId: number
+  patronName: string | null
+  onUndo: (sessionId: number, toastId: string) => void
+}) {
+  const [secondsLeft, setSecondsLeft] = useState(Math.ceil(UNDO_WINDOW_MS / 1000))
+  useEffect(() => {
+    if (secondsLeft <= 0) return
+    const t = setTimeout(() => setSecondsLeft(s => s - 1), 1000)
+    return () => clearTimeout(t)
+  }, [secondsLeft])
+  return (
+    <div className="flex items-center gap-3">
+      <div className="text-sm">
+        <div className="font-medium text-lsc-dark dark:text-lsc-cream">Session ended</div>
+        {patronName && (
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{patronName}</div>
+        )}
+      </div>
+      <button
+        onClick={() => onUndo(sessionId, toastId)}
+        disabled={secondsLeft <= 0}
+        className="px-3 py-1 text-xs rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 whitespace-nowrap"
+      >
+        Undo ({secondsLeft}s)
+      </button>
+    </div>
+  )
+}
 
 interface ActiveSession {
   reservation_id: number
@@ -22,10 +134,14 @@ interface ActiveSession {
   started_at: string | null
   ends_at: string | null
   minutes_remaining: number
+  is_overtime?: boolean
+  minutes_overtime?: number
   extensions_used: number
   is_guest: boolean
   print_jobs_count: number
 }
+
+type UrgencyTier = 'pending-ext' | 'overtime' | 'warning' | 'normal'
 
 interface PendingExtension {
   id: number
@@ -95,6 +211,8 @@ interface SystemStats {
   cardholders_sessions: number
   cancelled_reservations: number
   no_show_count: number
+  auto_no_shows?: number
+  auto_logouts?: number
   average_session_minutes: number
 }
 
@@ -131,6 +249,33 @@ function formatMinutes(mins: number): string {
   return m > 0 ? `${h}h ${m}m` : `${h}h`
 }
 
+function urgencyTier(comp: FloorComputer): UrgencyTier {
+  if (comp.pending_extension) return 'pending-ext'
+  if (comp.active_session?.is_overtime) return 'overtime'
+  if (comp.active_session && comp.active_session.minutes_remaining <= 5) return 'warning'
+  return 'normal'
+}
+
+const TIER_RANK: Record<UrgencyTier, number> = {
+  'pending-ext': 0,
+  'overtime': 1,
+  'warning': 2,
+  'normal': 3,
+}
+
+function sortByAttention(a: FloorComputer, b: FloorComputer): number {
+  const tierDiff = TIER_RANK[urgencyTier(a)] - TIER_RANK[urgencyTier(b)]
+  if (tierDiff !== 0) return tierDiff
+  return a.name.localeCompare(b.name)
+}
+
+const TIER_BORDER: Record<UrgencyTier, string> = {
+  'pending-ext': 'border-status-warning-400 dark:border-status-warning-600 ring-2 ring-status-warning-300/50 dark:ring-status-warning-700/40 motion-safe:animate-pulse',
+  'overtime': 'border-status-danger-500 dark:border-status-danger-500 ring-2 ring-status-danger-300/50 dark:ring-status-danger-700/40 motion-safe:animate-pulse',
+  'warning': 'border-status-danger-300 dark:border-status-danger-700',
+  'normal': 'border-lsc-border dark:border-earth-700',
+}
+
 export default function StaffComputersPage() {
   const [tab, setTab] = useState<Tab>('floor')
   const [loading, setLoading] = useState(true)
@@ -152,6 +297,28 @@ export default function StaffComputersPage() {
   // Stats state
   const [stats, setStats] = useState<SystemStats | null>(null)
   const [statsDays, setStatsDays] = useState(7)
+
+  // End-session modal state
+  const [endTarget, setEndTarget] = useState<EndSessionTarget | null>(null)
+  const [endReason, setEndReason] = useState<EndReasonCategory>('time_up')
+  const [endNotes, setEndNotes] = useState('')
+  const [endingSession, setEndingSession] = useState(false)
+
+  // Maintenance confirm state
+  const [maintTarget, setMaintTarget] = useState<MaintenanceTarget | null>(null)
+  const [markingMaint, setMarkingMaint] = useState(false)
+
+  // Floor View filtering + multi-select
+  const [searchText, setSearchText] = useState('')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
+
+  // Bulk action modal state
+  const [bulkAction, setBulkAction] = useState<BulkAction | null>(null)
+  const [bulkReason, setBulkReason] = useState<EndReasonCategory>('time_up')
+  const [bulkNotes, setBulkNotes] = useState('')
+  const [bulkInFlight, setBulkInFlight] = useState(false)
 
   const fetchFloor = useCallback(async () => {
     try {
@@ -194,19 +361,187 @@ export default function StaffComputersPage() {
     load()
   }, [tab, fetchFloor, fetchReservations, fetchGuestPasses, fetchStats])
 
-  // Auto-refresh floor view every 30s
+  // Live updates via WebSocket; fall back to polling when not connected.
+  const { status: socketStatus } = useFloorViewSocket((event) => {
+    if (event.type === 'connected') return
+    fetchFloor()
+  })
+
   useEffect(() => {
     if (tab !== 'floor') return
-    const interval = setInterval(fetchFloor, 30000)
+    // Poll fast while we don't have a live socket, slow while we do.
+    const intervalMs = socketStatus === 'live' ? 60000 : 30000
+    const interval = setInterval(fetchFloor, intervalMs)
     return () => clearInterval(interval)
-  }, [tab, fetchFloor])
+  }, [tab, fetchFloor, socketStatus])
 
-  const handleEndSession = async (reservationId: number) => {
+  const openEndSessionModal = (target: EndSessionTarget) => {
+    setEndTarget(target)
+    setEndReason('time_up')
+    setEndNotes('')
+  }
+
+  const closeEndSessionModal = () => {
+    if (endingSession) return
+    setEndTarget(null)
+  }
+
+  const matchesSearch = (comp: FloorComputer, q: string): boolean => {
+    if (!q) return true
+    const haystack = [
+      comp.name,
+      comp.computer_number,
+      comp.location ?? '',
+      comp.active_session?.patron_name ?? '',
+    ].join(' ').toLowerCase()
+    return haystack.includes(q.toLowerCase())
+  }
+
+  const matchesStatus = (comp: FloorComputer, filter: StatusFilter): boolean => {
+    if (filter === 'all') return true
+    if (filter === 'attention') return urgencyTier(comp) !== 'normal'
+    return comp.status === filter
+  }
+
+  const matchesType = (comp: FloorComputer, filter: TypeFilter): boolean => {
+    if (filter === 'all') return true
+    return comp.computer_type === filter
+  }
+
+  const filteredFloor = floor.filter(c =>
+    matchesSearch(c, searchText) && matchesStatus(c, statusFilter) && matchesType(c, typeFilter)
+  )
+
+  const toggleSelected = (computerId: number) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev)
+      if (next.has(computerId)) next.delete(computerId)
+      else next.add(computerId)
+      return next
+    })
+  }
+
+  const selectAllVisible = () => {
+    setSelectedIds(new Set(filteredFloor.map(c => c.id)))
+  }
+
+  const clearSelection = () => setSelectedIds(new Set())
+
+  const openBulkAction = (action: BulkAction) => {
+    if (selectedIds.size === 0) return
+    setBulkAction(action)
+    setBulkReason('time_up')
+    setBulkNotes('')
+  }
+
+  const closeBulkAction = () => {
+    if (bulkInFlight) return
+    setBulkAction(null)
+  }
+
+  const confirmBulkAction = async () => {
+    if (!bulkAction) return
+    setBulkInFlight(true)
+    const ids = Array.from(selectedIds)
+    const payload: Record<string, unknown> = {
+      computer_ids: ids,
+      action: bulkAction,
+    }
+    if (bulkAction === 'end_sessions') {
+      payload.reason_category = bulkReason
+      payload.notes = bulkNotes.trim() || null
+    }
     try {
-      await api.post(`${API_BASE}/computers/reservations/${reservationId}/cancel`, {})
-      toast.success('Session ended')
+      const result = await api.post(`${API_BASE}/computers/staff/bulk`, payload)
+      const succeeded = result?.succeeded ?? 0
+      const failed = result?.failed ?? 0
+      if (failed === 0) {
+        toast.success(`${succeeded} ${succeeded === 1 ? 'computer' : 'computers'} updated`)
+      } else {
+        toast(
+          `${succeeded} succeeded, ${failed} skipped`,
+          { icon: '⚠️' },
+        )
+      }
+      setBulkAction(null)
+      clearSelection()
       fetchFloor()
-    } catch { toast.error('Failed to end session') }
+    } catch {
+      toast.error('Bulk action failed')
+    } finally {
+      setBulkInFlight(false)
+    }
+  }
+
+  const handleReopenSession = async (sessionId: number, toastId: string) => {
+    toast.dismiss(toastId)
+    try {
+      await api.post(`${API_BASE}/computers/staff/sessions/${sessionId}/reopen`, {})
+      toast.success('Session restored')
+      fetchFloor()
+    } catch {
+      toast.error('Could not restore session — undo window may have expired')
+    }
+  }
+
+  const confirmEndSession = async () => {
+    if (!endTarget) return
+    setEndingSession(true)
+    const target = endTarget
+    try {
+      const result = await api.post(
+        `${API_BASE}/computers/staff/reservations/${target.reservationId}/end-session`,
+        { reason_category: endReason, notes: endNotes.trim() || null },
+      )
+      setEndTarget(null)
+      fetchFloor()
+      const sessionId = result?.session_id
+      if (typeof sessionId === 'number') {
+        toast.custom(
+          (t) => (
+            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg px-4 py-3">
+              <UndoEndSessionToast
+                toastId={t.id}
+                sessionId={sessionId}
+                patronName={target.patronName}
+                onUndo={handleReopenSession}
+              />
+            </div>
+          ),
+          { duration: UNDO_WINDOW_MS },
+        )
+      } else {
+        toast.success('Session ended')
+      }
+    } catch {
+      toast.error('Failed to end session')
+    } finally {
+      setEndingSession(false)
+    }
+  }
+
+  const openMaintenanceConfirm = (computerId: number, computerName: string) => {
+    setMaintTarget({ computerId, computerName })
+  }
+
+  const closeMaintenanceConfirm = () => {
+    if (markingMaint) return
+    setMaintTarget(null)
+  }
+
+  const confirmMaintenance = async () => {
+    if (!maintTarget) return
+    setMarkingMaint(true)
+    try {
+      await api.patch(`${API_BASE}/admin/computers/${maintTarget.computerId}/status`, { status: 'maintenance' })
+      toast.success(`${maintTarget.computerName} marked maintenance`)
+      setMaintTarget(null)
+      fetchFloor()
+    } catch {
+      toast.error('Failed to update status')
+    } finally {
+      setMarkingMaint(false)
+    }
   }
 
   const handleApproveExtension = async (extensionId: number) => {
@@ -275,9 +610,12 @@ export default function StaffComputersPage() {
             </div>
           </div>
           {tab === 'floor' && (
-            <button onClick={fetchFloor} className="flex items-center gap-2 px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose">
-              <RefreshCw className="w-4 h-4" /> Refresh
-            </button>
+            <div className="flex items-center gap-3">
+              <SocketIndicator status={socketStatus} />
+              <button onClick={fetchFloor} className="flex items-center gap-2 px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose">
+                <RefreshCw className="w-4 h-4" /> Refresh
+              </button>
+            </div>
           )}
         </div>
 
@@ -312,22 +650,111 @@ export default function StaffComputersPage() {
           <>
             {/* Floor View */}
             {tab === 'floor' && (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {floor.map(comp => (
-                  <div key={comp.id} className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border ${
-                    comp.pending_extension
-                      ? 'border-status-warning-400 dark:border-status-warning-600'
-                      : comp.active_session && comp.active_session.minutes_remaining <= 5
-                        ? 'border-status-danger-300 dark:border-status-danger-700'
-                        : 'border-lsc-border dark:border-earth-700'
-                  }`}>
-                    {/* Computer header */}
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{comp.name}</h3>
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{comp.location}</p>
+              <>
+                {(() => {
+                  const attentionCount = floor.filter(c => urgencyTier(c) !== 'normal').length
+                  if (attentionCount === 0) return null
+                  return (
+                    <div className="mb-4 flex items-center gap-3 px-4 py-3 rounded-xl bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700">
+                      <Timer className="w-5 h-5 text-status-warning-700 dark:text-status-warning-400" />
+                      <div className="text-sm text-status-warning-800 dark:text-status-warning-300">
+                        <span className="font-medium">{attentionCount}</span> {attentionCount === 1 ? 'computer needs' : 'computers need'} attention
                       </div>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[comp.status] || 'bg-earth-100 dark:bg-earth-700'}`}>
+                    </div>
+                  )
+                })()}
+
+                {/* Filter toolbar */}
+                <div className="mb-4 space-y-3">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    <input
+                      type="text"
+                      value={searchText}
+                      onChange={e => setSearchText(e.target.value)}
+                      placeholder="Search by name, number, location, or patron…"
+                      className="w-full pl-9 pr-9 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+                    />
+                    {searchText && (
+                      <button
+                        onClick={() => setSearchText('')}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-rose"
+                      >
+                        <XIcon className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {STATUS_FILTERS.map(f => (
+                      <button
+                        key={f.value}
+                        onClick={() => setStatusFilter(f.value)}
+                        className={`px-3 py-1 rounded-full text-xs font-medium border ${
+                          statusFilter === f.value
+                            ? 'bg-lsc-rose text-white border-lsc-rose'
+                            : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {TYPE_FILTERS.map(f => (
+                      <button
+                        key={f.value}
+                        onClick={() => setTypeFilter(f.value)}
+                        className={`px-3 py-1 rounded-full text-xs font-medium border ${
+                          typeFilter === f.value
+                            ? 'bg-lsc-dark text-lsc-cream border-lsc-dark dark:bg-lsc-cream dark:text-lsc-dark dark:border-lsc-cream'
+                            : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {filteredFloor.length > 0 && (
+                    <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
+                      <span>{filteredFloor.length} of {floor.length} shown</span>
+                      <button onClick={selectAllVisible} className="text-lsc-rose hover:underline">
+                        Select all visible
+                      </button>
+                      {selectedIds.size > 0 && (
+                        <button onClick={clearSelection} className="text-lsc-rose hover:underline">
+                          Clear ({selectedIds.size})
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[...filteredFloor].sort(sortByAttention).map(comp => (
+                  <div key={comp.id} className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border ${TIER_BORDER[urgencyTier(comp)]} ${selectedIds.has(comp.id) ? 'ring-2 ring-lsc-rose' : ''}`}>
+                    {/* Computer header */}
+                    <div className="flex justify-between items-start mb-2 gap-2">
+                      <div className="flex items-start gap-2 min-w-0">
+                        <button
+                          onClick={() => toggleSelected(comp.id)}
+                          aria-label={selectedIds.has(comp.id) ? 'Deselect' : 'Select'}
+                          className={`mt-1 shrink-0 w-5 h-5 rounded border flex items-center justify-center ${
+                            selectedIds.has(comp.id)
+                              ? 'bg-lsc-rose border-lsc-rose text-white'
+                              : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-600 hover:border-lsc-rose'
+                          }`}
+                        >
+                          {selectedIds.has(comp.id) && <CheckCircle className="w-4 h-4" />}
+                        </button>
+                        <div className="min-w-0">
+                          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">{comp.name}</h3>
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">{comp.location}</p>
+                        </div>
+                      </div>
+                      <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[comp.status] || 'bg-earth-100 dark:bg-earth-700'}`}>
                         {comp.status.replace('_', ' ')}
                       </span>
                     </div>
@@ -364,9 +791,15 @@ export default function StaffComputersPage() {
                         <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                           <span className="flex items-center gap-1">
                             <Timer className="w-3 h-3" />
-                            <span className={comp.active_session.minutes_remaining <= 5 ? 'text-status-danger-600 dark:text-status-danger-400 font-bold' : ''}>
-                              {comp.active_session.minutes_remaining}m left
-                            </span>
+                            {comp.active_session.is_overtime ? (
+                              <span className="text-status-danger-600 dark:text-status-danger-400 font-bold">
+                                {comp.active_session.minutes_overtime ?? 0}m over
+                              </span>
+                            ) : (
+                              <span className={comp.active_session.minutes_remaining <= 5 ? 'text-status-danger-600 dark:text-status-danger-400 font-bold' : ''}>
+                                {comp.active_session.minutes_remaining}m left
+                              </span>
+                            )}
                           </span>
                           <span>Started {formatTime(comp.active_session.started_at)}</span>
                           {comp.active_session.extensions_used > 0 && (
@@ -402,7 +835,11 @@ export default function StaffComputersPage() {
                     <div className="flex gap-1.5 flex-wrap">
                       {comp.active_session && (
                         <button
-                          onClick={() => handleEndSession(comp.active_session!.reservation_id)}
+                          onClick={() => openEndSessionModal({
+                            reservationId: comp.active_session!.reservation_id,
+                            patronName: comp.active_session!.patron_name,
+                            minutesRemaining: comp.active_session!.minutes_remaining,
+                          })}
                           className="text-xs px-2 py-1 rounded bg-status-danger-100 text-status-danger-800 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:text-status-danger-400"
                         >
                           <XCircle className="w-3 h-3 inline mr-1" />End Session
@@ -415,7 +852,7 @@ export default function StaffComputersPage() {
                         </button>
                       )}
                       {comp.status !== 'maintenance' && !comp.active_session && (
-                        <button onClick={() => handleToggleStatus(comp.id, 'maintenance')}
+                        <button onClick={() => openMaintenanceConfirm(comp.id, comp.name)}
                           className="text-xs px-2 py-1 rounded bg-status-warning-100 text-status-warning-800 hover:bg-status-warning-200 dark:bg-status-warning-900/30 dark:text-status-warning-400">
                           Maintenance
                         </button>
@@ -429,7 +866,14 @@ export default function StaffComputersPage() {
                     <p>No computers configured</p>
                   </div>
                 )}
+                {floor.length > 0 && filteredFloor.length === 0 && (
+                  <div className="col-span-full text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
+                    <Search className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                    <p>No computers match the current filters</p>
+                  </div>
+                )}
               </div>
+              </>
             )}
 
             {/* Reservations */}
@@ -579,6 +1023,8 @@ export default function StaffComputersPage() {
                       { label: 'Total Time Used', value: formatMinutes(stats.total_minutes_used), color: 'text-lsc-dark dark:text-lsc-cream' },
                       { label: 'Cardholder Sessions', value: stats.cardholders_sessions, color: 'text-lsc-dark dark:text-lsc-cream' },
                       { label: 'Guest Sessions', value: stats.guest_sessions, color: 'text-category-700 dark:text-category-400' },
+                      { label: 'Auto No-Shows', value: stats.auto_no_shows ?? 0, color: 'text-status-warning-700 dark:text-status-warning-400' },
+                      { label: 'Auto Logouts', value: stats.auto_logouts ?? 0, color: 'text-status-warning-700 dark:text-status-warning-400' },
                     ].map(stat => (
                       <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{stat.label}</p>
@@ -595,6 +1041,256 @@ export default function StaffComputersPage() {
               </div>
             )}
           </>
+        )}
+
+        {/* Bulk Action Bar — sticky bottom when items selected on Floor View */}
+        {tab === 'floor' && selectedIds.size > 0 && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 bg-lsc-dark dark:bg-earth-800 text-lsc-cream rounded-xl shadow-lg px-4 py-3 flex items-center gap-3">
+            <span className="text-sm font-medium">
+              {selectedIds.size} selected
+            </span>
+            <span className="w-px h-5 bg-lsc-cream/30" />
+            <button
+              onClick={() => openBulkAction('end_sessions')}
+              className="text-xs px-3 py-1.5 rounded-lg bg-status-danger-600 hover:bg-status-danger-700"
+            >
+              End Sessions
+            </button>
+            <button
+              onClick={() => openBulkAction('mark_available')}
+              className="text-xs px-3 py-1.5 rounded-lg bg-status-success-600 hover:bg-status-success-700"
+            >
+              Available
+            </button>
+            <button
+              onClick={() => openBulkAction('mark_maintenance')}
+              className="text-xs px-3 py-1.5 rounded-lg bg-status-warning-600 hover:bg-status-warning-700"
+            >
+              Maintenance
+            </button>
+            <button
+              onClick={() => openBulkAction('mark_offline')}
+              className="text-xs px-3 py-1.5 rounded-lg bg-earth-600 hover:bg-earth-700"
+            >
+              Offline
+            </button>
+            <button
+              onClick={clearSelection}
+              aria-label="Clear selection"
+              className="ml-1 text-lsc-cream/70 hover:text-lsc-cream"
+            >
+              <XIcon className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Bulk Action Modal */}
+        {bulkAction && (
+          <ModalBackdrop onClose={closeBulkAction} title={BULK_ACTION_LABELS[bulkAction]}>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                  {BULK_ACTION_LABELS[bulkAction]}
+                </h3>
+                <button onClick={closeBulkAction} disabled={bulkInFlight}>
+                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                </button>
+              </div>
+              <div className="p-4 space-y-4">
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  Apply <span className="font-medium">{BULK_ACTION_LABELS[bulkAction]}</span> to <span className="font-medium">{selectedIds.size}</span> {selectedIds.size === 1 ? 'computer' : 'computers'}?
+                </p>
+                {bulkAction === 'end_sessions' && (
+                  <>
+                    <div>
+                      <label className={labelCls}>Reason</label>
+                      <div className="space-y-1.5">
+                        {END_REASON_OPTIONS.map(opt => (
+                          <label
+                            key={opt.value}
+                            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-700 cursor-pointer text-sm text-lsc-dark dark:text-lsc-cream"
+                          >
+                            <input
+                              type="radio"
+                              name="bulk-end-reason"
+                              value={opt.value}
+                              checked={bulkReason === opt.value}
+                              onChange={() => setBulkReason(opt.value)}
+                              className="text-lsc-rose focus:ring-lsc-rose"
+                            />
+                            {opt.label}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className={labelCls}>
+                        Notes {bulkReason === 'other' && <span className="text-status-danger-600">*</span>}
+                      </label>
+                      <textarea
+                        value={bulkNotes}
+                        onChange={e => setBulkNotes(e.target.value)}
+                        rows={2}
+                        maxLength={500}
+                        placeholder="Optional context applied to all ended sessions"
+                        className={inputCls + ' resize-none'}
+                      />
+                    </div>
+                  </>
+                )}
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
+                  Computers that aren't eligible (e.g. no active session) will be skipped; the rest will succeed.
+                </p>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={closeBulkAction}
+                    disabled={bulkInFlight}
+                    className="px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmBulkAction}
+                    disabled={bulkInFlight || (bulkAction === 'end_sessions' && bulkReason === 'other' && !bulkNotes.trim())}
+                    className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {bulkInFlight && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                    Confirm
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ModalBackdrop>
+        )}
+
+        {/* Maintenance Confirm Modal */}
+        {maintTarget && (
+          <ModalBackdrop onClose={closeMaintenanceConfirm} title="Mark Maintenance">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-sm w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Mark Maintenance
+                </h3>
+                <button onClick={closeMaintenanceConfirm} disabled={markingMaint}>
+                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                </button>
+              </div>
+              <div className="p-4 space-y-4">
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  Take <span className="font-medium">{maintTarget.computerName}</span> offline for maintenance? Patrons won't be able to reserve it until you mark it Available again.
+                </p>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={closeMaintenanceConfirm}
+                    disabled={markingMaint}
+                    className="px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmMaintenance}
+                    disabled={markingMaint}
+                    className="px-4 py-2 rounded-lg bg-status-warning-600 text-white hover:bg-status-warning-700 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {markingMaint && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                    Mark Maintenance
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ModalBackdrop>
+        )}
+
+        {/* End Session Confirmation Modal */}
+        {endTarget && (
+          <ModalBackdrop onClose={closeEndSessionModal} title="End Session">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                  End Session
+                </h3>
+                <button onClick={closeEndSessionModal} disabled={endingSession}>
+                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                </button>
+              </div>
+              <div className="p-4 space-y-4">
+                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-3 text-sm">
+                  <div className="text-lsc-dark dark:text-lsc-cream font-medium">
+                    {endTarget.patronName || 'Unknown patron'}
+                  </div>
+                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs mt-1">
+                    {endTarget.minutesRemaining > 0
+                      ? `${endTarget.minutesRemaining} min remaining in session`
+                      : 'Session is overtime'}
+                  </div>
+                </div>
+
+                <div>
+                  <label className={labelCls}>Reason</label>
+                  <div className="space-y-1.5">
+                    {END_REASON_OPTIONS.map(opt => (
+                      <label
+                        key={opt.value}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-700 cursor-pointer text-sm text-lsc-dark dark:text-lsc-cream"
+                      >
+                        <input
+                          type="radio"
+                          name="end-reason"
+                          value={opt.value}
+                          checked={endReason === opt.value}
+                          onChange={() => setEndReason(opt.value)}
+                          className="text-lsc-rose focus:ring-lsc-rose"
+                        />
+                        {opt.label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className={labelCls}>
+                    Notes {endReason === 'other' && <span className="text-status-danger-600">*</span>}
+                  </label>
+                  <textarea
+                    value={endNotes}
+                    onChange={e => setEndNotes(e.target.value)}
+                    rows={3}
+                    maxLength={500}
+                    placeholder="Optional context for the audit log"
+                    className={inputCls + ' resize-none'}
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={closeEndSessionModal}
+                    disabled={endingSession}
+                    className="px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmEndSession}
+                    disabled={endingSession || (endReason === 'other' && !endNotes.trim())}
+                    className="px-4 py-2 rounded-lg bg-status-danger-600 text-white hover:bg-status-danger-700 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {endingSession ? (
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    ) : (
+                      <XCircle className="w-4 h-4" />
+                    )}
+                    End Session
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ModalBackdrop>
         )}
 
         {/* Guest Pass Modal */}
