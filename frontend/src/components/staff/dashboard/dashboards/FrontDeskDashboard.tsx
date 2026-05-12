@@ -4,6 +4,7 @@
  */
 import DutyHero from "../panels/DutyHero"
 import FrontDeskSearchBar from "../panels/FrontDeskSearchBar"
+import FrontDeskPatronPin from "../panels/FrontDeskPatronPin"
 import FrontDeskStatePanel from "../panels/FrontDeskState"
 import FrontDeskQuickActions from "../panels/FrontDeskQuickActions"
 import FrontDeskToday from "../panels/FrontDeskToday"
@@ -19,6 +20,9 @@ export default function FrontDeskDashboard() {
       </div>
       <div className="col-span-full motion-safe:animate-dashboard-enter-1">
         <FrontDeskSearchBar />
+      </div>
+      <div className="col-span-full motion-safe:animate-dashboard-enter-1">
+        <FrontDeskPatronPin />
       </div>
       <div className="col-span-full motion-safe:animate-dashboard-enter-2">
         <StaffMessages />
