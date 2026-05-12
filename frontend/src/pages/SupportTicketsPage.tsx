@@ -9,13 +9,18 @@ import api from '@/lib/api-client'
 import { Link } from 'react-router-dom'
 
 interface SupportTicket {
-  public_id: string
-  summary: string
-  category: string
-  severity: string
-  destination: string
+  id: number
+  ticket_number: string
+  name: string
+  email: string
+  phone: string | null
+  guide_title: string | null
+  step_number: number | null
+  total_steps: number | null
+  issue_description: string
+  contact_method: string
   status: string
-  reporter_name: string
+  submitted_at: string | null
   created_at: string | null
 }
 
@@ -26,11 +31,11 @@ const STATUS_COLORS: Record<string, string> = {
   closed: 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream',
 }
 
-const SEVERITY_COLORS: Record<string, string> = {
-  low: 'text-status-success-600 dark:text-status-success-400',
-  medium: 'text-status-warning-600 dark:text-status-warning-400',
-  high: 'text-status-warning-600 dark:text-status-warning-400',
-  critical: 'text-status-danger-600 dark:text-status-danger-400',
+function summarize(ticket: SupportTicket): string {
+  const issue = ticket.issue_description?.trim() ?? ''
+  const firstLine = issue.split('\n')[0]
+  if (firstLine.length > 120) return `${firstLine.slice(0, 117)}...`
+  return firstLine || ticket.guide_title || ticket.ticket_number
 }
 
 export default function SupportTicketsPage() {
@@ -48,10 +53,10 @@ export default function SupportTicketsPage() {
     try {
       const params = new URLSearchParams({ limit: '50' })
       if (statusFilter) params.set('status_filter', statusFilter)
-      const data = await api.get<{ items: SupportTicket[]; total: number }>(
-        `/support-agent/tickets?${params}`
+      const data = await api.get<{ tickets: SupportTicket[]; total: number }>(
+        `/support/tickets?${params}`
       )
-      setTickets(data.items)
+      setTickets(data.tickets)
       setTotal(data.total)
     } catch {
       // endpoint may not have data yet
@@ -64,7 +69,7 @@ export default function SupportTicketsPage() {
   return (
     <AdminShell
       title="Support Tickets"
-      subtitle="Tickets escalated from the AI support agent"
+      subtitle="Tickets submitted from guided walkthroughs and patron support requests"
       icon={<Ticket className="w-6 h-6" />}
       actions={
         <Link
@@ -102,43 +107,44 @@ export default function SupportTicketsPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
           <Ticket className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-            No support tickets yet. Tickets are created when the AI agent escalates an issue.
+            No support tickets yet. Tickets are created when patrons request help from a guided walkthrough.
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {tickets.map((ticket) => (
-            <div
-              key={ticket.public_id}
-              className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-5 hover:shadow-md transition"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
-                    {ticket.summary}
-                  </h3>
-                  <div className="flex items-center gap-3 mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                    <span>{ticket.reporter_name}</span>
-                    <span className={SEVERITY_COLORS[ticket.severity] || ''}>
-                      {ticket.severity}
-                    </span>
-                    <span>{ticket.category}</span>
-                    {ticket.created_at && (
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {new Date(ticket.created_at).toLocaleDateString()}
-                      </span>
-                    )}
+          {tickets.map((ticket) => {
+            const timestamp = ticket.submitted_at || ticket.created_at
+            return (
+              <div
+                key={ticket.ticket_number}
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-5 hover:shadow-md transition"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                      {summarize(ticket)}
+                    </h3>
+                    <div className="flex items-center gap-3 mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <span>{ticket.name}</span>
+                      {ticket.guide_title && <span>{ticket.guide_title}</span>}
+                      <span>{ticket.contact_method}</span>
+                      {timestamp && (
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {new Date(timestamp).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
                   </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATUS_COLORS[ticket.status] || STATUS_COLORS.open}`}
+                  >
+                    {ticket.status.replace('_', ' ')}
+                  </span>
                 </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATUS_COLORS[ticket.status] || STATUS_COLORS.open}`}
-                >
-                  {ticket.status.replace('_', ' ')}
-                </span>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </AdminShell>
