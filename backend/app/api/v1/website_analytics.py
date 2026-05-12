@@ -111,9 +111,12 @@ async def get_metrics(
     staff_user: User = Depends(require_staff),
 ):
     """Top pages, referrers, browsers, OS, devices, countries, etc."""
-    allowed = {"url", "referrer", "browser", "os", "device", "country", "city", "language", "event"}
+    allowed = {"path", "entry", "exit", "title", "query", "referrer", "channel", "domain", "country", "region", "city", "browser", "os", "device", "language", "screen", "event", "hostname", "tag", "distinctId", "url"}
     if metric_type not in allowed:
         raise HTTPException(status_code=400, detail=f"Invalid metric type. Allowed: {', '.join(sorted(allowed))}")
+
+    if metric_type == "url":
+        metric_type = "path"
 
     settings = get_settings()
     if not settings.umami_website_id:

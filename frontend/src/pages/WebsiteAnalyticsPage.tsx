@@ -291,7 +291,7 @@ export default function WebsiteAnalyticsPage(): React.ReactElement {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <MetricList
-            type="url"
+            type="path"
             days={days}
             title="Top Pages"
             icon={BarChart3}
