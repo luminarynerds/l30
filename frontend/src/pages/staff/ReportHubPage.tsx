@@ -110,7 +110,7 @@ const REPORT_CATEGORIES: ReportCategory[] = [
     title: "Strategic & Performance",
     icon: TrendingUp,
     items: [
-      { label: "Strategic Analytics", path: "/staff/strategic/analytics", description: "Strategic plan KPIs and goal tracking", icon: TrendingUp, keywords: ["strategic", "kpi", "goal", "plan"] },
+      { label: "Strategic Analytics", path: "/staff/admin/strategic/analytics", description: "Strategic plan KPIs and goal tracking", icon: TrendingUp, keywords: ["strategic", "kpi", "goal", "plan"] },
       { label: "Analytics Dashboard", path: "/staff/admin/analytics", description: "System-wide analytics and data overview", icon: BarChart3, keywords: ["analytics", "dashboard", "overview"] },
       { label: "Staff Analytics", path: "/staff/analytics", description: "Staff performance and workload metrics", icon: Activity, keywords: ["staff", "performance", "workload"] },
       { label: "School Impact", path: "/staff/admin/school-impact", description: "School partnership outcomes and literacy impact", icon: BookOpen, keywords: ["school", "impact", "literacy", "education"] },
