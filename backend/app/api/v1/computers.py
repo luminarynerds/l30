@@ -27,7 +27,7 @@ from ...schemas.computer import (
     ReservationCreateRequest, ReservationResponse,
     SessionResponse, GuestPassCreateRequest, GuestPassResponse, GuestPassPublicResponse,
     WaitlistResponse, ExtensionRequestResponse,
-    UsageStatsResponse
+    UsageStatsResponse, StaffEndSessionRequest,
 )
 from ...schemas.computer_booking import (
     StationResponse, StationListResponse,
@@ -931,6 +931,87 @@ async def staff_floor_view(
             "maintenance": sum(1 for c in floor if c["status"] in ("maintenance", "offline")),
             "pending_extensions": len(pending_extensions),
         },
+    }
+
+
+_END_REASON_CATEGORIES = {
+    "time_up", "patron_left", "policy_violation", "technical_issue", "other",
+}
+
+
+@router.post("/staff/reservations/{reservation_id}/end-session")
+async def staff_end_session_by_reservation(
+    reservation_id: int,
+    request: StaffEndSessionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Staff force-ends a patron's active computer session.
+
+    Resolves the active ComputerSession for the reservation, records the
+    terminating staff member + reason on the session for CIPA audit, frees
+    the workstation, and marks the reservation completed.
+
+    Falls back to completing the reservation directly if no session row
+    exists (data-recovery path for legacy walk-ins).
+    """
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    if request.reason_category not in _END_REASON_CATEGORIES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"reason_category must be one of {sorted(_END_REASON_CATEGORIES)}",
+        )
+
+    reservation = await db.get(ComputerReservation, reservation_id)
+    if not reservation:
+        raise HTTPException(status_code=404, detail="Reservation not found")
+
+    session_q = (
+        select(ComputerSession)
+        .where(ComputerSession.reservation_id == reservation_id)
+        .where(ComputerSession.is_active == True)  # noqa: E712
+    )
+    session = (await db.execute(session_q)).scalars().first()
+
+    full_reason = (
+        f"{request.reason_category}: {request.notes}"
+        if request.notes else request.reason_category
+    )
+
+    if session:
+        await computer_service.end_session(
+            db,
+            session.id,
+            logoff_reason=f"staff_terminated:{request.reason_category}",
+            terminated_by_id=current_user.id,
+            termination_reason=full_reason,
+        )
+    else:
+        # No session row exists — reservation got into in_session without
+        # a paired ComputerSession. Recover state directly.
+        now = datetime.now(timezone.utc)
+        reservation.status = ComputerReservationStatus.completed
+        reservation.actual_end_time = now
+        reservation.cancelled_by = current_user.id
+        reservation.cancellation_reason = f"staff_ended:{full_reason}"[:500]
+        computer = await db.get(Computer, reservation.computer_id)
+        if computer and computer.status in (
+            ComputerStatus.in_use, ComputerStatus.reserved,
+        ):
+            computer.status = ComputerStatus.available
+        logger.warning(
+            "staff_end_session no_active_session reservation_id=%s staff_id=%s reason=%s",
+            reservation_id, current_user.id, full_reason,
+        )
+
+    await db.commit()
+    return {
+        "ok": True,
+        "reservation_id": reservation_id,
+        "session_id": session.id if session else None,
+        "reason_category": request.reason_category,
     }
 
 

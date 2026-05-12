@@ -18,6 +18,7 @@ from ..models.computer import (
     ComputerType, ComputerStatus, ComputerReservationStatus, ComputerWaitlistStatus,
     ExtensionStatus
 )
+from ..models.cipa_compliance import ComputerSessionStatus
 from ..models.user import User
 from . import operations_audit_service as ops_audit
 
@@ -250,15 +251,31 @@ async def end_session(
     db: AsyncSession,
     session_id: int,
     logoff_reason: str = "time_expired",
+    terminated_by_id: Optional[int] = None,
+    termination_reason: Optional[str] = None,
 ) -> Optional[ComputerSession]:
-    """End an active computer session."""
+    """End an active computer session.
+
+    When `terminated_by_id` is set (staff-initiated end), the audit fields
+    on ComputerSession are populated for the CIPA-compliance trail.
+    """
     session = await db.get(ComputerSession, session_id)
     if not session or not session.is_active:
         return None
 
+    now = datetime.now(timezone.utc)
     session.is_active = False
-    session.actual_end_time = datetime.now(timezone.utc)
+    session.actual_end_time = now
+    session.ended_at = now
     session.logoff_reason = logoff_reason
+    session.user_initiated_logout = terminated_by_id is None
+    if terminated_by_id is not None:
+        session.terminated_by_id = terminated_by_id
+        session.status = ComputerSessionStatus.TERMINATED
+        if termination_reason:
+            session.termination_reason = termination_reason[:255]
+    else:
+        session.status = ComputerSessionStatus.ENDED
 
     # Update reservation
     reservation = await db.get(ComputerReservation, session.reservation_id)

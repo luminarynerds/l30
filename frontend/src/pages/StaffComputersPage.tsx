@@ -16,6 +16,22 @@ import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type Tab = 'floor' | 'reservations' | 'guests' | 'stats'
 
+type EndReasonCategory = 'time_up' | 'patron_left' | 'policy_violation' | 'technical_issue' | 'other'
+
+const END_REASON_OPTIONS: { value: EndReasonCategory; label: string }[] = [
+  { value: 'time_up', label: 'Time expired' },
+  { value: 'patron_left', label: 'Patron left' },
+  { value: 'policy_violation', label: 'Policy violation' },
+  { value: 'technical_issue', label: 'Technical issue' },
+  { value: 'other', label: 'Other' },
+]
+
+interface EndSessionTarget {
+  reservationId: number
+  patronName: string | null
+  minutesRemaining: number
+}
+
 interface ActiveSession {
   reservation_id: number
   patron_name: string | null
@@ -153,6 +169,12 @@ export default function StaffComputersPage() {
   const [stats, setStats] = useState<SystemStats | null>(null)
   const [statsDays, setStatsDays] = useState(7)
 
+  // End-session modal state
+  const [endTarget, setEndTarget] = useState<EndSessionTarget | null>(null)
+  const [endReason, setEndReason] = useState<EndReasonCategory>('time_up')
+  const [endNotes, setEndNotes] = useState('')
+  const [endingSession, setEndingSession] = useState(false)
+
   const fetchFloor = useCallback(async () => {
     try {
       const data = await api.get(`${API_BASE}/computers/staff/floor-view`)
@@ -201,12 +223,33 @@ export default function StaffComputersPage() {
     return () => clearInterval(interval)
   }, [tab, fetchFloor])
 
-  const handleEndSession = async (reservationId: number) => {
+  const openEndSessionModal = (target: EndSessionTarget) => {
+    setEndTarget(target)
+    setEndReason('time_up')
+    setEndNotes('')
+  }
+
+  const closeEndSessionModal = () => {
+    if (endingSession) return
+    setEndTarget(null)
+  }
+
+  const confirmEndSession = async () => {
+    if (!endTarget) return
+    setEndingSession(true)
     try {
-      await api.post(`${API_BASE}/computers/reservations/${reservationId}/cancel`, {})
+      await api.post(
+        `${API_BASE}/computers/staff/reservations/${endTarget.reservationId}/end-session`,
+        { reason_category: endReason, notes: endNotes.trim() || null },
+      )
       toast.success('Session ended')
+      setEndTarget(null)
       fetchFloor()
-    } catch { toast.error('Failed to end session') }
+    } catch {
+      toast.error('Failed to end session')
+    } finally {
+      setEndingSession(false)
+    }
   }
 
   const handleApproveExtension = async (extensionId: number) => {
@@ -402,7 +445,11 @@ export default function StaffComputersPage() {
                     <div className="flex gap-1.5 flex-wrap">
                       {comp.active_session && (
                         <button
-                          onClick={() => handleEndSession(comp.active_session!.reservation_id)}
+                          onClick={() => openEndSessionModal({
+                            reservationId: comp.active_session!.reservation_id,
+                            patronName: comp.active_session!.patron_name,
+                            minutesRemaining: comp.active_session!.minutes_remaining,
+                          })}
                           className="text-xs px-2 py-1 rounded bg-status-danger-100 text-status-danger-800 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:text-status-danger-400"
                         >
                           <XCircle className="w-3 h-3 inline mr-1" />End Session
@@ -595,6 +642,94 @@ export default function StaffComputersPage() {
               </div>
             )}
           </>
+        )}
+
+        {/* End Session Confirmation Modal */}
+        {endTarget && (
+          <ModalBackdrop onClose={closeEndSessionModal} title="End Session">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                  End Session
+                </h3>
+                <button onClick={closeEndSessionModal} disabled={endingSession}>
+                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                </button>
+              </div>
+              <div className="p-4 space-y-4">
+                <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-3 text-sm">
+                  <div className="text-lsc-dark dark:text-lsc-cream font-medium">
+                    {endTarget.patronName || 'Unknown patron'}
+                  </div>
+                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs mt-1">
+                    {endTarget.minutesRemaining > 0
+                      ? `${endTarget.minutesRemaining} min remaining in session`
+                      : 'Session is overtime'}
+                  </div>
+                </div>
+
+                <div>
+                  <label className={labelCls}>Reason</label>
+                  <div className="space-y-1.5">
+                    {END_REASON_OPTIONS.map(opt => (
+                      <label
+                        key={opt.value}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-700 cursor-pointer text-sm text-lsc-dark dark:text-lsc-cream"
+                      >
+                        <input
+                          type="radio"
+                          name="end-reason"
+                          value={opt.value}
+                          checked={endReason === opt.value}
+                          onChange={() => setEndReason(opt.value)}
+                          className="text-lsc-rose focus:ring-lsc-rose"
+                        />
+                        {opt.label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className={labelCls}>
+                    Notes {endReason === 'other' && <span className="text-status-danger-600">*</span>}
+                  </label>
+                  <textarea
+                    value={endNotes}
+                    onChange={e => setEndNotes(e.target.value)}
+                    rows={3}
+                    maxLength={500}
+                    placeholder="Optional context for the audit log"
+                    className={inputCls + ' resize-none'}
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={closeEndSessionModal}
+                    disabled={endingSession}
+                    className="px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmEndSession}
+                    disabled={endingSession || (endReason === 'other' && !endNotes.trim())}
+                    className="px-4 py-2 rounded-lg bg-status-danger-600 text-white hover:bg-status-danger-700 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {endingSession ? (
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    ) : (
+                      <XCircle className="w-4 h-4" />
+                    )}
+                    End Session
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ModalBackdrop>
         )}
 
         {/* Guest Pass Modal */}

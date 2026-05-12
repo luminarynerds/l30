@@ -120,6 +120,17 @@ class SessionResponse(BaseModel):
         from_attributes = True
 
 
+# Staff Session Termination
+
+class StaffEndSessionRequest(BaseModel):
+    """Request body when staff force-ends a patron's computer session."""
+    reason_category: str = Field(
+        ...,
+        description="One of: time_up, patron_left, policy_violation, technical_issue, other",
+    )
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
 # Guest Pass Schemas
 
 class GuestPassCreateRequest(BaseModel):
