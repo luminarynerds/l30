@@ -149,7 +149,7 @@ export default function EscalationModal({
           onClick={() => setShowModal(true)}
           className="px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors"
         >
-          Contact Support
+          {t('components.escalation.triggerLabel')}
         </button>
       </div>
     )
@@ -163,7 +163,7 @@ export default function EscalationModal({
         <div className="border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
           <div>
             <h2 id="escalation-modal-heading" className="font-serif text-2xl font-semibold text-lsc-dark dark:text-earth-50">
-              Get Support
+              {t('components.escalation.modalTitle')}
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               {referenceLabel

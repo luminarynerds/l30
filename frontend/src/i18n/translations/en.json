@@ -8047,6 +8047,8 @@
       "returnToHomePage": "Return to home page"
     },
     "escalation": {
+      "triggerLabel": "Contact Support",
+      "modalTitle": "Get Support",
       "pleaseFillInAllRequired": "Please fill in all required fields",
       "pleaseSelectASupportMethod": "Please select a support method",
       "pleaseDescribeWhatYouRe": "Please describe what you're having trouble with and any error messages you've seen..."
