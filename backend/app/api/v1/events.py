@@ -1231,12 +1231,13 @@ async def submit_event_review(
             detail="You have already reviewed this event"
         )
 
-    # Create review
+    # Create review (auto-approved; staff can hide via PATCH /events/reviews/{id}/hide)
     new_review = EventReview(
         event_id=event_id,
         patron_email=normalized_email,
         rating=review.rating,
         comment=review.comment,
+        moderation_status=ReviewModerationStatus.APPROVED.value,
     )
     db.add(new_review)
     await db.commit()
@@ -1497,6 +1498,31 @@ async def moderate_review(
 
     await db.commit()
     await db.refresh(review)
+
+    return EventReviewDetailResponse.model_validate(review)
+
+
+@router.patch("/reviews/{review_id}/hide", response_model=EventReviewDetailResponse)
+async def hide_review(
+    review_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Hide a review from public display by flipping moderation_status to REJECTED.
+    Staff-only escape hatch for the trust-by-default review flow.
+    """
+    review = await get_or_404(db, EventReview, review_id, "Review not found")
+
+    review.moderation_status = ReviewModerationStatus.REJECTED.value
+    review.moderated_by = current_user.email
+    review.moderated_at = datetime.now(timezone.utc)
+    review.moderation_reason = "Hidden by staff"
+
+    await db.commit()
+    await db.refresh(review)
+
+    logger.info(f"Review {review_id} hidden by user_id={current_user.id}")
 
     return EventReviewDetailResponse.model_validate(review)
 

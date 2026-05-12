@@ -422,6 +422,23 @@ export async function editEventReview(
   }
 }
 
+export async function hideEventReview(
+  token: string,
+  reviewId: number
+): Promise<EventReviewDetailResponse> {
+  try {
+    return await fetchApi<EventReviewDetailResponse>(`/events/reviews/${reviewId}/hide`, {
+      method: PATCH,
+      token,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || Failed to hide review)
+    }
+    throw error
+  }
+}
+
 export async function deleteEventReview(token: string, reviewId: number): Promise<void> {
   try {
     await fetchApi<void>(`/events/reviews/${reviewId}`, {
