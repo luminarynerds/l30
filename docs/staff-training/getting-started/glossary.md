@@ -31,7 +31,7 @@ Standard library and ILS (integrated library system) terms. Most carry over from
 | barcode | Unique identifier on an item or card that scanners read. | Scan the barcode during `Check Out`. |
 | call number | The shelf address for an item, usually Dewey or LC. | `813.54 LEE`. |
 | MARC | MARC21, the canonical bibliographic format L30 uses. Bibs are stored MARC-first. | Staff edit bibs through a form that writes MARC21. |
-| BIBFRAME | Linked-data successor to MARC. L30 derives BIBFRAME 2.0 via one-way sync. | BIBFRAME output is read-only; corrections go to MARC. |
+| BIBFRAME | Linked-data format intended as a long-term successor to MARC, not yet a replacement in practice. L30 stores MARC-first and derives BIBFRAME 2.0 via one-way sync. | BIBFRAME output is read-only; corrections go to MARC. |
 | ISBN | International Standard Book Number. Identifies a specific edition. | Two paperback editions can have different ISBNs. |
 | OCLC | OCLC number from WorldCat. Used for Z39.50 copy cataloging. | Importing by OCLC number pre-fills MARC fields. |
 | hold | A patron's request to be next in line for an item. Statuses: `pending`, `ready`, `fulfilled`, `cancelled`, `expired`. | A patron places a hold on a checked-out copy. |
@@ -55,11 +55,11 @@ How accounts are owned and how they behave. L30 uses a three-tier age model (und
 |------|---------|---------|
 | patron | A community member with a library account. The `PATRON` role is default. | A new sign-up is a patron in good standing. |
 | household | Group of accounts linked by a parent/guardian relationship. | A parent and two children share one household. |
-| parental consent (COPPA) | Consent required to activate a patron under 13. L30 enforces a 7-day consent-token flow. | Login blocked for a 10-year-old until consent is recorded. |
-| guardian | Adult linked to a child via `parent_guardian_id`. Sees household activity, with teen titles redacted. | Guardian sees a teen has three checkouts but not which titles. |
+| parental consent (COPPA) | Verifiable parental consent required before collecting personal information from a patron under 13. L30 enforces a 7-day consent-token flow before the account activates. | Login blocked for a 10-year-old until consent is recorded. |
+| guardian | The adult on record for a minor patron, stored on `parent_guardian_id`. Called the "parent" in patron-facing language; same record. Sees household activity, with teen titles redacted. | Guardian sees a teen has three checkouts but not which titles. |
 | primary cardholder | Patron whose card is on record for a household or temporary card upgrade. | Primary cardholder vouches for a temporary card upgrade. |
 | account block | Administrative `blocked` status. Set by staff; requires staff to lift. Tracks `block_reason`, `blocked_at`, `blocked_by_id`. | Staff block an account for repeated lost items. |
-| account hold | Any condition preventing normal circulation: suspension, block, expiry, or restriction. | An account hold appears at `Check Out` if fines exceed the limit. |
+| account hold | Any condition preventing normal circulation (overdue items, unpaid fees, expired card). Unrelated to a patron *hold* on an item. | An account hold appears at `Check Out` if fines exceed the limit. |
 | expiry | Date a card or trial expires. Temporary cards expire at `card_trial_expires_at`. | Temporary card expires 30 days after issue. |
 | restricted | Flag indicating limited privileges. Distinct from suspension (automatic) and block (administrative). <!-- check against codebase --> | A restricted patron borrows only from a specific collection. |
 | courtesy account | Short-term account for visitors, reduced privileges, near-term expiry. <!-- check against codebase --> | A visiting professor gets a courtesy account. |
