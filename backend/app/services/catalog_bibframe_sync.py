@@ -168,7 +168,7 @@ class CatalogBibframeSync:
             )
             if catalog_item.isbn:
                 instance_query = instance_query.where(
-                    BibframeInstance.isbn == catalog_item.isbn
+                    BibframeInstance.isbn_13 == catalog_item.isbn
                 )
 
             instance_result = await db.execute(instance_query)
@@ -188,7 +188,7 @@ class CatalogBibframeSync:
                 instance = BibframeInstance(
                     work_id=work.id,
                     title=catalog_item.title,
-                    isbn=catalog_item.isbn,
+                    isbn_13=catalog_item.isbn,
                     publisher=catalog_item.publisher,
                     publication_date=(
                         datetime(catalog_item.publication_year, 1, 1).date()
@@ -212,10 +212,9 @@ class CatalogBibframeSync:
                 instance_id=instance.id,
                 barcode=catalog_item.barcode,
                 call_number=catalog_item.call_number,
-                shelf_mark=catalog_item.call_number,
-                status=bibframe_item_status,
-                held_by="Main",
-                location=catalog_item.location or "Main",
+                circulation_status=bibframe_item_status,
+                library_branch="Main",
+                shelving_location=catalog_item.location or "Main",
                 description=catalog_item.description,
             )
             db.add(item)
@@ -267,15 +266,14 @@ class CatalogBibframeSync:
             )
 
             bibframe_item.call_number = catalog_item.call_number
-            bibframe_item.shelf_mark = catalog_item.call_number
-            bibframe_item.status = bibframe_item_status
-            bibframe_item.location = catalog_item.location or "Main"
+            bibframe_item.circulation_status = bibframe_item_status
+            bibframe_item.shelving_location = catalog_item.location or "Main"
             bibframe_item.description = catalog_item.description
 
             # Update instance metadata if changed
             if bibframe_item.instance:
                 bibframe_item.instance.title = catalog_item.title
-                bibframe_item.instance.isbn = catalog_item.isbn
+                bibframe_item.instance.isbn_13 = catalog_item.isbn
                 bibframe_item.instance.publisher = catalog_item.publisher
                 bibframe_item.instance.description = catalog_item.description
 
