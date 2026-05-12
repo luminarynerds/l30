@@ -177,11 +177,11 @@ fi
 # Test backup system
 info "Testing backup system..."
 
-if [ -f "$SCRIPTS_DIR/backup-restore.sh" ]; then
+if [ -f "$SCRIPTS_DIR/automated-backup.sh" ]; then
   success "Backup system is configured"
-  info "To test backup creation, run: $SCRIPTS_DIR/backup-restore.sh backup-db"
-  info "To list backups, run: $SCRIPTS_DIR/backup-restore.sh list"
-  info "To verify backups, run: $SCRIPTS_DIR/verify-backups.sh"
+  info "To run a backup on demand, run: $SCRIPTS_DIR/automated-backup.sh"
+  info "To verify recent backups, run: $SCRIPTS_DIR/verify-backups.sh"
+  info "For restore procedure, see: docs/runbooks/backup-restore.md"
 else
   error "Backup system not found!"
   exit 1
@@ -273,8 +273,9 @@ echo "  ✓ /opt/l30/MONITORING_DASHBOARD.md"
 echo "  ✓ /opt/l30/BACKUP_OFFSITE_SETUP.md"
 echo ""
 info "Scripts Available:"
-echo "  • /opt/l30/scripts/backup-restore.sh - Backup/restore operations"
+echo "  • /opt/l30/scripts/automated-backup.sh - Nightly + on-demand backups"
 echo "  • /opt/l30/scripts/verify-backups.sh - Backup verification"
+echo "  • docs/runbooks/backup-restore.md - Restore procedure"
 echo "  • /opt/l30/scripts/metrics-exporter.sh - Export Prometheus metrics"
 echo "  • /opt/l30/scripts/health-check-api.sh - Health check REST API"
 echo "  • /opt/l30/scripts/monitor-services.sh - Service monitoring"
@@ -292,8 +293,8 @@ echo "     - Edit $MONITORING_DIR/.env.monitoring"
 echo "     - Set up Prometheus, Grafana, ELK or other tools"
 echo ""
 echo "  2. Test backup system:"
-echo "     $SCRIPTS_DIR/backup-restore.sh backup-all"
-echo "     $SCRIPTS_DIR/backup-restore.sh list"
+echo "     $SCRIPTS_DIR/automated-backup.sh"
+echo "     ls -lh /opt/l30/backups/daily/"
 echo ""
 echo "  3. Start monitoring services:"
 echo "     docker-compose -f docker-compose.prod.yml up -d"
