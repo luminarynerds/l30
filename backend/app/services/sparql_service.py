@@ -46,6 +46,10 @@ from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from ..core.config import get_settings
+
+settings = get_settings()
+
 from ..models.bibframe import (
     AuthorityLink,
     BibframeContributor,
@@ -166,7 +170,7 @@ class SparqlService:
     }
 
     # Base URI for local resources
-    BASE_URI = "https://library.library2030.org"
+    BASE_URI = settings.bibframe_base_uri
 
     def __init__(self):
         """Initialize the SPARQL service."""

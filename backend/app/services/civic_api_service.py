@@ -19,6 +19,10 @@ from datetime import datetime, timedelta, timezone
 import httpx
 import yaml
 
+from ..core.config import get_settings
+
+settings = get_settings()
+
 logger = logging.getLogger(__name__)
 
 # In-memory caches
@@ -221,7 +225,7 @@ class CivicApiService:
                 response = await client.get(
                     _NOMINATIM_URL,
                     params=nom_params,
-                    headers={"User-Agent": "LSCLibrary/1.0 (library2030.org)"},
+                    headers={"User-Agent": settings.library_user_agent},
                 )
                 response.raise_for_status()
                 results = response.json()

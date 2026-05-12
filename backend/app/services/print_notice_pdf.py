@@ -25,6 +25,9 @@ from reportlab.platypus import (
 )
 
 from ..models.print_notice import PrintNotice, PrintNoticeBatch, PrintNoticeType
+from ..core.config import get_settings
+
+_settings = get_settings()
 
 
 # Library branding colors
@@ -47,8 +50,8 @@ LIBRARY_CONFIG = {
     "address": "123 Library Lane",
     "city_state_zip": os.environ.get("LIBRARY_CITY_STATE_ZIP", ""),
     "phone": "(555) 123-4567",
-    "email": "library@l30.org",
-    "website": "www.library2030.org",
+    "email": _settings.library_email,
+    "website": _settings.library_website,
     "hours": "Mon-Thu 9AM-8PM, Fri-Sat 9AM-5PM, Sun 1PM-5PM",
     "since": "1952",
     "service_area": "Somewhere Up North County",

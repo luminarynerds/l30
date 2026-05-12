@@ -41,7 +41,7 @@ class LinkHealthService:
     """
 
     DEFAULT_TIMEOUT = 30.0
-    DEFAULT_USER_AGENT = "LSCLibrary-LinkChecker/1.0"
+    DEFAULT_USER_AGENT = "L30Library-LinkChecker/1.0"
     MAX_REDIRECTS = 10
 
     def __init__(self, db: AsyncSession):

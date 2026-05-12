@@ -24,6 +24,9 @@ from pymarc import Record, Field, Subfield, XMLWriter, MARCWriter
 from sqlalchemy import inspect as sa_inspect
 
 from ..core.branding import branding
+from ..core.config import get_settings
+
+settings = get_settings()
 from ..models.catalog import CatalogItem, ItemType, ContentRating
 
 
@@ -618,7 +621,7 @@ class CatalogMARCService:
                     subfields=[
                         Subfield(
                             code="u",
-                            value=f"https://library.library2030.org/catalog/{item.id}",
+                            value=f"{settings.schema_org_base_url}/catalog/{item.id}",
                         ),
                         Subfield(code="y", value="Access online"),
                         Subfield(code="z", value="Library card required"),

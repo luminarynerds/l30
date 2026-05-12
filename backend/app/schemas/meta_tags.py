@@ -81,7 +81,7 @@ class MetaTagsResponse(BaseModel):
                 "twitter_description": "A classic novel about wealth, love, and the American Dream",
                 "twitter_image": "https://example.com/covers/great-gatsby.jpg",
                 "twitter_creator": "@fscottfitzgerald",
-                "twitter_site": "@library2030",
+                "twitter_site": "@l30",
                 "resource_title": "The Great Gatsby",
                 "resource_creator": "F. Scott Fitzgerald",
                 "resource_image_alt": "Book cover for The Great Gatsby",

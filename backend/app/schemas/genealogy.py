@@ -8,6 +8,7 @@ Schemas for genealogy API requests and responses.
 from datetime import datetime
 from typing import List, Optional
 
+from ..core.config import get_settings
 from pydantic import BaseModel, EmailStr, Field
 
 from ..models.genealogy import CourseLevel, ResearchTopics
@@ -239,7 +240,7 @@ class GenealogyDashboard(BaseModel):
     published_submissions: int
     latest_courses: List[GenealogyTrainingCoursePublic]
     latest_submissions: List[CommunityArchiveSubmissionPublic]
-    genealogist_contact_email: str = "patricia@l30.org"
+    genealogist_contact_email: str = Field(default_factory=lambda: get_settings().genealogy_email)
 
     class Config:
         from_attributes = True

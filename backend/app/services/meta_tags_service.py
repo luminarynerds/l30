@@ -18,15 +18,17 @@ from ..models.event import Event
 from ..models.user import User
 from ..models.reading_list import ReadingList
 from ..schemas.meta_tags import MetaTagsResponse, MetaTagsNotFoundResponse
+from ..core.config import get_settings
 
 logger = logging.getLogger(__name__)
+_settings = get_settings()
 
 
 class MetaTagsService:
     """Service for generating dynamic meta tags for social sharing."""
 
     DEFAULT_SITE_NAME = os.environ.get("LIBRARY_NAME", "My Library")
-    DEFAULT_TWITTER_SITE = "@library2030"
+    DEFAULT_TWITTER_SITE = _settings.twitter_handle or None
     DEFAULT_OG_IMAGE = "https://library.example.com/default-og-image.jpg"
     DEFAULT_DESCRIPTION = f"Discover books, events, and more at {os.environ.get('LIBRARY_NAME', 'My Library')}"
 
