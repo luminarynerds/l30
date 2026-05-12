@@ -439,9 +439,6 @@ export function IndieBorrowsTab() {
     staleTime: 30_000,
   })
 
-  const [returningId, setReturningId] = useState<number | null>(null)
-  const [returnRating, setReturnRating] = useState<number>(0)
-  const [returnReviewText, setReturnReviewText] = useState('')
 
   const returnMutation = useMutation({
     mutationFn: ({ borrowId, rating, reviewText }: { borrowId: number; rating?: number; reviewText?: string }) =>

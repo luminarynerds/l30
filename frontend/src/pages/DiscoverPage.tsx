@@ -6,12 +6,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  BookOpen, ChevronLeft, ChevronRight, Heart, Star,
+  BookOpen, ChevronLeft, ChevronRight, Star,
   Loader2, Sparkles, Headphones, Monitor, Disc3, Gamepad2,
 } from 'lucide-react'
 import { type CatalogItem } from '@/api/catalog-api'
 import { getPublicStaffPicksLists, getPublicStaffPicksList } from '@/api/staff-picks-api'
-import { useTranslation } from '@/i18n'
 
 const ITEM_TYPE_FILTERS = [
   { value: '', label: 'All Genres' },
@@ -39,20 +38,6 @@ function itemTypeIcon(type: string) {
     case 'game': return <Gamepad2 className="w-3.5 h-3.5" aria-hidden="true" />
     default: return <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
   }
-}
-
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div className="flex gap-0.5 mt-1" role="img" aria-label={`${rating} out of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star
-          key={n}
-          className={`w-3.5 h-3.5 ${n <= rating ? 'fill-lsc-rose text-lsc-rose' : 'text-earth-300 dark:text-earth-700'}`}
-          aria-hidden="true"
-        />
-      ))}
-    </div>
-  )
 }
 
 function FeaturedSlide({ item, color }: { item: CatalogItem; color: string }) {
@@ -183,7 +168,6 @@ function SidebarItem({ item, note }: { item: { id: number; title: string; author
 }
 
 export default function DiscoverPage(): React.ReactElement {
-  const { t } = useTranslation()
   const [activeFilter, setActiveFilter] = useState('')
   const [slideIndex, setSlideIndex] = useState(0)
 

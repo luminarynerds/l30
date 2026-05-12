@@ -11,7 +11,7 @@ import { useTranslation} from '@/i18n'
 
 export default function BookClubDiscussionPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { id, meetingId } = useParams<{ id: string; meetingId: string }>()
+  const { id } = useParams<{ id: string; meetingId: string }>()
 
   return (
     <div className="space-y-6">

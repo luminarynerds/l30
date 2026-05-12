@@ -58,7 +58,7 @@ export function useCatalogSearch() {
   const initialSubject = initialParams.current.get('subject') || ''
   const [searchQuery, setSearchQuery] = useState(() => initialSubject || initialParams.current.get('q') || '')
   const [submittedQuery, setSubmittedQuery] = useState(() => initialSubject || initialParams.current.get('q') || '')
-  const [subjectFilter, setSubjectFilter] = useState(initialSubject)
+  const [subjectFilter, _setSubjectFilter] = useState(initialSubject)
   const [showNewArrivals, setShowNewArrivals] = useState(() => initialParams.current.get('is_new') === 'true')
   const [showLargePrintOnly, setShowLargePrintOnly] = useState(false)
   const [simplifiedView, setSimplifiedView] = useState(accessibilitySimplifiedView)

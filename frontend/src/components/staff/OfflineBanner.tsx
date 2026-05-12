@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React from 'react'
 import { WifiOff, CheckCircle2, RefreshCw, AlertTriangle } from 'lucide-react'
 import { useOfflineCheckout } from '@/hooks/useOfflineCheckout'
 import { useAuth } from '@/contexts/AuthContext'

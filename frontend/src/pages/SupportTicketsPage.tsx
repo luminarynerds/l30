@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect } from 'react'
-import { Ticket, Clock, AlertCircle, CheckCircle } from 'lucide-react'
+import { Ticket, Clock } from 'lucide-react'
 import { AdminShell } from '../components/shells/AdminShell'
 import api from '@/lib/api-client'
 import { Link } from 'react-router-dom'

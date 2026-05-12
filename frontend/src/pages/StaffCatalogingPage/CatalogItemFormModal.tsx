@@ -85,7 +85,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
   z3950Results,
   isSearchingZ3950,
   onZ3950Search,
-  onZ3950Import,
+  onZ3950Import: _onZ3950Import,
   selectedZ3950Record,
   onSelectZ3950Record,
   onUseZ3950Field,

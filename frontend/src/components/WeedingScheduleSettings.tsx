@@ -41,7 +41,7 @@ const DAYS_OF_WEEK = [
   'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
 ]
 
-export default function WeedingScheduleSettings({ token, onRunAnalysis }: {
+export default function WeedingScheduleSettings({ token: _token, onRunAnalysis }: {
   token: string
   onRunAnalysis: () => Promise<void>
 }) {

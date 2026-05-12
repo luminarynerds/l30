@@ -3,12 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Shield, Lock, Eye, FileText, UserCheck, Database, Bell, HelpCircle, Cookie, BarChart3 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
 
 export default function PrivacyPage(): React.ReactElement {
   const branding = useBranding()
-  const { t } = useTranslation()
   return (
     <div className="space-y-8">
       {/* Header */}

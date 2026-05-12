@@ -120,7 +120,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
   const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false)
   const [catalogFacetFilter, setCatalogFacetFilter] = useState<string | null>(null)
   const speechSupported = checkSpeechSupport()
-  const [isLargeScreen, setIsLargeScreen] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
+  const [_isLargeScreen, setIsLargeScreen] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
   const inputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<SpeechRecognition | null>(null)

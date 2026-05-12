@@ -7,7 +7,6 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { getBlogPosts } from '@/services/blog-api'
-import { getNewArrivals } from '@/api/catalog-api'
 import { getAnnouncements } from '@/api/announcements-api'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { listBranches } from '@/api/branch-api'
@@ -68,14 +67,14 @@ export default function HomePage(): React.ReactElement {
 
   // --- Data Fetching ---
 
-  const { data: eventsData, isLoading: eventsLoading } = useQuery({
+  const { data: eventsData } = useQuery({
     queryKey: ['events', { upcoming: true, per_page: 6 }],
     queryFn: () => getEvents({ upcoming: true, per_page: 6 }),
     staleTime: 120_000,
     enabled: !isEssentialsMode,
   })
 
-  const { data: blogPostsData, isLoading: blogLoading } = useQuery({
+  const { data: blogPostsData } = useQuery({
     queryKey: ['blog', 'posts', { page: 1, per_page: 3 }],
     queryFn: () => getBlogPosts({ page: 1, per_page: 3 }),
     staleTime: 120_000,

@@ -35,7 +35,7 @@ export default function ReleasesTable({
   allSelectableSelected,
   onRowClick,
   sortField,
-  sortDir,
+  sortDir: _sortDir,
   onToggleSort,
   formatMoney,
   page,

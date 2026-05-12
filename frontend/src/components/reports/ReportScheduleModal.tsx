@@ -5,13 +5,12 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { Plus, Edit2, Trash2, Clock, Loader2, Calendar, Mail } from "lucide-react"
+import { Plus, Edit2, Trash2, Clock, Loader2, Mail } from "lucide-react"
 import toast from "react-hot-toast"
 import { Modal } from "@/components/ui/Modal"
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
-import { fetchApi, ApiError } from "@/lib/api-client"
+import { fetchApi } from "@/lib/api-client"
 import { getAccessToken } from "@/utils/tokenStore"
-import type { ReportType } from "@/api/unified-reports-api"
 
 // ---------------------------------------------------------------------------
 // Types

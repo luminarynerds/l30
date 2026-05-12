@@ -11,10 +11,9 @@
 import { Link } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import {
-  BarChart3, AlertTriangle, Package, Leaf, History,
+  BarChart3, AlertTriangle, Package, Leaf,
   ScanLine, ClipboardCheck, TrendingUp, Loader2,
-  ArrowRight, Activity,
-} from "lucide-react"
+  ArrowRight, Activity} from "lucide-react"
 import { AdminShell } from "@/components/shells"
 import { useAuth } from "@/contexts/AuthContext"
 import { fetchApi } from "@/lib/api-client"

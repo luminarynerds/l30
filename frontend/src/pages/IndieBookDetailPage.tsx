@@ -94,45 +94,6 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
   )
 }
 
-function RecommendationCard({ book }: { book: BookCard }): React.ReactElement {
-  const ratingInfo = getRatingInfo(book.content_rating)
-  return (
-    <Link
-      to={`/indie/book/${book.slug}`}
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 hover:shadow-md transition-shadow block"
-    >
-      <div className="flex gap-3">
-        <div className="w-12 h-16 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
-          {book.cover_url ? (
-            <img src={book.cover_url} alt={`Cover of ${book.title}`} className="w-full h-full object-cover" />
-          ) : (
-            <BookOpen className="w-5 h-5 text-lsc-rose/50" />
-          )}
-        </div>
-        <div className="flex-1 min-w-0">
-          <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
-            {book.title}
-          </h4>
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${book.author_pen_name}`}>
-            by {book.author_pen_name}
-          </p>
-          <div className="flex items-center gap-2 mt-1">
-            {book.average_rating && (
-              <span className="flex items-center gap-0.5 text-xs">
-                <Star className="w-3 h-3 text-status-warning-500 fill-yellow-500" />
-                {book.average_rating.toFixed(1)}
-              </span>
-            )}
-            <span className={clsx('text-xs px-1.5 py-0.5 rounded', ratingInfo.color)}>
-              {ratingInfo.label}
-            </span>
-          </div>
-        </div>
-      </div>
-    </Link>
-  )
-}
-
 function ReviewCard({ review }: { review: PublicReview }): React.ReactElement {
   return (
     <div className="bg-lsc-cream/50 dark:bg-earth-800 rounded-xl p-4">
@@ -153,7 +114,6 @@ function ReviewCard({ review }: { review: PublicReview }): React.ReactElement {
     </div>
   )
 }
-
 
 function WriteReviewForm({ bookId, onReviewSubmitted }: { bookId: number; onReviewSubmitted: () => void }): React.ReactElement | null {
   const { user } = useAuth()
@@ -304,7 +264,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
     enabled: !!user && showListDropdown,
   })
 
-
   const { data: readingProgress } = useQuery({
     queryKey: ['indie-reading-progress', book?.id],
     queryFn: () => getReadingProgress(book!.id),
@@ -336,7 +295,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
     },
     onError: (err: Error) => toast.error(friendlyErrorMessage(err)),
   })
-
 
   const handleShare = async () => {
     const url = window.location.href

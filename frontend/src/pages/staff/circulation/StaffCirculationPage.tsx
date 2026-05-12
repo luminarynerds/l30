@@ -11,7 +11,7 @@ import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react
 import toast from "react-hot-toast"
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
 import { usePatronKeyboardShortcuts } from "@/hooks/usePatronKeyboardShortcuts"
-import { useKeyboardPreferences, DEFAULT_BINDINGS } from "@/hooks/useKeyboardPreferences"
+import { useKeyboardPreferences } from "@/hooks/useKeyboardPreferences"
 import KeyboardShortcutsHelpModal from "@/components/staff/KeyboardShortcutsHelpModal"
 import ProblemResolutionModal from "@/components/staff/ProblemResolutionModal"
 import { useTranslation } from "@/i18n"

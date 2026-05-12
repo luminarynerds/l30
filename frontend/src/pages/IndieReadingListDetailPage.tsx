@@ -5,13 +5,11 @@
 import { useEffect, useState } from "react"
 import { useParams, Link } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { List, Globe, Lock, Share2, Trash2, Loader2, BookOpen, Copy, Check } from "lucide-react"
+import { Globe, Lock, Trash2, Loader2, BookOpen, Copy, Check } from "lucide-react"
 import {
   getIndieReadingList,
   updateIndieReadingList,
-  removeFromIndieReadingList,
-  type IndieReadingListDetail,
-} from "@/api/indie-engagement-api"
+  removeFromIndieReadingList} from "@/api/indie-engagement-api"
 import { useBranding } from "@/contexts/BrandingContext"
 
 export default function IndieReadingListDetailPage() {

@@ -208,7 +208,6 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
 }
 
 export default function ReadToReducePage(): React.ReactElement {
-  const branding = useBranding()
   const { t } = useTranslation()
   const { token, isAuthenticated, isLoading: authLoading } = useAuth()
   const [balance, setBalance] = useState<ReadingBalance | null>(null)
