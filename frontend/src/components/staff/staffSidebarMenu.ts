@@ -138,6 +138,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Circulation', path: '/staff/reports', icon: ArrowRightLeft },
       { label: 'Financial', path: '/staff/admin/financial', icon: Wallet },
       { label: 'Annual Reports', path: '/staff/admin/annual-reports', icon: FileText },
+      { label: 'Website Traffic', path: '/staff/admin/website-analytics', icon: BarChart3 },
     ],
   },
   {
