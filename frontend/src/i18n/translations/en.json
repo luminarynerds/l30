@@ -1014,6 +1014,12 @@
       "ariaLabel": "New arrivals"
     },
     "newArrivalsFilter": "Show only new arrivals (last 30 days)",
+    "recentlyViewed": {
+      "title": "Pick up where you left off",
+      "subtitle": "Items you opened recently. Stored only on this device.",
+      "ariaLabel": "Recently viewed items",
+      "clear": "Clear history"
+    },
     "noFilterMatches": "No matches for your current filters. Clear one filter or try a broader keyword.",
     "noMatchFilters": "No items matched your current filters.",
     "noMatchQuery": "No items matched '{query}'.",
@@ -1077,6 +1083,8 @@
     "tryDifferent": "Try different search terms or",
     "tryDifferentSearch": "Try checking your spelling, or search with fewer or different words.",
     "unableToLoad": "Unable to load search results right now.",
+    "unableToLoadHelp": "This is usually a temporary connection issue. Try refreshing the page.",
+    "keyboardShortcutHelp": "help",
     "viewDetails": "View details",
     "yearFrom": "Year From",
     "yearTo": "Year To",

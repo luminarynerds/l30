@@ -125,14 +125,14 @@ export function getStatusConfig(status: string): { label: string; className: str
       return {
         label: 'Reference',
         icon: 'Clock',
-        className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200',
+        className: 'bg-category-100 text-category-700 dark:bg-category-900 dark:text-category-200',
         description: 'This is a reference item and cannot be checked out. It is available for in-library use only. Ask staff for assistance.',
       }
     case 'restricted':
       return {
         label: 'Restricted',
         icon: 'Clock',
-        className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200',
+        className: 'bg-category-100 text-category-700 dark:bg-category-900 dark:text-category-200',
         description: 'This item requires special access. Please ask staff at the reference desk for assistance.',
       }
     default:
