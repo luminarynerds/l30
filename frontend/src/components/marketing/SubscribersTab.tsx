@@ -10,19 +10,19 @@ import {
   getStatusLabel,
   getStatusColor,
   getFrequencyLabel,
+  type SubscriptionStatus,
 } from '@/api/marketing-api'
 import { useTranslation } from '@/i18n'
 
 export function SubscribersTab({ token }: { token: string }): React.ReactElement {
   const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
-  const [filterStatus, setFilterStatus] = useState<string>('all')
+  const [filterStatus, setFilterStatus] = useState<SubscriptionStatus | "all">("all")
 
   const { data: subscriberData, isLoading } = useQuery({
     queryKey: ['marketing-subscribers', filterStatus, searchQuery],
     queryFn: () => getSubscribers(token, {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      status: filterStatus !== 'all' ? filterStatus as any : undefined,
+      status: filterStatus !== 'all' ? filterStatus : undefined,
       ...(searchQuery ? { search: searchQuery } : {}),
     }),
   })
