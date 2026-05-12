@@ -7,7 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   X, MapPin, Truck, Package, Clock, Route, ChevronUp, ChevronDown,
-  Loader2, Save, ArrowDownUp, TrendingDown,
+  Loader2, ArrowDownUp, TrendingDown,
 } from 'lucide-react';
 import type { Delivery } from '../../api/homeDeliveryApi';
 import { getRoute, optimizeRoute, updateRoute } from '../../api/homeDeliveryApi';
@@ -32,7 +32,6 @@ export function RouteDetailModal({ routeId, onClose, onRouteUpdated }: RouteDeta
   const queryClient = useQueryClient();
   const [manualOrder, setManualOrder] = useState<number[] | null>(null);
   const [comparison, setComparison] = useState<OptimizeComparison | null>(null);
-  const orderDirty = manualOrder !== null;
 
   const { data: route, isLoading, error } = useQuery({
     queryKey: ['route-detail', routeId],
@@ -70,17 +69,11 @@ export function RouteDetailModal({ routeId, onClose, onRouteUpdated }: RouteDeta
     },
   });
 
-  const saveOrderMutation = useMutation({
-    mutationFn: (order: number[]) => updateRoute(routeId, { optimized_order: order }),
-    onSuccess: (updated) => {
-      setManualOrder(null);
-      queryClient.setQueryData(['route-detail', routeId], updated);
-      queryClient.invalidateQueries({ queryKey: ['routes'] });
-      onRouteUpdated?.();
-      toast.success('Stop order saved');
-    },
-    onError: () => toast.error('Failed to save order'),
-  });
+  // Manual stop reorder is not yet wired to backend: DeliveryRouteUpdate does
+  // not accept optimized_order and there is no /routes/{id}/reorder endpoint.
+  // The previous saveOrderMutation called updateRoute(routeId, { optimized_order })
+  // but the field was stripped server-side, silently no-opping. Re-enable the
+  // Save Order button once a backend endpoint exists.
 
   const getOrderedDeliveries = useCallback((): Delivery[] => {
     if (!route?.deliveries) return [];
@@ -169,16 +162,6 @@ export function RouteDetailModal({ routeId, onClose, onRouteUpdated }: RouteDeta
                     {optimizeMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Route className="w-4 h-4" />}
                     Optimize Route
                   </button>
-                  {orderDirty && (
-                    <button
-                      onClick={() => saveOrderMutation.mutate(manualOrder!)}
-                      disabled={saveOrderMutation.isPending}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-status-success-600 hover:bg-status-success-700 text-white rounded-lg disabled:opacity-50"
-                    >
-                      {saveOrderMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
-                      Save Order
-                    </button>
-                  )}
                 </div>
               )}
 

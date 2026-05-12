@@ -16,12 +16,13 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
     status,
     itemsCached,
     patronsCached,
-    syncedOperations,
+    operationsSynced,
     error,
-    prepare,
+    prepareRoute,
     depart,
+    returnAndSync,
     reset,
-  } = useBookmobileRoute(branchId)
+  } = useBookmobileRoute()
 
   const [confirmDepart, setConfirmDepart] = useState(false)
 
@@ -35,7 +36,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
           <span className="font-semibold text-status-success-900 dark:text-status-success-200">Route complete</span>
         </div>
         <p className="text-sm text-status-success-800 dark:text-status-success-300 mb-3">
-          {syncedOperations} operations synced successfully.
+          {operationsSynced} operations synced successfully.
         </p>
         <button
           onClick={reset}
@@ -59,7 +60,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
           <span className="flex items-center gap-1"><Users className="w-4 h-4" /> {patronsCached} patrons</span>
         </div>
         <button
-          onClick={reset}
+          onClick={returnAndSync}
           className="px-3 py-1.5 text-sm font-medium rounded bg-status-warning-100 dark:bg-status-warning-800 text-status-warning-900 dark:text-status-warning-100 hover:bg-status-warning-200 dark:hover:bg-status-warning-700 transition-colors"
         >
           Return &amp; Sync
@@ -74,7 +75,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
         <div className="flex items-center gap-2">
           <Loader2 className="w-5 h-5 text-status-info-600 dark:text-status-info-400 animate-spin" />
           <span className="font-semibold text-status-info-900 dark:text-status-info-200">
-            Syncing {syncedOperations} operations...
+            Syncing {operationsSynced} operations...
           </span>
         </div>
       </div>
@@ -125,7 +126,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
 
       <div className="flex items-center gap-2">
         <button
-          onClick={prepare}
+          onClick={() => prepareRoute(branchId)}
           disabled={isPreparing || isReady}
           className="px-3 py-1.5 text-sm font-medium rounded bg-earth-700 hover:bg-earth-800 text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
