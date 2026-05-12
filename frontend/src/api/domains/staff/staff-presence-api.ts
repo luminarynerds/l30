@@ -139,3 +139,53 @@ export async function adminUpdateEntry(
 export async function adminDeleteEntry(entryId: number): Promise<void> {
   return api.delete(`${API_ROOT}/staff/timesheet/entries/${entryId}`)
 }
+
+// ---------------------------------------------------------------------------
+// Manager-only pay-rate history endpoints
+// ---------------------------------------------------------------------------
+
+export interface PayRateEntry {
+  id: number
+  staff_id: number
+  hourly_rate: number
+  effective_from: string
+  effective_to: string | null
+  notes: string | null
+  created_at: string
+}
+
+export interface CurrentPayRateEntry {
+  staff_id: number
+  staff_name: string
+  role: string
+  hourly_rate: number | null
+  effective_from: string | null
+}
+
+export async function listCurrentPayRates(): Promise<CurrentPayRateEntry[]> {
+  return api.get(`${API_ROOT}/staff/pay-rates/active`)
+}
+
+export async function getPayRateHistory(staffId: number): Promise<PayRateEntry[]> {
+  return api.get(`${API_ROOT}/staff/pay-rates/${staffId}`)
+}
+
+export async function setPayRate(input: {
+  staff_id: number
+  hourly_rate: number
+  effective_from: string
+  notes?: string
+}): Promise<PayRateEntry> {
+  return api.post(`${API_ROOT}/staff/pay-rates`, input)
+}
+
+export async function amendPayRate(
+  rateId: number,
+  input: { notes?: string; effective_from?: string },
+): Promise<PayRateEntry> {
+  return api.patch(`${API_ROOT}/staff/pay-rates/${rateId}`, input)
+}
+
+export async function deletePayRate(rateId: number): Promise<void> {
+  return api.delete(`${API_ROOT}/staff/pay-rates/${rateId}`)
+}

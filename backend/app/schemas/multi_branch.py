@@ -147,6 +147,9 @@ class SystemSettingsBase(BaseModel):
     enable_floating_collections: bool | None = False
     enable_reciprocal_borrowing: bool | None = False
     enable_self_checkout: bool | None = True
+    # Reporting basis (state annual report FTE divisor + board monthly volunteer value)
+    fte_annual_hours: int | None = 2080
+    volunteer_hour_value: Decimal | None = Decimal("33.49")
 
 
 class SystemSettingsUpdate(SystemSettingsBase):
