@@ -4,7 +4,7 @@
  */
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { StickyNote, Loader2, Plus, ChevronDown } from "lucide-react"
+import { StickyNote, Loader2, Plus, ChevronDown, EyeOff, Trash2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { clsx } from "@/utils/helpers"
 import { useAuth } from "@/contexts/AuthContext"
@@ -23,6 +23,8 @@ interface ShelfNoteData {
   is_approved: boolean
   created_at: string
 }
+
+const STAFF_ROLES = new Set(["super_admin", "admin", "director", "staff"])
 
 const CATEGORY_LABELS: Record<ShelfNoteCategory, string> = {
   content_warning: "Content Warning",
@@ -50,6 +52,8 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
   const [content, setContent] = useState("")
   const [category, setCategory] = useState<ShelfNoteCategory>("other")
 
+  const isStaff = !!user && STAFF_ROLES.has(user.role)
+
   const { data: notes, isLoading } = useQuery({
     queryKey: ["shelf-notes", itemId],
     queryFn: () => apiClient<ShelfNoteData[]>(`/catalog/items/${itemId}/shelf-notes`),
@@ -66,12 +70,42 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
       setContent("")
       setCategory("other")
       setShowForm(false)
-      toast.success("Thanks! Your note will appear after review.")
+      toast.success("Note added.")
     },
     onError: () => {
       toast.error("Could not add note. Please try again.")
     },
   })
+
+  const deleteMutation = useMutation({
+    mutationFn: (noteId: number) =>
+      apiClient<void>(`/catalog/items/${itemId}/shelf-notes/${noteId}`, {
+        method: "DELETE",
+        skipJsonParse: true,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["shelf-notes", itemId] })
+      toast.success("Note deleted.")
+    },
+    onError: () => {
+      toast.error("Could not delete note.")
+    },
+  })
+
+  const hideMutation = useMutation({
+    mutationFn: (noteId: number) =>
+      apiClient<ShelfNoteData>(`/catalog/items/${itemId}/shelf-notes/${noteId}/hide`, {
+        method: "PATCH",
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["shelf-notes", itemId] })
+      toast.success("Note hidden from public view.")
+    },
+    onError: () => {
+      toast.error("Could not hide note.")
+    },
+  })
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!content.trim()) return
@@ -154,22 +188,55 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
 
       {notes && notes.length > 0 && (
         <ul className="space-y-3">
-          {notes.map((note) => (
-            <li key={note.id} className="p-3 bg-lsc-cream dark:bg-lsc-dark rounded-lg border border-lsc-border dark:border-earth-700">
-              <div className="flex items-center gap-2 mb-1">
-                <span className={clsx("text-xs font-medium px-2 py-0.5 rounded-full", CATEGORY_COLORS[note.category])}>
-                  {CATEGORY_LABELS[note.category]}
-                </span>
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-                  {note.user_first_name}
-                </span>
-              </div>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream">{note.content}</p>
-            </li>
-          ))}
+          {notes.map((note) => {
+            const isOwn = !!user && note.user_id === user.id
+            const canDelete = isOwn || isStaff
+            return (
+              <li key={note.id} className="p-3 bg-lsc-cream dark:bg-lsc-dark rounded-lg border border-lsc-border dark:border-earth-700">
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <div className="flex items-center gap-2">
+                    <span className={clsx("text-xs font-medium px-2 py-0.5 rounded-full", CATEGORY_COLORS[note.category])}>
+                      {CATEGORY_LABELS[note.category]}
+                    </span>
+                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      {note.user_first_name}
+                    </span>
+                  </div>
+                  {(isStaff || canDelete) && (
+                    <div className="flex items-center gap-1">
+                      {isStaff && note.is_approved && (
+                        <button
+                          type="button"
+                          onClick={() => hideMutation.mutate(note.id)}
+                          disabled={hideMutation.isPending}
+                          aria-label="Hide note from public view"
+                          title="Hide from public view"
+                          className="p-1 rounded text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-status-warning-700 dark:hover:text-status-warning-300"
+                        >
+                          <EyeOff className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => deleteMutation.mutate(note.id)}
+                          disabled={deleteMutation.isPending}
+                          aria-label="Delete note"
+                          title="Delete note"
+                          className="p-1 rounded text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-status-danger-700 dark:hover:text-status-danger-300"
+                        >
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream">{note.content}</p>
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>
   )
 }
-
