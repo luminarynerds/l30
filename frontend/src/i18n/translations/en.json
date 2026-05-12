@@ -1076,6 +1076,8 @@
     "tryDifferent": "Try different search terms or",
     "tryDifferentSearch": "Try checking your spelling, or search with fewer or different words.",
     "unableToLoad": "Unable to load search results right now.",
+    "unableToLoadHelp": "This is usually a temporary connection issue. Try refreshing the page.",
+    "keyboardShortcutHelp": "help",
     "viewDetails": "View details",
     "yearFrom": "Year From",
     "yearTo": "Year To",

@@ -261,7 +261,7 @@ export default function CatalogSearchBar({
           <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">q</kbd>{' '}
           {t('catalog.tipQuietMode')}{' '}
           <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">?</kbd>{' '}
-          help
+          {t('catalog.keyboardShortcutHelp', 'help')}
         </span>
         <KeyboardShortcutHelp />
       </div>
