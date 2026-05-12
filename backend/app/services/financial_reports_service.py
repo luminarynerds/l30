@@ -1067,6 +1067,7 @@ class FinancialReportsService:
                 "payment_methods": await self.get_payment_methods(None, None, use_cache=False),
                 "outstanding_balances": await self.get_outstanding_balances(Decimal("0.01")),
                 "budget_vs_actual": await self.get_budget_vs_actual(year, use_cache=False),
+                "personnel_summary": await self._build_personnel_summary(year, month),
                 "financial_health": await self.get_financial_health_metrics(),
             }
 
@@ -1169,6 +1170,81 @@ class FinancialReportsService:
         except Exception as e:
             logger.error(f"Error getting monthly report: {e}")
             raise
+
+    async def _get_volunteer_hours_for_period(self, start: date, end: date) -> float:
+        from sqlalchemy import select, func
+        from ..models.volunteer import VolunteerShift
+        result = await self.db.execute(
+            select(func.coalesce(func.sum(VolunteerShift.actual_hours), 0))
+            .where(VolunteerShift.shift_date.between(start, end))
+        )
+        return float(result.scalar() or 0)
+
+    async def _build_personnel_summary(self, year: int, month: int) -> dict:
+        from datetime import date, timedelta
+        from decimal import Decimal
+        from sqlalchemy import select, and_
+        from dateutil.relativedelta import relativedelta
+        from ..models.fair_scheduling import PayrollRecord
+        from ..models.user import User, UserRole
+        from ..models.multi_branch import SystemSettings
+
+        period_start = date(year, month, 1)
+        period_end = (period_start + relativedelta(months=1)) - timedelta(days=1)
+
+        result = await self.db.execute(
+            select(PayrollRecord, User.role)
+            .join(User, User.id == PayrollRecord.staff_id)
+            .where(and_(
+                PayrollRecord.pay_period_start >= period_start,
+                PayrollRecord.pay_period_end <= period_end,
+            ))
+        )
+        rows = result.all()
+
+        def row_pay(r):
+            return float((r.regular_pay or 0) + (r.overtime_pay or 0) + (r.holiday_pay or 0)
+                         + (r.weekend_differential_pay or 0) + (r.evening_differential_pay or 0))
+
+        def row_hours(r):
+            return float((r.regular_hours or 0) + (r.overtime_hours or 0) + (r.holiday_hours or 0))
+
+        total_hours = sum(row_hours(r) for r, _ in rows)
+        total_pay = sum(row_pay(r) for r, _ in rows)
+
+        by_role = {"librarians": {"hours": 0.0, "pay": 0.0},
+                   "other_staff": {"hours": 0.0, "pay": 0.0}}
+        for r, role in rows:
+            bucket = "librarians" if role == UserRole.STAFF else "other_staff"
+            by_role[bucket]["hours"] += row_hours(r)
+            by_role[bucket]["pay"] += row_pay(r)
+
+        by_type = {
+            "regular": {"hours": sum(float(r.regular_hours or 0) for r, _ in rows),
+                        "pay": sum(float(r.regular_pay or 0) for r, _ in rows)},
+            "overtime": {"hours": sum(float(r.overtime_hours or 0) for r, _ in rows),
+                         "pay": sum(float(r.overtime_pay or 0) for r, _ in rows)},
+        }
+
+        volunteer_hours = await self._get_volunteer_hours_for_period(period_start, period_end)
+        settings = (await self.db.execute(
+            select(SystemSettings).order_by(SystemSettings.id.desc()).limit(1)
+        )).scalar_one_or_none()
+        volunteer_rate = (settings.volunteer_hour_value if settings else None) or Decimal("33.49")
+        volunteer_value = float(Decimal(str(volunteer_hours)) * volunteer_rate)
+
+        warnings = []
+        no_rate_count = sum(1 for r, _ in rows if r.discrepancy_notes and "No pay rate on file" in r.discrepancy_notes)
+        if no_rate_count:
+            warnings.append(f"{no_rate_count} shift(s) had no pay rate on file -- not included in pay totals")
+
+        return {
+            "headline": {"total_pay": total_pay, "total_hours": total_hours},
+            "by_role": by_role,
+            "by_type": by_type,
+            "volunteers": {"hours": volunteer_hours, "estimated_value": volunteer_value, "rate": float(volunteer_rate)},
+            "warnings": warnings,
+        }
 
     def _generate_monthly_report_pdf(self, report_data: Dict[str, Any]) -> bytes:
         """Generate PDF version of monthly report using ReportLab."""
@@ -1293,6 +1369,29 @@ class FinancialReportsService:
             story.append(pm_table)
             story.append(Spacer(1, 0.15 * inch))
 
+        # Personnel
+        personnel = report_data.get("personnel_summary", {})
+        if personnel:
+            story.append(Paragraph("Personnel", heading_style))
+            story.append(Spacer(1, 6))
+            headline = personnel["headline"]
+            story.append(Paragraph(f"Personnel total: ${headline['total_pay']:,.2f}  ({headline['total_hours']:.1f} hrs)", normal_style))
+            story.append(Spacer(1, 6))
+            br = personnel["by_role"]
+            story.append(Paragraph("By role:", normal_style))
+            story.append(Paragraph(f"  Librarians: ${br['librarians']['pay']:,.2f} ({br['librarians']['hours']:.1f} hrs)", normal_style))
+            story.append(Paragraph(f"  Other staff: ${br['other_staff']['pay']:,.2f} ({br['other_staff']['hours']:.1f} hrs)", normal_style))
+            story.append(Spacer(1, 6))
+            bt = personnel["by_type"]
+            story.append(Paragraph("By type:", normal_style))
+            story.append(Paragraph(f"  Regular: ${bt['regular']['pay']:,.2f} ({bt['regular']['hours']:.1f} hrs)", normal_style))
+            story.append(Paragraph(f"  Overtime: ${bt['overtime']['pay']:,.2f} ({bt['overtime']['hours']:.1f} hrs)", normal_style))
+            v = personnel["volunteers"]
+            story.append(Paragraph(f"Volunteer hours: {v['hours']:.1f} hrs (~${v['estimated_value']:,.2f} at ${v['rate']:.2f}/hr)", normal_style))
+            for w in personnel.get("warnings", []):
+                story.append(Paragraph(f"WARNING: {w}", normal_style))
+            story.append(Spacer(1, 12))
+
         # Financial Health
         health = report_data.get("financial_health", {})
         story.append(Paragraph("Financial Health", heading_style))
@@ -1355,6 +1454,22 @@ class FinancialReportsService:
                     method.get("amount"),
                 ])
         writer.writerow([])
+
+        # Personnel
+        personnel = report_data.get("personnel_summary")
+        if personnel:
+            writer.writerow([])
+            writer.writerow(["PERSONNEL"])
+            writer.writerow(["Total pay", f"${personnel['headline']['total_pay']:,.2f}", "Total hours", f"{personnel['headline']['total_hours']:.1f}"])
+            for role, vals in personnel["by_role"].items():
+                writer.writerow([role.title(), f"${vals['pay']:,.2f}", f"{vals['hours']:.1f} hrs"])
+            for pt, vals in personnel["by_type"].items():
+                writer.writerow([pt.title(), f"${vals['pay']:,.2f}", f"{vals['hours']:.1f} hrs"])
+            v = personnel["volunteers"]
+            writer.writerow(["Volunteer hours", f"{v['hours']:.1f}", "Estimated value", f"${v['estimated_value']:,.2f}"])
+            for w in personnel.get("warnings", []):
+                writer.writerow(["WARNING", w])
+            writer.writerow([])
 
         # Financial Health
         health = report_data.get("financial_health", {})
