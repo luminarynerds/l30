@@ -21,6 +21,7 @@ export const aiTools: AITool[] = [
   {
     name: 'AI Writing Assistant',
     tagline: 'Your words stay yours.',
+    summary: 'Get help drafting emails, cover letters, and essays. In-library only.',
     description: 'Get help brainstorming, editing, drafting cover letters, or getting unstuck. Runs entirely on library computers.',
     icon: PenTool,
     status: 'in-library',
@@ -29,6 +30,7 @@ export const aiTools: AITool[] = [
   {
     name: 'What Should I Read Next?',
     tagline: 'Better than "customers also bought."',
+    summary: 'Tell us what you liked and get personalized book recommendations. Works from home.',
     description: 'Tell us what you liked (or didn\'t), and we\'ll suggest your next read. No tracking, no ads, just books.',
     icon: BookOpen,
     status: 'available',
@@ -37,6 +39,7 @@ export const aiTools: AITool[] = [
   {
     name: 'Ask Ernie',
     tagline: 'Reference help with cattitude.',
+    summary: 'Quick answers about hours, events, your account, and basic reference questions.',
     description: 'Quick answers about library hours, events, your account, and basic reference questions. Ernie judges silently.',
     icon: Cat,
     status: 'available',
@@ -45,6 +48,7 @@ export const aiTools: AITool[] = [
   {
     name: 'AR Local History Tours',
     tagline: 'See the past come alive.',
+    summary: 'Point your phone at local landmarks to see how they looked decades ago.',
     description: 'Augmented reality walking tours of our town. Point your device at buildings and landmarks to see how they looked in the past.',
     icon: MapPin,
     status: 'available',
@@ -53,18 +57,20 @@ export const aiTools: AITool[] = [
   {
     name: 'Immersive Content Creation',
     tagline: 'Create in virtual space.',
+    summary: 'Use VR/AR tools to create art, music, and stories in immersive environments.',
     description: 'Use VR/AR tools to create art, music, and stories in immersive environments. Build virtual worlds or enhance real spaces with digital elements.',
     icon: Palette,
     status: 'coming-soon',
-    iconColor: 'text-pink-500 dark:text-pink-400',
+    iconColor: 'text-category-500 dark:text-category-400',
   },
   {
     name: 'AI Podcasting Assistant',
     tagline: 'From idea to episode.',
+    summary: 'AI-powered script writing and audio editing for local creators and storytellers.',
     description: 'Create professional podcasts with AI-powered script writing, voice cloning, and audio editing. Perfect for local creators, businesses, and storytellers.',
     icon: Headphones,
     status: 'available',
-    iconColor: 'text-indigo-500 dark:text-indigo-400',
+    iconColor: 'text-lsc-rose dark:text-lsc-rose-light',
   },
 ]
 
