@@ -87,6 +87,14 @@ class OrganizationFeaturesBase(BaseModel):
     community_outcomes_enabled: bool = True
     front_desk_enabled: bool = True
     serials_enabled: bool = True
+    migration_enabled: bool = True
+    parent_onboarding_enabled: bool = True
+    processing_queue_enabled: bool = True
+    reading_challenges_enabled: bool = True
+    reading_goals_enabled: bool = True
+    reading_shelf_enabled: bool = True
+    shelf_data_export_enabled: bool = True
+    shelf_recommendations_enabled: bool = True
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -173,6 +181,14 @@ class OrganizationFeaturesUpdate(BaseModel):
     community_outcomes_enabled: Optional[bool] = None
     front_desk_enabled: Optional[bool] = None
     serials_enabled: Optional[bool] = None
+    migration_enabled: Optional[bool] = None
+    parent_onboarding_enabled: Optional[bool] = None
+    processing_queue_enabled: Optional[bool] = None
+    reading_challenges_enabled: Optional[bool] = None
+    reading_goals_enabled: Optional[bool] = None
+    reading_shelf_enabled: Optional[bool] = None
+    shelf_data_export_enabled: Optional[bool] = None
+    shelf_recommendations_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None
