@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@sentry/browser"
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import DOMPurify from "dompurify";
@@ -16,6 +16,8 @@ import {
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells';
 import MediaUploadField from '../components/training/MediaUploadField';
+import { useAutoSave } from '../hooks/useAutoSave';
+import AutoSaveIndicator from '../components/AutoSaveIndicator';
 
 type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
 
@@ -146,6 +148,39 @@ export default function AdminLessonEditorPage() {
       setLoading(false);
     }
   };
+
+  // Auto-save the lesson body on a 2s debounce so long-form writing
+  // (article body, sensory notes, facilitator notes, summary) is not lost
+  // if the user navigates, refreshes, or loses focus. Quiz questions are
+  // intentionally excluded -- they have their own create/update endpoints
+  // and ordering semantics that should stay tied to explicit Save.
+  const autoSaveLesson = useCallback(async (data: LessonData) => {
+    if (isNew || !lessonId) return;
+    const payload = {
+      title: data.title,
+      lesson_type: data.lesson_type,
+      content: data.content,
+      estimated_minutes: data.estimated_minutes,
+      sensory_notes: data.sensory_notes || null,
+      facilitator_notes: data.facilitator_notes || null,
+      xp_reward: data.xp_reward,
+      summary: data.summary || null,
+      visual_aid_url: data.visual_aid_url || null,
+      audio_narration_url: data.audio_narration_url || null,
+    };
+    await api.put(`/learning/lessons/${lessonId}`, payload);
+  }, [isNew, lessonId]);
+
+  const {
+    status: autoSaveStatus,
+    lastSaved: autoSaveLastSaved,
+    error: autoSaveError,
+  } = useAutoSave<LessonData>({
+    data: lesson,
+    onSave: autoSaveLesson,
+    delay: 2000,
+    enabled: !isNew && !!lessonId && !loading && !saving && !!lesson.title.trim(),
+  });
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -307,17 +342,26 @@ export default function AdminLessonEditorPage() {
         </button>
       }
       actions={
-        <button
-          onClick={() => setPreviewMode(!previewMode)}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-            previewMode
-              ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
-              : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
-          }`}
-        >
-          {previewMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          {previewMode ? 'Edit' : 'Preview'}
-        </button>
+        <div className="flex items-center gap-3">
+          {!isNew && (
+            <AutoSaveIndicator
+              status={autoSaveStatus}
+              lastSaved={autoSaveLastSaved}
+              error={autoSaveError}
+            />
+          )}
+          <button
+            onClick={() => setPreviewMode(!previewMode)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+              previewMode
+                ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light'
+                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
+            }`}
+          >
+            {previewMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {previewMode ? 'Edit' : 'Preview'}
+          </button>
+        </div>
       }
       loading={loading}
       maxWidth="max-w-4xl"

@@ -43,6 +43,8 @@ import DOMPurify from "dompurify"
 import { useAuth } from "@/contexts/AuthContext"
 import { AdminShell } from "@/components/shells/AdminShell"
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { useAutoSave } from "@/hooks/useAutoSave"
+import AutoSaveIndicator from "@/components/AutoSaveIndicator"
 import {
   createBlogPost,
   updateBlogPost,
@@ -186,30 +188,32 @@ export default function BlogFormPage(): React.ReactElement {
     return () => window.removeEventListener("beforeunload", handler)
   }, [isDirty])
 
-  // Auto-save drafts every 60s for existing posts
-  useEffect(() => {
+  // Auto-save drafts on a 2s debounce for existing draft posts.
+  // The AutoSaveIndicator in the header surfaces saving/saved/error status,
+  // so users (especially ND users) can see their work is preserved without
+  // the manual Save button being the only signal.
+  const autoSaveCallback = useCallback(async (data: BlogPostFormData) => {
     if (!isEdit || !id || !token) return
-    const interval = setInterval(async () => {
-      if (!isDirty || isSaving || formData.status !== "draft") return
-      try {
-        const data = {
-          ...formData,
-          series_name: formData.series_name || undefined,
-          series_order: formData.series_order ?? undefined,
-          tldr: formData.tldr || undefined,
-          meta_description: formData.meta_description || "",
-          featured_image: formData.featured_image || undefined,
-          author_role: formData.author_role || undefined,
-        }
-        await updateBlogPost(token, parseInt(id), data)
-        initialFormRef.current = JSON.stringify(formData)
-        setIsDirty(false)
-        toast.success("Draft auto-saved", { duration: 2000 })
-      } catch {
-        // Silent failure -- don't interrupt the user
-      }
-    }, 60_000)
-    return () => clearInterval(interval)
+    if (data.status !== "draft") return
+    const payload = {
+      ...data,
+      series_name: data.series_name || undefined,
+      series_order: data.series_order ?? undefined,
+      tldr: data.tldr || undefined,
+      meta_description: data.meta_description || "",
+      featured_image: data.featured_image || undefined,
+      author_role: data.author_role || undefined,
+    }
+    await updateBlogPost(token, parseInt(id), payload)
+    initialFormRef.current = JSON.stringify(data)
+    setIsDirty(false)
+  }, [isEdit, id, token])
+
+  const { status: autoSaveStatus, lastSaved: autoSaveLastSaved, error: autoSaveError } = useAutoSave({
+    data: formData,
+    onSave: autoSaveCallback,
+    delay: 2000,
+    enabled: isEdit && !!id && !!token && formData.status === "draft" && !isSaving,
   })
 
   // Ctrl+S / Cmd+S keyboard shortcut
@@ -489,6 +493,14 @@ export default function BlogFormPage(): React.ReactElement {
             <Eye className="w-4 h-4" aria-hidden="true" />
             {showPreview ? "Edit" : "Preview"}
           </button>
+          {isEdit && formData.status === "draft" && (
+            <AutoSaveIndicator
+              status={autoSaveStatus}
+              lastSaved={autoSaveLastSaved}
+              error={autoSaveError}
+              className="mr-1"
+            />
+          )}
           <button
             onClick={() => handleSave(false)}
             disabled={isSaving}
