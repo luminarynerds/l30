@@ -254,9 +254,6 @@ export default function AboutLibraryContent(): React.ReactElement {
                 {t('about.directorNoteParagraph2')}
               </p>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 font-medium italic">— Marlene W., Director</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
-                Marlene leads the Little Schitt Creek Public Library with a focus on accessible technology and community-driven services. Before becoming director, Marlene worked in academic libraries and community tech support.
-              </p>
             </div>
           </div>
         </div>
@@ -351,7 +348,7 @@ export default function AboutLibraryContent(): React.ReactElement {
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <li className="flex gap-2">
                     <span className="text-lsc-rose font-bold">→</span>
-                    <span>{t('about.doInstead1Prefix')} <strong>{t('about.doInstead1Bold')}</strong>{t('about.doInstead1Suffix')}</span>
+                    <span>{t('about.doInstead1Prefix')} <a href="https://thepalaceproject.org" target="_blank" rel="noopener noreferrer" className="text-lsc-rose underline underline-offset-2 hover:no-underline font-bold">{t("about.doInstead1Bold")}</a>{t('about.doInstead1Suffix')}</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-lsc-rose font-bold">→</span>
@@ -363,7 +360,7 @@ export default function AboutLibraryContent(): React.ReactElement {
                   </li>
                   <li className="flex gap-2">
                     <span className="text-lsc-rose font-bold">→</span>
-                    <span>{t('about.doInstead4Prefix')} <strong>{t('about.doInstead4Bold')}</strong> {t('about.doInstead4Suffix')}</span>
+                    <span>{t('about.doInstead4Prefix')} <Link to="/indie" className="text-lsc-rose underline underline-offset-2 hover:no-underline font-bold">{t("about.doInstead4Bold")}</Link> {t('about.doInstead4Suffix')}</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-lsc-rose font-bold">→</span>
@@ -482,7 +479,7 @@ export default function AboutLibraryContent(): React.ReactElement {
                   <Lightbulb className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                   {t('about.transparent')}
                 </h4>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.everyFeatureIncludesPlainLanguage')}</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t("about.everyFeatureIncludesPlainLanguage")} <Link to="/ai" className="text-lsc-rose underline underline-offset-2 hover:no-underline">View the scorecard</Link>.</p>
               </div>
             </div>
           </div>
@@ -582,7 +579,7 @@ export default function AboutLibraryContent(): React.ReactElement {
               <div>
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.poweredByOpenSource2')}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
-                  {t('about.poweredByOpenSourceText')}
+                  {t('about.poweredByOpenSourceText')} <a href="https://github.com/luminarynerds/l30" target="_blank" rel="noopener noreferrer" className="text-lsc-rose underline underline-offset-2 hover:no-underline">View source</a>.
                 </p>
               </div>
             </div>
@@ -618,7 +615,7 @@ export default function AboutLibraryContent(): React.ReactElement {
               <ol className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <li className="flex gap-2">
                   <span className="text-lsc-rose font-bold flex-shrink-0">1.</span>
-                  <span>{t('about.submitAFormalRequestFor')}</span>
+                  <span>{t('about.submitAFormalRequestFor')} <Link to="/contact" className="text-lsc-rose underline underline-offset-2 hover:no-underline">Submit one</Link>.</span>
                 </li>
                 <li className="flex gap-2">
                   <span className="text-lsc-rose font-bold flex-shrink-0">2.</span>
@@ -818,17 +815,23 @@ export default function AboutLibraryContent(): React.ReactElement {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
             <a
-              href="/contact"
+              href="/card-application"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors"
             >
-              {t('about.contactUs')}
+              Get a library card
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href="/events"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 transition-colors"
             >
-              {t('about.seeWhatsHappening')}
+              See what is on
+            </a>
+            <a
+              href="/contact"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 transition-colors"
+            >
+              Contact us
             </a>
           </div>
 

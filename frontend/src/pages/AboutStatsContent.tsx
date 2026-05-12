@@ -59,10 +59,10 @@ export default function AboutStatsContent(): React.ReactElement {
 
   const heroStats = overview
     ? [
-        { label: t("publicStats.collection", "Items in Collection"), value: formatNumber(overview.total_items_in_collection), icon: Library },
-        { label: t("publicStats.cardholders", "Active Cardholders"), value: formatNumber(overview.total_cardholders), icon: Users },
-        { label: t("publicStats.checkoutsToday", "Checkouts Today"), value: formatNumber(overview.checkouts_today), icon: BookOpen },
-        { label: t("publicStats.checkoutsYear", "Checkouts This Year"), value: formatNumber(overview.checkouts_this_year), icon: TrendingUp },
+        { label: t("publicStats.collection", "Items in collection (live)"), value: formatNumber(overview.total_items_in_collection), icon: Library },
+        { label: t("publicStats.cardholders", "Active cardholders (live)"), value: formatNumber(overview.total_cardholders), icon: Users },
+        { label: t("publicStats.checkoutsToday", "Checkouts today (live)"), value: formatNumber(overview.checkouts_today), icon: BookOpen },
+        { label: t("publicStats.checkoutsYear", "Checkouts year-to-date (live)"), value: formatNumber(overview.checkouts_this_year), icon: TrendingUp },
       ]
     : []
 
@@ -77,7 +77,8 @@ export default function AboutStatsContent(): React.ReactElement {
     >
       {/* Hero Stats */}
       {overview && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+        <>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-3">
           {heroStats.map((stat) => {
             const Icon = stat.icon
             return (
@@ -89,6 +90,10 @@ export default function AboutStatsContent(): React.ReactElement {
             )
           })}
         </div>
+        <p className="text-xs text-earth-600 dark:text-earth-400 text-center mb-12">
+          These counts update every night from our catalog. They reflect circulating items today, not lifetime totals.
+        </p>
+        </>
       )}
 
       {/* Secondary stats */}
