@@ -488,7 +488,6 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
         role="dialog"
         aria-modal={isDrawerOpen}
         aria-label={t('catalog.filters')}
-        aria-hidden={!isDrawerOpen}
         // @ts-expect-error inert is valid HTML but not in React 18 types
         inert={!isDrawerOpen ? true : undefined}
       >

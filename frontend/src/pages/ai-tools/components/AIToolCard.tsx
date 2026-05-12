@@ -35,7 +35,6 @@ export default function AIToolCard({ tool, expanded, onToggle }: {
       <button
         onClick={onToggle}
         aria-expanded={expanded}
-        aria-label={`Expand details for ${tool.name}`}
         className="w-full p-5 flex items-start gap-4 text-left"
       >
         <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">

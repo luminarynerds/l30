@@ -261,7 +261,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                   className={clsx(
                     'rounded-full px-2.5 py-1 text-xs font-medium',
                     resource.difficulty === 'easy' && 'bg-status-success-100 dark:bg-status-success-900/40 text-status-success-800 dark:text-status-success-200',
-                    resource.difficulty === 'medium' && 'bg-lsc-rose/15 text-lsc-rose dark:text-lsc-rose-light',
+                    resource.difficulty === 'medium' && 'bg-lsc-rose/15 text-lsc-dark dark:text-lsc-cream font-semibold',
                     resource.difficulty === 'advanced' && 'bg-lsc-cream dark:bg-lsc-brown/40 text-lsc-dark dark:text-lsc-cream',
                   )}
                 >
@@ -705,7 +705,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       description: t('digitalResources.palaceProject.description'),
       icon: Headphones,
       badge: 'App',
-      badgeColor: 'text-status-success-600 dark:text-status-success-400',
+      badgeColor: 'text-status-success-700 dark:text-status-success-300',
       details: t('digitalResources.palaceProject.details'),
       timeEstimate: t('digitalResources.palaceProject.timeEstimate'),
       difficulty: 'easy',

@@ -288,11 +288,11 @@ export default function AboutLibraryContent(): React.ReactElement {
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.stats.checkoutsYear', 'Checkouts This Year')}</div>
             </div>
           </div>
-          <p className="text-xs text-earth-500 dark:text-earth-400 text-center mt-3">Updated daily</p>
+          <p className="text-xs text-earth-700 dark:text-earth-200 text-center mt-3">Updated daily</p>
           <div className="text-center mt-2">
             <Link
               to="/about/stats"
-              className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose-light transition-colors"
+              className="inline-flex items-center gap-1 text-sm font-medium text-lsc-dark hover:text-lsc-rose underline underline-offset-2 transition-colors dark:text-lsc-cream"
             >
               See all library stats <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -306,7 +306,7 @@ export default function AboutLibraryContent(): React.ReactElement {
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="flex items-center gap-3 mb-6">
             <div className="flex-shrink-0 w-10 h-10 bg-status-warning-100 dark:bg-status-warning-900/50 rounded-full flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
+              <AlertTriangle className="w-5 h-5 text-status-warning-800 dark:text-status-warning-200" aria-hidden="true" />
             </div>
             <h2 id="about-digital" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {t('about.whyWeOwnDigital')}
@@ -321,15 +321,15 @@ export default function AboutLibraryContent(): React.ReactElement {
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProblemWithTheOld')}</h3>
             <div className="grid md:grid-cols-3 gap-6 text-sm">
               <div className="flex items-start gap-3">
-                <span className="text-status-warning-600 dark:text-status-warning-400 font-bold whitespace-nowrap">$40-65</span>
+                <span className="text-status-warning-800 dark:text-status-warning-200 font-bold whitespace-nowrap">$40-65</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.ebookLicenseCost')}</span>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-status-warning-600 dark:text-status-warning-400 font-bold whitespace-nowrap">26 loans</span>
+                <span className="text-status-warning-800 dark:text-status-warning-200 font-bold whitespace-nowrap">26 loans</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.licenseExpiry')}</span>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-status-warning-600 dark:text-status-warning-400 font-bold whitespace-nowrap">1 copy</span>
+                <span className="text-status-warning-800 dark:text-status-warning-200 font-bold whitespace-nowrap">1 copy</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.artificialScarcity')}</span>
               </div>
             </div>
@@ -669,7 +669,7 @@ export default function AboutLibraryContent(): React.ReactElement {
 
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed max-w-3xl">
             {t('about.alaStatement')}{' '}
-            <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline">{branding.contact_email}</a>.
+            <a href={`mailto:${branding.contact_email}`} aria-label={t("about.emailContactAriaLabel", "Email us")} className="text-lsc-rose hover:underline">{branding.contact_email || t("about.emailContactFallback", "Email us")}</a>.
           </p>
         </div>
       </section>
@@ -838,9 +838,9 @@ export default function AboutLibraryContent(): React.ReactElement {
           </div>
 
           <div className="flex items-center justify-center gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            <a href={`mailto:${branding.contact_email}`} className="flex items-center gap-2 hover:text-lsc-rose hover:underline transition-colors">
+            <a href={`mailto:${branding.contact_email}`} aria-label={t("about.emailContactAriaLabel", "Email us")} className="flex items-center gap-2 hover:text-lsc-rose hover:underline transition-colors">
               <Mail className="w-4 h-4" aria-hidden="true" />
-              {branding.contact_email}
+              {branding.contact_email || t("about.emailContactFallback", "Email us")}
             </a>
             {branding.phone && <a href={`tel:${branding.phone.replace(/\D/g, '')}`} className="flex items-center gap-2 hover:text-lsc-rose hover:underline transition-colors">
               <Phone className="w-4 h-4" aria-hidden="true" />

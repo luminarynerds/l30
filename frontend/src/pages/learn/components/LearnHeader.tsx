@@ -39,6 +39,7 @@ export function LearnHeader({ isAuthenticated, firstName }: LearnHeaderProps) {
         {isAuthenticated ? (
           <Link
             to="/account"
+            aria-label="Settings"
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
           >
             <Settings aria-hidden="true" className="w-5 h-5" />
@@ -47,6 +48,7 @@ export function LearnHeader({ isAuthenticated, firstName }: LearnHeaderProps) {
         ) : (
           <Link
             to="/account"
+            aria-label="Sign In"
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
           >
             <GraduationCap aria-hidden="true" className="w-5 h-5" />
