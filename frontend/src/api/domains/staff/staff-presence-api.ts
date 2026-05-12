@@ -91,3 +91,51 @@ export async function getTimesheetToday(): Promise<TimesheetDayResponse> {
 export async function getTimesheetSummary(startDate: string, endDate: string): Promise<TimesheetSummaryResponse> {
   return api.get(`${API_ROOT}/staff/timesheet/summary?start_date=${startDate}&end_date=${endDate}`)
 }
+
+// ---------------------------------------------------------------------------
+// Open shifts (missing clock-out) + manager-only time entry edit
+// ---------------------------------------------------------------------------
+
+export interface OpenShiftEntry {
+  shift_date: string
+  clock_in: string
+  days_ago: number
+}
+
+export async function getMyOpenShifts(days = 7): Promise<OpenShiftEntry[]> {
+  return api.get(`${API_ROOT}/staff/timesheet/open-shifts/me?days=${days}`)
+}
+
+export interface TimeEntry {
+  id: number
+  entry_type: string
+  recorded_at: string
+  duration_minutes: number | null
+  notes: string | null
+}
+
+export async function adminListEntries(staffId: number, dateISO?: string): Promise<TimeEntry[]> {
+  const qs = dateISO ? `?date=${dateISO}` : ""
+  return api.get(`${API_ROOT}/staff/timesheet/staff/${staffId}/entries${qs}`)
+}
+
+export async function adminCreateEntry(input: {
+  staff_id: number
+  entry_type: string
+  recorded_at: string
+  shift_date: string
+  notes?: string
+}): Promise<TimeEntry> {
+  return api.post(`${API_ROOT}/staff/timesheet/entries`, input)
+}
+
+export async function adminUpdateEntry(
+  entryId: number,
+  input: { recorded_at?: string; notes?: string },
+): Promise<TimeEntry> {
+  return api.patch(`${API_ROOT}/staff/timesheet/entries/${entryId}`, input)
+}
+
+export async function adminDeleteEntry(entryId: number): Promise<void> {
+  return api.delete(`${API_ROOT}/staff/timesheet/entries/${entryId}`)
+}
