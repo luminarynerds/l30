@@ -9,6 +9,14 @@ Enables professional library interoperability and ILS integration.
 import os
 from datetime import datetime, timezone
 from io import BytesIO
+
+
+class _UnclosableBytesIO(BytesIO):
+    """BytesIO that ignores close(), so pymarc writers cant nuke our buffer
+    before we read it."""
+
+    def close(self) -> None:  # type: ignore[override]
+        return None
 from typing import Optional
 import xml.etree.ElementTree as ET
 
@@ -622,7 +630,7 @@ class CatalogMARCService:
 
     def export_marc21(self, record: Record) -> bytes:
         """Export a single MARC record to MARC21 binary format."""
-        output = BytesIO()
+        output = _UnclosableBytesIO()
         writer = MARCWriter(output)
         writer.write(record)
         writer.close()
@@ -630,7 +638,7 @@ class CatalogMARCService:
 
     def export_marc21_batch(self, records: list[Record]) -> bytes:
         """Export multiple MARC records to a single MARC21 binary file."""
-        output = BytesIO()
+        output = _UnclosableBytesIO()
         writer = MARCWriter(output)
         for record in records:
             writer.write(record)
@@ -639,7 +647,7 @@ class CatalogMARCService:
 
     def export_marcxml(self, record: Record) -> str:
         """Export a single MARC record to MARCXML format."""
-        output = BytesIO()
+        output = _UnclosableBytesIO()
         writer = XMLWriter(output)
         writer.write(record)
         writer.close()
@@ -647,7 +655,7 @@ class CatalogMARCService:
 
     def export_marcxml_batch(self, records: list[Record]) -> str:
         """Export multiple MARC records to MARCXML format."""
-        output = BytesIO()
+        output = _UnclosableBytesIO()
         writer = XMLWriter(output)
         for record in records:
             writer.write(record)
