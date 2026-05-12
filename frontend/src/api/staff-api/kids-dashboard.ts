@@ -32,3 +32,17 @@ export interface KidsDashboardData {
 export async function getKidsDashboard(token: string): Promise<KidsDashboardData> {
   return fetchApi<KidsDashboardData>('/staff/kids/dashboard', { token })
 }
+
+export interface RecordWalkinResponse {
+  registration_count: number
+}
+
+export async function recordWalkin(
+  token: string,
+  programId: number,
+): Promise<RecordWalkinResponse> {
+  return fetchApi<RecordWalkinResponse>(
+    `/staff/kids/programs/${programId}/walkin`,
+    { method: 'POST', token },
+  )
+}
