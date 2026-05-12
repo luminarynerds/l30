@@ -10,6 +10,7 @@ import { ExploreIcon, EXPLORE_CARDS } from '@/pages/catalog/utils/catalogLanding
 import CatalogFormatChips from './CatalogFormatChips'
 import MoodBrowseRow from './MoodBrowseRow'
 import NewArrivalsRow from './NewArrivalsRow'
+import RecentlyViewedRow from './RecentlyViewedRow'
 import StaffPicksSection from './StaffPicksSection'
 import CatalogListCard from '@/pages/catalog/components/CatalogListCard'
 import CatalogGridCard from '@/pages/catalog/components/CatalogGridCard'
@@ -103,6 +104,9 @@ export default function CatalogLandingPanel({
         activeFormat={activeFormat}
         onSelect={(format) => onBrowseFormat(format)}
       />
+      {!effectiveQuietMode && (
+        <RecentlyViewedRow showImages={effectiveShowImages} />
+      )}
       <MoodBrowseRow quietMode={effectiveQuietMode} />
       {!effectiveQuietMode && (
         <NewArrivalsRow showImages={effectiveShowImages} />

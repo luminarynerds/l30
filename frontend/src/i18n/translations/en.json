@@ -1013,6 +1013,12 @@
       "ariaLabel": "New arrivals"
     },
     "newArrivalsFilter": "Show only new arrivals (last 30 days)",
+    "recentlyViewed": {
+      "title": "Pick up where you left off",
+      "subtitle": "Items you opened recently. Stored only on this device.",
+      "ariaLabel": "Recently viewed items",
+      "clear": "Clear history"
+    },
     "noFilterMatches": "No matches for your current filters. Clear one filter or try a broader keyword.",
     "noMatchFilters": "No items matched your current filters.",
     "noMatchQuery": "No items matched '{query}'.",
