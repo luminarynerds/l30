@@ -103,6 +103,7 @@ const MobileAuditPage = lazy(() => import("../pages/staff/MobileAuditPage"))
 const StaffShelfReadingPage = lazy(() => import('../pages/staff/StaffShelfReadingPage'))
 const StaffArchivalCollectionsPage = lazy(() => import('../pages/staff/StaffArchivalCollectionsPage'))
 const StaffMarcMacrosPage = lazy(() => import('../pages/staff/StaffMarcMacrosPage'))
+const ExportMarcPage = lazy(() => import('../pages/staff/ExportMarcPage'))
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
 const StaffReferenceChatPage = lazy(() => import('../pages/StaffReferenceChatPage'))
@@ -217,6 +218,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="holds/shelf" element={<Auth><StaffHoldShelfPage /></Auth>} />
       <Route path="cataloging" element={<Auth><StaffCatalogingPage /></Auth>} />
       <Route path="marc-macros" element={<Auth><StaffMarcMacrosPage /></Auth>} />
+      <Route path="export-marc" element={<Auth><ExportMarcPage /></Auth>} />
       <Route path="manga-cataloging" element={<Auth><StaffMangaCatalogingPage /></Auth>} />
       <Route path="comic-cataloging" element={<Auth><StaffComicCatalogingPage /></Auth>} />
       <Route path="acquisition" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffAcquisitionPage /></Auth></RequireFeature>} />
