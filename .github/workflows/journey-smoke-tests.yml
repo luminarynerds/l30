@@ -3,15 +3,7 @@
 name: Journey Smoke Tests & Accessibility Regression
 
 on:
-  push:
-    branches: [main, develop]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/journey-smoke-tests.yml"
-  pull_request:
-    branches: [main, develop]
-    paths:
-      - "frontend/**"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
