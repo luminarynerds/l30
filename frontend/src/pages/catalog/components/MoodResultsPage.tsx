@@ -192,7 +192,7 @@ export default function MoodResultsPage() {
             Try another mood
           </h2>
           <div className="flex flex-wrap gap-2">
-            {MOOD_CONFIG.filter((m) => m.slug !== slug).map((m) => (
+            {(moods ?? []).filter((m) => m.slug !== slug).map((m) => (
               <Link
                 key={m.slug}
                 to={`/catalog/mood/${m.slug}`}

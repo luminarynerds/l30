@@ -158,7 +158,7 @@ export default function AdminMoodCategoriesPage(): React.ReactElement {
     const target = idx + dir
     if (idx < 0 || target < 0 || target >= categories.length) return
     const ids = categories.map((c) => c.id)
-    ;[ids[idx], ids[target]] = [ids[target], ids[idx]]
+    const tmp = ids[idx]!; ids[idx] = ids[target]!; ids[target] = tmp
     reorderMut.mutate(ids)
   }
 
