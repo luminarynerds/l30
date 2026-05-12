@@ -177,7 +177,6 @@ export default function AIToolsPage(): React.ReactElement {
             </p>
             <Link
               to="/contact"
-              aria-label={t('aITools.preferAHumanContactAria', 'Contact the library for help with AI tools')}
               className="inline-flex items-center gap-1 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded"
             >
               {t('aITools.contactUs', 'Contact us')}

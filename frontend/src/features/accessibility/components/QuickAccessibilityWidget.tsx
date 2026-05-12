@@ -300,8 +300,8 @@ export function QuickAccessibilityWidget({
 
   // Position classes
   const positionClasses = {
-    'bottom-right': 'bottom-4 right-4',
-    'bottom-left': 'bottom-4 left-4',
+    'bottom-right': 'bottom-20 right-4 lg:bottom-4',
+    'bottom-left': 'bottom-20 left-4 lg:bottom-4',
     'top-right': 'top-4 right-4',
     'top-left': 'top-4 left-4',
   };

@@ -703,6 +703,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               {/* Mobile: Library name + Search/Notifications */}
               <Link
                 to="/"
+                aria-label={t("errors.goHome")}
                 className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-lsc-dark dark:text-lsc-cream whitespace-normal"
               >
                 <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
