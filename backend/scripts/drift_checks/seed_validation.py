@@ -20,7 +20,7 @@ _SQL_KEYWORDS = {
     "select", "where", "set", "values", "true", "false", "null", "cast",
     "as", "and", "or", "not", "in", "is", "on", "by", "order", "group",
     "having", "limit", "offset", "returning", "join", "left", "right",
-    "inner", "outer", "cross", "full",
+    "inner", "outer", "cross", "full", "of",
 }
 
 # Patterns that capture table names from SQL statements
@@ -32,13 +32,20 @@ _SEQ_TABLE_PATTERN = re.compile(r'seq_tables\s*=\s*\[([^\]]*)\]', re.DOTALL)
 _QUOTED_STR = re.compile(r'["\']([a-z_][a-z0-9_]*)["\']')
 
 
+def _strip_sql_strings(sql: str) -> str:
+    """Remove SQL string literals so prose inside them isn't parsed as SQL keywords."""
+    # Handles standard SQL: single-quoted strings with '' escape
+    import re as _re
+    return _re.sub(r"'(?:''|[^'])*'", "''", sql, flags=_re.DOTALL)
+
+
 def _extract_sql_blocks(code: str) -> str:
     """Extract just the SQL text from text('...') and text(\"\"\"...\"\"\") calls."""
     # Match text("...") and text("""...""") — only SQL content, not Python string data
     sql_blocks = []
     for m in re.finditer(r'text\(\s*(?:"""(.*?)"""|"([^"]*)"|\'{3}(.*?)\'{3}|\'([^\']*)\')', code, re.DOTALL):
         sql_blocks.append(m.group(1) or m.group(2) or m.group(3) or m.group(4) or "")
-    return "\n".join(sql_blocks)
+    return _strip_sql_strings("\n".join(sql_blocks))
 
 
 def extract_table_refs(code: str) -> Set[str]:
@@ -51,7 +58,7 @@ def extract_table_refs(code: str) -> Set[str]:
     for pattern in (_FROM_PATTERN, _INSERT_PATTERN, _UPDATE_PATTERN):
         for match in pattern.finditer(sql_content):
             name = match.group(1).lower()
-            if name not in _SQL_KEYWORDS:
+            if name not in _SQL_KEYWORDS and not name.startswith("pg_") and name != "information_schema":
                 tables.add(name)
 
     # Also extract from seq_tables list (Python-side, not SQL)
