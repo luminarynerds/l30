@@ -194,6 +194,10 @@ async def record_program_walkin(
             """),
             {"program_id": program_id, "now": now, "staff_id": staff_user.id},
         )
+        await db.execute(
+            text("UPDATE programs SET actual_attendance = COALESCE(actual_attendance, 0) + 1 WHERE id = :pid"),
+            {"pid": program_id},
+        )
         count_result = await db.execute(
             text("""
                 SELECT COUNT(*) FROM program_registrations
