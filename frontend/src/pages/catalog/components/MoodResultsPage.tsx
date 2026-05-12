@@ -6,7 +6,8 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { searchCatalog, type CatalogItem } from '@/api/domains/catalog/catalog-api'
-import { MOOD_CONFIG, MoodIcon } from '@/pages/catalog/utils/catalogLandingConfig'
+import { MoodIcon } from '@/pages/catalog/utils/catalogLandingConfig'
+import { useMoodCategories } from '@/hooks/useMoodCategories'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import CatalogGridCard from './CatalogGridCard'
@@ -15,7 +16,8 @@ import CatalogListCard from './CatalogListCard'
 
 export default function MoodResultsPage() {
   const { slug } = useParams<{ slug: string }>()
-  const mood = MOOD_CONFIG.find((m) => m.slug === slug)
+  const { data: moods, isLoading: moodsLoading } = useMoodCategories()
+  const mood = moods?.find((m) => m.slug === slug) ?? null
   const { quietMode, simplifiedView, showImages } = useUnifiedAccessibility()
   const { t } = useTranslation()
 
@@ -73,6 +75,14 @@ export default function MoodResultsPage() {
 
     return () => { cancelled = true }
   }, [mood])
+
+  if (moodsLoading && !mood) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-12 text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        Loading...
+      </div>
+    )
+  }
 
   if (!mood) {
     return (
@@ -182,7 +192,7 @@ export default function MoodResultsPage() {
             Try another mood
           </h2>
           <div className="flex flex-wrap gap-2">
-            {MOOD_CONFIG.filter((m) => m.slug !== slug).map((m) => (
+            {(moods ?? []).filter((m) => m.slug !== slug).map((m) => (
               <Link
                 key={m.slug}
                 to={`/catalog/mood/${m.slug}`}
