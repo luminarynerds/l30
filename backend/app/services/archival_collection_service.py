@@ -319,8 +319,8 @@ def _ead_level(level: Optional[ArchivalLevel]) -> str:
     return {
         ArchivalLevel.collection: "collection",
         ArchivalLevel.fonds: "fonds",
-        ArchivalLevel.record_group: "recordgrp",
-        ArchivalLevel.subgroup: "subgrp",
+        ArchivalLevel.recordgrp: "recordgrp",
+        ArchivalLevel.subgrp: "subgrp",
         ArchivalLevel.series: "series",
         ArchivalLevel.subseries: "subseries",
         ArchivalLevel.file: "file",

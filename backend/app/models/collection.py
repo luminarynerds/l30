@@ -32,12 +32,13 @@ class ArchivalLevel(str, Enum):
 
     collection = "collection"
     fonds = "fonds"
-    record_group = "record_group"
-    subgroup = "subgroup"
+    recordgrp = "recordgrp"
+    subgrp = "subgrp"
     series = "series"
     subseries = "subseries"
     file = "file"
     item = "item"
+    otherlevel = "otherlevel"
 
 
 class CollectionItem(Base):
