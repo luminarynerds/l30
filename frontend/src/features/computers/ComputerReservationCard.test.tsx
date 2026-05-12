@@ -90,9 +90,9 @@ describe('ComputerReservationCard', () => {
     fireEvent.change(select, { target: { value: '30' } })
     fireEvent.click(screen.getByRole('button'))
     expect(onReserve).toHaveBeenCalledTimes(1)
-    expect(onReserve.mock.calls[0][0]).toBe(1)
-    expect(onReserve.mock.calls[0][1]).toBeInstanceOf(Date)
-    expect(onReserve.mock.calls[0][2]).toBe(30)
+    expect(onReserve.mock.calls[0]![0]).toBe(1)
+    expect(onReserve.mock.calls[0]![1]).toBeInstanceOf(Date)
+    expect(onReserve.mock.calls[0]![2]).toBe(30)
   })
 
   it('clicking Reserve with default values calls onReserve with (computer.id, Date, 60)', () => {
@@ -106,7 +106,7 @@ describe('ComputerReservationCard', () => {
     )
     fireEvent.click(screen.getByRole('button'))
     expect(onReserve).toHaveBeenCalledTimes(1)
-    const [computerId, startTime, duration] = onReserve.mock.calls[0]
+    const [computerId, startTime, duration] = onReserve.mock.calls[0]!
     expect(computerId).toBe(1)
     expect(startTime).toBeInstanceOf(Date)
     expect(duration).toBe(60)

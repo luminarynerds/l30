@@ -60,7 +60,7 @@ describe('SessionTimer', () => {
     // First alert is the warning banner
     expect(alerts.length).toBeGreaterThan(0)
     // 3 minutes remaining
-    expect(alerts[0].textContent).toMatch(/3/)
+    expect(alerts[0]!.textContent).toMatch(/3/)
   })
 
   it('renders expired state and Log Off Now button when time is up', () => {
@@ -74,7 +74,7 @@ describe('SessionTimer', () => {
     // expired state shows the dedicated Log Off Now button
     const buttons = screen.getAllByRole('button')
     expect(buttons.length).toBe(1)
-    fireEvent.click(buttons[0])
+    fireEvent.click(buttons[0]!)
     expect(onLogoff).toHaveBeenCalledTimes(1)
   })
 
@@ -85,7 +85,7 @@ describe('SessionTimer', () => {
 
     const buttons = screen.getAllByRole('button')
     // first button in the active row is Extend (per JSX order)
-    fireEvent.click(buttons[0])
+    fireEvent.click(buttons[0]!)
     expect(onExtensionRequest).toHaveBeenCalledTimes(1)
   })
 
@@ -95,7 +95,7 @@ describe('SessionTimer', () => {
     render(<SessionTimer session={session} onLogoff={onLogoff} />)
 
     const buttons = screen.getAllByRole('button')
-    fireEvent.click(buttons[buttons.length - 1])
+    fireEvent.click(buttons[buttons.length - 1]!)
     expect(onLogoff).toHaveBeenCalledTimes(1)
   })
 

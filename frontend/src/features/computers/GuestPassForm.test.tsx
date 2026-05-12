@@ -32,7 +32,7 @@ describe('GuestPassForm', () => {
     fireEvent.submit(form)
 
     expect(onSubmit).toHaveBeenCalledTimes(1)
-    const payload = onSubmit.mock.calls[0][0]
+    const payload = onSubmit.mock.calls[0]![0]
     expect(payload.guest_name).toBe('Jane Doe')
     expect(payload.max_sessions).toBe(1)
     expect(payload.max_duration_minutes_per_session).toBe(60)
@@ -48,13 +48,13 @@ describe('GuestPassForm', () => {
 
     const checkboxes = screen.getAllByRole('checkbox') as HTMLInputElement[]
     expect(checkboxes.length).toBeGreaterThan(0)
-    fireEvent.click(checkboxes[0])
+    fireEvent.click(checkboxes[0]!)
 
     const form = nameInput.closest('form') as HTMLFormElement
     fireEvent.submit(form)
 
     expect(onSubmit).toHaveBeenCalled()
-    const payload = onSubmit.mock.calls[0][0]
+    const payload = onSubmit.mock.calls[0]![0]
     expect(Array.isArray(payload.allowed_computer_types)).toBe(true)
     expect(payload.allowed_computer_types).toHaveLength(1)
   })

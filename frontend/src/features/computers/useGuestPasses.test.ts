@@ -39,7 +39,7 @@ describe('useGuestPasses', () => {
     })
 
     expect(mockedGet).toHaveBeenCalledTimes(1)
-    expect(mockedGet.mock.calls[0][0]).toMatch(/\/computers\/staff\/guest-passes$/)
+    expect(mockedGet.mock.calls[0]![0]).toMatch(/\/computers\/staff\/guest-passes$/)
     expect(result.current.passes).toEqual(samplePasses)
     expect(result.current.loading).toBe(false)
   })
@@ -71,7 +71,7 @@ describe('useGuestPasses', () => {
     })
 
     expect(mockedPost).toHaveBeenCalledTimes(1)
-    expect(mockedPost.mock.calls[0][0]).toMatch(/\/computers\/guest-passes$/)
+    expect(mockedPost.mock.calls[0]![0]).toMatch(/\/computers\/guest-passes$/)
     expect(mockedGet).toHaveBeenCalledTimes(1)
     expect(returned).toEqual(created)
     expect(result.current.passes).toEqual([created])
