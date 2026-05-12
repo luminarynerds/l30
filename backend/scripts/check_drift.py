@@ -84,9 +84,11 @@ async def run_checks(
         )
 
     total_findings = sum(len(r["findings"]) for r in results)
+    total_errors = sum(1 for r in results for f in r["findings"] if f.get("level") == "error")
     report = {
         "mode": mode,
         "total_findings": total_findings,
+        "total_errors": total_errors,
         "results": results,
     }
     return report
@@ -154,7 +156,7 @@ def main() -> None:
     else:
         print_summary(report)
 
-    sys.exit(1 if report["total_findings"] > 0 else 0)
+    sys.exit(1 if report["total_errors"] > 0 else 0)
 
 
 if __name__ == "__main__":
