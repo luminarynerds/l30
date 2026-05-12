@@ -35,7 +35,7 @@ from ...schemas.home_delivery import (
     DeliveryItemResponse, DeliveryItemUpdate, DeliveryListResponse,
     DeliveryResponse, DeliveryRouteCreate, DeliveryRouteDetailResponse,
     DeliveryRouteListResponse, DeliveryRouteOptimizeRequest,
-    DeliveryRouteResponse, DeliveryRouteStatusUpdate, DeliveryRouteUpdate,
+    DeliveryRouteReorderRequest, DeliveryRouteResponse, DeliveryRouteStatusUpdate, DeliveryRouteUpdate,
     DeliveryStatusUpdate, DeliveryUpdate
 )
 from ...services.home_delivery_service import (
@@ -511,6 +511,63 @@ async def update_route(
     )
     route = result.scalar_one()
 
+    return _build_route_response(route)
+
+
+@router.put("/staff/routes/{route_id}/order", response_model=DeliveryRouteResponse)
+async def reorder_route_stops(
+    route_id: int,
+    data: DeliveryRouteReorderRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Persist a manual stop order for a route.
+
+    Accepts a complete permutation of the route current delivery IDs.
+    Updates both optimized_order on the route and route_order on each
+    assigned delivery so the on-reload sort fallback stays consistent.
+    """
+    result = await db.execute(
+        select(DeliveryRoute)
+        .options(selectinload(DeliveryRoute.deliveries))
+        .where(DeliveryRoute.id == route_id)
+    )
+    route = result.scalar_one_or_none()
+    if not route:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Route not found")
+
+    actual_ids = {d.id for d in route.deliveries}
+    requested_ids = set(data.optimized_order)
+
+    if len(data.optimized_order) != len(requested_ids):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="optimized_order contains duplicate delivery IDs",
+        )
+    if requested_ids != actual_ids:
+        missing = actual_ids - requested_ids
+        extra = requested_ids - actual_ids
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "optimized_order must match the route stops exactly"
+                f" (missing: {sorted(missing)}, extra: {sorted(extra)})"
+            ),
+        )
+
+    order_index = {delivery_id: i + 1 for i, delivery_id in enumerate(data.optimized_order)}
+    for delivery in route.deliveries:
+        delivery.route_order = order_index[delivery.id]
+    route.optimized_order = list(data.optimized_order)
+
+    await db.commit()
+
+    result = await db.execute(
+        select(DeliveryRoute)
+        .options(joinedload(DeliveryRoute.volunteer).joinedload(DeliveryVolunteer.user))
+        .where(DeliveryRoute.id == route_id)
+    )
+    route = result.scalar_one()
     return _build_route_response(route)
 
 

@@ -633,6 +633,10 @@ export async function updateRoute(routeId: number, data: {
 }): Promise<DeliveryRoute> {
   return api.patch<DeliveryRoute>(`${API_BASE}/home-delivery/staff/routes/${routeId}`, data);
 }
+export async function reorderRouteStops(routeId: number, deliveryIds: number[]): Promise<DeliveryRoute> {
+  return api.put<DeliveryRoute>(`${API_BASE}/home-delivery/staff/routes/${routeId}/order`, { optimized_order: deliveryIds });
+}
+
 
 export async function getReadingPreferences(enrollmentId: number): Promise<ReadingPreferenceProfile> {
   return api.get(`${API_BASE}/home-delivery/staff/enrollments/${enrollmentId}/preferences`);
