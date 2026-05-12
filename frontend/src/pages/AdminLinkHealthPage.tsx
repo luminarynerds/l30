@@ -6,6 +6,8 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
+import { useRequireRole } from '@/hooks/useRequireRole'
+import { hasRole } from '@/auth/roleMatrix'
 import { AdminShell } from '../components/shells/AdminShell'
 import {
   Link2,
@@ -62,7 +64,8 @@ type ViewMode = "overview" | "broken" | "degraded" | "alerts" | "history" | "con
 
 export default function AdminLinkHealthPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { token, isAuthenticated } = useAuth()
+  const { user, authLoading, isAuthorized } = useRequireRole('adminOrStaff')
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -97,11 +100,11 @@ export default function AdminLinkHealthPage(): React.ReactElement {
   const [checkResult, setCheckResult] = useState<LinkHealthCheck | null>(null)
 
   useEffect(() => {
-    if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
+    if (!authLoading && !isAuthorized) {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate, t])
+  }, [authLoading, isAuthorized, navigate, t])
 
   const fetchStats = useCallback(async () => {
     if (!token) return
@@ -326,11 +329,11 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     )
   }
 
-  if (!user || !["staff", "admin", "super_admin"].includes(user.role)) {
+  if (!isAuthorized) {
     return <></>
   }
 
-  const isAdmin = ["admin", "super_admin"].includes(user.role)
+  const isAdmin = hasRole(user, 'systemAdmin')
 
   return (
     <AdminShell title="Link Health Monitoring">
