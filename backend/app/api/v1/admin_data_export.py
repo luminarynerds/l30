@@ -11,12 +11,13 @@ successful export has been verified. The frontend surfaces this clearly.
 """
 
 import logging
+import re
 from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
-from sqlalchemy import select, text
+from sqlalchemy import inspect as sa_inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -94,6 +95,73 @@ _WIPE_INSTRUCTIONS = (
 )
 
 
+# --- SQL identifier safety -----------------------------------------------
+#
+# Table names cannot be parameterized by the DB driver -- they have to be
+# interpolated as identifiers. Defense in depth so that even if the list of
+# tables is widened to include user-influenced values later, the surface is
+# hard to abuse:
+#
+#   1. Regex format check  -- reject anything outside [A-Za-z_][A-Za-z0-9_]*
+#   2. Allowlist check     -- value must appear in the live DB schema, fetched
+#                             via SQLAlchemy inspect() and cached per process
+#   3. Identifier quoting  -- wrap the validated name in double quotes when
+#                             building the SQL string
+#
+# Fields the export must never emit (auth secrets, tokens). String names so
+# the comparison happens against SQLAlchemy column names.
+_EXCLUDE_FIELDS: frozenset[str] = frozenset({
+    "password",
+    "password_hash",
+    "token",
+    "secret",
+    "api_key",
+    "refresh_token",
+})
+
+_TABLE_NAME_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+# Lazily populated cache of valid table names from the live DB schema.
+_known_tables_cache: Optional[frozenset[str]] = None
+
+
+async def _get_known_tables(db: AsyncSession) -> frozenset[str]:
+    """Return the set of real table names in the connected database.
+
+    Cached per process. The schema does not change at runtime, so a single
+    lookup is sufficient. Forcing a refresh requires a process restart, which
+    matches our deploy model.
+    """
+    global _known_tables_cache
+    if _known_tables_cache is None:
+        names = await db.run_sync(
+            lambda conn: sa_inspect(conn).get_table_names()
+        )
+        _known_tables_cache = frozenset(names)
+    return _known_tables_cache
+
+
+async def _safe_table_identifier(db: AsyncSession, table: str) -> str:
+    """Validate ``table`` against the live schema and return a quoted identifier.
+
+    Raises HTTPException(400) if the value fails any check. The returned
+    string is safe to interpolate into a SQL statement.
+    """
+    if not isinstance(table, str) or not _TABLE_NAME_PATTERN.match(table):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid table identifier",
+        )
+    if table not in await _get_known_tables(db):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unknown table identifier",
+        )
+    # PostgreSQL quoted identifiers; embedded quotes are rejected by the
+    # regex above so this concatenation is safe.
+    return f'"{table}"'
+
+
 async def _load_system(db: AsyncSession, library_system_id: int) -> LibrarySystem:
     result = await db.execute(
         select(LibrarySystem).where(LibrarySystem.id == library_system_id)
@@ -111,11 +179,20 @@ async def _build_manifest(db: AsyncSession, system: LibrarySystem) -> ExportMani
     counts: list[TableCount] = []
     for label, table in _SCOPED_TABLES:
         try:
+            quoted = await _safe_table_identifier(db, table)
             row = await db.execute(
-                text(f"SELECT COUNT(*) FROM {table} WHERE library_system_id = :lsid"),
+                text(
+                    f"SELECT COUNT(*) FROM {quoted} "
+                    "WHERE library_system_id = :lsid"
+                ),
                 {"lsid": system.id},
             )
             counts.append(TableCount(table=label, rows=int(row.scalar() or 0)))
+        except HTTPException:
+            # A bad identifier is a programmer error, not a runtime data
+            # problem -- surface it in the manifest as -1 like other failures.
+            logger.warning("manifest count refused unsafe table %s", table)
+            counts.append(TableCount(table=label, rows=-1))
         except Exception as exc:
             logger.warning("manifest count failed for %s: %s", table, exc)
             counts.append(TableCount(table=label, rows=-1))
@@ -191,8 +268,6 @@ async def export_library_system(
         },
     )
     await db.flush()
-
-    _EXCLUDE_FIELDS = {password, password_hash, token, secret, api_key, refresh_token}
 
     def _row_to_dict(row) -> dict:
         return {
