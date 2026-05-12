@@ -198,6 +198,7 @@ services:
       - l30_network
       - metislib_default
       - ollama-zcuy_default
+      - umami_default
     ports:
       - "127.0.0.1:8804:8000"
     deploy:
@@ -324,4 +325,6 @@ networks:
   metislib_default:
     external: true
   ollama-zcuy_default:
+    external: true
+  umami_default:
     external: true

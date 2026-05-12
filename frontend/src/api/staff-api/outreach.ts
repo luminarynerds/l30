@@ -236,7 +236,7 @@ export async function regenerateStatistics(
   includeCheckouts?: boolean
  
 ): Promise<unknown> {
-  return fetchApi('/staff/outreach/stats/regenerate', {
+  return fetchApi('/staff/outreach/statistics/regenerate', {
     method: 'POST',
     body: { include_partners: includePartners, include_visits: includeVisits, include_checkouts: includeCheckouts },
   });
@@ -343,7 +343,7 @@ export async function exportInstitutionalCardsCsv(
  * List notification templates for outreach
  */
 export async function listNotificationTemplates(): Promise<NotificationTemplate[]> {
-  return fetchApi('/staff/outreach/notifications/templates', {
+  return fetchApi('/staff/outreach/notification-templates', {
     method: 'GET',
   });
 }
@@ -357,7 +357,7 @@ export async function createNotificationTemplate(
   body: string,
   templateType: string
 ): Promise<NotificationTemplate> {
-  return fetchApi('/staff/outreach/notifications/templates', {
+  return fetchApi('/staff/outreach/notification-templates', {
     method: 'POST',
     body: { name, subject, body, template_type: templateType },
   });
@@ -371,7 +371,7 @@ export async function previewNotification(
   partnerId: number
  
 ): Promise<unknown> {
-  return fetchApi('/staff/outreach/notifications/preview', {
+  return fetchApi('/staff/outreach/notification-templates/preview', {
     method: 'POST',
     body: { template_id: templateId, partner_id: partnerId },
   });
@@ -392,7 +392,7 @@ export async function listNotificationLogs(
   if (offset) params.append('offset', String(offset));
   const queryString = params.toString();
   return fetchApi(
-    `/staff/outreach/notifications/logs${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/notification-logs${queryString ? `?${queryString}` : ''}`,
     { method: 'GET' }
   );
 }
@@ -402,7 +402,7 @@ export async function listNotificationLogs(
  */
  
 export async function getNotificationStats(): Promise<unknown> {
-  return fetchApi('/staff/outreach/notifications/stats', {
+  return fetchApi('/staff/outreach/notification-logs/stats', {
     method: 'GET',
   });
 }

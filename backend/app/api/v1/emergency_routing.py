@@ -38,7 +38,7 @@ from ...schemas.emergency_routing import (
 )
 from ...services.emergency_routing_service import EmergencyRoutingService
 
-router = APIRouter(prefix="/api/v1/emergency", tags=["emergency-routing"])
+router = APIRouter(prefix="/emergency", tags=["emergency-routing"])
 
 
 # ============================================================================

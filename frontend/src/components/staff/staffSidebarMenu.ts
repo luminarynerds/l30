@@ -162,6 +162,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'System', path: '/staff/admin/system', icon: Activity },
       { label: 'Compliance', path: '/staff/admin/compliance', icon: Shield, featureFlag: 'compliance_enabled' },
       { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
+      { label: 'Website Analytics', path: '/staff/admin/website-analytics', icon: BarChart3 },
     ],
   },
 ]
