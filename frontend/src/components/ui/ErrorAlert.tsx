@@ -28,10 +28,12 @@
  * ```
  */
 
-import { AlertCircle, AlertTriangle, Info, RefreshCw, X, ExternalLink } from 'lucide-react'
+import { AlertCircle, AlertTriangle, Info, RefreshCw, X, ExternalLink, LifeBuoy } from 'lucide-react'
 import { ReactNode, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useBranding } from '@/contexts/BrandingContext'
 import { t } from '@/i18n'
+import EscalationModal from '@/components/EscalationModal'
 
 export interface ErrorAlertProps {
   /** Main error title */
@@ -55,10 +57,14 @@ export interface ErrorAlertProps {
   /** Action button text */
   actionText?: string
 
-  /** Show contact support link */
+  /** Show contact support affordance. Opens the support ticket modal by default. */
   showSupport?: boolean
 
-  /** Support email or link */
+  /**
+   * Explicit support link (e.g. mailto:). When provided, the contact-support
+   * affordance renders as an anchor instead of opening the in-app modal.
+   * Leave undefined to use the standard escalation modal flow.
+   */
   supportLink?: string
 
   /** Error code for support reference (shown small and unobtrusive) */
@@ -90,13 +96,31 @@ export function ErrorAlert({
   className = '',
 }: ErrorAlertProps) {
   const branding = useBranding()
-  const resolvedSupportLink = supportLink ?? `mailto:${branding.contact_email}`
+  const location = useLocation()
   const [isDismissed, setIsDismissed] = useState(false)
+  const [isSupportOpen, setIsSupportOpen] = useState(false)
 
   const handleDismiss = () => {
     setIsDismissed(true)
     onDismiss?.()
   }
+
+  // When a supportLink is explicitly passed, preserve legacy anchor behavior.
+  // Otherwise the contact-support affordance opens the in-app escalation modal.
+  const useModal = showSupport && !supportLink
+  const supportHref = supportLink ?? `mailto:${branding.contact_email}`
+
+  // Build a context label for the escalation modal so support staff have a
+  // clear pointer back to where the error happened.
+  const messageText = typeof message === 'string' ? message : ''
+  const supportContext = [
+    `Error: ${title}`,
+    messageText ? `Details: ${messageText}` : '',
+    errorCode ? `Error code: ${errorCode}` : '',
+    `Page: ${location.pathname}`,
+  ]
+    .filter(Boolean)
+    .join(' | ')
 
   if (isDismissed) return null
 
@@ -135,6 +159,7 @@ export function ErrorAlert({
   const Icon = variant === 'error' ? AlertCircle : variant === 'warning' ? AlertTriangle : Info
 
   return (
+    <>
     <div
       className={`border rounded-xl p-4 ${styles.container} ${className}`}
       role="alert"
@@ -188,14 +213,28 @@ export function ErrorAlert({
               )}
 
               {showSupport && (
-                <a
-                  href={resolvedSupportLink}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${styles.buttonOutline}`}
-                  aria-label={t('aria.ui.contactSupport')}
-                >
-                  Contact support
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
+                useModal ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsSupportOpen(true)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${styles.buttonOutline}`}
+                    aria-label={t('aria.ui.contactSupport')}
+                    aria-haspopup="dialog"
+                    aria-expanded={isSupportOpen}
+                  >
+                    Contact support
+                    <LifeBuoy className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <a
+                    href={supportHref}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${styles.buttonOutline}`}
+                    aria-label={t('aria.ui.contactSupport')}
+                  >
+                    Contact support
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                )
               )}
             </div>
           )}
@@ -213,6 +252,15 @@ export function ErrorAlert({
         )}
       </div>
     </div>
+    {useModal && (
+      <EscalationModal
+        isOpen={isSupportOpen}
+        onClose={() => setIsSupportOpen(false)}
+        hideTrigger
+        context={supportContext}
+      />
+    )}
+    </>
   )
 }
 

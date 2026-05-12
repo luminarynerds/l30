@@ -12,18 +12,52 @@ import { useTranslation} from '@/i18n'
 import FocusTrap from 'focus-trap-react'
 
 interface EscalationModalProps {
-  guideTitle: string
-  stepNumber: number
-  totalSteps: number
+  /** Optional guide title. When omitted, `context` is used as the reference label. */
+  guideTitle?: string
+  /** Optional step number within a guide. Omit for non-guide contexts. */
+  stepNumber?: number
+  /** Optional total steps in a guide. Omit for non-guide contexts. */
+  totalSteps?: number
+  /**
+   * Generic context label for non-guide callers (e.g. error alerts).
+   * Used in the header subtitle and as the `guide` field on the ticket payload
+   * when `guideTitle` is not provided.
+   */
+  context?: string
+  /**
+   * Controlled-open state. When provided, the parent owns the modal's open state
+   * and the built-in trigger button is hidden. Pair with `onClose`.
+   */
+  isOpen?: boolean
+  /** Called when the modal requests close in controlled mode. */
+  onClose?: () => void
+  /** Hide the built-in trigger button. Useful for controlled mode. */
+  hideTrigger?: boolean
 }
 
 export default function EscalationModal({
   guideTitle,
   stepNumber,
   totalSteps,
+  context,
+  isOpen,
+  onClose,
+  hideTrigger,
 }: EscalationModalProps): React.ReactElement {
   const { t } = useTranslation()
-  const [showModal, setShowModal] = useState(false)
+  const isControlled = isOpen !== undefined
+  const [internalShow, setInternalShow] = useState(false)
+  const showModal = isControlled ? isOpen : internalShow
+  const setShowModal = useCallback((next: boolean) => {
+    if (isControlled) {
+      if (!next) onClose?.()
+    } else {
+      setInternalShow(next)
+    }
+  }, [isControlled, onClose])
+  const referenceLabel = guideTitle ?? context ?? ''
+  const hasGuideContext =
+    typeof stepNumber === 'number' && typeof totalSteps === 'number' && Boolean(guideTitle)
   const [selectedMethod, setSelectedMethod] = useState<'email' | 'visit' | null>(null)
   const [formData, setFormData] = useState({
     name: '',
@@ -37,7 +71,7 @@ export default function EscalationModal({
     setShowModal(false)
     setSelectedMethod(null)
     setFormData({ name: '', email: '', phone: '', issue: '' })
-  }, [])
+  }, [setShowModal])
 
   useEffect(() => {
     if (!showModal) return
@@ -65,9 +99,9 @@ export default function EscalationModal({
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
-        guide: guideTitle,
-        step: stepNumber,
-        totalSteps,
+        guide: guideTitle ?? context ?? 'general',
+        step: stepNumber ?? 0,
+        totalSteps: totalSteps ?? 0,
         issue: formData.issue,
         method: selectedMethod,
         timestamp: new Date().toISOString(),
@@ -108,6 +142,7 @@ export default function EscalationModal({
   }
 
   if (!showModal) {
+    if (hideTrigger) return <></>
     return (
       <div>
         <button
@@ -131,7 +166,9 @@ export default function EscalationModal({
               Get Support
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              We're here to help with "{guideTitle}"
+              {referenceLabel
+                ? `We're here to help with "${referenceLabel}"`
+                : "We're here to help."}
             </p>
           </div>
           <button
@@ -233,11 +270,16 @@ export default function EscalationModal({
                 />
               </div>
 
-              <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-lg p-4">
-                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                  <strong>Reference:</strong> You are on Step {stepNumber} of {totalSteps} for {guideTitle}
-                </p>
-              </div>
+              {(hasGuideContext || context) && (
+                <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-lg p-4">
+                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                    <strong>Reference:</strong>{' '}
+                    {hasGuideContext
+                      ? `You are on Step ${stepNumber} of ${totalSteps} for ${guideTitle}`
+                      : context}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>
