@@ -194,7 +194,7 @@ async def get_user_support_tickets(
     # Query tickets by user's email
     query = select(SupportTicket).where(
         SupportTicket.email == current_user.email
-    ).order_by(desc(SupportTicket.created_at))
+    ).order_by(desc(SupportTicket.submitted_at))
 
     # Get total count
     count_query = select(func.count()).select_from(SupportTicket).where(
@@ -398,7 +398,7 @@ async def list_support_tickets(
             )
 
     # Order by most recent first
-    query = query.order_by(desc(SupportTicket.created_at))
+    query = query.order_by(desc(SupportTicket.submitted_at))
 
     # Get total count
     count_query = select(func.count()).select_from(SupportTicket)
