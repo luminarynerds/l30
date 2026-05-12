@@ -9,7 +9,7 @@ import { useLanguage } from '../../../i18n/I18nContext'
 import { getLocale } from '../../../i18n/localization'
 import { AdminShell } from '../../../components/shells/AdminShell'
 import {
-  DoorOpen, Loader2, Calendar, Monitor, CalendarDays, BarChart3, Settings, RefreshCw, Plus, Edit2, Save, CheckCircle,
+  DoorOpen, Loader2, Calendar, Monitor, CalendarDays, BarChart3, Settings, RefreshCw, Plus, Edit2, Save, CheckCircle, ShieldAlert,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -28,6 +28,7 @@ import {
   ReservationCalendar,
   ReservationDetail,
   RoomStatsPanel,
+  StaffOverrideBookingModal,
 } from './components'
 
 // Extracted hooks
@@ -193,6 +194,7 @@ export default function StaffRoomsPage(): React.ReactElement {
   const [editingRoom, setEditingRoom] = useState<any>(null)
   const [showEquipmentModal, setShowEquipmentModal] = useState(false)
   const [editingEquipment, setEditingEquipment] = useState<StaffEquipment | null>(null)
+  const [showOverrideModal, setShowOverrideModal] = useState(false)
   const [selectedReservationId, setSelectedReservationId] = useState<number | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedReservation, setSelectedReservation] = useState<any>(null)
@@ -285,7 +287,7 @@ export default function StaffRoomsPage(): React.ReactElement {
   // Use extracted hooks
   const roomsHook = useRooms({
     token,
-    enabled: activeTab === 'rooms',
+    enabled: activeTab === 'rooms' || showOverrideModal,
     filters: { roomTypeFilter, includeInactive },
   })
 
@@ -394,16 +396,27 @@ export default function StaffRoomsPage(): React.ReactElement {
                 Room Management
               </h1>
             </div>
-            <button
-              onClick={() => {
-                if (activeTab === 'rooms') roomsHook.refetch()
-                else if (activeTab === 'reservations') reservationsHook.refetchAll()
-                else if (activeTab === 'equipment') refetchEquipment()
-              }}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg transition-colors"
-            >
-              <RefreshCw className="w-4 h-4" /> Refresh
-            </button>
+            <div className="flex items-center gap-2">
+              {(activeTab === 'reservations' || activeTab === 'schedule') && (
+                <button
+                  onClick={() => setShowOverrideModal(true)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm bg-status-warning-600 hover:bg-status-warning-700 text-white rounded-lg transition-colors"
+                  title="Force-book a room, cancelling any conflicts"
+                >
+                  <ShieldAlert className="w-4 h-4" /> Override Booking
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  if (activeTab === 'rooms') roomsHook.refetch()
+                  else if (activeTab === 'reservations') reservationsHook.refetchAll()
+                  else if (activeTab === 'equipment') refetchEquipment()
+                }}
+                className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg transition-colors"
+              >
+                <RefreshCw className="w-4 h-4" /> Refresh
+              </button>
+            </div>
           </div>
 
           {/* Quick Stats */}
@@ -812,6 +825,19 @@ export default function StaffRoomsPage(): React.ReactElement {
           }}
           onSave={handleSaveEquipment}
           isLoading={false}
+        />
+      )}
+
+      {showOverrideModal && (
+        <StaffOverrideBookingModal
+          rooms={roomsHook.rooms}
+          onClose={() => setShowOverrideModal(false)}
+          onSubmit={(data) =>
+            reservationsHook.createOverrideMutation.mutate(data, {
+              onSuccess: () => setShowOverrideModal(false),
+            })
+          }
+          isLoading={reservationsHook.createOverrideMutation.isPending}
         />
       )}
 

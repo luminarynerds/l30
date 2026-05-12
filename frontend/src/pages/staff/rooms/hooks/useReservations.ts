@@ -7,8 +7,8 @@ import { useCallback } from "react"
 import toast from "react-hot-toast"
 import {
   getPendingReservations, getAllReservations, getReservationDetails,
-  approveReservation, cancelReservation, checkInReservation,
-  type StaffReservationDetail,
+  approveReservation, cancelReservation, checkInReservation, createOverrideBooking,
+  type StaffReservationDetail, type StaffOverrideCreate,
 } from "../../../../api/staff-rooms-api"
 
 interface UseReservationsOptions {
@@ -99,6 +99,16 @@ export function useReservations({ token, enabled, filters }: UseReservationsOpti
     onError: (error: Error) => toast.error(error.message),
   })
 
+  const createOverrideMutation = useMutation({
+    mutationFn: (data: StaffOverrideCreate) => createOverrideBooking(token!, data),
+    onSuccess: () => {
+      toast.success("Override booking created")
+      queryClient.invalidateQueries({ queryKey: ["staff-reservations"] })
+      queryClient.invalidateQueries({ queryKey: ["staff-pending-reservations"] })
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+
   return {
     allReservations: allData?.items,
     pendingReservations: pendingData?.items,
@@ -109,5 +119,6 @@ export function useReservations({ token, enabled, filters }: UseReservationsOpti
     approveMutation,
     cancelMutation,
     checkInMutation,
+    createOverrideMutation,
   }
 }
