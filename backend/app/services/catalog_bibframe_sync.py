@@ -32,17 +32,15 @@ class CatalogBibframeSync:
             ItemType.book: WorkType.text,
             ItemType.audiobook: WorkType.text,
             ItemType.ebook: WorkType.text,
+            ItemType.magazine: WorkType.text,
             ItemType.dvd: WorkType.three_dimensional_moving_image,
             ItemType.bluray: WorkType.three_dimensional_moving_image,
-            ItemType.music: WorkType.performed_music,
             ItemType.cd: WorkType.performed_music,
             ItemType.vinyl: WorkType.performed_music,
             ItemType.game: WorkType.computer_program,
             ItemType.equipment: WorkType.three_dimensional_form,
-            ItemType.audiobook_cd: WorkType.performed_music,
-            ItemType.comic_book: WorkType.text,
-            ItemType.graphic_novel: WorkType.text,
-            ItemType.board_game: WorkType.computer_program,
+            ItemType.kit: WorkType.three_dimensional_form,
+            ItemType.tool: WorkType.three_dimensional_form,
             ItemType.other: WorkType.other,
         }
         return type_map.get(item_type, WorkType.other)
@@ -54,17 +52,15 @@ class CatalogBibframeSync:
             ItemType.book: InstanceType.print,
             ItemType.audiobook: InstanceType.audio,
             ItemType.ebook: InstanceType.electronic,
+            ItemType.magazine: InstanceType.print,
             ItemType.dvd: InstanceType.audiovisual,
             ItemType.bluray: InstanceType.audiovisual,
-            ItemType.music: InstanceType.audio,
             ItemType.cd: InstanceType.audio,
             ItemType.vinyl: InstanceType.audio,
             ItemType.game: InstanceType.electronic,
             ItemType.equipment: InstanceType.print,
-            ItemType.audiobook_cd: InstanceType.audio,
-            ItemType.comic_book: InstanceType.print,
-            ItemType.graphic_novel: InstanceType.print,
-            ItemType.board_game: InstanceType.print,
+            ItemType.kit: InstanceType.print,
+            ItemType.tool: InstanceType.print,
             ItemType.other: InstanceType.print,
         }
         return type_map.get(item_type, InstanceType.print)
@@ -76,17 +72,15 @@ class CatalogBibframeSync:
             ItemType.book: CarrierType.volume,
             ItemType.audiobook: CarrierType.audiocassette,
             ItemType.ebook: CarrierType.online_resource,
+            ItemType.magazine: CarrierType.volume,
             ItemType.dvd: CarrierType.videodisc,
             ItemType.bluray: CarrierType.videodisc,
-            ItemType.music: CarrierType.audio_disc,
             ItemType.cd: CarrierType.audio_disc,
             ItemType.vinyl: CarrierType.audio_disc,
             ItemType.game: CarrierType.computer_disc,
             ItemType.equipment: CarrierType.object,
-            ItemType.audiobook_cd: CarrierType.audio_disc,
-            ItemType.comic_book: CarrierType.volume,
-            ItemType.graphic_novel: CarrierType.volume,
-            ItemType.board_game: CarrierType.object,
+            ItemType.kit: CarrierType.object,
+            ItemType.tool: CarrierType.object,
             ItemType.other: CarrierType.other,
         }
         return type_map.get(item_type, CarrierType.other)
@@ -98,17 +92,15 @@ class CatalogBibframeSync:
             ItemType.book: MediaType.unmediated,
             ItemType.audiobook: MediaType.audio,
             ItemType.ebook: MediaType.computer,
+            ItemType.magazine: MediaType.unmediated,
             ItemType.dvd: MediaType.video,
             ItemType.bluray: MediaType.video,
-            ItemType.music: MediaType.audio,
             ItemType.cd: MediaType.audio,
             ItemType.vinyl: MediaType.audio,
             ItemType.game: MediaType.computer,
             ItemType.equipment: MediaType.unmediated,
-            ItemType.audiobook_cd: MediaType.audio,
-            ItemType.comic_book: MediaType.unmediated,
-            ItemType.graphic_novel: MediaType.unmediated,
-            ItemType.board_game: MediaType.unmediated,
+            ItemType.kit: MediaType.unmediated,
+            ItemType.tool: MediaType.unmediated,
             ItemType.other: MediaType.unmediated,
         }
         return type_map.get(item_type, MediaType.unmediated)
@@ -158,6 +150,7 @@ class CatalogBibframeSync:
                     title=catalog_item.title,
                     work_type=work_type,
                     language="eng",
+                    summary=catalog_item.description,
                 )
                 db.add(work)
                 await db.flush()
@@ -197,8 +190,6 @@ class CatalogBibframeSync:
                     instance_type=instance_type,
                     carrier_type=carrier_type,
                     media_type=media_type,
-                    language="eng",
-                    description=catalog_item.description,
                 )
                 db.add(instance)
                 await db.flush()
@@ -215,7 +206,6 @@ class CatalogBibframeSync:
                 circulation_status=bibframe_item_status,
                 library_branch="Main",
                 shelving_location=catalog_item.location or "Main",
-                description=catalog_item.description,
             )
             db.add(item)
             await db.flush()
@@ -268,18 +258,17 @@ class CatalogBibframeSync:
             bibframe_item.call_number = catalog_item.call_number
             bibframe_item.circulation_status = bibframe_item_status
             bibframe_item.shelving_location = catalog_item.location or "Main"
-            bibframe_item.description = catalog_item.description
 
             # Update instance metadata if changed
             if bibframe_item.instance:
                 bibframe_item.instance.title = catalog_item.title
                 bibframe_item.instance.isbn_13 = catalog_item.isbn
                 bibframe_item.instance.publisher = catalog_item.publisher
-                bibframe_item.instance.description = catalog_item.description
 
                 # Update work metadata if needed
                 if bibframe_item.instance.work:
                     bibframe_item.instance.work.title = catalog_item.title
+                    bibframe_item.instance.work.summary = catalog_item.description
 
             await db.flush()
             return bibframe_item
