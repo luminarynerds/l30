@@ -9,6 +9,7 @@ import FrontDeskStatePanel from "../panels/FrontDeskState"
 import FrontDeskQuickActions from "../panels/FrontDeskQuickActions"
 import FrontDeskToday from "../panels/FrontDeskToday"
 import FrontDeskHandoff from "../panels/FrontDeskHandoff"
+import FrontDeskOfflineChip from "../panels/FrontDeskOfflineChip"
 import MyHoursPanel from "../panels/MyHoursPanel"
 import StaffMessages from "../panels/StaffMessages"
 
@@ -19,7 +20,14 @@ export default function FrontDeskDashboard() {
         <DutyHero role="front_desk" inline />
       </div>
       <div className="col-span-full motion-safe:animate-dashboard-enter-1">
-        <FrontDeskSearchBar />
+        <div className="flex items-start gap-3">
+          <div className="flex-1 min-w-0">
+            <FrontDeskSearchBar />
+          </div>
+          <div className="pt-3 shrink-0">
+            <FrontDeskOfflineChip />
+          </div>
+        </div>
       </div>
       <div className="col-span-full motion-safe:animate-dashboard-enter-1">
         <FrontDeskPatronPin />
