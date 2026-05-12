@@ -29,6 +29,8 @@ from ..models.user import User, UserRole
 from ..models.catalog import CatalogItem
 from ..models.inventory import ItemCopy
 from .financial_reports_service import FinancialReportsService
+from . import umami_client
+from ..core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +77,7 @@ class BoardReportService:
             patron_data = await self._get_patron_metrics(start_date, end_date)
             collection_data = await self._get_collection_metrics(start_date, end_date)
             holds_data = await self._get_holds_metrics(start_date, end_date)
+            website_data = await self._get_website_metrics(start_date, end_date)
 
             report = {
                 "period": {
@@ -86,6 +89,7 @@ class BoardReportService:
                 "patrons": patron_data,
                 "collection": collection_data,
                 "holds": holds_data,
+                "website": website_data,
                 "generated_at": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -99,6 +103,7 @@ class BoardReportService:
                 circulation_comp = await self._get_circulation_metrics(comparison_start, comparison_end)
                 financial_comp = await self._get_financial_metrics(comparison_start, comparison_end)
                 patron_comp = await self._get_patron_metrics(comparison_start, comparison_end)
+                website_comp = await self._get_website_metrics(comparison_start, comparison_end)
 
                 report["comparison"] = {
                     "period": {
@@ -108,6 +113,7 @@ class BoardReportService:
                     "circulation": circulation_comp,
                     "financial": financial_comp,
                     "patrons": patron_comp,
+                    "website": website_comp,
                 }
 
                 # Calculate trends
@@ -312,6 +318,63 @@ class BoardReportService:
             "new_holds": new_holds,
             "active_holds": active_holds,
         }
+
+    async def _get_website_metrics(
+        self, start_date: datetime, end_date: datetime
+    ) -> Optional[Dict[str, Any]]:
+        """Pull Umami stats for the report period; degrade to None on any failure."""
+        settings = get_settings()
+        if not settings.umami_website_id or not settings.umami_url:
+            return None
+
+        try:
+            start_ms = int(start_date.timestamp() * 1000)
+            end_ms = int(end_date.timestamp() * 1000)
+            base = f"/websites/{settings.umami_website_id}"
+
+            stats = await umami_client.umami_get(
+                f"{base}/stats", {"startAt": start_ms, "endAt": end_ms}
+            )
+            pages = await umami_client.umami_get(
+                f"{base}/metrics",
+                {"startAt": start_ms, "endAt": end_ms, "type": "path", "limit": 10},
+            )
+            referrers = await umami_client.umami_get(
+                f"{base}/metrics",
+                {"startAt": start_ms, "endAt": end_ms, "type": "referrer", "limit": 10},
+            )
+            countries = await umami_client.umami_get(
+                f"{base}/metrics",
+                {"startAt": start_ms, "endAt": end_ms, "type": "country", "limit": 10},
+            )
+
+            def _val(key: str) -> int:
+                node = stats.get(key) if isinstance(stats, dict) else None
+                if isinstance(node, dict):
+                    return int(node.get("value", 0) or 0)
+                return 0
+
+            return {
+                "pageviews": _val("pageviews"),
+                "visitors": _val("visitors"),
+                "visits": _val("visits"),
+                "bounces": _val("bounces"),
+                "top_pages": [
+                    {"path": r.get("x"), "views": r.get("y", 0)}
+                    for r in (pages or [])
+                ][:10],
+                "top_referrers": [
+                    {"referrer": r.get("x"), "views": r.get("y", 0)}
+                    for r in (referrers or [])
+                ][:10],
+                "top_countries": [
+                    {"country": r.get("x"), "visits": r.get("y", 0)}
+                    for r in (countries or [])
+                ][:10],
+            }
+        except Exception as e:
+            logger.warning(f"Website metrics unavailable: {e}")
+            return None
 
     def _calculate_trends(self, report: Dict[str, Any]) -> Dict[str, Any]:
         """Calculate trends by comparing current to previous period."""

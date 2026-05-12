@@ -26,6 +26,7 @@ import { CollectionPieChart } from '../../components/board/CollectionPieChart'
 import { FinancialSummary } from '../../components/board/FinancialSummary'
 import { PeriodComparison } from '../../components/board/PeriodComparison'
 import { NarrativePromptsPanel } from '../../components/board/NarrativePromptsPanel'
+import { WebsiteTrafficCard } from '../../components/board/WebsiteTrafficCard'
 import { EmailReportModal } from '../../components/board/EmailReportModal'
 import { BoardReportGeneratorForm } from '../../components/board/BoardReportGeneratorForm'
 
@@ -262,6 +263,9 @@ export default function BoardReportsPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
                   <FinancialSummary data={previewData} />
                   <PeriodComparison data={previewData} />
+                </div>
+                <div className="mt-6">
+                  <WebsiteTrafficCard data={previewData} />
                 </div>
                 <NarrativePromptsPanel data={previewData} />
               </>
