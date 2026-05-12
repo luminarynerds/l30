@@ -22,6 +22,7 @@ import {
   Feather,
   Scale,
   Bookmark,
+  BookOpen,
   GraduationCap,
   DoorOpen,
   Wrench,
@@ -33,7 +34,8 @@ import {
   Settings2,
   Heart,
   Phone as PhoneIcon,
-  Users as UsersIcon,
+  FileText,
+  Compass,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -124,73 +126,98 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const isStaffUser = Boolean(user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role))
 
   // ─────────────────────────────────────────────────────────
-  // 3 sections matching desktop: Services, Explore, Visit
-  // Items in bottom nav (Catalog, Events, Hours, Account) excluded
-  // Max 5 items per section for cognitive load management
+  // Mirror desktop nav grouping: 3 top-level "areas" (Services,
+  // Explore, Visit), each with one or more sub-sections. Items
+  // already in the bottom tab bar (Catalog, Events, Hours,
+  // Account) are surfaced via quick-action chips above instead.
   // ─────────────────────────────────────────────────────────
-
-  // Services — things you use
-  const servicesItems = useMemo(
+  const navAreas = useMemo(
     () => [
-      ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen }] : []),
-      { to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard },
-      ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck }] : []),
+      {
+        key: 'services',
+        heading: t('navigation.services'),
+        sections: [
+          {
+            heading: t('navigation.libraryServices'),
+            items: [
+              ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard }] : []),
+              ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck }] : []),
+              ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen }] : []),
+            ],
+          },
+          {
+            heading: t('navigation.helpAndSupport'),
+            items: [
+              { to: '/contact', label: t('navigation.contactUs'), icon: PhoneIcon },
+              { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle },
+              ...(isFeatureEnabled('legal_services_enabled') ? [{ to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale }] : []),
+              { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
+            ],
+          },
+        ],
+      },
+      {
+        key: 'explore',
+        heading: t('navigation.explore'),
+        sections: [
+          {
+            heading: t('navigation.exploreReadAndDiscover'),
+            items: [
+              ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: 'Blog', icon: FileText }] : []),
+              ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: t('navigation.bookClubs'), icon: BookOpen }] : []),
+              ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor }] : []),
+              ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: 'Discover', icon: Compass }] : []),
+              ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
+            ],
+          },
+          {
+            heading: t('navigation.exploreLearnAndCreate'),
+            items: [
+              ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles }] : []),
+              ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale }] : []),
+              ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap }] : []),
+              ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather }] : []),
+            ],
+          },
+        ],
+      },
+      {
+        key: 'visit',
+        heading: t('navigation.visit'),
+        sections: [
+          {
+            // Single-section area — render with no subheading to avoid duplicate
+            heading: null,
+            items: [
+              ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel }] : []),
+              ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench }] : []),
+            ],
+          },
+        ],
+      },
     ],
     [t, isFeatureEnabled]
   )
 
-  // Help & Support — places you go for help
-  const helpSupportItems = useMemo(
-    () => [
-      { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle },
-      { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
-      ...(isFeatureEnabled('legal_services_enabled') ? [{ to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale }] : []),
-      { to: '/contact', label: 'Contact Us', icon: PhoneIcon },
-    ],
-    [t, isFeatureEnabled]
+  // Strip out empty sections and empty areas (when feature flags hide everything)
+  const filteredNavAreas = useMemo(
+    () =>
+      navAreas
+        .map((area) => ({
+          ...area,
+          sections: area.sections.filter((s) => s.items.length > 0),
+        }))
+        .filter((area) => area.sections.length > 0),
+    [navAreas]
   )
 
-  // Explore — browse, discover, learn (grouped to match desktop)
-  const exploreReadItems = useMemo(
-    () => [
-      ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor }] : []),
-      ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: 'Book Clubs', icon: UsersIcon }] : []),
-      ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
-    ],
-    [t, isFeatureEnabled]
-  )
-  const exploreLearnItems = useMemo(
-    () => [
-      ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles }] : []),
-      ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap }] : []),
-    ],
-    [t, isFeatureEnabled]
-  )
-  const exploreCommunityItems = useMemo(
-    () => [
-      ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale }] : []),
-      ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather }] : []),
-    ],
-    [t, isFeatureEnabled]
-  )
-
-  // Community — life beyond books
+  // Mobile-only community shortcuts — not in desktop nav but kept for discoverability
   const communityItems = useMemo(
     () => [
       { to: '/help-guide', label: 'Life Situations & Community Help', icon: Heart },
       ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/parent-mentors', label: 'Parent Mentors', icon: Heart }] : []),
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, isFeatureEnabled]
-  )
-
-  // Visit — physical library
-  const visitItems = useMemo(
-    () => [
-      ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench }] : []),
-      ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel }] : []),
-    ],
-    [t, isFeatureEnabled]
+    [isFeatureEnabled]
   )
 
   const handleSignIn = () => {
@@ -343,13 +370,54 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   </div>
                 )}
 
-                {/* Library Services */}
-                {servicesItems.length > 0 && (
-                  <div>
-                    <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                      {t('navigation.libraryServices')}
+                {/* Grouped nav areas — mirrors desktop dropdown grouping
+                    (Services / Explore / Visit), with subsection headings
+                    inside each area. */}
+                {filteredNavAreas.map((area) => (
+                  <section
+                    key={area.key}
+                    aria-labelledby={`mobile-nav-area-${area.key}`}
+                    className="space-y-2"
+                  >
+                    <h3
+                      id={`mobile-nav-area-${area.key}`}
+                      className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream px-3 pt-1"
+                    >
+                      {area.heading}
                     </h3>
-                    {servicesItems.map(({ to, label, icon: Icon }) => (
+                    {area.sections.map((section, idx) => (
+                      <div key={section.heading ?? `${area.key}-${idx}`}>
+                        {section.heading && (
+                          <h4 className="text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                            {section.heading}
+                          </h4>
+                        )}
+                        {section.items.map(({ to, label, icon: Icon }) => (
+                          <Link
+                            key={to}
+                            to={to}
+                            className={linkClasses(to)}
+                            aria-current={isActive(to) ? 'page' : undefined}
+                          >
+                            <Icon aria-hidden="true" className="w-5 h-5" />
+                            <span className="text-base">{label}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    ))}
+                  </section>
+                ))}
+
+                {/* Community — mobile-only, not surfaced in desktop nav */}
+                {communityItems.length > 0 && (
+                  <section aria-labelledby="mobile-nav-area-community">
+                    <h3
+                      id="mobile-nav-area-community"
+                      className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream px-3 pt-1 mb-1"
+                    >
+                      {t('navigation.community')}
+                    </h3>
+                    {communityItems.map(({ to, label, icon: Icon }) => (
                       <Link
                         key={to}
                         to={to}
@@ -360,121 +428,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                         <span className="text-base">{label}</span>
                       </Link>
                     ))}
-                  </div>
-                )}
-
-                {/* Help & Support */}
-                <div>
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.helpAndSupport')}
-                  </h3>
-                  {helpSupportItems.map(({ to, label, icon: Icon }) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      className={linkClasses(to)}
-                      aria-current={isActive(to) ? 'page' : undefined}
-                    >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
-                    </Link>
-                  ))}
-                </div>
-
-                {/* Explore — Read & Discover */}
-                <div>
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.exploreReadAndDiscover')}
-                  </h3>
-                  {exploreReadItems.map(({ to, label, icon: Icon }) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      className={linkClasses(to)}
-                      aria-current={isActive(to) ? 'page' : undefined}
-                    >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
-                    </Link>
-                  ))}
-                </div>
-
-                {/* Explore — Learn & Create */}
-                {exploreLearnItems.length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.exploreLearnAndCreate')}
-                  </h3>
-                  {exploreLearnItems.map(({ to, label, icon: Icon }) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      className={linkClasses(to)}
-                      aria-current={isActive(to) ? 'page' : undefined}
-                    >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
-                    </Link>
-                  ))}
-                </div>
-                )}
-
-                {/* Explore — Community */}
-                {exploreCommunityItems.length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.exploreCommunity')}
-                  </h3>
-                  {exploreCommunityItems.map(({ to, label, icon: Icon }) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      className={linkClasses(to)}
-                      aria-current={isActive(to) ? 'page' : undefined}
-                    >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
-                    </Link>
-                  ))}
-                </div>
-                )}
-
-                {/* Community */}
-                <div>
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.community')}
-                  </h3>
-                  {communityItems.map(({ to, label, icon: Icon }) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      className={linkClasses(to)}
-                      aria-current={isActive(to) ? 'page' : undefined}
-                    >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
-                    </Link>
-                  ))}
-                </div>
-
-                {/* Visit */}
-                {visitItems.length > 0 && (
-                  <div>
-                    <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                      {t('navigation.visit')}
-                    </h3>
-                    {visitItems.map(({ to, label, icon: Icon }) => (
-                      <Link
-                        key={to}
-                        to={to}
-                        className={linkClasses(to)}
-                        aria-current={isActive(to) ? 'page' : undefined}
-                      >
-                        <Icon aria-hidden="true" className="w-5 h-5" />
-                        <span className="text-base">{label}</span>
-                      </Link>
-                    ))}
-                  </div>
+                  </section>
                 )}
 
                 {/* Staff - only visible to staff/admin users */}
