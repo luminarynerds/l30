@@ -118,6 +118,13 @@ export const staffNavIndex: StaffNavEntry[] = [
     category: 'catalog',
   },
   {
+    title: 'Export MARC',
+    description: 'Download catalog records as MARC21 or MARCXML',
+    route: '/staff/export-marc',
+    keywords: ['export marc', 'marc export', 'marc', 'marc21', 'marcxml', 'download records', 'bibliographic export'],
+    category: 'catalog',
+  },
+  {
     title: 'Manga Cataloging',
     description: 'Specialized cataloging for manga series',
     route: '/staff/manga-cataloging',
