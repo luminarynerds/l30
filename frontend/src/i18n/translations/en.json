@@ -7061,7 +7061,8 @@
     "tabHolds": "Holds",
     "checkOutItem": "Check out item",
     "checkInItem": "Check in item",
-    "deselectPatron": "Deselect patron"
+    "deselectPatron": "Deselect patron",
+    "registerNewPatron": "Register new patron"
   },
   "staffContentFlags": {
     "provideContextForYourAction": "Provide context for your action...",
@@ -7299,6 +7300,7 @@
     "selectAPatronToView": "Select a patron to view details",
     "sendNotification": "Send Notification",
     "scanCard": "Scan Card",
+    "registerPatron": "Register Patron",
     "staffAccessRequired": "Staff access required",
     "tabs": {
       "profile": "Profile",
