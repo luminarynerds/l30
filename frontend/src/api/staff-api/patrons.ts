@@ -1209,3 +1209,40 @@ export async function updatePatronProfile(
     throw error
   }
 }
+
+// ==================== Staff: Register New Patron ====================
+
+export interface StaffCreatePatronData {
+  first_name: string
+  last_name: string
+  email?: string
+  phone?: string
+  address?: string
+}
+
+export interface StaffCreatePatronResponse {
+  id: number
+  first_name: string
+  last_name: string
+  email: string
+  library_card: string
+  temporary_password: string
+}
+
+export async function staffCreatePatron(
+  token: string,
+  data: StaffCreatePatronData,
+): Promise<StaffCreatePatronResponse> {
+  try {
+    return await fetchApi<StaffCreatePatronResponse>('/staff/patrons', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create patron')
+    }
+    throw error
+  }
+}
