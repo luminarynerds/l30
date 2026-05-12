@@ -13,7 +13,7 @@ from ....core.database import get_db
 from ....models.user import User
 from ....models.staff_time_entry import StaffTimeEntry, TimeEntryType
 from ....models.staff_schedule_fairness import StaffShift
-from ..dependencies import require_staff
+from ..dependencies import require_staff, require_admin
 
 try:
     from zoneinfo import ZoneInfo
@@ -284,3 +284,247 @@ async def get_timesheet_entries(
     except Exception:
         logger.exception("Failed to fetch time entries for user %s", staff_user.id)
         return []
+
+
+# ---------------------------------------------------------------------------
+# Open shifts (missing clock-out detection)
+# ---------------------------------------------------------------------------
+
+class OpenShiftEntry(BaseModel):
+    shift_date: str
+    clock_in: str
+    days_ago: int
+
+
+@router.get("/open-shifts/me", response_model=list[OpenShiftEntry])
+async def get_my_open_shifts(
+    days: int = Query(7, ge=1, le=30),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Days in the last `days` where the current user clocked in but never clocked out."""
+    today = _today()
+    cutoff = today - timedelta(days=days)
+    try:
+        result = await db.execute(
+            select(StaffTimeEntry)
+            .where(and_(
+                StaffTimeEntry.staff_id == staff_user.id,
+                StaffTimeEntry.shift_date >= cutoff,
+                StaffTimeEntry.shift_date < today,
+            ))
+            .order_by(StaffTimeEntry.shift_date, StaffTimeEntry.recorded_at)
+        )
+        entries = result.scalars().all()
+        by_day: dict[date, dict] = {}
+        for e in entries:
+            day = e.shift_date
+            slot = by_day.setdefault(day, {"clock_in": None, "clock_out": False})
+            if e.entry_type == TimeEntryType.CLOCK_IN and slot["clock_in"] is None:
+                slot["clock_in"] = e.recorded_at
+            elif e.entry_type == TimeEntryType.CLOCK_OUT:
+                slot["clock_out"] = True
+        out: list[OpenShiftEntry] = []
+        for day, slot in sorted(by_day.items()):
+            if slot["clock_in"] is not None and not slot["clock_out"]:
+                out.append(OpenShiftEntry(
+                    shift_date=day.isoformat(),
+                    clock_in=slot["clock_in"].isoformat(),
+                    days_ago=(today - day).days,
+                ))
+        return out
+    except Exception:
+        logger.exception("Failed to fetch open shifts for user %s", staff_user.id)
+        return []
+
+
+# ---------------------------------------------------------------------------
+# Manager-only time entry editing
+# ---------------------------------------------------------------------------
+
+class TimeEntryUpdateRequest(BaseModel):
+    recorded_at: str | None = None  # ISO 8601 UTC
+    notes: str | None = None
+
+
+class TimeEntryCreateRequest(BaseModel):
+    staff_id: int
+    entry_type: str  # clock_in | clock_out | break_start | break_end
+    recorded_at: str  # ISO 8601 UTC
+    shift_date: str  # YYYY-MM-DD; library-local date for the shift
+    notes: str | None = None
+
+
+def _parse_iso_utc(s: str) -> datetime:
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    dt = datetime.fromisoformat(s)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+@router.get("/staff/{staff_id}/entries", response_model=list[TimeEntryResponse])
+async def admin_list_entries(
+    staff_id: int,
+    target_date: date | None = Query(None, alias="date"),
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Manager view of a staff member's time entries for a given day (default today)."""
+    target = target_date or _today()
+    try:
+        result = await db.execute(
+            select(StaffTimeEntry)
+            .where(and_(
+                StaffTimeEntry.staff_id == staff_id,
+                StaffTimeEntry.shift_date == target,
+            ))
+            .order_by(StaffTimeEntry.recorded_at)
+        )
+        entries = result.scalars().all()
+        return [
+            TimeEntryResponse(
+                id=e.id,
+                entry_type=e.entry_type.value if isinstance(e.entry_type, TimeEntryType) else e.entry_type,
+                recorded_at=e.recorded_at.isoformat(),
+                duration_minutes=e.duration_minutes,
+                notes=e.notes,
+            )
+            for e in entries
+        ]
+    except Exception:
+        logger.exception("admin_list_entries failed for staff %s on %s", staff_id, target)
+        return []
+
+
+@router.post("/entries", response_model=TimeEntryResponse, status_code=201)
+async def admin_create_entry(
+    payload: TimeEntryCreateRequest,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Manager-only: insert a missing time entry (e.g. a backdated clock-out)."""
+    try:
+        etype = TimeEntryType(payload.entry_type)
+    except ValueError:
+        raise HTTPException(status_code=422, detail=f"Invalid entry_type: {payload.entry_type}")
+
+    try:
+        recorded = _parse_iso_utc(payload.recorded_at)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601")
+
+    try:
+        shift_d = date.fromisoformat(payload.shift_date)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="shift_date must be YYYY-MM-DD")
+
+    note = (payload.notes or "").strip()
+    audit = f"manual entry by {admin_user.first_name} (admin id={admin_user.id})"
+    full_note = f"{note} -- {audit}" if note else audit
+
+    entry = StaffTimeEntry(
+        staff_id=payload.staff_id,
+        entry_type=etype,
+        recorded_at=recorded,
+        shift_date=shift_d,
+        notes=full_note[:255],
+    )
+    db.add(entry)
+    await db.flush()
+
+    # If this is a CLOCK_OUT, re-sync the shift actuals so payroll/reports update.
+    if etype == TimeEntryType.CLOCK_OUT:
+        try:
+            from ....services.time_entry_service import sync_shift_actuals
+            await sync_shift_actuals(db, payload.staff_id, shift_d)
+        except Exception:
+            logger.warning("sync_shift_actuals failed after manual entry %s", entry.id, exc_info=True)
+
+    return TimeEntryResponse(
+        id=entry.id,
+        entry_type=entry.entry_type.value if isinstance(entry.entry_type, TimeEntryType) else entry.entry_type,
+        recorded_at=entry.recorded_at.isoformat(),
+        duration_minutes=entry.duration_minutes,
+        notes=entry.notes,
+    )
+
+
+@router.patch("/entries/{entry_id}", response_model=TimeEntryResponse)
+async def admin_update_entry(
+    entry_id: int,
+    payload: TimeEntryUpdateRequest,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Manager-only: adjust recorded_at and/or notes on an existing entry."""
+    result = await db.execute(
+        select(StaffTimeEntry).where(StaffTimeEntry.id == entry_id)
+    )
+    entry = result.scalar_one_or_none()
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Time entry not found")
+
+    if payload.recorded_at is not None:
+        try:
+            entry.recorded_at = _parse_iso_utc(payload.recorded_at)
+        except ValueError:
+            raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601")
+
+    audit = f"edited by {admin_user.first_name} (admin id={admin_user.id})"
+    if payload.notes is not None:
+        existing = (entry.notes or "").strip()
+        merged = (payload.notes.strip() + " -- " + audit) if payload.notes.strip() else audit
+        entry.notes = (merged if not existing else f"{existing}; {merged}")[:255]
+    else:
+        existing = (entry.notes or "").strip()
+        entry.notes = (f"{existing}; {audit}" if existing else audit)[:255]
+
+    await db.flush()
+
+    if entry.entry_type == TimeEntryType.CLOCK_OUT:
+        try:
+            from ....services.time_entry_service import sync_shift_actuals
+            await sync_shift_actuals(db, entry.staff_id, entry.shift_date)
+        except Exception:
+            logger.warning("sync_shift_actuals failed after edit of entry %s", entry.id, exc_info=True)
+
+    return TimeEntryResponse(
+        id=entry.id,
+        entry_type=entry.entry_type.value if isinstance(entry.entry_type, TimeEntryType) else entry.entry_type,
+        recorded_at=entry.recorded_at.isoformat(),
+        duration_minutes=entry.duration_minutes,
+        notes=entry.notes,
+    )
+
+
+@router.delete("/entries/{entry_id}", status_code=204)
+async def admin_delete_entry(
+    entry_id: int,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Manager-only: delete a stray time entry (e.g. an accidental clock-in)."""
+    result = await db.execute(
+        select(StaffTimeEntry).where(StaffTimeEntry.id == entry_id)
+    )
+    entry = result.scalar_one_or_none()
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Time entry not found")
+
+    staff_id = entry.staff_id
+    shift_d = entry.shift_date
+    was_clock_out = entry.entry_type == TimeEntryType.CLOCK_OUT
+
+    await db.delete(entry)
+    await db.flush()
+
+    if was_clock_out:
+        try:
+            from ....services.time_entry_service import sync_shift_actuals
+            await sync_shift_actuals(db, staff_id, shift_d)
+        except Exception:
+            logger.warning("sync_shift_actuals failed after delete on shift %s/%s", staff_id, shift_d, exc_info=True)
+
+    return None
