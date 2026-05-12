@@ -10,11 +10,12 @@ import { AdminShell } from '../components/shells/AdminShell'
 import { useBulkSelection, type BulkAction, SendNotificationModal } from "../components/staff"
 import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../components/staff/patrons"
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
+import AddPatronModal from "../components/staff/AddPatronModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
 import { getPatronStatistics, renewCheckout, returnItem, cancelHold } from "../api/api"
 import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds } from "../api/staff-api"
-import { Barcode, Bell, RefreshCw, Loader2, CreditCard, Calendar, Clock, Copy, Shield } from "lucide-react"
+import { Barcode, Bell, RefreshCw, Loader2, CreditCard, Calendar, Clock, Copy, Shield, UserPlus } from "lucide-react"
 import toast from "react-hot-toast"
 import { filterPatronsByAlertStatus } from "./staff/patrons/utils/patronFilters"
 
@@ -53,6 +54,9 @@ export default function StaffPatronsPage(): React.ReactElement {
 
   // Card scan modal state
   const [isCardScanOpen, setIsCardScanOpen] = useState(false)
+
+  // Add patron modal state
+  const [isAddPatronOpen, setIsAddPatronOpen] = useState(false)
 
   // Send notification modal state
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false)
@@ -312,6 +316,13 @@ export default function StaffPatronsPage(): React.ReactElement {
                   {t('staffPatrons.sendNotification')}
                 </button>
               )}
+              <button
+                onClick={() => setIsAddPatronOpen(true)}
+                className="flex items-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-800 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium transition-colors"
+              >
+                <UserPlus className="w-5 h-5" />
+                {t('staffPatrons.registerPatron')}
+              </button>
               <button
                 onClick={() => setIsCardScanOpen(true)}
                 className="flex items-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors"
@@ -617,6 +628,15 @@ export default function StaffPatronsPage(): React.ReactElement {
       <CardScanModal
         isOpen={isCardScanOpen}
         onClose={() => setIsCardScanOpen(false)}
+      />
+
+      <AddPatronModal
+        isOpen={isAddPatronOpen}
+        onClose={() => setIsAddPatronOpen(false)}
+        onSuccess={() => {
+          setIsAddPatronOpen(false)
+          performSearch({ page: 1 })
+        }}
       />
 
       <PatronMergeDialogs

@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from "react"
-import { Search, User, Loader2, Clock } from "lucide-react"
+import { Search, User, Loader2, Clock, UserPlus } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import AddPatronModal from "@/components/staff/AddPatronModal"
 import type { Patron } from "../types"
 
 function StatusBadge({ patron }: { patron: Patron }): React.ReactElement | null {
@@ -48,10 +49,12 @@ export function PatronSearchSection({
   const { t } = useTranslation()
   const [isFocused, setIsFocused] = useState(false)
   const [showAll, setShowAll] = useState(false)
+  const [isAddPatronOpen, setIsAddPatronOpen] = useState(false)
 
   const showRecent = isFocused && !patronQuery.trim() && recentPatrons.length > 0 && searchResults.length === 0
   const visibleResults = showAll ? searchResults : searchResults.slice(0, INITIAL_RESULTS_LIMIT)
   const hasMore = searchResults.length > INITIAL_RESULTS_LIMIT && !showAll
+  const showEmptyState = !!patronQuery.trim() && !isSearching && searchResults.length === 0
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
@@ -95,6 +98,26 @@ export function PatronSearchSection({
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-1">{t('staffCirculation.useArrowsToNavigateEnter')}</p>
         </div>
       )}
+      {showEmptyState && (
+        <div className="mt-4 flex flex-col items-center gap-2 py-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffCirculation.noPatronsFound')}</p>
+          <button
+            type="button"
+            onClick={() => setIsAddPatronOpen(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium text-sm transition-colors"
+          >
+            <UserPlus aria-hidden="true" className="w-4 h-4" />
+            {t('staffCirculation.registerNewPatron')}
+          </button>
+        </div>
+      )}
+      <AddPatronModal
+        isOpen={isAddPatronOpen}
+        onClose={() => setIsAddPatronOpen(false)}
+        onSuccess={() => {
+          setIsAddPatronOpen(false)
+        }}
+      />
     </div>
   )
 }
