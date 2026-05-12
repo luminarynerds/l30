@@ -394,6 +394,15 @@ class DeliveryRouteStatusUpdate(BaseModel):
     actual_end_time: Optional[datetime] = None
 
 
+class DeliveryRouteReorderRequest(BaseModel):
+    """Schema for manual reorder of a route's stops.
+
+    Provides a complete permutation of delivery IDs assigned to the route.
+    The endpoint validates that the set matches the route's actual stops.
+    """
+    optimized_order: list[int] = Field(..., min_length=1)
+
+
 class DeliveryRouteOptimizeRequest(BaseModel):
     """Schema for route optimization request."""
     delivery_ids: list[int]
