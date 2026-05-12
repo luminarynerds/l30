@@ -408,14 +408,19 @@ export default function IndieCatalogPage(): React.ReactElement {
     retry: false,
   })
 
+  const hiddenWarningsKey = [...(contentPrefs?.hidden_warnings || [])].sort().join('|')
+
   const { data, isLoading, error } = useQuery({
-    queryKey: ['indie-catalog', submittedQuery, selectedGenre, selectedRating, selectedSort, page],
+    queryKey: ['indie-catalog', submittedQuery, selectedGenre, selectedRating, selectedSort, page, hiddenWarningsKey],
     queryFn: () => {
       const params: Parameters<typeof browseIndieCatalog>[0] = { page, per_page: 20 }
       if (submittedQuery) params.q = submittedQuery
       if (selectedGenre) params.genre = selectedGenre
       if (selectedRating) params.content_rating = selectedRating
       if (selectedSort) params.sort = selectedSort
+      if (contentPrefs?.hidden_warnings && contentPrefs.hidden_warnings.length > 0) {
+        params.exclude_warnings = contentPrefs.hidden_warnings
+      }
       return browseIndieCatalog(params)
     },
     staleTime: 2 * 60 * 1000,

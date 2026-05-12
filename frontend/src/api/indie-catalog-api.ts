@@ -277,6 +277,7 @@ export async function browseIndieCatalog(params: {
   sort?: string
   page?: number
   per_page?: number
+  exclude_warnings?: string[]
 }): Promise<{ items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number }> {
   const searchParams = new URLSearchParams()
   if (params.q) searchParams.append('q', params.q)
@@ -285,6 +286,11 @@ export async function browseIndieCatalog(params: {
   if (params.sort) searchParams.append('sort', params.sort)
   if (params.page) searchParams.append('page', params.page.toString())
   if (params.per_page) searchParams.append('per_page', params.per_page.toString())
+  if (params.exclude_warnings && params.exclude_warnings.length > 0) {
+    for (const w of params.exclude_warnings) {
+      if (w) searchParams.append('exclude_warnings', w)
+    }
+  }
   searchParams.append('source_type', 'indie')
   const qs = searchParams.toString()
   return fetchApi(`/ebooks${qs ? `?${qs}` : ''}`)
