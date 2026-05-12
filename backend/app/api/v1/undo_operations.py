@@ -41,7 +41,7 @@ from ...services.regret_recovery_service import (
 logger = logging.getLogger(__name__)
 
 router = APIRouter(
-    prefix="/api/v1/undo",
+    prefix="/undo",
     tags=["undo-operations"],
 )
 

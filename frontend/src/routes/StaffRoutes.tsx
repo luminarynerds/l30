@@ -159,6 +159,7 @@ const ReadingAmbassadorPage = lazy(() => import('../pages/ReadingAmbassadorPage'
 const ReadingBundleDistributionPage = lazy(() => import('../pages/ReadingBundleDistributionPage'))
 const AnalyticsDashboardPage = lazy(() => import('../pages/AnalyticsDashboardPage'))
 const AdminSharingAnalyticsPage = lazy(() => import('../pages/AdminSharingAnalyticsPage'))
+const WebsiteAnalyticsPage = lazy(() => import('../pages/WebsiteAnalyticsPage'))
 const AdminLegalPage = lazy(() => import('../pages/AdminLegalPage'))
 const AdminMetaTagsPage = lazy(() => import('../pages/AdminMetaTagsPage'))
 const AdminSocialSharingPage = lazy(() => import('../pages/AdminSocialSharingPage'))
@@ -387,6 +388,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/reading-bundles" element={<AdminAuth><ReadingBundleDistributionPage /></AdminAuth>} />
       <Route path="admin/analytics" element={<Auth><AnalyticsDashboardPage /></Auth>} />
       <Route path="admin/analytics/sharing" element={<Auth><AdminSharingAnalyticsPage /></Auth>} />
+      <Route path="admin/website-analytics" element={<AdminAuth><WebsiteAnalyticsPage /></AdminAuth>} />
       <Route path="admin/analytics/journeys" element={<RequireFeature feature="outreach_enabled"><Auth><JourneyAnalyticsDashboard /></Auth></RequireFeature>} />
       <Route path="admin/analytics/predictive" element={<Auth><PredictiveAnalyticsPage /></Auth>} />
       <Route path="admin/legal" element={<RequireFeature feature="legal_services_enabled"><Auth><AdminLegalPage /></Auth></RequireFeature>} />
