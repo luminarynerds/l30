@@ -142,3 +142,74 @@ async def get_kids_dashboard(
         upcoming_programs=upcoming_programs,
         school_visits=[],
     )
+
+
+class WalkinResponse(BaseModel):
+    registration_count: int
+
+
+@router.post("/programs/{program_id}/walkin", response_model=WalkinResponse)
+async def record_program_walkin(
+    program_id: int,
+    db: AsyncSession = Depends(get_db),
+    staff_user: User = Depends(require_staff),
+) -> WalkinResponse:
+    """Record a walk-in attendee for a kids program.
+
+    Inserts a new program_registrations row (status='registered',
+    attended=true, participant_name='Walk-in', checked_in_by=staff)
+    and returns the updated active registration count. The count matches
+    the GET /dashboard computation (rows with status IN registered, waitlisted).
+
+    Race-condition note: two simultaneous walk-ins can both insert before
+    either reads the new count. Each insert is atomic, so totals remain
+    correct; the response value may briefly lag by one between concurrent
+    clients but converges on the next read.
+    """
+    from fastapi import HTTPException
+    from datetime import datetime, timezone
+
+    program_row = await db.execute(
+        text("SELECT id, status FROM programs WHERE id = :pid"),
+        {"pid": program_id},
+    )
+    program = program_row.fetchone()
+    if not program:
+        raise HTTPException(status_code=404, detail="Program not found")
+    if program[1] in ("cancelled", "completed"):
+        raise HTTPException(status_code=409, detail=f"Cannot record walk-in for {program[1]} program")
+
+    try:
+        now = datetime.now(timezone.utc)
+        await db.execute(
+            text("""
+                INSERT INTO program_registrations
+                    (program_id, patron_id, participant_name, status,
+                     registered_at, attended, attended_at, checked_in_by_id,
+                     created_at, updated_at)
+                VALUES
+                    (:program_id, NULL, 'Walk-in', 'registered',
+                     :now, true, :now, :staff_id,
+                     :now, :now)
+            """),
+            {"program_id": program_id, "now": now, "staff_id": staff_user.id},
+        )
+        await db.execute(
+            text("UPDATE programs SET actual_attendance = COALESCE(actual_attendance, 0) + 1 WHERE id = :pid"),
+            {"pid": program_id},
+        )
+        count_result = await db.execute(
+            text("""
+                SELECT COUNT(*) FROM program_registrations
+                WHERE program_id = :pid
+                  AND status IN ('registered', 'waitlisted')
+            """),
+            {"pid": program_id},
+        )
+        new_count = count_result.scalar() or 0
+        await db.commit()
+        return WalkinResponse(registration_count=new_count)
+    except SQLAlchemyError:
+        await db.rollback()
+        logger.exception("Failed to record walk-in for program %s", program_id)
+        raise HTTPException(status_code=500, detail="Failed to record walk-in")
