@@ -182,6 +182,8 @@ interface SystemStats {
   cardholders_sessions: number
   cancelled_reservations: number
   no_show_count: number
+  auto_no_shows?: number
+  auto_logouts?: number
   average_session_minutes: number
 }
 
@@ -805,6 +807,8 @@ export default function StaffComputersPage() {
                       { label: 'Total Time Used', value: formatMinutes(stats.total_minutes_used), color: 'text-lsc-dark dark:text-lsc-cream' },
                       { label: 'Cardholder Sessions', value: stats.cardholders_sessions, color: 'text-lsc-dark dark:text-lsc-cream' },
                       { label: 'Guest Sessions', value: stats.guest_sessions, color: 'text-category-700 dark:text-category-400' },
+                      { label: 'Auto No-Shows', value: stats.auto_no_shows ?? 0, color: 'text-status-warning-700 dark:text-status-warning-400' },
+                      { label: 'Auto Logouts', value: stats.auto_logouts ?? 0, color: 'text-status-warning-700 dark:text-status-warning-400' },
                     ].map(stat => (
                       <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{stat.label}</p>

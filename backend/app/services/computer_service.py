@@ -666,3 +666,155 @@ async def log_system_event(
     await db.flush()
 
     return log_entry
+
+
+# ---------------------------------------------------------------------------
+# Auto-processing jobs (#8 — auto no-show + auto-logout)
+# ---------------------------------------------------------------------------
+
+
+async def process_computer_no_shows(db: AsyncSession) -> int:
+    """Mark confirmed reservations as no_show after the grace window.
+
+    A reservation is a no-show when:
+      * status == confirmed
+      * reserved_start_time is more than `grace_minutes` ago
+      * checked_in_at is NULL
+
+    Returns the number of reservations processed. Idempotent: re-running
+    on the same window is a no-op because rows transition out of the
+    `confirmed` status.
+    """
+    if not settings.computers_auto_no_show_enabled:
+        return 0
+
+    grace_minutes = max(0, settings.computers_auto_no_show_grace_minutes)
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(minutes=grace_minutes)
+
+    q = (
+        select(ComputerReservation)
+        .where(ComputerReservation.status == ComputerReservationStatus.confirmed)
+        .where(ComputerReservation.reserved_start_time < cutoff)
+        .where(ComputerReservation.checked_in_at.is_(None))
+    )
+    result = await db.execute(q)
+    expired = list(result.scalars())
+    if not expired:
+        return 0
+
+    affected_computers: set[int] = set()
+    for reservation in expired:
+        reservation.status = ComputerReservationStatus.no_show
+        reservation.cancellation_reason = "auto_no_show"
+        reservation.cancelled_at = now
+        affected_computers.add(reservation.computer_id)
+        await log_system_event(
+            db,
+            event_type="auto_no_show",
+            description=(
+                f"Reservation {reservation.id} marked no_show after "
+                f"{grace_minutes}m grace"
+            ),
+            computer_id=reservation.computer_id,
+            reservation_id=reservation.id,
+            user_id=reservation.patron_id,
+        )
+
+    # Free affected computers that were holding `reserved` status.
+    if affected_computers:
+        comp_q = select(Computer).where(Computer.id.in_(affected_computers))
+        comp_result = await db.execute(comp_q)
+        for computer in comp_result.scalars():
+            if computer.status == ComputerStatus.reserved:
+                computer.status = ComputerStatus.available
+
+    logger.info(
+        "computer_auto_no_show processed=%d grace_minutes=%d",
+        len(expired), grace_minutes,
+    )
+
+    # Best-effort live-update fan-out; loop locally to avoid one big
+    # event swallowing N updates.
+    try:
+        from . import floor_view_bus
+        for reservation in expired:
+            await floor_view_bus.publish(
+                "session_ended",
+                computer_id=reservation.computer_id,
+                reservation_id=reservation.id,
+                by_staff=False,
+                auto=True,
+                reason="no_show",
+            )
+    except Exception:  # noqa: BLE001
+        pass
+
+    return len(expired)
+
+
+async def process_computer_auto_logouts(db: AsyncSession) -> int:
+    """End active sessions that have passed their auto_logout deadline.
+
+    A session is auto-logged-out when:
+      * is_active is True
+      * auto_logout_executed is False
+      * (auto_logout_at OR scheduled_end) is before now
+
+    Reuses `end_session()` for the state transition so audit logging and
+    workstation reset hooks fire consistently. Returns the number of
+    sessions ended.
+    """
+    if not settings.computers_auto_logout_enabled:
+        return 0
+
+    now = datetime.now(timezone.utc)
+    q = (
+        select(ComputerSession)
+        .where(ComputerSession.is_active == True)  # noqa: E712
+        .where(ComputerSession.auto_logout_executed == False)  # noqa: E712
+        .where(
+            or_(
+                ComputerSession.auto_logout_at < now,
+                and_(
+                    ComputerSession.auto_logout_at.is_(None),
+                    ComputerSession.scheduled_end < now,
+                ),
+            )
+        )
+    )
+    result = await db.execute(q)
+    sessions_to_end = list(result.scalars())
+    if not sessions_to_end:
+        return 0
+
+    processed = 0
+    for session in sessions_to_end:
+        session.auto_logout_executed = True
+        ended = await end_session(db, session.id, logoff_reason="auto_logout")
+        if ended is not None:
+            processed += 1
+            await log_system_event(
+                db,
+                event_type="auto_logout",
+                description=f"Session {session.id} auto-logged-out at deadline",
+                computer_id=session.computer_id,
+                session_id=session.id,
+                reservation_id=session.reservation_id,
+                user_id=session.patron_id,
+            )
+            try:
+                from . import floor_view_bus
+                await floor_view_bus.publish(
+                    "session_ended",
+                    computer_id=session.computer_id,
+                    reservation_id=session.reservation_id,
+                    by_staff=False,
+                    auto=True,
+                    reason="auto_logout",
+                )
+            except Exception:  # noqa: BLE001
+                pass
+
+    logger.info("computer_auto_logout processed=%d", processed)
+    return processed
