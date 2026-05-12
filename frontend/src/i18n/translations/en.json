@@ -2522,7 +2522,20 @@
     "myEbookCheckouts": "My eBook Checkouts",
     "myPrintJobs": "My Print Jobs",
     "myReports": "My Reports",
-    "myLibrary": "My Library"
+    "myLibrary": "My Library",
+    "forTeachers": "For Teachers",
+    "teacherReadingDashboard": "Reading Dashboard",
+    "teacherReadingDashboardDesc": "Track your students' reading progress and goals",
+    "teacherReadingLists": "Reading Lists",
+    "teacherReadingListsDesc": "Curate and share reading lists with your class",
+    "professionalDevelopment": "Professional Development",
+    "professionalDevelopmentDesc": "Courses and workshops for educators",
+    "librarianConsultations": "Librarian Consultations",
+    "librarianConsultationsDesc": "Book a one-on-one consultation with a librarian",
+    "familyReadingChallenges": "Family Reading Challenges",
+    "familyReadingChallengesDesc": "Reading challenges to share with students' families",
+    "libraryVisitScheduling": "Library Visits",
+    "libraryVisitSchedulingDesc": "Schedule a class visit to the library"
   },
   "notFound": {
     "backToHome": "Back to Home",

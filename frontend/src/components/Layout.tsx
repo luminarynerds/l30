@@ -5,7 +5,7 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon, FileText, Bot, Printer } from 'lucide-react'
+import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon, FileText, Bot, Printer, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -197,6 +197,27 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     [visitSections]
   )
 
+  // 4. "For Teachers" dropdown - patron-side teacher portal (gated by feature flag + auth)
+  // All /teacher/* routes use withFeature('learning_platform_enabled', withAuth(...))
+  // so the dropdown only renders when both gates pass.
+  const teacherSections = useMemo(
+    () => [
+      {
+        heading: t('navigation.forTeachers'),
+        items: [
+          { to: '/teacher/reading-dashboard', label: t('navigation.teacherReadingDashboard'), icon: BookOpenCheck, description: t('navigation.teacherReadingDashboardDesc') },
+          { to: '/teacher/reading-lists', label: t('navigation.teacherReadingLists'), icon: ListChecks, description: t('navigation.teacherReadingListsDesc') },
+          { to: '/teacher/professional-development', label: t('navigation.professionalDevelopment'), icon: Award, description: t('navigation.professionalDevelopmentDesc') },
+          { to: '/teacher/library-consultations', label: t('navigation.librarianConsultations'), icon: MessageCircleQuestion, description: t('navigation.librarianConsultationsDesc') },
+          { to: '/teacher/family-challenges', label: t('navigation.familyReadingChallenges'), icon: Users, description: t('navigation.familyReadingChallengesDesc') },
+          { to: '/teacher/library-visits', label: t('navigation.libraryVisitScheduling'), icon: Calendar, description: t('navigation.libraryVisitSchedulingDesc') },
+        ],
+      },
+    ],
+    [t]
+  )
+  const showTeacherNav = isAuthenticated && isFeatureEnabled('learning_platform_enabled')
+
   // Mobile bottom nav - Catalog prominent, Account always visible
   const bottomNavItems = useMemo(
     () => [
@@ -364,6 +385,17 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                       label={t('navigation.explore')}
                       icon={BookMarked}
                       sections={filteredExploreSections}
+                      isActive={isActive}
+                      align="center"
+                    />
+                    )}
+
+                    {/* For Teachers - patron-side teacher portal, auth + feature gated */}
+                    {showTeacherNav && (
+                    <NavDropdown
+                      label={t('navigation.forTeachers')}
+                      icon={GraduationCap}
+                      sections={teacherSections}
                       isActive={isActive}
                       align="center"
                     />

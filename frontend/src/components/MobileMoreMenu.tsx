@@ -38,6 +38,12 @@ import {
   Compass,
   Bot,
   Printer,
+  BookOpenCheck,
+  ListChecks,
+  Award,
+  MessageCircleQuestion,
+  Users,
+  Calendar,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -434,6 +440,42 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     <Link to="/my-reports" className={linkClasses('/my-reports')} aria-current={isActive('/my-reports') ? 'page' : undefined}>
                       <FileText aria-hidden="true" className="w-5 h-5" />
                       <span className="text-base">{t('navigation.myReports')}</span>
+                    </Link>
+                  </section>
+                )}
+
+                {/* For Teachers — patron-side teacher portal, auth + feature gated */}
+                {isAuthenticated && isFeatureEnabled('learning_platform_enabled') && (
+                  <section aria-labelledby="mobile-nav-area-for-teachers" className="space-y-1">
+                    <h3
+                      id="mobile-nav-area-for-teachers"
+                      className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream px-3 pt-1"
+                    >
+                      {t('navigation.forTeachers')}
+                    </h3>
+                    <Link to="/teacher/reading-dashboard" className={linkClasses('/teacher/reading-dashboard')} aria-current={isActive('/teacher/reading-dashboard') ? 'page' : undefined}>
+                      <BookOpenCheck aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.teacherReadingDashboard')}</span>
+                    </Link>
+                    <Link to="/teacher/reading-lists" className={linkClasses('/teacher/reading-lists')} aria-current={isActive('/teacher/reading-lists') ? 'page' : undefined}>
+                      <ListChecks aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.teacherReadingLists')}</span>
+                    </Link>
+                    <Link to="/teacher/professional-development" className={linkClasses('/teacher/professional-development')} aria-current={isActive('/teacher/professional-development') ? 'page' : undefined}>
+                      <Award aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.professionalDevelopment')}</span>
+                    </Link>
+                    <Link to="/teacher/library-consultations" className={linkClasses('/teacher/library-consultations')} aria-current={isActive('/teacher/library-consultations') ? 'page' : undefined}>
+                      <MessageCircleQuestion aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.librarianConsultations')}</span>
+                    </Link>
+                    <Link to="/teacher/family-challenges" className={linkClasses('/teacher/family-challenges')} aria-current={isActive('/teacher/family-challenges') ? 'page' : undefined}>
+                      <Users aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.familyReadingChallenges')}</span>
+                    </Link>
+                    <Link to="/teacher/library-visits" className={linkClasses('/teacher/library-visits')} aria-current={isActive('/teacher/library-visits') ? 'page' : undefined}>
+                      <Calendar aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.libraryVisitScheduling')}</span>
                     </Link>
                   </section>
                 )}
