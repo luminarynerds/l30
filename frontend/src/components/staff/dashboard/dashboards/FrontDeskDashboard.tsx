@@ -11,7 +11,7 @@ import FrontDeskToday from "../panels/FrontDeskToday"
 import FrontDeskHandoff from "../panels/FrontDeskHandoff"
 import FrontDeskOfflineChip from "../panels/FrontDeskOfflineChip"
 import MyHoursPanel from "../panels/MyHoursPanel"
-import StaffMessages from "../panels/StaffMessages"
+import ClockInOutButton from "../panels/ClockInOutButton"
 
 export default function FrontDeskDashboard() {
   return (
@@ -30,16 +30,16 @@ export default function FrontDeskDashboard() {
         </div>
       </div>
       <div className="col-span-full motion-safe:animate-dashboard-enter-1">
+        <FrontDeskQuickActions />
+      </div>
+      <div className="col-span-full motion-safe:animate-dashboard-enter-2">
         <FrontDeskPatronPin />
       </div>
       <div className="col-span-full motion-safe:animate-dashboard-enter-2">
-        <StaffMessages />
+        <ClockInOutButton />
       </div>
-      <div className="col-span-1 md:col-span-2 lg:col-span-2 motion-safe:animate-dashboard-enter-2">
+      <div className="col-span-full motion-safe:animate-dashboard-enter-2">
         <FrontDeskStatePanel />
-      </div>
-      <div className="col-span-1 motion-safe:animate-dashboard-enter-2">
-        <FrontDeskQuickActions />
       </div>
       <div className="col-span-1 md:col-span-2 lg:col-span-2 motion-safe:animate-dashboard-enter-3">
         <FrontDeskToday />
