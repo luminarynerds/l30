@@ -276,8 +276,71 @@ class ReadingLogEntry(Base):
     rating = Column(Integer, nullable=True)  # 1-5 star rating
     book_cover_url = Column(String(500), nullable=True)
 
+    # Origin tracking. Most entries are direct patron self-logs (source=NULL).
+    # Entries auto-created by event attendance carry source='event_attendance'
+    # and source_event_id; the unique constraint below makes the auto-credit
+    # path idempotent so re-check-in doesn't double-credit.
+    source = Column(String(50), nullable=True, index=True)
+    source_event_id = Column(
+        Integer,
+        ForeignKey("events.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
     # Relationships
     registration = relationship("ReadingRegistration", back_populates="log_entries")
+
+    __table_args__ = (
+        # Idempotency for event-attendance credit. PostgreSQL treats NULL
+        # source_event_id as distinct, so the constraint only constrains
+        # rows that actually have an event source.
+        UniqueConstraint(
+            "registration_id",
+            "source_event_id",
+            name="uq_reading_log_entry_registration_source_event",
+        ),
+    )
+
+
+class EventReadingProgramCredit(Base, TimestampMixin):
+    """Maps an event to one or more reading programs that grant credit for it.
+
+    Library staff designate which events grant reading-program credit and how
+    much. On AttendanceCheckIn, the attendance service grants the configured
+    credit to the patron's active registration in each linked program.
+
+    Example: ``Storytime #42`` grants 30 minutes toward ``Summer Reading 2026``.
+    """
+
+    __tablename__ = "event_reading_program_credits"
+
+    id = Column(Integer, primary_key=True, index=True)
+    event_id = Column(
+        Integer,
+        ForeignKey("events.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    program_id = Column(
+        Integer,
+        ForeignKey("reading_programs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    minutes_credit = Column(Integer, nullable=False, default=0, server_default="0")
+    books_credit = Column(Integer, nullable=False, default=0, server_default="0")
+    pages_credit = Column(Integer, nullable=False, default=0, server_default="0")
+
+    event = relationship("Event")
+    program = relationship("ReadingProgram")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "event_id", "program_id", name="uq_event_program_credit_pair"
+        ),
+    )
 
 
 class ReadingAchievement(Base):
