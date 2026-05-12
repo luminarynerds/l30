@@ -2431,7 +2431,15 @@
     "visit": "Visit",
     "exploreReadAndDiscover": "阅读与发现",
     "exploreLearnAndCreate": "学习与创造",
-    "exploreCommunity": "社区"
+    "exploreCommunity": "社区",
+    "aiAgents": "AI 助理",
+    "aiAgentsDesc": "用于研究和图书馆任务的 AI 助手",
+    "suggestPurchase": "推荐采购",
+    "suggestPurchaseDesc": "推荐图书馆采购的材料",
+    "myEbookCheckouts": "我的电子书借阅",
+    "myPrintJobs": "我的打印作业",
+    "myReports": "我的报告",
+    "myLibrary": "我的图书馆"
   },
   "notFound": {
     "backToHome": "Back to Home",

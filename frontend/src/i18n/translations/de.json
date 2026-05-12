@@ -2431,7 +2431,15 @@
     "visit": "Visit",
     "exploreReadAndDiscover": "Lesen & Entdecken",
     "exploreLearnAndCreate": "Lernen & Gestalten",
-    "exploreCommunity": "Gemeinschaft"
+    "exploreCommunity": "Gemeinschaft",
+    "aiAgents": "KI-Agenten",
+    "aiAgentsDesc": "KI-Assistenten für Recherche und Bibliotheksaufgaben",
+    "suggestPurchase": "Anschaffung vorschlagen",
+    "suggestPurchaseDesc": "Materialien zur Anschaffung empfehlen",
+    "myEbookCheckouts": "Meine eBook-Ausleihen",
+    "myPrintJobs": "Meine Druckaufträge",
+    "myReports": "Meine Berichte",
+    "myLibrary": "Meine Bibliothek"
   },
   "notFound": {
     "backToHome": "Back to Home",

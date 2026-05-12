@@ -5,7 +5,7 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon, FileText } from 'lucide-react'
+import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon, FileText, Bot, Printer } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -127,6 +127,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') }] : []),
           ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
           ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') }] : []),
+          { to: '/suggest-purchase', label: t('navigation.suggestPurchase'), icon: ShoppingCart, description: t('navigation.suggestPurchaseDesc') },
         ],
       },
       {
@@ -163,6 +164,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
         heading: t('navigation.exploreLearnAndCreate'),
         items: [
           ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') }] : []),
+          ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai/agents', label: t('navigation.aiAgents'), icon: Bot, description: t('navigation.aiAgentsDesc') }] : []),
           ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale, description: t('navigation.intellectualFreedomDesc') }] : []),
           ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
           ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
@@ -484,6 +486,41 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                               <span className="flex items-center gap-3">
                                 <BookOpen aria-hidden="true" className="w-4 h-4" />
                                 {t('navigation.myShelf')}
+                              </span>
+                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                            </Link>
+
+                            <Link
+                              to="/ebooks/my"
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
+                            >
+                              <span className="flex items-center gap-3">
+                                <Monitor aria-hidden="true" className="w-4 h-4" />
+                                {t('navigation.myEbookCheckouts')}
+                              </span>
+                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                            </Link>
+
+                            {isFeatureEnabled('printing_enabled') && (
+                              <Link
+                                to="/my-prints"
+                                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
+                              >
+                                <span className="flex items-center gap-3">
+                                  <Printer aria-hidden="true" className="w-4 h-4" />
+                                  {t('navigation.myPrintJobs')}
+                                </span>
+                                <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                              </Link>
+                            )}
+
+                            <Link
+                              to="/my-reports"
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
+                            >
+                              <span className="flex items-center gap-3">
+                                <FileText aria-hidden="true" className="w-4 h-4" />
+                                {t('navigation.myReports')}
                               </span>
                               <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                             </Link>
