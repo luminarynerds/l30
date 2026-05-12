@@ -11,7 +11,8 @@ import {
   Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
   MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen, Mail, Gift, MessageSquare,
   Receipt, Calculator, Banknote, UserCheck, Rocket, ShieldCheck, Database,
-  Archive, Monitor, Network, Tag, MessageSquareText, Upload, Files, LineChart} from 'lucide-react'
+  Archive, Monitor, Network, Tag, MessageSquareText, Upload, Files, LineChart,
+  FileDown, Wand2, BookKey, PackageSearch, TestTube, Flag, Truck, BellOff, Compass} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -81,6 +82,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Fast Checkout', path: '/staff/checkout/streamlined', icon: Zap },
       { label: 'Patrons', path: '/staff/patrons', icon: Users },
       { label: 'Holds Shelf', path: '/staff/holds/shelf', icon: Package },
+      { label: 'Transit', path: '/staff/transit', icon: Truck },
     ],
   },
   {
@@ -93,7 +95,11 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Collection Hub', path: '/staff/collection-hub', icon: Library },
       { label: 'Intelligence', path: '/staff/collection-dashboard', icon: BarChart3 },
       { label: 'Cataloging', path: '/staff/cataloging', icon: BookPlus },
+      { label: 'MARC Macros', path: '/staff/marc-macros', icon: Wand2 },
+      { label: 'Export MARC', path: '/staff/export-marc', icon: FileDown },
+      { label: 'Local Authorities', path: '/staff/local-authorities', icon: BookKey },
       { label: 'Inventory', path: '/staff/inventory', icon: Package },
+      { label: 'Mobile Audit', path: '/staff/inventory/mobile-audit', icon: PackageSearch },
       { label: 'Staff Picks', path: '/staff/picks', icon: ListChecks },
       { label: 'Collection Analytics', path: '/staff/collection-analytics', icon: BarChart3 },
       { label: 'Archival Collections', path: '/staff/admin/archival-collections', icon: Archive },
@@ -112,6 +118,8 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Programs', path: '/staff/admin/reading-programs', icon: BookMarked, featureFlag: 'reading_programs_enabled' },
       { label: 'Services', path: '/staff/home-delivery', icon: Home, featureFlag: 'home_delivery_enabled' },
       { label: 'Training', path: '/staff/training', icon: GraduationCap, featureFlag: 'training_modules_enabled' },
+      { label: 'Onboarding', path: '/staff/onboarding', icon: Compass },
+      { label: 'Computers', path: '/staff/computers', icon: Monitor, featureFlag: 'tech_services_enabled' },
       { label: 'Reference Chat', path: '/staff/reference-chat', icon: MessageCircle, featureFlag: 'ai_tools_enabled' },
     ],
   },
@@ -141,6 +149,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Fatigue', path: '/staff/fair-scheduling/fatigue', icon: BatteryLow },
       { label: 'Explanations', path: '/staff/fair-scheduling/explanations', icon: MessageCircle },
       { label: 'Payroll', path: '/staff/fair-scheduling/payroll', icon: Wallet },
+      { label: 'Focus Time', path: '/staff/focus-time', icon: BellOff, featureFlag: 'staff_wellness_enabled' },
     ],
   },
   {
@@ -238,6 +247,8 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'AI Settings', path: '/staff/admin/ai', icon: BrainCircuit, featureFlag: 'ai_tools_enabled' },
       { label: 'AI Agents', path: '/staff/admin/ai/agents', icon: Bot, featureFlag: 'ai_tools_enabled' },
       { label: 'AI Training', path: '/staff/admin/ai/training', icon: GraduationCap, featureFlag: 'ai_tools_enabled' },
+      { label: 'Feature Flags', path: '/staff/feature-flags', icon: Flag },
+      { label: 'RFID Simulator', path: '/staff/rfid/simulator', icon: TestTube },
     ],
   },
 ]
