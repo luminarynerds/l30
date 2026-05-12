@@ -259,7 +259,7 @@ export default function CatalogResultsList({
             {t('catalog.unableToLoad')}
           </p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-            This is usually a temporary connection issue. Try refreshing the page.
+            {t('catalog.unableToLoadHelp')}
           </p>
           <button
             onClick={() => onRetry ? onRetry() : window.location.reload()}
