@@ -322,6 +322,12 @@ class Settings(BaseSettings):
     # CourtListener API (bankruptcy filing data)
     courtlistener_api_token: str = Field(default="", alias="COURTLISTENER_API_TOKEN")
 
+    # Umami analytics (website analytics proxy)
+    umami_url: str = Field(default="", alias="UMAMI_URL")
+    umami_username: str = Field(default="", alias="UMAMI_USERNAME")
+    umami_password: str = Field(default="", alias="UMAMI_PASS")
+    umami_website_id: str = Field(default="", alias="UMAMI_WEBSITE_ID")
+
 
     # Distributable packaging
     l30_version: str = Field(default="0.0.0-dev", alias="L30_VERSION")
