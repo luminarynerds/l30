@@ -98,7 +98,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
           isSelected
             ? 'bg-forest-800 text-white font-semibold'
             : isToday
-              ? 'bg-status-info-50 dark:bg-status-info-900/30 ring-1 ring-blue-500 text-status-info-600 dark:text-status-info-400 font-semibold'
+              ? 'bg-status-info-50 dark:bg-status-info-900/30 ring-1 ring-status-info-500 text-status-info-600 dark:text-status-info-400 font-semibold'
               : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'
         )}
         aria-label={`${date.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}${hasEvents ? ', has events' : ''}`}
@@ -166,7 +166,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
           onMonthChange(now)
           onDateSelect(now)
         }}
-        className="mt-2 w-full text-xs text-center text-status-info-600 dark:text-status-info-400 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-500 rounded py-1"
+        className="mt-2 w-full text-xs text-center text-status-info-600 dark:text-status-info-400 hover:underline focus:outline-none focus:ring-2 focus:ring-status-info-500 rounded py-1"
       >
         Today
       </button>

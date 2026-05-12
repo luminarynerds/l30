@@ -105,7 +105,7 @@ export default function ContentPreferencesPanel({ onClose }: ContentPreferencesP
                       checked={!!isHidden}
                       onChange={() => toggleCategory(cat, 'hidden')}
                       className={clsx(
-                        'w-4 h-4 rounded border-lsc-border accent-red-500',
+                        'w-4 h-4 rounded border-lsc-border accent-status-danger-500',
                         mutation.isPending && 'opacity-50'
                       )}
                       aria-label={`Hide books with ${cat}`}
