@@ -35,6 +35,7 @@ import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useBranding } from '@/contexts/BrandingContext'
+import LocationCard from '@/components/about/LocationCard'
 
 interface TimelineEvent {
   year: string;
@@ -745,35 +746,50 @@ export default function AboutLibraryContent(): React.ReactElement {
             </h2>
           </div>
 
+          {/* Intro: voice of the page — multi-branch system, each location its own focus */}
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
+            {t('about.locationsIntro', "We're a multi-branch system. Each location has its own focus.")}
+          </p>
+
           {branchesLoading ? (
-            <div className="space-y-3" aria-busy="true">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse">
-                  <div className="h-5 bg-earth-200 dark:bg-earth-600 rounded w-1/3 mb-2" />
-                  <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6" aria-busy="true">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-xl border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse overflow-hidden">
+                  <div className="aspect-video bg-earth-200 dark:bg-earth-600" />
+                  <div className="p-5">
+                    <div className="h-5 bg-earth-200 dark:bg-earth-600 rounded w-1/3 mb-2" />
+                    <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3" />
+                  </div>
                 </div>
               ))}
             </div>
           ) : branches && branches.length > 0 ? (
-            <div className="space-y-3">
-              {branches.map((branch: Branch) => (
-                <div
-                  key={branch.id}
-                  className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
-                >
-                  <div>
-                    <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{branch.name}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      {formatAddress(branch)}
-                    </p>
-                    {branch.phone && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {branch.phone}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {branches.map((branch: Branch) => {
+                const isBookmobile = branch.branch_type === 'bookmobile'
+                const address = isBookmobile ? null : formatAddress(branch)
+                // Slug for fallback static-map image at /images/maps/{slug}.png
+                // TODO(sam): drop real per-branch map images at /public/images/maps/{code}.png
+                const slug = (branch.code || branch.short_name || branch.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+                return (
+                  <LocationCard
+                    key={branch.id}
+                    name={branch.name}
+                    address={address}
+                    phone={isBookmobile ? null : branch.phone}
+                    hours={t('about.locationHoursDefault', 'See main branch hours')}
+                    accessibility={
+                      branch.is_ada_accessible
+                        ? t('about.locationAccessibilityAccessible', 'Accessible entrance, parking on-site')
+                        : t('about.locationAccessibilityCheck', 'Call ahead for accessibility details')
+                    }
+                    slug={slug}
+                    isBookmobile={isBookmobile}
+                    bookmobileHref="/locations"
+                    isPlaceholder
+                  />
+                )
+              })}
             </div>
           ) : (
             <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70">{t('about.branchInformationComingSoon')}</p>
