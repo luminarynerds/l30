@@ -14,7 +14,7 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-from ..models.reading import ReadingLogStatus, ReadingProgramType
+from ..models.reading import ReadingLogFormat, ReadingLogStatus, ReadingProgramType
 
 
 class ReadingLogCreate(BaseModel):
@@ -167,11 +167,19 @@ class ReadingLogEntryCreate(BaseModel):
     books_read: int = Field(0, ge=0, le=100)
     minutes_read: int = Field(0, ge=0, le=120)  # Max 120 minutes per entry
     pages_read: int = Field(0, ge=0, le=10000)
+    format: Optional[ReadingLogFormat] = ReadingLogFormat.print
     title: Optional[str] = Field(None, max_length=500)
     author: Optional[str] = Field(None, max_length=200)
     notes: Optional[str] = Field(None, max_length=2000)
     rating: Optional[int] = Field(None, ge=1, le=5)
     book_cover_url: Optional[str] = Field(None, max_length=500)
+
+    # In Python 3.11+ str(EnumMember) returns the member name (e.g. "ReadingLogFormat.print")
+    # rather than the value. The reading_log_entries.format column is plain
+    # VARCHAR, so we serialize enums to their .value at dump time so the
+    # right string lands in the DB.
+    class Config:
+        use_enum_values = True
 
 
 class ReadingLogEntryResponse(BaseModel):
@@ -183,6 +191,7 @@ class ReadingLogEntryResponse(BaseModel):
     books_read: int
     minutes_read: int
     pages_read: int
+    format: Optional[str] = None
     title: Optional[str]
     author: Optional[str]
     notes: Optional[str]
