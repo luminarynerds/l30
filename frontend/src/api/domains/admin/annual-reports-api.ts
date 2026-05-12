@@ -36,6 +36,23 @@ export interface AnnualReportValidationError {
   type?: string
 }
 
+export interface WebsiteTrafficMetricRow {
+  label: string | null
+  count: number
+}
+
+export interface WebsiteTrafficSection {
+  available: boolean
+  pageviews: number | null
+  visitors: number | null
+  visits: number | null
+  bounces: number | null
+  totaltime: number | null
+  top_pages: WebsiteTrafficMetricRow[]
+  top_referrers: WebsiteTrafficMetricRow[]
+  top_countries: WebsiteTrafficMetricRow[]
+}
+
 export interface AnnualReport {
   id: number
   fiscal_year: number
@@ -45,12 +62,20 @@ export interface AnnualReport {
   status: 'draft' | 'generated' | 'validated' | 'submitted' | 'rejected'
   is_validated: boolean
   validation_errors?: AnnualReportValidationError[]
+  website_traffic?: WebsiteTrafficSection | null
   generated_at: string
   last_modified_at?: string
   submitted_to_state_at?: string
   submission_status?: string
   // All metrics - allow any additional metric fields
-  [key: string]: number | string | boolean | null | undefined | AnnualReportValidationError[]
+  [key: string]:
+    | number
+    | string
+    | boolean
+    | null
+    | undefined
+    | AnnualReportValidationError[]
+    | WebsiteTrafficSection
 }
 
 export interface GenerateReportRequest {
