@@ -260,8 +260,8 @@ export async function deleteTemplate(templateId: number, token?: string): Promis
   return fetchApi(`${BASE}/templates/${templateId}`, { method: 'DELETE', skipJsonParse: true, token })
 }
 
-export async function createTemplateFromProgram(programId: number, templateName: string, _token?: string): Promise<ProgramTemplate> {
-  return fetchApi(`${BASE}/templates/from-program/${programId}?template_name=${encodeURIComponent(templateName)}`, { method: 'POST' })
+export async function createTemplateFromProgram(programId: number, templateName: string, token?: string): Promise<ProgramTemplate> {
+  return fetchApi(`${BASE}/templates/from-program/${programId}?template_name=${encodeURIComponent(templateName)}`, { method: 'POST', token })
 }
 
 export async function createPlan(data: {
