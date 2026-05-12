@@ -6,6 +6,8 @@
  * Centralized utility functions for the LSC frontend
  */
 
+import { parseDate } from './format-utils'
+
 /**
  * Safely extract the first character of a string for use as an initial
  * Returns the uppercase first character, or a fallback character if the string is null/empty
@@ -41,12 +43,19 @@ export function clsx(...classes: ClsxValue[]): string {
 }
 
 /**
- * Format a date string to a readable format
+ * Format a date string to a readable format.
+ *
+ * Uses the long-month locale format (e.g. "September 1, 2025"). For the
+ * short-month variant ("Sep 1, 2025") used by staff pages, see
+ * {@link import('./format-utils').formatDate} in `format-utils.ts`.
+ *
+ * Returns '' for nullish input and 'Invalid date' for unparseable strings,
+ * preserving prior caller behavior.
  */
 export function formatDate(dateString: string | Date | null | undefined): string {
-  if (!dateString) return ''
-  const date = typeof dateString === 'string' ? new Date(dateString) : dateString
-  if (isNaN(date.getTime())) return 'Invalid date'
+  if (dateString === null || dateString === undefined || dateString === '') return ''
+  const date = parseDate(dateString)
+  if (date === null) return 'Invalid date'
 
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
@@ -56,12 +65,12 @@ export function formatDate(dateString: string | Date | null | undefined): string
 }
 
 /**
- * Format a date and time string
+ * Format a date and time string.
  */
 export function formatDateTime(dateString: string | Date | null | undefined): string {
-  if (!dateString) return ''
-  const date = typeof dateString === 'string' ? new Date(dateString) : dateString
-  if (isNaN(date.getTime())) return 'Invalid date'
+  if (dateString === null || dateString === undefined || dateString === '') return ''
+  const date = parseDate(dateString)
+  if (date === null) return 'Invalid date'
 
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
@@ -127,7 +136,7 @@ export function isEmpty(value: unknown): boolean {
  * Check if a date is overdue (in the past)
  */
 export function isOverdue(dateString: string | Date): boolean {
-  const date = typeof dateString === 'string' ? new Date(dateString) : dateString
-  if (isNaN(date.getTime())) return false
+  const date = parseDate(dateString)
+  if (date === null) return false
   return date < new Date()
 }
