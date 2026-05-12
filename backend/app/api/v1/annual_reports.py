@@ -266,6 +266,8 @@ async def get_annual_report(
             "checkout_growth_percent": float(report.checkout_growth_percent) if report.checkout_growth_percent else None,
             "patron_growth_percent": float(report.patron_growth_percent) if report.patron_growth_percent else None,
             "visit_growth_percent": float(report.visit_growth_percent) if report.visit_growth_percent else None,
+            # Website traffic (Umami)
+            "website_traffic": (report.additional_metrics or {}).get("website_traffic"),
             "generated_at": report.generated_at.isoformat(),
             "last_modified_at": report.last_modified_at.isoformat() if report.last_modified_at else None,
             "submitted_to_state_at": report.submitted_to_state_at.isoformat() if report.submitted_to_state_at else None,

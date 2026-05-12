@@ -8,6 +8,7 @@ import { X, Download, AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   AnnualReport,
+  WebsiteTrafficSection,
   validateAnnualReport,
   getYoYComparison,
   exportAsExcel,
@@ -323,6 +324,9 @@ export default function ReportDetailsModal({
                   />
                 </div>
               </div>
+
+              {/* Website Traffic */}
+              <WebsiteTrafficBlock traffic={report.website_traffic ?? null} />
             </div>
           )}
 
@@ -476,6 +480,70 @@ function YoYCard({
       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
         Current: {formatNumber(current)} | Prior: {formatNumber(prior)}
       </p>
+    </div>
+  )
+}
+
+// Helper component for the website traffic section (Umami data)
+function WebsiteTrafficBlock({
+  traffic,
+}: {
+  traffic: WebsiteTrafficSection | null
+}): React.ReactElement {
+  return (
+    <div>
+      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        Website Traffic
+      </h3>
+
+      {!traffic || !traffic.available ? (
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          Website analytics were unavailable for this fiscal year. Configure
+          Umami and regenerate this report to populate digital-reach numbers.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-4">
+            <MetricCard label="Pageviews" value={formatNumber(traffic.pageviews ?? undefined)} />
+            <MetricCard label="Unique Visitors" value={formatNumber(traffic.visitors ?? undefined)} />
+            <MetricCard label="Visits" value={formatNumber(traffic.visits ?? undefined)} />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <TrafficList title="Top Pages" rows={traffic.top_pages} />
+            <TrafficList title="Top Referrers" rows={traffic.top_referrers} />
+            <TrafficList title="Top Countries" rows={traffic.top_countries} />
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TrafficList({
+  title,
+  rows,
+}: {
+  title: string
+  rows: WebsiteTrafficSection['top_pages']
+}): React.ReactElement {
+  return (
+    <div className="bg-earth-50 dark:bg-earth-900 rounded p-3">
+      <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+        {title}
+      </p>
+      {rows.length === 0 ? (
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No data</p>
+      ) : (
+        <ol className="space-y-1 text-sm text-lsc-dark dark:text-lsc-cream">
+          {rows.map((row, idx) => (
+            <li key={`${row.label}-${idx}`} className="flex justify-between gap-3">
+              <span className="truncate">{row.label || '(unknown)'}</span>
+              <span className="font-medium tabular-nums">{formatNumber(row.count)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   )
 }
