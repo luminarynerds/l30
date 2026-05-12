@@ -6,7 +6,7 @@
  * Lighthouse CI Configuration -- Mobile
  *
  * Mobile form factor audit with strict accessibility thresholds.
- * Run with: npx lhci autorun --config=lighthouserc.mobile.cjs
+ * Run with: npx lhci autorun --config=lighthouserc.mobile.js
  */
 
 module.exports = {
@@ -33,6 +33,7 @@ module.exports = {
       startServerReadyPattern: "Local:",
       startServerReadyTimeout: 30000,
       settings: {
+        
         formFactor: "mobile",
         screenEmulation: {
           mobile: true,
@@ -41,13 +42,21 @@ module.exports = {
           deviceScaleFactor: 2,
           disabled: false,
         },
-        chromeFlags: "--no-sandbox --headless=new --disable-dev-shm-usage --disable-gpu",
-        onlyCategories: ["accessibility"],
+        chromeFlags: "--no-sandbox --headless=new --disable-dev-shm-usage",
       },
     },
     assert: {
       assertions: {
         "categories:accessibility": ["error", { minScore: 0.9 }],
+        "bypass": "error",
+        "color-contrast": "error",
+        "document-title": "error",
+        "html-has-lang": "error",
+        "image-alt": "error",
+        "label": "error",
+        "link-name": "error",
+        "meta-viewport": "error",
+        "button-name": "error",
       },
     },
     upload: {
