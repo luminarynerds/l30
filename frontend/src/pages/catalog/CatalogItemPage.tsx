@@ -33,6 +33,7 @@ import { WayfindingModal } from './components/WayfindingModal'
 import { BranchAvailability } from './components/BranchAvailability'
 import { t } from '@/i18n'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
+import { useRecentlyViewed } from './hooks/useRecentlyViewed'
 import { searchCatalog } from '@/api'
 import type { CatalogItem } from '@/api'
 import { RelatedItems } from './components/RelatedItems'
@@ -103,11 +104,14 @@ export default function CatalogItemPage(): React.ReactElement {
   // Item loading
   const { item, isLoading, error, refetch } = useItemDetail(id ? Number(id) : undefined)
   const { trackStage } = useJourneyTracker({ journeyType: "search_to_hold" })
+  const { add: addRecentlyViewed } = useRecentlyViewed()
 
-  // Track item_selected when item data loads
+  // Track item_selected when item data loads, and remember the visit locally
+  // so the catalog landing strip can surface "Pick up where you left off".
   useEffect(() => {
     if (item) {
       trackStage("item_selected", { item_id: item.id, title: item.title })
+      addRecentlyViewed(item.id)
     }
   }, [item?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
