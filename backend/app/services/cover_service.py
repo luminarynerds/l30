@@ -15,7 +15,10 @@ from enum import Enum
 
 import httpx
 
+from ..core.config import get_settings
+
 logger = logging.getLogger(__name__)
+settings = get_settings()
 
 # Open Library API (books)
 OPEN_LIBRARY_COVERS_BASE = "https://covers.openlibrary.org/b/isbn"
@@ -313,7 +316,7 @@ async def fetch_musicbrainz_cover(
                 "limit": 1,
             }
             headers = {
-                "User-Agent": "Library2030/1.0 (library@l30.org)",
+                "User-Agent": settings.library_user_agent,
             }
 
             response = await client.get(

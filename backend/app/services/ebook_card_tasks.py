@@ -93,7 +93,7 @@ async def expire_and_notify_cards(db: AsyncSession) -> dict:
                         "user_name": card.user.display_name or card.user.email,
                         "card_number": card.card_number,
                         "tier": card.tier,
-                        "renewal_url": f"https://library2030.org/indie/vault/subscribe",
+                        "renewal_url": f"https://l30.org/indie/vault/subscribe",
                     },
                 )
 
@@ -121,7 +121,7 @@ async def expire_and_notify_cards(db: AsyncSession) -> dict:
                         "card_number": card.card_number,
                         "tier": card.tier,
                         "days_left": days_left,
-                        "renewal_url": f"https://library2030.org/indie/vault/subscribe",
+                        "renewal_url": f"https://l30.org/indie/vault/subscribe",
                     },
                 )
                 reminded_count += 1

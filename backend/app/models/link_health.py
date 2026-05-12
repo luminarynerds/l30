@@ -198,7 +198,7 @@ class LinkHealthConfig(Base):
     default_timeout_seconds = Column(Integer, default=30)
     default_check_interval_minutes = Column(Integer, default=60)
     max_redirects = Column(Integer, default=10)
-    user_agent = Column(String(255), default="LSCLibrary-LinkChecker/1.0")
+    user_agent = Column(String(255), default="L30Library-LinkChecker/1.0")
 
     # Alert thresholds
     alert_on_consecutive_failures = Column(Integer, default=3)
