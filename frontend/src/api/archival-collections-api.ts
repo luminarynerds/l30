@@ -85,25 +85,25 @@ export type ArchivalCollectionCreate = Omit<
 export type ArchivalCollectionUpdate = Partial<ArchivalCollectionCreate>
 
 export async function listRootCollections(): Promise<ArchivalCollection[]> {
-  return fetchApi<ArchivalCollection[]>("/api/v1/archival-collections")
+  return fetchApi<ArchivalCollection[]>("/archival-collections")
 }
 
 export async function getCollection(id: number): Promise<ArchivalCollection> {
-  return fetchApi<ArchivalCollection>(`/api/v1/archival-collections/${id}`)
+  return fetchApi<ArchivalCollection>(`/archival-collections/${id}`)
 }
 
 export async function getCollectionTree(
   id: number,
 ): Promise<ArchivalCollectionTreeNode> {
   return fetchApi<ArchivalCollectionTreeNode>(
-    `/api/v1/archival-collections/${id}/tree`,
+    `/archival-collections/${id}/tree`,
   )
 }
 
 export async function createCollection(
   data: ArchivalCollectionCreate,
 ): Promise<ArchivalCollection> {
-  return fetchApi<ArchivalCollection>("/api/v1/archival-collections", {
+  return fetchApi<ArchivalCollection>("/archival-collections", {
     method: "POST",
     body: JSON.stringify(data),
   })
@@ -113,14 +113,14 @@ export async function updateCollection(
   id: number,
   data: ArchivalCollectionUpdate,
 ): Promise<ArchivalCollection> {
-  return fetchApi<ArchivalCollection>(`/api/v1/archival-collections/${id}`, {
+  return fetchApi<ArchivalCollection>(`/archival-collections/${id}`, {
     method: "PATCH",
     body: JSON.stringify(data),
   })
 }
 
 export async function deleteCollection(id: number): Promise<void> {
-  await fetchApi<void>(`/api/v1/archival-collections/${id}`, {
+  await fetchApi<void>(`/archival-collections/${id}`, {
     method: "DELETE",
   })
 }
@@ -131,7 +131,7 @@ export async function moveCollection(
   position: number,
 ): Promise<ArchivalCollection> {
   return fetchApi<ArchivalCollection>(
-    `/api/v1/archival-collections/${id}/move`,
+    `/archival-collections/${id}/move`,
     {
       method: "POST",
       body: JSON.stringify({ new_parent_id: newParentId, position }),
@@ -143,7 +143,7 @@ export async function listCollectionItems(
   id: number,
 ): Promise<ArchivalCollectionItem[]> {
   return fetchApi<ArchivalCollectionItem[]>(
-    `/api/v1/archival-collections/${id}/items`,
+    `/archival-collections/${id}/items`,
   )
 }
 
@@ -155,7 +155,7 @@ export async function addCollectionItem(
   note?: string,
 ): Promise<ArchivalCollectionItem> {
   return fetchApi<ArchivalCollectionItem>(
-    `/api/v1/archival-collections/${collectionId}/items`,
+    `/archival-collections/${collectionId}/items`,
     {
       method: "POST",
       body: JSON.stringify({
@@ -173,7 +173,7 @@ export async function removeCollectionItem(
   linkId: number,
 ): Promise<void> {
   await fetchApi<void>(
-    `/api/v1/archival-collections/${collectionId}/items/${linkId}`,
+    `/archival-collections/${collectionId}/items/${linkId}`,
     { method: "DELETE" },
   )
 }
