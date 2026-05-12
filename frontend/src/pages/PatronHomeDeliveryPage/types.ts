@@ -60,7 +60,7 @@ export function statusBadge(status: string): string {
     case 'out_for_delivery':
       return `${base} bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-300`
     default:
-      return `${base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`
+      return `${base} bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300`
   }
 }
 

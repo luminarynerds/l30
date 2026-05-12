@@ -77,7 +77,7 @@ const URGENCY_COLORS: Record<string, string> = {
   emergency: 'bg-status-danger-600 text-white',
   high: 'bg-lsc-rose text-white',
   medium: 'bg-status-warning-500 text-white',
-  low: 'bg-gray-400 dark:bg-gray-500 text-white',
+  low: 'bg-earth-400 dark:bg-earth-500 text-white',
 }
 
 const FATIGUE_COLORS: Record<string, string> = {
@@ -256,7 +256,7 @@ export default function FairSchedulingDashboardPage(): React.ReactElement {
                   label={data.current_generation.status}
                   colorClass={
                     GENERATION_STATUS_COLORS[data.current_generation.status] ??
-                    'bg-gray-400 dark:bg-gray-500 text-white'
+                    'bg-earth-400 dark:bg-earth-500 text-white'
                   }
                 />
                 {data.current_generation.is_published ? (
@@ -267,7 +267,7 @@ export default function FairSchedulingDashboardPage(): React.ReactElement {
                 ) : (
                   <StatusBadge
                     label="Draft"
-                    colorClass="bg-gray-400 dark:bg-gray-500 text-white"
+                    colorClass="bg-earth-400 dark:bg-earth-500 text-white"
                   />
                 )}
               </div>
@@ -405,7 +405,7 @@ export default function FairSchedulingDashboardPage(): React.ReactElement {
                       label={callout.urgency}
                       colorClass={
                         URGENCY_COLORS[callout.urgency] ??
-                        'bg-gray-400 dark:bg-gray-500 text-white'
+                        'bg-earth-400 dark:bg-earth-500 text-white'
                       }
                     />
                   </li>

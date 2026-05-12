@@ -184,6 +184,7 @@ export default function BookClubsPage(): React.ReactElement {
           primaryAction={{ label: 'Browse Catalog', href: '/catalog' }}
           secondaryAction={{ label: 'View Events', href: '/events' }}
           size="lg"
+          showTip
         />
       )}
 

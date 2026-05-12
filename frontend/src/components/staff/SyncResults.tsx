@@ -21,7 +21,7 @@ export function SyncResults({ results, onDismiss }: SyncResultsProps) {
   const detailItems = results.filter(r => r.conflict || !r.success)
 
   return (
-    <div className="rounded-lg border border-lsc-border bg-white dark:bg-lsc-brown p-4">
+    <div className="rounded-lg border border-lsc-border bg-lsc-white dark:bg-lsc-brown p-4">
       <div className="flex items-start gap-3 mb-3">
         <div className="flex gap-4 flex-1 flex-wrap">
           {synced > 0 && (

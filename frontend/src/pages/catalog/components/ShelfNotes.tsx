@@ -36,7 +36,7 @@ const CATEGORY_COLORS: Record<ShelfNoteCategory, string> = {
   recommendation: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300",
   context: "bg-status-info-100 text-status-info-700 dark:bg-status-info-900/30 dark:text-status-info-300",
   accessibility: "bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300",
-  other: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
+  other: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
 }
 
 interface ShelfNotesProps {

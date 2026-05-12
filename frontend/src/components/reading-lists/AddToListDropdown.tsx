@@ -159,7 +159,7 @@ export function AddToListDropdown({ catalogItemId, className }: AddToListDropdow
           className={clsx(
             'absolute right-0 top-full mt-1 z-30 min-w-[220px] max-h-[300px] overflow-y-auto',
             'rounded-xl shadow-lg py-1',
-            'bg-white dark:bg-lsc-dark',
+            'bg-lsc-white dark:bg-lsc-dark',
             'border border-lsc-dark/10 dark:border-lsc-cream/10',
           )}
         >

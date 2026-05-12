@@ -68,6 +68,7 @@ export default function HoldsTab({
             label: 'Search catalog',
             href: '/catalog',
           }}
+          showTip
         />
       ) : (
         <div className="space-y-4">

@@ -170,7 +170,7 @@ export function AuditSection({ onBack }: AuditSectionProps) {
           </div>
           <button
             onClick={fetchDashboard}
-            className="mt-4 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg"
+            className="mt-4 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg"
           >
             Retry
           </button>

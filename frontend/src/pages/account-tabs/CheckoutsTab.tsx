@@ -142,6 +142,7 @@ export default function CheckoutsTab({
             label: 'Browse catalog',
             href: '/catalog',
           }}
+          showTip
         />
       ) : (
         <div className="space-y-4">

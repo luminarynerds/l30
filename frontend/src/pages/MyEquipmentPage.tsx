@@ -199,7 +199,7 @@ export default function MyEquipmentPage() {
               {equipment.map(item => (
                 <div
                   key={item.id}
-                  className="rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 p-4"
+                  className="rounded-lg border border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4"
                 >
                   <div className="flex items-start justify-between mb-2">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{item.name}</h3>
@@ -271,7 +271,7 @@ export default function MyEquipmentPage() {
                         className={`rounded-lg border p-4 ${
                           overdue
                             ? 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/20'
-                            : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800'
+                            : 'border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                         }`}
                       >
                         <div className="flex items-start justify-between mb-2">
@@ -309,7 +309,7 @@ export default function MyEquipmentPage() {
                   {pastCheckouts.map(co => (
                     <div
                       key={co.id}
-                      className="rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 p-4"
+                      className="rounded-lg border border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4"
                     >
                       <div className="flex items-start justify-between mb-2">
                         <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -357,7 +357,7 @@ export default function MyEquipmentPage() {
               {reservations.map(r => (
                 <div
                   key={r.id}
-                  className="rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 p-4"
+                  className="rounded-lg border border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4"
                 >
                   <div className="flex items-start justify-between mb-2">
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -391,7 +391,7 @@ export default function MyEquipmentPage() {
       {/* Reserve Modal */}
       {reserveTarget && (
         <ModalBackdrop onClose={() => setReserveTarget(null)} title={`Reserve ${reserveTarget.name}`}>
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-xl w-full max-w-md mx-4 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-xl w-full max-w-md mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Reserve {reserveTarget.name}

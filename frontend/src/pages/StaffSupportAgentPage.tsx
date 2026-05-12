@@ -229,7 +229,7 @@ export default function StaffSupportAgentPage() {
         {/* Main chat area */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header */}
-          <div className="px-5 py-3 border-b border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 flex items-center gap-3">
+          <div className="px-5 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 flex items-center gap-3">
             <div className="w-9 h-9 rounded-full bg-lsc-rose/10 flex items-center justify-center">
               <Bot className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
             </div>
@@ -261,7 +261,7 @@ export default function StaffSupportAgentPage() {
                   <div className={`px-4 py-3 rounded-xl text-sm leading-relaxed whitespace-pre-wrap ${
                     msg.role === 'user'
                       ? 'bg-lsc-rose/10 text-earth-700 dark:text-lsc-cream rounded-br-sm'
-                      : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-lsc-cream rounded-bl-sm shadow-soft-sm'
+                      : 'bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-lsc-cream rounded-bl-sm shadow-soft-sm'
                   }`}>
                     {msg.content}
                   </div>
@@ -286,7 +286,7 @@ export default function StaffSupportAgentPage() {
                 <div className="w-8 h-8 rounded-full bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
                   <Bot className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                 </div>
-                <div className="bg-white dark:bg-earth-800 rounded-xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
                   <Loader className="w-4 h-4 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
                   <span className="text-sm text-earth-600 dark:text-earth-400">Thinking...</span>
                 </div>
@@ -299,7 +299,7 @@ export default function StaffSupportAgentPage() {
           {/* Input */}
           <form
             onSubmit={e => { e.preventDefault(); void sendMessage() }}
-            className="p-4 border-t border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 flex gap-3"
+            className="p-4 border-t border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 flex gap-3"
           >
             <textarea
               ref={textareaRef}
@@ -328,7 +328,7 @@ export default function StaffSupportAgentPage() {
         </div>
 
         {/* Sidebar */}
-        <div className="w-56 border-l border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 flex flex-col gap-4 hidden lg:flex">
+        <div className="w-56 border-l border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 flex flex-col gap-4 hidden lg:flex">
           <button
             onClick={newConversation}
             className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors w-full justify-center"

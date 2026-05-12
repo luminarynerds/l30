@@ -86,7 +86,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
   const isReady = status === 'ready'
 
   return (
-    <div className="rounded-lg border border-lsc-border bg-white dark:bg-lsc-brown p-4">
+    <div className="rounded-lg border border-lsc-border bg-lsc-white dark:bg-lsc-brown p-4">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
         Prepare {name} for Route
       </h3>

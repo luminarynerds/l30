@@ -388,7 +388,7 @@ function QrModal({ url, onClose }: { url: string; onClose: () => void }) {
       aria-modal="true"
       aria-label="QR code for accessibility settings"
     >
-      <div className="relative bg-white dark:bg-earth-900 rounded-2xl p-8 shadow-xl max-w-sm w-full mx-4">
+      <div className="relative bg-lsc-white dark:bg-earth-900 rounded-2xl p-8 shadow-xl max-w-sm w-full mx-4">
         <button
           onClick={onClose}
           className="absolute top-3 right-3 p-1 text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-lg transition-colors"

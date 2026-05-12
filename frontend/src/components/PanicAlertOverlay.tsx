@@ -185,21 +185,21 @@ export default function PanicAlertOverlay() {
             <button
               onClick={handleAcknowledge}
               disabled={acknowledging}
-              className="px-8 py-4 bg-white text-status-danger-700 font-bold text-lg rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-600"
+              className="px-8 py-4 bg-lsc-cream text-status-danger-700 font-bold text-lg rounded-lg hover:bg-earth-100 transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-cream focus:ring-offset-2 focus:ring-offset-status-danger-600"
               aria-label={acknowledging ? 'Acknowledging alert' : 'Acknowledge and respond to panic alert'}
             >
               {acknowledging ? 'Acknowledging...' : 'Acknowledge & Respond'}
             </button>
             <button
               onClick={handleDismiss}
-              className="px-8 py-4 bg-status-danger-800 text-white font-bold text-lg rounded-lg hover:bg-status-danger-900 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-600"
+              className="px-8 py-4 bg-status-danger-800 text-white font-bold text-lg rounded-lg hover:bg-status-danger-900 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-status-danger-600"
               aria-label="Dismiss panic alert"
             >
               Dismiss
             </button>
             <button
               onClick={toggleMute}
-              className="px-4 py-4 bg-status-danger-800/50 text-white rounded-lg hover:bg-status-danger-900 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-600"
+              className="px-4 py-4 bg-status-danger-800/50 text-white rounded-lg hover:bg-status-danger-900 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-status-danger-600"
               aria-label={muted ? 'Unmute alarm' : 'Mute alarm'}
             >
               {muted ? <VolumeX className="h-6 w-6" aria-hidden="true" /> : <Volume2 className="h-6 w-6" aria-hidden="true" />}
@@ -207,7 +207,7 @@ export default function PanicAlertOverlay() {
           </div>
           <a
             href="/staff/panic-alerts"
-            className="inline-block mt-6 text-white/80 underline hover:text-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-600 rounded"
+            className="inline-block mt-6 text-white/80 underline hover:text-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-status-danger-600 rounded"
           >
             Go to panic alerts dashboard
           </a>
