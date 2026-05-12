@@ -9,7 +9,7 @@ import {
   GraduationCap, BarChart3, FileText,
   Settings, Activity, Calendar,
   Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
-  MessageCircle, Sparkles, BrainCircuit} from 'lucide-react'
+  MessageCircle, Sparkles, BrainCircuit, HeartHandshake} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -109,6 +109,17 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Services', path: '/staff/home-delivery', icon: Home, featureFlag: 'home_delivery_enabled' },
       { label: 'Training', path: '/staff/training', icon: GraduationCap, featureFlag: 'training_modules_enabled' },
       { label: 'Reference Chat', path: '/staff/reference-chat', icon: MessageCircle, featureFlag: 'ai_tools_enabled' },
+    ],
+  },
+  {
+    id: 'volunteers',
+    label: 'Volunteers',
+    icon: HeartHandshake,
+    access: ['library'],
+    featureFlag: 'volunteers_enabled',
+    items: [
+      { label: 'Volunteers', path: '/staff/volunteers', icon: HeartHandshake },
+      { label: 'Teen Volunteers', path: '/staff/teen-volunteers', icon: Users },
     ],
   },
   {
