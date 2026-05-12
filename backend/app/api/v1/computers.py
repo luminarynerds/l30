@@ -941,6 +941,9 @@ _END_REASON_CATEGORIES = {
     "time_up", "patron_left", "policy_violation", "technical_issue", "other",
 }
 
+# Window during which staff can undo a force-end via /reopen.
+_REOPEN_WINDOW_SECONDS = 60
+
 
 @router.post("/staff/reservations/{reservation_id}/end-session")
 async def staff_end_session_by_reservation(
@@ -1015,6 +1018,94 @@ async def staff_end_session_by_reservation(
         "reservation_id": reservation_id,
         "session_id": session.id if session else None,
         "reason_category": request.reason_category,
+    }
+
+
+@router.post("/staff/sessions/{session_id}/reopen")
+async def staff_reopen_session(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Undo a recent staff-initiated session end.
+
+    Only valid within `_REOPEN_WINDOW_SECONDS` of the original end and only
+    when the session was staff-terminated (`terminated_by_id` set). Restores
+    the session, reservation, and computer state, and writes an audit row.
+    """
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    session = await db.get(ComputerSession, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    if session.is_active:
+        raise HTTPException(status_code=400, detail="Session is already active")
+
+    if session.terminated_by_id is None:
+        # Patron self-logout or auto timeout — undo isn't appropriate.
+        raise HTTPException(
+            status_code=400,
+            detail="Only staff-terminated sessions can be reopened",
+        )
+
+    end_time = session.ended_at or session.actual_end_time
+    if end_time is None:
+        raise HTTPException(status_code=400, detail="Session has no end timestamp")
+
+    now = datetime.now(timezone.utc)
+    seconds_since_end = int((now - end_time).total_seconds())
+    if seconds_since_end > _REOPEN_WINDOW_SECONDS:
+        raise HTTPException(
+            status_code=410,
+            detail=f"Undo window expired ({seconds_since_end}s ago)",
+        )
+
+    # Restore session
+    from ...models.cipa_compliance import ComputerSessionStatus
+    session.is_active = True
+    session.status = ComputerSessionStatus.ACTIVE
+    session.ended_at = None
+    session.actual_end_time = None
+    session.terminated_by_id = None
+    session.termination_reason = None
+    session.logoff_reason = None
+    session.user_initiated_logout = False
+
+    # Restore reservation
+    if session.reservation_id:
+        reservation = await db.get(ComputerReservation, session.reservation_id)
+        if reservation:
+            reservation.status = ComputerReservationStatus.in_session
+            reservation.actual_end_time = None
+
+    # Restore computer
+    if session.computer_id:
+        computer = await db.get(Computer, session.computer_id)
+        if computer:
+            computer.status = ComputerStatus.in_use
+
+    from ...services import operations_audit_service as ops_audit
+    await ops_audit.log_computer_session_reopened(
+        db,
+        session_id=session.id,
+        computer_id=session.computer_id,
+        patron_id=session.patron_id,
+        reopened_by_id=current_user.id,
+        seconds_since_end=seconds_since_end,
+    )
+
+    logger.info(
+        "computer_session_reopened session_id=%s staff_id=%s seconds_since_end=%s",
+        session.id, current_user.id, seconds_since_end,
+    )
+
+    await db.commit()
+    return {
+        "ok": True,
+        "session_id": session.id,
+        "reservation_id": session.reservation_id,
     }
 
 

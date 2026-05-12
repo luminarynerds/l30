@@ -115,6 +115,7 @@ class OperationType(str, Enum):
 
     # Public-computer session lifecycle
     COMPUTER_SESSION_ENDED = "computer_session_ended"
+    COMPUTER_SESSION_REOPENED = "computer_session_reopened"
 
 
 class OperationsAuditLog(Base):

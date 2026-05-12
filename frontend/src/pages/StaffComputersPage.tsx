@@ -32,6 +32,44 @@ interface EndSessionTarget {
   minutesRemaining: number
 }
 
+interface MaintenanceTarget {
+  computerId: number
+  computerName: string
+}
+
+const UNDO_WINDOW_MS = 10000
+
+function UndoEndSessionToast({ toastId, sessionId, patronName, onUndo }: {
+  toastId: string
+  sessionId: number
+  patronName: string | null
+  onUndo: (sessionId: number, toastId: string) => void
+}) {
+  const [secondsLeft, setSecondsLeft] = useState(Math.ceil(UNDO_WINDOW_MS / 1000))
+  useEffect(() => {
+    if (secondsLeft <= 0) return
+    const t = setTimeout(() => setSecondsLeft(s => s - 1), 1000)
+    return () => clearTimeout(t)
+  }, [secondsLeft])
+  return (
+    <div className="flex items-center gap-3">
+      <div className="text-sm">
+        <div className="font-medium text-lsc-dark dark:text-lsc-cream">Session ended</div>
+        {patronName && (
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{patronName}</div>
+        )}
+      </div>
+      <button
+        onClick={() => onUndo(sessionId, toastId)}
+        disabled={secondsLeft <= 0}
+        className="px-3 py-1 text-xs rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 whitespace-nowrap"
+      >
+        Undo ({secondsLeft}s)
+      </button>
+    </div>
+  )
+}
+
 interface ActiveSession {
   reservation_id: number
   patron_name: string | null
@@ -206,6 +244,10 @@ export default function StaffComputersPage() {
   const [endNotes, setEndNotes] = useState('')
   const [endingSession, setEndingSession] = useState(false)
 
+  // Maintenance confirm state
+  const [maintTarget, setMaintTarget] = useState<MaintenanceTarget | null>(null)
+  const [markingMaint, setMarkingMaint] = useState(false)
+
   const fetchFloor = useCallback(async () => {
     try {
       const data = await api.get(`${API_BASE}/computers/staff/floor-view`)
@@ -265,21 +307,74 @@ export default function StaffComputersPage() {
     setEndTarget(null)
   }
 
+  const handleReopenSession = async (sessionId: number, toastId: string) => {
+    toast.dismiss(toastId)
+    try {
+      await api.post(`${API_BASE}/computers/staff/sessions/${sessionId}/reopen`, {})
+      toast.success('Session restored')
+      fetchFloor()
+    } catch {
+      toast.error('Could not restore session — undo window may have expired')
+    }
+  }
+
   const confirmEndSession = async () => {
     if (!endTarget) return
     setEndingSession(true)
+    const target = endTarget
     try {
-      await api.post(
-        `${API_BASE}/computers/staff/reservations/${endTarget.reservationId}/end-session`,
+      const result = await api.post(
+        `${API_BASE}/computers/staff/reservations/${target.reservationId}/end-session`,
         { reason_category: endReason, notes: endNotes.trim() || null },
       )
-      toast.success('Session ended')
       setEndTarget(null)
       fetchFloor()
+      const sessionId = result?.session_id
+      if (typeof sessionId === 'number') {
+        toast.custom(
+          (t) => (
+            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg px-4 py-3">
+              <UndoEndSessionToast
+                toastId={t.id}
+                sessionId={sessionId}
+                patronName={target.patronName}
+                onUndo={handleReopenSession}
+              />
+            </div>
+          ),
+          { duration: UNDO_WINDOW_MS },
+        )
+      } else {
+        toast.success('Session ended')
+      }
     } catch {
       toast.error('Failed to end session')
     } finally {
       setEndingSession(false)
+    }
+  }
+
+  const openMaintenanceConfirm = (computerId: number, computerName: string) => {
+    setMaintTarget({ computerId, computerName })
+  }
+
+  const closeMaintenanceConfirm = () => {
+    if (markingMaint) return
+    setMaintTarget(null)
+  }
+
+  const confirmMaintenance = async () => {
+    if (!maintTarget) return
+    setMarkingMaint(true)
+    try {
+      await api.patch(`${API_BASE}/admin/computers/${maintTarget.computerId}/status`, { status: 'maintenance' })
+      toast.success(`${maintTarget.computerName} marked maintenance`)
+      setMaintTarget(null)
+      fetchFloor()
+    } catch {
+      toast.error('Failed to update status')
+    } finally {
+      setMarkingMaint(false)
     }
   }
 
@@ -506,7 +601,7 @@ export default function StaffComputersPage() {
                         </button>
                       )}
                       {comp.status !== 'maintenance' && !comp.active_session && (
-                        <button onClick={() => handleToggleStatus(comp.id, 'maintenance')}
+                        <button onClick={() => openMaintenanceConfirm(comp.id, comp.name)}
                           className="text-xs px-2 py-1 rounded bg-status-warning-100 text-status-warning-800 hover:bg-status-warning-200 dark:bg-status-warning-900/30 dark:text-status-warning-400">
                           Maintenance
                         </button>
@@ -687,6 +782,46 @@ export default function StaffComputersPage() {
               </div>
             )}
           </>
+        )}
+
+        {/* Maintenance Confirm Modal */}
+        {maintTarget && (
+          <ModalBackdrop onClose={closeMaintenanceConfirm} title="Mark Maintenance">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-sm w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Mark Maintenance
+                </h3>
+                <button onClick={closeMaintenanceConfirm} disabled={markingMaint}>
+                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                </button>
+              </div>
+              <div className="p-4 space-y-4">
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  Take <span className="font-medium">{maintTarget.computerName}</span> offline for maintenance? Patrons won't be able to reserve it until you mark it Available again.
+                </p>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={closeMaintenanceConfirm}
+                    disabled={markingMaint}
+                    className="px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmMaintenance}
+                    disabled={markingMaint}
+                    className="px-4 py-2 rounded-lg bg-status-warning-600 text-white hover:bg-status-warning-700 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {markingMaint && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                    Mark Maintenance
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ModalBackdrop>
         )}
 
         {/* End Session Confirmation Modal */}
