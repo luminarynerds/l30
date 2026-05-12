@@ -2439,7 +2439,20 @@
     "myEbookCheckouts": "إعاراتي للكتب الإلكترونية",
     "myPrintJobs": "مهام الطباعة الخاصة بي",
     "myReports": "تقاريري",
-    "myLibrary": "مكتبتي"
+    "myLibrary": "مكتبتي",
+    "forTeachers": "للمعلمين",
+    "teacherReadingDashboard": "لوحة القراءة",
+    "teacherReadingDashboardDesc": "تابع تقدم وأهداف القراءة لطلابك",
+    "teacherReadingLists": "قوائم القراءة",
+    "teacherReadingListsDesc": "أنشئ وشارك قوائم القراءة مع صفك",
+    "professionalDevelopment": "التطوير المهني",
+    "professionalDevelopmentDesc": "دورات وورش عمل للمعلمين",
+    "librarianConsultations": "استشارات أمين المكتبة",
+    "librarianConsultationsDesc": "احجز استشارة فردية مع أمين المكتبة",
+    "familyReadingChallenges": "تحديات القراءة العائلية",
+    "familyReadingChallengesDesc": "تحديات قراءة لمشاركتها مع عائلات الطلاب",
+    "libraryVisitScheduling": "زيارات المكتبة",
+    "libraryVisitSchedulingDesc": "حدد موعد زيارة صفية للمكتبة"
   },
   "notFound": {
     "backToHome": "Back to Home",

@@ -2439,7 +2439,20 @@
     "myEbookCheckouts": "Мои электронные книги",
     "myPrintJobs": "Мои задания печати",
     "myReports": "Мои отчёты",
-    "myLibrary": "Моя библиотека"
+    "myLibrary": "Моя библиотека",
+    "forTeachers": "Для учителей",
+    "teacherReadingDashboard": "Панель чтения",
+    "teacherReadingDashboardDesc": "Отслеживайте прогресс и цели чтения ваших учеников",
+    "teacherReadingLists": "Списки чтения",
+    "teacherReadingListsDesc": "Составляйте и делитесь списками чтения с вашим классом",
+    "professionalDevelopment": "Профессиональное развитие",
+    "professionalDevelopmentDesc": "Курсы и семинары для педагогов",
+    "librarianConsultations": "Консультации библиотекаря",
+    "librarianConsultationsDesc": "Запишитесь на индивидуальную консультацию с библиотекарем",
+    "familyReadingChallenges": "Семейные челленджи по чтению",
+    "familyReadingChallengesDesc": "Челленджи по чтению для семей учеников",
+    "libraryVisitScheduling": "Посещения библиотеки",
+    "libraryVisitSchedulingDesc": "Запланируйте посещение библиотеки классом"
   },
   "notFound": {
     "backToHome": "Back to Home",

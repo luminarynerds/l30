@@ -2439,7 +2439,20 @@
     "myEbookCheckouts": "我的电子书借阅",
     "myPrintJobs": "我的打印作业",
     "myReports": "我的报告",
-    "myLibrary": "我的图书馆"
+    "myLibrary": "我的图书馆",
+    "forTeachers": "教师专区",
+    "teacherReadingDashboard": "阅读仪表板",
+    "teacherReadingDashboardDesc": "跟踪学生的阅读进度和目标",
+    "teacherReadingLists": "阅读书单",
+    "teacherReadingListsDesc": "为您的班级整理并分享阅读书单",
+    "professionalDevelopment": "专业发展",
+    "professionalDevelopmentDesc": "面向教育工作者的课程和工作坊",
+    "librarianConsultations": "图书馆员咨询",
+    "librarianConsultationsDesc": "与图书馆员预约一对一咨询",
+    "familyReadingChallenges": "家庭阅读挑战",
+    "familyReadingChallengesDesc": "可与学生家庭分享的阅读挑战",
+    "libraryVisitScheduling": "图书馆参观",
+    "libraryVisitSchedulingDesc": "安排班级参观图书馆"
   },
   "notFound": {
     "backToHome": "Back to Home",
