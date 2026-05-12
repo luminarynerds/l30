@@ -192,6 +192,76 @@ class DatabaseVendorBrief(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+# ============ SUSHI CREDENTIAL ============
+
+class SUSHICredentialBase(BaseModel):
+    """Base schema for a vendor SUSHI harvest credential."""
+    vendor_id: int = Field(..., gt=0)
+    label: str = Field(..., min_length=1, max_length=150)
+    base_url: str = Field(..., min_length=1, max_length=1000)
+    customer_id: str = Field(..., min_length=1, max_length=200)
+    requestor_id: Optional[str] = Field(None, max_length=200)
+    platform: Optional[str] = Field(None, max_length=200)
+    is_active: bool = True
+    notes: Optional[str] = None
+
+    @field_validator("base_url")
+    @classmethod
+    def _validate_base_url(cls, v: str) -> str:
+        v = v.strip()
+        if not (v.startswith("http://") or v.startswith("https://")):
+            raise ValueError("base_url must start with http:// or https://")
+        return v
+
+
+class SUSHICredentialCreate(SUSHICredentialBase):
+    """Create payload. api_key is write-only and stored encrypted."""
+    api_key: Optional[str] = Field(None, max_length=1000)
+
+
+class SUSHICredentialUpdate(BaseModel):
+    """Partial update. Provide api_key only when rotating it."""
+    label: Optional[str] = Field(None, min_length=1, max_length=150)
+    base_url: Optional[str] = Field(None, min_length=1, max_length=1000)
+    customer_id: Optional[str] = Field(None, min_length=1, max_length=200)
+    requestor_id: Optional[str] = Field(None, max_length=200)
+    platform: Optional[str] = Field(None, max_length=200)
+    api_key: Optional[str] = Field(None, max_length=1000)
+    is_active: Optional[bool] = None
+    notes: Optional[str] = None
+
+    @field_validator("base_url")
+    @classmethod
+    def _validate_base_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        v = v.strip()
+        if not (v.startswith("http://") or v.startswith("https://")):
+            raise ValueError("base_url must start with http:// or https://")
+        return v
+
+
+class SUSHICredentialResponse(BaseModel):
+    """Response schema. api_key is never returned; presence is exposed via has_api_key."""
+    id: int
+    vendor_id: int
+    label: str
+    base_url: str
+    customer_id: str
+    requestor_id: Optional[str] = None
+    platform: Optional[str] = None
+    has_api_key: bool
+    is_active: bool
+    last_harvest_at: Optional[datetime] = None
+    last_harvest_status: Optional[str] = None
+    last_harvest_error: Optional[str] = None
+    notes: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 # ============ DATABASE SUBSCRIPTION ============
 
 class DatabaseSubscriptionBase(BaseModel):
