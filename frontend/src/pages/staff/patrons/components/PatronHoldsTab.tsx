@@ -3,14 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from "react"
-import { Bookmark, CheckCircle2, Clock, Package, XCircle, AlertTriangle, Calendar, Hash, PauseCircle, PlayCircle, Loader2 } from "lucide-react"
+import { Bookmark, CheckCircle2, Clock, Package, XCircle, AlertTriangle, Calendar, Hash, Loader2 } from "lucide-react"
 import type { Hold } from "../../../../api/api"
 
 interface PatronHoldsTabProps {
   holds: Hold[]
   onCancelHold?: (holdId: number) => Promise<void>
-  onSuspendHold?: (holdId: number) => Promise<void>
-  onReactivateHold?: (holdId: number) => Promise<void>
 }
 
 type HoldDisplayStatus = "ready" | "pending" | "in-transit" | "fulfilled" | "cancelled" | "expired"
@@ -68,10 +66,10 @@ const holdStatusConfig: Record<HoldDisplayStatus, {
   },
 }
 
-export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivateHold }: PatronHoldsTabProps) {
+export function PatronHoldsTab({ holds, onCancelHold }: PatronHoldsTabProps) {
   const [loadingActions, setLoadingActions] = useState<Record<string, boolean>>({})
 
-  const hasActions = !!(onCancelHold || onSuspendHold || onReactivateHold)
+  const hasActions = !!onCancelHold
 
   async function handleAction(key: string, action: () => Promise<void>) {
     setLoadingActions((prev) => ({ ...prev, [key]: true }))
@@ -190,38 +188,6 @@ export function PatronHoldsTab({ holds, onCancelHold, onSuspendHold, onReactivat
 
                   {hasActions && (displayStatus === "pending" || displayStatus === "ready") && (
                     <div className="flex items-center gap-1.5">
-                      {displayStatus === "pending" && onSuspendHold && (
-                        <button
-                          type="button"
-                          disabled={!!loadingActions[`suspend-${hold.id}`]}
-                          onClick={() => handleAction(`suspend-${hold.id}`, () => onSuspendHold(hold.id))}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md text-status-warning-700 bg-status-warning-50 hover:bg-status-warning-100 dark:text-status-warning-300 dark:bg-status-warning-900/20 dark:hover:bg-status-warning-900/40 border border-status-warning-200 dark:border-status-warning-800 transition-colors disabled:opacity-50"
-                          title="Suspend hold"
-                        >
-                          {loadingActions[`suspend-${hold.id}`] ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <PauseCircle className="w-3.5 h-3.5" />
-                          )}
-                          Suspend
-                        </button>
-                      )}
-                      {hold.status === "suspended" && onReactivateHold && (
-                        <button
-                          type="button"
-                          disabled={!!loadingActions[`reactivate-${hold.id}`]}
-                          onClick={() => handleAction(`reactivate-${hold.id}`, () => onReactivateHold(hold.id))}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md text-status-success-700 bg-status-success-50 hover:bg-status-success-100 dark:text-status-success-300 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/40 border border-status-success-200 dark:border-status-success-800 transition-colors disabled:opacity-50"
-                          title="Reactivate hold"
-                        >
-                          {loadingActions[`reactivate-${hold.id}`] ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <PlayCircle className="w-3.5 h-3.5" />
-                          )}
-                          Reactivate
-                        </button>
-                      )}
                       {onCancelHold && (
                         <button
                           type="button"
