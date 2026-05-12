@@ -59,7 +59,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
             We are developing a mentorship program where teens can share their tech skills with younger students and earn volunteer hours. Applications, mentor matching, and hour logging are all in the works.
           </p>
           <a
-            href="mailto:library@littleschittcreek.org?subject=Teen%20Tech%20Mentors%20-%20Notify%20Me"
+            href="mailto:library@l30.org?subject=Teen%20Tech%20Mentors%20-%20Notify%20Me"
             className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-semibold transition-colors"
           >
             <Mail aria-hidden="true" className="w-5 h-5" />

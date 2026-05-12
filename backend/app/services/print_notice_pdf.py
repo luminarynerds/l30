@@ -47,14 +47,14 @@ LIBRARY_COLORS = {
 # Library configuration (would come from settings in production)
 LIBRARY_CONFIG = {
     "name": os.environ.get("LIBRARY_NAME", "My Library"),
-    "address": "123 Library Lane",
-    "city_state_zip": os.environ.get("LIBRARY_CITY_STATE_ZIP", ""),
-    "phone": "(555) 123-4567",
+    "address": _settings.library_address,
+    "city_state_zip": _settings.library_city_state_zip,
+    "phone": _settings.library_phone,
     "email": _settings.library_email,
     "website": _settings.library_website,
     "hours": "Mon-Thu 9AM-8PM, Fri-Sat 9AM-5PM, Sun 1PM-5PM",
     "since": "1952",
-    "service_area": "Somewhere Up North County",
+    "service_area": _settings.library_service_area,
 }
 
 

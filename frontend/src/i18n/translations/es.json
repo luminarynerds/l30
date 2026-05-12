@@ -6595,7 +6595,7 @@
     "notificationsWillBeHeldUntil": "Las notificaciones se retendrán hasta que termine el horario de silencio"
   },
   "onboardingMigration": {
-    "welcomeToLscLibrary": "Welcome to {{libraryName}}"
+    "welcomeToLibrary": "Welcome to {{libraryName}}"
   },
   "partnershipTierManagement": {
     "failedToLoadPartnershipTiers": "No se pudieron cargar los niveles de asociación",
@@ -10406,7 +10406,7 @@
     },
     "adminStorageSettings": {
       "httpss3customprovidercom": "[ES] https://s3.custom-provider.com",
-      "lsclibraryuploads": "[ES] lsc-library-uploads"
+      "bucketNameExample": "mi-deposito-biblioteca"
     },
     "adminTrainingPipeline": {
       "egSharedReference": "[ES] e.g. shared, reference",
