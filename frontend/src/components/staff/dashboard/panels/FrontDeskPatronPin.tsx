@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect } from 'react'
-import { X, User, BookOpen, DollarSign } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { X, User, BookOpen, DollarSign, Banknote, Bookmark } from 'lucide-react'
 import type { Patron } from '@/api/staff-api/patrons'
 
 const PINNED_PATRON_KEY = 'frontdesk:pinned-patron'
@@ -45,6 +46,7 @@ export default function FrontDeskPatronPin() {
   const cardNumber = patron.library_card_number || patron.library_card || null
   const fines = Number(patron.fines_balance ?? 0)
   const currentCheckouts = patron.current_checkouts ?? 0
+  const patronHref = `/staff/patrons/${patron.id}`
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 border border-lsc-border dark:border-earth-700">
@@ -94,6 +96,22 @@ export default function FrontDeskPatronPin() {
                 {patron.current_holds} holds
               </span>
             ) : null}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              to={patronHref}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/20 px-3 py-1.5 text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/30 transition-colors"
+            >
+              <Banknote className="w-3.5 h-3.5" aria-hidden="true" />
+              Pay fees
+            </Link>
+            <Link
+              to={patronHref}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-lsc-rose/10 dark:bg-lsc-rose/20 px-3 py-1.5 text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/30 transition-colors"
+            >
+              <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
+              Place hold
+            </Link>
           </div>
         </div>
       </div>
