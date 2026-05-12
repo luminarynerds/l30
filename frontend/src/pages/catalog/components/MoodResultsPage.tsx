@@ -30,11 +30,29 @@ export default function MoodResultsPage() {
     setIsLoading(true)
     setError(null)
 
-    searchCatalog({ query: mood.keywords.join(' '), per_page: 50, sort_by: 'relevance' })
-      .then((result) => {
+    // Fire one search per keyword in parallel: backend FTS AND-joins multi-word
+    // queries, so a single concatenated query matches nothing.
+    Promise.all(
+      mood.keywords.map((kw) =>
+        searchCatalog({ query: kw, per_page: 50, sort_by: 'relevance' }).catch(
+          () => ({ items: [] as CatalogItem[], total: 0, page: 1, per_page: 50, pages: 0 })
+        )
+      )
+    )
+      .then((results) => {
         if (cancelled) return
+        const seen = new Set<number>()
+        const merged: CatalogItem[] = []
+        for (const r of results) {
+          for (const item of r.items) {
+            if (!seen.has(item.id)) {
+              seen.add(item.id)
+              merged.push(item)
+            }
+          }
+        }
         // Client-side filter: keep items that have at least one matching mood tag
-        const filtered = result.items.filter((item) => {
+        const filtered = merged.filter((item) => {
           const tags = getMoodTags(item.id, item.subjects)
           return tags.some((tag) => mood.tags.includes(tag))
         })
