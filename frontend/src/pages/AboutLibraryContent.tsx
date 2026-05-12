@@ -810,7 +810,7 @@ export default function AboutLibraryContent(): React.ReactElement {
                 const isBookmobile = branch.branch_type === 'bookmobile'
                 const address = isBookmobile ? null : formatAddress(branch)
                 // Slug for fallback static-map image at /images/maps/{slug}.webp
-                // TODO(sam): drop real per-branch map images at /public/images/maps/{code}.webp — main + north2 done, north1 + south1 pending
+                // TODO(sam): drop real per-branch map images at /public/images/maps/{code}.webp — all 4 branches done
                 const slug = (branch.code || branch.short_name || branch.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
                 const accessibility = branch.is_ada_accessible
                   ? t('about.locationAccessibilityAccessible', 'Accessible entrance, parking on-site')
