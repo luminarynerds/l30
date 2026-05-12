@@ -70,7 +70,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
         aria-label={t('aria.languageSwitcher.changeLanguage')}
       >
         <Globe className="w-4 h-4" aria-hidden="true" />
-        <span className="hidden xl:inline uppercase font-medium">{language}</span>
+        <span className="hidden md:inline uppercase font-medium">{language}</span>
       </button>
 
       {open && (

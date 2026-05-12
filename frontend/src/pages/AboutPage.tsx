@@ -47,6 +47,7 @@ export default function AboutPage(): React.ReactElement {
     } else {
       setSearchParams({ tab: slug });
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
