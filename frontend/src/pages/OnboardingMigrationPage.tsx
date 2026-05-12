@@ -17,7 +17,7 @@ export default function OnboardingMigrationPage() {
       <div className="bg-gradient-to-r from-lsc-rose to-orange-600 text-white py-12 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <Library className="w-12 h-12 mx-auto mb-4 opacity-90" />
-          <h1 className="font-serif text-4xl font-bold mb-3">{t('onboardingMigration.welcomeToLscLibrary')}</h1>
+          <h1 className="font-serif text-4xl font-bold mb-3">{t('onboardingMigration.welcomeToLibrary')}</h1>
           <p className="text-lg opacity-90 mb-2">
             Let's import your library's data from your previous system
           </p>

@@ -275,6 +275,12 @@ class Settings(BaseSettings):
     docs_url: str = Field(default="https://l30.org/docs", alias="DOCS_URL")
     twitter_handle: str = Field(default="", alias="TWITTER_HANDLE")
     facebook_handle: str = Field(default="", alias="FACEBOOK_HANDLE")
+    library_address: str = Field(default="", alias="LIBRARY_ADDRESS")
+    library_city_state_zip: str = Field(default="", alias="LIBRARY_CITY_STATE_ZIP")
+    library_phone: str = Field(default="", alias="LIBRARY_PHONE")
+    library_service_area: str = Field(default="", alias="LIBRARY_SERVICE_AREA")
+    library_latitude: float = Field(default=0.0, alias="LIBRARY_LATITUDE")
+    library_longitude: float = Field(default=0.0, alias="LIBRARY_LONGITUDE")
     letsencrypt_cert_path: str = Field(default="/etc/letsencrypt/live/l30.org/fullchain.pem", alias="LETSENCRYPT_CERT_PATH")
     external_cert_domain: str = Field(default="l30.org", alias="EXTERNAL_CERT_DOMAIN")
 

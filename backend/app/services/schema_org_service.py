@@ -32,6 +32,10 @@ logger = logging.getLogger(__name__)
 
 _LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
+from ..core.config import get_settings
+
+settings = get_settings()
+
 from ..models.bibframe import (
     BibframeContributor,
     BibframeInstance,
@@ -55,7 +59,7 @@ class SchemaOrgService:
     """
 
     # Base URL for the library
-    BASE_URL = "https://library.library2030.org"
+    BASE_URL = settings.schema_org_base_url
 
     # Library organization info
     LIBRARY_INFO = {
@@ -770,7 +774,13 @@ class SchemaOrgService:
         Returns:
             Full library organization schema
         """
-        return {
+        same_as = []
+        if settings.facebook_handle:
+            same_as.append(f"https://www.facebook.com/{settings.facebook_handle}")
+        if settings.twitter_handle:
+            same_as.append(f"https://twitter.com/{settings.twitter_handle.lstrip('@')}")
+
+        schema: dict[str, Any] = {
             "@context": "https://schema.org",
             "@type": ["Library", "LocalBusiness"],
             "@id": f"{self.BASE_URL}/#library",
@@ -786,13 +796,6 @@ class SchemaOrgService:
                 "postalCode": "12345",
                 "addressCountry": "US",
             },
-            "geo": {
-                "@type": "GeoCoordinates",
-                "latitude": 40.7128,
-                "longitude": -74.0060,
-            },
-            "telephone": "+1-555-123-4567",
-            "email": "info@library.library2030.org",
             "openingHoursSpecification": [
                 {
                     "@type": "OpeningHoursSpecification",
@@ -807,10 +810,6 @@ class SchemaOrgService:
                     "closes": "17:00",
                 },
             ],
-            "sameAs": [
-                "https://www.facebook.com/LSCPublicLibrary",
-                "https://twitter.com/LSCLibrary",
-            ],
             "priceRange": "Free",
             "hasOfferCatalog": {
                 "@type": "OfferCatalog",
@@ -818,6 +817,21 @@ class SchemaOrgService:
                 "url": f"{self.BASE_URL}/catalog",
             },
         }
+
+        if settings.library_latitude or settings.library_longitude:
+            schema["geo"] = {
+                "@type": "GeoCoordinates",
+                "latitude": settings.library_latitude,
+                "longitude": settings.library_longitude,
+            }
+        if settings.library_phone:
+            schema["telephone"] = settings.library_phone
+        if settings.library_email:
+            schema["email"] = settings.library_email
+        if same_as:
+            schema["sameAs"] = same_as
+
+        return schema
 
 
 # Singleton instance

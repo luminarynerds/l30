@@ -328,8 +328,8 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
               <div className="space-y-3 mb-6 pl-1">
                 <div className="flex items-center gap-3">
                   <Mail aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
-                  <a href="mailto:localhistory@littleschittcreeklibrary.org" className="text-lsc-rose dark:text-lsc-rose-light hover:underline">
-                    localhistory@littleschittcreeklibrary.org
+                  <a href="mailto:localhistory@l30.org" className="text-lsc-rose dark:text-lsc-rose-light hover:underline">
+                    localhistory@l30.org
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
