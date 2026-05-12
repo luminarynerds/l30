@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useTranslation} from '@/i18n'
+import { useBranding } from '@/contexts/BrandingContext'
 import YouthSubNav from '@/pages/youth/YouthSubNav'
 
 interface Submission {
@@ -73,6 +74,7 @@ function getStatusColor(status: Submission['status']): string {
 
 export default function YouthCommunityArchivesPage(): React.ReactElement {
   const { t } = useTranslation()
+  const branding = useBranding()
   const initialSubmissions: Submission[] = useMemo(() => [
     {
       id: '1',
@@ -332,10 +334,17 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                     localhistory@littleschittcreeklibrary.org
                   </a>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Phone aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">(555) 123-4567</span>
-                </div>
+                {branding.phone && (
+                  <div className="flex items-center gap-3">
+                    <Phone aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
+                    <a
+                      href={`tel:${branding.phone.replace(/\D/g, '')}`}
+                      className="text-lsc-rose dark:text-lsc-rose-light hover:underline"
+                    >
+                      {branding.phone}
+                    </a>
+                  </div>
+                )}
                 <div className="flex items-center gap-3">
                   <Archive aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Main Branch, Local History Room (2nd floor)</span>

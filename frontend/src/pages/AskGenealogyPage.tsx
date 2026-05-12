@@ -357,7 +357,19 @@ export default function AskGenealogyPage(): React.ReactElement {
       {/* Response Time Notice */}
       <div className="bg-lsc-cream/50 dark:bg-earth-700/30 rounded-xl p-4 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         <p>
-          Our staff typically responds within <strong>2 business days</strong>. For urgent questions, call the library at (555) LIBRARY.
+          Our staff typically responds within <strong>2 business days</strong>.
+          {branding.phone && (
+            <>
+              {' '}For urgent questions, call the library at{' '}
+              <a
+                href={`tel:${branding.phone.replace(/\D/g, '')}`}
+                className="text-lsc-rose dark:text-lsc-rose-light hover:underline"
+              >
+                {branding.phone}
+              </a>
+              .
+            </>
+          )}
         </p>
       </div>
     </div>
