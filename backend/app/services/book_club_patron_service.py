@@ -142,7 +142,7 @@ class BookClubPatronService:
         return sorted([g for g in rows if g])
 
     @staticmethod
-    async def get_club_detail(club_id: int, user_id: int, db: Optional[AsyncSession] = None) -> Optional[BookClubDetail]:
+    async def get_club_detail(club_id: int, user_id: Optional[int] = None, db: Optional[AsyncSession] = None) -> Optional[BookClubDetail]:
         """Get detailed info for a book club."""
         if db is None:
             return None
@@ -162,7 +162,7 @@ class BookClubPatronService:
             return None
 
         member_count = len(club.members) if club.members else 0
-        is_member = any(m.user_id == user_id for m in (club.members or []))
+        is_member = user_id is not None and any(m.user_id == user_id for m in (club.members or []))
 
         # Build member list
         members = []
