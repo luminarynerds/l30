@@ -15,37 +15,61 @@ from drift_checks.suppressions import Rule, is_suppressed
 
 VERSIONS_DIR = Path(__file__).parent.parent.parent / "alembic" / "versions"
 
-_REV_PATTERN = re.compile(r'revision:\s*str\s*=\s*["\']([^"\']+)["\']')
-_DOWN_REV_PATTERN = re.compile(
-    r'down_revision[^=]*=\s*(?:["\']([^"\']+)["\']|None)'
+_REV_PATTERN = re.compile(
+    r'^revision(?:\s*:\s*[^=]+)?\s*=\s*["\']([^"\']+)["\']',
+    re.MULTILINE,
 )
+_DOWN_REV_RHS_PATTERN = re.compile(
+    r'^down_revision(?:\s*:\s*[^=]+)?\s*=\s*(.+?)(?:\n|$)',
+    re.MULTILINE | re.DOTALL,
+)
+_QUOTED_STR_PATTERN = re.compile(r'["\']([^"\']+)["\']')
 
 
-def parse_revision_file(path: str) -> Tuple[Optional[str], Optional[str]]:
-    """Extract revision and down_revision from a migration file.
+def parse_revision_file(path: str) -> Tuple[Optional[str], List[str]]:
+    """Extract revision and down_revision(s) from a migration file.
 
-    Returns (revision, down_revision). down_revision is None for the base.
+    Returns (revision, down_revisions). down_revisions is empty list for
+    the base. Merge migrations with tuple/sequence down_revisions return
+    all parents.
     """
     content = Path(path).read_text()
 
     rev_match = _REV_PATTERN.search(content)
     revision = rev_match.group(1) if rev_match else None
 
-    down_match = _DOWN_REV_PATTERN.search(content)
-    if down_match and down_match.group(1):
-        down_revision = down_match.group(1)
-    else:
-        down_revision = None
+    down_revisions: List[str] = []
+    rhs_match = _DOWN_REV_RHS_PATTERN.search(content)
+    if rhs_match:
+        rhs = rhs_match.group(1).strip()
+        # tuple/list across multiple lines: capture until matching close paren
+        if rhs.startswith("(") or rhs.startswith("["):
+            depth = 0
+            end = 0
+            full_content = content[rhs_match.start(1):]
+            for i, ch in enumerate(full_content):
+                if ch in "([":
+                    depth += 1
+                elif ch in ")]":
+                    depth -= 1
+                    if depth == 0:
+                        end = i + 1
+                        break
+            rhs = full_content[:end] if end else rhs
+        down_revisions = _QUOTED_STR_PATTERN.findall(rhs)
 
-    return revision, down_revision
+    return revision, down_revisions
 
 
-def find_heads(revisions: Dict[str, Optional[str]]) -> List[str]:
+def find_heads(revisions: Dict[str, List[str]]) -> List[str]:
     """Find revisions not referenced as down_revision by anyone else.
 
-    These are the 'head' revisions in the migration chain.
+    These are the 'head' revisions in the migration chain. Handles merge
+    migrations where down_revision is a tuple of parent revisions.
     """
-    all_down_revs = {dr for dr in revisions.values() if dr is not None}
+    all_down_revs: set = set()
+    for parents in revisions.values():
+        all_down_revs.update(parents)
     heads = [rev for rev in revisions if rev not in all_down_revs]
     return sorted(heads)
 
@@ -64,14 +88,14 @@ async def check_alembic_chain(rules: List[Rule]) -> list:
 
     try:
         # Parse all migration files
-        revisions: Dict[str, Optional[str]] = {}
+        revisions: Dict[str, List[str]] = {}
         if VERSIONS_DIR.exists():
             for f in sorted(VERSIONS_DIR.glob("*.py")):
                 if f.name == "__pycache__":
                     continue
-                rev, down_rev = parse_revision_file(str(f))
+                rev, down_revs = parse_revision_file(str(f))
                 if rev:
-                    revisions[rev] = down_rev
+                    revisions[rev] = down_revs
 
         if not revisions:
             findings.append({
