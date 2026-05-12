@@ -29,6 +29,7 @@ from ...schemas.computer import (
     SessionResponse, GuestPassCreateRequest, GuestPassResponse, GuestPassPublicResponse,
     WaitlistResponse, ExtensionRequestResponse,
     UsageStatsResponse, StaffEndSessionRequest,
+    StaffBulkActionRequest, StaffBulkActionResponse, StaffBulkActionResultItem,
 )
 from ...schemas.computer_booking import (
     StationResponse, StationListResponse,
@@ -1182,6 +1183,146 @@ async def staff_reopen_session(
         "session_id": session.id,
         "reservation_id": session.reservation_id,
     }
+
+
+_BULK_ACTIONS = {"end_sessions", "mark_available", "mark_maintenance", "mark_offline"}
+
+_BULK_STATUS_MAP = {
+    "mark_available": ComputerStatus.available,
+    "mark_maintenance": ComputerStatus.maintenance,
+    "mark_offline": ComputerStatus.offline,
+}
+
+
+@router.post("/staff/bulk", response_model=StaffBulkActionResponse)
+async def staff_bulk_action(
+    request: StaffBulkActionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> StaffBulkActionResponse:
+    """Apply a single staff action across many computers in one request.
+
+    Per-computer outcomes are returned independently so a partial failure
+    (e.g. one row has no active session) doesn't sink the whole batch.
+    """
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    if request.action not in _BULK_ACTIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"action must be one of {sorted(_BULK_ACTIONS)}",
+        )
+
+    if request.action == "end_sessions":
+        if request.reason_category not in _END_REASON_CATEGORIES:
+            raise HTTPException(
+                status_code=400,
+                detail="end_sessions requires reason_category",
+            )
+
+    ids = list(dict.fromkeys(request.computer_ids))  # dedupe, preserve order
+
+    # Fetch all targeted computers in one query.
+    comp_q = select(Computer).where(Computer.id.in_(ids))
+    comp_result = await db.execute(comp_q)
+    computers_by_id = {c.id: c for c in comp_result.scalars()}
+
+    results: list[StaffBulkActionResultItem] = []
+    affected_computer_ids: list[int] = []
+    ended_reservation_ids: list[int] = []
+
+    full_reason = (
+        f"{request.reason_category}: {request.notes}"
+        if request.notes else (request.reason_category or "")
+    )
+
+    if request.action == "end_sessions":
+        # Look up active sessions for the targeted computers once.
+        sess_q = (
+            select(ComputerSession)
+            .where(ComputerSession.computer_id.in_(ids))
+            .where(ComputerSession.is_active == True)  # noqa: E712
+        )
+        sess_result = await db.execute(sess_q)
+        sessions_by_computer = {s.computer_id: s for s in sess_result.scalars()}
+
+        for cid in ids:
+            if cid not in computers_by_id:
+                results.append(StaffBulkActionResultItem(
+                    computer_id=cid, success=False, detail="not_found",
+                ))
+                continue
+            session = sessions_by_computer.get(cid)
+            if session is None:
+                results.append(StaffBulkActionResultItem(
+                    computer_id=cid, success=False, detail="no_active_session",
+                ))
+                continue
+            await computer_service.end_session(
+                db,
+                session.id,
+                logoff_reason=f"staff_terminated:{request.reason_category}",
+                terminated_by_id=current_user.id,
+                termination_reason=full_reason,
+            )
+            affected_computer_ids.append(cid)
+            if session.reservation_id:
+                ended_reservation_ids.append(session.reservation_id)
+            results.append(StaffBulkActionResultItem(
+                computer_id=cid, success=True,
+            ))
+    else:
+        target_status = _BULK_STATUS_MAP[request.action]
+        for cid in ids:
+            computer = computers_by_id.get(cid)
+            if computer is None:
+                results.append(StaffBulkActionResultItem(
+                    computer_id=cid, success=False, detail="not_found",
+                ))
+                continue
+            # Refuse to overwrite an in_use station unless explicitly ending it.
+            if computer.status == ComputerStatus.in_use and target_status != ComputerStatus.available:
+                results.append(StaffBulkActionResultItem(
+                    computer_id=cid, success=False,
+                    detail="active_session_present",
+                ))
+                continue
+            computer.status = target_status
+            affected_computer_ids.append(cid)
+            results.append(StaffBulkActionResultItem(
+                computer_id=cid, success=True,
+            ))
+
+    await db.commit()
+
+    # Best-effort live fan-out per affected entity.
+    for cid in affected_computer_ids:
+        try:
+            if request.action == "end_sessions":
+                await floor_view_bus.publish(
+                    "session_ended",
+                    computer_id=cid,
+                    by_staff=True,
+                    bulk=True,
+                )
+            else:
+                computer = computers_by_id.get(cid)
+                await floor_view_bus.publish(
+                    "computer_status_changed",
+                    computer_id=cid,
+                    status=computer.status.value if computer and hasattr(computer.status, "value") else None,
+                )
+        except Exception:  # noqa: BLE001
+            pass
+
+    succeeded = sum(1 for r in results if r.success)
+    return StaffBulkActionResponse(
+        action=request.action,
+        succeeded=succeeded,
+        failed=len(results) - succeeded,
+        results=results,
+    )
 
 
 @router.get("/staff/reservations")

@@ -8,6 +8,7 @@ import {
   Monitor, Clock, Users, Ticket, BarChart3, Loader2,
   XCircle, CheckCircle, RefreshCw,
   Wifi, Printer as PrinterIcon, Timer, UserPlus,
+  Search, X as XIcon,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../lib/api-client'
@@ -36,6 +37,34 @@ interface EndSessionTarget {
 interface MaintenanceTarget {
   computerId: number
   computerName: string
+}
+
+type StatusFilter = 'all' | 'available' | 'in_use' | 'attention' | 'maintenance' | 'offline'
+type TypeFilter = 'all' | 'adult' | 'teen' | 'kids' | 'accessible'
+type BulkAction = 'end_sessions' | 'mark_available' | 'mark_maintenance' | 'mark_offline'
+
+const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'attention', label: 'Needs Attention' },
+  { value: 'available', label: 'Available' },
+  { value: 'in_use', label: 'In Use' },
+  { value: 'maintenance', label: 'Maintenance' },
+  { value: 'offline', label: 'Offline' },
+]
+
+const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
+  { value: 'all', label: 'All Types' },
+  { value: 'adult', label: 'Adult' },
+  { value: 'teen', label: 'Teen' },
+  { value: 'kids', label: "Children's" },
+  { value: 'accessible', label: 'Accessible' },
+]
+
+const BULK_ACTION_LABELS: Record<BulkAction, string> = {
+  end_sessions: 'End Sessions',
+  mark_available: 'Mark Available',
+  mark_maintenance: 'Mark Maintenance',
+  mark_offline: 'Mark Offline',
 }
 
 const UNDO_WINDOW_MS = 10000
@@ -279,6 +308,18 @@ export default function StaffComputersPage() {
   const [maintTarget, setMaintTarget] = useState<MaintenanceTarget | null>(null)
   const [markingMaint, setMarkingMaint] = useState(false)
 
+  // Floor View filtering + multi-select
+  const [searchText, setSearchText] = useState('')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
+
+  // Bulk action modal state
+  const [bulkAction, setBulkAction] = useState<BulkAction | null>(null)
+  const [bulkReason, setBulkReason] = useState<EndReasonCategory>('time_up')
+  const [bulkNotes, setBulkNotes] = useState('')
+  const [bulkInFlight, setBulkInFlight] = useState(false)
+
   const fetchFloor = useCallback(async () => {
     try {
       const data = await api.get(`${API_BASE}/computers/staff/floor-view`)
@@ -343,6 +384,93 @@ export default function StaffComputersPage() {
   const closeEndSessionModal = () => {
     if (endingSession) return
     setEndTarget(null)
+  }
+
+  const matchesSearch = (comp: FloorComputer, q: string): boolean => {
+    if (!q) return true
+    const haystack = [
+      comp.name,
+      comp.computer_number,
+      comp.location ?? '',
+      comp.active_session?.patron_name ?? '',
+    ].join(' ').toLowerCase()
+    return haystack.includes(q.toLowerCase())
+  }
+
+  const matchesStatus = (comp: FloorComputer, filter: StatusFilter): boolean => {
+    if (filter === 'all') return true
+    if (filter === 'attention') return urgencyTier(comp) !== 'normal'
+    return comp.status === filter
+  }
+
+  const matchesType = (comp: FloorComputer, filter: TypeFilter): boolean => {
+    if (filter === 'all') return true
+    return comp.computer_type === filter
+  }
+
+  const filteredFloor = floor.filter(c =>
+    matchesSearch(c, searchText) && matchesStatus(c, statusFilter) && matchesType(c, typeFilter)
+  )
+
+  const toggleSelected = (computerId: number) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev)
+      if (next.has(computerId)) next.delete(computerId)
+      else next.add(computerId)
+      return next
+    })
+  }
+
+  const selectAllVisible = () => {
+    setSelectedIds(new Set(filteredFloor.map(c => c.id)))
+  }
+
+  const clearSelection = () => setSelectedIds(new Set())
+
+  const openBulkAction = (action: BulkAction) => {
+    if (selectedIds.size === 0) return
+    setBulkAction(action)
+    setBulkReason('time_up')
+    setBulkNotes('')
+  }
+
+  const closeBulkAction = () => {
+    if (bulkInFlight) return
+    setBulkAction(null)
+  }
+
+  const confirmBulkAction = async () => {
+    if (!bulkAction) return
+    setBulkInFlight(true)
+    const ids = Array.from(selectedIds)
+    const payload: Record<string, unknown> = {
+      computer_ids: ids,
+      action: bulkAction,
+    }
+    if (bulkAction === 'end_sessions') {
+      payload.reason_category = bulkReason
+      payload.notes = bulkNotes.trim() || null
+    }
+    try {
+      const result = await api.post(`${API_BASE}/computers/staff/bulk`, payload)
+      const succeeded = result?.succeeded ?? 0
+      const failed = result?.failed ?? 0
+      if (failed === 0) {
+        toast.success(`${succeeded} ${succeeded === 1 ? 'computer' : 'computers'} updated`)
+      } else {
+        toast(
+          `${succeeded} succeeded, ${failed} skipped`,
+          { icon: '⚠️' },
+        )
+      }
+      setBulkAction(null)
+      clearSelection()
+      fetchFloor()
+    } catch {
+      toast.error('Bulk action failed')
+    } finally {
+      setBulkInFlight(false)
+    }
   }
 
   const handleReopenSession = async (sessionId: number, toastId: string) => {
@@ -535,16 +663,98 @@ export default function StaffComputersPage() {
                     </div>
                   )
                 })()}
+
+                {/* Filter toolbar */}
+                <div className="mb-4 space-y-3">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    <input
+                      type="text"
+                      value={searchText}
+                      onChange={e => setSearchText(e.target.value)}
+                      placeholder="Search by name, number, location, or patron…"
+                      className="w-full pl-9 pr-9 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+                    />
+                    {searchText && (
+                      <button
+                        onClick={() => setSearchText('')}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-rose"
+                      >
+                        <XIcon className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {STATUS_FILTERS.map(f => (
+                      <button
+                        key={f.value}
+                        onClick={() => setStatusFilter(f.value)}
+                        className={`px-3 py-1 rounded-full text-xs font-medium border ${
+                          statusFilter === f.value
+                            ? 'bg-lsc-rose text-white border-lsc-rose'
+                            : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {TYPE_FILTERS.map(f => (
+                      <button
+                        key={f.value}
+                        onClick={() => setTypeFilter(f.value)}
+                        className={`px-3 py-1 rounded-full text-xs font-medium border ${
+                          typeFilter === f.value
+                            ? 'bg-lsc-dark text-lsc-cream border-lsc-dark dark:bg-lsc-cream dark:text-lsc-dark dark:border-lsc-cream'
+                            : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {filteredFloor.length > 0 && (
+                    <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
+                      <span>{filteredFloor.length} of {floor.length} shown</span>
+                      <button onClick={selectAllVisible} className="text-lsc-rose hover:underline">
+                        Select all visible
+                      </button>
+                      {selectedIds.size > 0 && (
+                        <button onClick={clearSelection} className="text-lsc-rose hover:underline">
+                          Clear ({selectedIds.size})
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[...floor].sort(sortByAttention).map(comp => (
-                  <div key={comp.id} className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border ${TIER_BORDER[urgencyTier(comp)]}`}>
+                {[...filteredFloor].sort(sortByAttention).map(comp => (
+                  <div key={comp.id} className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border ${TIER_BORDER[urgencyTier(comp)]} ${selectedIds.has(comp.id) ? 'ring-2 ring-lsc-rose' : ''}`}>
                     {/* Computer header */}
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{comp.name}</h3>
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{comp.location}</p>
+                    <div className="flex justify-between items-start mb-2 gap-2">
+                      <div className="flex items-start gap-2 min-w-0">
+                        <button
+                          onClick={() => toggleSelected(comp.id)}
+                          aria-label={selectedIds.has(comp.id) ? 'Deselect' : 'Select'}
+                          className={`mt-1 shrink-0 w-5 h-5 rounded border flex items-center justify-center ${
+                            selectedIds.has(comp.id)
+                              ? 'bg-lsc-rose border-lsc-rose text-white'
+                              : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-600 hover:border-lsc-rose'
+                          }`}
+                        >
+                          {selectedIds.has(comp.id) && <CheckCircle className="w-4 h-4" />}
+                        </button>
+                        <div className="min-w-0">
+                          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">{comp.name}</h3>
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">{comp.location}</p>
+                        </div>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[comp.status] || 'bg-earth-100 dark:bg-earth-700'}`}>
+                      <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[comp.status] || 'bg-earth-100 dark:bg-earth-700'}`}>
                         {comp.status.replace('_', ' ')}
                       </span>
                     </div>
@@ -654,6 +864,12 @@ export default function StaffComputersPage() {
                   <div className="col-span-full text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
                     <Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No computers configured</p>
+                  </div>
+                )}
+                {floor.length > 0 && filteredFloor.length === 0 && (
+                  <div className="col-span-full text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
+                    <Search className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                    <p>No computers match the current filters</p>
                   </div>
                 )}
               </div>
@@ -825,6 +1041,128 @@ export default function StaffComputersPage() {
               </div>
             )}
           </>
+        )}
+
+        {/* Bulk Action Bar — sticky bottom when items selected on Floor View */}
+        {tab === 'floor' && selectedIds.size > 0 && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 bg-lsc-dark dark:bg-earth-800 text-lsc-cream rounded-xl shadow-lg px-4 py-3 flex items-center gap-3">
+            <span className="text-sm font-medium">
+              {selectedIds.size} selected
+            </span>
+            <span className="w-px h-5 bg-lsc-cream/30" />
+            <button
+              onClick={() => openBulkAction('end_sessions')}
+              className="text-xs px-3 py-1.5 rounded-lg bg-status-danger-600 hover:bg-status-danger-700"
+            >
+              End Sessions
+            </button>
+            <button
+              onClick={() => openBulkAction('mark_available')}
+              className="text-xs px-3 py-1.5 rounded-lg bg-status-success-600 hover:bg-status-success-700"
+            >
+              Available
+            </button>
+            <button
+              onClick={() => openBulkAction('mark_maintenance')}
+              className="text-xs px-3 py-1.5 rounded-lg bg-status-warning-600 hover:bg-status-warning-700"
+            >
+              Maintenance
+            </button>
+            <button
+              onClick={() => openBulkAction('mark_offline')}
+              className="text-xs px-3 py-1.5 rounded-lg bg-earth-600 hover:bg-earth-700"
+            >
+              Offline
+            </button>
+            <button
+              onClick={clearSelection}
+              aria-label="Clear selection"
+              className="ml-1 text-lsc-cream/70 hover:text-lsc-cream"
+            >
+              <XIcon className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Bulk Action Modal */}
+        {bulkAction && (
+          <ModalBackdrop onClose={closeBulkAction} title={BULK_ACTION_LABELS[bulkAction]}>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                  {BULK_ACTION_LABELS[bulkAction]}
+                </h3>
+                <button onClick={closeBulkAction} disabled={bulkInFlight}>
+                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                </button>
+              </div>
+              <div className="p-4 space-y-4">
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  Apply <span className="font-medium">{BULK_ACTION_LABELS[bulkAction]}</span> to <span className="font-medium">{selectedIds.size}</span> {selectedIds.size === 1 ? 'computer' : 'computers'}?
+                </p>
+                {bulkAction === 'end_sessions' && (
+                  <>
+                    <div>
+                      <label className={labelCls}>Reason</label>
+                      <div className="space-y-1.5">
+                        {END_REASON_OPTIONS.map(opt => (
+                          <label
+                            key={opt.value}
+                            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-700 cursor-pointer text-sm text-lsc-dark dark:text-lsc-cream"
+                          >
+                            <input
+                              type="radio"
+                              name="bulk-end-reason"
+                              value={opt.value}
+                              checked={bulkReason === opt.value}
+                              onChange={() => setBulkReason(opt.value)}
+                              className="text-lsc-rose focus:ring-lsc-rose"
+                            />
+                            {opt.label}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className={labelCls}>
+                        Notes {bulkReason === 'other' && <span className="text-status-danger-600">*</span>}
+                      </label>
+                      <textarea
+                        value={bulkNotes}
+                        onChange={e => setBulkNotes(e.target.value)}
+                        rows={2}
+                        maxLength={500}
+                        placeholder="Optional context applied to all ended sessions"
+                        className={inputCls + ' resize-none'}
+                      />
+                    </div>
+                  </>
+                )}
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
+                  Computers that aren't eligible (e.g. no active session) will be skipped; the rest will succeed.
+                </p>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={closeBulkAction}
+                    disabled={bulkInFlight}
+                    className="px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmBulkAction}
+                    disabled={bulkInFlight || (bulkAction === 'end_sessions' && bulkReason === 'other' && !bulkNotes.trim())}
+                    className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {bulkInFlight && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                    Confirm
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ModalBackdrop>
         )}
 
         {/* Maintenance Confirm Modal */}
