@@ -7,7 +7,7 @@ import { ShieldAlert, MapPin, Volume2, VolumeX } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { usePanicAlert } from '../contexts/PanicAlertContext'
-import { getActivePanicAlerts, acknowledgePanicAlert, type PanicAlertList } from '@/api/panic-alert-api'
+import { getActivePanicAlerts, getPanicAlert, acknowledgePanicAlert, type PanicAlert, type PanicAlertList } from '@/api/panic-alert-api'
 import { useAlertAudio, DEFAULT_ALERT_SOUND, type AlertSoundPreset } from '@/hooks/useAlertAudio'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
@@ -26,6 +26,7 @@ export default function PanicAlertOverlay() {
   const { start: startAlarm, stop: stopAlarm } = useAlertAudio({ preset: soundPreference })
   const { settings } = useAccessibility()
   const [activeAlerts, setActiveAlerts] = useState<PanicAlertList[]>([])
+  const [latestAlertDetail, setLatestAlertDetail] = useState<PanicAlert | null>(null)
   const [showBanner, setShowBanner] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const [muted, setMuted] = useState(false)
@@ -69,24 +70,35 @@ export default function PanicAlertOverlay() {
       setDismissed(false)
       if (!muted) startAlarm()
 
-      // Browser push notification
-      if ('Notification' in window && Notification.permission === 'granted') {
-        const latest = activeAlerts[0]
-        navigator.serviceWorker?.ready.then((reg) => {
-          reg.showNotification('PANIC ALERT', {
-            body: latest.situation_notes || 'Emergency alert triggered by staff',
-            icon: '/icon-192x192.png',
-            tag: 'panic-alert',
-            requireInteraction: true,
-            vibrate: [200, 100, 200, 100, 200],
-          } as NotificationOptions)
-        })
+      // Fetch full alert record for situation_notes (list endpoint omits it)
+      const latestId = activeAlerts[0].id
+      const showNotification = (body: string) => {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          navigator.serviceWorker?.ready.then((reg) => {
+            reg.showNotification('PANIC ALERT', {
+              body,
+              icon: '/icon-192x192.png',
+              tag: 'panic-alert',
+              requireInteraction: true,
+              vibrate: [200, 100, 200, 100, 200],
+            } as NotificationOptions)
+          })
+        }
       }
+      getPanicAlert(latestId)
+        .then((detail) => {
+          setLatestAlertDetail(detail)
+          showNotification(detail.situation_notes || 'Emergency alert triggered by staff')
+        })
+        .catch(() => {
+          showNotification('Emergency alert triggered by staff')
+        })
     }
 
     if (currentCount === 0 && previousCountRef.current > 0) {
       stopAlarm()
       setShowBanner(false)
+      setLatestAlertDetail(null)
     }
 
     previousCountRef.current = currentCount
@@ -170,7 +182,7 @@ export default function PanicAlertOverlay() {
           <ShieldAlert className={`h-24 w-24 mx-auto mb-6 ${reduceMotion ? '' : 'animate-bounce'}`} aria-hidden="true" />
           <h1 id={titleId} className="text-4xl font-black mb-4">PANIC ALERT</h1>
           <p id={`${titleId}-desc`} className="text-2xl font-semibold mb-2">
-            {latest.situation_notes || 'Staff needs immediate help'}
+            {latestAlertDetail?.situation_notes || 'Staff needs immediate help'}
           </p>
           {latest.branch_id && (
             <p className="text-xl mb-2 flex items-center justify-center gap-2">
