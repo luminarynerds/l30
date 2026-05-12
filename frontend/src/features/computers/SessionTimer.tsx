@@ -5,14 +5,23 @@
 /** React component for displaying session timer with warnings. */
 
 import { useEffect, useState } from "react";
-import { ComputerSession } from "@/types/computer";
 import { Clock, AlertTriangle, Zap } from "lucide-react";
 import { t } from "@/i18n";
 
 const WARNING_THRESHOLD_MS = 5 * 60 * 1000;
 
+/**
+ * Narrow structural shape the timer needs. Both ComputerSession (canonical)
+ * and the Reservation-derived shape ActiveSession constructs satisfy this,
+ * so callers don't need to fabricate a full ComputerSession.
+ */
+export interface SessionTimerSession {
+  session_start_time: string;
+  session_end_time: string;
+}
+
 interface SessionTimerProps {
-  session: ComputerSession;
+  session: SessionTimerSession;
   onExtensionRequest?: () => void;
   onLogoff?: () => void;
 }
