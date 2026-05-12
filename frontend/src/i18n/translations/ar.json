@@ -2431,7 +2431,15 @@
     "visit": "Visit",
     "exploreReadAndDiscover": "اقرأ واكتشف",
     "exploreLearnAndCreate": "تعلّم وأنشئ",
-    "exploreCommunity": "المجتمع"
+    "exploreCommunity": "المجتمع",
+    "aiAgents": "وكلاء الذكاء الاصطناعي",
+    "aiAgentsDesc": "مساعدو الذكاء الاصطناعي للبحث ومهام المكتبة",
+    "suggestPurchase": "اقترح عملية شراء",
+    "suggestPurchaseDesc": "أوصِ بمواد لكي تشتريها المكتبة",
+    "myEbookCheckouts": "إعاراتي للكتب الإلكترونية",
+    "myPrintJobs": "مهام الطباعة الخاصة بي",
+    "myReports": "تقاريري",
+    "myLibrary": "مكتبتي"
   },
   "notFound": {
     "backToHome": "Back to Home",
