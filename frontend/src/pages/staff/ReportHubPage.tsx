@@ -11,6 +11,9 @@ import {
   Truck, DoorOpen, Wrench,
   FileText, Building2, TrendingUp, BarChart3,
   PlayCircle, BookOpen, Activity, Layers,
+  Shield, MapPin, ShieldCheck, Eye, Globe,
+  Share2, LineChart, Layers3, GraduationCap,
+  PieChart, ScrollText, Calendar, Sparkles, HeartHandshake,
 } from "lucide-react";
 import { AdminShell } from "../../components/shells";
 
@@ -57,6 +60,9 @@ const REPORT_CATEGORIES: ReportCategory[] = [
       { label: "Patron Segmentation", path: "/staff/patron-segmentation", description: "Demographic and usage cohort breakdowns", icon: Users, keywords: ["patron", "demographic", "segment"] },
       { label: "Usage Statistics", path: "/staff/usage-statistics", description: "Patron activity and engagement metrics", icon: Activity, keywords: ["usage", "activity", "engagement"] },
       { label: "Journey Analytics", path: "/staff/admin/analytics/journeys", description: "Patron journey mapping and touchpoints", icon: UserCheck, keywords: ["journey", "funnel", "touchpoint"] },
+      { label: "Cohort Analysis", path: "/staff/analytics/cohorts", description: "Retention and engagement by patron cohort", icon: PieChart, keywords: ["cohort", "retention", "lifecycle"] },
+      { label: "Sharing Analytics", path: "/staff/admin/analytics/sharing", description: "Social shares, referrals, and outbound links", icon: Share2, keywords: ["sharing", "social", "referral"] },
+      { label: "Predictive Analytics", path: "/staff/admin/analytics/predictive", description: "Forecasts for circulation, demand, and engagement", icon: Sparkles, keywords: ["predictive", "forecast", "ml", "model"] },
     ],
   },
   {
@@ -65,6 +71,8 @@ const REPORT_CATEGORIES: ReportCategory[] = [
     items: [
       { label: "Inventory Reports", path: "/staff/inventory-management", description: "Inventory counts, discrepancies, and status", icon: Package, keywords: ["inventory", "count", "barcode"] },
       { label: "Weeding Analysis", path: "/staff/weeding", description: "Collection maintenance and deselection criteria", icon: Leaf, keywords: ["weed", "deselect", "withdraw"] },
+      { label: "Collection Analytics", path: "/staff/collection-analytics", description: "Format, subject, and turnover analysis", icon: LineChart, keywords: ["collection", "turnover", "format"] },
+      { label: "Collection Dashboard", path: "/staff/collection-dashboard", description: "Overview of collection health and gaps", icon: Layers3, keywords: ["collection", "health", "overview"] },
     ],
   },
   {
@@ -74,18 +82,41 @@ const REPORT_CATEGORIES: ReportCategory[] = [
       { label: "Home Delivery Reports", path: "/staff/home-delivery/reports", description: "Delivery routes, volumes, and volunteer stats", icon: Truck, keywords: ["delivery", "homebound", "route", "volunteer"] },
       { label: "Room Reservation Reports", path: "/staff/reports/rooms", description: "Meeting room utilization and booking trends", icon: DoorOpen, keywords: ["room", "reservation", "booking", "meeting"] },
       { label: "Makerspace Reports", path: "/staff/reports/makerspace", description: "Equipment usage, project counts, and safety logs", icon: Wrench, keywords: ["makerspace", "equipment", "maker"] },
+      { label: "Custom Report Builder", path: "/staff/custom-reports", description: "Build ad-hoc reports across modules", icon: Layers, keywords: ["custom", "ad-hoc", "builder"] },
+      { label: "Report Audit Log", path: "/staff/reports/audit-log", description: "Who ran what report, when, and exports issued", icon: ScrollText, keywords: ["audit", "log", "history", "export"] },
     ],
   },
   {
-    title: "Strategic",
+    title: "Compliance & State Reporting",
+    icon: Shield,
+    items: [
+      { label: "Compliance Dashboard", path: "/staff/admin/compliance", description: "Unified compliance status, violations, and deadlines", icon: ShieldCheck, keywords: ["compliance", "audit", "violation", "policy"] },
+      { label: "State Compliance", path: "/staff/admin/compliance#state", description: "State library deadlines, statutes, and required reports", icon: MapPin, keywords: ["state", "library", "deadline", "report", "annual survey"] },
+      { label: "CIPA Compliance", path: "/staff/admin/compliance#cipa", description: "Filtering status, bypasses, and CIPA reporting", icon: Eye, keywords: ["cipa", "filter", "internet", "child"] },
+      { label: "Public Records", path: "/staff/admin/compliance#public-records", description: "Open records requests and disclosure tracking", icon: FileText, keywords: ["public records", "foia", "disclosure"] },
+      { label: "Annual Reports", path: "/staff/admin/annual-reports", description: "Year-end summaries for stakeholders and funders", icon: FileText, keywords: ["annual", "yearly", "summary", "state"] },
+    ],
+  },
+  {
+    title: "Board Reporting",
+    icon: Building2,
+    items: [
+      { label: "Board Reports", path: "/board/reports", description: "Board meeting packets and governance reports", icon: Building2, keywords: ["board", "governance", "trustee"] },
+      { label: "Board Report Templates", path: "/board/reports/templates", description: "Reusable narrative and data templates", icon: FileText, keywords: ["board", "template", "report"] },
+      { label: "Board Report Schedules", path: "/board/reports/schedules", description: "Automated board report delivery cadence", icon: Calendar, keywords: ["board", "schedule", "automated"] },
+    ],
+  },
+  {
+    title: "Strategic & Performance",
     icon: TrendingUp,
     items: [
-      { label: "Annual Reports", path: "/staff/admin/annual-reports", description: "Year-end summaries for stakeholders and funders", icon: FileText, keywords: ["annual", "yearly", "summary"] },
-      { label: "Board Reports", path: "/board/reports", description: "Board meeting packets and governance reports", icon: Building2, keywords: ["board", "governance", "trustee"] },
       { label: "Strategic Analytics", path: "/staff/strategic/analytics", description: "Strategic plan KPIs and goal tracking", icon: TrendingUp, keywords: ["strategic", "kpi", "goal", "plan"] },
       { label: "Analytics Dashboard", path: "/staff/admin/analytics", description: "System-wide analytics and data overview", icon: BarChart3, keywords: ["analytics", "dashboard", "overview"] },
       { label: "Staff Analytics", path: "/staff/analytics", description: "Staff performance and workload metrics", icon: Activity, keywords: ["staff", "performance", "workload"] },
       { label: "School Impact", path: "/staff/admin/school-impact", description: "School partnership outcomes and literacy impact", icon: BookOpen, keywords: ["school", "impact", "literacy", "education"] },
+      { label: "Learning Analytics", path: "/learn/analytics", description: "Course completions, learner progress, and outcomes", icon: GraduationCap, keywords: ["learning", "course", "literacy", "completion"] },
+      { label: "Website Analytics", path: "/staff/admin/website-analytics", description: "Public site traffic, sessions, and content performance", icon: Globe, keywords: ["website", "traffic", "seo", "public"] },
+      { label: "Community Outcomes", path: "/staff/admin/community-outcomes", description: "Community impact outcomes and trends dashboard", icon: HeartHandshake, keywords: ["community", "outcomes", "impact", "trends"] },
     ],
   },
 ];
