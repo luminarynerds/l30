@@ -213,7 +213,7 @@ export default memo(function CatalogListCard({
               </span>
             )}
             {hasChallengeOrBan && (
-              <span className="inline-flex items-center gap-1 px-2 py-[2px] rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+              <span className="inline-flex items-center gap-1 px-2 py-[2px] rounded-lg text-xs font-semibold bg-category-50 text-category-700 dark:bg-category-900/30 dark:text-category-300">
                 <Shield className="w-3 h-3" aria-hidden="true" />
                 Challenged
               </span>

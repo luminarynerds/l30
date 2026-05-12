@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { X, Filter, ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
@@ -191,6 +191,91 @@ function CheckboxGroup({
 }
 
 // ---------------------------------------------------------------------------
+// YearRangeInputs -- holds local string state, only commits on blur or Enter
+// so typing "1999" doesn't fire four queries (1, 19, 199, 1999) and the
+// API never sees the partial value year_min=1. Clamps min <= max on commit.
+// ---------------------------------------------------------------------------
+
+const MIN_YEAR = 1900
+
+function YearRangeInputs({
+  yearMin,
+  yearMax,
+  onFilterChange,
+}: {
+  yearMin: string
+  yearMax: string
+  onFilterChange: (key: string, value: string) => void
+}) {
+  const { t } = useTranslation()
+  const currentYear = new Date().getFullYear()
+  const [draftMin, setDraftMin] = useState(yearMin)
+  const [draftMax, setDraftMax] = useState(yearMax)
+
+  // Re-sync the drafts when the parent filters reset (e.g. Clear All)
+  useEffect(() => { setDraftMin(yearMin) }, [yearMin])
+  useEffect(() => { setDraftMax(yearMax) }, [yearMax])
+
+  const clamp = (raw: string): string => {
+    if (raw === '') return ''
+    const n = Number(raw)
+    if (!Number.isFinite(n)) return ''
+    return String(Math.min(currentYear, Math.max(MIN_YEAR, Math.trunc(n))))
+  }
+
+  const commit = () => {
+    let nextMin = clamp(draftMin)
+    let nextMax = clamp(draftMax)
+    if (nextMin && nextMax && Number(nextMin) > Number(nextMax)) {
+      ;[nextMin, nextMax] = [nextMax, nextMin]
+    }
+    setDraftMin(nextMin)
+    setDraftMax(nextMax)
+    if (nextMin !== yearMin) onFilterChange('year_min', nextMin)
+    if (nextMax !== yearMax) onFilterChange('year_max', nextMax)
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        type="number"
+        inputMode="numeric"
+        placeholder={t('catalog.filterOptions.yearFrom', 'From')}
+        min={MIN_YEAR}
+        max={currentYear}
+        value={draftMin}
+        onChange={(e) => setDraftMin(e.target.value)}
+        onBlur={commit}
+        onKeyDown={handleKeyDown}
+        aria-label={t('catalog.filterOptions.yearFrom', 'From year')}
+        className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/40"
+      />
+      <span className="text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0">&ndash;</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        placeholder={t('catalog.filterOptions.yearTo', 'To')}
+        min={MIN_YEAR}
+        max={currentYear}
+        value={draftMax}
+        onChange={(e) => setDraftMax(e.target.value)}
+        onBlur={commit}
+        onKeyDown={handleKeyDown}
+        aria-label={t('catalog.filterOptions.yearTo', 'To year')}
+        className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/40"
+      />
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // FilterContent -- shared between desktop sidebar & mobile drawer
 // ---------------------------------------------------------------------------
 
@@ -302,29 +387,11 @@ function FilterContent({
         defaultOpen={false}
         hasActive={!!(filters.year_min || filters.year_max)}
       >
-        <div className="flex items-center gap-2">
-          <input
-            type="number"
-            placeholder={t('catalog.filterOptions.yearFrom', 'From')}
-            min={1900}
-            max={new Date().getFullYear()}
-            value={filters.year_min || ''}
-            onChange={(e) => onFilterChange('year_min', e.target.value)}
-            aria-label={t('catalog.filterOptions.yearFrom', 'From year')}
-            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/40"
-          />
-          <span className="text-lsc-dark/70 dark:text-lsc-cream/50 flex-shrink-0">&ndash;</span>
-          <input
-            type="number"
-            placeholder={t('catalog.filterOptions.yearTo', 'To')}
-            min={1900}
-            max={new Date().getFullYear()}
-            value={filters.year_max || ''}
-            onChange={(e) => onFilterChange('year_max', e.target.value)}
-            aria-label={t('catalog.filterOptions.yearTo', 'To year')}
-            className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/40"
-          />
-        </div>
+        <YearRangeInputs
+          yearMin={filters.year_min}
+          yearMax={filters.year_max}
+          onFilterChange={onFilterChange}
+        />
       </CollapsibleSection>
     </>
   )
