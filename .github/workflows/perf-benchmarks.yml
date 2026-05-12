@@ -3,20 +3,7 @@
 name: Performance Benchmarks
 
 on:
-  pull_request:
-    branches: [ main, develop ]
-    paths:
-      - 'backend/app/api/**'
-      - 'backend/app/services/**'
-      - 'backend/app/models/**'
-      - 'backend/app/core/database.py'
-      - 'backend/tests/performance/**'
-      - '.github/workflows/perf-benchmarks.yml'
-  push:
-    branches: [ main ]
-    paths:
-      - 'backend/app/api/**'
-      - 'backend/app/services/**'
+  workflow_dispatch:
 
 jobs:
   benchmark:

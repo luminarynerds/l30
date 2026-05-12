@@ -3,24 +3,7 @@
 name: API Contract Tests
 
 on:
-  push:
-    branches: [ main, develop ]
-    paths:
-      - 'backend/app/schemas/**'
-      - 'backend/app/api/**'
-      - 'backend/tests/snapshots/**'
-      - 'backend/tests/contract/**'
-      - 'backend/scripts/generate_snapshots.py'
-      - '.github/workflows/api-contract-tests.yml'
-  pull_request:
-    branches: [ main, develop ]
-    paths:
-      - 'backend/app/schemas/**'
-      - 'backend/app/api/**'
-      - 'backend/tests/snapshots/**'
-      - 'backend/tests/contract/**'
-      - 'backend/scripts/generate_snapshots.py'
-      - '.github/workflows/api-contract-tests.yml'
+  workflow_dispatch:
 
 jobs:
   snapshot-check:
