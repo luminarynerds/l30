@@ -8,7 +8,8 @@ import {
   Heart, Home, ListChecks,
   GraduationCap, BarChart3, FileText,
   Settings, Activity, Calendar,
-  Wallet, BookMarked, Building2, Megaphone, Shield, Ticket} from 'lucide-react'
+  Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
+  MessageCircle, Sparkles, BrainCircuit} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -107,6 +108,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Programs', path: '/staff/admin/reading-programs', icon: BookMarked, featureFlag: 'reading_programs_enabled' },
       { label: 'Services', path: '/staff/home-delivery', icon: Home, featureFlag: 'home_delivery_enabled' },
       { label: 'Training', path: '/staff/training', icon: GraduationCap, featureFlag: 'training_modules_enabled' },
+      { label: 'Reference Chat', path: '/staff/reference-chat', icon: MessageCircle, featureFlag: 'ai_tools_enabled' },
     ],
   },
   {
@@ -143,6 +145,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     featureFlag: 'marketing_enabled',
     items: [
       { label: 'Marketing Hub', path: '/staff/marketing-nav', icon: Megaphone },
+      { label: 'AI Marketing Hub', path: '/staff/marketing-hub', icon: Sparkles, featureFlag: 'ai_tools_enabled' },
       { label: 'Campaigns', path: '/staff/marketing', icon: Megaphone, featureFlag: 'outreach_enabled' },
       { label: 'Analytics', path: '/staff/admin/analytics/sharing', icon: BarChart3 },
     ],
@@ -159,6 +162,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
       { label: 'Website Analytics', path: '/staff/admin/website-analytics', icon: BarChart3 },
       { label: 'Support', path: '/staff/support/tickets', icon: Ticket, featureFlag: 'ai_tools_enabled' },
+      { label: 'AI Settings', path: '/staff/admin/ai', icon: BrainCircuit, featureFlag: 'ai_tools_enabled' },
     ],
   },
 ]
