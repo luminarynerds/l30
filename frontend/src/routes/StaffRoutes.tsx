@@ -45,6 +45,7 @@ const StaffAuditLogPage = lazy(() => import('../pages/StaffAuditLogPage'))
 const StaffSIP2Page = lazy(() => import('../pages/staff/sip2/StaffSIP2Page'))
 const StaffContentFlagsPage = lazy(() => import('../pages/StaffContentFlagsPage'))
 const StaffReviewResponsesPage = lazy(() => import('../pages/StaffReviewResponsesPage'))
+const StaffEventReviewsPage = lazy(() => import('../pages/StaffEventReviewsPage'))
 const CashDrawerPage = lazy(() => import("../pages/CashDrawerPage"))
 const BookDropManagementPage = lazy(() => import('../pages/BookDropManagementPage'))
 const FastBookDropProcessPage = lazy(() => import('../pages/FastBookDropProcessPage'))
@@ -255,6 +256,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="sip2" element={<RequireFeature feature="sip2_rfid_enabled"><Auth><StaffSIP2Page /></Auth></RequireFeature>} />
       <Route path="content-flags" element={<Auth><StaffContentFlagsPage /></Auth>} />
       <Route path="review-responses" element={<Auth><StaffReviewResponsesPage /></Auth>} />
+      <Route path="event-reviews" element={<Auth><StaffEventReviewsPage /></Auth>} />
       <Route path="book-drop" element={<Auth><BookDropManagementPage /></Auth>} />
       <Route path="book-drop/fast-process" element={<Auth><FastBookDropProcessPage /></Auth>} />
       <Route path="book-drop/:tab" element={<Auth><BookDropManagementPage /></Auth>} />
