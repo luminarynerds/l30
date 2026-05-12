@@ -62,7 +62,11 @@ function StatusBadge({ status }: { status: string }) {
   )
 }
 
-export default function MyHoursPanel() {
+interface MyHoursPanelProps {
+  compact?: boolean
+}
+
+export default function MyHoursPanel({ compact = false }: MyHoursPanelProps) {
   const [today, setToday] = useState<TimesheetDayResponse | null>(null)
   const [summary, setSummary] = useState<TimesheetSummaryResponse | null>(null)
   const [error, setError] = useState(false)
@@ -77,6 +81,40 @@ export default function MyHoursPanel() {
       })
       .catch(() => setError(true))
   }, [])
+
+  if (compact) {
+    if (error) {
+      return (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 shadow-sm">
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            Hours tracking unavailable
+          </p>
+        </div>
+      )
+    }
+    if (!today) {
+      return (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 shadow-sm animate-pulse">
+          <div className="h-3 bg-earth-200 dark:bg-earth-700 rounded w-1/2" />
+        </div>
+      )
+    }
+    return (
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 shadow-sm">
+        <p className="text-sm text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <Clock className="w-3.5 h-3.5 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />
+          <span>
+            My hours today:{" "}
+            <span className="font-medium">{fmtHours(today.total_worked_hours)} hrs</span>
+          </span>
+          <span className={`text-xs ${statusColor(today.status)}`}>
+            ({statusLabel(today.status).toLowerCase()})
+          </span>
+        </p>
+      </div>
+    )
+  }
 
   if (error) {
     return (
@@ -118,7 +156,6 @@ export default function MyHoursPanel() {
       </p>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm divide-y divide-lsc-border dark:divide-earth-700">
-        {/* Today section */}
         <div className="p-4 space-y-2">
           <p className="text-xs font-medium uppercase tracking-wider text-lsc-dark/40 dark:text-lsc-cream/40">
             Today
@@ -154,7 +191,6 @@ export default function MyHoursPanel() {
           </div>
         </div>
 
-        {/* Week section */}
         <div className="p-4 space-y-2">
           <p className="text-xs font-medium uppercase tracking-wider text-lsc-dark/40 dark:text-lsc-cream/40">
             This week

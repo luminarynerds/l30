@@ -11,13 +11,22 @@ interface DutySlot {
   icon: React.ElementType
 }
 
+const ROLE_LABELS: Record<string, string> = {
+  front_desk: "Front desk",
+  page_shelver: "Shelving",
+  marketing: "Marketing",
+  kids_services: "Kids services",
+  board_ops: "Board ops",
+  board_president: "Board president",
+}
+
 const DUTY_MAP: Record<string, DutySlot[]> = {
   front_desk: [
     { mission: "Opening Prep", subtitle: "Desk check, cash drawer, holds shelf", icon: Coffee },
-    { mission: "Morning Circulation", subtitle: "Steady flow — checkouts and renewals", icon: BookOpen },
-    { mission: "Lunch Rush", subtitle: "High volume — keep the line moving", icon: Users },
+    { mission: "Morning Circulation", subtitle: "Steady flow -- checkouts and renewals", icon: BookOpen },
+    { mission: "Lunch Rush", subtitle: "High volume -- keep the line moving", icon: Users },
     { mission: "Afternoon Programs", subtitle: "Program support and patron assistance", icon: Sparkles },
-    { mission: "After-School Wave", subtitle: "Students arriving — homework help ready", icon: Users },
+    { mission: "After-School Wave", subtitle: "Students arriving -- homework help ready", icon: Users },
     { mission: "Evening Wind-Down", subtitle: "Final holds, closing prep", icon: Moon },
   ],
   page_shelver: [
@@ -74,7 +83,12 @@ function getCurrentSlotIndex(): number {
   return -1
 }
 
-export default function DutyHero({ role }: { role: string }) {
+interface DutyHeroProps {
+  role: string
+  inline?: boolean
+}
+
+export default function DutyHero({ role, inline = false }: DutyHeroProps) {
   const [slotIndex, setSlotIndex] = useState(getCurrentSlotIndex)
 
   useEffect(() => {
@@ -89,6 +103,21 @@ export default function DutyHero({ role }: { role: string }) {
   if (!slot) return null
 
   const Icon = slot.icon
+
+  if (inline) {
+    const roleLabel = ROLE_LABELS[role] ?? role
+    return (
+      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1.5">
+        <Icon className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
+        <span>
+          <span className="font-medium text-lsc-dark/80 dark:text-lsc-cream/80">{roleLabel}</span>
+          <span className="mx-1.5 text-lsc-dark/30 dark:text-lsc-cream/30">/</span>
+          <span>{slot.mission}</span>
+          <span className="text-lsc-dark/40 dark:text-lsc-cream/40"> -- {slot.subtitle}</span>
+        </span>
+      </p>
+    )
+  }
 
   return (
     <div className="bg-gradient-to-r from-lsc-rose/10 to-transparent dark:from-lsc-rose/5 rounded-xl p-4 border border-lsc-rose/20 dark:border-lsc-rose/10">
