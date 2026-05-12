@@ -13,6 +13,7 @@ import DashboardSettings from './DashboardSettings'
 import StaffMessages from './panels/StaffMessages'
 import MyCourses from './panels/MyCourses'
 import LibraryHeartbeat from './panels/LibraryHeartbeat'
+import TodayCard from './panels/TodayCard'
 
 const FrontDeskDashboard = lazy(() => import('./dashboards/FrontDeskDashboard'))
 const BoardOpsDashboard = lazy(() => import('./dashboards/BoardOpsDashboard'))
@@ -216,10 +217,14 @@ export default function DashboardShell() {
               </Suspense>
             </div>
             <aside className="hidden lg:block w-80 shrink-0 space-y-4">
-              <LibraryHeartbeat />
-              <h3 className="text-sm font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider px-1">Personal</h3>
-              <StaffMessages />
-              <MyCourses />
+              <TodayCard />
+              {currentFunction !== 'front_desk' && (
+                <>
+                  <h3 className="text-sm font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider px-1">Personal</h3>
+                  <StaffMessages />
+                  <MyCourses />
+                </>
+              )}
             </aside>
           </div>
         </div>
