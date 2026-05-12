@@ -16,6 +16,7 @@ export function CultureSuggestionBanner() {
   useEffect(() => {
     if (localStorage.getItem(DISMISSED_KEY)) return;
     const lang = navigator.language.split('-')[0];
+    if (!lang || !Object.prototype.hasOwnProperty.call(CULTURE_SUGGESTIONS, lang)) return;
     const match = CULTURE_SUGGESTIONS[lang];
     if (match) setSuggestion(match);
   }, []);
