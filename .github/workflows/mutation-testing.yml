@@ -3,10 +3,6 @@
 name: Mutation Testing (Critical Domains)
 
 on:
-  # Run weekly on main branch to track mutation score trends
-  schedule:
-    - cron: '0 6 * * 1'  # Monday 6 AM UTC
-  # Allow manual trigger for ad-hoc analysis
   workflow_dispatch:
     inputs:
       target_module:

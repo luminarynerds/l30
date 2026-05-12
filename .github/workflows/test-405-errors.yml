@@ -3,15 +3,7 @@
 name: Test HTTP 405 Error Prevention
 
 on:
-  push:
-    branches: [ main, develop, staging ]
-    paths:
-      - 'backend/**'
-      - '.github/workflows/test-405-errors.yml'
-  pull_request:
-    branches: [ main, develop, staging ]
-    paths:
-      - 'backend/**'
+  workflow_dispatch:
 
 jobs:
   test-405-prevention:

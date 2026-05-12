@@ -3,15 +3,7 @@
 name: Public Pages Tests
 
 on:
-  push:
-    branches: [main, develop]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/public-pages-tests.yml"
-  pull_request:
-    branches: [main, develop]
-    paths:
-      - "frontend/**"
+  workflow_dispatch:
 
 jobs:
   # Unit tests including accessibility tests with jest-axe

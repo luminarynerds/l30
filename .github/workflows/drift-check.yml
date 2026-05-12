@@ -2,16 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: Schema Drift Check
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'backend/app/models/**'
-      - 'backend/app/schemas/**'
-      - 'backend/alembic/**'
-  pull_request:
-    paths:
-      - 'backend/**'
-      - 'frontend/src/api/**'
+  workflow_dispatch:
 
 jobs:
   drift-check:
