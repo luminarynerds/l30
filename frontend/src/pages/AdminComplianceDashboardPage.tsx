@@ -5,7 +5,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Shield, Loader2 } from 'lucide-react'
-import { useAuth } from '../contexts/AuthContext'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import { AdminShell } from '../components/shells'
 import { ComplianceDashboard, type SectionId } from '../components/admin/compliance/ComplianceDashboard'
 
@@ -45,7 +45,7 @@ const SectionFallback = () => (
 )
 
 export default function AdminComplianceDashboardPage() {
-  const { user } = useAuth()
+  const { isAuthorized } = useRequireRole('adminOrDirector')
   const location = useLocation()
   const navigate = useNavigate()
   const [activeSection, setActiveSection] = useState<SectionId | null>(
@@ -53,10 +53,10 @@ export default function AdminComplianceDashboardPage() {
   )
 
   useEffect(() => {
-    if (!user || !['admin', 'super_admin', 'director'].includes(user.role)) {
+    if (!isAuthorized) {
       navigate('/')
     }
-  }, [user, navigate])
+  }, [isAuthorized, navigate])
 
   useEffect(() => {
     setActiveSection(parseSectionFromHash(location.hash))

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import React, { useState } from 'react'
-import { useAuth } from '../../contexts/AuthContext'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import { AdminShell } from '../../components/shells'
 import {
   Shield,
@@ -24,7 +24,7 @@ import RolesPermissionsTab from './RolesPermissionsTab'
 type AdminTab = 'users' | 'roles'
 
 export default function AdminUsersPage(): React.ReactElement {
-  const { user: currentUser } = useAuth()
+  const { isAuthorized } = useRequireRole('systemAdmin')
 
   // Active tab state
   const [activeTab, setActiveTab] = useState<AdminTab>('users')
@@ -34,7 +34,7 @@ export default function AdminUsersPage(): React.ReactElement {
   const rolesPermissions = useRolesPermissions(activeTab)
 
   // Check admin access
-  if (!currentUser || !['admin', 'super_admin'].includes(currentUser.role)) {
+  if (!isAuthorized) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
