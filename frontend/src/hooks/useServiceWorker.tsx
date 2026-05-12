@@ -36,6 +36,21 @@ function getThemeColor(lightColor: string, darkColor: string): string {
   return lightColor
 }
 
+/**
+ * Light/dark hex pairs for semantic status colors used in the offline indicator
+ * and update toasts. Values mirror the Tailwind status-* tokens so visuals match
+ * the rest of the app even though these surfaces are rendered with inline styles.
+ *
+ * Tuple shape: [light, dark]
+ */
+const STATUS_COLOR = {
+  danger: ['#ef4444', '#f87171'] as const, // status-danger-500 / status-danger-400
+  info: ['#3b82f6', '#60a5fa'] as const,   // status-info-500 / status-info-400
+  infoButtonBg: ['#3b82f6', '#2563eb'] as const, // status-info-500 / status-info-600
+  infoSurfaceBg: ['#f0f9ff', '#1e3a5a'] as const, // light blue tint / dark blue tint
+  dangerSurfaceBg: ['#fef2f2', '#3f1f1f'] as const, // status-danger-50 / dark danger tint
+} as const
+
 // ==================== Types ====================
 
 export interface ServiceWorkerState {
@@ -643,27 +658,27 @@ export function OfflineIndicator() {
         gap: '8px',
         padding: '4px 12px',
         background: isOnline
-          ? getThemeColor('#f0f9ff', '#1e3a5a')
-          : getThemeColor('#fef2f2', '#3f1f1f'),
+          ? getThemeColor(...STATUS_COLOR.infoSurfaceBg)
+          : getThemeColor(...STATUS_COLOR.dangerSurfaceBg),
         borderRadius: '9999px',
         fontSize: '0.875rem',
       }}
     >
       {!isOnline && (
         <>
-          <span style={{ color: getThemeColor('#ef4444', '#f87171') }}>Offline</span>
+          <span style={{ color: getThemeColor(...STATUS_COLOR.danger) }}>Offline</span>
         </>
       )}
       {queuedOperationsCount > 0 && (
         <>
-          <span style={{ color: isOnline ? getThemeColor('#3b82f6', '#60a5fa') : getThemeColor('#ef4444', '#f87171') }}>
+          <span style={{ color: isOnline ? getThemeColor(...STATUS_COLOR.info) : getThemeColor(...STATUS_COLOR.danger) }}>
             {queuedOperationsCount} pending
           </span>
           {isOnline && !isSyncing && (
             <button
               onClick={syncNow}
               style={{
-                background: getThemeColor('#3b82f6', '#2563eb'),
+                background: getThemeColor(...STATUS_COLOR.infoButtonBg),
                 color: 'white',
                 border: 'none',
                 padding: '2px 8px',
@@ -676,7 +691,7 @@ export function OfflineIndicator() {
             </button>
           )}
           {isSyncing && (
-            <span style={{ color: getThemeColor('#3b82f6', '#60a5fa') }}>Syncing...</span>
+            <span style={{ color: getThemeColor(...STATUS_COLOR.info) }}>Syncing...</span>
           )}
         </>
       )}
