@@ -128,9 +128,17 @@ class PayrollIntegrationService:
                 scheduled_hours=shift.scheduled_hours,
                 actual_hours=shift.actual_hours,
                 discrepancy_notes=(
-                    f"Scheduled: {shift.scheduled_hours}h, Actual: {shift.actual_hours}h"
-                    if shift.actual_hours and abs(shift.actual_hours - shift.scheduled_hours) > 0.25
-                    else None
+                    None
+                    if shift.actual_hours is None and shift.scheduled_hours is None
+                    else (
+                        f"Missing clock-out -- defaulted to scheduled {shift.scheduled_hours}h"
+                        if shift.actual_hours is None
+                        else (
+                            f"Scheduled: {shift.scheduled_hours}h, Actual: {shift.actual_hours}h"
+                            if abs((shift.actual_hours or 0) - (shift.scheduled_hours or 0)) > 0.25
+                            else None
+                        )
+                    )
                 ),
             )
 
