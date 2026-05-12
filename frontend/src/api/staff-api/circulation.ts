@@ -184,3 +184,76 @@ export async function reportCheckinCondition(
     throw error
   }
 }
+
+// ==================== Holds Pull List ====================
+
+// Backend returns PullListResponse with locations grouped by shelf location.
+// Frontend flattens to a simple list. See backend: PullListResponse in
+// app/schemas/circulation.py and app/api/v1/circulation/hold_shelf.py.
+
+interface BackendPullListItem {
+  hold_id: number
+  item_id: number
+  item_title: string
+  item_author: string | null
+  call_number: string | null
+  shelf_location: string | null
+  barcode: string | null
+  patron_name: string
+  patron_initials: string
+  patron_library_card: string | null
+  hold_expires_at: string | null
+  hold_created_at: string
+  days_until_expiry: number | null
+  shelf_slot: string | null
+  patron_on_way: boolean
+  qr_pickup_code: string | null
+  no_show_count: number
+}
+
+interface BackendLocationGroup {
+  location: string
+  items: BackendPullListItem[]
+  item_count: number
+}
+
+interface BackendPullListResponse {
+  locations: BackendLocationGroup[]
+  total_items: number
+  generated_at: string
+}
+
+export interface PullListItem {
+  id: number
+  title: string
+  author: string | null
+  call_number: string | null
+  patron_initials: string
+  expires_at: string | null
+  pickup_location: string | null
+}
+
+export async function getHoldsPullList(token: string): Promise<PullListItem[]> {
+  try {
+    const response = await fetchApi<BackendPullListResponse>(
+      "/circulation/holds/pull-list",
+      { token }
+    )
+    return response.locations.flatMap(group =>
+      group.items.map(item => ({
+        id: item.hold_id,
+        title: item.item_title,
+        author: item.item_author,
+        call_number: item.call_number,
+        patron_initials: item.patron_initials,
+        expires_at: item.hold_expires_at,
+        pickup_location: group.location || item.shelf_location,
+      }))
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || "Failed to fetch holds pull list")
+    }
+    throw error
+  }
+}
