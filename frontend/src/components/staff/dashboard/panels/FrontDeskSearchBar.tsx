@@ -53,8 +53,9 @@ export default function FrontDeskSearchBar() {
 
     if (token && looksLikeScan(value)) {
       const result = await searchPatrons(token, value, 1, undefined, undefined, 5)
-      if (result.patrons.length > 0) {
-        pinPatron(result.patrons[0])
+      const first = result.patrons[0]
+      if (first) {
+        pinPatron(first)
         setQuery('')
         return
       }
