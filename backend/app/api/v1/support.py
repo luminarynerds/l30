@@ -81,7 +81,6 @@ class SupportTicketDetail(BaseModel):
     contact_method: str
     status: str
     submitted_at: datetime
-    created_at: datetime
     updated_at: datetime
     resolved_at: Optional[datetime]
     internal_notes: Optional[str]
