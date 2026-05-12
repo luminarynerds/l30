@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 import type { Checkout, Hold } from '../../services/api'
 import type { EbookBorrow } from '@/api/indie-catalog-api'
+import type { MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 import type { MyEventRegistration, FinesSummary } from '../../services/api'
 
 const GENRE_LABELS: Record<string, string> = {
@@ -28,6 +29,7 @@ const GENRE_LABELS: Record<string, string> = {
 type UnifiedCheckoutItem =
   | { type: 'library'; data: Checkout }
   | { type: 'indie'; data: EbookBorrow }
+  | { type: 'metislib'; data: MetisLibCheckout }
 
 function getDaysUntilDue(dueDate: string | null | undefined): number {
   if (!dueDate) return Infinity
@@ -364,9 +366,21 @@ export function OverviewTab({
           ) : (
             <div className="space-y-2">
               {unifiedCheckouts.slice(0, 3).map(item => {
-                const key = item.type === 'library' ? `lib-${item.data.id}` : `indie-${item.data.id}`
-                const title = item.type === 'library' ? item.data.item_title : item.data.ebook_title
-                const dueDate = item.type === 'library' ? item.data.due_date : item.data.due_at
+                const key = item.type === 'library'
+                  ? `lib-${item.data.id}`
+                  : item.type === 'metislib'
+                    ? `ml-${item.data.access_id}`
+                    : `indie-${item.data.id}`
+                const title = item.type === 'library'
+                  ? item.data.item_title
+                  : item.type === 'metislib'
+                    ? item.data.title
+                    : item.data.ebook_title
+                const dueDate = item.type === 'library'
+                  ? item.data.due_date
+                  : item.type === 'metislib'
+                    ? item.data.expires_at
+                    : item.data.due_at
                 return (
                   <div key={key} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-xl">
                     <div className="flex items-center gap-2">
@@ -379,10 +393,14 @@ export function OverviewTab({
                       </span>
                       <div>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.due', { date: formatDate(dueDate) })}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          {dueDate
+                            ? t('account.due', { date: formatDate(dueDate) })
+                            : t('account.noDueDate')}
+                        </p>
                       </div>
                     </div>
-                    {isOverdue(dueDate) && (
+                    {dueDate && isOverdue(dueDate) && (
                       <AlertCircle className="w-5 h-5 text-status-danger-600" />
                     )}
                   </div>
