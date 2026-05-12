@@ -36,6 +36,47 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useBranding } from '@/contexts/BrandingContext'
 import LocationCard from '@/components/about/LocationCard'
+import { useBranchHoursSummary } from '@/components/about/useBranchHoursSummary'
+
+interface BranchLocationCardProps {
+  branch: Branch
+  address: string | null
+  slug: string
+  isBookmobile: boolean
+  accessibility: string
+  fallbackHours: string
+}
+
+function BranchLocationCard({
+  branch,
+  address,
+  slug,
+  isBookmobile,
+  accessibility,
+  fallbackHours,
+}: BranchLocationCardProps) {
+  const { summary, isLoading, isError } = useBranchHoursSummary(branch.id, !isBookmobile)
+  const hours = isBookmobile
+    ? 'Routes vary — see schedule'
+    : isError || !summary
+      ? isLoading
+        ? fallbackHours
+        : fallbackHours
+      : summary
+  return (
+    <LocationCard
+      name={branch.name}
+      address={address}
+      phone={isBookmobile ? null : branch.phone}
+      hours={hours}
+      accessibility={accessibility}
+      slug={slug}
+      isBookmobile={isBookmobile}
+      bookmobileHref="/locations"
+      isPlaceholder
+    />
+  )
+}
 
 interface TimelineEvent {
   year: string;
@@ -771,22 +812,18 @@ export default function AboutLibraryContent(): React.ReactElement {
                 // Slug for fallback static-map image at /images/maps/{slug}.png
                 // TODO(sam): drop real per-branch map images at /public/images/maps/{code}.png
                 const slug = (branch.code || branch.short_name || branch.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+                const accessibility = branch.is_ada_accessible
+                  ? t('about.locationAccessibilityAccessible', 'Accessible entrance, parking on-site')
+                  : t('about.locationAccessibilityCheck', 'Call ahead for accessibility details')
                 return (
-                  <LocationCard
+                  <BranchLocationCard
                     key={branch.id}
-                    name={branch.name}
+                    branch={branch}
                     address={address}
-                    phone={isBookmobile ? null : branch.phone}
-                    hours={t('about.locationHoursDefault', 'See main branch hours')}
-                    accessibility={
-                      branch.is_ada_accessible
-                        ? t('about.locationAccessibilityAccessible', 'Accessible entrance, parking on-site')
-                        : t('about.locationAccessibilityCheck', 'Call ahead for accessibility details')
-                    }
                     slug={slug}
                     isBookmobile={isBookmobile}
-                    bookmobileHref="/locations"
-                    isPlaceholder
+                    accessibility={accessibility}
+                    fallbackHours={t('about.locationHoursDefault', 'See main branch hours')}
                   />
                 )
               })}

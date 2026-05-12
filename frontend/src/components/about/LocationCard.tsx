@@ -103,10 +103,12 @@ export default function LocationCard({
           </>
         )}
 
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-start gap-2">
-          <Clock className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
-          <span>{hours}</span>
-        </p>
+        {!isBookmobile && (
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-start gap-2">
+            <Clock className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
+            <span>{hours}</span>
+          </p>
+        )}
 
         <p
           className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-start gap-2 mt-auto"
