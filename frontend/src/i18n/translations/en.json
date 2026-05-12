@@ -374,6 +374,7 @@
     "download": "Download",
     "due": "Due {date}",
     "dueDate": "Due: {date}",
+    "noDueDate": "No due date",
     "dueDateReminder": "Due Date Reminder",
     "dueDateReminderDays": "Due Date Reminder (days before due date)",
     "dueDateReminderDaysHelp": "How many days before the due date should we remind you?",
