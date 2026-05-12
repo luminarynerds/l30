@@ -6,7 +6,6 @@ When a catalog_item is created/updated/deleted, automatically sync to BIBFRAME
 Work/Instance/Item hierarchy to keep linked data current.
 """
 
-from datetime import datetime
 from typing import Optional
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,7 +16,7 @@ from ..models.bibframe import (
     BibframeWork, BibframeInstance, BibframeItem,
     BibframeContributor, BibframeSubject,
     WorkType, InstanceType, CarrierType, MediaType,
-    ContributorRole,
+    ContributorRole, AuthoritySource,
     work_contributors, work_subjects,
 )
 
@@ -183,10 +182,7 @@ class CatalogBibframeSync:
                     title=catalog_item.title,
                     isbn_13=catalog_item.isbn,
                     publisher=catalog_item.publisher,
-                    publication_date=(
-                        datetime(catalog_item.publication_year, 1, 1).date()
-                        if catalog_item.publication_year else None
-                    ),
+                    publication_year=catalog_item.publication_year,
                     instance_type=instance_type,
                     carrier_type=carrier_type,
                     media_type=media_type,
@@ -379,7 +375,7 @@ class CatalogBibframeSync:
             subject = subject_result.scalar_one_or_none()
 
             if not subject:
-                subject = BibframeSubject(label=subject_name, authority_source="lcsh")
+                subject = BibframeSubject(label=subject_name, source=AuthoritySource.LCSH)
                 db.add(subject)
                 await db.flush()
 
