@@ -272,6 +272,7 @@ class AttendanceService:
         await AttendanceService._update_session_counts(db, session, CheckInMethod.QR_CODE)
         await db.flush()
         await db.refresh(check_in)
+        await _try_grant_event_credits(db, check_in)
         return check_in
 
     @staticmethod
@@ -350,6 +351,7 @@ class AttendanceService:
         await AttendanceService._update_session_counts(db, session, CheckInMethod.LIBRARY_CARD)
         await db.flush()
         await db.refresh(check_in)
+        await _try_grant_event_credits(db, check_in)
         return check_in
 
     @staticmethod
@@ -392,6 +394,7 @@ class AttendanceService:
         await AttendanceService._update_session_counts(db, session, CheckInMethod.WALK_IN)
         await db.flush()
         await db.refresh(check_in)
+        await _try_grant_event_credits(db, check_in)
         return check_in
 
     @staticmethod
@@ -766,3 +769,25 @@ class AttendanceService:
             "top_programs": top_programs,
             "cost_breakdown": None,
         }
+
+
+async def _try_grant_event_credits(
+    db: AsyncSession, check_in: AttendanceCheckIn
+) -> None:
+    """Grant any configured reading-program credits for this check-in.
+
+    Catches and logs all failures so a buggy credit grant never blocks a
+    legitimate check-in. The import is local so we don't introduce a
+    cross-module import cycle at module load.
+    """
+    try:
+        from app.services.event_attendance_credit_service import (
+            grant_event_attendance_credits,
+        )
+
+        await grant_event_attendance_credits(db, check_in)
+    except Exception:  # noqa: BLE001  -- truly last-resort, attendance must succeed
+        logger.exception(
+            "failed to grant event-attendance reading-program credits for check_in=%s",
+            getattr(check_in, "id", "?"),
+        )

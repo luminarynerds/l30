@@ -673,3 +673,27 @@ class LibrarianConsultationSlotResponse(BaseModel):
     created_at: datetime | None = None
     class Config:
         from_attributes = True
+
+
+class EventReadingProgramCreditCreate(BaseModel):
+    """Staff payload to grant a reading-program credit for an event."""
+
+    program_id: int = Field(..., gt=0)
+    minutes_credit: int = Field(0, ge=0, le=120)
+    books_credit: int = Field(0, ge=0, le=10)
+    pages_credit: int = Field(0, ge=0, le=1000)
+
+
+class EventReadingProgramCreditResponse(BaseModel):
+    """Response for an event<->program credit row."""
+
+    id: int
+    event_id: int
+    program_id: int
+    minutes_credit: int
+    books_credit: int
+    pages_credit: int
+    created_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
