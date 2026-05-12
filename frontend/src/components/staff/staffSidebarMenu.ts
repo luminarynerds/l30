@@ -9,7 +9,7 @@ import {
   GraduationCap, BarChart3, FileText,
   Settings, Activity, Calendar,
   Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
-  MessageCircle, Sparkles, BrainCircuit, HeartHandshake, PhoneOff, BatteryLow} from 'lucide-react'
+  MessageCircle, Sparkles, BrainCircuit, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -137,6 +137,20 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Fatigue', path: '/staff/fair-scheduling/fatigue', icon: BatteryLow },
       { label: 'Explanations', path: '/staff/fair-scheduling/explanations', icon: MessageCircle },
       { label: 'Payroll', path: '/staff/fair-scheduling/payroll', icon: Wallet },
+    ],
+  },
+  {
+    id: 'parent_onboarding',
+    label: 'Parent Onboarding',
+    icon: Baby,
+    access: ['library'],
+    featureFlag: 'parent_onboarding_enabled',
+    items: [
+      { label: 'Overview', path: '/staff/parent-onboarding', icon: LayoutDashboard },
+      { label: 'Childcare', path: '/staff/parent-onboarding/childcare', icon: Home },
+      { label: 'Connection Groups', path: '/staff/parent-onboarding/connection-groups', icon: Users },
+      { label: 'Home Visits', path: '/staff/parent-onboarding/home-visits', icon: MapPin },
+      { label: 'Resources', path: '/staff/parent-onboarding/resources', icon: BookOpen },
     ],
   },
   {
