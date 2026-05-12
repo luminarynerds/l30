@@ -16,6 +16,7 @@ import io
 import json
 import uuid
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from typing import Dict, List, Optional, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func
@@ -29,6 +30,7 @@ from app.models.staff_schedule_fairness import (
     StaffShift, FairnessShiftType, ShiftStatus,
 )
 from app.models.user import User
+from app.services.pay_rate_service import PayRateService
 
 logger = logging.getLogger(__name__)
 
@@ -94,6 +96,7 @@ class PayrollIntegrationService:
             ).first()
 
             actual_hours = shift.actual_hours or shift.scheduled_hours
+            rate = await PayRateService(self.db).get_rate_for_date(sid, shift.shift_date)
 
             # Calculate hours breakdown
             prior_weekly = staff_weekly_hours[sid][week_start]
@@ -115,6 +118,31 @@ class PayrollIntegrationService:
                 regular_hours = 0.0
                 overtime_hours = 0.0
 
+            if rate is not None:
+                D = Decimal
+                regular_pay = (D(regular_hours) * rate).quantize(D("0.01"))
+                overtime_pay_val = (D(overtime_hours) * rate * D("1.5")).quantize(D("0.01"))
+                holiday_pay_val = (D(holiday_hours) * rate * D("1.5")).quantize(D("0.01"))
+                weekend_diff_pay = (D(weekend_diff_hours) * rate * D("0.10")).quantize(D("0.01"))
+                evening_diff_pay = (D(evening_diff_hours) * rate * D("0.05")).quantize(D("0.01"))
+                total_pay = regular_pay + overtime_pay_val + holiday_pay_val + weekend_diff_pay + evening_diff_pay
+                no_rate_flag = None
+            else:
+                regular_pay = overtime_pay_val = holiday_pay_val = None
+                weekend_diff_pay = evening_diff_pay = total_pay = None
+                no_rate_flag = "No pay rate on file"
+
+            base_disc = (
+                f"Scheduled: {shift.scheduled_hours}h, Actual: {shift.actual_hours}h"
+                if shift.actual_hours is not None and abs((shift.actual_hours or 0) - (shift.scheduled_hours or 0)) > 0.25
+                else (
+                    f"Missing clock-out -- defaulted to scheduled {shift.scheduled_hours}h"
+                    if shift.actual_hours is None and shift.scheduled_hours is not None
+                    else None
+                )
+            )
+            discrepancy_notes = "; ".join(p for p in (base_disc, no_rate_flag) if p) or None
+
             record = PayrollRecord(
                 staff_id=sid,
                 shift_id=shift.id,
@@ -127,19 +155,14 @@ class PayrollIntegrationService:
                 evening_differential_hours=round(evening_diff_hours, 2),
                 scheduled_hours=shift.scheduled_hours,
                 actual_hours=shift.actual_hours,
-                discrepancy_notes=(
-                    None
-                    if shift.actual_hours is None and shift.scheduled_hours is None
-                    else (
-                        f"Missing clock-out -- defaulted to scheduled {shift.scheduled_hours}h"
-                        if shift.actual_hours is None
-                        else (
-                            f"Scheduled: {shift.scheduled_hours}h, Actual: {shift.actual_hours}h"
-                            if abs((shift.actual_hours or 0) - (shift.scheduled_hours or 0)) > 0.25
-                            else None
-                        )
-                    )
-                ),
+                hourly_rate_at_pay=rate,
+                regular_pay=regular_pay,
+                overtime_pay=overtime_pay_val,
+                holiday_pay=holiday_pay_val,
+                weekend_differential_pay=weekend_diff_pay,
+                evening_differential_pay=evening_diff_pay,
+                total_pay=total_pay,
+                discrepancy_notes=discrepancy_notes,
             )
 
             self.db.add(record)
