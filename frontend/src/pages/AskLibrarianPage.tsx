@@ -15,6 +15,27 @@ import { t } from '@/i18n'
 
 const AGENTS_LOAD_TIMEOUT_MS = 15000;
 
+// DB-stored avatar_color values are often Tailwind class strings (e.g. "bg-sky-500")
+// which won't resolve as CSS colors when used as inline style. Resolve them to
+// hex values, and rewrite banned palette entries (purple) to a Nordic token color.
+const AVATAR_FALLBACK_HEX = "#6b7f6e"; // sage-600
+const AVATAR_HEX_BY_CLASS: Record<string, string> = {
+  "bg-green-600": "#16a34a",
+  "bg-sky-500": "#0ea5e9",
+  "bg-blue-500": "#3b82f6",
+  "bg-pink-500": "#ec4899",
+  "bg-amber-600": "#d97706",
+  "bg-rose-500": "#f43f5e",
+  "bg-purple-500": AVATAR_FALLBACK_HEX,
+  "bg-purple-600": AVATAR_FALLBACK_HEX,
+};
+function resolveAvatarColor(raw: string | null | undefined): string {
+  if (!raw) return AVATAR_FALLBACK_HEX;
+  if (raw in AVATAR_HEX_BY_CLASS) return AVATAR_HEX_BY_CLASS[raw];
+  if (raw.startsWith("#") || raw.startsWith("rgb") || raw.startsWith("hsl")) return raw;
+  return AVATAR_FALLBACK_HEX;
+}
+
 interface Message {
   id: string;
   sender: "user" | "agent";
@@ -41,11 +62,13 @@ function ExpandableBio({ text, name }: { text: string; name: string }) {
       </p>
       {text.length > 120 && (
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             setExpanded((v) => !v);
           }}
-          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light font-medium mt-1 underline underline-offset-2"
+          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light font-medium mt-1 underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
+          aria-expanded={expanded}
           aria-label={expanded ? `Show less about ${name}` : `Read more about ${name}`}
         >
           {expanded ? "Show less" : "Read more"}
@@ -153,23 +176,16 @@ export default function AskLibrarianPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="relative bg-gradient-to-br from-earth-900/80 via-lsc-rose to-status-warning-700 p-8 rounded-xl text-center overflow-hidden">
-        {/* Dark overlay for contrast */}
-        <div className="absolute inset-0 bg-earth-900/20" aria-hidden="true" />
-        <div className="relative">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Sparkles className="h-10 w-10 text-white" />
-            <h1 className="text-4xl md:text-5xl font-serif font-bold text-white">
-              Ask a Librarian
-            </h1>
-          </div>
-          <p className="text-xl text-white max-w-2xl mx-auto">
-            Chat with our friendly AI-powered library staff. They&apos;re here to help with
-            recommendations, questions, and everything in between!
-          </p>
-        </div>
-      </div>
+      {/* Header — flat warm-neutral, Nordic editorial */}
+      <header className="bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl px-8 py-10 text-center">
+        <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          Ask a Librarian
+        </h1>
+        <p className="mt-3 text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
+          Chat with our AI-powered library staff for recommendations, research help,
+          and everyday library questions.
+        </p>
+      </header>
 
       <div>
         {chatSession ? (
@@ -183,15 +199,13 @@ export default function AskLibrarianPage() {
                     onClick={() => {
                       setChatSession(null);
                     }}
-                    className="hover:bg-lsc-white dark:bg-earth-800/20 p-2 rounded-lg transition"
+                    aria-label="Back to librarian list"
+                    className="hover:bg-lsc-white/20 dark:hover:bg-earth-800/40 p-2 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-lsc-white"
                   >
                     <ArrowLeft className="h-6 w-6" />
                   </button>
                   <div>
-                    <h2 className="font-serif text-xl font-bold">
-                      {chatSession.agent.name}
-                      <span className="ml-2 text-xs font-medium bg-lsc-white/20 px-1.5 py-0.5 rounded">(AI)</span>
-                    </h2>
+                    <h2 className="font-serif text-xl font-bold">{chatSession.agent.name}</h2>
                     <p className="text-white/90 text-sm">{chatSession.agent.role}</p>
                   </div>
                 </div>
@@ -242,21 +256,27 @@ export default function AskLibrarianPage() {
 
               {/* Input */}
               <div className="border-t border-lsc-border dark:border-earth-700 p-4 flex gap-2">
+                <label htmlFor="ask-librarian-input" className="sr-only">
+                  Message {chatSession.agent.name}
+                </label>
                 <input
+                  id="ask-librarian-input"
                   type="text"
                   value={inputMessage}
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage()}
                   placeholder={t('placeholder.askLibrarian.typeYourMessage')}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:border-lsc-rose"
+                  aria-label={`Message ${chatSession.agent.name}`}
+                  className="flex-1 px-4 py-2 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   disabled={isTyping}
                 />
                 <button
                   onClick={sendMessage}
                   disabled={isTyping || !inputMessage.trim()}
-                  className="bg-lsc-rose hover:bg-lsc-rose-dark disabled:opacity-50 text-white p-2 rounded-lg transition"
+                  aria-label="Send message"
+                  className="bg-lsc-rose hover:bg-lsc-rose-dark disabled:opacity-50 text-white p-2 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
                 >
-                  <Send className="h-6 w-6" />
+                  <Send className="h-6 w-6" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -272,11 +292,21 @@ export default function AskLibrarianPage() {
             </div>
 
             {isLoadingAgents ? (
-              <div className="motion-safe:animate-pulse space-y-4">
-                <div className="h-8 bg-lsc-border dark:bg-earth-700 rounded w-1/3"></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="motion-safe:animate-pulse" aria-busy="true" aria-live="polite">
+                <span className="sr-only">Loading librarians&hellip;</span>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="h-64 bg-lsc-border dark:bg-earth-700 rounded-xl"></div>
+                    <div
+                      key={i}
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm h-full flex flex-col items-center"
+                    >
+                      <div className="w-16 h-16 rounded-full bg-lsc-border dark:bg-earth-700 mb-4"></div>
+                      <div className="h-5 w-2/3 bg-lsc-border dark:bg-earth-700 rounded mb-2"></div>
+                      <div className="h-3 w-1/2 bg-lsc-border dark:bg-earth-700 rounded mb-4"></div>
+                      <div className="h-3 w-full bg-lsc-border dark:bg-earth-700 rounded mb-1.5"></div>
+                      <div className="h-3 w-full bg-lsc-border dark:bg-earth-700 rounded mb-1.5"></div>
+                      <div className="h-3 w-4/5 bg-lsc-border dark:bg-earth-700 rounded"></div>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -318,7 +348,7 @@ export default function AskLibrarianPage() {
                   <li key={agent.id}>
                     <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg transition-all h-full flex flex-col">
                       <div
-                        style={{ backgroundColor: agent.avatar_color || "var(--text-muted)" }}
+                        style={{ backgroundColor: resolveAvatarColor(agent.avatar_color) }}
                         className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
                         aria-hidden="true"
                       >
