@@ -52,6 +52,8 @@ interface Incident {
     timestamp: Date
     message: string
   }>
+  estimatedFixTime?: string | null
+  patronMessage?: string | null
 }
 
 // Static service definitions - status is updated from API
@@ -424,13 +426,13 @@ export default function StatusPage(): React.ReactElement {
                 <div className="space-y-1">
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     Started: {formatDateTime(incident.startedAt)} | Status: {incident.status}
-                    {(incident as any).estimatedFixTime && (
-                      <> · ETA: {formatDateTime(new Date((incident as any).estimatedFixTime))}</>
+                    {incident.estimatedFixTime && (
+                      <> · ETA: {formatDateTime(new Date(incident.estimatedFixTime))}</>
                     )}
                   </p>
-                  {(incident as any).patronMessage && (
+                  {incident.patronMessage && (
                     <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 italic bg-earth-50 dark:bg-earth-700/50 rounded px-2 py-1">
-                      {(incident as any).patronMessage}
+                      {incident.patronMessage}
                     </p>
                   )}
                 </div>
