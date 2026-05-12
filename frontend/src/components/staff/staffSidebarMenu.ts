@@ -8,7 +8,7 @@ import {
   Heart, Home, ListChecks,
   GraduationCap, BarChart3, FileText,
   Settings, Activity, Calendar,
-  Wallet, BookMarked, Building2, Megaphone, Shield} from 'lucide-react'
+  Wallet, BookMarked, Building2, Megaphone, Shield, Ticket} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -158,6 +158,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Compliance', path: '/staff/admin/compliance', icon: Shield, featureFlag: 'compliance_enabled' },
       { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
       { label: 'Website Analytics', path: '/staff/admin/website-analytics', icon: BarChart3 },
+      { label: 'Support', path: '/staff/support/tickets', icon: Ticket, featureFlag: 'ai_tools_enabled' },
     ],
   },
 ]
