@@ -27,6 +27,22 @@ function getEmptyStateHeadline(activeQuery: string, hasFilters: boolean, t: (key
   return t('catalog.emptyState.filtersOnly')
 }
 
+// Returns the page tokens to render: numbers for pages, 'ellipsis-left'/'ellipsis-right' for gaps.
+// Always shows first and last; shows current ± 1; collapses gaps with an ellipsis.
+function getPaginationItems(current: number, total: number): Array<number | 'ellipsis-left' | 'ellipsis-right'> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1)
+  }
+  const items: Array<number | 'ellipsis-left' | 'ellipsis-right'> = [1]
+  const windowStart = Math.max(2, current - 1)
+  const windowEnd = Math.min(total - 1, current + 1)
+  if (windowStart > 2) items.push('ellipsis-left')
+  for (let p = windowStart; p <= windowEnd; p++) items.push(p)
+  if (windowEnd < total - 1) items.push('ellipsis-right')
+  items.push(total)
+  return items
+}
+
 interface CatalogResultsListProps {
   filteredItems: CatalogDisplayItem[]
   viewMode: 'list' | 'grid'
@@ -273,7 +289,10 @@ export default function CatalogResultsList({
 
             {/* Pagination controls */}
             {preferPagination && data.pages > 1 && (
-              <div className="flex items-center justify-center gap-2">
+              <nav
+                className="flex items-center justify-center gap-1 flex-wrap"
+                aria-label={t('catalog.pagination.label', 'Pagination')}
+              >
                 <button
                   onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
@@ -282,9 +301,29 @@ export default function CatalogResultsList({
                 >
                   {t('common.previous')}
                 </button>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {t('catalog.pageOf', { current: currentPage, total: data.pages })}
-                </span>
+                {getPaginationItems(currentPage, data.pages).map((item, idx) =>
+                  item === 'ellipsis-left' || item === 'ellipsis-right' ? (
+                    <span
+                      key={`${item}-${idx}`}
+                      aria-hidden="true"
+                      className="px-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 select-none"
+                    >
+                      &hellip;
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      onClick={() => onPageChange(item)}
+                      aria-label={t('catalog.pagination.goToPage', 'Go to page {{page}}').replace('{{page}}', String(item))}
+                      aria-current={item === currentPage ? 'page' : undefined}
+                      className={item === currentPage
+                        ? 'min-w-[40px] px-3 py-2 rounded-lg border border-lsc-rose bg-lsc-rose text-white text-sm font-semibold'
+                        : 'min-w-[40px] px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown'}
+                    >
+                      {item}
+                    </button>
+                  ),
+                )}
                 <button
                   onClick={() => onPageChange(Math.min(data.pages, currentPage + 1))}
                   disabled={currentPage === data.pages}
@@ -293,7 +332,7 @@ export default function CatalogResultsList({
                 >
                   {t('common.next')}
                 </button>
-              </div>
+              </nav>
             )}
 
             <div className="pt-3 border-t border-dashed border-lsc-border dark:border-earth-700">
