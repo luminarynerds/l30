@@ -52,6 +52,7 @@ import { getNotificationPreferences, updateNotificationPreferences, Notification
 import { getActiveBorrows, returnEbook, type EbookBorrow } from '@/api/indie-catalog-api'
 import { getMyMetisLibCheckouts, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 import { AuthForm } from '../components/account/AuthForm'
+import TemporaryCardBanner from '../components/TemporaryCardBanner'
 import { OverviewTab } from '../components/account/OverviewTab'
 import { CheckoutsTab } from '../components/account/CheckoutsTab'
 import { HoldsTab } from '../components/account/HoldsTab'
@@ -555,6 +556,8 @@ export default function AccountPage(): React.ReactElement {
             {t('account.signOut')}
           </button>
         </div>
+
+        <TemporaryCardBanner />
 
         {/* Mobile horizontal pill nav */}
         <div className="lg:hidden mb-4">
