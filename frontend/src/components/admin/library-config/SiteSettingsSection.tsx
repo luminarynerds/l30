@@ -6,7 +6,7 @@ import * as Sentry from '@sentry/browser'
 import { useState, useEffect } from 'react'
 import api from '@/api/api'
 import toast from 'react-hot-toast'
-import { Settings, Save, BookOpen, DollarSign, Clock, Users, Bell, Layers, Loader2 } from 'lucide-react'
+import { Settings, Save, BookOpen, DollarSign, Clock, Users, Bell, Layers, Loader2, BarChart3 } from 'lucide-react'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 import { SectionShell } from '../ai-settings/SectionShell'
@@ -40,6 +40,8 @@ interface SystemSettings {
   enable_floating_collections: boolean
   enable_reciprocal_borrowing: boolean
   enable_self_checkout: boolean
+  fte_annual_hours: number | null
+  volunteer_hour_value: string | null
   updated_at: string | null
 }
 
@@ -235,6 +237,16 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Overdue Notice Days (comma-separated)</label><input type="text" value={overdueNoticeDaysInput} onChange={(e) => setOverdueNoticeDaysInput(e.target.value)} placeholder="1, 7, 14, 21" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
               <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Courtesy Notice Days Before Due</label><input type="number" min="0" max="14" value={settings.courtesy_notice_days} onChange={(e) => handleNumberChange('courtesy_notice_days', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
+            </div>
+          </div>
+
+          {/* Reporting basis (state annual report + board monthly report) */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 space-y-4">
+            <div className="flex items-center gap-2 mb-4"><BarChart3 className="w-5 h-5 text-status-warning-600" /><h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Reporting basis</h3></div>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 -mt-2">FTE divisor for the state annual report and dollar value per volunteer hour on the board monthly report.</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">FTE annual hours</label><input type="number" min="1" max="8760" value={settings.fte_annual_hours ?? 2080} onChange={(e) => handleNumberChange('fte_annual_hours', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Volunteer hour value ($)</label><input type="number" min="0" max="1000" step="0.01" value={settings.volunteer_hour_value ?? '33.49'} onChange={(e) => handleDecimalChange('volunteer_hour_value', e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" /></div>
             </div>
           </div>
 
