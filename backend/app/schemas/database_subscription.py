@@ -436,6 +436,27 @@ class DatabaseUsageStatsCreate(DatabaseUsageStatsBase):
     subscription_id: int
 
 
+class DatabaseUsageStatsUpdate(BaseModel):
+    """Partial update for an existing usage stats row.
+
+    All fields optional. Period (stat_year/stat_month) is fixed once a row
+    exists; to change the period, delete and recreate.
+    """
+    total_item_requests: Optional[int] = Field(None, ge=0)
+    unique_item_requests: Optional[int] = Field(None, ge=0)
+    total_item_investigations: Optional[int] = Field(None, ge=0)
+    unique_item_investigations: Optional[int] = Field(None, ge=0)
+    searches_regular: Optional[int] = Field(None, ge=0)
+    searches_federated: Optional[int] = Field(None, ge=0)
+    searches_automated: Optional[int] = Field(None, ge=0)
+    total_sessions: Optional[int] = Field(None, ge=0)
+    unique_users: Optional[int] = Field(None, ge=0)
+    no_license: Optional[int] = Field(None, ge=0)
+    onsite_sessions: Optional[int] = Field(None, ge=0)
+    offsite_sessions: Optional[int] = Field(None, ge=0)
+    data_source: Optional[str] = None
+
+
 class DatabaseUsageStatsResponse(DatabaseUsageStatsBase):
     """Schema for usage statistics response."""
     id: int
@@ -444,6 +465,32 @@ class DatabaseUsageStatsResponse(DatabaseUsageStatsBase):
     cost_per_use: Optional[Decimal] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UsageReportRow(BaseModel):
+    """One row in the JSON preview of a usage report (one per subscription)."""
+    subscription_id: int
+    database: str
+    publisher: Optional[str] = None
+    platform: Optional[str] = None
+    searches_regular: int = 0
+    searches_federated: int = 0
+    searches_automated: int = 0
+    total_item_requests: int = 0
+    unique_item_requests: int = 0
+    total_item_investigations: int = 0
+    unique_item_investigations: int = 0
+    no_license: int = 0
+    annual_cost: Optional[Decimal] = None
+    cost_per_use: Optional[Decimal] = None
+
+
+class UsageReportPreview(BaseModel):
+    """JSON preview of a DR_D1 report. The TSV download has the same data."""
+    year: int
+    institution_name: str
+    rows: list[UsageReportRow]
+    totals: dict  # column name -> sum across all databases
 
 
 class DatabaseUsageSummary(BaseModel):

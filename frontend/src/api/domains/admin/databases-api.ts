@@ -475,6 +475,7 @@ export async function getUsageStats(
   )
 }
 
+// Upsert: re-posting the same period overwrites; no duplicate rows are created.
 export async function addUsageStats(
   subscriptionId: number,
   data: CreateUsageStatsRequest
@@ -486,6 +487,69 @@ export async function addUsageStats(
       body: JSON.stringify(data),
     }
   )
+}
+
+export type UpdateUsageStatsRequest = Partial<Omit<CreateUsageStatsRequest, 'stat_year' | 'stat_month'>>
+
+export async function updateUsageStats(
+  subscriptionId: number,
+  statsId: number,
+  data: UpdateUsageStatsRequest
+): Promise<DatabaseUsageStats> {
+  return fetchApi<DatabaseUsageStats>(
+    `/databases/subscriptions/${subscriptionId}/usage/${statsId}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }
+  )
+}
+
+export async function deleteUsageStats(
+  subscriptionId: number,
+  statsId: number
+): Promise<void> {
+  await fetchApi<void>(
+    `/databases/subscriptions/${subscriptionId}/usage/${statsId}`,
+    { method: 'DELETE' }
+  )
+}
+
+// COUNTER R5 DR_D1 report (annual rollup)
+export interface UsageReportRow {
+  subscription_id: number
+  database: string
+  publisher: string | null
+  platform: string | null
+  searches_regular: number
+  searches_federated: number
+  searches_automated: number
+  total_item_requests: number
+  unique_item_requests: number
+  total_item_investigations: number
+  unique_item_investigations: number
+  no_license: number
+  annual_cost: string | null
+  cost_per_use: string | null
+}
+
+export interface UsageReportPreview {
+  year: number
+  institution_name: string
+  rows: UsageReportRow[]
+  totals: Record<string, number>
+}
+
+export async function getUsageReportPreview(year: number): Promise<UsageReportPreview> {
+  return fetchApi<UsageReportPreview>(`/databases/reports/usage?year=${year}`)
+}
+
+/**
+ * Build the URL for downloading the COUNTER R5 DR_D1 report as TSV. Used as
+ * an href so the browser handles the file save dialog natively.
+ */
+export function usageReportDownloadUrl(year: number, format: 'csv' | 'tsv' = 'tsv'): string {
+  return `/api/v1/databases/reports/usage?year=${year}&format=${format}`
 }
 
 // Dashboard

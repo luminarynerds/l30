@@ -519,7 +519,180 @@ class TestUsageStatistics:
             json=stats_data,
             headers=staff_auth_header,
         )
-        assert response.status_code == status.HTTP_201_CREATED
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["total_item_requests"] == 150
+
+    def test_upsert_usage_stats_idempotent(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """Re-posting the same period overwrites, not duplicates."""
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        first = client.post(
+            f"/api/v1/databases/subscriptions/{subscription_id}/usage",
+            json={
+                "stat_year": 2026,
+                "stat_month": 2,
+                "total_item_requests": 100,
+                "searches_regular": 50,
+                "data_source": "manual",
+            },
+            headers=staff_auth_header,
+        )
+        assert first.status_code == status.HTTP_200_OK
+        first_id = first.json()["id"]
+
+        second = client.post(
+            f"/api/v1/databases/subscriptions/{subscription_id}/usage",
+            json={
+                "stat_year": 2026,
+                "stat_month": 2,
+                "total_item_requests": 200,
+                "searches_regular": 75,
+                "data_source": "manual",
+            },
+            headers=staff_auth_header,
+        )
+        assert second.status_code == status.HTTP_200_OK
+        assert second.json()["id"] == first_id
+        assert second.json()["total_item_requests"] == 200
+
+        all_rows = client.get(
+            f"/api/v1/databases/subscriptions/{subscription_id}/usage?year=2026",
+            headers=staff_auth_header,
+        )
+        feb_rows = [r for r in all_rows.json() if r["stat_month"] == 2]
+        assert len(feb_rows) == 1
+
+    def test_put_usage_stats_partial_update(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """PUT updates only the supplied fields."""
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        created = client.post(
+            f"/api/v1/databases/subscriptions/{subscription_id}/usage",
+            json={
+                "stat_year": 2026,
+                "stat_month": 3,
+                "total_item_requests": 100,
+                "searches_regular": 50,
+                "data_source": "manual",
+            },
+            headers=staff_auth_header,
+        ).json()
+
+        updated = client.put(
+            f"/api/v1/databases/subscriptions/{subscription_id}/usage/{created['id']}",
+            json={"total_item_requests": 999},
+            headers=staff_auth_header,
+        )
+        assert updated.status_code == status.HTTP_200_OK
+        assert updated.json()["total_item_requests"] == 999
+        assert updated.json()["searches_regular"] == 50
+
+    def test_delete_usage_stats(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """DELETE removes the row."""
+        create_response = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        )
+        subscription_id = create_response.json()["id"]
+
+        created = client.post(
+            f"/api/v1/databases/subscriptions/{subscription_id}/usage",
+            json={
+                "stat_year": 2026,
+                "stat_month": 4,
+                "total_item_requests": 50,
+                "data_source": "manual",
+            },
+            headers=staff_auth_header,
+        ).json()
+
+        deleted = client.delete(
+            f"/api/v1/databases/subscriptions/{subscription_id}/usage/{created['id']}",
+            headers=staff_auth_header,
+        )
+        assert deleted.status_code == status.HTTP_204_NO_CONTENT
+
+    def test_usage_report_json_preview(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """JSON preview aggregates monthly stats per subscription."""
+        sub_id = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        ).json()["id"]
+
+        for month, requests in [(1, 100), (2, 50), (3, 75)]:
+            client.post(
+                f"/api/v1/databases/subscriptions/{sub_id}/usage",
+                json={
+                    "stat_year": 2026,
+                    "stat_month": month,
+                    "total_item_requests": requests,
+                    "searches_regular": requests // 2,
+                    "data_source": "manual",
+                },
+                headers=staff_auth_header,
+            )
+
+        report = client.get(
+            "/api/v1/databases/reports/usage?year=2026",
+            headers=staff_auth_header,
+        )
+        assert report.status_code == status.HTTP_200_OK
+        body = report.json()
+        assert body["year"] == 2026
+        assert len(body["rows"]) >= 1
+        our_row = next(r for r in body["rows"] if r["subscription_id"] == sub_id)
+        assert our_row["total_item_requests"] == 225  # 100 + 50 + 75
+        assert our_row["searches_regular"] == 112  # 50 + 25 + 37
+
+    def test_usage_report_tsv_download(
+        self, client, staff_auth_header, subscription_data
+    ):
+        """TSV download contains Report_Header and DR_D1 columns."""
+        sub_id = client.post(
+            "/api/v1/databases/subscriptions",
+            json=subscription_data,
+            headers=staff_auth_header,
+        ).json()["id"]
+        client.post(
+            f"/api/v1/databases/subscriptions/{sub_id}/usage",
+            json={
+                "stat_year": 2026,
+                "stat_month": 1,
+                "total_item_requests": 42,
+                "data_source": "manual",
+            },
+            headers=staff_auth_header,
+        )
+
+        report = client.get(
+            "/api/v1/databases/reports/usage?year=2026&format=tsv",
+            headers=staff_auth_header,
+        )
+        assert report.status_code == status.HTTP_200_OK
+        body = report.text
+        assert "Report_ID\tDR_D1" in body
+        assert "Release\t5" in body
+        assert "Database\tPublisher\tPlatform" in body
 
     def test_get_usage_stats(
         self, client, staff_auth_header, subscription_data
