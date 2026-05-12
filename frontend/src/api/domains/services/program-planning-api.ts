@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { fetchApi } from '@/lib/api-client'
-import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
@@ -261,7 +260,7 @@ export async function deleteTemplate(templateId: number, token?: string): Promis
   return fetchApi(`${BASE}/templates/${templateId}`, { method: 'DELETE', skipJsonParse: true, token })
 }
 
-export async function createTemplateFromProgram(programId: number, templateName: string, token?: string): Promise<ProgramTemplate> {
+export async function createTemplateFromProgram(programId: number, templateName: string, _token?: string): Promise<ProgramTemplate> {
   return fetchApi(`${BASE}/templates/from-program/${programId}?template_name=${encodeURIComponent(templateName)}`, { method: 'POST' })
 }
 

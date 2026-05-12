@@ -10,7 +10,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { fetchApi, isApiError } from '@/lib/api-client';
-import { API_BASE as API_ROOT } from '@/api/types';
 import type {
   ComplianceDashboardOverview,
   DeadlineAlert,

@@ -24,7 +24,6 @@ import { WorkflowStatus } from "@/constants/statuses"
 import {
   CheckCircle,
   CheckCircle2,
-  Clock,
   AlertCircle,
   PlayCircle,
   BarChart3,
@@ -41,8 +40,7 @@ import {
   Calendar,
   Zap,
   AlertTriangle,
-  Banknote,
-} from "lucide-react"
+  Banknote} from "lucide-react"
 import toast from "react-hot-toast"
 import { getCurrentSession } from "@/api/domains/staff/cash-drawer-api"
 import { useTranslation} from '@/i18n'

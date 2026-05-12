@@ -14,7 +14,7 @@ import { clsx } from '../../utils/helpers'
 import { usePersistedState } from '@/hooks/usePersistedState'
 import { filterMenuItems } from '@/hooks/useStaffSidebarSearch'
 import { t } from '@/i18n'
-import { FeatureFlag, MenuItem, MenuCategory, ROLE_SIDEBAR_ACCESS, MENU_CATEGORIES } from './staffSidebarMenu'
+import { FeatureFlag, MenuItem, ROLE_SIDEBAR_ACCESS, MENU_CATEGORIES } from './staffSidebarMenu'
 
 // ---------------------------------------------------------------------------
 

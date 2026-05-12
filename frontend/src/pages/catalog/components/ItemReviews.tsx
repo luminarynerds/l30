@@ -12,21 +12,6 @@ import { useItemReviews, type SimilarItemsPreferences, type RecommendationItem }
 import { Button } from "@/components/ui/Button"
 import { CurationPanel } from "./CurationPanel"
 
-const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
-  book: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Book" },
-  ebook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "E-Book" },
-  audiobook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Audiobook" },
-  dvd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "DVD" },
-  bluray: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Blu-ray" },
-  cd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "CD" },
-  vinyl: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Vinyl" },
-  magazine: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Magazine" },
-  game: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Video Game" },
-  equipment: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Equipment" },
-  kit: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Kit" },
-  other: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Other" },
-}
-
 const STAFF_ROLES = ["staff", "admin", "super_admin"]
 
 interface ItemReviewsProps {

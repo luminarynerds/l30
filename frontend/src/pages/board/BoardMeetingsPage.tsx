@@ -80,7 +80,7 @@ export default function BoardMeetingsPage() {
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [retryKey, setRetryKey] = useState(0);
+  const [retryKey, _setRetryKey] = useState(0);
 
   // Search / filter state
   const [query, setQuery] = useState("");

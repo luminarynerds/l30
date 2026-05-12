@@ -20,7 +20,6 @@ function schedulePatchFlush() {
   flushTimer = setTimeout(async () => {
     flushTimer = null
     if (pendingWrites.size === 0) return
-    const updates = Object.fromEntries(pendingWrites)
     pendingWrites.clear()
     // Backend route not implemented -- localStorage is the only store
   }, 1000)

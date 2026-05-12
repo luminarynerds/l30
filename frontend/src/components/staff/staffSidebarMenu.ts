@@ -3,18 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import {
-  LayoutDashboard, ArrowRightLeft, Zap, Users, DoorOpen,
-  Library, BookPlus, ShoppingCart, Package, History,
-  Heart, BookOpen, Home, ListChecks, ClipboardCheck,
-  GraduationCap, Target, ScrollText, Sparkles, BarChart3, FileText,
-  Settings, Activity, Server, Upload, Clock, Calendar,
-  Wallet, MessageSquare, Plug,
-  Scale, Leaf, BookMarked, Handshake, Award, Building2,
-  UserCog, Megaphone, Shield,
-  ScanLine, AlertTriangle, CloudOff, LifeBuoy, FileCheck, Gavel,
-  FolderInput, RefreshCw, Newspaper, TrendingUp,
-  Palette, Info,
-} from 'lucide-react'
+  LayoutDashboard, ArrowRightLeft, Zap, Users,
+  Library, BookPlus, Package,
+  Heart, Home, ListChecks,
+  GraduationCap, BarChart3, FileText,
+  Settings, Activity, Calendar,
+  Wallet, BookMarked, Building2, Megaphone, Shield} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures

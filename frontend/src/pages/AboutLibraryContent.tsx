@@ -108,12 +108,6 @@ const STAFF_COLORS = [
   'bg-rose-700',
 ];
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return (parts[0]?.[0] || '').toUpperCase();
-  return ((parts[0]?.[0] || '') + (parts[parts.length - 1]?.[0] || '')).toUpperCase();
-}
-
 function formatDisplayName(name: string): string {
   const parts = name.trim().split(/\s+/);
   if (parts.length <= 1) return name;
@@ -198,11 +192,6 @@ export default function AboutLibraryContent(): React.ReactElement {
       .then((data) => { if (data) setOverview(data); })
       .catch(() => {});
   }, []);
-
-  const statsDisplay = [
-    { value: libraryNumbers ? formatNumber(libraryNumbers.total_items) : '---', label: t('about.stats.totalItems') },
-    { value: libraryNumbers ? formatNumber(libraryNumbers.total_cardholders) : '---', label: t('about.stats.cardHolders') },
-  ];
 
   const totalChallenges = challengeStats?.total_challenges ?? null;
   const booksRetained = challengeStats?.outcomes
