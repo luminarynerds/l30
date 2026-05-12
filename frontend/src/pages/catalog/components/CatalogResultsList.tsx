@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import React from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BookOpen, Headphones, Smartphone, Film, AlertTriangle } from 'lucide-react'
 import { type Virtualizer } from '@tanstack/react-virtual'
 import { type CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
@@ -86,6 +87,13 @@ export default function CatalogResultsList({
   challengedItemIds,
 }: CatalogResultsListProps) {
   const { t } = useTranslation()
+  const [searchParams] = useSearchParams()
+
+  const buildNextPageHref = (nextPage: number): string => {
+    const next = new URLSearchParams(searchParams)
+    next.set('page', String(nextPage))
+    return `/catalog?${next.toString()}`
+  }
 
   // -----------------------------------------------------------------------
   // Render helpers
@@ -255,12 +263,12 @@ export default function CatalogResultsList({
 
             {/* Load More (non-pagination mode) */}
             {!preferPagination && filteredItems.length < data.total && (
-              <a
-                href={`/catalog?q=${encodeURIComponent(activeQuery || '')}&page=2`}
+              <Link
+                to={buildNextPageHref(currentPage + 1)}
                 className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-forest-700 rounded-lg text-forest-800 dark:text-forest-500 text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-forest-700/10"
               >
                 {t('catalog.results.viewAllResults', { total: data.total })}
-              </a>
+              </Link>
             )}
 
             {/* Pagination controls */}
