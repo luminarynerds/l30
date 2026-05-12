@@ -428,12 +428,12 @@ export async function hideEventReview(
 ): Promise<EventReviewDetailResponse> {
   try {
     return await fetchApi<EventReviewDetailResponse>(`/events/reviews/${reviewId}/hide`, {
-      method: PATCH,
+      method: 'PATCH',
       token,
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      throw new Error(error.detail || Failed to hide review)
+      throw new Error(error.detail || 'Failed to hide review')
     }
     throw error
   }
