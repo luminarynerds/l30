@@ -111,7 +111,7 @@ class AnnualReportService:
             facility_data = await self._get_facility_data()
             technology_data = await self._get_technology_data(fiscal_start, fiscal_end)
             financial_data = await self._get_financial_data(fiscal_start, fiscal_end)
-            staff_data = await self._get_staff_data()
+            staff_data = await self._get_staff_data(fiscal_start, fiscal_end)
             visitor_data = await self._get_visitor_data(fiscal_start, fiscal_end)
             website_traffic = await self._get_website_traffic_data(fiscal_start, fiscal_end)
             prior_year_data = await self._get_prior_year_data(fiscal_year - 2)
@@ -676,20 +676,34 @@ class AnnualReportService:
             result = await self.db.execute(fund_query)
             total_budget = result.scalar() or Decimal("0")
 
-            # These would normally come from detailed financial module
-            # For now, return fines as revenue and use total budget as expenditure
+            # Personnel expenditure is now derived from PayrollRecord pay columns
+            # (populated by payroll_integration_service from staff_pay_rates).
+            from ..models.fair_scheduling import PayrollRecord
+
+            personnel_q = await self.db.execute(
+                select(func.coalesce(func.sum(
+                    func.coalesce(PayrollRecord.regular_pay, 0)
+                    + func.coalesce(PayrollRecord.overtime_pay, 0)
+                    + func.coalesce(PayrollRecord.holiday_pay, 0)
+                    + func.coalesce(PayrollRecord.weekend_differential_pay, 0)
+                    + func.coalesce(PayrollRecord.evening_differential_pay, 0)
+                ), 0))
+                .where(PayrollRecord.pay_period_end.between(start_date, end_date))
+            )
+            personnel_expenditure = personnel_q.scalar() or Decimal("0")
+
             return {
                 "total_operating_revenue": total_budget,
                 "total_operating_expenditure": total_budget,
                 "revenue_by_source": {"municipal_appropriation": float(total_budget - fines_revenue), "fines": float(fines_revenue)} or None,
                 "expenditure_by_category": {
-                    "personnel": float(total_budget * Decimal("0.55")),
+                    "personnel": float(personnel_expenditure),
                     "collections": float(total_budget * Decimal("0.20")),
                     "technology": float(total_budget * Decimal("0.10")),
                     "facility": float(total_budget * Decimal("0.10")),
                     "other": float(total_budget * Decimal("0.05")),
                 },
-                "personnel_expenditure": Decimal("0"),
+                "personnel_expenditure": personnel_expenditure,
                 "collection_expenditure": Decimal("0"),
                 "technology_expenditure": Decimal("0"),
                 "facility_expenditure": Decimal("0"),
@@ -702,34 +716,62 @@ class AnnualReportService:
     # STAFF DATA
     # =========================================================================
 
-    async def _get_staff_data(self) -> Dict[str, Any]:
-        """Calculate staff FTE and hours."""
+    async def _get_staff_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
+        """Compute staff FTE from summed actual hours / library FTE divisor."""
         try:
+            from ..models.staff_schedule_fairness import StaffShift
+            from ..models.multi_branch import SystemSettings
+
+            settings = (await self.db.execute(
+                select(SystemSettings).order_by(SystemSettings.id.desc()).limit(1)
+            )).scalar_one_or_none()
+            fte_divisor = (settings.fte_annual_hours if settings else None) or 2080
+
             staff_roles = [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
-            staff_query = select(User.role, func.count(User.id)).where(User.role.in_(staff_roles)).group_by(User.role)
-            result = await self.db.execute(staff_query)
-            staff_counts = {role: count for role, count in result.all()}
-
-            total_staff = sum(staff_counts.values())
-            total_fte = Decimal(str(total_staff))
-
-            librarian_count = staff_counts.get(UserRole.STAFF, 0)
-            leadership_count = (
-                staff_counts.get(UserRole.ADMIN, 0)
-                + staff_counts.get(UserRole.SUPER_ADMIN, 0)
-                + staff_counts.get(UserRole.DIRECTOR, 0)
+            hours_q = await self.db.execute(
+                select(User.role, func.coalesce(func.sum(StaffShift.actual_hours), 0))
+                .join(StaffShift, StaffShift.staff_id == User.id)
+                .where(and_(
+                    StaffShift.shift_date.between(start_date, end_date),
+                    User.role.in_(staff_roles),
+                ))
+                .group_by(User.role)
             )
+            hours_by_role: dict = {role: float(hours) for role, hours in hours_q.all()}
+
+            librarian_hours = hours_by_role.get(UserRole.STAFF, 0.0)
+            other_hours = sum(hours_by_role.get(r, 0.0) for r in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR))
+            total_hours = librarian_hours + other_hours
+
+            def fte(h):
+                v = (Decimal(str(h)) / Decimal(fte_divisor)).quantize(Decimal("0.01"))
+                return v if v > 0 else None
 
             return {
-                "total_staff_fte": total_fte if total_fte > 0 else None,
-                "librarian_fte": Decimal(str(librarian_count)) if librarian_count else None,
-                "other_staff_fte": Decimal(str(leadership_count)) if leadership_count else None,
-                "staff_by_role": {str(role.value if hasattr(role, 'value') else role): count for role, count in staff_counts.items()} or None,
-                "volunteer_hours": 0,  # Track via volunteer module
+                "total_staff_fte": fte(total_hours),
+                "librarian_fte": fte(librarian_hours),
+                "other_staff_fte": fte(other_hours),
+                "staff_by_role": {str(r.value if hasattr(r, "value") else r): h for r, h in hours_by_role.items()} or None,
+                "volunteer_hours": await self._get_volunteer_hours(start_date, end_date),
             }
         except Exception as e:
             logger.error(f"Error getting staff data: {str(e)}")
             return {}
+
+    async def _get_volunteer_hours(self, start_date: date, end_date: date) -> float:
+        """Sum ShiftSignup.actual_hours for VolunteerShifts in the fiscal year."""
+        try:
+            from ..models.volunteer import VolunteerShift, ShiftSignup
+
+            result = await self.db.execute(
+                select(func.coalesce(func.sum(ShiftSignup.actual_hours), 0))
+                .join(VolunteerShift, VolunteerShift.id == ShiftSignup.shift_id)
+                .where(VolunteerShift.shift_date.between(start_date, end_date))
+            )
+            return float(result.scalar() or 0)
+        except Exception as e:
+            logger.error(f"Error getting volunteer hours: {str(e)}")
+            return 0.0
 
     # =========================================================================
     # VISITOR DATA
