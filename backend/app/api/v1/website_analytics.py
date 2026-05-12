@@ -11,57 +11,26 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ...core.config import get_settings
 from ...models.user import User
+from ...services.umami_client import UmamiUnavailable, umami_get
 from .dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/admin/website-analytics", tags=["website-analytics"])
 
-_token_cache: dict = {"token": None, "expires": 0}
-
-
-async def _get_umami_token() -> str:
-    settings = get_settings()
-    now = datetime.now(timezone.utc).timestamp()
-    if _token_cache["token"] and _token_cache["expires"] > now:
-        return _token_cache["token"]
-
-    if not settings.umami_username or not settings.umami_password:
-        raise HTTPException(status_code=503, detail="Umami not configured")
-
-    async with httpx.AsyncClient(timeout=10) as client:
-        resp = await client.post(
-            f"{settings.umami_url}/api/auth/login",
-            json={
-                "username": settings.umami_username,
-                "password": settings.umami_password,
-            },
-        )
-        if resp.status_code != 200:
-            raise HTTPException(status_code=502, detail="Umami auth failed")
-        data = resp.json()
-        _token_cache["token"] = data["token"]
-        _token_cache["expires"] = now + 3600  # cache 1 hour
-        return data["token"]
-
 
 async def _umami_get(path: str, params: Optional[dict] = None) -> dict:
-    settings = get_settings()
-    token = await _get_umami_token()
-    async with httpx.AsyncClient(timeout=15) as client:
-        resp = await client.get(
-            f"{settings.umami_url}/api{path}",
-            params=params,
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        if resp.status_code != 200:
-            raise HTTPException(status_code=502, detail="Umami request failed")
-        return resp.json()
+    try:
+        return await umami_get(path, params)
+    except UmamiUnavailable as exc:
+        msg = str(exc)
+        if "not configured" in msg:
+            raise HTTPException(status_code=503, detail=msg)
+        raise HTTPException(status_code=502, detail=msg)
 
 
 @router.get("/stats")

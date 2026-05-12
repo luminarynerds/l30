@@ -82,6 +82,7 @@ class BoardReportEmailService:
                 <li><strong>Financial Performance:</strong> Revenue analysis and outstanding balance tracking</li>
                 <li><strong>Patron Engagement:</strong> New patron acquisition and active user metrics</li>
                 <li><strong>Collection Status:</strong> Inventory levels and availability rates</li>
+                <li><strong>Website Traffic:</strong> Pageviews, visitors, and top pages from public site analytics</li>
             </ul>
         </div>
 

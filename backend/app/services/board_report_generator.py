@@ -91,6 +91,10 @@ class BoardReportGenerator:
             # Collection status
             self._add_collection_slide(prs, blank_layout, report_data)
 
+            # Website traffic (skip if Umami unreachable)
+            if report_data.get("website"):
+                self._add_website_slide(prs, blank_layout, report_data)
+
             # Key trends (if comparison data exists)
             if "comparison" in report_data and "trends" in report_data:
                 self._add_trends_slide(prs, blank_layout, report_data)
@@ -199,6 +203,21 @@ class BoardReportGenerator:
             story.append(Paragraph("Collection Status", heading_style))
             coll_data = self._format_collection_table(report_data)
             story.append(self._create_table(coll_data))
+
+            # Website traffic (skip if Umami unreachable)
+            if report_data.get("website"):
+                story.append(Spacer(1, 0.2 * inch))
+                story.append(Paragraph("Website Traffic", heading_style))
+                story.append(self._create_table(self._format_website_table(report_data)))
+                top_pages = report_data["website"].get("top_pages") or []
+                if top_pages:
+                    story.append(Spacer(1, 0.15 * inch))
+                    story.append(Paragraph("Top Pages", styles["Heading4"]))
+                    rows = [["Page", "Views"]] + [
+                        [str(p.get("path") or "(unknown)"), f"{int(p.get('views') or 0):,}"]
+                        for p in top_pages
+                    ]
+                    story.append(self._create_table(rows))
 
             # Build PDF
             doc.build(story)
@@ -398,6 +417,47 @@ class BoardReportGenerator:
             p.font.size = Pt(14)
             y_pos += 0.5
 
+    def _add_website_slide(
+        self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
+    ) -> None:
+        """Add website traffic slide."""
+        slide = prs.slides.add_slide(blank_layout)
+        self._add_slide_title(slide, "Website Traffic")
+
+        site = report_data.get("website") or {}
+
+        metrics = [
+            f"Pageviews: {int(site.get('pageviews') or 0):,}",
+            f"Visitors: {int(site.get('visitors') or 0):,}",
+            f"Visits: {int(site.get('visits') or 0):,}",
+            f"Bounces: {int(site.get('bounces') or 0):,}",
+        ]
+
+        y_pos = 1.5
+        for metric in metrics:
+            text_box = slide.shapes.add_textbox(Inches(1), Inches(y_pos), Inches(8), Inches(0.4))
+            text_frame = text_box.text_frame
+            p = text_frame.paragraphs[0]
+            p.text = "• " + metric
+            p.font.size = Pt(14)
+            y_pos += 0.5
+
+        top_pages = (site.get("top_pages") or [])[:5]
+        if top_pages:
+            y_pos += 0.2
+            text_box = slide.shapes.add_textbox(Inches(1), Inches(y_pos), Inches(8), Inches(0.4))
+            p = text_box.text_frame.paragraphs[0]
+            p.text = "Top Pages:"
+            p.font.size = Pt(12)
+            p.font.bold = True
+            y_pos += 0.4
+            for page in top_pages:
+                text_box = slide.shapes.add_textbox(Inches(1.5), Inches(y_pos), Inches(7.5), Inches(0.4))
+                p = text_box.text_frame.paragraphs[0]
+                p.text = f"{page.get('path') or '(unknown)'} — {int(page.get('views') or 0):,} views"
+                p.font.size = Pt(12)
+                y_pos += 0.35
+
     def _add_trends_slide(
         self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
     ) -> None:
@@ -567,6 +627,17 @@ class BoardReportGenerator:
             ["Total Titles", f"{coll['total_titles']:,}"],
             ["Available", f"{coll['available_items']:,}"],
             ["Availability Rate", f"{coll['availability_rate']:.1f}%"],
+        ]
+
+    def _format_website_table(self, report_data: Dict[str, Any]) -> List[List[str]]:
+        """Format website traffic data as table."""
+        site = report_data.get("website") or {}
+        return [
+            ["Metric", "Count"],
+            ["Pageviews", f"{int(site.get('pageviews') or 0):,}"],
+            ["Visitors", f"{int(site.get('visitors') or 0):,}"],
+            ["Visits", f"{int(site.get('visits') or 0):,}"],
+            ["Bounces", f"{int(site.get('bounces') or 0):,}"],
         ]
 
     def _create_table(self, data: List[List[str]]) -> Table:

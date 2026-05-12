@@ -56,6 +56,7 @@ export interface ReportStats {
     new_holds: number;
     active_holds: number;
   };
+  website?: WebsiteMetrics | null;
   comparison?: {
     period: { start_date: string; end_date: string };
     circulation: {
@@ -74,6 +75,7 @@ export interface ReportStats {
       active_patrons: number;
       patrons_with_fines: number;
     };
+    website?: WebsiteMetrics | null;
   };
   trends?: {
     checkout_change_percent?: number;
@@ -81,6 +83,16 @@ export interface ReportStats {
     patron_engagement_change_percent?: number;
   };
   narrative_prompts?: NarrativePrompts;
+}
+
+export interface WebsiteMetrics {
+  pageviews: number;
+  visitors: number;
+  visits: number;
+  bounces: number;
+  top_pages: Array<{ path: string | null; views: number }>;
+  top_referrers: Array<{ referrer: string | null; views: number }>;
+  top_countries: Array<{ country: string | null; visits: number }>;
 }
 
 export interface NarrativePrompts {
