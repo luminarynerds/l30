@@ -6,6 +6,7 @@ import React from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BookOpen, Headphones, Smartphone, Film, AlertTriangle } from 'lucide-react'
 import { type Virtualizer } from '@tanstack/react-virtual'
+import * as Sentry from '@sentry/browser'
 import { type CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
 import { useTranslation } from '@/i18n/I18nContext'
 import { CatalogItemSkeletonList, CatalogItemSkeletonGrid } from '@/components/skeletons/CatalogItemSkeleton'
@@ -166,7 +167,10 @@ export default function CatalogResultsList({
               {virtualizer.getVirtualItems().map((virtualRow) => {
                 const item = filteredItems[virtualRow.index]
                 if (!item) {
-                  console.warn(`[Catalog Bug Guard] Missing item at virtual index ${virtualRow.index}, filtered items length: ${filteredItems.length}`)
+                  Sentry.captureMessage(
+                    `[Catalog Bug Guard] Missing item at virtual index ${virtualRow.index}, filtered items length: ${filteredItems.length}`,
+                    'warning',
+                  )
                   return null
                 }
                 return (
