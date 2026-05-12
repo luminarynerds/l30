@@ -1000,6 +1000,7 @@ from .identity_evidence import AuthorIdentityEvidence, EvidenceType, EvidenceSta
 from .download_event import DownloadEvent, DownloadAnomaly, AnomalyType, AnomalyStatus
 from .homepage_content import HomepageQuickLink, LibraryHours, LibraryHoursOverride
 from .page_meta_tag import PageMetaTag
+from .mood_category import MoodCategory
 
 from .book_drop import (
     BookDrop, SIP2Device, CheckInSession, CheckInResult,

@@ -115,6 +115,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     indie_reading_progress = _lazy_import("app.api.v1.indie_reading_progress")
     indie_recommendations = _lazy_import("app.api.v1.indie_recommendations")
     indie_author_events = _lazy_import("app.api.v1.indie_author_events")
+    mood_categories = _lazy_import("app.api.v1.mood_categories")
 
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(account_security.router, prefix="/api/v1")
@@ -124,6 +125,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(archival_collections.router, prefix="/api/v1")
     app.include_router(catalog_recommendations.router, prefix="/api/v1")
     app.include_router(staff_curated_recs.router, prefix="/api/v1")
+    app.include_router(mood_categories.public_router, prefix="/api/v1")
+    app.include_router(mood_categories.admin_router, prefix="/api/v1")
     app.include_router(staff.router, prefix="/api/v1")
     app.include_router(organization_features.router, prefix="/api/v1")
     app.include_router(system_status.router, prefix="/api/v1")

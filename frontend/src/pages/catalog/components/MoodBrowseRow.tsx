@@ -5,13 +5,15 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { MOOD_CONFIG, MoodIcon } from '@/pages/catalog/utils/catalogLandingConfig'
+import { MoodIcon } from '@/pages/catalog/utils/catalogLandingConfig'
+import { useMoodCategories } from '@/hooks/useMoodCategories'
+import type { MoodCategory } from '@/api/domains/catalog/mood-categories-api'
 
 interface MoodBrowseRowProps {
   quietMode?: boolean
 }
 
-function MoodCard({ mood }: { mood: (typeof MOOD_CONFIG)[number] }) {
+function MoodCard({ mood }: { mood: MoodCategory }) {
   return (
     <Link
       to={`/catalog/mood/${mood.slug}`}
@@ -30,8 +32,10 @@ function MoodCard({ mood }: { mood: (typeof MOOD_CONFIG)[number] }) {
 
 export default function MoodBrowseRow({ quietMode }: MoodBrowseRowProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const { data: moods } = useMoodCategories()
 
   if (quietMode) return null
+  if (!moods || moods.length === 0) return null
 
   const scroll = (dir: 'left' | 'right') => {
     if (!scrollRef.current) return
@@ -73,7 +77,7 @@ export default function MoodBrowseRow({ quietMode }: MoodBrowseRowProps) {
         className="flex overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
       >
         <div role="list" className="flex gap-3">
-          {MOOD_CONFIG.map((mood) => (
+          {moods.map((mood) => (
             <div key={mood.slug} role="listitem" className="snap-start">
               <MoodCard mood={mood} />
             </div>
