@@ -976,30 +976,63 @@ async def get_program_leaderboard(
     program_id: int,
     sort_by: str = Query("minutes", description="Sort by: minutes, books, pages, achievements"),
     limit: int = Query(25, ge=1, le=100),
+    offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user),
 ):
     """
     Get leaderboard for a reading program.
-    Shows top participants ranked by reading activity.
+    Ranking, ordering, and pagination run at the SQL level so programs with
+    thousands of participants stay fast and memory-bounded.
     """
-    # Get program
     program = await get_or_404(db, ReadingProgram, program_id, "Program not found")
 
-    # Validate sort_by
     valid_sort = ["minutes", "books", "pages", "achievements"]
     if sort_by not in valid_sort:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"sort_by must be one of: {valid_sort}")
 
-    # Get all registrations with user info
-    registrations_result = await db.execute(
-        select(ReadingRegistration)
-        .options(selectinload(ReadingRegistration.user))
-        .where(ReadingRegistration.program_id == program_id)
+    stats_subq = (
+        select(
+            ReadingLogEntry.registration_id.label("reg_id"),
+            func.coalesce(func.sum(ReadingLogEntry.minutes_read), 0).label("minutes"),
+            func.coalesce(func.sum(ReadingLogEntry.books_read), 0).label("books"),
+            func.coalesce(func.sum(ReadingLogEntry.pages_read), 0).label("pages"),
+        )
+        .group_by(ReadingLogEntry.registration_id)
+        .subquery()
     )
-    registrations = registrations_result.scalars().all()
 
-    if not registrations:
+    ach_subq = (
+        select(
+            ReadingAchievement.user_id.label("uid"),
+            func.count(ReadingAchievement.id).label("ach_count"),
+        )
+        .where(ReadingAchievement.program_id == program_id)
+        .group_by(ReadingAchievement.user_id)
+        .subquery()
+    )
+
+    minutes_col = func.coalesce(stats_subq.c.minutes, 0)
+    books_col = func.coalesce(stats_subq.c.books, 0)
+    pages_col = func.coalesce(stats_subq.c.pages, 0)
+    ach_col = func.coalesce(ach_subq.c.ach_count, 0)
+
+    metric_col = {
+        "minutes": minutes_col,
+        "books": books_col,
+        "pages": pages_col,
+        "achievements": ach_col,
+    }[sort_by]
+
+    total_participants = (
+        await db.execute(
+            select(func.count(ReadingRegistration.id)).where(
+                ReadingRegistration.program_id == program_id
+            )
+        )
+    ).scalar() or 0
+
+    if total_participants == 0:
         return LeaderboardResponse(
             program_id=program_id,
             program_name=program.name,
@@ -1009,112 +1042,98 @@ async def get_program_leaderboard(
             user_rank=None,
         )
 
-    reg_ids = [r.id for r in registrations]
-
-    # Batch query for reading stats
-    stats_result = await db.execute(
+    page_q = (
         select(
-            ReadingLogEntry.registration_id,
-            func.sum(ReadingLogEntry.minutes_read).label("total_minutes"),
-            func.sum(ReadingLogEntry.books_read).label("total_books"),
-            func.sum(ReadingLogEntry.pages_read).label("total_pages"),
+            ReadingRegistration.id.label("reg_id"),
+            ReadingRegistration.user_id,
+            ReadingRegistration.goal_target,
+            User.first_name,
+            minutes_col.label("minutes"),
+            books_col.label("books"),
+            pages_col.label("pages"),
+            ach_col.label("ach_count"),
         )
-        .where(ReadingLogEntry.registration_id.in_(reg_ids))
-        .group_by(ReadingLogEntry.registration_id)
+        .join(User, User.id == ReadingRegistration.user_id)
+        .outerjoin(stats_subq, stats_subq.c.reg_id == ReadingRegistration.id)
+        .outerjoin(ach_subq, ach_subq.c.uid == ReadingRegistration.user_id)
+        .where(ReadingRegistration.program_id == program_id)
+        .order_by(metric_col.desc(), ReadingRegistration.id.asc())
+        .limit(limit)
+        .offset(offset)
     )
-    stats_map = {
-        row[0]: {"minutes": int(row[1] or 0), "books": int(row[2] or 0), "pages": int(row[3] or 0)}
-        for row in stats_result.all()
-    }
+    page_rows = (await db.execute(page_q)).all()
 
-    # Batch query for achievement counts
-    ach_result = await db.execute(
-        select(
-            ReadingAchievement.user_id,
-            func.count(ReadingAchievement.id).label("count"),
-        )
-        .where(ReadingAchievement.program_id == program_id)
-        .group_by(ReadingAchievement.user_id)
-    )
-    ach_map = {row[0]: row[1] for row in ach_result.all()}
+    entries: List[LeaderboardEntry] = []
+    for i, row in enumerate(page_rows, start=offset + 1):
+        minutes_v = int(row.minutes or 0)
+        books_v = int(row.books or 0)
+        pages_v = int(row.pages or 0)
+        ach_v = int(row.ach_count or 0)
 
-    # Calculate streak for each registration
-    def calculate_streak(reg_id: int) -> int:
-        # Simplified streak calculation (days with entries)
-        return 0  # Will be enhanced in Upgrade 3
-
-    # Build leaderboard entries
-    entries_data = []
-    for reg in registrations:
-        stats = stats_map.get(reg.id, {"minutes": 0, "books": 0, "pages": 0})
-        ach_count = ach_map.get(reg.user_id, 0)
-
-        # Calculate completion
         completion = 0.0
-        if reg.goal_target and reg.goal_target > 0:
+        if row.goal_target and row.goal_target > 0:
             if program.reading_goal_type == "minutes":
-                completion = (stats["minutes"] / reg.goal_target) * 100
+                completion = (minutes_v / row.goal_target) * 100
             elif program.reading_goal_type == "books":
-                completion = (stats["books"] / reg.goal_target) * 100
+                completion = (books_v / row.goal_target) * 100
             elif program.reading_goal_type == "pages":
-                completion = (stats["pages"] / reg.goal_target) * 100
+                completion = (pages_v / row.goal_target) * 100
 
-        # Get display name (anonymized for privacy)
-        display_name = f"Reader #{reg.user_id % 10000:04d}"
-        if hasattr(reg, "user") and reg.user:
-            if reg.user.first_name:
-                display_name = f"{reg.user.first_name[:1]}***"
+        display_name = f"Reader #{row.user_id % 10000:04d}"
+        if row.first_name:
+            display_name = f"{row.first_name[:1]}***"
 
-        entries_data.append({
-            "user_id": reg.user_id,
-            "registration_id": reg.id,
-            "display_name": display_name,
-            "total_minutes": stats["minutes"],
-            "total_books": stats["books"],
-            "total_pages": stats["pages"],
-            "achievement_count": ach_count,
-            "current_streak": calculate_streak(reg.id),
-            "completion_percentage": min(round(completion, 2), 100.0),
-        })
-
-    # Sort by selected metric
-    sort_key = {
-        "minutes": lambda x: x["total_minutes"],
-        "books": lambda x: x["total_books"],
-        "pages": lambda x: x["total_pages"],
-        "achievements": lambda x: x["achievement_count"],
-    }[sort_by]
-
-    entries_data.sort(key=sort_key, reverse=True)
-
-    # Assign ranks and find current user's rank
-    user_rank = None
-    entries = []
-    for i, entry in enumerate(entries_data[:limit], 1):
         entries.append(LeaderboardEntry(
             rank=i,
-            display_name=entry["display_name"],
-            total_books=entry["total_books"],
-            total_minutes=entry["total_minutes"],
-            total_pages=entry["total_pages"],
-            achievement_count=entry["achievement_count"],
-            current_streak=entry["current_streak"],
-            completion_percentage=entry["completion_percentage"],
+            display_name=display_name,
+            total_books=books_v,
+            total_minutes=minutes_v,
+            total_pages=pages_v,
+            achievement_count=ach_v,
+            current_streak=0,
+            completion_percentage=min(round(completion, 2), 100.0),
         ))
 
-    # Find current user's rank (even if not in top results)
+    user_rank: Optional[int] = None
     if current_user:
-        for i, entry in enumerate(entries_data, 1):
-            if entry["user_id"] == current_user.id:
-                user_rank = i
-                break
+        my_row = (
+            await db.execute(
+                select(metric_col.label("m"), ReadingRegistration.id.label("rid"))
+                .select_from(ReadingRegistration)
+                .outerjoin(stats_subq, stats_subq.c.reg_id == ReadingRegistration.id)
+                .outerjoin(ach_subq, ach_subq.c.uid == ReadingRegistration.user_id)
+                .where(
+                    ReadingRegistration.program_id == program_id,
+                    ReadingRegistration.user_id == current_user.id,
+                )
+            )
+        ).first()
+        if my_row is not None:
+            my_metric = int(my_row.m or 0)
+            my_rid = my_row.rid
+            higher = (
+                await db.execute(
+                    select(func.count())
+                    .select_from(ReadingRegistration)
+                    .outerjoin(stats_subq, stats_subq.c.reg_id == ReadingRegistration.id)
+                    .outerjoin(ach_subq, ach_subq.c.uid == ReadingRegistration.user_id)
+                    .where(
+                        ReadingRegistration.program_id == program_id,
+                        or_(
+                            metric_col > my_metric,
+                            and_(metric_col == my_metric, ReadingRegistration.id < my_rid),
+                        ),
+                    )
+                )
+            ).scalar() or 0
+            user_rank = int(higher) + 1
 
     return LeaderboardResponse(
         program_id=program_id,
         program_name=program.name,
         leaderboard_type=sort_by,
         entries=entries,
-        total_participants=len(registrations),
+        total_participants=int(total_participants),
         user_rank=user_rank,
     )
 
