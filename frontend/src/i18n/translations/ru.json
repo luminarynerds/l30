@@ -2431,7 +2431,15 @@
     "visit": "Visit",
     "exploreReadAndDiscover": "Читать и открывать",
     "exploreLearnAndCreate": "Учиться и создавать",
-    "exploreCommunity": "Сообщество"
+    "exploreCommunity": "Сообщество",
+    "aiAgents": "ИИ-агенты",
+    "aiAgentsDesc": "ИИ-ассистенты для исследований и библиотечных задач",
+    "suggestPurchase": "Предложить покупку",
+    "suggestPurchaseDesc": "Порекомендовать материалы для приобретения библиотекой",
+    "myEbookCheckouts": "Мои электронные книги",
+    "myPrintJobs": "Мои задания печати",
+    "myReports": "Мои отчёты",
+    "myLibrary": "Моя библиотека"
   },
   "notFound": {
     "backToHome": "Back to Home",

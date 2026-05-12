@@ -2514,7 +2514,15 @@
     "admin": "Admin",
     "exploreReadAndDiscover": "Read & Discover",
     "exploreLearnAndCreate": "Learn & Create",
-    "exploreCommunity": "Community"
+    "exploreCommunity": "Community",
+    "aiAgents": "AI Agents",
+    "aiAgentsDesc": "AI assistants for research and library tasks",
+    "suggestPurchase": "Suggest a Purchase",
+    "suggestPurchaseDesc": "Recommend materials for the library to acquire",
+    "myEbookCheckouts": "My eBook Checkouts",
+    "myPrintJobs": "My Print Jobs",
+    "myReports": "My Reports",
+    "myLibrary": "My Library"
   },
   "notFound": {
     "backToHome": "Back to Home",

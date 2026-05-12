@@ -2478,7 +2478,15 @@
     "admin": "Administración",
     "exploreReadAndDiscover": "Leer y descubrir",
     "exploreLearnAndCreate": "Aprender y crear",
-    "exploreCommunity": "Comunidad"
+    "exploreCommunity": "Comunidad",
+    "aiAgents": "Agentes de IA",
+    "aiAgentsDesc": "Asistentes de IA para investigación y tareas de biblioteca",
+    "suggestPurchase": "Sugerir una compra",
+    "suggestPurchaseDesc": "Recomienda materiales para que la biblioteca adquiera",
+    "myEbookCheckouts": "Mis préstamos de eBooks",
+    "myPrintJobs": "Mis trabajos de impresión",
+    "myReports": "Mis informes",
+    "myLibrary": "Mi biblioteca"
   },
   "notFound": {
     "backToHome": "Volver al inicio",

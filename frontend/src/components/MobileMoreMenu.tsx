@@ -36,6 +36,8 @@ import {
   Phone as PhoneIcon,
   FileText,
   Compass,
+  Bot,
+  Printer,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -143,6 +145,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard }] : []),
               ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck }] : []),
               ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen }] : []),
+              { to: '/suggest-purchase', label: t('navigation.suggestPurchase'), icon: ShoppingCart },
             ],
           },
           {
@@ -174,6 +177,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
             heading: t('navigation.exploreLearnAndCreate'),
             items: [
               ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles }] : []),
+              ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai/agents', label: t('navigation.aiAgents'), icon: Bot }] : []),
               ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale }] : []),
               ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap }] : []),
               ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather }] : []),
@@ -407,6 +411,32 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     ))}
                   </section>
                 ))}
+
+                {/* My Library — personal items for authenticated patrons */}
+                {isAuthenticated && (
+                  <section aria-labelledby="mobile-nav-area-my-library" className="space-y-1">
+                    <h3
+                      id="mobile-nav-area-my-library"
+                      className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream px-3 pt-1"
+                    >
+                      {t('navigation.myLibrary')}
+                    </h3>
+                    <Link to="/ebooks/my" className={linkClasses('/ebooks/my')} aria-current={isActive('/ebooks/my') ? 'page' : undefined}>
+                      <Monitor aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.myEbookCheckouts')}</span>
+                    </Link>
+                    {isFeatureEnabled('printing_enabled') && (
+                      <Link to="/my-prints" className={linkClasses('/my-prints')} aria-current={isActive('/my-prints') ? 'page' : undefined}>
+                        <Printer aria-hidden="true" className="w-5 h-5" />
+                        <span className="text-base">{t('navigation.myPrintJobs')}</span>
+                      </Link>
+                    )}
+                    <Link to="/my-reports" className={linkClasses('/my-reports')} aria-current={isActive('/my-reports') ? 'page' : undefined}>
+                      <FileText aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.myReports')}</span>
+                    </Link>
+                  </section>
+                )}
 
                 {/* Community — mobile-only, not surfaced in desktop nav */}
                 {communityItems.length > 0 && (
