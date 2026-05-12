@@ -4,7 +4,7 @@
  */
 import { useState, memo } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield } from 'lucide-react'
+import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
@@ -161,6 +161,12 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
       {moods.length > 0 && (
         <p className="text-[10px] text-category-500 dark:text-category-400 truncate mt-0.5" title={moods.join(' · ')}>
           {moods.join(' · ')}
+        </p>
+      )}
+      {(item.call_number || item.location) && (
+        <p className="flex items-center gap-1 text-[10px] text-earth-500 dark:text-earth-400 truncate mt-0.5" title={[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}>
+          <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
+          {[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}
         </p>
       )}
     </Link>

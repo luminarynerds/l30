@@ -25,7 +25,7 @@ export function RegistrationSuccess({
   const { t } = useTranslation()
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center space-y-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center space-y-6">
       <CheckCircle className="w-20 h-20 text-status-success-600 mx-auto" aria-hidden="true" />
       <div className="space-y-3">
         <p className="text-xl text-lsc-dark dark:text-lsc-cream/70">

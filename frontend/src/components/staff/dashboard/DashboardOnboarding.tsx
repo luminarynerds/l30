@@ -59,7 +59,7 @@ export default function DashboardOnboarding({ userName, onComplete }: Props) {
   return (
     <div className="max-w-xl mx-auto py-12 px-4">
       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 tracking-wider mb-1">QUICK SETUP</p>
-      <h1 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Welcome, {userName}.</h1>
+      <h1 className="text-3xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Welcome, {userName}.</h1>
       <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-8">Two questions, then you&apos;re in. Both easy to change later.</p>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm mb-4">

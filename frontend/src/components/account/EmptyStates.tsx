@@ -11,7 +11,7 @@
  * - Use gentle, positive language
  * - Include optional illustrations
  */
-import React from 'react'
+import React, { useMemo } from 'react'
 import {
   Book,
   Clock,
@@ -22,8 +22,20 @@ import {
   Sparkles,
   Search,
   ArrowRight,
+  Lightbulb,
 } from 'lucide-react'
 import { useTranslation, t} from '@/i18n'
+const LIBRARY_TIPS = [
+  "Did you know you can request books from other libraries through Interlibrary Loan?",
+  "Ask a librarian for reading recommendations tailored to your interests.",
+  "Library cards are free for all Creek residents.",
+  "Check out our digital collection -- ebooks and audiobooks available 24/7.",
+  "Our study rooms can be reserved online up to 2 weeks in advance.",
+  "Need help with research? Librarians offer free one-on-one sessions.",
+  "We have a Library of Things -- borrow tools, cake pans, and more.",
+  "Kids under 5 get their own library card with a parent or guardian.",
+]
+
 
 interface EmptyStateProps {
   icon: React.ReactNode
@@ -33,6 +45,7 @@ interface EmptyStateProps {
   actionHref?: string
   onAction?: () => void
   variant?: 'default' | 'calm' | 'encouraging'
+  showTip?: boolean
 }
 
 const EmptyState: React.FC<EmptyStateProps> = ({
@@ -43,9 +56,12 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   actionHref,
   onAction,
   variant = 'default',
+  showTip = false,
 }) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const tip = useMemo(() => LIBRARY_TIPS[Math.floor(Math.random() * LIBRARY_TIPS.length)], [])
   const variantStyles = {
     default: 'bg-cream dark:bg-earth-800',
     calm: 'bg-sage/10 dark:bg-sage/5',
@@ -95,6 +111,14 @@ const EmptyState: React.FC<EmptyStateProps> = ({
           <ArrowRight className="w-4 h-4" />
         </button>
       )}
+
+      {/* Library tip */}
+      {showTip && (
+        <div className="flex items-center justify-center gap-1.5 max-w-sm mx-auto mt-4 pt-3 border-t border-lsc-border/50 dark:border-earth-700/50">
+          <Lightbulb className="w-3.5 h-3.5 text-earth-400 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
+          <p className="text-xs text-earth-400 dark:text-earth-500 italic">{tip}</p>
+        </div>
+      )}
     </div>
   )
 }
@@ -110,6 +134,7 @@ export const EmptyCheckouts: React.FC = () => (
     actionLabel="Browse Catalog"
     actionHref="/catalog"
     variant="encouraging"
+    showTip
   />
 )
 
@@ -124,6 +149,7 @@ export const EmptyHolds: React.FC = () => (
     actionLabel="Search Catalog"
     actionHref="/catalog"
     variant="calm"
+    showTip
   />
 )
 
@@ -138,6 +164,7 @@ export const EmptyFavorites: React.FC = () => (
     actionLabel="Explore Catalog"
     actionHref="/catalog"
     variant="encouraging"
+    showTip
   />
 )
 
@@ -152,6 +179,7 @@ export const EmptyLists: React.FC<{ onCreate?: () => void }> = ({ onCreate }) =>
     actionLabel="Create a List"
     {...(onCreate !== undefined ? { onAction: onCreate } : {})}
     variant="encouraging"
+    showTip
   />
 )
 
@@ -164,6 +192,7 @@ export const EmptyHistory: React.FC = () => (
     title="No checkout history"
     description="Your reading history will appear here once you start checking out items. You can turn history tracking on or off in your settings."
     variant="calm"
+    showTip
   />
 )
 
@@ -193,6 +222,7 @@ export const EmptySearchResults: React.FC<{ query?: string }> = ({ query }) => (
     }
     actionLabel="Clear Search"
     variant="calm"
+    showTip
   />
 )
 
@@ -252,7 +282,7 @@ export const ErrorState: React.FC<{
     {onRetry && (
       <button
         onClick={onRetry}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-status-danger-600 text-white rounded-xl font-medium hover:bg-status-danger-700 transition-colors focus:outline-none focus:ring-2 focus:ring-status-danger-500 focus:ring-offset-2"
+        className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
       >
         Try Again
       </button>

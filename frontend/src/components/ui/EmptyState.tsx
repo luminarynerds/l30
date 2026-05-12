@@ -18,9 +18,21 @@
  * @see /opt/lsc/frontend/src/constants/brandMessages.ts
  */
 
-import { type ReactNode, type MouseEventHandler } from 'react'
-import { type LucideIcon } from 'lucide-react'
+import { type ReactNode, type MouseEventHandler, useMemo } from 'react'
+import { type LucideIcon, Lightbulb } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+
+
+const LIBRARY_TIPS = [
+  "Did you know you can request books from other libraries through Interlibrary Loan?",
+  "Ask a librarian for reading recommendations tailored to your interests.",
+  "Library cards are free for all Creek residents.",
+  "Check out our digital collection -- ebooks and audiobooks available 24/7.",
+  "Our study rooms can be reserved online up to 2 weeks in advance.",
+  "Need help with research? Librarians offer free one-on-one sessions.",
+  "We have a Library of Things -- borrow tools, cake pans, and more.",
+  "Kids under 5 get their own library card with a parent or guardian.",
+]
 
 export interface EmptyStateProps {
   /** Icon to display (lucide-react icon component) */
@@ -51,6 +63,8 @@ export interface EmptyStateProps {
   variant?: 'default' | 'subtle'
   /** Additional CSS classes */
   className?: string
+  /** Show a random library tip below the empty state message */
+  showTip?: boolean
 }
 
 /**
@@ -100,8 +114,9 @@ export function EmptyState({
   helpText,
   children,
   size = 'md',
-  variant = 'default',
   className,
+  showTip = false,
+  variant = 'default',
 }: EmptyStateProps): React.ReactElement {
   // Size configurations
   const sizeConfig = {
@@ -129,6 +144,9 @@ export function EmptyState({
   }
 
   const config = sizeConfig[size]
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const tip = useMemo(() => LIBRARY_TIPS[Math.floor(Math.random() * LIBRARY_TIPS.length)], [])
 
   // Variant styles
   const iconColor = variant === 'subtle'
@@ -162,7 +180,7 @@ export function EmptyState({
       {/* Title */}
       <h3 className={clsx(
         config.title,
-        'font-medium text-lsc-dark dark:text-lsc-cream mb-2'
+        'font-serif font-medium text-lsc-dark dark:text-lsc-cream mb-2'
       )}>
         {title}
       </h3>
@@ -182,6 +200,14 @@ export function EmptyState({
         )}>
           {helpText}
         </p>
+      )}
+
+      {/* Library tip */}
+      {showTip && (
+        <div className="flex items-center justify-center gap-1.5 max-w-md mx-auto mt-4 pt-3 border-t border-lsc-border/50 dark:border-earth-700/50">
+          <Lightbulb className="w-3.5 h-3.5 text-earth-400 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
+          <p className="text-xs text-earth-400 dark:text-earth-500 italic">{tip}</p>
+        </div>
       )}
 
       {/* Actions */}
@@ -297,7 +323,7 @@ export function EmptyStateInline({
     <div className={clsx('flex items-center gap-4 p-4', className)} role="status" aria-live="polite">
       <Icon className="w-8 h-8 text-lsc-rose/30 dark:text-lsc-rose/20 flex-shrink-0" aria-hidden="true" />
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</p>
+        <p className="font-serif font-medium text-lsc-dark dark:text-lsc-cream">{title}</p>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{description}</p>
       </div>
       {primaryAction && (

@@ -405,7 +405,7 @@ export default function FairSchedulingPayrollPage(): React.ReactElement {
                   Batch: {exportResult.batch_id}
                 </span>
                 <span
-                  className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusBadgeClass[exportResult.export_status] ?? 'bg-gray-400 dark:bg-gray-500 text-white'}`}
+                  className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusBadgeClass[exportResult.export_status] ?? 'bg-earth-400 dark:bg-earth-500 text-white'}`}
                 >
                   {exportResult.export_status}
                 </span>

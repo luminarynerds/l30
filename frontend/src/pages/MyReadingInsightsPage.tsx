@@ -150,6 +150,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               description="Check out books from the library to start building your reading heatmap."
               primaryAction={{ label: 'Browse Catalog', href: '/catalog' }}
               size="sm"
+              showTip
             />
           </div>
 

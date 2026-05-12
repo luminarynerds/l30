@@ -325,7 +325,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                                 [alert.id]: e.target.value,
                               }))
                             }
-                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                           />
                           <button
                             onClick={() => void handleResolve(alert.id)}

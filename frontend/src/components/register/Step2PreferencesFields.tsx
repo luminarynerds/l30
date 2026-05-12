@@ -148,7 +148,7 @@ export function Step2PreferencesFields({
               placeholder={t('auth.addressPlaceholder')}
             />
             {showAddressSuggestions && addressSuggestions.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-lsc-dark border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg z-10">
+              <div className="absolute top-full left-0 right-0 mt-1 bg-lsc-white dark:bg-lsc-dark border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg z-10">
                 {addressSuggestions.map((suggestion, idx) => (
                   <button
                     key={idx}

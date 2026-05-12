@@ -185,7 +185,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
             </p>
             <button
               onClick={() => refetch()}
-              className="mt-3 px-3 py-2 text-xs font-medium rounded-lg bg-status-danger-600 text-white hover:bg-status-danger-700 transition-colors"
+              className="mt-3 px-3 py-2 text-xs font-medium rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
             >
               Try Again
             </button>

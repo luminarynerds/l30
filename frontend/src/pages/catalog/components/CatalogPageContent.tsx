@@ -148,6 +148,21 @@ export default function CatalogPage(): React.ReactElement {
   const { isFeatureEnabled } = useOrganizationFeatures()
   const challengedItemIds = useChallengedItemIds(isFeatureEnabled('banned_books_tracking_enabled'))
 
+  // "Hide covers" toggle — persisted in localStorage for visual sensitivity
+  const [hideCovers, setHideCovers] = useState(() => {
+    try { return localStorage.getItem('catalog-hide-covers') === 'true' } catch { return false }
+  })
+  const toggleHideCovers = () => {
+    setHideCovers((prev) => {
+      const next = !prev
+      try { localStorage.setItem('catalog-hide-covers', String(next)) } catch {}
+      return next
+    })
+  }
+  const resolvedShowImages = effectiveShowImages && !hideCovers
+  const resolvedViewMode = hideCovers ? 'list' as const : viewMode
+  const resolvedGridDisabled = isGridDisabled || hideCovers
+
   // Announce filter chip add/remove for screen readers. The general results
   // live region only reports counts; this tells the user which filter changed.
   // Uses the "store info from previous renders" pattern (setState during render
@@ -274,7 +289,16 @@ export default function CatalogPage(): React.ReactElement {
                   </option>
                 ))}
               </select>
-              <CatalogViewToggle viewMode={viewMode} onViewChange={setViewMode} disabled={isGridDisabled} />
+              <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={hideCovers}
+                  onChange={toggleHideCovers}
+                  className="w-3.5 h-3.5 rounded border-lsc-border dark:border-earth-600 text-lsc-rose focus:ring-lsc-rose accent-lsc-rose cursor-pointer"
+                />
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 whitespace-nowrap">Hide covers</span>
+              </label>
+              <CatalogViewToggle viewMode={resolvedViewMode} onViewChange={setViewMode} disabled={resolvedGridDisabled} />
             </div>
           </div>
 
@@ -300,7 +324,7 @@ export default function CatalogPage(): React.ReactElement {
           {/* Results or Loading/Error/Empty states */}
           <CatalogResultsList
             filteredItems={filteredItems}
-            viewMode={viewMode}
+            viewMode={resolvedViewMode}
             isLoading={isLoading}
             error={error}
             onRetry={refetch}
@@ -309,7 +333,7 @@ export default function CatalogPage(): React.ReactElement {
             hasActiveFilters={hasActiveFilters}
             effectiveQuietMode={effectiveQuietMode}
             effectiveSimplifiedView={effectiveSimplifiedView}
-            effectiveShowImages={effectiveShowImages}
+            effectiveShowImages={resolvedShowImages}
             speakingItemId={speakingItemId}
             onSpeak={handleSpeak}
             onStopSpeak={handleStopSpeak}
@@ -335,11 +359,11 @@ export default function CatalogPage(): React.ReactElement {
               onBrowseFormat={handleBrowseFormat}
               effectiveQuietMode={effectiveQuietMode}
               effectiveSimplifiedView={effectiveSimplifiedView}
-              effectiveShowImages={effectiveShowImages}
+              effectiveShowImages={resolvedShowImages}
               speakingItemId={speakingItemId}
               onSpeak={handleSpeak}
               onStopSpeak={handleStopSpeak}
-              viewMode={viewMode}
+              viewMode={resolvedViewMode}
               readingLists={readingLists}
               hasData={!!data}
             />

@@ -43,6 +43,6 @@ export const CATEGORY_OPTIONS: { value: DatabaseCategory; label: string }[] = [
 ]
 
 export const inputClasses =
-  'w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white'
+  'w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-earth-900 dark:text-lsc-cream'
 
 export const labelClasses = 'block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1'

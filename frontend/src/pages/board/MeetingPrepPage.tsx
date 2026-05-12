@@ -70,7 +70,7 @@ function CollapsibleSection({ title, icon: Icon, count, children, defaultOpen = 
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center gap-3 px-6 py-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"

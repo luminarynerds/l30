@@ -225,6 +225,7 @@ export default function BookClubDetailPage(): React.ReactElement {
             title="No discussions yet"
             description="Start a conversation about the current book or share your reading thoughts."
             size="md"
+            showTip
           />
         )}
 
@@ -296,6 +297,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                 title="No upcoming meetings"
                 description="Meeting schedules will appear here once they're set up."
                 size="md"
+                showTip
               />
             )}
           </div>

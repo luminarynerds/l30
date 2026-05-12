@@ -245,7 +245,7 @@ export function NetworkError({
               <button
                 onClick={handleRetry}
                 disabled={isRetrying}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-danger-600"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
                 aria-label={t('aria.ui.retryConnection')}
               >
                 <RefreshCw className={`w-4 h-4 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />

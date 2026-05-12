@@ -29,11 +29,11 @@ const STATUS_STYLES: Record<string, string> = {
   completed: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
   held: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
   failed: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300',
-  cancelled: 'bg-gray-100 text-gray-600 dark:bg-gray-800/30 dark:text-gray-400',
+  cancelled: 'bg-earth-100 text-earth-600 dark:bg-earth-800/30 dark:text-earth-400',
 }
 
 function statusStyle(status: string): string {
-  return STATUS_STYLES[status] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-800/30 dark:text-gray-400'
+  return STATUS_STYLES[status] ?? 'bg-earth-100 text-earth-600 dark:bg-earth-800/30 dark:text-earth-400'
 }
 
 export default function MyPrintJobsPage() {
@@ -128,7 +128,7 @@ export default function MyPrintJobsPage() {
               {jobs.map((job) => (
                 <div
                   key={job.id}
-                  className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-sm p-4"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-sm p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
@@ -193,7 +193,7 @@ export default function MyPrintJobsPage() {
 
       {/* Print Guide tab */}
       {tab === 'guide' && (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-sm p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-sm p-6">
           <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             How to Print at the Library
           </h2>

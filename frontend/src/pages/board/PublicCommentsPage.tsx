@@ -132,7 +132,7 @@ function PublicCommentsLanding() {
       )}
 
       {meetings.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
           <Calendar className="h-12 w-12 text-earth-400 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No upcoming meetings with public comments enabled.</p>
           <Link to="/board/meetings" className="text-sm text-lsc-rose hover:underline">
@@ -147,7 +147,7 @@ function PublicCommentsLanding() {
               <Link
                 key={meeting.id}
                 to={`/board/public-comments/${meeting.id}`}
-                className="block bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:border-lsc-rose dark:hover:border-lsc-rose hover:shadow-md transition-all"
+                className="block bg-lsc-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:border-lsc-rose dark:hover:border-lsc-rose hover:shadow-md transition-all"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
@@ -454,7 +454,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main Form Section */}
         <div className="lg:col-span-2">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-3 mb-6">
               <MessageSquare className="h-6 w-6 text-lsc-rose" />
               <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -487,7 +487,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
         <div className="space-y-6">
           {/* Comment Period Info */}
           {commentPeriods.length > 0 && (
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Clock className="h-5 w-5 text-lsc-rose" />
                 <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Comment Periods</h2>
@@ -539,7 +539,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
           )}
 
           {/* Guidelines */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-2 mb-4">
               <Info className="h-5 w-5 text-lsc-rose" />
               <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Guidelines</h2>
@@ -565,7 +565,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
           </div>
 
           {/* Links */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-2">
               <Link

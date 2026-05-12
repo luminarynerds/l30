@@ -66,7 +66,7 @@ export function LifecycleTimelineView({ timeline, alerts, filteredEvents, isLoad
                   <AlertTriangle className="w-4 h-4" />
                   <span className="font-medium text-sm">{alerts.length} alert{alerts.length !== 1 ? "s" : ""}</span>
                 </div>
-                <div className="absolute right-0 top-full mt-1 z-10 hidden group-hover:block group-focus-within:block w-72 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-3 space-y-2">
+                <div className="absolute right-0 top-full mt-1 z-10 hidden group-hover:block group-focus-within:block w-72 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-3 space-y-2">
                   {alerts.map((alert, i) => (
                     <div key={i} className="text-sm">
                       <p className="font-medium text-status-warning-700 dark:text-status-warning-400">{alertTypeLabel(alert.type)}</p>

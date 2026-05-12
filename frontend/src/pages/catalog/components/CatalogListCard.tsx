@@ -23,6 +23,7 @@ import {
   PackageSearch,
   AlertTriangle,
   Shield,
+  MapPin,
 } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
@@ -141,7 +142,7 @@ export default memo(function CatalogListCard({
       to={catalogItemLink(item.id, item.title, source)}
       state={{ fromCatalog: true }}
       className={clsx(
-        'block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md motion-safe:transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
+        'block bg-lsc-white dark:bg-earth-800 rounded-xl p-5 hover:bg-earth-50 dark:hover:bg-earth-700/40 motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
         'border-l-[3px]',
         shelfBorderClass,
       )}
@@ -235,6 +236,14 @@ export default memo(function CatalogListCard({
             <div className="flex items-center gap-1 mt-1.5 text-[11px] text-status-warning-600 dark:text-status-warning-400">
               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
               <span>Content notes available</span>
+            </div>
+          )}
+
+          {/* Shelf location */}
+          {!quietMode && (item.call_number || item.location) && (
+            <div className="flex items-center gap-1 mt-1.5 text-[11px] text-earth-500 dark:text-earth-400">
+              <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
+              <span>{[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}</span>
             </div>
           )}
         </div>

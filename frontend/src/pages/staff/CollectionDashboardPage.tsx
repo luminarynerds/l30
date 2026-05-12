@@ -194,7 +194,7 @@ function ConditionBar({ breakdown }: { breakdown: Record<string, number> }) {
           return (
             <div
               key={cond}
-              className={`${CONDITION_COLORS[cond] || "bg-gray-400"} relative group`}
+              className={`${CONDITION_COLORS[cond] || "bg-earth-400"} relative group`}
               style={{ width: `${pct}%` }}
               title={`${CONDITION_LABELS[cond] || cond}: ${count} (${pct.toFixed(1)}%)`}
             />
@@ -204,7 +204,7 @@ function ConditionBar({ breakdown }: { breakdown: Record<string, number> }) {
       <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
         {Object.entries(breakdown).map(([cond, count]) => (
           <div key={cond} className="flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
-            <span className={`w-2.5 h-2.5 rounded-full ${CONDITION_COLORS[cond] || "bg-gray-400"}`} />
+            <span className={`w-2.5 h-2.5 rounded-full ${CONDITION_COLORS[cond] || "bg-earth-400"}`} />
             <span>{CONDITION_LABELS[cond] || cond}</span>
             <span className="font-medium text-lsc-dark dark:text-lsc-cream">{count}</span>
           </div>
