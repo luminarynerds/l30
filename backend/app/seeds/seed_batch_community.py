@@ -174,52 +174,14 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         await session.flush()
 
     # ════════════════════════════════════════════════════════════════
-    # 4. PATRON READING LISTS + ITEMS
+    # 4. (removed) Patron reading lists + items
     # ════════════════════════════════════════════════════════════════
-    r = await session.execute(text("SELECT COUNT(*) FROM patron_reading_lists"))
-    if r.scalar() == 0:
-        print("  Seeding patron_reading_lists...")
-        lists_data = [
-            (p[0] if len(p) > 0 else all_ids[0], "Summer 2026 TBR", "Books I want to read this summer", True),
-            (p[1] if len(p) > 1 else all_ids[1], "Korean Literature", "Korean authors in translation and Korean-American fiction", True),
-            (p[2] if len(p) > 2 else all_ids[2], "Book Club Picks", "Reading list for the Wednesday evening book club", True),
-            (p[3] if len(p) > 3 else all_ids[3], "Comfort Reads", "Cozy favorites for rainy days", False),
-            (p[4] if len(p) > 4 else all_ids[4], "Tech Reading", "Books about technology and digital culture", True),
-            (p[5] if len(p) > 5 else all_ids[5], "Diverse Voices", "Fiction and nonfiction by underrepresented authors", True),
-            (p[7] if len(p) > 7 else all_ids[7], "Kids Storytime Favorites", "Books my kids loved at storytime", True),
-            (p[8] if len(p) > 8 else all_ids[8], "Mystery Marathon", "Working through mystery and thriller backlist", False),
-        ]
-        list_ids_map = []
-        for patron_id, name, desc, is_pub in lists_data:
-            r2 = await session.execute(text("""
-                INSERT INTO patron_reading_lists (patron_id, name, description, is_public)
-                VALUES (:pid, :name, :desc, :pub)
-                RETURNING id
-            """), {"pid": patron_id, "name": name, "desc": desc, "pub": is_pub})
-            list_ids_map.append(r2.scalar())
-        await session.flush()
-
-        # Reading list items (requires indie_ebooks to exist)
-        if ebook_ids and list_ids_map:
-            print("  Seeding reading_list_items...")
-            # Map: list index -> ebook_ids to add
-            items_map = {
-                0: [4, 9, 21],
-                1: [10, 17],
-                2: [4, 12, 27],
-                3: [13, 14],
-                4: [2],
-                5: [18],
-            }
-            for list_idx, eids in items_map.items():
-                if list_idx < len(list_ids_map):
-                    for sort_order, eid in enumerate(eids, 1):
-                        if eid in ebook_ids:
-                            await session.execute(text("""
-                                INSERT INTO reading_list_items (list_id, ebook_id, source_type, sort_order)
-                                VALUES (:lid, :eid, 'indie', :so)
-                            """), {"lid": list_ids_map[list_idx], "eid": eid, "so": sort_order})
-            await session.flush()
+    # Previously seeded `patron_reading_lists` and `reading_list_items`
+    # tables. Both were dropped by `schema_sync_003` in favor of the
+    # current `reading_lists` / `list_items` schema (see
+    # app/models/reading_list.py and app/api/v1/patron_reading_lists.py).
+    # Seed data for the new schema should live in its own block when
+    # someone needs it.
 
     # ════════════════════════════════════════════════════════════════
     # 5. QUIZ ATTEMPTS
@@ -718,7 +680,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
     # FIX SEQUENCES
     seq_tables = [
         "reading_activities", "reading_milestones", "reading_progress",
-        "patron_reading_lists", "reading_list_items", "quiz_attempts",
+        "quiz_attempts",
         "reading_ambassador_certifications", "mentorship_pairings",
         "parent_connection_groups", "parent_connection_group_members",
         "parent_onboarding_sessions", "parent_home_visits",
