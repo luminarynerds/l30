@@ -899,6 +899,7 @@ async def staff_floor_view(
         if reservation:
             end_time = reservation.extended_until or reservation.reserved_end_time
             remaining = int((end_time - now).total_seconds() / 60) if end_time else 0
+            is_overtime = remaining < 0
             patron_name = None
             if reservation.patron_id:
                 patron_name = patron_names.get(reservation.patron_id)
@@ -911,6 +912,8 @@ async def staff_floor_view(
                 "started_at": reservation.actual_start_time.isoformat() if reservation.actual_start_time else None,
                 "ends_at": end_time.isoformat() if end_time else None,
                 "minutes_remaining": max(remaining, 0),
+                "is_overtime": is_overtime,
+                "minutes_overtime": -remaining if is_overtime else 0,
                 "extensions_used": reservation.extensions_used,
                 "is_guest": reservation.is_guest_pass,
                 "print_jobs_count": reservation.print_jobs_count,

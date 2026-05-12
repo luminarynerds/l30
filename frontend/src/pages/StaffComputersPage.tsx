@@ -38,10 +38,14 @@ interface ActiveSession {
   started_at: string | null
   ends_at: string | null
   minutes_remaining: number
+  is_overtime?: boolean
+  minutes_overtime?: number
   extensions_used: number
   is_guest: boolean
   print_jobs_count: number
 }
+
+type UrgencyTier = 'pending-ext' | 'overtime' | 'warning' | 'normal'
 
 interface PendingExtension {
   id: number
@@ -145,6 +149,33 @@ function formatMinutes(mins: number): string {
   const h = Math.floor(mins / 60)
   const m = mins % 60
   return m > 0 ? `${h}h ${m}m` : `${h}h`
+}
+
+function urgencyTier(comp: FloorComputer): UrgencyTier {
+  if (comp.pending_extension) return 'pending-ext'
+  if (comp.active_session?.is_overtime) return 'overtime'
+  if (comp.active_session && comp.active_session.minutes_remaining <= 5) return 'warning'
+  return 'normal'
+}
+
+const TIER_RANK: Record<UrgencyTier, number> = {
+  'pending-ext': 0,
+  'overtime': 1,
+  'warning': 2,
+  'normal': 3,
+}
+
+function sortByAttention(a: FloorComputer, b: FloorComputer): number {
+  const tierDiff = TIER_RANK[urgencyTier(a)] - TIER_RANK[urgencyTier(b)]
+  if (tierDiff !== 0) return tierDiff
+  return a.name.localeCompare(b.name)
+}
+
+const TIER_BORDER: Record<UrgencyTier, string> = {
+  'pending-ext': 'border-status-warning-400 dark:border-status-warning-600 ring-2 ring-status-warning-300/50 dark:ring-status-warning-700/40 motion-safe:animate-pulse',
+  'overtime': 'border-status-danger-500 dark:border-status-danger-500 ring-2 ring-status-danger-300/50 dark:ring-status-danger-700/40 motion-safe:animate-pulse',
+  'warning': 'border-status-danger-300 dark:border-status-danger-700',
+  'normal': 'border-lsc-border dark:border-earth-700',
 }
 
 export default function StaffComputersPage() {
@@ -355,15 +386,22 @@ export default function StaffComputersPage() {
           <>
             {/* Floor View */}
             {tab === 'floor' && (
+              <>
+                {(() => {
+                  const attentionCount = floor.filter(c => urgencyTier(c) !== 'normal').length
+                  if (attentionCount === 0) return null
+                  return (
+                    <div className="mb-4 flex items-center gap-3 px-4 py-3 rounded-xl bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700">
+                      <Timer className="w-5 h-5 text-status-warning-700 dark:text-status-warning-400" />
+                      <div className="text-sm text-status-warning-800 dark:text-status-warning-300">
+                        <span className="font-medium">{attentionCount}</span> {attentionCount === 1 ? 'computer needs' : 'computers need'} attention
+                      </div>
+                    </div>
+                  )
+                })()}
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {floor.map(comp => (
-                  <div key={comp.id} className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border ${
-                    comp.pending_extension
-                      ? 'border-status-warning-400 dark:border-status-warning-600'
-                      : comp.active_session && comp.active_session.minutes_remaining <= 5
-                        ? 'border-status-danger-300 dark:border-status-danger-700'
-                        : 'border-lsc-border dark:border-earth-700'
-                  }`}>
+                {[...floor].sort(sortByAttention).map(comp => (
+                  <div key={comp.id} className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border ${TIER_BORDER[urgencyTier(comp)]}`}>
                     {/* Computer header */}
                     <div className="flex justify-between items-start mb-2">
                       <div>
@@ -407,9 +445,15 @@ export default function StaffComputersPage() {
                         <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                           <span className="flex items-center gap-1">
                             <Timer className="w-3 h-3" />
-                            <span className={comp.active_session.minutes_remaining <= 5 ? 'text-status-danger-600 dark:text-status-danger-400 font-bold' : ''}>
-                              {comp.active_session.minutes_remaining}m left
-                            </span>
+                            {comp.active_session.is_overtime ? (
+                              <span className="text-status-danger-600 dark:text-status-danger-400 font-bold">
+                                {comp.active_session.minutes_overtime ?? 0}m over
+                              </span>
+                            ) : (
+                              <span className={comp.active_session.minutes_remaining <= 5 ? 'text-status-danger-600 dark:text-status-danger-400 font-bold' : ''}>
+                                {comp.active_session.minutes_remaining}m left
+                              </span>
+                            )}
                           </span>
                           <span>Started {formatTime(comp.active_session.started_at)}</span>
                           {comp.active_session.extensions_used > 0 && (
@@ -477,6 +521,7 @@ export default function StaffComputersPage() {
                   </div>
                 )}
               </div>
+              </>
             )}
 
             {/* Reservations */}
