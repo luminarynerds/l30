@@ -87,7 +87,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
 
       setIsSubmitting(false)
       setStep('success')
-      toast.success('Your submission has been received! We\'ll review it within 1-2 weeks.')
+      toast.success('Your contribution has been published to the community archives. Thank you!')
     } catch (error: unknown) {
       setIsSubmitting(false)
       toast.error(t('archiveSubmissionForm.failedToSubmitYourArchive'))
@@ -106,10 +106,10 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
             Thank You!
           </h2>
           <p className="text-status-success-800 dark:text-status-success-200 mb-4">
-            Your submission has been received successfully.
+            Your contribution is live in the community archives.
           </p>
           <p className="text-status-success-700 dark:text-status-success-300 mb-6">
-            Our team will review your submission within <strong>1-2 weeks</strong>. Once approved, your contribution will be published in our community archives.
+            It is visible on the public archive page right now. Library staff may follow up with questions or refinements as we curate the collection.
           </p>
           <button
             onClick={() => {
@@ -442,7 +442,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
       {/* Info */}
       <div className="bg-lsc-cream/50 dark:bg-earth-700/30 rounded-xl p-4 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         <p>
-          Our team reviews submissions within <strong>1-2 weeks</strong>. We'll contact you if we have any questions.
+          Your contribution is published immediately. Library staff may contact you with questions and can adjust or unpublish items as we curate the collection.
         </p>
       </div>
     </div>

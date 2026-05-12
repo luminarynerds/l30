@@ -4,12 +4,16 @@
  */
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react'
-import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, HelpCircle, Loader } from 'lucide-react'
+import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, HelpCircle, Loader, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
+import { useAuth } from '@/contexts/AuthContext'
+import { apiClient } from '@/lib/api-client'
+
+const STAFF_ROLES = new Set(['super_admin', 'admin', 'director', 'staff'])
 
 interface PublishedSubmission {
   id: number
@@ -88,11 +92,29 @@ function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: bool
 export default function CommunityArchivesPage(): React.ReactElement {
   const branding = useBranding()
   const { t } = useTranslation()
+  const { user } = useAuth()
+  const isStaff = !!user && STAFF_ROLES.has(user.role)
   const [expandedStep, setExpandedStep] = useState<string | null>('prepare')
+  const [hidingId, setHidingId] = useState<number | null>(null)
+
   const [faqOpen, setFaqOpen] = useState<Record<string, boolean>>({})
   const [submissions, setSubmissions] = useState<PublishedSubmission[]>([])
   const [isLoadingSubmissions, setIsLoadingSubmissions] = useState(true)
   const [stats, setStats] = useState({ active_courses: 0, pending_inquiries: 0, published_submissions: 0 })
+
+  const handleHide = async (id: number) => {
+    setHidingId(id)
+    try {
+      await apiClient<unknown>(`/genealogy/archives/${id}/hide`, { method: 'PATCH' })
+      setSubmissions(prev => prev.filter(s => s.id !== id))
+      toast.success('Submission hidden from public view.')
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error('Could not hide submission.')
+    } finally {
+      setHidingId(null)
+    }
+  }
 
   const submissionSteps: Step[] = useMemo(() => [
     {
@@ -202,7 +224,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
     {
       id: 'timeline',
       question: 'How long does the process take?',
-      answer: 'Once you submit, it usually takes 1-2 weeks for review. After approval, your item appears in the community archive within a few days.',
+      answer: 'Your contribution is published to the community archive immediately. Library staff may follow up with questions or curate the listing afterwards.',
     },
     {
       id: 'credit',
@@ -392,10 +414,23 @@ export default function CommunityArchivesPage(): React.ReactElement {
                     )}
                   </div>
 
-                  <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
+                  <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-2">
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       Shared by <strong>{submission.submitter_name}</strong>
                     </p>
+                    {isStaff && (
+                      <button
+                        type="button"
+                        onClick={() => handleHide(submission.id)}
+                        disabled={hidingId === submission.id}
+                        aria-label="Hide submission from public view"
+                        title="Hide from public view (staff)"
+                        className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-status-warning-700 dark:hover:text-status-warning-300 px-2 py-1 rounded"
+                      >
+                        <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                        {hidingId === submission.id ? 'Hiding...' : 'Hide'}
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
