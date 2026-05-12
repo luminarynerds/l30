@@ -13,7 +13,7 @@ export interface LocationCardProps {
   accessibility?: string
   mapImageSrc?: string | null
   mapAlt?: string
-  /** Slug used to look up a fallback static map image at /images/maps/{slug}.png */
+  /** Slug used to look up a fallback static map image at /images/maps/{slug}.webp */
   slug?: string
   /** When true, the card renders as a bookmobile: no address, route link instead */
   isBookmobile?: boolean
@@ -37,7 +37,7 @@ export default function LocationCard({
   isPlaceholder = false,
 }: LocationCardProps) {
   // TODO(sam): replace placeholder map image once real static maps are dropped in /public/images/maps/
-  const resolvedMapSrc = mapImageSrc || (slug ? `/images/maps/${slug}.png` : null)
+  const resolvedMapSrc = mapImageSrc || (slug ? `/images/maps/${slug}.webp` : null)
 
   return (
     <article
