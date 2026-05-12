@@ -67,6 +67,11 @@ class NotificationType(str, Enum):
     FINE_PAYMENT_CONFIRMATION = "fine_payment_confirmation"
     EVENT_REGISTRATION_CONFIRMATION = "event_registration_confirmation"
 
+    # Reading programs (added in rp_notification_types_001)
+    READING_PROGRAM_PROGRESS_NUDGE = "reading_program_progress_nudge"
+    READING_PROGRAM_STREAK_ALERT = "reading_program_streak_alert"
+    READING_PROGRAM_PRIZE_UNLOCKED = "reading_program_prize_unlocked"
+
     # Staff operational alerts
     STAFF_DAILY_ALERT = "staff_daily_alert"
     STAFF_HELP_REQUESTED = "staff_help_requested"

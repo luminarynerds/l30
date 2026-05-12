@@ -824,6 +824,11 @@ async def create_log_entry(
     await db.commit()
     await db.refresh(db_entry)
 
+    from ...services.reading_program_notifications_service import (
+        try_send_progress_nudge_safe,
+    )
+    await try_send_progress_nudge_safe(db, db_entry.registration_id)
+
     return ReadingLogEntryResponse.model_validate(db_entry)
 
 
@@ -1342,6 +1347,11 @@ async def create_log_entry_with_achievements(
     await db.commit()
     await db.refresh(db_entry)
 
+    from ...services.reading_program_notifications_service import (
+        try_send_progress_nudge_safe,
+    )
+    await try_send_progress_nudge_safe(db, db_entry.registration_id)
+
     # Check for new achievements
     service = ReadingAchievementService(db)
     new_achievements = await service.check_and_award_achievements(
@@ -1706,6 +1716,11 @@ async def log_reading(
     db.add(db_entry)
     await db.commit()
     await db.refresh(db_entry)
+
+    from ...services.reading_program_notifications_service import (
+        try_send_progress_nudge_safe,
+    )
+    await try_send_progress_nudge_safe(db, db_entry.registration_id)
 
     return ReadingLogEntryResponse.model_validate(db_entry)
 
