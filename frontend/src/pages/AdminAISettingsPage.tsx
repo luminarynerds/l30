@@ -5,7 +5,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Settings, Loader2 } from 'lucide-react'
-import { useAuth } from '../contexts/AuthContext'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import { AdminShell } from '../components/shells'
 import { AIDashboard, type SectionId } from '../components/admin/ai-settings/AIDashboard'
 
@@ -42,7 +42,7 @@ const SectionFallback = () => (
 )
 
 export default function AdminAISettingsPage() {
-  const { user } = useAuth()
+  const { isAuthorized } = useRequireRole('adminOrDirector')
   const location = useLocation()
   const navigate = useNavigate()
   const [activeSection, setActiveSection] = useState<SectionId | null>(
@@ -50,10 +50,10 @@ export default function AdminAISettingsPage() {
   )
 
   useEffect(() => {
-    if (!user || !['admin', 'super_admin', 'director'].includes(user.role)) {
+    if (!isAuthorized) {
       navigate('/')
     }
-  }, [user, navigate])
+  }, [isAuthorized, navigate])
 
   // Sync hash changes (browser back/forward)
   useEffect(() => {

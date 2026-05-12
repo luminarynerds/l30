@@ -19,6 +19,7 @@ import {
   Image,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import { AdminShell } from '../components/shells/AdminShell'
 import { API_BASE } from '@/api/types'
 import api from '@/lib/api-client'
@@ -93,7 +94,8 @@ const ROBOTS_OPTIONS = [
 
 export default function AdminMetaTagsPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { isAuthenticated } = useAuth()
+  const { authLoading, isAuthorized } = useRequireRole('systemAdmin')
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -107,11 +109,11 @@ export default function AdminMetaTagsPage(): React.ReactElement {
   const [formData, setFormData] = useState<MetaTagFormData>(EMPTY_FORM)
 
   useEffect(() => {
-    if (!authLoading && (!user || !['admin', 'super_admin'].includes(user.role))) {
+    if (!authLoading && !isAuthorized) {
       toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate('/account')
     }
-  }, [authLoading, isAuthenticated, user, navigate, t])
+  }, [authLoading, isAuthorized, navigate, t])
 
   const fetchMetaTags = useCallback(async () => {
     setIsLoading(true)
@@ -207,7 +209,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
     )
   }
 
-  if (!user || !['admin', 'super_admin'].includes(user.role)) {
+  if (!isAuthorized) {
     return <></>
   }
 

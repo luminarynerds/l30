@@ -4,7 +4,7 @@
  */
 import * as Sentry from "@sentry/browser"
 import { useEffect, useState, useCallback } from "react";
-import { useAuth } from "../contexts/AuthContext";
+import { useRequireRole } from '@/hooks/useRequireRole';
 import { Target, Plus, Upload, FileText, Award, Clock } from "lucide-react";
 import api from "../api/api";
 import toast from "react-hot-toast";
@@ -30,8 +30,7 @@ const tabs = [
 
 export default function StrategicAdminPage() {
   const { t } = useTranslation()
-  const { user } = useAuth();
-  const isAdmin = user && ["admin", "super_admin"].includes(user.role);
+  const { isAuthorized: isAdmin } = useRequireRole('systemAdmin');
 
   const [activeTab, setActiveTab] = useState("plan");
   const [loading, setLoading] = useState(true);

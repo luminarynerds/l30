@@ -5,7 +5,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Building2, Loader2 } from 'lucide-react'
-import { useAuth } from '../contexts/AuthContext'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import { AdminShell } from '../components/shells'
 import { LibraryConfigDashboard, type SectionId } from '../components/admin/library-config/LibraryConfigDashboard'
 
@@ -33,7 +33,7 @@ const SectionFallback = () => (
 )
 
 export default function AdminLibraryConfigDashboardPage() {
-  const { user } = useAuth()
+  const { isAuthorized } = useRequireRole('adminOrDirector')
   const location = useLocation()
   const navigate = useNavigate()
   const [activeSection, setActiveSection] = useState<SectionId | null>(
@@ -41,10 +41,10 @@ export default function AdminLibraryConfigDashboardPage() {
   )
 
   useEffect(() => {
-    if (!user || !['admin', 'super_admin', 'director'].includes(user.role)) {
+    if (!isAuthorized) {
       navigate('/')
     }
-  }, [user, navigate])
+  }, [isAuthorized, navigate])
 
   useEffect(() => {
     setActiveSection(parseSectionFromHash(location.hash))
