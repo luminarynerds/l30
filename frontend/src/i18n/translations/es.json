@@ -5913,17 +5913,68 @@
     "bringQuestionsAndNotebookComputer": "Traiga preguntas y un cuaderno (ordenador opcional)"
   },
   "guidesIndex": {
-    "getYourLibraryCard": "Obtenga su carné de biblioteca",
-    "applyOnlineOrInPerson": "Solicítelo en línea o en persona, es...",
-    "connectYourPhoneTabletOr": "Conecte su teléfono, tableta u ordenador portátil a las impresoras de la biblioteca e imprima de forma inalámbrica.",
-    "seeIfYourPrintJob": "Compruebe si su trabajo de impresión está en cola, imprimiéndose o listo para recoger.",
-    "setUpAnEmailAccount": "Cree una cuenta de correo electrónico",
-    "stepByStepInstructionsFor": "Instrucciones paso a paso para crear una cuenta de correo electrónico gratuita de Gmail, Outlook o Yahoo.",
-    "emailOnYourPhone": "Correo electrónico en su teléfono",
-    "getYourEmailWorkingOn": "Configure su correo electrónico en su iPhone o teléfono Android para no perderse nunca un mensaje.",
-    "forgotYourPasswordLearnHow": "¿Olvidó su contraseña? Aprenda a restablecerla para el correo electrónico, las cuentas de biblioteca y más.",
-    "learnToSpotPhishingEmails": "Aprenda a identificar correos de phishing, sitios web falsos y estafas telefónicas antes de que le engañen.",
-    "noTechExperienceNeeded": "No se necesita experiencia técnica"
+    "pageTitle": "Guías paso a paso",
+    "pageSubtitle": "Guías fáciles de seguir creadas por el personal de la biblioteca. Cada una le guía a través de una tarea con pasos claros, consejos útiles y soluciones a problemas comunes.",
+    "noTechExperienceNeeded": "No se necesita experiencia técnica",
+    "noTechExperienceDescription": "Estas guías están escritas en lenguaje sencillo, con capturas de pantalla y puntos de control para que avance a su propio ritmo. Pídale ayuda a cualquier miembro del personal si la necesita.",
+    "searchPlaceholder": "Buscar guías…",
+    "searchAriaLabel": "Buscar guías por título o tema",
+    "filterAll": "Todas las guías",
+    "filterAriaLabel": "Filtrar guías por categoría",
+    "estimatedMinutes": "{minutes} min",
+    "estimatedMinutesLabel": "Aproximadamente {minutes} minutos para completar",
+    "noResultsTitle": "Ninguna guía coincide con esa búsqueda",
+    "noResultsBody": "Pruebe con otra palabra, borre el filtro o pídale ayuda a un miembro del personal.",
+    "noResultsClear": "Borrar búsqueda",
+    "footerNeedHelp": "¿Necesita ayuda con algo que no aparece aquí?",
+    "footerVisitTechSupport": "Visite nuestra página de soporte técnico",
+    "footerOrAskDesk": "o pregunte en cualquier mostrador de servicio.",
+    "openGuideAriaLabel": "Abrir guía: {title}",
+    "categories": {
+      "account": "Cuenta y carné",
+      "printing": "Impresión",
+      "email": "Correo electrónico",
+      "connectivity": "WiFi y conectividad",
+      "safety": "Seguridad en línea"
+    },
+    "cards": {
+      "libraryCard": {
+        "title": "Obtenga su carné de biblioteca",
+        "description": "Solicítelo en línea o en persona — es gratis y le da acceso a todo lo que ofrece la biblioteca."
+      },
+      "placingHolds": {
+        "title": "Reservar un libro",
+        "description": "Aprenda a reservar libros y otros materiales para recogerlos en la sucursal que prefiera."
+      },
+      "wirelessPrinting": {
+        "title": "Impresión inalámbrica",
+        "description": "Conecte su teléfono, tableta u ordenador portátil a las impresoras de la biblioteca e imprima de forma inalámbrica."
+      },
+      "checkPrintJobs": {
+        "title": "Consultar trabajos de impresión",
+        "description": "Compruebe si su trabajo de impresión está en cola, imprimiéndose o listo para recoger."
+      },
+      "emailAccount": {
+        "title": "Crear una cuenta de correo electrónico",
+        "description": "Instrucciones paso a paso para crear una cuenta gratuita de Gmail, Outlook o Yahoo."
+      },
+      "emailOnPhone": {
+        "title": "Correo electrónico en su teléfono",
+        "description": "Configure su correo en su iPhone o teléfono Android para no perderse nunca un mensaje."
+      },
+      "wifiTroubleshooting": {
+        "title": "Solucionar problemas de WiFi",
+        "description": "¿No puede conectarse al WiFi? Esta guía le acompaña paso a paso por las soluciones más comunes."
+      },
+      "passwordReset": {
+        "title": "Restablecer su contraseña",
+        "description": "¿Olvidó su contraseña? Aprenda a restablecerla para el correo electrónico, las cuentas de biblioteca y más."
+      },
+      "scamRecognition": {
+        "title": "Reconocer estafas",
+        "description": "Aprenda a identificar correos de phishing, sitios web falsos y estafas telefónicas antes de que le engañen."
+      }
+    }
   },
   "gutenberg": {
     "classicNovelsShortStoriesAnd": "Novelas clásicas, cuentos cortos y obras maestras literarias de autores como Jane Austen, Charles Dickens y Mark Twain.",
