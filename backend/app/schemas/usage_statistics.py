@@ -327,6 +327,7 @@ class ComputerUsageStatisticsBase(BaseModel):
     period_start: date
     period_end: date
     period_type: PeriodType
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     total_sessions: int = 0
     unique_users: int = 0
@@ -406,6 +407,7 @@ class ReferenceStatisticsBase(BaseModel):
     period_start: date
     period_end: date
     period_type: PeriodType
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     total_questions: int = 0
     questions_by_type: Optional[Dict[str, int]] = None
@@ -487,6 +489,7 @@ class VisitStatisticsBase(BaseModel):
     period_start: date
     period_end: date
     period_type: PeriodType
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     total_visits: int = 0
     avg_daily_visits: Optional[float] = None
