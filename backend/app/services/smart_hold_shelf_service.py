@@ -186,36 +186,6 @@ async def record_no_show(
     return hold.no_show_count
 
 
-async def get_patron_no_show_stats(
-    patron_id: int,
-    db: AsyncSession,
-) -> dict:
-    """Get no-show statistics for a patron across all their holds.
-
-    Returns:
-        Dict with total_no_shows, recent hold IDs with no-shows
-    """
-    result = await db.execute(
-        select(Hold.id, Hold.no_show_count)
-        .where(
-            Hold.user_id == patron_id,
-            Hold.no_show_count > 0,
-        )
-        .order_by(Hold.updated_at.desc())
-        .limit(20)
-    )
-    rows = result.all()
-
-    total = sum(r[1] for r in rows)
-    hold_ids = [r[0] for r in rows]
-
-    return {
-        "patron_id": patron_id,
-        "total_no_shows": total,
-        "recent_no_show_holds": hold_ids,
-    }
-
-
 async def requeue_hold_after_no_show(
     hold: Hold,
     db: AsyncSession,
@@ -285,39 +255,6 @@ async def requeue_hold_after_no_show(
             item.status = ItemStatus.available
 
     return hold.position
-
-
-async def validate_qr_pickup(
-    qr_code: str,
-    db: AsyncSession,
-) -> Hold | None:
-    """Validate a QR code for patron self-pickup.
-
-    Returns the hold if valid, None if not found or expired.
-    """
-    result = await db.execute(
-        select(Hold)
-        .options(joinedload(Hold.user), joinedload(Hold.item))
-        .where(
-            Hold.qr_pickup_code == qr_code,
-            Hold.status == HoldStatus.ready,
-        )
-    )
-    hold = result.unique().scalar_one_or_none()
-
-    if not hold:
-        return None
-
-    # Check if expired
-    now = utc_now()
-    if hold.expires_at:
-        expires = hold.expires_at
-        if expires.tzinfo is None:
-            expires = expires.replace(tzinfo=timezone.utc)
-        if expires < now:
-            return None
-
-    return hold
 
 
 async def get_shelf_capacity_with_expiring(
