@@ -380,7 +380,8 @@ class ReferenceQuestion(Base):
 
     # When and where
     asked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey('branches.id', ondelete='SET NULL'), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Question type (READ scale)
     question_type = Column(

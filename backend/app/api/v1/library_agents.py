@@ -20,6 +20,7 @@ from ...core.shortcuts import get_or_404
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import require_staff
 from ...models.usage_statistics import QuestionType, ReferenceQuestion
+from ...models.branch import Branch
 from ...models.ai_agents import (
     LibraryAgent,
     AgentConversation,
@@ -104,11 +105,17 @@ class KnowledgeBaseResponse(KnowledgeBaseEntry):
 
 
 class StaffReplyRequest(BaseModel):
-    """Request for staff to reply to a patron chat session."""
+    """Request for staff to reply to a patron chat session.
+
+    branch_id is the canonical reference. branch_location is accepted for
+    backward compatibility and resolved to branch_id via canonical-label
+    lookup; new callers should pass branch_id directly.
+    """
     message: str = Field(..., min_length=1, max_length=5000)
     question_type: Optional[str] = "ready_reference"
     subject_area: Optional[str] = None
-    branch_location: Optional[str] = None
+    branch_id: Optional[int] = None
+    branch_location: Optional[str] = Field(default=None, deprecated=True)
 
 
 class StaffReplyResponse(BaseModel):
@@ -131,6 +138,60 @@ class ChatSessionSummary(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# Canonical branch-label map. Source of truth lives in
+# backend/migrations/backfill_branch_id_phase2.sql; mirror new entries there.
+# See: docs/specs/2026-05-13-db-brittleness-reduction-spec.md (Item 1).
+_BRANCH_LABEL_MAP: dict[str, int] = {
+    "Main": 7,
+    "Main Branch": 7,
+    "Main Library": 7,
+    "Main Circulation Desk": 7,
+    "Elmdale": 8,
+    "Elmdale Branch": 8,
+    "Community Annex": 9,
+    "Annex": 9,
+    "Bookmobile": 10,
+}
+
+
+def _label_to_branch_id(label: Optional[str]) -> Optional[int]:
+    if not label:
+        return None
+    label = label.strip()
+    if not label:
+        return None
+    if label in _BRANCH_LABEL_MAP:
+        return _BRANCH_LABEL_MAP[label]
+    if label.startswith("Main - "):
+        return 7
+    if label.startswith("Elmdale"):
+        return 8
+    if label.startswith("Community Annex") or label.startswith("Annex "):
+        return 9
+    return None
+
+
+async def _resolve_branch(
+    branch_id: Optional[int],
+    branch_label: Optional[str],
+    db: AsyncSession,
+) -> tuple[Optional[int], Optional[str]]:
+    """Resolve a (branch_id, branch_label) pair from a request.
+
+    Prefers explicit branch_id; otherwise looks up branch_label in the
+    canonical map. Returns the resolved id plus the canonical branches.name
+    so the legacy branch_location column carries a stable label during the
+    Phase 1-4 transition.
+    """
+    if branch_id is None:
+        branch_id = _label_to_branch_id(branch_label)
+    if branch_id is None:
+        return None, branch_label
+    result = await db.execute(select(Branch.name).where(Branch.id == branch_id))
+    canonical = result.scalar_one_or_none()
+    return branch_id, canonical
 
 
 # ============ Public Endpoints ============
@@ -465,9 +526,13 @@ async def staff_reply_to_session(
     }
     q_type = QuestionType(question_type_map.get(reply.question_type, "ready_reference"))
 
+    resolved_branch_id, resolved_branch_label = await _resolve_branch(
+        reply.branch_id, reply.branch_location, db
+    )
     ref_question = ReferenceQuestion(
         asked_at=datetime.now(timezone.utc),
-        branch_location=reply.branch_location,
+        branch_id=resolved_branch_id,
+        branch_location=resolved_branch_label,
         question_type=q_type,
         contact_method="chat",
         patron_type="unknown",
