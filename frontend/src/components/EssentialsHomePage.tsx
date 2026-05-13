@@ -13,7 +13,7 @@ import { useBranding } from '@/contexts/BrandingContext'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 
-import { Search, Clock, Calendar, CheckCircle2 } from 'lucide-react'
+import { Search, Clock, Calendar, CheckCircle2, ArrowRight } from 'lucide-react'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
