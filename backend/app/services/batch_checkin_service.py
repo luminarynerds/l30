@@ -20,6 +20,8 @@ from typing import Optional
 
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..core.branch_resolver import label_to_branch_id, branch_id_to_label
 from sqlalchemy.orm import selectinload
 
 from ..core.cache import get_redis, _acquire_lock, _release_lock
@@ -208,6 +210,7 @@ class BatchCheckInService:
         session = await self.book_drop_service.start_session(
             staff=staff,
             branch_location=book_drop.branch_location,
+            branch_id=book_drop.branch_id,
             book_drop_id=book_drop.id
         )
 
@@ -288,7 +291,8 @@ class BatchCheckInService:
         branch_location: Optional[str] = None,
         exception_type: Optional[ExceptionType] = None,
         limit: int = 50,
-        offset: int = 0
+        offset: int = 0,
+        branch_id: Optional[int] = None,
     ) -> tuple[list[CheckInException], int]:
         """
         Get unresolved check-in exceptions.
@@ -309,7 +313,12 @@ class BatchCheckInService:
             .where(CheckInException.resolved == False)
         )
 
-        if branch_location:
+        if branch_id is None and branch_location:
+            branch_id = label_to_branch_id(branch_location)
+
+        if branch_id is not None:
+            query = query.where(CheckInSession.branch_id == branch_id)
+        elif branch_location:
             query = query.where(CheckInSession.branch_location == branch_location)
         if exception_type:
             query = query.where(CheckInException.exception_type == exception_type)
@@ -321,7 +330,9 @@ class BatchCheckInService:
             .join(CheckInSession)
             .where(CheckInException.resolved == False)
         )
-        if branch_location:
+        if branch_id is not None:
+            count_query = count_query.where(CheckInSession.branch_id == branch_id)
+        elif branch_location:
             count_query = count_query.where(
                 CheckInSession.branch_location == branch_location
             )
@@ -499,24 +510,31 @@ class BatchCheckInService:
 
     async def list_active_sessions(
         self,
-        branch_location: Optional[str] = None
+        branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
     ) -> list[CheckInSession]:
         """
         List currently active check-in sessions.
 
         Args:
-            branch_location: Filter by branch
+            branch_location: Filter by branch label (deprecated)
+            branch_id: Filter by branch id (preferred)
 
         Returns:
             List of active sessions
         """
+        if branch_id is None and branch_location:
+            branch_id = label_to_branch_id(branch_location)
+
         query = (
             select(CheckInSession)
             .options(selectinload(CheckInSession.staff))
             .where(CheckInSession.status == CheckInSessionStatus.ACTIVE)
         )
 
-        if branch_location:
+        if branch_id is not None:
+            query = query.where(CheckInSession.branch_id == branch_id)
+        elif branch_location:
             query = query.where(CheckInSession.branch_location == branch_location)
 
         query = query.order_by(CheckInSession.started_at.desc())
@@ -527,7 +545,8 @@ class BatchCheckInService:
     async def get_recent_sessions(
         self,
         branch_location: Optional[str] = None,
-        limit: int = 20
+        limit: int = 20,
+        branch_id: Optional[int] = None,
     ) -> list[CheckInSession]:
         """
         Get recent check-in sessions.
@@ -547,7 +566,11 @@ class BatchCheckInService:
             )
         )
 
-        if branch_location:
+        if branch_id is None and branch_location:
+            branch_id = label_to_branch_id(branch_location)
+        if branch_id is not None:
+            query = query.where(CheckInSession.branch_id == branch_id)
+        elif branch_location:
             query = query.where(CheckInSession.branch_location == branch_location)
 
         query = query.order_by(CheckInSession.started_at.desc()).limit(limit)

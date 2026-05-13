@@ -206,6 +206,7 @@ class CheckInSessionResponse(BaseModel):
     session_code: str
 
     book_drop_id: Optional[int]
+    branch_id: Optional[int] = None
     branch_location: str
     workstation_id: Optional[str]
 
@@ -235,6 +236,7 @@ class CheckInSessionSummary(BaseModel):
     """Summary response for check-in session list"""
     id: int
     session_code: str
+    branch_id: Optional[int] = None
     branch_location: str
     status: CheckInSessionStatus
     started_at: datetime
@@ -301,6 +303,7 @@ class CheckInResultResponse(BaseModel):
     hold_pickup_location: Optional[str] = None
 
     # Transit info
+    destination_branch_id: Optional[int] = None
     destination_branch: Optional[str]
 
     # Timing
@@ -390,6 +393,7 @@ class CheckInStatisticResponse(BaseModel):
     date: date
     hour: int
     day_of_week: int
+    branch_id: Optional[int] = None
     branch_location: str
     book_drop_id: Optional[int]
 
@@ -564,6 +568,7 @@ class FastProcessingResponse(BaseModel):
     sort_color: str  # "green", "yellow", "blue", "red"
     sort_sound: str  # "shelve", "holds", "transit", "exception"
     hold_patron_name: Optional[str]
+    destination_branch_id: Optional[int] = None
     destination_branch: Optional[str]
     requires_damage_check: bool
     exception_message: Optional[str]
