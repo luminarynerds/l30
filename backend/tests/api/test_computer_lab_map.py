@@ -164,3 +164,62 @@ async def test_admin_patch_sets_map_position(client, test_db, test_admin):
     assert c.map_x == pytest.approx(0.42)
     assert c.map_y == pytest.approx(0.17)
     assert c.map_floor == "main"
+
+
+@pytest.mark.asyncio
+async def test_lab_map_available_at_uses_extended_until(client, test_db):
+    c, original_end = await _make_mapped_busy(test_db, ends_in_min=5, number="LM-EXT1")
+    extended_end = original_end + timedelta(minutes=30)
+    # update the existing reservation's extended_until
+    from sqlalchemy import select as _sel
+    res_row = (await test_db.execute(
+        _sel(ComputerReservation).where(ComputerReservation.computer_id == c.id)
+    )).scalars().first()
+    res_row.extended_until = extended_end
+    await test_db.commit()
+    resp = await client.get("/api/v1/computers/lab-map")
+    station = next(s for s in resp.json()["stations"] if s["computer_number"] == "LM-EXT1")
+    parsed = datetime.fromisoformat(station["available_at"].replace("Z", "+00:00"))
+    assert abs((parsed - extended_end).total_seconds()) < 5
+
+
+@pytest.mark.asyncio
+async def test_lab_map_includes_maintenance_station(client, test_db):
+    c = Computer(
+        name="LabMap-Maint", computer_number="LM-M1",
+        computer_type=ComputerType.adult, status=ComputerStatus.maintenance,
+        is_active=True, map_x=0.5, map_y=0.5, map_floor="main",
+    )
+    test_db.add(c)
+    await test_db.commit()
+    resp = await client.get("/api/v1/computers/lab-map")
+    m = next(s for s in resp.json()["stations"] if s["computer_number"] == "LM-M1")
+    assert m["status"] == "maintenance"
+    assert m["available_at"] is None
+
+
+@pytest.mark.asyncio
+async def test_lab_map_coerces_unknown_status_to_offline(client, test_db):
+    # The status column is a Postgres enum, but the model declares values_callable
+    # over the Python enum, so out-of-band values must go in via raw SQL.
+    c = Computer(
+        name="LabMap-OOO", computer_number="LM-OOO1",
+        computer_type=ComputerType.adult, status=ComputerStatus.maintenance,
+        is_active=True, map_x=0.6, map_y=0.6, map_floor="main",
+    )
+    test_db.add(c)
+    await test_db.commit()
+    # Inject a non-canonical value at the DB level
+    from sqlalchemy import text as _text
+    try:
+        await test_db.execute(
+            _text("UPDATE computers SET status = 'out_of_order' WHERE computer_number = 'LM-OOO1'")
+        )
+        await test_db.commit()
+    except Exception:
+        pytest.skip("Postgres enum rejects out-of-band values; coerce is defensive-only")
+    resp = await client.get("/api/v1/computers/lab-map")
+    found = next((s for s in resp.json()["stations"] if s["computer_number"] == "LM-OOO1"), None)
+    assert found is not None
+    # Expect the endpoint to have coerced the non-canonical status to 'offline'
+    assert found["status"] == "offline"

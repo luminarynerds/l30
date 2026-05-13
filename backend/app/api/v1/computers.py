@@ -63,32 +63,40 @@ async def get_lab_map(db: AsyncSession = Depends(get_db)) -> LabMapResponse:
     )
     computers = result.scalars().all()
 
+    CANONICAL_STATUSES = {"available", "in_use", "maintenance", "offline", "reserved"}
+    end_expr = sqlfunc.coalesce(
+        ComputerReservation.extended_until,
+        ComputerReservation.reserved_end_time,
+    )
+
     stations: list[LabMapStation] = []
     for c in computers:
         available_at = None
         if c.status in (ComputerStatus.in_use, ComputerStatus.reserved):
             res_q = (
-                select(ComputerReservation)
+                select(end_expr.label("effective_end"))
                 .where(ComputerReservation.computer_id == c.id)
                 .where(ComputerReservation.status.in_([
                     ComputerReservationStatus.in_session,
                     ComputerReservationStatus.confirmed,
-                    ComputerReservationStatus.extended,
+                    ComputerReservationStatus.pending,
                 ]))
-                .where(ComputerReservation.reserved_end_time > now)
-                .order_by(ComputerReservation.reserved_end_time.asc())
+                .where(end_expr > now)
+                .order_by(end_expr.asc())
                 .limit(1)
             )
-            res_row = (await db.execute(res_q)).scalars().first()
-            if res_row is not None:
-                available_at = res_row.reserved_end_time
+            row = (await db.execute(res_q)).first()
+            if row is not None:
+                available_at = row.effective_end
+        raw_status = c.status.value if hasattr(c.status, "value") else c.status
+        safe_status = raw_status if raw_status in CANONICAL_STATUSES else "offline"
         stations.append(LabMapStation(
             id=c.id,
             name=c.name,
             computer_number=c.computer_number,
             location=c.location,
             computer_type=c.computer_type.value if hasattr(c.computer_type, "value") else c.computer_type,
-            status=c.status.value if hasattr(c.status, "value") else c.status,
+            status=safe_status,
             map_x=c.map_x,
             map_y=c.map_y,
             map_floor=c.map_floor,
