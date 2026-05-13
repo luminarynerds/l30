@@ -769,16 +769,23 @@ class UsageStatisticsService:
         period_end: date,
         period_type: str = "monthly",
         branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
     ) -> ComputerUsageSummary:
         """Get computer usage statistics summary."""
-        result = await self.db.execute(
-            select(ComputerUsageStatistics).where(
-                ComputerUsageStatistics.period_start == period_start,
-                ComputerUsageStatistics.period_end == period_end,
-                ComputerUsageStatistics.period_type == period_type,
-                ComputerUsageStatistics.branch_location == branch_location,
-            )
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+
+        q = select(ComputerUsageStatistics).where(
+            ComputerUsageStatistics.period_start == period_start,
+            ComputerUsageStatistics.period_end == period_end,
+            ComputerUsageStatistics.period_type == period_type,
         )
+        if branch_id is not None:
+            q = q.where(ComputerUsageStatistics.branch_id == branch_id)
+        else:
+            q = q.where(ComputerUsageStatistics.branch_id.is_(None))
+
+        result = await self.db.execute(q)
         stats = result.scalar_one_or_none()
 
         if stats:
@@ -823,16 +830,23 @@ class UsageStatisticsService:
         period_end: date,
         period_type: str = "monthly",
         branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
     ) -> ReferenceStatisticsSummary:
         """Get reference statistics summary."""
-        result = await self.db.execute(
-            select(ReferenceStatistics).where(
-                ReferenceStatistics.period_start == period_start,
-                ReferenceStatistics.period_end == period_end,
-                ReferenceStatistics.period_type == period_type,
-                ReferenceStatistics.branch_location == branch_location,
-            )
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+
+        q = select(ReferenceStatistics).where(
+            ReferenceStatistics.period_start == period_start,
+            ReferenceStatistics.period_end == period_end,
+            ReferenceStatistics.period_type == period_type,
         )
+        if branch_id is not None:
+            q = q.where(ReferenceStatistics.branch_id == branch_id)
+        else:
+            q = q.where(ReferenceStatistics.branch_id.is_(None))
+
+        result = await self.db.execute(q)
         stats = result.scalar_one_or_none()
 
         if stats:
@@ -925,16 +939,23 @@ class UsageStatisticsService:
         period_end: date,
         period_type: str = "monthly",
         branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
     ) -> VisitStatisticsSummary:
         """Get visit statistics summary."""
-        result = await self.db.execute(
-            select(VisitStatistics).where(
-                VisitStatistics.period_start == period_start,
-                VisitStatistics.period_end == period_end,
-                VisitStatistics.period_type == period_type,
-                VisitStatistics.branch_location == branch_location,
-            )
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+
+        q = select(VisitStatistics).where(
+            VisitStatistics.period_start == period_start,
+            VisitStatistics.period_end == period_end,
+            VisitStatistics.period_type == period_type,
         )
+        if branch_id is not None:
+            q = q.where(VisitStatistics.branch_id == branch_id)
+        else:
+            q = q.where(VisitStatistics.branch_id.is_(None))
+
+        result = await self.db.execute(q)
         stats = result.scalar_one_or_none()
 
         if stats:
