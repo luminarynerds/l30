@@ -15,7 +15,7 @@ import {
   type CreateUsageStatsRequest,
   type DatabaseSubscription,
   type DatabaseUsageStats,
-  usageReportDownloadUrl,
+  downloadUsageReport,
 } from '../../api/databases-api'
 
 const MONTH_LABELS = [
@@ -85,14 +85,18 @@ export function UsageStatsTab({ isAdmin }: UsageStatsTabProps): React.ReactEleme
               </option>
             ))}
           </select>
-          <a
-            href={usageReportDownloadUrl(year, 'tsv')}
-            download
+          <button
+            type="button"
+            onClick={() => {
+              downloadUsageReport(year, 'tsv').catch((err) => {
+                console.error('Usage report download failed:', err)
+              })
+            }}
             className="inline-flex items-center gap-2 rounded-md bg-lsc-rose px-4 py-2 text-sm font-medium text-white hover:bg-lsc-rose/90 dark:bg-lsc-rose-light dark:text-lsc-dark"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Download DR_D1 ({year})
-          </a>
+          </button>
         </div>
       </div>
 

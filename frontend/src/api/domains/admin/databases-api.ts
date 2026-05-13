@@ -14,6 +14,8 @@
  */
 
 import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // ============ TYPES ============
 
@@ -545,11 +547,26 @@ export async function getUsageReportPreview(year: number): Promise<UsageReportPr
 }
 
 /**
- * Build the URL for downloading the COUNTER R5 DR_D1 report as TSV. Used as
- * an href so the browser handles the file save dialog natively.
+ * Download the COUNTER R5 DR_D1 report for a given year. Uses fetch + Bearer
+ * token + blob save, following the MARC export pattern, because the backend
+ * requires the Authorization header (a plain anchor tag can't attach it).
  */
-export function usageReportDownloadUrl(year: number, format: 'csv' | 'tsv' = 'tsv'): string {
-  return `/api/v1/databases/reports/usage?year=${year}&format=${format}`
+export async function downloadUsageReport(year: number, format: 'csv' | 'tsv' = 'tsv'): Promise<void> {
+  const token = getAccessToken()
+  const res = await fetch(`${API_BASE}/databases/reports/usage?year=${year}&format=${format}`, {
+    credentials: 'include',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!res.ok) throw new Error(`Usage report download failed (${res.status})`)
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `dr_d1_${year}.${format}`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
 }
 
 // Dashboard
