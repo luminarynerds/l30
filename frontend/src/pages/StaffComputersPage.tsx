@@ -7,14 +7,17 @@ import { AdminShell } from '../components/shells/AdminShell'
 import {
   Monitor, Clock, Users, Ticket, BarChart3, Loader2,
   XCircle, CheckCircle, RefreshCw,
-  Wifi, Printer as PrinterIcon, Timer, UserPlus,
-  Search, X as XIcon,
+  Wifi, Printer as PrinterIcon, Timer,
+  Search, X as XIcon, Copy,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../lib/api-client'
 import { API_BASE } from '../api/types'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { useFloorViewSocket, FloorSocketStatus } from '../hooks/useFloorViewSocket'
+import { t } from '@/i18n'
+import { GuestPassForm, type GuestPassFormData } from '../features/computers/GuestPassForm'
+import { useGuestPasses } from '../features/computers/useGuestPasses'
 
 type Tab = 'floor' | 'reservations' | 'guests' | 'stats'
 
@@ -188,20 +191,6 @@ interface StaffReservation {
   print_jobs_count: number
 }
 
-interface GuestPassItem {
-  id: number
-  guest_name: string
-  guest_email: string | null
-  guest_phone: string | null
-  pass_code: string
-  max_sessions: number
-  sessions_used: number
-  max_duration_minutes_per_session: number
-  issued_at: string
-  valid_until: string
-  is_active: boolean
-}
-
 interface SystemStats {
   period_days: number
   total_reservations: number
@@ -288,11 +277,9 @@ export default function StaffComputersPage() {
   const [reservations, setReservations] = useState<StaffReservation[]>([])
   const [resStatusFilter, setResStatusFilter] = useState<string>('')
 
-  // Guest passes state
-  const [guestPasses, setGuestPasses] = useState<GuestPassItem[]>([])
-  const [showGuestModal, setShowGuestModal] = useState(false)
-  const [guestForm, setGuestForm] = useState({ guest_name: '', guest_phone: '', guest_email: '', max_sessions: 1, max_duration_minutes_per_session: 60 })
-  const [savingGuest, setSavingGuest] = useState(false)
+  // Guest passes state (via hook)
+  const { passes, loading: passesLoading, list: listGuestPasses, create: createGuestPass } = useGuestPasses()
+  const [createLoading, setCreateLoading] = useState(false)
 
   // Stats state
   const [stats, setStats] = useState<SystemStats | null>(null)
@@ -335,13 +322,6 @@ export default function StaffComputersPage() {
     } catch { toast.error('Failed to load reservations') }
   }, [resStatusFilter])
 
-  const fetchGuestPasses = useCallback(async () => {
-    try {
-      const data = await api.get(`${API_BASE}/computers/staff/guest-passes`)
-      setGuestPasses(data.items || [])
-    } catch { toast.error('Failed to load guest passes') }
-  }, [])
-
   const fetchStats = useCallback(async () => {
     try {
       const data = await api.get(`${API_BASE}/computers/stats/system?days=${statsDays}`)
@@ -354,12 +334,12 @@ export default function StaffComputersPage() {
     const load = async () => {
       if (tab === 'floor') await fetchFloor()
       else if (tab === 'reservations') await fetchReservations()
-      else if (tab === 'guests') await fetchGuestPasses()
+      else if (tab === 'guests') await listGuestPasses()
       else if (tab === 'stats') await fetchStats()
       setLoading(false)
     }
     load()
-  }, [tab, fetchFloor, fetchReservations, fetchGuestPasses, fetchStats])
+  }, [tab, fetchFloor, fetchReservations, listGuestPasses, fetchStats])
 
   // Live updates via WebSocket; fall back to polling when not connected.
   const { status: socketStatus } = useFloorViewSocket((event) => {
@@ -568,17 +548,38 @@ export default function StaffComputersPage() {
     } catch { toast.error('Failed to cancel reservation') }
   }
 
-  const handleCreateGuestPass = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setSavingGuest(true)
+  const handleCreateGuestPassSubmit = async (data: GuestPassFormData) => {
+    setCreateLoading(true)
     try {
-      await api.post(`${API_BASE}/computers/guest-passes`, guestForm)
-      toast.success('Guest pass created')
-      setShowGuestModal(false)
-      setGuestForm({ guest_name: '', guest_phone: '', guest_email: '', max_sessions: 1, max_duration_minutes_per_session: 60 })
-      fetchGuestPasses()
-    } catch { toast.error('Failed to create guest pass') }
-    finally { setSavingGuest(false) }
+      const newPass = await createGuestPass(data)
+      toast.custom(
+        (toastInstance) => (
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg px-4 py-3 flex items-center gap-3">
+            <div className="text-sm">
+              <div className="font-medium text-lsc-dark dark:text-lsc-cream">
+                {t('computers.guestPass.passCodeCopied')}
+              </div>
+              <div className="font-mono text-base text-lsc-dark dark:text-lsc-cream">{newPass.pass_code}</div>
+            </div>
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(newPass.pass_code)
+                toast.dismiss(toastInstance.id)
+              }}
+              className="flex items-center gap-1 px-3 py-1 text-xs rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 whitespace-nowrap"
+            >
+              <Copy className="w-3 h-3" /> Copy
+            </button>
+          </div>
+        ),
+        { duration: 8000 },
+      )
+      navigator.clipboard.writeText(newPass.pass_code).catch(() => { /* clipboard unavailable */ })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create guest pass')
+    } finally {
+      setCreateLoading(false)
+    }
   }
 
   const tabs: { key: Tab; label: string; icon: typeof Monitor }[] = [
@@ -957,42 +958,57 @@ export default function StaffComputersPage() {
 
             {/* Guest Passes */}
             {tab === 'guests' && (
-              <div className="space-y-4">
-                <div className="flex justify-end">
-                  <button
-                    onClick={() => setShowGuestModal(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm"
-                  >
-                    <UserPlus className="w-4 h-4" /> Issue Guest Pass
-                  </button>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Left: issue-pass form */}
+                <div>
+                  <GuestPassForm onSubmit={handleCreateGuestPassSubmit} isLoading={createLoading} />
                 </div>
 
-                {guestPasses.length === 0 ? (
-                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
-                    <Ticket className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>No active guest passes</p>
-                  </div>
-                ) : (
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {guestPasses.map(pass_ => (
-                      <div key={pass_.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                        <div className="flex justify-between items-start mb-2">
-                          <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{pass_.guest_name}</h3>
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${pass_.is_active ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400' : 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400'}`}>
-                            {pass_.is_active ? 'Active' : 'Expired'}
-                          </span>
-                        </div>
-                        <div className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          <div className="font-mono text-lg text-lsc-dark dark:text-lsc-cream">{pass_.pass_code}</div>
-                          <div>Sessions: {pass_.sessions_used} / {pass_.max_sessions}</div>
-                          <div>Max time: {formatMinutes(pass_.max_duration_minutes_per_session)}</div>
-                          {pass_.guest_phone && <div>Phone: {pass_.guest_phone}</div>}
-                          <div className="text-xs">Valid until {new Date(pass_.valid_until).toLocaleDateString()}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {/* Right: recently-issued passes */}
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
+                  <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                    <Ticket aria-hidden="true" className="w-5 h-5" />
+                    Recent guest passes
+                  </h2>
+                  {passesLoading && passes.length === 0 ? (
+                    <div className="flex justify-center py-8">
+                      <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
+                    </div>
+                  ) : passes.length === 0 ? (
+                    <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
+                      <Ticket className="w-10 h-10 mx-auto mb-3 opacity-50" />
+                      <p>No active guest passes</p>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full text-sm">
+                        <thead className="text-xs uppercase text-lsc-dark/60 dark:text-lsc-cream/60 border-b border-lsc-border dark:border-earth-700">
+                          <tr>
+                            <th className="text-left py-2 pr-3 font-medium">{t('computers.recentPasses.passCode')}</th>
+                            <th className="text-left py-2 pr-3 font-medium">{t('computers.recentPasses.guestName')}</th>
+                            <th className="text-left py-2 pr-3 font-medium">{t('computers.recentPasses.sessions')}</th>
+                            <th className="text-left py-2 font-medium">{t('computers.recentPasses.issued')}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-lsc-border/60 dark:divide-earth-700/60">
+                          {passes.map(p => {
+                            const remaining = Math.max(p.max_sessions - p.sessions_used, 0)
+                            return (
+                              <tr key={p.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
+                                <td className="py-2 pr-3 font-mono text-lsc-dark dark:text-lsc-cream">{p.pass_code}</td>
+                                <td className="py-2 pr-3 text-lsc-dark dark:text-lsc-cream">{p.guest_name}</td>
+                                <td className="py-2 pr-3 text-lsc-dark/70 dark:text-lsc-cream/70">{remaining} / {p.max_sessions}</td>
+                                <td className="py-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs">
+                                  {new Date(p.issued_at).toLocaleDateString()}
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -1293,65 +1309,6 @@ export default function StaffComputersPage() {
           </ModalBackdrop>
         )}
 
-        {/* Guest Pass Modal */}
-        {showGuestModal && (
-          <ModalBackdrop onClose={() => setShowGuestModal(false)} title="Issue Guest Pass">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Issue Guest Pass</h3>
-                <button onClick={() => setShowGuestModal(false)}>
-                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
-                </button>
-              </div>
-              <form onSubmit={handleCreateGuestPass} className="p-4 space-y-4">
-                <div>
-                  <label className={labelCls}>Guest Name *</label>
-                  <input type="text" required value={guestForm.guest_name}
-                    onChange={e => setGuestForm({...guestForm, guest_name: e.target.value})}
-                    className={inputCls} placeholder="Jane Doe" />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelCls}>Phone</label>
-                    <input type="text" value={guestForm.guest_phone}
-                      onChange={e => setGuestForm({...guestForm, guest_phone: e.target.value})}
-                      className={inputCls} />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Email</label>
-                    <input type="email" value={guestForm.guest_email}
-                      onChange={e => setGuestForm({...guestForm, guest_email: e.target.value})}
-                      className={inputCls} />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelCls}>Max Sessions</label>
-                    <input type="number" min={1} max={5} value={guestForm.max_sessions}
-                      onChange={e => setGuestForm({...guestForm, max_sessions: Number(e.target.value)})}
-                      className={inputCls} />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Max Minutes</label>
-                    <input type="number" min={15} max={120} value={guestForm.max_duration_minutes_per_session}
-                      onChange={e => setGuestForm({...guestForm, max_duration_minutes_per_session: Number(e.target.value)})}
-                      className={inputCls} />
-                  </div>
-                </div>
-                <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={() => setShowGuestModal(false)}
-                    className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Cancel
-                  </button>
-                  <button type="submit" disabled={savingGuest}
-                    className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">
-                    {savingGuest ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Issue Pass'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </ModalBackdrop>
-        )}
       </div>
     </AdminShell>
   )

@@ -23,7 +23,6 @@ export default function ComputersPage() {
     fetchReservations, fetchCurrentSession,
     createReservation, cancelReservation,
   } = useComputerSessions()
-  const [selectedComputer, _setSelectedComputer] = useState<number | null>(null)
 
   useEffect(() => {
     fetchReservations()
@@ -35,19 +34,21 @@ export default function ComputersPage() {
     if (currentSession) setTab('session')
   }, [currentSession])
 
-  const handleSlotSelect = async (startTime: string) => {
-    if (!selectedComputer) {
-      toast.error(t('toast.computers.selectAComputerFirstFrom'))
-      return
-    }
+  const handleReserve = async (computerId: number, startTime: Date, durationMinutes: number) => {
     try {
-      await createReservation(selectedComputer, startTime, 60)
+      await createReservation(computerId, startTime.toISOString(), durationMinutes)
       toast.success(t('toast.computers.reservationCreated'))
       await fetchReservations()
       setTab('session')
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : t('toast.computers.failedToCreateReservation'))
     }
+  }
+
+  // BookingCalendar's slot-select hint: per-card booking is now the primary
+  // flow, so when a user clicks a calendar slot we point them at the cards.
+  const handleSlotSelect = () => {
+    toast(t('toast.computers.selectAComputerFirstFrom'))
   }
 
   const handleCancel = async (id: number) => {
@@ -120,7 +121,7 @@ export default function ComputersPage() {
           aria-labelledby="computers-tab-stations"
           className="space-y-4"
         >
-          <StationList />
+          <StationList onReserve={handleReserve} />
           <div
             className="p-4 bg-earth-50 dark:bg-earth-800 rounded-lg flex items-start gap-3"
             role="note"
@@ -142,16 +143,7 @@ export default function ComputersPage() {
           aria-labelledby="computers-tab-book"
           className="space-y-4"
         >
-          {!selectedComputer && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="p-4 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg text-sm text-status-warning-800 dark:text-status-warning-300"
-            >
-              Tip: Select a computer from the "Available Computers" tab first, then come back here to pick a time slot.
-            </div>
-          )}
-          <BookingCalendar computerId={selectedComputer ?? undefined} onSlotSelect={handleSlotSelect} />
+          <BookingCalendar onSlotSelect={handleSlotSelect} />
         </div>
       )}
 
