@@ -210,6 +210,9 @@ class PatronStatisticsBase(BaseModel):
     period_start: date
     period_end: date
     period_type: PeriodType
+    # branch_id is the canonical FK (Phase 3 tranche 1). branch_location
+    # stays accepted for back-compat until Phase 4 drops the column.
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     total_registered_patrons: int = 0
     new_registrations: int = 0

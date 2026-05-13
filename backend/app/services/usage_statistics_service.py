@@ -53,6 +53,42 @@ class UsageStatisticsService:
 
     def __init__(self, db: AsyncSession):
         self.db = db
+        self._branch_label_to_id: Optional[Dict[str, int]] = None
+        self._branch_id_to_label: Optional[Dict[int, str]] = None
+
+    async def _load_branch_maps(self) -> None:
+        """Cache branch name<->id maps. Populated lazily on first lookup."""
+        if self._branch_label_to_id is not None:
+            return
+        from app.models.multi_branch import Branch
+        rows = (await self.db.execute(select(Branch.id, Branch.name))).all()
+        self._branch_id_to_label = {bid: name for bid, name in rows}
+        m: Dict[str, int] = {}
+        for bid, name in rows:
+            m[name] = bid
+            short = name.split(" Branch")[0]
+            if short and short not in m:
+                m[short] = bid
+        # Historical aliases observed in prod data (PR #416 backfill map):
+        for alias, target in [
+            ("Main Library", "Main"),
+            ("Main Circulation Desk", "Main"),
+        ]:
+            if target in m:
+                m[alias] = m[target]
+        self._branch_label_to_id = m
+
+    async def _resolve_branch_id_from_label(self, label: Optional[str]) -> Optional[int]:
+        if label is None:
+            return None
+        await self._load_branch_maps()
+        return (self._branch_label_to_id or {}).get(label)
+
+    async def _resolve_branch_label_from_id(self, branch_id: Optional[int]) -> Optional[str]:
+        if branch_id is None:
+            return None
+        await self._load_branch_maps()
+        return (self._branch_id_to_label or {}).get(branch_id)
 
     # ========================================================================
     # Circulation Statistics
@@ -377,8 +413,22 @@ class UsageStatisticsService:
         period_type: str,
         branch_location: Optional[str] = None,
         generated_by_id: Optional[int] = None,
+        branch_id: Optional[int] = None,
     ) -> PatronStatistics:
-        """Generate patron statistics for a period."""
+        """Generate patron statistics for a period.
+
+        Phase 3 tranche 1: accepts both `branch_id` (preferred) and
+        `branch_location` (legacy). If only one is given, the other is
+        resolved via the branches table so both columns get populated on
+        the persisted row.
+        """
+        # Branch reconciliation: prefer branch_id; fill the missing side
+        # so the new row carries both for back-compat reads.
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+        elif branch_id is not None and branch_location is None:
+            branch_location = await self._resolve_branch_label_from_id(branch_id)
+
         start_dt = datetime.combine(period_start, datetime.min.time()).replace(tzinfo=timezone.utc)
         end_dt = datetime.combine(period_end, datetime.max.time()).replace(tzinfo=timezone.utc)
 
@@ -424,6 +474,7 @@ class UsageStatisticsService:
             period_start=period_start,
             period_end=period_end,
             period_type=period_type,
+            branch_id=branch_id,
             branch_location=branch_location,
             total_registered_patrons=total_registered,
             new_registrations=new_registrations,
@@ -444,21 +495,34 @@ class UsageStatisticsService:
         period_end: date,
         period_type: str = "monthly",
         branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
     ) -> PatronStatisticsSummary:
-        """Get patron statistics summary."""
-        result = await self.db.execute(
-            select(PatronStatistics).where(
-                PatronStatistics.period_start == period_start,
-                PatronStatistics.period_end == period_end,
-                PatronStatistics.period_type == period_type,
-                PatronStatistics.branch_location == branch_location,
-            )
+        """Get patron statistics summary.
+
+        Phase 3 tranche 1: filter by branch_id when given; resolve from
+        branch_location otherwise. Falls back to "no branch" (branch_id
+        IS NULL) when neither is given or the label is unmappable.
+        """
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+
+        q = select(PatronStatistics).where(
+            PatronStatistics.period_start == period_start,
+            PatronStatistics.period_end == period_end,
+            PatronStatistics.period_type == period_type,
         )
+        if branch_id is not None:
+            q = q.where(PatronStatistics.branch_id == branch_id)
+        else:
+            q = q.where(PatronStatistics.branch_id.is_(None))
+
+        result = await self.db.execute(q)
         stats = result.scalar_one_or_none()
 
         if not stats:
             stats = await self.generate_patron_statistics(
-                period_start, period_end, period_type, branch_location
+                period_start, period_end, period_type, branch_location,
+                branch_id=branch_id,
             )
 
         registration_rate = (
