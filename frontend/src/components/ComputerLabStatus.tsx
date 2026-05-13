@@ -31,12 +31,12 @@ export default function ComputerLabStatus(): React.ReactElement | null {
   })
 
   const summary = useMemo(() => {
-    if (!data) return null
+    if (!data || data.stations.length === 0) return null
     const inService = data.stations.filter(isCountedActive)
     const total = inService.length
-    if (total === 0) return null
     const free = inService.filter(s => s.status === 'available').length
     const busy = total - free
+    const outOfService = data.stations.length - total
     const nextFreeMin = busy === 0
       ? null
       : (() => {
@@ -46,14 +46,17 @@ export default function ComputerLabStatus(): React.ReactElement | null {
             .filter((m): m is number => m !== null)
           return candidates.length ? Math.min(...candidates) : null
         })()
-    return { total, free, busy, nextFreeMin }
+    return { total, free, busy, nextFreeMin, outOfService }
   }, [data])
 
   if (isLoading || isError || !summary) return null
 
-  const { total, free, busy, nextFreeMin } = summary
+  const { total, free, busy, nextFreeMin, outOfService } = summary
 
-  const headline = t('computerLab.available', { free: String(free), total: String(total) })
+  const headline =
+    total === 0
+      ? t('computerLab.allOutOfService')
+      : t('computerLab.available', { free: String(free), total: String(total) })
   const subtitle =
     nextFreeMin !== null && busy > 0
       ? t('computerLab.wait', { minutes: String(nextFreeMin) })
@@ -78,6 +81,11 @@ export default function ComputerLabStatus(): React.ReactElement | null {
           {subtitle && (
             <p className="text-base md:text-lg text-earth-600 dark:text-earth-400">
               {subtitle}
+            </p>
+          )}
+          {outOfService > 0 && (
+            <p className="text-sm text-earth-500 dark:text-earth-500">
+              {t('computerLab.outOfService', { count: String(outOfService) })}
             </p>
           )}
         </div>

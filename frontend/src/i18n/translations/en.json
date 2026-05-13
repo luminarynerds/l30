@@ -12005,6 +12005,8 @@
     "title": "Computer lab",
     "available": "{{free}} of {{total}} computers are free",
     "wait": "The next one is free in about {{minutes}} minutes",
-    "cta": "Reserve a computer"
+    "cta": "Reserve a computer",
+    "outOfService": "{{count}} out for repairs",
+    "allOutOfService": "No computers are available right now"
   }
 }
