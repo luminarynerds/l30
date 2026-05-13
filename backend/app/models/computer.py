@@ -135,6 +135,11 @@ class Computer(Base):
     # Images/documentation
     image_url = Column(String(500), nullable=True)
 
+    # Lab map position (set via admin arrange UI)
+    map_x = Column(Float, nullable=True)  # X coordinate, 0-1 normalized
+    map_y = Column(Float, nullable=True)  # Y coordinate, 0-1 normalized
+    map_floor = Column(String(50), nullable=True, index=True)  # e.g., "main", "upstairs"
+
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
