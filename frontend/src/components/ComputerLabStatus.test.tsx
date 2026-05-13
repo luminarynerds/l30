@@ -92,7 +92,7 @@ describe('ComputerLabStatus', () => {
     expect(await screen.findByText(/computerLab\.wait/)).toBeInTheDocument()
   })
 
-  it('excludes maintenance/offline from totals; returns null if no in-service computers', async () => {
+  it('renders all-out-of-service state instead of null', async () => {
     ;(getLabMap as ReturnType<typeof vi.fn>).mockResolvedValue({
       stations: [
         station({ status: 'maintenance', computer_number: 'PC-M' }),
@@ -100,9 +100,28 @@ describe('ComputerLabStatus', () => {
       ],
       generated_at: new Date().toISOString(),
     })
-    const { container } = render(wrap(<ComputerLabStatus />))
-    // wait a tick for the query
-    await new Promise(r => setTimeout(r, 10))
-    expect(container.querySelector('section')).toBeNull()
+    render(wrap(<ComputerLabStatus />))
+    expect(await screen.findByText(/computerLab\.allOutOfService/)).toBeInTheDocument()
+    expect(await screen.findByText(/computerLab\.outOfService/)).toBeInTheDocument()
+  })
+
+  it('shows out-of-service line when any station is in maintenance', async () => {
+    ;(getLabMap as ReturnType<typeof vi.fn>).mockResolvedValue({
+      stations: [
+        station({ status: 'available', computer_number: 'PC-1' }),
+        station({ status: 'available', computer_number: 'PC-2' }),
+        station({
+          status: 'in_use',
+          computer_number: 'PC-3',
+          available_at: new Date(Date.now() + 12 * 60_000).toISOString(),
+        }),
+        station({ status: 'maintenance', computer_number: 'PC-M' }),
+      ],
+      generated_at: new Date().toISOString(),
+    })
+    render(wrap(<ComputerLabStatus />))
+    expect(await screen.findByText(/computerLab\.available/)).toBeInTheDocument()
+    expect(await screen.findByText(/computerLab\.wait/)).toBeInTheDocument()
+    expect(await screen.findByText(/computerLab\.outOfService/)).toBeInTheDocument()
   })
 })

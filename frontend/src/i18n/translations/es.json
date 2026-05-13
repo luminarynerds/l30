@@ -11870,6 +11870,8 @@
     "title": "Sala de ordenadores",
     "available": "{{free}} de {{total}} ordenadores están libres",
     "wait": "El próximo se libera en unos {{minutes}} minutos",
-    "cta": "Reservar un ordenador"
+    "cta": "Reservar un ordenador",
+    "outOfService": "{{count}} fuera de servicio",
+    "allOutOfService": "Ningún ordenador disponible ahora"
   }
 }
