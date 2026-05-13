@@ -25,6 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.branch_resolver import label_to_branch_id
 from ...core.shortcuts import get_or_404
 from ...models.book_drop import (
     BookDrop, BookDropStatus, CheckInSession, CheckInSessionStatus,
@@ -276,17 +277,24 @@ async def start_checkin_session(
 
 @router.get("/sessions", response_model=list[CheckInSessionSummary])
 async def list_sessions(
-    branch_location: Optional[str] = Query(None),
+    branch_location: Optional[str] = Query(None, deprecated=True),
+    branch_id: Optional[int] = Query(None),
     status_filter: Optional[CheckInSessionStatus] = Query(None, alias="status"),
     limit: int = Query(20, ge=1, le=100),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """List recent check-in sessions."""
+    """List recent check-in sessions.
+
+    branch_id is preferred; branch_location resolves via the canonical map.
+    """
+    if branch_id is None and branch_location:
+        branch_id = label_to_branch_id(branch_location)
     batch_service = BatchCheckInService(db)
     sessions = await batch_service.get_recent_sessions(
         branch_location=branch_location,
-        limit=limit
+        limit=limit,
+        branch_id=branch_id,
     )
 
     # Build summary response with staff names
@@ -299,6 +307,7 @@ async def list_sessions(
         results.append(CheckInSessionSummary(
             id=session.id,
             session_code=session.session_code,
+            branch_id=session.branch_id,
             branch_location=session.branch_location,
             status=session.status,
             started_at=session.started_at,
@@ -312,13 +321,22 @@ async def list_sessions(
 
 @router.get("/sessions/active", response_model=list[CheckInSessionResponse])
 async def list_active_sessions(
-    branch_location: Optional[str] = Query(None),
+    branch_location: Optional[str] = Query(None, deprecated=True),
+    branch_id: Optional[int] = Query(None),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """List currently active check-in sessions."""
+    """List currently active check-in sessions.
+
+    branch_id is preferred; branch_location resolves via the canonical map.
+    """
+    if branch_id is None and branch_location:
+        branch_id = label_to_branch_id(branch_location)
     batch_service = BatchCheckInService(db)
-    sessions = await batch_service.list_active_sessions(branch_location)
+    sessions = await batch_service.list_active_sessions(
+        branch_location=branch_location,
+        branch_id=branch_id,
+    )
     return sessions
 
 
@@ -488,6 +506,7 @@ async def checkin_single_item(
             sort_bin=result.sort_bin,
             hold_id=result.hold_id,
             hold_patron_name=hold_patron_name,
+            destination_branch_id=result.destination_branch_id,
             destination_branch=result.destination_branch,
             checked_in_at=result.checked_in_at,
             effective_checkin_time=result.effective_checkin_time,
@@ -560,6 +579,7 @@ async def checkin_batch(
                 sort_destination=r.sort_destination,
                 sort_bin=r.sort_bin,
                 hold_id=r.hold_id,
+                destination_branch_id=r.destination_branch_id,
                 destination_branch=r.destination_branch,
                 checked_in_at=r.checked_in_at,
                 effective_checkin_time=r.effective_checkin_time,
@@ -650,6 +670,7 @@ async def process_book_drop(
                 sort_destination=r.sort_destination,
                 sort_bin=r.sort_bin,
                 hold_id=r.hold_id,
+                destination_branch_id=r.destination_branch_id,
                 destination_branch=r.destination_branch,
                 checked_in_at=r.checked_in_at,
                 effective_checkin_time=r.effective_checkin_time,
@@ -723,6 +744,7 @@ async def get_session_results(
             sort_destination=r.sort_destination,
             sort_bin=r.sort_bin,
             hold_id=r.hold_id,
+            destination_branch_id=r.destination_branch_id,
             destination_branch=r.destination_branch,
             checked_in_at=r.checked_in_at,
             effective_checkin_time=r.effective_checkin_time,
@@ -1098,6 +1120,7 @@ async def fast_processing_scan(
             sort_color=sort_color,
             sort_sound=sort_sound,
             hold_patron_name=hold_patron_name,
+            destination_branch_id=result.destination_branch_id,
             destination_branch=result.destination_branch,
             requires_damage_check=requires_damage_check and not data.check_damage,
             exception_message=result.exception_message,
