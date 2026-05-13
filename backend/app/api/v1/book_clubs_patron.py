@@ -23,7 +23,7 @@ from ...schemas.book_club_patron import (
 )
 from ...models.user import User
 from ...services.book_club_patron_service import BookClubPatronService
-from .auth import get_current_user
+from .auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/book-clubs", tags=["Book Clubs"])
 
@@ -55,12 +55,14 @@ async def list_book_club_genres(
 @router.get("/{club_id}", response_model=Optional[BookClubDetail])
 async def get_book_club(
     club_id: int = Path(...),
-    current_user=Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get book club details."""
+    """Get book club details. Public endpoint; is_member reflects auth state."""
     return await BookClubPatronService.get_club_detail(
-        club_id=club_id, user_id=current_user.id, db=db,
+        club_id=club_id,
+        user_id=current_user.id if current_user else None,
+        db=db,
     )
 
 
