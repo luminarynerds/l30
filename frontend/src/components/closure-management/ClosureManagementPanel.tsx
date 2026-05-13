@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { parseDate } from '@/utils/format-utils'
 
 interface BranchClosure {
   id: number
@@ -182,7 +183,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                     Start Date
                   </label>
                   <p className="text-lg font-semibold">
-                    {new Date(closure.start_date).toLocaleDateString()}
+                    {parseDate(closure.start_date)?.toLocaleDateString() ?? '-'}
                   </p>
                 </div>
                 <div>
@@ -190,7 +191,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                     End Date
                   </label>
                   <p className="text-lg font-semibold">
-                    {new Date(closure.end_date).toLocaleDateString()}
+                    {parseDate(closure.end_date)?.toLocaleDateString() ?? '-'}
                   </p>
                 </div>
               </div>
