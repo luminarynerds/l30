@@ -85,10 +85,16 @@ class LibrarySystemBootstrap:
         }
 
     async def system_exists(self) -> bool:
-        """Check if the library system already exists."""
-        result = await self.session.execute(
-            select(LibrarySystem).where(LibrarySystem.code == branding.CARD_PREFIX)
-        )
+        """Return True if ANY library_system row exists.
+
+        Bootstrap is a singleton seeder: only one library_system should ever
+        be created per database. Earlier versions matched on
+        `branding.CARD_PREFIX`, which silently produced a duplicate row
+        whenever a parallel backend container booted against a DB whose
+        existing system had been seeded under a different branding code.
+        Existence is the right invariant.
+        """
+        result = await self.session.execute(select(LibrarySystem).limit(1))
         return result.scalar_one_or_none() is not None
 
     async def create_library_system(self) -> Optional[LibrarySystem]:
