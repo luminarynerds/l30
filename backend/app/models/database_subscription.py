@@ -190,6 +190,73 @@ class DatabaseVendor(Base):
 
     # Relationships
     subscriptions = relationship("DatabaseSubscription", back_populates="vendor")
+    sushi_credentials = relationship(
+        "SUSHICredential", back_populates="vendor", cascade="all, delete-orphan"
+    )
+
+
+class SUSHICredential(Base):
+    """
+    COUNTER R5 SUSHI harvest credentials for a database vendor.
+
+    A vendor may publish multiple SUSHI endpoints (one per platform or
+    consortium). Each credential pairs a vendor with a base URL and the
+    customer/requestor identifiers needed to authenticate the harvest.
+
+    The api_key value is encrypted at rest via ``encrypt_token`` and is
+    write-only at the API layer. Decryption uses ``decrypt_token`` and is
+    intended only for the future SUSHI harvest client.
+    """
+    __tablename__ = "sushi_credentials"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    vendor_id = Column(
+        Integer,
+        ForeignKey("database_vendors.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    # Human label for staff (e.g., "EBSCO COUNTER R5", "ProQuest Platform A")
+    label = Column(String(150), nullable=False)
+
+    # SUSHI server endpoint (root of the COUNTER_SUSHI_API_5 service)
+    base_url = Column(String(1000), nullable=False)
+
+    # SUSHI auth parameters (COUNTER R5 spec)
+    customer_id = Column(String(200), nullable=False)
+    requestor_id = Column(String(200))
+    platform = Column(String(200))  # Optional, required by some multi-platform vendors
+
+    # Encrypted at rest via app.core.encryption.encrypt_token
+    api_key = Column(Text)
+
+    # Operational state
+    is_active = Column(Boolean, default=True, nullable=False)
+    last_harvest_at = Column(DateTime(timezone=True))
+    last_harvest_status = Column(String(50))  # "success", "partial", "error", "pending"
+    last_harvest_error = Column(Text)
+
+    # Notes for staff
+    notes = Column(Text)
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    # Relationships
+    vendor = relationship("DatabaseVendor", back_populates="sushi_credentials")
+
+    __table_args__ = (
+        UniqueConstraint("vendor_id", "label", name="uq_sushi_credentials_vendor_label"),
+        Index("ix_sushi_credentials_active", "is_active"),
+    )
 
 
 class DatabaseSubscription(Base):
