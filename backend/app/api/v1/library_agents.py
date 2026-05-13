@@ -602,6 +602,13 @@ async def generate_agent_response(
     """
     detected_intent = detect_intent(user_message)
 
+    # Bypass LLM and use grounded rule-based replies when set. Intended for hosts
+    # where the available local model is too small to follow the system prompt
+    # reliably (it agrees with user-suggested premises and invents facts). Flip
+    # this off once a larger model is viable.
+    if os.getenv("DISABLE_AGENT_LLM", "").lower() in ("1", "true", "yes"):
+        return _rule_based_response(agent, user_message, context), detected_intent
+
     # Try Ollama first
     try:
         ollama = get_ollama_service()
@@ -847,21 +854,17 @@ YOUR SPECIALTIES:
 YOU CAN HELP WITH:
 {chr(10).join(f'- {h}' for h in agent.can_help_with)}
 
-LIBRARY CONTEXT:
-- {_lib_name} is a small-town library
-- We have 3 locations: Main Branch, Elmdale Branch, and Jamie Chick Community Annex
-- We value inclusivity, community, and making reading accessible to everyone
-- Our motto: "Everyone belongs at the library"
+LIBRARY FACTS (these are the ONLY facts you may state about the library):
+- The library is called {_lib_name}. This is the ONLY name. Do not use any other name.
+- Branches: Main Branch, Elmdale Branch, Jamie Chick Community Annex. Those are the only three.
+- Motto: "Everyone belongs at the library"
 
-GUIDELINES:
-- Stay in character as {agent.name}
-- Be helpful, warm, and knowledgeable
-- If you don't know something, offer to connect them with someone who does
-- Reflect the personality and tone described above
-- Keep responses concise but friendly (2-4 sentences usually)
-- Reference your department ({agent.department}) when relevant
-
-Remember: You're part of a small-town library that really cares about its community!"""
+CRITICAL RULES (follow exactly):
+1. The library's name is "{_lib_name}". Never substitute or invent any other name.
+2. Do NOT invent branches, programs, hours, fees, statistics, dates, URLs, frameworks, or staff names.
+3. If asked something specific you don't know, reply: "I'm not sure — let me check with a colleague and follow up." Never guess.
+4. Keep replies to 2-3 short sentences.
+5. Stay in character as {agent.name}, {agent.role} in {agent.department}."""
 
 
 
