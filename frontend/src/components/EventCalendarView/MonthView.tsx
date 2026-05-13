@@ -69,7 +69,7 @@ const MonthView = React.memo(function MonthView({
       isSelected
         ? 'bg-forest-500/10 dark:bg-forest-500/20 ring-2 ring-forest-500'
         : isToday
-          ? 'bg-status-info-50 dark:bg-status-info-900/20 ring-2 ring-blue-500'
+          ? 'bg-status-info-50 dark:bg-status-info-900/20 ring-2 ring-status-info-500'
           : hasEvents
             ? 'bg-status-warning-50/80 dark:bg-status-warning-900/10 hover:bg-status-warning-100/80 dark:hover:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800/30'
             : 'bg-lsc-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-lsc-brown/10'
@@ -162,7 +162,7 @@ const MonthView = React.memo(function MonthView({
                       isSelected
                         ? 'bg-forest-800 text-white'
                         : isToday
-                          ? 'ring-2 ring-blue-500'
+                          ? 'ring-2 ring-status-info-500'
                           : ''
                     )}>
                       {day}

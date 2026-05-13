@@ -405,7 +405,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                 <select
                   value={createForm.service_config_id}
                   onChange={(e) => setCreateForm({ ...createForm, service_config_id: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-status-info-500 focus:border-status-info-500 text-sm"
                 >
                   <option value="">Select service...</option>
                   {configs.map((c) => (
@@ -423,7 +423,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                   value={createForm.monthly_amount}
                   onChange={(e) => setCreateForm({ ...createForm, monthly_amount: e.target.value })}
                   placeholder="0.00"
-                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-status-info-500 focus:border-status-info-500 text-sm"
                 />
               </div>
               <div>
@@ -432,7 +432,7 @@ function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]
                   type="text"
                   value={createForm.fiscal_year}
                   onChange={(e) => setCreateForm({ ...createForm, fiscal_year: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
+                  className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-status-info-500 focus:border-status-info-500 text-sm"
                 />
               </div>
             </div>
@@ -669,7 +669,7 @@ function SettingsTab({
                         type="checkbox"
                         checked={editForm.is_active}
                         onChange={(e) => setEditForm({ ...editForm, is_active: e.target.checked })}
-                        className="w-4 h-4 rounded border-lsc-border text-status-info-600 focus:ring-blue-500"
+                        className="w-4 h-4 rounded border-lsc-border text-status-info-600 focus:ring-status-info-500"
                       />
                       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active</span>
                     </label>
@@ -680,7 +680,7 @@ function SettingsTab({
                           type="text"
                           value={editForm.api_base_url}
                           onChange={(e) => setEditForm({ ...editForm, api_base_url: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm font-mono"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-status-info-500 focus:border-status-info-500 text-sm font-mono"
                         />
                       </div>
                       <div>
@@ -689,7 +689,7 @@ function SettingsTab({
                           type="text"
                           value={editForm.library_id}
                           onChange={(e) => setEditForm({ ...editForm, library_id: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-status-info-500 focus:border-status-info-500 text-sm"
                         />
                       </div>
                       <div>
@@ -699,7 +699,7 @@ function SettingsTab({
                           step="0.01"
                           value={editForm.cost_per_checkout}
                           onChange={(e) => setEditForm({ ...editForm, cost_per_checkout: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-status-info-500 focus:border-status-info-500 text-sm"
                         />
                       </div>
                       <div>
@@ -708,7 +708,7 @@ function SettingsTab({
                           type="text"
                           value={editForm.web_deep_link_template}
                           onChange={(e) => setEditForm({ ...editForm, web_deep_link_template: e.target.value })}
-                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-status-info-500 text-sm font-mono"
+                          className="w-full px-3 py-2 border rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-600 focus:ring-2 focus:ring-status-info-500 focus:border-status-info-500 text-sm font-mono"
                         />
                       </div>
                     </div>
