@@ -104,6 +104,8 @@ class CirculationStatisticsBase(BaseModel):
     period_start: date
     period_end: date
     period_type: PeriodType
+    # branch_id is canonical FK; branch_location kept for back-compat.
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     checkouts_by_item_type: Optional[Dict[str, int]] = None
     renewals_by_item_type: Optional[Dict[str, int]] = None
@@ -154,6 +156,8 @@ class CirculationStatisticsSummary(BaseModel):
 class CollectionStatisticsBase(BaseModel):
     """Base schema for collection statistics."""
     snapshot_date: date
+    # branch_id is canonical FK; branch_location kept for back-compat.
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     items_owned_by_format: Optional[Dict[str, int]] = None
     items_owned_by_collection: Optional[Dict[str, int]] = None
@@ -264,6 +268,8 @@ class ProgramStatisticsBase(BaseModel):
     period_start: date
     period_end: date
     period_type: PeriodType
+    # branch_id is canonical FK; branch_location kept for back-compat.
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     events_by_category: Optional[Dict[str, int]] = None
     events_by_age_group: Optional[Dict[str, int]] = None
