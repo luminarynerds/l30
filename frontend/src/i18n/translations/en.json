@@ -12003,16 +12003,8 @@
   },
   "computerLab": {
     "title": "Computer lab",
-    "headline": {
-      "allFree": "All {{total}} computers free",
-      "allBusy": "All {{total}} in use",
-      "mixed": "{{free}} of {{total}} free"
-    },
-    "subtitle": {
-      "busyAndNextFree": "{{busy}} busy, next free in {{minutes}} min",
-      "nextFreeMin": "Next free in {{minutes}} min",
-      "busyUnknown": "{{busy}} busy"
-    },
+    "available": "{{free}}/{{total}} available",
+    "wait": "{{minutes}} minute wait",
     "cta": "Reserve a computer"
   }
 }

@@ -11133,16 +11133,8 @@
   },
   "computerLab": {
     "title": "电脑室",
-    "headline": {
-      "allFree": "全部 {{total}} 台电脑空闲",
-      "allBusy": "全部 {{total}} 台在用",
-      "mixed": "{{total}} 台中有 {{free}} 台空闲"
-    },
-    "subtitle": {
-      "busyAndNextFree": "{{busy}} 台占用，下一台 {{minutes}} 分钟后空闲",
-      "nextFreeMin": "下一台 {{minutes}} 分钟后空闲",
-      "busyUnknown": "{{busy}} 台占用"
-    },
+    "available": "{{free}}/{{total}} 可用",
+    "wait": "等待 {{minutes}} 分钟",
     "cta": "预约电脑"
   }
 }

@@ -59,8 +59,8 @@ describe('ComputerLabStatus', () => {
       generated_at: new Date().toISOString(),
     })
     render(wrap(<ComputerLabStatus />))
-    expect(await screen.findByText(/computerLab\.headline\.mixed/)).toBeInTheDocument()
-    expect(await screen.findByText(/computerLab\.subtitle\.busyAndNextFree/)).toBeInTheDocument()
+    expect(await screen.findByText(/computerLab\.available/)).toBeInTheDocument()
+    expect(await screen.findByText(/computerLab\.wait/)).toBeInTheDocument()
   })
 
   it('renders all-free state without subtitle', async () => {
@@ -72,8 +72,8 @@ describe('ComputerLabStatus', () => {
       generated_at: new Date().toISOString(),
     })
     render(wrap(<ComputerLabStatus />))
-    expect(await screen.findByText(/computerLab\.headline\.allFree/)).toBeInTheDocument()
-    expect(screen.queryByText(/computerLab\.subtitle/)).not.toBeInTheDocument()
+    expect(await screen.findByText(/computerLab\.available/)).toBeInTheDocument()
+    expect(screen.queryByText(/computerLab\.wait/)).not.toBeInTheDocument()
   })
 
   it('renders all-busy state with next-free time', async () => {
@@ -88,8 +88,8 @@ describe('ComputerLabStatus', () => {
       generated_at: new Date().toISOString(),
     })
     render(wrap(<ComputerLabStatus />))
-    expect(await screen.findByText(/computerLab\.headline\.allBusy/)).toBeInTheDocument()
-    expect(await screen.findByText(/computerLab\.subtitle\.nextFreeMin/)).toBeInTheDocument()
+    expect(await screen.findByText(/computerLab\.available/)).toBeInTheDocument()
+    expect(await screen.findByText(/computerLab\.wait/)).toBeInTheDocument()
   })
 
   it('excludes maintenance/offline from totals; returns null if no in-service computers', async () => {

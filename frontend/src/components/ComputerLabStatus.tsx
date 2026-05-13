@@ -53,26 +53,11 @@ export default function ComputerLabStatus(): React.ReactElement | null {
 
   const { total, free, busy, nextFreeMin } = summary
 
-  const headline =
-    free === total
-      ? t('computerLab.headline.allFree', { total: String(total) })
-      : free === 0
-        ? t('computerLab.headline.allBusy', { total: String(total) })
-        : t('computerLab.headline.mixed', { free: String(free), total: String(total) })
-
-  const subtitle = (() => {
-    if (busy === 0) return null
-    if (free === 0 && nextFreeMin !== null) {
-      return t('computerLab.subtitle.nextFreeMin', { minutes: String(nextFreeMin) })
-    }
-    if (nextFreeMin !== null) {
-      return t('computerLab.subtitle.busyAndNextFree', {
-        busy: String(busy),
-        minutes: String(nextFreeMin),
-      })
-    }
-    return t('computerLab.subtitle.busyUnknown', { busy: String(busy) })
-  })()
+  const headline = t('computerLab.available', { free: String(free), total: String(total) })
+  const subtitle =
+    nextFreeMin !== null && busy > 0
+      ? t('computerLab.wait', { minutes: String(nextFreeMin) })
+      : null
 
   return (
     <section

@@ -11816,17 +11816,9 @@
     "reportExported": "Report exported successfully"
   },
   "computerLab": {
-    "title": "Salle informatique",
-    "headline": {
-      "allFree": "Les {{total}} ordinateurs libres",
-      "allBusy": "Les {{total}} occupés",
-      "mixed": "{{free}} sur {{total}} libres"
-    },
-    "subtitle": {
-      "busyAndNextFree": "{{busy}} occupés, prochain libre dans {{minutes}} min",
-      "nextFreeMin": "Prochain libre dans {{minutes}} min",
-      "busyUnknown": "{{busy}} occupés"
-    },
+    "title": "Salle d'ordinateurs",
+    "available": "{{free}}/{{total}} disponibles",
+    "wait": "{{minutes}} min d'attente",
     "cta": "Réserver un ordinateur"
   }
 }

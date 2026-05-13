@@ -11132,17 +11132,9 @@
     "reportExported": "Report exported successfully"
   },
   "computerLab": {
-    "title": "Компьютерный зал",
-    "headline": {
-      "allFree": "Все {{total}} компьютеров свободны",
-      "allBusy": "Все {{total}} заняты",
-      "mixed": "Свободно {{free}} из {{total}}"
-    },
-    "subtitle": {
-      "busyAndNextFree": "{{busy}} заняты, следующий освободится через {{minutes}} мин",
-      "nextFreeMin": "Освободится через {{minutes}} мин",
-      "busyUnknown": "{{busy}} заняты"
-    },
-    "cta": "Забронировать компьютер"
+    "title": "Компьютерный класс",
+    "available": "{{free}}/{{total}} доступно",
+    "wait": "{{minutes}} мин ожидания",
+    "cta": "Зарезервировать компьютер"
   }
 }
