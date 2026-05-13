@@ -60,9 +60,11 @@ class ProgramStatus(str, enum.Enum):
     PLANNED = "planned"
     SCHEDULED = "scheduled"
     IN_PROGRESS = "in_progress"
+    ACTIVE = "active"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
     POSTPONED = "postponed"
+    RESCHEDULED = "rescheduled"
 
 
 class ProgramRegistrationStatus(str, enum.Enum):

@@ -20,6 +20,7 @@ from ..models import (
     CatalogItem, Checkout, CheckoutStatus, Event, EventRegistration,
     Fine, Hold, HoldStatus, ItemCopy, ItemType, User, UserRole,
 )
+from ..models.program import Program
 from ..models.usage_statistics import (
     CirculationStatistics, CollectionStatistics, ComputerUsageStatistics,
     PatronStatistics, PeerComparisonData, PeerComparisonLibrary,
@@ -500,23 +501,46 @@ class UsageStatisticsService:
         start_dt = datetime.combine(period_start, datetime.min.time()).replace(tzinfo=timezone.utc)
         end_dt = datetime.combine(period_end, datetime.max.time()).replace(tzinfo=timezone.utc)
 
-        # Count events in period
-        events_result = await self.db.execute(
-            select(func.count(Event.id)).where(
-                Event.start_time >= start_dt,
-                Event.start_time <= end_dt,
-            )
-        )
-        total_programs = events_result.scalar() or 0
+        # Programs held in period: status held/active/completed.
+        # The legacy Event/EventRegistration path counted signups, not
+        # attendance — kept here only as a fallback for libraries that
+        # haven't migrated to the programs table.
+        held_statuses = ("active", "completed")
+        start_date = period_start
+        end_date = period_end
 
-        # Sum attendance
-        attendance_result = await self.db.execute(
-            select(func.count(EventRegistration.id)).where(
-                EventRegistration.registered_at >= start_dt,
-                EventRegistration.registered_at <= end_dt,
+        programs_result = await self.db.execute(
+            select(
+                func.count(Program.id),
+                func.coalesce(func.sum(Program.actual_attendance), 0),
+            ).where(
+                Program.program_date >= start_date,
+                Program.program_date <= end_date,
+                Program.status.in_(held_statuses),
             )
         )
-        total_attendance = attendance_result.scalar() or 0
+        held_count, held_attendance = programs_result.one()
+        total_programs = int(held_count or 0)
+        total_attendance = int(held_attendance or 0)
+
+        if total_programs == 0:
+            # Fallback to legacy events path so older deployments are not
+            # silently zeroed-out.
+            events_result = await self.db.execute(
+                select(func.count(Event.id)).where(
+                    Event.start_time >= start_dt,
+                    Event.start_time <= end_dt,
+                )
+            )
+            total_programs = events_result.scalar() or 0
+
+            attendance_result = await self.db.execute(
+                select(func.count(EventRegistration.id)).where(
+                    EventRegistration.registered_at >= start_dt,
+                    EventRegistration.registered_at <= end_dt,
+                )
+            )
+            total_attendance = attendance_result.scalar() or 0
 
         avg_attendance = total_attendance / total_programs if total_programs > 0 else 0
 

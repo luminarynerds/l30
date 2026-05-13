@@ -254,6 +254,10 @@ class User(Base):
     # Login tracking
     last_login = Column(DateTime(timezone=True), nullable=True)
 
+    # Materialized engagement signal — bumped by triggers on checkouts,
+    # holds, and patron_messages. Used by outreach lapsed_days criteria.
+    last_activity_at = Column(DateTime(timezone=True), nullable=True, index=True)
+
     # Library card expiration
     card_expires_at = Column(DateTime(timezone=True), nullable=True)
 
