@@ -131,3 +131,36 @@ async def test_lab_map_excludes_unmapped(client, test_db):
     assert resp.status_code == 200, resp.text
     numbers = {s["computer_number"] for s in resp.json()["stations"]}
     assert "LM-NP1" not in numbers
+
+
+from app.api.v1.auth import get_current_user
+from app.main import app
+
+
+@pytest.mark.asyncio
+async def test_admin_patch_sets_map_position(client, test_db, test_admin):
+    c = Computer(
+        name="LabMap-PatchPos",
+        computer_number="LM-PP1",
+        computer_type=ComputerType.adult,
+        status=ComputerStatus.available,
+        is_active=True,
+    )
+    test_db.add(c)
+    await test_db.commit()
+    await test_db.refresh(c)
+
+    app.dependency_overrides[get_current_user] = lambda: test_admin
+    try:
+        resp = await client.patch(
+            f"/api/v1/admin/computers/{c.id}",
+            json={"map_x": 0.42, "map_y": 0.17, "map_floor": "main"},
+        )
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
+
+    assert resp.status_code == 200, resp.text
+    await test_db.refresh(c)
+    assert c.map_x == pytest.approx(0.42)
+    assert c.map_y == pytest.approx(0.17)
+    assert c.map_floor == "main"
