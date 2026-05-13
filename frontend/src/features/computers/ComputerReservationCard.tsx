@@ -135,11 +135,17 @@ export function ComputerReservationCard({
 
       {/* Status */}
       <div className="mb-4 p-3 rounded-lg bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700">
-        {isAvailable ? (
-          <p className="text-sm text-status-success-700 dark:text-status-success-300 font-medium">{t("computers.card.availableNow")}</p>
-        ) : (
-          <p className="text-sm text-status-warning-700 dark:text-status-warning-300 font-medium">{t("computers.card.inUse")}</p>
-        )}
+        {(() => {
+          const status = computer.status
+          if (status === 'available') {
+            return <p className="text-sm text-status-success-700 dark:text-status-success-300 font-medium">{t("computers.card.availableNow")}</p>
+          }
+          const labelKey = status === 'maintenance' ? 'computers.card.maintenance'
+            : status === 'offline' ? 'computers.card.offline'
+            : status === 'reserved' ? 'computers.card.reserved'
+            : 'computers.card.inUse'
+          return <p className="text-sm text-status-warning-700 dark:text-status-warning-300 font-medium">{t(labelKey)}</p>
+        })()}
       </div>
 
       {/* Reservation Controls */}
