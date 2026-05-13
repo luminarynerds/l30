@@ -1741,7 +1741,9 @@
       "eventNotFoundHint": "Es posible que se haya eliminado o que el enlace sea incorrecto.",
       "viewOnMap": "Ver en Google Maps",
       "partOfSeries": "Parte de una serie",
-      "loadingEvent": "Cargando detalles del evento"
+      "loadingEvent": "Cargando detalles del evento",
+      "youAreRegistered": "Estás registrado",
+      "youAreOnWaitlist": "Estás en lista de espera"
     },
     "emailNotFound": "Correo electrónico no encontrado. Por favor, regístrese de nuevo.",
     "eventCapacity": "Capacidad",

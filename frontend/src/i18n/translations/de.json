@@ -1707,7 +1707,9 @@
       "eventNotFoundHint": "Sie wurde moeglicherweise entfernt oder der Link ist fehlerhaft.",
       "viewOnMap": "Auf Google Maps ansehen",
       "partOfSeries": "Teil einer Reihe",
-      "loadingEvent": "Veranstaltungsdetails werden geladen"
+      "loadingEvent": "Veranstaltungsdetails werden geladen",
+      "youAreRegistered": "Sie sind angemeldet",
+      "youAreOnWaitlist": "Sie sind auf der Warteliste"
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",
