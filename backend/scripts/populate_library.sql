@@ -1802,40 +1802,40 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO board_members (user_id, full_name, email, phone, position, term_start_date, term_end_date, is_current, bio, public_email, office_hours)
 VALUES
-  (44, 'Patricia Chen', 'p.chen@littleschittcreek.gov', '555-0201', 'Chair',
+  (44, 'Patricia Chen', 'p.chen@l30.org', '555-0201', 'Chair',
    '2024-07-01'::timestamptz, '2027-06-30'::timestamptz, true,
    'Retired educator with 30 years in public schools. Active in community planning and historic preservation.',
-   'p.chen@littleschittcreek.gov', 'First Monday of each month, 10am-12pm'),
+   'p.chen@l30.org', 'First Monday of each month, 10am-12pm'),
 
-  (45, 'Robert Williams', 'r.williams@littleschittcreek.gov', '555-0202', 'Vice Chair',
+  (45, 'Robert Williams', 'r.williams@l30.org', '555-0202', 'Vice Chair',
    '2024-07-01'::timestamptz, '2027-06-30'::timestamptz, true,
    'Local business owner and longtime advocate for literacy programs in underserved neighborhoods.',
-   'r.williams@littleschittcreek.gov', 'By appointment'),
+   'r.williams@l30.org', 'By appointment'),
 
-  (46, 'Margaret Park', 'm.park@littleschittcreek.gov', '555-0203', 'Secretary',
+  (46, 'Margaret Park', 'm.park@l30.org', '555-0203', 'Secretary',
    '2024-07-01'::timestamptz, '2027-06-30'::timestamptz, true,
    'Attorney specializing in nonprofit law. Volunteers with the county legal aid society.',
-   'm.park@littleschittcreek.gov', 'Wednesdays 2pm-4pm'),
+   'm.park@l30.org', 'Wednesdays 2pm-4pm'),
 
-  (47, 'David Fitzgerald', 'd.fitzgerald@littleschittcreek.gov', '555-0204', 'Treasurer',
+  (47, 'David Fitzgerald', 'd.fitzgerald@l30.org', '555-0204', 'Treasurer',
    '2024-07-01'::timestamptz, '2027-06-30'::timestamptz, true,
    'CPA and former city auditor. Serves on the county budget advisory committee.',
-   'd.fitzgerald@littleschittcreek.gov', 'By appointment'),
+   'd.fitzgerald@l30.org', 'By appointment'),
 
-  (48, 'Lisa Santos', 'l.santos@littleschittcreek.gov', '555-0205', 'Member',
+  (48, 'Lisa Santos', 'l.santos@l30.org', '555-0205', 'Member',
    '2024-07-01'::timestamptz, '2027-06-30'::timestamptz, true,
    'Parent of three and PTA president. Passionate about children''s programming and early literacy.',
-   'l.santos@littleschittcreek.gov', NULL),
+   'l.santos@l30.org', NULL),
 
-  (49, 'James Whitfield', 'j.whitfield@littleschittcreek.gov', '555-0206', 'Member',
+  (49, 'James Whitfield', 'j.whitfield@l30.org', '555-0206', 'Member',
    '2024-07-01'::timestamptz, '2027-06-30'::timestamptz, true,
    'Retired librarian from the state university system. Brings decades of collection development experience.',
-   'j.whitfield@littleschittcreek.gov', NULL),
+   'j.whitfield@l30.org', NULL),
 
-  (50, 'Catherine Brooks', 'c.brooks@littleschittcreek.gov', '555-0207', 'Member',
+  (50, 'Catherine Brooks', 'c.brooks@l30.org', '555-0207', 'Member',
    '2024-07-01'::timestamptz, '2027-06-30'::timestamptz, true,
    'Technology consultant who helps small organizations with digital strategy. Chairs the Friends of the Library.',
-   'c.brooks@littleschittcreek.gov', NULL)
+   'c.brooks@l30.org', NULL)
 ON CONFLICT DO NOTHING;
 
 -- ============================================================================

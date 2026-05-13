@@ -29,30 +29,30 @@ ALTER SEQUENCE meeting_action_items_id_seq RESTART WITH 1;
 -- ============================================================
 
 INSERT INTO board_members (id, user_id, full_name, email, phone, position, term_start_date, term_end_date, is_current, bio, public_email) VALUES
-(1, 31, 'Sophia Miller', 'sophia.miller@littleschittcreek.oh.us', '740-555-0131', 'Chair',
+(1, 31, 'Sophia Miller', 'sophia.miller@l30.org', '740-555-0131', 'Chair',
  '2024-01-01T00:00:00Z', '2026-12-31T23:59:59Z', true,
  'Retired schoolteacher with 30 years at Little Schitt Creek Elementary. Passionate about early literacy and community education.',
- 'sophia.miller@littleschittcreek.oh.us'),
+ 'sophia.miller@l30.org'),
 
-(2, 32, 'Mason Davis', 'mason.davis@littleschittcreek.oh.us', '740-555-0132', 'Vice Chair',
+(2, 32, 'Mason Davis', 'mason.davis@l30.org', '740-555-0132', 'Vice Chair',
  '2024-01-01T00:00:00Z', '2026-12-31T23:59:59Z', true,
  'Owner of Davis Hardware on Main Street. Believes the library is the heart of a small town.',
- 'mason.davis@littleschittcreek.oh.us'),
+ 'mason.davis@l30.org'),
 
-(3, 33, 'Isabella Rodriguez', 'isabella.rodriguez@littleschittcreek.oh.us', '740-555-0133', 'Secretary',
+(3, 33, 'Isabella Rodriguez', 'isabella.rodriguez@l30.org', '740-555-0133', 'Secretary',
  '2025-01-01T00:00:00Z', '2027-12-31T23:59:59Z', true,
  'Social worker at the county health department. Advocates for accessible library services for underserved families.',
- 'isabella.rodriguez@littleschittcreek.oh.us'),
+ 'isabella.rodriguez@l30.org'),
 
-(4, 34, 'Ethan Martinez', 'ethan.martinez@littleschittcreek.oh.us', '740-555-0134', 'Treasurer',
+(4, 34, 'Ethan Martinez', 'ethan.martinez@l30.org', '740-555-0134', 'Treasurer',
  '2025-01-01T00:00:00Z', '2027-12-31T23:59:59Z', true,
  'CPA with Martinez & Associates. Manages finances for several local nonprofits.',
- 'ethan.martinez@littleschittcreek.oh.us'),
+ 'ethan.martinez@l30.org'),
 
-(5, 35, 'Mia Hernandez', 'mia.hernandez@littleschittcreek.oh.us', '740-555-0135', 'Member',
+(5, 35, 'Mia Hernandez', 'mia.hernandez@l30.org', '740-555-0135', 'Member',
  '2024-01-01T00:00:00Z', '2026-12-31T23:59:59Z', true,
  'High school English teacher and book club organizer. Represents the younger generation on the board.',
- 'mia.hernandez@littleschittcreek.oh.us');
+ 'mia.hernandez@l30.org');
 
 -- ============================================================
 -- Board Committees (2)
