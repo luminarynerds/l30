@@ -248,6 +248,7 @@ from .patron_communication import (
     NotePriority,
     MessageType,
     MessageChannel,
+    MessageStatus,
 )
 from .reading import (
     ReadingProgram,
@@ -1250,6 +1251,7 @@ __all__ = [
     'NotePriority',
     'MessageType',
     'MessageChannel',
+    'MessageStatus',
     # Reading
     'ReadingProgram',
     'ReadingStats',
