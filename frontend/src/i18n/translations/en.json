@@ -621,7 +621,7 @@
     "myUpcomingEvents": "My Upcoming Events",
     "today": "Today",
     "tomorrow": "Tomorrow",
-    "inDays": "In {count} days",
+    "inDays": "In {{count}} days",
     "viewAllRegisteredEvents": "View all {count} registered events",
     "refreshCheckouts": "Refresh checkouts",
     "refreshHolds": "Refresh holds",
@@ -643,7 +643,15 @@
     "ariaCheckoutsOverdue": "{{count}} checkouts overdue",
     "ariaNotificationsUnread": "Unread notifications",
     "tabVolunteer": "Volunteer",
-    "myEvents": "My events"
+    "myEvents": "My events",
+    "failedToCancelRegistration": "Could not cancel registration",
+    "confirmCancelRegistration": "Cancel your registration for \"{{title}}\"?",
+    "registrationCancelled": "Registration cancelled",
+    "noUpcomingEvents": "No upcoming event registrations",
+    "browseEvents": "Browse events",
+    "reminderOn": "Reminder email enabled",
+    "viewEvent": "View event",
+    "cancelRegistration": "Cancel registration"
   },
   "accountSecurity": {
     "checklist": {

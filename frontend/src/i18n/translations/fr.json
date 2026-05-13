@@ -614,9 +614,9 @@
     "loadingHolds": "Chargement des réservations...",
     "loadingEvents": "Chargement des événements...",
     "myUpcomingEvents": "Mes prochains événements",
-    "today": "Aujourd'hui",
-    "tomorrow": "Demain",
-    "inDays": "Dans {count} jours",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "inDays": "In {{count}} days",
     "viewAllRegisteredEvents": "Voir les {count} événements inscrits",
     "refreshCheckouts": "Actualiser les emprunts",
     "refreshHolds": "Actualiser les réservations",
@@ -638,7 +638,15 @@
     "ariaCheckoutsOverdue": "{{count}} emprunts en retard",
     "ariaNotificationsUnread": "Notifications non lues",
     "tabVolunteer": "Bénévole",
-    "myEvents": "Mes événements"
+    "myEvents": "Mes événements",
+    "failedToCancelRegistration": "Could not cancel registration",
+    "confirmCancelRegistration": "Cancel your registration for \"{{title}}\"?",
+    "registrationCancelled": "Registration cancelled",
+    "noUpcomingEvents": "No upcoming event registrations",
+    "browseEvents": "Browse events",
+    "reminderOn": "Reminder email enabled",
+    "viewEvent": "View event",
+    "cancelRegistration": "Cancel registration"
   },
   "accountSecurity": {
     "checklist": {
