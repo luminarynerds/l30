@@ -7,7 +7,6 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Users, BookOpen, Calendar, Search, Filter, MessageCircle,
-  Loader2
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { listBookClubs, listBookClubGenres, type BookClubListItem } from '../api/book-clubs-api'
@@ -121,8 +120,31 @@ export default function BookClubsPage(): React.ReactElement {
 
       {/* Loading State */}
       {loading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
+        <div
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+          <span className="sr-only">Loading book clubs</span>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              aria-hidden="true"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse"
+            >
+              <div className="h-5 w-3/4 bg-earth-200 dark:bg-earth-700 rounded" />
+              <div className="mt-3 space-y-2">
+                <div className="h-3 w-full bg-earth-200 dark:bg-earth-700 rounded" />
+                <div className="h-3 w-5/6 bg-earth-200 dark:bg-earth-700 rounded" />
+              </div>
+              <div className="flex flex-wrap items-center gap-3 mt-4">
+                <div className="h-3 w-20 bg-earth-200 dark:bg-earth-700 rounded" />
+                <div className="h-3 w-24 bg-earth-200 dark:bg-earth-700 rounded" />
+                <div className="h-3 w-28 bg-earth-200 dark:bg-earth-700 rounded" />
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
