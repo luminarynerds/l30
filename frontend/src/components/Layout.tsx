@@ -125,6 +125,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') }] : []),
           ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
           ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') }] : []),
+          ...(isFeatureEnabled('tech_services_enabled') ? [{ to: '/computers', label: t('navigation.reserveAComputer') || 'Reserve a Computer', icon: Monitor, description: t('navigation.reserveAComputerDesc') || 'Book a session on a public-use computer' }] : []),
           { to: '/suggest-purchase', label: t('navigation.suggestPurchase'), icon: ShoppingCart, description: t('navigation.suggestPurchaseDesc') },
         ],
       },
