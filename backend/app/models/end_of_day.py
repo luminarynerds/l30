@@ -81,7 +81,7 @@ class EODTemplate(Base):
     # Identification
     name = Column(String(100), nullable=False)
     description = Column(Text)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=False, index=True)  # deprecated; use branch_id
 
     # Configuration
@@ -123,7 +123,7 @@ class EODSession(Base):
 
     # Context
     template_id = Column(Integer, ForeignKey("eod_templates.id", ondelete="CASCADE"), nullable=False)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=False, index=True)  # deprecated; use branch_id
     closing_date = Column(Date, nullable=False, index=True)
 
@@ -309,7 +309,7 @@ class EODStatistics(Base):
 
     # Date and location
     closing_date = Column(Date, nullable=False, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=False, index=True)  # deprecated; use branch_id
 
     # Circulation metrics (denormalized from CheckInStatistic for the day)
