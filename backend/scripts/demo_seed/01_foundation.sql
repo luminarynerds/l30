@@ -16,7 +16,7 @@ ALTER SEQUENCE role_permissions_id_seq RESTART WITH 1;
 
 -- Library System
 INSERT INTO library_systems (id, code, name, legal_name, website, email, phone, address_line1, city, state, zip_code, country, timezone, governance_type, fiscal_year_start_month, is_active)
-VALUES (1, 'LSCPL', 'Little Schitt Creek Public Library', 'Little Schitt Creek Public Library District', 'https://l30.org', 'info@littleschitt.com', '740-555-0100', '142 Main Street', 'Little Schitt Creek', 'OH', '43701', 'US', 'America/New_York', 'library_district', 1, true);
+VALUES (1, 'LSCPL', 'Little Schitt Creek Public Library', 'Little Schitt Creek Public Library District', 'https://l30.org', 'info@l30.org', '740-555-0100', '142 Main Street', 'Little Schitt Creek', 'OH', '43701', 'US', 'America/New_York', 'library_district', 1, true);
 
 -- Region
 INSERT INTO regions (id, library_system_id, code, name, description, is_active)
@@ -25,8 +25,8 @@ VALUES (1, 1, 'MAIN', 'Main Service Area', 'Primary service area for Little Schi
 -- Branches
 INSERT INTO branches (id, library_system_id, region_id, code, name, short_name, branch_type, status, phone, email, address_line1, city, state, zip_code, country, latitude, longitude, square_footage, parking_spaces, is_ada_accessible, has_meeting_rooms, has_computer_lab, has_makerspace, has_drive_through, has_book_drop, has_self_checkout, display_order, opened_date)
 VALUES
-(1, 1, 1, 'MAIN', 'Main Library', 'Main', 'main', 'open', '740-555-0100', 'main@littleschitt.com', '142 Main Street', 'Little Schitt Creek', 'OH', '43701', 'US', 39.9612, -82.0015, 8500, 25, true, true, true, true, false, true, true, 1, '1962-06-15'),
-(2, 1, 1, 'BOOK', 'Bookmobile', 'Bookmobile', 'bookmobile', 'open', '740-555-0102', 'bookmobile@littleschitt.com', '142 Main Street', 'Little Schitt Creek', 'OH', '43701', 'US', 39.9612, -82.0015, null, null, true, false, false, false, false, false, false, 2, '2019-03-01');
+(1, 1, 1, 'MAIN', 'Main Library', 'Main', 'main', 'open', '740-555-0100', 'main@l30.org', '142 Main Street', 'Little Schitt Creek', 'OH', '43701', 'US', 39.9612, -82.0015, 8500, 25, true, true, true, true, false, true, true, 1, '1962-06-15'),
+(2, 1, 1, 'BOOK', 'Bookmobile', 'Bookmobile', 'bookmobile', 'open', '740-555-0102', 'bookmobile@l30.org', '142 Main Street', 'Little Schitt Creek', 'OH', '43701', 'US', 39.9612, -82.0015, null, null, true, false, false, false, false, false, false, 2, '2019-03-01');
 
 -- Library Hours (system-wide defaults)
 INSERT INTO library_hours (id, day_of_week, open_time, close_time, is_closed, label) VALUES

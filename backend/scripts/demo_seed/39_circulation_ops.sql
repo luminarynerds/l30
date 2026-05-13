@@ -419,7 +419,7 @@ DELETE FROM bulk_checkouts WHERE id BETWEEN 1 AND 2;
 INSERT INTO bulk_checkouts (id, partner_id, checkout_name, status, requestor_name, requestor_email, requestor_phone, classroom_name, grade_level, checkout_date, due_date, returned_date, total_items, items_returned, items_lost, items_damaged, deposit_required, deposit_amount, deposit_collected, topic_requests, reading_level_min, reading_level_max, delivery_method, pickup_location, notes, processed_by_id) VALUES
 -- Active classroom checkout: 3rd grade teacher
 (1, 1, 'Mrs. Patterson 3rd Grade Spring Reading', 'active',
- 'Linda Patterson', 'lpatterson@littleschittcreek.k12.oh.us', '740-555-0142',
+ 'Linda Patterson', 'lpatterson@l30.org', '740-555-0142',
  'Room 204', '3rd',
  '2026-04-14', '2026-05-12', NULL,
  6, 0, 0, 0,
@@ -431,7 +431,7 @@ INSERT INTO bulk_checkouts (id, partner_id, checkout_name, status, requestor_nam
 
 -- Returned classroom checkout: 5th grade science unit
 (2, 2, 'Mr. Rivera 5th Grade Science Unit', 'returned',
- 'Marco Rivera', 'mrivera@littleschittcreek.k12.oh.us', '740-555-0156',
+ 'Marco Rivera', 'mrivera@l30.org', '740-555-0156',
  'Room 310', '5th',
  '2026-03-10', '2026-04-07', '2026-04-07',
  4, 3, 1, 0,
