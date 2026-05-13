@@ -14,6 +14,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { t } from '@/i18n'
+import { parseDate } from '@/utils/format-utils'
 
 interface HistoricalClosure {
   id: number
@@ -240,8 +241,8 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
                     <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
-                        {new Date(closure.startDate).toLocaleDateString()} -{' '}
-                        {new Date(closure.endDate).toLocaleDateString()}
+                        {parseDate(closure.startDate)?.toLocaleDateString() ?? '-'} -{' '}
+                        {parseDate(closure.endDate)?.toLocaleDateString() ?? '-'}
                       </div>
                       <div>
                         <span className="font-medium">{closure.duration}</span> hrs

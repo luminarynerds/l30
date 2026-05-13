@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { ClosureManagementPanel } from './ClosureManagementPanel'
 import { useTranslation } from '@/i18n'
+import { parseDate } from '@/utils/format-utils'
 
 interface BranchClosure {
   id: number
@@ -191,8 +192,8 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
                       </h4>
                     </div>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      {new Date(closure.start_date).toLocaleDateString()} -{' '}
-                      {new Date(closure.end_date).toLocaleDateString()}
+                      {parseDate(closure.start_date)?.toLocaleDateString() ?? '-'} -{' '}
+                      {parseDate(closure.end_date)?.toLocaleDateString() ?? '-'}
                     </p>
                     {closure.description && (
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
