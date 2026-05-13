@@ -242,7 +242,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('streaming.searchMoviesAudiobooksMusic')}
                 aria-describedby={searchHelpTextId}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-status-info-500"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-info-500 focus-visible:border-status-info-500"
               />
             </div>
             <div>
@@ -253,7 +253,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 id={contentTypeFilterId}
                 value={contentTypeFilter}
                 onChange={(e) => setContentTypeFilter(e.target.value as StreamingContentType | '')}
-                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-status-info-500"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-info-500 focus-visible:border-status-info-500"
               >
                 <option value="">All Types</option>
                 <option value="movie">Movies</option>
@@ -272,7 +272,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 id={serviceFilterId}
                 value={serviceFilter}
                 onChange={(e) => setServiceFilter(e.target.value as StreamingService | '')}
-                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-status-info-500"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-info-500 focus-visible:border-status-info-500"
               >
                 <option value="">All Services</option>
                 <option value="palace">Palace Project</option>
@@ -281,7 +281,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
             <button
               type="submit"
               disabled={loading || !query.trim()}
-              className="px-6 py-2 bg-status-info-600 text-white rounded-lg hover:bg-status-info-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
+              className="px-6 py-2 bg-status-info-600 text-white rounded-lg hover:bg-status-info-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-status-info-600"
             >
               {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
               Search
@@ -323,7 +323,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedItem(item)}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow overflow-hidden text-left hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow overflow-hidden text-left hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-status-info-600"
                   aria-label={`View details for ${item.title}`}
                 >
                   <div className="aspect-[2/3] bg-earth-100 dark:bg-earth-700 relative">

@@ -438,7 +438,7 @@ export default function StaffStrategicPage() {
                     max="100"
                     value={updateForm.progress}
                     onChange={(e) => setUpdateForm({ ...updateForm, progress: parseInt(e.target.value) })}
-                    className="w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-green-600"
+                    className="w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-status-success-600"
                   />
                   <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     <span>0%</span>

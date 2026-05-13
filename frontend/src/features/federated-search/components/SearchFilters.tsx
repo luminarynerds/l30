@@ -183,7 +183,7 @@ export function SearchFilters({
                 max={availableFilters.years.max}
                 value={filters.yearFrom || availableFilters.years.min}
                 onChange={(e) => updateFilter('yearFrom', parseInt(e.target.value))}
-                className="w-full accent-blue-600"
+                className="w-full accent-status-info-600"
                 aria-label={t('aria.federated-search.minimumPublicationYear')}
               />
             </div>
@@ -200,7 +200,7 @@ export function SearchFilters({
                 max={availableFilters.years.max}
                 value={filters.yearTo || availableFilters.years.max}
                 onChange={(e) => updateFilter('yearTo', parseInt(e.target.value))}
-                className="w-full accent-blue-600"
+                className="w-full accent-status-info-600"
                 aria-label={t('aria.federated-search.maximumPublicationYear')}
               />
             </div>
@@ -318,7 +318,7 @@ export function SearchFilters({
                 const value = parseFloat(e.target.value)
                 updateFilter('minRating', value > 0 ? value : undefined)
               }}
-              className="w-full accent-yellow-400"
+              className="w-full accent-status-warning-400"
               aria-label={t('aria.federated-search.minimumRating')}
             />
           </div>
