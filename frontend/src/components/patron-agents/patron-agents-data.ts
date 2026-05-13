@@ -122,6 +122,15 @@ export const LIBRARY_ZONES: LibraryZone[] = [
   },
 ]
 
+import type { LucideIcon } from 'lucide-react'
+
+export function getAgentIcon(agent: LibraryAgent): LucideIcon {
+  for (const zone of LIBRARY_ZONES) {
+    if (zone.matchAgent(agent)) return zone.icon
+  }
+  return LIBRARY_ZONES[2]!.icon // reference-desk fallback (matches assignAgentsToZones fallback)
+}
+
 export function assignAgentsToZones(agents: LibraryAgent[]): Map<string, LibraryAgent[]> {
   const map = new Map<string, LibraryAgent[]>()
   const assigned = new Set<number>()

@@ -4,7 +4,7 @@
  */
 import { useState, useRef, useEffect } from 'react'
 import { Send, Loader, ThumbsUp, ThumbsDown, X } from 'lucide-react'
-import { clsx, safeInitial } from '@/utils/helpers'
+import { clsx } from '@/utils/helpers'
 import { chatWithAgent, submitAgentFeedback } from '../../api/library-agents-api'
 import type { LibraryAgent } from '../../api/library-agents-api'
 import { useTranslation } from '@/i18n'
@@ -12,7 +12,6 @@ import { useAccessibility } from '@/features/accessibility/hooks/useAccessibilit
 import { t } from '@/i18n'
 import type { ChatMessage } from './types'
 import AgentAvatar from './AgentAvatar'
-import { getAvatarStyles } from './patron-agents-data'
 
 function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | null }) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -82,7 +81,6 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
     void sendMessage(input)
   }
 
-  const avatarStyles = getAvatarStyles(agent)
 
   return (
     <div className="flex flex-col h-full">
@@ -107,11 +105,8 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
         {messages.map((msg, idx) => (
           <div key={idx} className={clsx('flex gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
             {msg.role === 'agent' && (
-              <div className={clsx(
-                'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold mt-0.5',
-                avatarStyles.bg, avatarStyles.text
-              )}>
-                {agent.emoji || agent.initials || safeInitial(agent.name)}
+              <div className="mt-0.5">
+                <AgentAvatar agent={agent} size="sm" />
               </div>
             )}
             <div className={clsx('max-w-[80%] flex flex-col gap-1', msg.role === 'user' ? 'items-end' : 'items-start')}>
@@ -175,12 +170,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
 
         {isLoading && (
           <div className="flex gap-3 justify-start">
-            <div className={clsx(
-              'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold',
-              avatarStyles.bg, avatarStyles.text
-            )}>
-              {agent.emoji || agent.initials || safeInitial(agent.name)}
-            </div>
+            <AgentAvatar agent={agent} size="sm" />
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
               <Loader className="w-4 h-4 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
               <span className="text-sm text-earth-600 dark:text-earth-400">

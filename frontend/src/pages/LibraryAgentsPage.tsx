@@ -69,13 +69,27 @@ export default function LibraryAgentsPage(): React.ReactElement {
     <>
       <div className="space-y-10">
 
-        <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-earth-700 via-lsc-brown to-earth-800 dark:from-earth-900 dark:via-earth-800 dark:to-earth-950 px-6 py-12 md:px-12 md:py-16">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-earth-700 via-lsc-brown to-earth-800 dark:from-earth-900 dark:via-earth-800 dark:to-earth-950 px-6 py-12 md:px-12 md:py-16 shadow-[0_18px_60px_-30px_rgba(0,0,0,0.45)]">
+          {/* Soft warm glows in opposite corners to break up the rectangle */}
           <div
-            className="absolute inset-0 opacity-[0.04]"
+            className="pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-lsc-rose/25 blur-3xl"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-status-warning-400/15 blur-3xl"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-0 opacity-[0.05]"
             style={{
               backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
               backgroundSize: '24px 24px',
             }}
+            aria-hidden="true"
+          />
+          {/* Soft warm cream wash at the bottom: hints at lamp light on a wood floor */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-lsc-cream/[0.06] to-transparent"
             aria-hidden="true"
           />
 
