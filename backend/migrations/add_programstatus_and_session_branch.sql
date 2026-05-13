@@ -11,11 +11,16 @@ DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'programstatus') THEN
         CREATE TYPE programstatus AS ENUM (
+            -- All values up-front: keeping every enum member in the
+            -- initial CREATE means the subsequent ALTER COLUMN below
+            -- never depends on the transactional ADD VALUE order.
             'planned',
             'scheduled',
             'active',
+            'in_progress',
             'completed',
             'cancelled',
+            'postponed',
             'rescheduled'
         );
     END IF;
@@ -32,9 +37,3 @@ CREATE INDEX IF NOT EXISTS ix_program_sessions_branch_id
     ON program_sessions(branch_id);
 
 COMMIT;
-
--- Phase 1.1 -- align programstatus with legacy Python ProgramStatus values
--- so existing seeds/services (which reference IN_PROGRESS, POSTPONED) keep
--- working. ADD VALUE is non-transactional in PG; run outside transaction.
-ALTER TYPE programstatus ADD VALUE IF NOT EXISTS 'in_progress';
-ALTER TYPE programstatus ADD VALUE IF NOT EXISTS 'postponed';

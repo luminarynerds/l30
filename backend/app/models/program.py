@@ -131,10 +131,15 @@ class Program(Base, TimestampMixin):
 
     # ==================== STATUS ====================
     status = Column(
-        String(50),
+        SQLEnum(
+            ProgramStatus,
+            name="programstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=ProgramStatus.PLANNED,
         nullable=False,
-        index=True
+        index=True,
     )
 
     # ==================== FACILITATOR ====================

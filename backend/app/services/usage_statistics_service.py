@@ -501,11 +501,18 @@ class UsageStatisticsService:
         start_dt = datetime.combine(period_start, datetime.min.time()).replace(tzinfo=timezone.utc)
         end_dt = datetime.combine(period_end, datetime.max.time()).replace(tzinfo=timezone.utc)
 
-        # Programs held in period: status held/active/completed.
+        # Programs held in period. "held" = the program took place.
+        # 'completed'  = done and recorded (canonical).
+        # 'active'/'in_progress' = currently in progress at the moment of
+        #   query; we only count these if program_date is in the past or
+        #   today so that stuck rows (active but date passed long ago)
+        #   don't get folded in, and rows that are future-scheduled-but-
+        #   incorrectly-marked-active don't sneak in.
         # The legacy Event/EventRegistration path counted signups, not
-        # attendance — kept here only as a fallback for libraries that
-        # haven't migrated to the programs table.
-        held_statuses = ("active", "completed")
+        # attendance — kept as a fallback for deployments that haven't
+        # migrated to the programs table.
+        from app.models.program import ProgramStatus
+
         start_date = period_start
         end_date = period_end
 
@@ -516,7 +523,16 @@ class UsageStatisticsService:
             ).where(
                 Program.program_date >= start_date,
                 Program.program_date <= end_date,
-                Program.status.in_(held_statuses),
+                or_(
+                    Program.status == ProgramStatus.COMPLETED,
+                    and_(
+                        Program.status.in_([
+                            ProgramStatus.ACTIVE,
+                            ProgramStatus.IN_PROGRESS,
+                        ]),
+                        Program.program_date <= end_date,
+                    ),
+                ),
             )
         )
         held_count, held_attendance = programs_result.one()
