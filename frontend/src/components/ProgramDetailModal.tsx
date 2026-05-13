@@ -8,6 +8,7 @@ import { BookOpen, Clock, TrendingUp, Users, X } from 'lucide-react'
 import { ReadingProgram, ReadingRegistration } from '@/api/api'
 import { getProgramTypeConfig } from '@/config/program-types'
 import { t } from '@/i18n'
+import { parseDate } from '@/utils/format-utils'
 
 interface ProgramDetailModalProps {
   program: ReadingProgram
@@ -130,8 +131,8 @@ export default function ProgramDetailModal({
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
               <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Duration</div>
               <div className="font-medium text-lsc-dark dark:text-lsc-cream">
-                {new Date(program.start_date).toLocaleDateString()} –{' '}
-                {new Date(program.end_date).toLocaleDateString()}
+                {parseDate(program.start_date)?.toLocaleDateString() ?? '-'} –{' '}
+                {parseDate(program.end_date)?.toLocaleDateString() ?? '-'}
               </div>
             </div>
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
