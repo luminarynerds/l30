@@ -1,0 +1,317 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import {
+  User, BookMarked, BookOpen, Monitor, Printer, FileText, Bell, Feather,
+  Briefcase, ArrowRightLeft, ShoppingCart, Settings, Sun, Moon, Sparkles,
+  LogOut, LogIn, CreditCard, ChevronDown, ChevronRight,
+} from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import { useEssentialsMode } from '../contexts/EssentialsModeContext'
+import { useTranslation } from '../i18n/I18nContext'
+import { useThemeToggle } from '../hooks/useThemeToggle'
+import { clsx } from '../utils/helpers'
+
+interface AccountDropdownProps {
+  onOpenLogin: () => void
+  onOpenRegister: () => void
+}
+
+interface AccountItem {
+  to: string
+  labelKey: string
+  icon: React.ElementType
+  show: boolean
+}
+
+const linkItemClasses =
+  'flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream ' +
+  'data-[highlighted]:bg-lsc-rose/10 dark:data-[highlighted]:bg-lsc-rose/20 ' +
+  'outline-none transition-colors cursor-pointer'
+
+const toggleItemClasses =
+  'w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream ' +
+  'data-[highlighted]:bg-lsc-rose/10 dark:data-[highlighted]:bg-lsc-rose/20 ' +
+  'data-[disabled]:opacity-50 outline-none transition-colors cursor-pointer'
+
+function LinkItem({ item, label }: { item: AccountItem; label: string }): React.ReactElement {
+  const Icon = item.icon
+  return (
+    <DropdownMenu.Item asChild>
+      <Link to={item.to} className={linkItemClasses}>
+        <span className="flex items-center gap-3">
+          <Icon aria-hidden="true" className="w-4 h-4" />
+          {label}
+        </span>
+        <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+      </Link>
+    </DropdownMenu.Item>
+  )
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }): React.ReactElement {
+  return (
+    <DropdownMenu.Label className="px-4 py-2">
+      <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+        {children}
+      </span>
+    </DropdownMenu.Label>
+  )
+}
+
+export default function AccountDropdown({
+  onOpenLogin,
+  onOpenRegister,
+}: AccountDropdownProps): React.ReactElement {
+  const { isAuthenticated, user, logout } = useAuth()
+  const { t } = useTranslation()
+  const { isDark, toggleTheme } = useThemeToggle()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const { isEssentialsMode, toggleMode, isLoading } = useEssentialsMode()
+  const location = useLocation()
+  const [open, setOpen] = useState(false)
+
+  const isStaffUser = Boolean(
+    user &&
+      (['staff', 'admin', 'super_admin', 'director', 'legal', 'bookmobile', 'homebond'].includes(
+        user.role,
+      ) ||
+        user.is_board_member),
+  )
+  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
+  const hasActiveChild =
+    location.pathname.startsWith('/account') || location.pathname.startsWith('/staff')
+
+  const patronItems: AccountItem[] = [
+    { to: '/account', labelKey: 'navigation.myAccount', icon: User, show: true },
+    { to: '/account?tab=ebooks', labelKey: 'navigation.myBooks', icon: BookMarked, show: true },
+    { to: '/my-shelf', labelKey: 'navigation.myShelf', icon: BookOpen, show: true },
+    { to: '/ebooks/my', labelKey: 'navigation.myEbookCheckouts', icon: Monitor, show: true },
+    { to: '/my-prints', labelKey: 'navigation.myPrintJobs', icon: Printer, show: isFeatureEnabled('printing_enabled') },
+    { to: '/my-reports', labelKey: 'navigation.myReports', icon: FileText, show: true },
+    { to: '/account/notifications', labelKey: 'account.notifications', icon: Bell, show: true },
+    {
+      to: '/indie/dashboard',
+      labelKey: 'navigation.authorDashboard',
+      icon: Feather,
+      show: Boolean(user?.indie_author && isFeatureEnabled('indie_platform_enabled')),
+    },
+  ]
+
+  const staffItems: AccountItem[] = isStaffUser
+    ? [
+        { to: '/staff', labelKey: 'navigation.staff', icon: Briefcase, show: true },
+        { to: '/staff/circulation', labelKey: 'navigation.circulation', icon: ArrowRightLeft, show: true },
+        {
+          to: '/staff/acquisition',
+          labelKey: 'navigation.acquisitions',
+          icon: ShoppingCart,
+          show: isFeatureEnabled('acquisition_enabled'),
+        },
+      ]
+    : []
+
+  const adminItems: AccountItem[] = isAdmin
+    ? [
+        { to: '/staff/admin/features', labelKey: 'navigation.featureFlags', icon: Settings, show: true },
+        { to: '/staff/admin/site-settings', labelKey: 'navigation.siteSettings', icon: Monitor, show: true },
+        { to: '/staff/admin', labelKey: 'navigation.allAdminTools', icon: Briefcase, show: true },
+      ]
+    : []
+
+  const triggerLabel = isAuthenticated
+    ? user?.first_name || t('navigation.account')
+    : t('navigation.account')
+
+  return (
+    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          className={clsx(
+            'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-all',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
+            hasActiveChild
+              ? 'bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-b-2 border-lsc-rose'
+              : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]',
+          )}
+        >
+          <User aria-hidden="true" className="w-5 h-5" />
+          {triggerLabel}
+          <ChevronDown
+            aria-hidden="true"
+            className={clsx(
+              'w-3.5 h-3.5 motion-safe:transition-transform motion-safe:duration-200',
+              open && 'rotate-180',
+            )}
+          />
+        </button>
+      </DropdownMenu.Trigger>
+
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          align="end"
+          sideOffset={8}
+          collisionPadding={16}
+          className={clsx(
+            'bg-lsc-white dark:bg-earth-800 ring-1 ring-black/5 dark:ring-white/10 rounded-xl',
+            'shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)]',
+            'border border-lsc-border dark:border-earth-400/50',
+            'overflow-y-auto max-h-[calc(100vh-120px)]',
+            'min-w-[240px] max-w-[calc(100vw-2rem)] sm:max-w-[360px] py-2 z-[60]',
+            'motion-safe:animate-menu-enter',
+          )}
+        >
+          {isAuthenticated ? (
+            <>
+              <DropdownMenu.Label className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  {user?.first_name} {user?.last_name}
+                </p>
+                <p
+                  className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate"
+                  title={user?.email}
+                >
+                  {user?.email}
+                </p>
+              </DropdownMenu.Label>
+
+              <DropdownMenu.Group className="py-1">
+                {patronItems
+                  .filter((i) => i.show)
+                  .map((item) => (
+                    <LinkItem key={item.to} item={item} label={t(item.labelKey)} />
+                  ))}
+                {staffItems
+                  .filter((i) => i.show)
+                  .map((item) => (
+                    <LinkItem key={item.to} item={item} label={t(item.labelKey)} />
+                  ))}
+              </DropdownMenu.Group>
+
+              {adminItems.length > 0 && (
+                <>
+                  <DropdownMenu.Separator className="h-px bg-lsc-border dark:bg-earth-700 my-1" />
+                  <DropdownMenu.Group className="py-1">
+                    <SectionLabel>{t('navigation.administration')}</SectionLabel>
+                    {adminItems
+                      .filter((i) => i.show)
+                      .map((item) => (
+                        <LinkItem key={item.to} item={item} label={t(item.labelKey)} />
+                      ))}
+                  </DropdownMenu.Group>
+                </>
+              )}
+
+              <DropdownMenu.Separator className="h-px bg-lsc-border dark:bg-earth-700 my-1" />
+              <DropdownMenu.Group className="py-1">
+                <SectionLabel>{t('navigation.settings')}</SectionLabel>
+                <DropdownMenu.CheckboxItem
+                  checked={isDark}
+                  onCheckedChange={() => toggleTheme()}
+                  onSelect={(e) => e.preventDefault()}
+                  className={toggleItemClasses}
+                >
+                  {isDark ? (
+                    <Sun aria-hidden="true" className="w-4 h-4" />
+                  ) : (
+                    <Moon aria-hidden="true" className="w-4 h-4" />
+                  )}
+                  {t('header.darkMode')}
+                </DropdownMenu.CheckboxItem>
+                <DropdownMenu.CheckboxItem
+                  checked={isEssentialsMode}
+                  onCheckedChange={() => toggleMode()}
+                  onSelect={(e) => e.preventDefault()}
+                  disabled={isLoading}
+                  className={toggleItemClasses}
+                >
+                  <Sparkles aria-hidden="true" className="w-4 h-4" />
+                  {isEssentialsMode
+                    ? t('header.switchToFullMode') || 'Full mode'
+                    : t('header.switchToEssentialsMode') || 'Calm mode'}
+                </DropdownMenu.CheckboxItem>
+              </DropdownMenu.Group>
+
+              <DropdownMenu.Separator className="h-px bg-lsc-border dark:bg-earth-700 my-1" />
+              <DropdownMenu.Group className="py-1">
+                <DropdownMenu.Item
+                  onSelect={() => logout()}
+                  className={clsx(
+                    'w-full flex items-center gap-3 px-4 py-2.5 text-sm',
+                    'text-status-danger-600 dark:text-status-danger-400',
+                    'data-[highlighted]:bg-status-danger-50 dark:data-[highlighted]:bg-status-danger-900/20',
+                    'outline-none transition-colors cursor-pointer',
+                  )}
+                >
+                  <LogOut aria-hidden="true" className="w-4 h-4" />
+                  {t('navigation.logout')}
+                </DropdownMenu.Item>
+              </DropdownMenu.Group>
+            </>
+          ) : (
+            <>
+              <DropdownMenu.Label className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  {t('auth.signInToAccount')}
+                </p>
+              </DropdownMenu.Label>
+
+              <div className="p-3 space-y-2">
+                <DropdownMenu.Item
+                  onSelect={() => onOpenLogin()}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 data-[highlighted]:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors outline-none cursor-pointer"
+                >
+                  <LogIn aria-hidden="true" className="w-4 h-4" />
+                  {t('navigation.login')}
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => onOpenRegister()}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-cream/80 dark:hover:bg-earth-700 data-[highlighted]:bg-lsc-cream/80 dark:data-[highlighted]:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium transition-colors border border-lsc-border dark:border-earth-700 outline-none cursor-pointer"
+                >
+                  <CreditCard aria-hidden="true" className="w-4 h-4" />
+                  {t('navigation.register')}
+                </DropdownMenu.Item>
+              </div>
+
+              <DropdownMenu.Separator className="h-px bg-lsc-border dark:bg-earth-700 my-1" />
+              <DropdownMenu.Group className="py-1">
+                <SectionLabel>{t('navigation.settings')}</SectionLabel>
+                <DropdownMenu.CheckboxItem
+                  checked={isDark}
+                  onCheckedChange={() => toggleTheme()}
+                  onSelect={(e) => e.preventDefault()}
+                  className={toggleItemClasses}
+                >
+                  {isDark ? (
+                    <Sun aria-hidden="true" className="w-4 h-4" />
+                  ) : (
+                    <Moon aria-hidden="true" className="w-4 h-4" />
+                  )}
+                  {t('header.darkMode')}
+                </DropdownMenu.CheckboxItem>
+                <DropdownMenu.CheckboxItem
+                  checked={isEssentialsMode}
+                  onCheckedChange={() => toggleMode()}
+                  onSelect={(e) => e.preventDefault()}
+                  disabled={isLoading}
+                  className={toggleItemClasses}
+                >
+                  <Sparkles aria-hidden="true" className="w-4 h-4" />
+                  {isEssentialsMode
+                    ? t('header.switchToFullMode') || 'Full mode'
+                    : t('header.switchToEssentialsMode') || 'Calm mode'}
+                </DropdownMenu.CheckboxItem>
+              </DropdownMenu.Group>
+            </>
+          )}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}
