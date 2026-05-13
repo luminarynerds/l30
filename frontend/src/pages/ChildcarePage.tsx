@@ -26,9 +26,12 @@ import {
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { parseDate } from '@/utils/format-utils'
 
 function formatDate(d: string): string {
-  return new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  const parsed = parseDate(d)
+  if (!parsed) return '-'
+  return parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
 function SessionStatusBadge({ status }: { status: ChildcareSessionStatus }) {
