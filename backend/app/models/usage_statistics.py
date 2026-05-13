@@ -99,7 +99,7 @@ class CirculationStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)  # daily, weekly, monthly, yearly
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # NULL = all branches
 
     # Item type breakdowns (JSONB for flexibility)
@@ -152,7 +152,7 @@ class CollectionStatistics(Base):
 
     # Snapshot date
     snapshot_date = Column(Date, nullable=False)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Holdings by format/category (JSONB for flexibility)
@@ -215,7 +215,7 @@ class PatronStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Patron counts
@@ -269,7 +269,7 @@ class ProgramStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Event counts by category (JSONB)
@@ -443,7 +443,7 @@ class ReferenceStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Total
@@ -487,7 +487,7 @@ class VisitCount(Base):
 
     # Date and location
     count_date = Column(Date, nullable=False)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Door count
@@ -537,7 +537,7 @@ class VisitStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Totals
@@ -698,7 +698,7 @@ class StatisticalReport(Base):
     fiscal_year = Column(Integer)
 
     # Scope
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100))  # deprecated; use branch_id
     includes_all_branches = Column(Boolean, nullable=False, default=True)
 
