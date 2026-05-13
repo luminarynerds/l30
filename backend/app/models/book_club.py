@@ -61,6 +61,7 @@ class BookClub(Base):
     max_members = Column(Integer, nullable=True)  # None = unlimited
     is_public = Column(Boolean, default=True, nullable=False)
     meeting_frequency = Column(String(100), nullable=True)  # e.g., "monthly", "weekly"
+    genre = Column(String(64), nullable=True, index=True)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
