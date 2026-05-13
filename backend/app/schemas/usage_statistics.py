@@ -652,6 +652,7 @@ class StatisticalReportBase(BaseModel):
     period_start: Optional[date] = None
     period_end: Optional[date] = None
     fiscal_year: Optional[int] = Field(None, ge=2000, le=2100)
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     includes_all_branches: bool = True
     report_parameters: Optional[Dict[str, Any]] = None
@@ -688,6 +689,7 @@ class StatisticalReportResponse(StatisticalReportBase):
 
 class UsageStatisticsSettingsBase(BaseModel):
     """Base schema for usage statistics settings."""
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     auto_generate_daily: bool = True
     auto_generate_weekly: bool = True
@@ -864,6 +866,7 @@ class StatisticsExportRequest(BaseModel):
     )
     period_start: date
     period_end: date
+    branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     format: ExportFormat = ExportFormat.XLSX
     include_trends: bool = True
