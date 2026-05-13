@@ -57,8 +57,6 @@ async def get_lab_map(db: AsyncSession = Depends(get_db)) -> LabMapResponse:
     result = await db.execute(
         select(Computer)
         .where(Computer.is_active.is_(True))
-        .where(Computer.map_x.is_not(None))
-        .where(Computer.map_y.is_not(None))
         .order_by(Computer.computer_number.asc())
     )
     computers = result.scalars().all()
