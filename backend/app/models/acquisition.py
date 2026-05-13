@@ -32,6 +32,8 @@ class PurchaseOrderStatus(str, enum.Enum):
     APPROVED = "approved"
     REJECTED = "rejected"
     SUBMITTED = "submitted"
+    ORDERED = "ordered"
+    SHIPPED = "shipped"
     PARTIALLY_RECEIVED = "partially_received"
     RECEIVED = "received"
     CANCELLED = "cancelled"
