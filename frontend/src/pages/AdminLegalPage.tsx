@@ -23,6 +23,7 @@ import {
   Phone,
   Globe,
   Eye,
+  DollarSign,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useRequireRole } from '@/hooks/useRequireRole'
@@ -48,6 +49,7 @@ import { parseDate } from '@/utils/format-utils'
 import { ClinicFormModal } from '../components/legal/ClinicFormModal'
 import { GuideFormModal } from '../components/legal/GuideFormModal'
 import { LegalCalculatorsTab } from '../components/legal/LegalCalculatorsTab'
+import { LegalEligibilityTab } from '../components/legal/LegalEligibilityTab'
 import { LegalReviewsTab } from '../components/legal/LegalReviewsTab'
 import { LegalReportingTab } from '../components/legal/LegalReportingTab'
 
@@ -55,6 +57,7 @@ type AdminTab =
   | 'overview'
   | 'clinics'
   | 'providers'
+  | 'eligibility'
   | 'forms'
   | 'guides'
   | 'courts'
@@ -66,6 +69,7 @@ const TABS: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
   { id: 'overview', label: 'Overview', icon: <BarChart3 className="w-4 h-4" /> },
   { id: 'clinics', label: 'Clinics', icon: <Calendar className="w-4 h-4" /> },
   { id: 'providers', label: 'Providers', icon: <Users className="w-4 h-4" /> },
+  { id: 'eligibility', label: 'Eligibility', icon: <DollarSign className="w-4 h-4" /> },
   { id: 'forms', label: 'Forms', icon: <FileText className="w-4 h-4" /> },
   { id: 'guides', label: 'Guides', icon: <BookOpen className="w-4 h-4" /> },
   { id: 'courts', label: 'Courts', icon: <MapPin className="w-4 h-4" /> },
@@ -104,7 +108,10 @@ export default function AdminLegalPage(): React.ReactElement {
   const { data: providersData, isLoading: providersLoading } = useQuery({
     queryKey: ['legal-providers-admin'],
     queryFn: () => getLegalProviders({ limit: 50 }),
-    enabled: activeTab === 'providers' || activeTab === 'overview',
+    enabled:
+      activeTab === 'providers' ||
+      activeTab === 'overview' ||
+      activeTab === 'eligibility',
   })
 
   const { data: formsData, isLoading: formsLoading } = useQuery({
@@ -617,6 +624,7 @@ export default function AdminLegalPage(): React.ReactElement {
     overview: renderOverview(),
     clinics: renderClinics(),
     providers: renderProviders(),
+    eligibility: <LegalEligibilityTab providers={providers} />,
     forms: renderForms(),
     guides: renderGuides(),
     courts: renderCourts(),

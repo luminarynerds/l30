@@ -10,13 +10,16 @@ including listing, searching, viewing, and CRUD operations.
 from typing import Optional
 from datetime import date as date_type
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import and_, select
+from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....models.legal.eligibility import LegalEligibilityThreshold
-from ....models.user import User
+from ....models.legal.providers import LegalServiceProvider
+from ....models.user import User, UserRole
 from ....schemas.legal import (
     LegalServiceProviderCreate, LegalServiceProviderUpdate,
     LegalServiceProviderResponse, LegalServiceProviderSummaryResponse,
@@ -25,6 +28,18 @@ from ....schemas.legal import (
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
 from .helpers import paginated_response, require_resource
+
+
+STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR)
+
+
+def _require_staff(user: User) -> None:
+    """Raise 403 unless the user holds a staff-level role."""
+    if user.role not in STAFF_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff access required",
+        )
 
 router = APIRouter(prefix="/legal", tags=["legal-resources"])
 
@@ -237,3 +252,217 @@ async def check_eligibility(
         })
 
     return {"results": results, "household_size": household_size, "income": income}
+
+
+# ============================================================================
+# Eligibility Threshold Admin (CRUD)
+# ============================================================================
+
+# 2026 Federal Poverty Guidelines (annual, 48 contiguous states + DC).
+# Source: HHS Poverty Guidelines for 2026. Add $7,470 for each person
+# beyond size 8; we cap at size 8+ which uses size 8 amount per project policy.
+FPG_2026_BASE = {1: 15670, 2: 21130, 3: 26590, 4: 32050, 5: 37510, 6: 42970, 7: 48430, 8: 53890}
+
+
+def _threshold_to_response(t: LegalEligibilityThreshold) -> dict:
+    """Convert eligibility threshold to API response dict."""
+    return {
+        "id": t.id,
+        "provider_id": t.provider_id,
+        "provider_name": t.provider.name if t.provider else None,
+        "household_size": t.household_size,
+        "income_limit": t.income_limit,
+        "percentage_of_fpl": t.percentage_of_fpl,
+        "effective_date": t.effective_date,
+        "expires_date": t.expires_date,
+        "created_by_id": t.created_by_id,
+        "updated_at": t.updated_at,
+    }
+
+
+class EligibilityThresholdCreate(BaseModel):
+    provider_id: int
+    household_size: int = Field(..., ge=1, le=8)
+    income_limit: int = Field(..., ge=0)
+    percentage_of_fpl: int = Field(..., ge=0, le=1000)
+    effective_date: date_type
+    expires_date: Optional[date_type] = None
+
+
+class EligibilityThresholdUpdate(BaseModel):
+    household_size: Optional[int] = Field(None, ge=1, le=8)
+    income_limit: Optional[int] = Field(None, ge=0)
+    percentage_of_fpl: Optional[int] = Field(None, ge=0, le=1000)
+    effective_date: Optional[date_type] = None
+    expires_date: Optional[date_type] = None
+
+
+class EligibilityFPGImport(BaseModel):
+    provider_id: int
+    percentage_of_fpl: int = Field(125, ge=0, le=1000)
+    effective_date: date_type
+    expire_existing: bool = True
+
+
+@router.get("/eligibility/thresholds")
+async def list_eligibility_thresholds(
+    provider_id: Optional[int] = Query(None, description="Filter by provider"),
+    include_expired: bool = Query(False, description="Include thresholds past expires_date"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List eligibility thresholds. Staff only."""
+    _require_staff(current_user)
+    today = date_type.today()
+    stmt = select(LegalEligibilityThreshold).options(
+        selectinload(LegalEligibilityThreshold.provider)
+    )
+    if provider_id is not None:
+        stmt = stmt.where(LegalEligibilityThreshold.provider_id == provider_id)
+    if not include_expired:
+        stmt = stmt.where(
+            (LegalEligibilityThreshold.expires_date.is_(None))
+            | (LegalEligibilityThreshold.expires_date >= today)
+        )
+    stmt = stmt.order_by(
+        LegalEligibilityThreshold.provider_id,
+        LegalEligibilityThreshold.percentage_of_fpl,
+        LegalEligibilityThreshold.household_size,
+    )
+    result = await db.execute(stmt)
+    rows = result.scalars().all()
+    return {"thresholds": [_threshold_to_response(t) for t in rows], "total": len(rows)}
+
+
+@router.post(
+    "/eligibility/thresholds",
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_eligibility_threshold(
+    data: EligibilityThresholdCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Create an eligibility threshold for a provider. Staff only."""
+    _require_staff(current_user)
+
+    provider = await db.get(LegalServiceProvider, data.provider_id)
+    if not provider:
+        raise HTTPException(status_code=404, detail="Provider not found")
+
+    threshold = LegalEligibilityThreshold(
+        provider_id=data.provider_id,
+        household_size=data.household_size,
+        income_limit=data.income_limit,
+        percentage_of_fpl=data.percentage_of_fpl,
+        effective_date=data.effective_date,
+        expires_date=data.expires_date,
+        created_by_id=current_user.id,
+    )
+    db.add(threshold)
+    await db.commit()
+    await db.refresh(threshold, ["provider"])
+    return _threshold_to_response(threshold)
+
+
+@router.patch("/eligibility/thresholds/{threshold_id}")
+async def update_eligibility_threshold(
+    threshold_id: int,
+    data: EligibilityThresholdUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update an eligibility threshold. Staff only."""
+    _require_staff(current_user)
+
+    threshold = await db.get(LegalEligibilityThreshold, threshold_id)
+    if not threshold:
+        raise HTTPException(status_code=404, detail="Threshold not found")
+
+    updates = data.model_dump(exclude_unset=True)
+    for field, value in updates.items():
+        setattr(threshold, field, value)
+    await db.commit()
+    await db.refresh(threshold, ["provider"])
+    return _threshold_to_response(threshold)
+
+
+@router.delete(
+    "/eligibility/thresholds/{threshold_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_eligibility_threshold(
+    threshold_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete an eligibility threshold. Staff only."""
+    _require_staff(current_user)
+
+    threshold = await db.get(LegalEligibilityThreshold, threshold_id)
+    if not threshold:
+        raise HTTPException(status_code=404, detail="Threshold not found")
+    await db.delete(threshold)
+    await db.commit()
+
+
+@router.post("/eligibility/thresholds/import-fpg-2026")
+async def import_fpg_2026(
+    payload: EligibilityFPGImport,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Bulk-insert the 2026 Federal Poverty Guidelines for a provider at the given
+    percentage of FPL (defaults to 125%, the LSC threshold).
+
+    Inserts one row per household size 1..8. If ``expire_existing`` is true,
+    any current rows for the same provider/percentage that are still active
+    are marked as expiring the day before ``effective_date``.
+    """
+    _require_staff(current_user)
+
+    provider = await db.get(LegalServiceProvider, payload.provider_id)
+    if not provider:
+        raise HTTPException(status_code=404, detail="Provider not found")
+
+    if payload.expire_existing:
+        from datetime import timedelta
+        expire_on = payload.effective_date - timedelta(days=1)
+        existing_stmt = select(LegalEligibilityThreshold).where(
+            and_(
+                LegalEligibilityThreshold.provider_id == payload.provider_id,
+                LegalEligibilityThreshold.percentage_of_fpl == payload.percentage_of_fpl,
+                (LegalEligibilityThreshold.expires_date.is_(None))
+                | (LegalEligibilityThreshold.expires_date >= payload.effective_date),
+            )
+        )
+        result = await db.execute(existing_stmt)
+        for row in result.scalars().all():
+            if row.expires_date is None or row.expires_date >= payload.effective_date:
+                row.expires_date = expire_on
+
+    multiplier = payload.percentage_of_fpl / 100.0
+    created = []
+    for size, base in FPG_2026_BASE.items():
+        income_limit = int(round(base * multiplier))
+        t = LegalEligibilityThreshold(
+            provider_id=payload.provider_id,
+            household_size=size,
+            income_limit=income_limit,
+            percentage_of_fpl=payload.percentage_of_fpl,
+            effective_date=payload.effective_date,
+            expires_date=None,
+            created_by_id=current_user.id,
+        )
+        db.add(t)
+        created.append(t)
+
+    await db.commit()
+    for t in created:
+        await db.refresh(t, ["provider"])
+
+    return {
+        "created": [_threshold_to_response(t) for t in created],
+        "count": len(created),
+    }
