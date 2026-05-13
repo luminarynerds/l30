@@ -202,14 +202,16 @@ async def get_patron_summary(
     period_start: date = Query(...),
     period_end: date = Query(...),
     period_type: PeriodType = Query(PeriodType.MONTHLY),
-    branch_location: Optional[str] = Query(None),
+    branch_location: Optional[str] = Query(None, description="Legacy branch label; prefer branch_id"),
+    branch_id: Optional[int] = Query(None, description="Branch FK (Phase 3 tranche 1)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get patron statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_patron_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, period_type.value, branch_location,
+        branch_id=branch_id,
     )
 
 
@@ -227,6 +229,7 @@ async def create_patron_statistics(
         str(data.period_type),
         data.branch_location,
         current_user.id,
+        branch_id=data.branch_id,
     )
 
 
