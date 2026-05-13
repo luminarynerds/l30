@@ -489,7 +489,8 @@ class DatabaseAccessLog(Base):
     # Where
     is_onsite = Column(Boolean, default=False)
     ip_hash = Column(String(64))  # Hashed IP for privacy
-    branch_location = Column(String(100))
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100))  # deprecated; use branch_id
 
     # How
     access_method = Column(String(50))  # "web", "mobile_app", "discovery", "a-z_list"
