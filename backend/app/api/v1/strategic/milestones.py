@@ -60,7 +60,7 @@ async def create_milestone(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a milestone (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
     return await svc.create_milestone(
         milestone_data.model_dump(), plan_id, current_user.id, db
     )
@@ -74,7 +74,7 @@ async def update_milestone(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a milestone (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
     return await svc.update_milestone(
         milestone_id, milestone_data.model_dump(exclude_unset=True), db
     )

@@ -32,7 +32,7 @@ async def create_goal(
     db: AsyncSession = Depends(get_db),
 ):
     """Add a goal to a strategic plan (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
     return await svc.create_goal(goal_data.model_dump(), plan_id, db)
 
 
@@ -96,7 +96,7 @@ async def update_goal(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a strategic goal (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
     return await svc.update_goal(goal_id, goal_data.model_dump(exclude_unset=True), db)
 
 
@@ -108,7 +108,7 @@ async def update_goal_progress_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Record a progress update for a goal (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
     return await svc.record_goal_progress(
         goal_id,
         progress_data.progress,
@@ -163,5 +163,5 @@ async def get_staff_goals(
     db: AsyncSession = Depends(get_db),
 ):
     """Get goals relevant to the current staff member's department."""
-    require_staff(current_user)
+    await require_staff(current_user)
     return await svc.get_staff_goals(db)
