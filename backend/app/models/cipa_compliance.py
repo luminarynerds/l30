@@ -91,7 +91,8 @@ class InternetPolicyAcceptance(Base):
 
     # Location/device
     workstation_id = Column(String(100), nullable=True, index=True)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # For WiFi acceptance - device identifier
     device_mac_hash = Column(String(64), nullable=True)  # Hashed for privacy
@@ -154,7 +155,8 @@ class FilterBypassRequest(Base):
 
     # Location
     workstation_id = Column(String(100), nullable=False)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Time window
     bypass_start = Column(DateTime(timezone=True), nullable=False)
@@ -237,7 +239,8 @@ class ComputerSession(Base):
 
     # Location/device
     workstation_id = Column(String(100), nullable=True, index=True)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Policy acceptance reference
     policy_acceptance_id = Column(
@@ -342,6 +345,7 @@ class CIPAComplianceReport(Base):
     # Report period
     report_period_start = Column(DateTime(timezone=True), nullable=False)
     report_period_end = Column(DateTime(timezone=True), nullable=False)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # NULL = all branches
 
     # Statistics

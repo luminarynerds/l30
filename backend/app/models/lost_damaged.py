@@ -452,6 +452,7 @@ class LostDamagedSettings(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Scope (can be system-wide or per-branch)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True, index=True)  # NULL = system-wide
 
     # Lost item settings
