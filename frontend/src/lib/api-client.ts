@@ -116,6 +116,7 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
 
       if (retryRes.ok) {
         if (skipJsonParse) return undefined as T
+        if (retryRes.status === 204) return null as T
         return retryRes.json()
       }
       // Retry also failed — fall through to throw the retry's error
@@ -128,6 +129,8 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
   }
 
   if (skipJsonParse) return undefined as T
+
+  if (res.status === 204) return null as T
 
   return res.json()
 }
