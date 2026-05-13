@@ -290,13 +290,15 @@ async def get_computer_usage_summary(
     period_end: date = Query(...),
     period_type: PeriodType = Query(PeriodType.MONTHLY),
     branch_location: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None, description="Branch FK (Phase 3)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get computer usage statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_computer_usage_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, period_type.value, branch_location,
+        branch_id=branch_id,
     )
 
 
@@ -341,13 +343,15 @@ async def get_reference_summary(
     period_end: date = Query(...),
     period_type: PeriodType = Query(PeriodType.MONTHLY),
     branch_location: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None, description="Branch FK (Phase 3)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get reference statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_reference_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, period_type.value, branch_location,
+        branch_id=branch_id,
     )
 
 
@@ -418,13 +422,15 @@ async def get_visit_summary(
     period_end: date = Query(...),
     period_type: PeriodType = Query(PeriodType.MONTHLY),
     branch_location: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None, description="Branch FK (Phase 3)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get visit statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_visit_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, period_type.value, branch_location,
+        branch_id=branch_id,
     )
 
 

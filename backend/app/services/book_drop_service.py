@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..core.error_codes import ErrorCode
+from ..core.branch_resolver import label_to_branch_id
 from ..core.exceptions import ConflictError, ResourceNotFoundError
 
 from ..models.book_drop import (
@@ -61,9 +62,17 @@ class BookDropService:
         code: str,
         branch_location: str,
         created_by: User,
+        branch_id: Optional[int] = None,
         **kwargs
     ) -> BookDrop:
-        """Create a new book drop location"""
+        """Create a new book drop location.
+
+        Phase 3 tranche 10: branch_id is preferred. When only
+        branch_location is given, it'''s resolved via the canonical
+        branch_resolver so the row carries both columns.
+        """
+        if branch_id is None and branch_location:
+            branch_id = label_to_branch_id(branch_location)
         # Check for duplicate code
         existing = await self.db.execute(
             select(BookDrop).where(BookDrop.code == code)
@@ -77,6 +86,7 @@ class BookDropService:
         book_drop = BookDrop(
             name=name,
             code=code,
+            branch_id=branch_id,
             branch_location=branch_location,
             created_by_id=created_by.id,
             **kwargs
@@ -106,20 +116,29 @@ class BookDropService:
         branch_location: Optional[str] = None,
         status_filter: Optional[BookDropStatus] = None,
         limit: int = 100,
-        offset: int = 0
+        offset: int = 0,
+        branch_id: Optional[int] = None,
     ) -> tuple[list[BookDrop], int]:
-        """List book drops with optional filters"""
-        query = select(BookDrop)
+        """List book drops with optional filters.
 
-        if branch_location:
-            query = query.where(BookDrop.branch_location == branch_location)
+        Phase 3 tranche 10: branch_id wins when given. When only the
+        legacy branch_location string is supplied, it'''s resolved via
+        the canonical branch_resolver. Falls back to no branch filter
+        if neither argument is given.
+        """
+        if branch_id is None and branch_location:
+            branch_id = label_to_branch_id(branch_location)
+        query = select(BookDrop)
+        if branch_id is not None:
+            query = query.where(BookDrop.branch_id == branch_id)
+
         if status_filter:
             query = query.where(BookDrop.status == status_filter)
 
         # Get total count
         count_query = select(func.count(BookDrop.id))
-        if branch_location:
-            count_query = count_query.where(BookDrop.branch_location == branch_location)
+        if branch_id is not None:
+            count_query = count_query.where(BookDrop.branch_id == branch_id)
         if status_filter:
             count_query = count_query.where(BookDrop.status == status_filter)
 

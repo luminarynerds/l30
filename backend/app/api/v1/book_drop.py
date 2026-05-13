@@ -112,6 +112,7 @@ async def create_book_drop(
 @router.get("/locations", response_model=list[BookDropResponse])
 async def list_book_drops(
     branch_location: Optional[str] = Query(None, description="Filter by branch"),
+    branch_id: Optional[int] = Query(None, description="Filter by branch FK (preferred)"),
     status_filter: Optional[BookDropStatus] = Query(None, alias="status"),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
