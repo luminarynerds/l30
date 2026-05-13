@@ -21,10 +21,6 @@ export * from './metislib-api'
 
 // Free ebook sources
 export * from './open-library-api'
-export * from './standard-ebooks-api'
-export * from './librivox-api'
-export * from './feedbooks-api'
-export * from './manybooks-api'
 export * from './free-ebooks-api'
 export * from './inventory-api'
 export * from './mobile-scanning-api'
