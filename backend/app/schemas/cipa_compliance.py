@@ -115,7 +115,8 @@ class ComputerSessionResponse(BaseModel):
     patron_id: Optional[int]
     patron_name: Optional[str]
     workstation_id: str
-    branch_location: Optional[str]
+    branch_id: Optional[int] = None
+    branch_location: Optional[str]  # deprecated; use branch_id
     status: str
     is_minor: bool
     content_filtering_enabled: bool
@@ -160,7 +161,8 @@ class CIPAReportRequest(BaseModel):
     """Request to generate a CIPA compliance report."""
     start_date: datetime = Field(..., description="Report period start")
     end_date: datetime = Field(..., description="Report period end")
-    branch_location: Optional[str] = Field(None, description="Specific branch or null for all")
+    branch_id: Optional[int] = Field(None, description="Specific branch id, or null for all")
+    branch_location: Optional[str] = Field(None, description="Specific branch label (deprecated; prefer branch_id)", deprecated=True)
     include_session_details: bool = Field(False, description="Include individual session records")
 
 
@@ -168,7 +170,8 @@ class CIPAReportSummary(BaseModel):
     """Summary statistics for CIPA compliance report."""
     report_period_start: datetime
     report_period_end: datetime
-    branch_location: Optional[str]
+    branch_id: Optional[int] = None
+    branch_location: Optional[str]  # deprecated; use branch_id
 
     # Session statistics
     total_sessions: int
@@ -258,7 +261,8 @@ class CIPADashboardStats(BaseModel):
 class WorkstationStatus(BaseModel):
     """Status of a single workstation."""
     workstation_id: str
-    branch_location: Optional[str]
+    branch_id: Optional[int] = None
+    branch_location: Optional[str]  # deprecated; use branch_id
     is_in_use: bool
     current_session_id: Optional[int]
     patron_type: Optional[str]

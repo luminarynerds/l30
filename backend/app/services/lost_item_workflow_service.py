@@ -80,13 +80,25 @@ class LostItemWorkflowService:
         self.db = db
         self._settings_cache = None
 
-    async def get_settings(self, branch_location: Optional[str] = None) -> LostDamagedSettings:
-        """Get lost/damaged settings, falling back to system defaults."""
+    async def get_settings(
+        self,
+        branch_id: Optional[int] = None,
+        branch_location: Optional[str] = None,
+    ) -> LostDamagedSettings:
+        """Get lost/damaged settings, falling back to system defaults.
+
+        Prefers branch_id. branch_location is accepted for back-compat
+        and resolved via the canonical-label map.
+        """
+        from ..core.branch_resolver import label_to_branch_id
+        if branch_id is None:
+            branch_id = label_to_branch_id(branch_location)
+
         # Try branch-specific settings first
-        if branch_location:
+        if branch_id is not None:
             result = await self.db.execute(
                 select(LostDamagedSettings).where(
-                    LostDamagedSettings.branch_location == branch_location,
+                    LostDamagedSettings.branch_id == branch_id,
                     LostDamagedSettings.is_active == True
                 )
             )
@@ -97,6 +109,7 @@ class LostItemWorkflowService:
         # Fall back to system-wide settings
         result = await self.db.execute(
             select(LostDamagedSettings).where(
+                LostDamagedSettings.branch_id == None,
                 LostDamagedSettings.branch_location == None,
                 LostDamagedSettings.is_active == True
             )
