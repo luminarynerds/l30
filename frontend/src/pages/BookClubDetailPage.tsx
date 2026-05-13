@@ -154,15 +154,35 @@ export default function BookClubDetailPage(): React.ReactElement {
       </div>
 
       {/* Tabs */}
-      <div role="tablist" className="flex gap-2 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
+      <div
+        role="tablist"
+        aria-label="Book club sections"
+        onKeyDown={(e) => {
+          const idx = tabs.findIndex((t) => t.id === activeTab)
+          let next = idx
+          if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length
+          else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length
+          else if (e.key === 'Home') next = 0
+          else if (e.key === 'End') next = tabs.length - 1
+          else return
+          e.preventDefault()
+          const nextTab = tabs[next]
+          setActiveTab(nextTab.id)
+          document.getElementById(`tab-${nextTab.id}`)?.focus()
+        }}
+        className="flex gap-2 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700"
+      >
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
           return (
             <button
               key={tab.id}
+              id={`tab-${tab.id}`}
               role="tab"
               aria-selected={isActive}
+              aria-controls={`panel-${tab.id}`}
+              tabIndex={isActive ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 isActive
@@ -178,7 +198,13 @@ export default function BookClubDetailPage(): React.ReactElement {
       </div>
 
       {/* Tab Content */}
-      <div role="tabpanel" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div
+        role="tabpanel"
+        id="panel-about"
+        aria-labelledby="tab-about"
+        hidden={activeTab !== 'about'}
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+      >
         {activeTab === 'about' && (
           <div className="space-y-6">
             {/* Members */}
@@ -219,6 +245,15 @@ export default function BookClubDetailPage(): React.ReactElement {
           </div>
         )}
 
+      </div>
+
+      <div
+        role="tabpanel"
+        id="panel-discussions"
+        aria-labelledby="tab-discussions"
+        hidden={activeTab !== 'discussions'}
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+      >
         {activeTab === 'discussions' && (
           <EmptyState
             icon={MessageCircle}
@@ -228,7 +263,15 @@ export default function BookClubDetailPage(): React.ReactElement {
             showTip
           />
         )}
+      </div>
 
+      <div
+        role="tabpanel"
+        id="panel-meetings"
+        aria-labelledby="tab-meetings"
+        hidden={activeTab !== 'meetings'}
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+      >
         {activeTab === 'meetings' && (() => {
           // Handle both patron (upcoming_meetings) and admin (meetings) response shapes
           const meetingsList = (club.upcoming_meetings || []).map((m) => ({
