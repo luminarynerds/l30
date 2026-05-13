@@ -1707,7 +1707,9 @@
       "eventNotFoundHint": "该活动可能已被删除或链接不正确。",
       "viewOnMap": "在Google地图上查看",
       "partOfSeries": "系列活动",
-      "loadingEvent": "正在加载活动详情"
+      "loadingEvent": "正在加载活动详情",
+      "youAreRegistered": "您已注册",
+      "youAreOnWaitlist": "您在候补名单中"
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",

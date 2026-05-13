@@ -35,6 +35,8 @@ import EventReviewForm from '@/components/EventReviewForm'
 import RegistrationModal from '@/components/RegistrationModal'
 import { downloadICalEvent, generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
 import { useBranding } from '@/contexts/BrandingContext'
+import { useAuth } from '@/contexts/AuthContext'
+import { getMyEventRegistrations, type MyEventRegistration } from '@/services/api'
 
 async function getEventById(eventId: number): Promise<Event> {
   return fetchApi<Event>(`/events/${eventId}`)
@@ -150,6 +152,7 @@ export default function EventDetailPage() {
   const { eventId } = useParams<{ eventId: string }>()
   const { t, language } = useTranslation()
   const { settings } = useAccessibility()
+  const { isAuthenticated } = useAuth()
   const [showRegistration, setShowRegistration] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [showCalendarMenu, setShowCalendarMenu] = useState(false)
@@ -166,6 +169,13 @@ export default function EventDetailPage() {
     queryKey: ['event', eventId],
     queryFn: () => getEventById(Number(eventId)),
     enabled: !!eventId && !isNaN(Number(eventId)),
+  })
+
+  const { data: myRegistrations } = useQuery<MyEventRegistration[]>({
+    queryKey: ['my-registrations'],
+    queryFn: getMyEventRegistrations,
+    enabled: isAuthenticated,
+    staleTime: 60 * 1000,
   })
 
   usePageMeta({
@@ -225,6 +235,7 @@ export default function EventDetailPage() {
     ? capacityInfo.message || t('events.unlimitedCapacity')
     : t('events.unlimitedCapacity')
   const canRegister = event.registration_required
+  const myRegistration = myRegistrations?.find((r) => r.event_id === event.id)
   const headerGradient = getCategoryHeaderGradient(event.category)
   const eventDetailUrl = `${window.location.origin}/events/detail/${event.id}`
 
@@ -507,7 +518,18 @@ export default function EventDetailPage() {
                   When CF_TURNSTILE_SECRET is set on the backend, this form must
                   render the Turnstile widget and pass the token through. Until
                   then, verification fails open in dev. */}
-              {canRegister && !isPastEvent && (
+              {canRegister && !isPastEvent && myRegistration ? (
+                <div
+                  className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300 border-2 border-status-success-200 dark:border-status-success-800"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <CheckCircle className="w-5 h-5" aria-hidden="true" />
+                  {myRegistration.status === 'waitlisted'
+                    ? t('events.detail.youAreOnWaitlist', "You're on the waitlist")
+                    : t('events.detail.youAreRegistered', "You're registered")}
+                </div>
+              ) : canRegister && !isPastEvent && (
                 <button
                   onClick={() => setShowRegistration(true)}
                   aria-label={isFull ? t('events.detail.joinEventWaitlist') : t('events.detail.registerForThisEvent')}
