@@ -20,6 +20,8 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.branch_resolver import label_to_branch_id, branch_id_to_label
+
 from ..models.usage_statistics import (
     StatisticalReport, ReportStatus, ReportType,
 )
@@ -64,13 +66,22 @@ class StatisticsExportService:
         Returns:
             StatisticalReport record with file path
         """
+        # Resolve missing branch side from the request.
+        resolved_branch_id = request.branch_id
+        resolved_branch_label = request.branch_location
+        if resolved_branch_id is None and resolved_branch_label is not None:
+            resolved_branch_id = label_to_branch_id(resolved_branch_label)
+        elif resolved_branch_id is not None and resolved_branch_label is None:
+            resolved_branch_label = branch_id_to_label(resolved_branch_id)
+
         # Create report record
         report = StatisticalReport(
             report_name=f"Statistics Export {request.period_start} to {request.period_end}",
             report_type=ReportType.CUSTOM,
             period_start=request.period_start,
             period_end=request.period_end,
-            branch_location=request.branch_location,
+            branch_id=resolved_branch_id,
+            branch_location=resolved_branch_label,
             report_parameters={
                 "statistics_types": request.statistics_types,
                 "include_trends": request.include_trends,
@@ -743,6 +754,7 @@ class StatisticsExportService:
         self,
         fiscal_year: int,
         branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
         generated_by_id: Optional[int] = None,
     ) -> StatisticalReport:
         """
@@ -773,7 +785,7 @@ class StatisticsExportService:
         try:
             # Generate IMLS data
             imls_data = await self.stats_service.generate_imls_survey_data(
-                fiscal_year, branch_location
+                fiscal_year, resolved_branch_label, branch_id=resolved_branch_id
             )
 
             # Export to Excel with IMLS format
