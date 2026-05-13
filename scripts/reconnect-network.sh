@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reconnect L30 service containers to the canonical l30_network and reload nginx.
+# Reconnect L30 service containers to the canonical l30_l30_network and reload nginx.
 #
 # Why this exists: L30 has two Docker networks both labeled l30_network
 # (l30_network and the legacy l30_l30_network from a pre-2026-05-03 compose
@@ -18,7 +18,7 @@
 
 set -euo pipefail
 
-NET="l30_network"
+NET="l30_l30_network"
 SERVICES=(l30-backend l30-frontend l30-nginx l30-database l30-redis)
 reconnected=0
 
