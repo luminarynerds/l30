@@ -78,6 +78,10 @@ class TrackerAuthor(Base):
     def follower_count(self) -> int:
         return len(self.followers) if self.followers else 0
 
+    @property
+    def book_count(self) -> int:
+        return len(self.books) if self.books else 0
+
 
 class TrackerBook(Base):
     """Upcoming or tracked book releases"""
