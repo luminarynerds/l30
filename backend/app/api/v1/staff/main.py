@@ -1904,3 +1904,81 @@ async def mark_message_printed(
     await db.flush()
     return {"id": msg.id, "status": msg.status.value, "already_printed": False}
 
+
+# =============================================================================
+# Active Holds Endpoints
+# =============================================================================
+# Backs librarian-agent outreach templates that want {{ hold_title }} — i.e.
+# "your hold for <Title> is ready" notifications. Reads from the
+# patron_active_holds view (status IN pending, ready) so we don't pay the
+# N+1 cost of patron -> holds -> catalog_items at render time.
+
+
+class PatronActiveHold(_BaseModel):
+    """A single active hold for a patron, flattened with bib title/author."""
+    hold_id: int
+    hold_status: str
+    queue_position: Optional[int] = None
+    hold_created_at: datetime
+    hold_notified_at: Optional[datetime] = None
+    hold_expires_at: Optional[datetime] = None
+    pickup_location_id: Optional[int] = None
+    pickup_branch_name: Optional[str] = None
+    catalog_item_id: int
+    hold_title: str
+    hold_author: Optional[str] = None
+    hold_item_type: Optional[str] = None
+    hold_cover_url: Optional[str] = None
+
+
+class PatronActiveHoldsResponse(_BaseModel):
+    """Active holds for a single patron."""
+    patron_id: int
+    holds: list[PatronActiveHold]
+
+
+@router.get(
+    "/patrons/{patron_id}/active-holds",
+    response_model=PatronActiveHoldsResponse,
+)
+async def list_patron_active_holds(
+    patron_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Active holds (pending or ready) for one patron, flattened with bib title."""
+    from sqlalchemy import text
+
+    rows = (await db.execute(
+        text(
+            "SELECT hold_id, hold_status, queue_position, hold_created_at, "
+            "       hold_notified_at, hold_expires_at, pickup_location_id, "
+            "       pickup_branch_name, catalog_item_id, hold_title, "
+            "       hold_author, hold_item_type, hold_cover_url "
+            "FROM patron_active_holds "
+            "WHERE user_id = :uid "
+            "ORDER BY hold_created_at ASC"
+        ),
+        {"uid": patron_id},
+    )).mappings().all()
+
+    holds = [
+        PatronActiveHold(
+            hold_id=row["hold_id"],
+            hold_status=str(row["hold_status"]),
+            queue_position=row["queue_position"],
+            hold_created_at=row["hold_created_at"],
+            hold_notified_at=row["hold_notified_at"],
+            hold_expires_at=row["hold_expires_at"],
+            pickup_location_id=row["pickup_location_id"],
+            pickup_branch_name=row["pickup_branch_name"],
+            catalog_item_id=row["catalog_item_id"],
+            hold_title=row["hold_title"],
+            hold_author=row["hold_author"],
+            hold_item_type=row["hold_item_type"],
+            hold_cover_url=row["hold_cover_url"],
+        )
+        for row in rows
+    ]
+    return PatronActiveHoldsResponse(patron_id=patron_id, holds=holds)
+
