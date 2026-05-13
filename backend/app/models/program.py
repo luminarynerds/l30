@@ -60,9 +60,11 @@ class ProgramStatus(str, enum.Enum):
     PLANNED = "planned"
     SCHEDULED = "scheduled"
     IN_PROGRESS = "in_progress"
+    ACTIVE = "active"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
     POSTPONED = "postponed"
+    RESCHEDULED = "rescheduled"
 
 
 class ProgramRegistrationStatus(str, enum.Enum):
@@ -129,10 +131,15 @@ class Program(Base, TimestampMixin):
 
     # ==================== STATUS ====================
     status = Column(
-        String(50),
+        SQLEnum(
+            ProgramStatus,
+            name="programstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=ProgramStatus.PLANNED,
         nullable=False,
-        index=True
+        index=True,
     )
 
     # ==================== FACILITATOR ====================

@@ -99,6 +99,16 @@ router = APIRouter(prefix="/staff", tags=["staff-patrons"])
 
 @router.get("/patrons/statistics", response_model=PatronStatisticsResponse)
 async def get_patron_statistics(
+    range_start: Optional[date] = Query(
+        None,
+        description="Anchor date for new_this_week/new_this_month counts. "
+                    "Both range_start and range_end must be provided together. "
+                    "When omitted, behavior is relative to now (this week / this month).",
+    ),
+    range_end: Optional[date] = Query(
+        None,
+        description="End-of-range anchor (inclusive). See range_start.",
+    ),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -107,15 +117,42 @@ async def get_patron_statistics(
 
     Returns:
     - Total patron counts (active vs blocked)
-    - New patrons this week/month
+    - New patrons in the week/month ending at range_end (or now)
     - Total outstanding fines
     - Total overdue items count
     - At-risk patron counts and lists
+
+    If range_start and range_end are both provided, the new_this_week and
+    new_this_month windows are anchored at range_end (last 7 / 30 days
+    ending range_end, clipped at range_start). When omitted, the anchor
+    is now.
     """
+    if (range_start is None) != (range_end is None):
+        raise HTTPException(
+            status_code=400,
+            detail="range_start and range_end must be provided together",
+        )
+    if range_start is not None and range_end is not None and range_start > range_end:
+        raise HTTPException(
+            status_code=400,
+            detail="range_start must be on or before range_end",
+        )
+
     now = datetime.now(timezone.utc)
-    week_ago = now - timedelta(days=7)
-    month_ago = now - timedelta(days=30)
+    if range_end is not None:
+        anchor = datetime.combine(range_end, datetime.max.time(), tzinfo=timezone.utc)
+    else:
+        anchor = now
+    week_ago = anchor - timedelta(days=7)
+    month_ago = anchor - timedelta(days=30)
     ninety_days_ago = now - timedelta(days=90)
+
+    if range_start is not None:
+        range_floor = datetime.combine(range_start, datetime.min.time(), tzinfo=timezone.utc)
+        if week_ago < range_floor:
+            week_ago = range_floor
+        if month_ago < range_floor:
+            month_ago = range_floor
 
     # Total patrons count
     total_result = await db.execute(
@@ -135,20 +172,22 @@ async def get_patron_statistics(
     # Blocked patrons count
     blocked_patrons = total_patrons - active_patrons
 
-    # New patrons this week
+    # New patrons in the 7-day window ending at anchor
     new_week_result = await db.execute(
         select(func.count(User.id)).where(
             User.role == UserRole.PATRON,
-            User.created_at >= week_ago
+            User.created_at >= week_ago,
+            User.created_at <= anchor,
         )
     )
     new_this_week = new_week_result.scalar() or 0
 
-    # New patrons this month
+    # New patrons in the 30-day window ending at anchor
     new_month_result = await db.execute(
         select(func.count(User.id)).where(
             User.role == UserRole.PATRON,
-            User.created_at >= month_ago
+            User.created_at >= month_ago,
+            User.created_at <= anchor,
         )
     )
     new_this_month = new_month_result.scalar() or 0
