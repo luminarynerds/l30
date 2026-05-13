@@ -11,6 +11,7 @@ import toast from "react-hot-toast"
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { parseDate } from '@/utils/format-utils'
 
 interface ReadingLog {
   id: number
@@ -259,7 +260,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                                 {log.minutes} minutes
                               </span>
                               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                                on {new Date(log.reading_date).toLocaleDateString()}
+                                on {parseDate(log.reading_date)?.toLocaleDateString() ?? '-'}
                               </span>
                             </div>
                             {log.book_title && (
@@ -401,7 +402,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                               )}
                               <span className="inline-flex items-center gap-1">
                                 <Calendar className="w-3 h-3" aria-hidden="true" />
-                                {new Date(program.start_date).toLocaleDateString()} &ndash; {new Date(program.end_date).toLocaleDateString()}
+                                {parseDate(program.start_date)?.toLocaleDateString() ?? '-'} &ndash; {parseDate(program.end_date)?.toLocaleDateString() ?? '-'}
                               </span>
                             </div>
                           </div>

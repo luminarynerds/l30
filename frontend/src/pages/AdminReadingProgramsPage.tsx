@@ -19,6 +19,7 @@ import { useRequireRole } from '@/hooks/useRequireRole'
 import AdminProgramForm from '@/components/AdminProgramForm'
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
+import { parseDate } from '@/utils/format-utils'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 export default function AdminReadingProgramsPage(): React.ReactElement {
@@ -320,8 +321,8 @@ function ProgramsTable({
                   </div>
                 </td>
                 <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {new Date(program.start_date).toLocaleDateString()} –{' '}
-                  {new Date(program.end_date).toLocaleDateString()}
+                  {parseDate(program.start_date)?.toLocaleDateString() ?? '-'} –{' '}
+                  {parseDate(program.end_date)?.toLocaleDateString() ?? '-'}
                 </td>
                 <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
                   {program.reading_goal_value ? (
