@@ -2001,7 +2001,9 @@
     "language": "Language",
     "demoNotice": "This is a demo library. The software is real and production-ready -- the community is fictional.",
     "exploreAsPatron": "Explore as a patron",
-    "imADirector": "I'm a library director"
+    "imADirector": "I'm a library director",
+    "rss": "RSS Feed",
+    "viewHours": "View library hours"
   },
   "forms": {
     "changesSaved": "Changes saved successfully",

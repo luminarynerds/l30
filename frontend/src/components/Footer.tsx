@@ -7,8 +7,9 @@ import LanguageSwitcher from "./LanguageSwitcher"
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { ChevronUp, Heart, Mail } from 'lucide-react'
+import { ChevronUp, Heart, Mail, Rss } from 'lucide-react'
 import { useBranding } from '@/contexts/BrandingContext'
+import { subscribeToNewsletter } from '@/api/marketing-api'
 
 const BlueskyIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...props}>
@@ -34,11 +35,15 @@ function formatTo12Hour(time: string): string {
   return m === 0 ? `${hour12} ${suffix}` : `${hour12}:${String(m).padStart(2, '0')} ${suffix}`
 }
 
+type SubscribeStatus = 'idle' | 'submitting' | 'success' | 'error'
+
 export default function Footer() {
   const branding = useBranding()
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const [showBackToTop, setShowBackToTop] = useState(false)
+  const [email, setEmail] = useState('')
+  const [subscribeStatus, setSubscribeStatus] = useState<SubscribeStatus>('idle')
 
   const { data: openStatus } = useQuery({
     queryKey: ['library-is-open'],
@@ -69,6 +74,19 @@ export default function Footer() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
+  const handleSubscribe = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email || subscribeStatus === 'submitting') return
+    setSubscribeStatus('submitting')
+    try {
+      await subscribeToNewsletter({ email, consent_source: 'newsletter_form' })
+      setSubscribeStatus('success')
+      setEmail('')
+    } catch {
+      setSubscribeStatus('error')
+    }
+  }, [email, subscribeStatus])
+
   const mainLinks = [
     ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/catalog', label: t('navigation.catalog') }] : []),
     ...(isFeatureEnabled('events_enabled') ? [{ to: '/events', label: t('navigation.events') }] : []),
@@ -97,6 +115,7 @@ export default function Footer() {
   const socialLinks: SocialLink[] = [
     ...(branding.bluesky_url ? [{ href: branding.bluesky_url, label: 'Bluesky', icon: BlueskyIcon, verify: true }] : []),
     ...(branding.mastodon_url ? [{ href: branding.mastodon_url, label: 'Mastodon', icon: MastodonIcon, verify: true }] : []),
+    { href: '/api/v1/blog/feed', label: t('footer.rss'), icon: Rss, verify: false },
     ...(branding.contact_email ? [{ href: `mailto:${branding.contact_email}`, label: t('footer.emailUs'), icon: Mail, verify: false }] : []),
   ]
 
@@ -143,19 +162,25 @@ export default function Footer() {
             <address className="not-italic">
               <span className="font-semibold text-base tracking-tight text-white">{t('components.footer.l30Library')}</span>
               <div className="flex items-center gap-2 mt-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 text-xs font-mono ${
-                    libraryStatus.isOpen ? 'text-[#4ADE80]' : 'text-[#E8836A]'
-                  }`}
-                  role="status"
-                  aria-live="polite"
+                <Link
+                  to="/branches#hours"
+                  className="group inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+                  aria-label={t('footer.viewHours')}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${libraryStatus.isOpen ? 'bg-[#4ADE80]' : 'bg-[#E8836A]'}`}
-                    aria-hidden="true"
-                  />
-                  {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
-                </span>
+                    className={`inline-flex items-center gap-1.5 text-xs font-mono transition-colors ${
+                      libraryStatus.isOpen ? 'text-[#4ADE80] group-hover:text-[#6EE7A0]' : 'text-[#E8836A] group-hover:text-[#F4A187]'
+                    }`}
+                    role="status"
+                    aria-live="polite"
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${libraryStatus.isOpen ? 'bg-[#4ADE80]' : 'bg-[#E8836A]'}`}
+                      aria-hidden="true"
+                    />
+                    {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
+                  </span>
+                </Link>
               </div>
               {branding.phone && (
                 <p className="text-xs text-[#908F89] mt-1 font-mono">
@@ -245,6 +270,49 @@ export default function Footer() {
               </div>
             </div>
           </nav>
+
+          {/* Newsletter signup */}
+          <div className="border-t border-[#2A2A28] pt-6 pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+              <div className="flex items-center gap-3 sm:flex-1">
+                <Mail aria-hidden="true" className="w-5 h-5 text-[#A8A8A2] shrink-0" />
+                <div>
+                  <p className="text-sm text-white font-medium">{t('footer.stayUpdated')}</p>
+                  <p className="text-xs text-[#908F89] mt-0.5">{t('footer.newsletterDesc')}</p>
+                </div>
+              </div>
+              <form onSubmit={handleSubscribe} className="flex gap-2 w-full sm:w-auto sm:max-w-md" noValidate>
+                <label htmlFor="footer-newsletter-email" className="sr-only">{t('footer.emailPlaceholder')}</label>
+                <input
+                  id="footer-newsletter-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t('footer.emailPlaceholder')}
+                  disabled={subscribeStatus === 'submitting'}
+                  aria-describedby="footer-newsletter-status"
+                  className="flex-1 min-w-0 bg-[#1a1a1a] text-white text-sm px-3 py-2 rounded-lg border border-[#2A2A28] placeholder:text-[#6B6B66] focus:outline-none focus:border-lsc-rose disabled:opacity-50"
+                />
+                <button
+                  type="submit"
+                  disabled={subscribeStatus === 'submitting' || !email}
+                  className="px-4 py-2 bg-lsc-rose hover:bg-status-warning-600 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                >
+                  {subscribeStatus === 'submitting' ? t('footer.subscribing') : t('footer.subscribe')}
+                </button>
+              </form>
+            </div>
+            <p
+              id="footer-newsletter-status"
+              role="status"
+              aria-live="polite"
+              className="text-xs mt-2 min-h-[1rem]"
+            >
+              {subscribeStatus === 'success' && <span className="text-[#4ADE80]">{t('footer.subscribeSuccess')}</span>}
+              {subscribeStatus === 'error' && <span className="text-[#E8836A]">{t('footer.subscribeError')}</span>}
+            </p>
+          </div>
 
           {/* Donate callout */}
           <div className="border-t border-[#2A2A28] pt-6 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
