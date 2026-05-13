@@ -10,6 +10,7 @@ import type { Checkout, Hold } from '../../services/api'
 import type { EbookBorrow } from '@/api/indie-catalog-api'
 import type { MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 import type { MyEventRegistration, FinesSummary } from '../../services/api'
+import { PendingSurveysWidget } from '../engagement/PendingSurveysWidget'
 
 const GENRE_LABELS: Record<string, string> = {
   fiction: 'Fiction',
@@ -148,6 +149,8 @@ export function OverviewTab({
           </div>
         </section>
       )}
+
+      <PendingSurveysWidget />
 
       <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountOverview')}</h2>
 
