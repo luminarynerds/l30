@@ -425,7 +425,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                       <span className="text-white">Signing you in...</span>
                     </>
                   ) : (
-                    <span style={{ color: '#fff' }}>Sign In</span>
+                    <span className="text-white">Sign In</span>
                   )}
                 </button>
 
@@ -606,7 +606,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                       <span className="text-white">Creating your account...</span>
                     </>
                   ) : (
-                    <span style={{ color: '#fff' }}>Create Account</span>
+                    <span className="text-white">Create Account</span>
                   )}
                 </button>
 
