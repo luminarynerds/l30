@@ -17,6 +17,8 @@ from typing import Optional
 
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..core.branch_resolver import label_to_branch_id
 from sqlalchemy.orm import selectinload
 
 from ..core.config import get_settings
@@ -293,12 +295,23 @@ async def sync_outreach_to_program_statistics(
     )
     outreach_attendance = (await db.execute(attendance_query)).scalar() or 0
 
-    # Find or create ProgramStatistics record
-    stats_query = select(ProgramStatistics).where(
-        ProgramStatistics.period_start == period_start,
-        ProgramStatistics.period_end == period_end,
-        ProgramStatistics.branch_location == branch_location
-    )
+    # Resolve missing branch side via canonical map.
+    if branch_id is None and branch_location is not None:
+        branch_id = label_to_branch_id(branch_location)
+
+    # Find or create ProgramStatistics record (prefer branch_id).
+    if branch_id is not None:
+        stats_query = select(ProgramStatistics).where(
+            ProgramStatistics.period_start == period_start,
+            ProgramStatistics.period_end == period_end,
+            ProgramStatistics.branch_id == branch_id,
+        )
+    else:
+        stats_query = select(ProgramStatistics).where(
+            ProgramStatistics.period_start == period_start,
+            ProgramStatistics.period_end == period_end,
+            ProgramStatistics.branch_location == branch_location,
+        )
     stats = (await db.execute(stats_query)).scalar_one_or_none()
 
     if stats:
