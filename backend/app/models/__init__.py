@@ -43,7 +43,7 @@ from .inventory import ItemCopy, ConditionChange, InventoryAudit
 from .acquisition import Vendor, Fund, PurchaseOrder, PurchaseOrderItem
 from .purchase_request import PatronPurchaseRequest, DeclineReasonTemplate, PurchaseRequestStatus, RequestMaterialType
 from .donation import DonationRecord, DonationStatus
-from .database_subscription import DatabaseSubscription
+from .database_subscription import DatabaseSubscription, SUSHICredential
 from .edi import VendorEDIProfile
 from .equipment import (
     Equipment, EquipmentType, EquipmentStatus, EquipmentCondition, EquipmentCheckout,
