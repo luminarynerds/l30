@@ -29,6 +29,7 @@ from sqlalchemy.orm import selectinload
 
 from ..core.database import AsyncSessionLocal
 from ..core.config import get_settings
+from ..core.branch_resolver import label_to_branch_id, branch_id_to_label
 from ..models.end_of_day import (
     EODTemplate, EODSession, EODTask, EODSecurityCheck, EODStatistics,
     EODTaskType, EODTaskStatus, EODSessionStatus, SecurityCheckType
@@ -53,6 +54,7 @@ class EndOfDayService:
         branch_location: str,
         staff_id: int,
         assisted_by_ids: Optional[List[int]] = None,
+        branch_id: Optional[int] = None,
     ) -> EODSession:
         """
         Create a new end-of-day closing session.
@@ -66,21 +68,31 @@ class EndOfDayService:
         Returns:
             Created EODSession
         """
-        # Get or create template for this branch
-        template_result = await db.execute(
-            select(EODTemplate).where(
-                and_(
-                    EODTemplate.branch_location == branch_location,
-                    EODTemplate.is_active == True,
-                )
+        # Resolve missing branch_id/branch_location side via canonical map.
+        if branch_id is None and branch_location is not None:
+            branch_id = label_to_branch_id(branch_location)
+        elif branch_id is not None and branch_location is None:
+            branch_location = branch_id_to_label(branch_id) or branch_location
+
+        # Get or create template for this branch (prefer branch_id when resolvable).
+        if branch_id is not None:
+            template_filter = and_(
+                EODTemplate.branch_id == branch_id,
+                EODTemplate.is_active == True,
             )
-        )
+        else:
+            template_filter = and_(
+                EODTemplate.branch_location == branch_location,
+                EODTemplate.is_active == True,
+            )
+        template_result = await db.execute(select(EODTemplate).where(template_filter))
         template = template_result.scalars().first()
 
         if not template:
             # Create default template if doesn't exist
             template = EODTemplate(
                 name=f"Default {branch_location}",
+                branch_id=branch_id,
                 branch_location=branch_location,
                 is_active=True,
                 estimated_duration_minutes=5,
@@ -102,6 +114,7 @@ class EndOfDayService:
         session = EODSession(
             session_code=f"EOD-{uuid.uuid4().hex[:8].upper()}",
             template_id=template.id,
+            branch_id=branch_id,
             branch_location=branch_location,
             closing_date=date.today(),
             staff_id=staff_id,
@@ -644,6 +657,7 @@ class EndOfDayService:
         db: AsyncSession,
         branch_location: str,
         closing_date: date,
+        branch_id: Optional[int] = None,
     ) -> EODStatistics:
         """
         Create daily end-of-day statistics summary.
@@ -656,19 +670,31 @@ class EndOfDayService:
         Returns:
             Created EODStatistics
         """
+        # Resolve missing side via canonical map.
+        if branch_id is None and branch_location is not None:
+            branch_id = label_to_branch_id(branch_location)
+        elif branch_id is not None and branch_location is None:
+            branch_location = branch_id_to_label(branch_id) or branch_location
+
         stats = EODStatistics(
             closing_date=closing_date,
+            branch_id=branch_id,
             branch_location=branch_location,
         )
 
-        # Aggregate data from sessions for this day/branch
-        session_result = await db.execute(
-            select(func.count(EODSession.id)).where(
-                and_(
-                    EODSession.closing_date == closing_date,
-                    EODSession.branch_location == branch_location,
-                )
+        # Aggregate data from sessions for this day/branch (prefer branch_id).
+        if branch_id is not None:
+            session_filter = and_(
+                EODSession.closing_date == closing_date,
+                EODSession.branch_id == branch_id,
             )
+        else:
+            session_filter = and_(
+                EODSession.closing_date == closing_date,
+                EODSession.branch_location == branch_location,
+            )
+        session_result = await db.execute(
+            select(func.count(EODSession.id)).where(session_filter)
         )
         stats.total_sessions = session_result.scalar() or 0
 
