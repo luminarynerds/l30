@@ -31,6 +31,7 @@ import { ItemReviews } from './components/ItemReviews'
 import { PlaceHoldModal } from './components/PlaceHoldModal'
 import { WayfindingModal } from './components/WayfindingModal'
 import { BranchAvailability } from './components/BranchAvailability'
+import StreamingAvailability from '@/components/StreamingAvailability'
 import { t } from '@/i18n'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { useRecentlyViewed } from './hooks/useRecentlyViewed'
@@ -573,6 +574,7 @@ export default function CatalogItemPage(): React.ReactElement {
           <BranchAvailability itemId={item.id} />
           <NotifyWhenAvailable itemId={item.id} itemStatus={item.status} />
           <HoldQueueInfo itemId={item.id} status={item.status} />
+          <StreamingAvailability catalogItemId={item.id} catalogItemTitle={item.title} />
         </div>
         {/* Reading Status + Rating */}
         {user && token && item && (
