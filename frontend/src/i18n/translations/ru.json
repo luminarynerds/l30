@@ -11131,20 +11131,10 @@
   "success": {
     "reportExported": "Report exported successfully"
   },
-  "computerLabMap": {
+  "computerLab": {
     "title": "Компьютерный класс",
-    "freeNow": "Доступно сейчас",
-    "estWaitMin": "Прибл. ожидание {{minutes}} мин",
-    "freeInMin": "Освободится через {{minutes}} мин",
-    "available": "Доступно",
-    "unknownWait": "Время ожидания неизвестно",
-    "legend": "Условные обозначения",
-    "status": {
-      "available": "Доступно",
-      "in_use": "Занято",
-      "reserved": "Зарезервировано",
-      "maintenance": "Обслуживание",
-      "offline": "Не в сети"
-    }
+    "available": "{{free}}/{{total}} доступно",
+    "wait": "{{minutes}} мин ожидания",
+    "cta": "Зарезервировать компьютер"
   }
 }
