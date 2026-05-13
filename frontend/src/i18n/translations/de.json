@@ -3105,7 +3105,11 @@
       "reservationCreated": "Reservation erstellt!",
       "selectAComputerFirstFrom": "Select a computer first from the stations tab",
       "failedToCancelReservation": "Fehler beim cancel reservation",
-      "failedToCreateReservation": "Fehler beim create reservation"
+      "failedToCreateReservation": "Fehler beim create reservation",
+      "sessionExtended": "Session extended by 30 minutes",
+      "sessionEnded": "Session ended",
+      "failedToExtend": "Failed to extend session",
+      "failedToEnd": "Failed to end session"
     },
     "courseDetail": {
       "unableToEnrollPleaseTry": "Unable to enroll. Please try again."
@@ -10954,6 +10958,70 @@
     "communityResources": {
       "title": "Community Resources",
       "description": "Local services, support programs, and community connections"
+    }
+  },
+  "computers": {
+    "card": {
+      "typeKids": "Children (5-12)",
+      "typeTeen": "Teen (13-17)",
+      "typeAdult": "Adult (18+)",
+      "typeAccessible": "Accessible",
+      "featureInternet": "Internet",
+      "featurePrinting": "Printing",
+      "featureAccessible": "Accessible",
+      "maxSessionMinutes": "{minutes}min max",
+      "softwareLabel": "Software:",
+      "moreSoftware": "+{count} more",
+      "availableNow": "✓ Available Now",
+      "currentlyInUse": "Currently In Use",
+      "sessionDuration": "Session Duration",
+      "duration30Min": "30 minutes",
+      "duration1Hour": "1 hour",
+      "duration2Hours": "2 hours",
+      "startTime": "Start Time",
+      "reserveComputer": "Reserve Computer"
+    },
+    "timer": {
+      "sessionTime": "Session Time",
+      "minutesRemaining": "{minutes} minutes remaining! Consider extending your session.",
+      "expired": "Your session has expired. Please log off.",
+      "timeRemaining": "Time remaining",
+      "started": "Started",
+      "ends": "Ends",
+      "extendSession": "Extend Session",
+      "logOff": "Log Off",
+      "logOffNow": "Log Off Now"
+    },
+    "guestPass": {
+      "title": "Issue Guest Pass",
+      "guestNameLabel": "Guest Name *",
+      "emailLabel": "Email (optional)",
+      "phoneLabel": "Phone (optional)",
+      "maxSessions": "Max Sessions",
+      "oneSession": "1 session",
+      "threeSessions": "3 sessions",
+      "fiveSessions": "5 sessions",
+      "tenSessions": "10 sessions",
+      "maxDurationLabel": "Max Duration per Session",
+      "duration30Min": "30 minutes",
+      "duration1Hour": "1 hour",
+      "duration2Hours": "2 hours",
+      "duration3Hours": "3 hours",
+      "allowedComputerTypesLegend": "Allowed Computer Types (leave empty for all)",
+      "typeKids": "Children (5-12)",
+      "typeTeen": "Teen (13-17)",
+      "typeAdult": "Adult (18+)",
+      "typeAccessible": "Accessible",
+      "creating": "Creating...",
+      "submit": "Create Guest Pass",
+      "nameRequired": "Please enter guest name",
+      "passCodeCopied": "Pass code copied to clipboard"
+    },
+    "recentPasses": {
+      "passCode": "Pass Code",
+      "guestName": "Guest Name",
+      "sessions": "Sessions",
+      "issued": "Issued"
     }
   }
 }
