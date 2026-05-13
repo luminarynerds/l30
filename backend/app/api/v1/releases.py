@@ -832,8 +832,9 @@ async def get_librarian_refresh_all(
     # Get recently updated authors
     recent_updates_result = await db.execute(
         select(TrackerAuthor)
-        .where(TrackerAuthor.last_fetched_at.isnot(None))
-        .order_by(TrackerAuthor.last_fetched_at.desc())
+        .options(selectinload(TrackerAuthor.books))
+        .where(TrackerAuthor.last_scanned_at.isnot(None))
+        .order_by(TrackerAuthor.last_scanned_at.desc())
         .limit(5)
     )
     recent_updates = recent_updates_result.scalars().all()
@@ -850,7 +851,7 @@ async def get_librarian_refresh_all(
         "recent_updates": [
             {
                 "author_name": a.name,
-                "last_fetched": a.last_fetched_at.isoformat() if a.last_fetched_at else None,
+                "last_fetched": a.last_scanned_at.isoformat() if a.last_scanned_at else None,
                 "book_count": a.book_count,
             }
             for a in recent_updates
@@ -872,8 +873,18 @@ async def get_librarian_refresh_author_info(
     """
     check_staff_access(current_user)
 
-    # Get author details
-    author = await get_or_404(db, TrackerAuthor, author_id, "Author not found")
+    # Get author details (eager-load for book_count + follower_count properties)
+    author_result = await db.execute(
+        select(TrackerAuthor)
+        .options(
+            selectinload(TrackerAuthor.books),
+            selectinload(TrackerAuthor.followers),
+        )
+        .where(TrackerAuthor.id == author_id)
+    )
+    author = author_result.scalar_one_or_none()
+    if not author:
+        raise HTTPException(status_code=404, detail="Author not found")
 
     return {
         "endpoint": f"POST /releases/librarian/refresh-author/{author_id}",
@@ -885,7 +896,7 @@ async def get_librarian_refresh_author_info(
             "google_id": author.google_id,
             "book_count": author.book_count,
             "follower_count": author.follower_count,
-            "last_fetched_at": author.last_fetched_at.isoformat() if author.last_fetched_at else None,
+            "last_fetched_at": author.last_scanned_at.isoformat() if author.last_scanned_at else None,
             "is_active": author.is_active,
         },
         "optional_fields": [],
