@@ -723,22 +723,71 @@ async def get_availability_slots(
     date: str = Query(..., description="Date in YYYY-MM-DD format"),
     db: AsyncSession = Depends(get_db),
 ) -> AvailabilityResponse:
-    """Get availability time slots for a computer on a given date."""
-    from sqlalchemy import select
+    """Get availability time slots for a computer on a given date.
+
+    Slots are built from the library's hours of operation (LibraryHoursOverride
+    for the specific date, otherwise the weekly LibraryHours schedule) and
+    rendered in the configured library timezone (settings.library_timezone).
+    Hardcoded 9am-9pm UTC was previously used; it ignored library hours,
+    timezone, and holiday closures.
+    """
+    from zoneinfo import ZoneInfo
+    from datetime import date as date_cls
+    from ...core.config import get_settings
+    from ...models.homepage_content import LibraryHours, LibraryHoursOverride
 
     computer = await db.get(Computer, computer_id)
     if not computer:
         raise HTTPException(status_code=404, detail="Computer not found")
 
-    # Parse date and build hourly slots for the day
     try:
-        target_date = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        target_date = date_cls.fromisoformat(date)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
 
-    # Get all reservations for this computer on the given date
-    day_start = target_date
-    day_end = target_date + timedelta(days=1)
+    tz = ZoneInfo(get_settings().library_timezone)
+
+    # Day window in UTC, for the reservation overlap query.
+    day_start_local = datetime.combine(target_date, datetime.min.time(), tzinfo=tz)
+    day_start_utc = day_start_local.astimezone(timezone.utc)
+    day_end_utc = (day_start_local + timedelta(days=1)).astimezone(timezone.utc)
+
+    # Resolve open/close for this date: LibraryHoursOverride first, then weekly.
+    open_time = None
+    close_time = None
+    is_closed = False
+
+    override_q = await db.execute(
+        select(LibraryHoursOverride).where(LibraryHoursOverride.date == target_date)
+    )
+    override = override_q.scalar_one_or_none()
+    if override is not None:
+        is_closed = override.is_closed
+        open_time = override.open_time
+        close_time = override.close_time
+    else:
+        # LibraryHours uses JS day-of-week: 0=Sun, 1=Mon, ..., 6=Sat.
+        js_dow = (target_date.weekday() + 1) % 7
+        hours_q = await db.execute(
+            select(LibraryHours).where(LibraryHours.day_of_week == js_dow)
+        )
+        hours = hours_q.scalar_one_or_none()
+        if hours is None or hours.is_closed:
+            is_closed = True
+        else:
+            open_time = hours.open_time
+            close_time = hours.close_time
+
+    if is_closed or open_time is None or close_time is None:
+        return AvailabilityResponse(
+            computer_id=computer_id,
+            date=date,
+            slots=[],
+        )
+
+    # Open/close as tz-aware datetimes on the target date.
+    open_dt_local = datetime.combine(target_date, open_time, tzinfo=tz)
+    close_dt_local = datetime.combine(target_date, close_time, tzinfo=tz)
 
     result = await db.execute(
         select(ComputerReservation).where(
@@ -747,30 +796,29 @@ async def get_availability_slots(
                 ComputerReservationStatus.confirmed,
                 ComputerReservationStatus.in_session,
             ]),
-            ComputerReservation.reserved_start_time < day_end,
-            ComputerReservation.reserved_end_time > day_start,
+            ComputerReservation.reserved_start_time < day_end_utc,
+            ComputerReservation.reserved_end_time > day_start_utc,
         )
     )
     reservations = list(result.scalars())
 
-    # Build hourly slots (e.g. 9am-9pm, 12 slots)
+    # Build hourly slots from open to close (last slot ends at close_time).
     slots = []
-    slot_start = day_start.replace(hour=9, minute=0, second=0)
-    slot_end_of_day = day_start.replace(hour=21, minute=0, second=0)
-
-    while slot_start < slot_end_of_day:
-        slot_end = slot_start + timedelta(hours=1)
-        # Check if any reservation overlaps this slot
+    slot_start_local = open_dt_local
+    while slot_start_local + timedelta(hours=1) <= close_dt_local:
+        slot_end_local = slot_start_local + timedelta(hours=1)
+        slot_start_utc = slot_start_local.astimezone(timezone.utc)
+        slot_end_utc = slot_end_local.astimezone(timezone.utc)
         is_available = not any(
-            r.reserved_start_time < slot_end and r.reserved_end_time > slot_start
+            r.reserved_start_time < slot_end_utc and r.reserved_end_time > slot_start_utc
             for r in reservations
         )
         slots.append(AvailabilitySlot(
-            start_time=slot_start,
-            end_time=slot_end,
+            start_time=slot_start_utc,
+            end_time=slot_end_utc,
             is_available=is_available,
         ))
-        slot_start = slot_end
+        slot_start_local = slot_end_local
 
     return AvailabilityResponse(
         computer_id=computer_id,
