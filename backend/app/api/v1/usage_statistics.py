@@ -112,13 +112,15 @@ async def get_circulation_summary(
     period_end: date = Query(..., description="End date of period"),
     period_type: PeriodType = Query(PeriodType.MONTHLY),
     branch_location: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None, description="Branch FK (Phase 3)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get circulation statistics summary for a period."""
     service = UsageStatisticsService(db)
     return await service.get_circulation_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, period_type.value, branch_location,
+        branch_id=branch_id,
     )
 
 
@@ -136,6 +138,7 @@ async def create_circulation_statistics(
         str(data.period_type),
         data.branch_location,
         current_user.id,
+        branch_id=data.branch_id,
     )
 
 
@@ -169,12 +172,13 @@ async def get_circulation_history(
 async def get_collection_summary(
     snapshot_date: Optional[date] = Query(None, description="Snapshot date (defaults to today)"),
     branch_location: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None, description="Branch FK (Phase 3)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get collection statistics summary."""
     service = UsageStatisticsService(db)
-    return await service.get_collection_summary(snapshot_date, branch_location)
+    return await service.get_collection_summary(snapshot_date, branch_location, branch_id=branch_id)
 
 
 @router.post("/collection", response_model=CollectionStatisticsResponse, status_code=status.HTTP_201_CREATED)
@@ -189,6 +193,7 @@ async def create_collection_statistics(
         data.snapshot_date,
         data.branch_location,
         current_user.id,
+        branch_id=data.branch_id,
     )
 
 
@@ -244,13 +249,15 @@ async def get_program_summary(
     period_end: date = Query(...),
     period_type: PeriodType = Query(PeriodType.MONTHLY),
     branch_location: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None, description="Branch FK (Phase 3)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get program/event statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_program_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, period_type.value, branch_location,
+        branch_id=branch_id,
     )
 
 
@@ -268,6 +275,7 @@ async def create_program_statistics(
         str(data.period_type),
         data.branch_location,
         current_user.id,
+        branch_id=data.branch_id,
     )
 
 

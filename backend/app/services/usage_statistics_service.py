@@ -101,6 +101,7 @@ class UsageStatisticsService:
         period_type: str,
         branch_location: Optional[str] = None,
         generated_by_id: Optional[int] = None,
+        branch_id: Optional[int] = None,
     ) -> CirculationStatistics:
         """
         Generate circulation statistics for a given period.
@@ -115,6 +116,11 @@ class UsageStatisticsService:
         Returns:
             CirculationStatistics record
         """
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+        elif branch_id is not None and branch_location is None:
+            branch_location = await self._resolve_branch_label_from_id(branch_id)
+
         start_dt = datetime.combine(period_start, datetime.min.time()).replace(tzinfo=timezone.utc)
         end_dt = datetime.combine(period_end, datetime.max.time()).replace(tzinfo=timezone.utc)
 
@@ -182,6 +188,7 @@ class UsageStatisticsService:
             period_start=period_start,
             period_end=period_end,
             period_type=period_type,
+            branch_id=branch_id,
             branch_location=branch_location,
             checkouts_by_item_type=checkouts_by_type,
             total_checkouts=total_checkouts,
@@ -260,22 +267,30 @@ class UsageStatisticsService:
         period_end: date,
         period_type: str = "monthly",
         branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
     ) -> CirculationStatisticsSummary:
         """Get circulation statistics summary for a period."""
         # Try to get existing stats, or generate them
-        result = await self.db.execute(
-            select(CirculationStatistics).where(
-                CirculationStatistics.period_start == period_start,
-                CirculationStatistics.period_end == period_end,
-                CirculationStatistics.period_type == period_type,
-                CirculationStatistics.branch_location == branch_location,
-            )
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+
+        q = select(CirculationStatistics).where(
+            CirculationStatistics.period_start == period_start,
+            CirculationStatistics.period_end == period_end,
+            CirculationStatistics.period_type == period_type,
         )
+        if branch_id is not None:
+            q = q.where(CirculationStatistics.branch_id == branch_id)
+        else:
+            q = q.where(CirculationStatistics.branch_id.is_(None))
+
+        result = await self.db.execute(q)
         stats = result.scalar_one_or_none()
 
         if not stats:
             stats = await self.generate_circulation_statistics(
-                period_start, period_end, period_type, branch_location
+                period_start, period_end, period_type, branch_location,
+                branch_id=branch_id,
             )
 
         return CirculationStatisticsSummary(
@@ -306,6 +321,7 @@ class UsageStatisticsService:
         snapshot_date: date,
         branch_location: Optional[str] = None,
         generated_by_id: Optional[int] = None,
+        branch_id: Optional[int] = None,
     ) -> CollectionStatistics:
         """
         Generate collection statistics snapshot.
@@ -318,6 +334,11 @@ class UsageStatisticsService:
         Returns:
             CollectionStatistics record
         """
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+        elif branch_id is not None and branch_location is None:
+            branch_location = await self._resolve_branch_label_from_id(branch_id)
+
         # Count items by format
         items_by_format = await self._count_items_by_format()
 
@@ -340,6 +361,7 @@ class UsageStatisticsService:
 
         stats = CollectionStatistics(
             snapshot_date=snapshot_date,
+            branch_id=branch_id,
             branch_location=branch_location,
             items_owned_by_format=items_by_format,
             total_items_owned=total_items,
@@ -373,22 +395,29 @@ class UsageStatisticsService:
         self,
         snapshot_date: Optional[date] = None,
         branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
     ) -> CollectionStatisticsSummary:
         """Get collection statistics summary."""
         if snapshot_date is None:
             snapshot_date = date.today()
 
-        result = await self.db.execute(
-            select(CollectionStatistics).where(
-                CollectionStatistics.snapshot_date == snapshot_date,
-                CollectionStatistics.branch_location == branch_location,
-            )
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+
+        q = select(CollectionStatistics).where(
+            CollectionStatistics.snapshot_date == snapshot_date,
         )
+        if branch_id is not None:
+            q = q.where(CollectionStatistics.branch_id == branch_id)
+        else:
+            q = q.where(CollectionStatistics.branch_id.is_(None))
+
+        result = await self.db.execute(q)
         stats = result.scalar_one_or_none()
 
         if not stats:
             stats = await self.generate_collection_statistics(
-                snapshot_date, branch_location
+                snapshot_date, branch_location, branch_id=branch_id,
             )
 
         net_change = stats.total_items_added - stats.total_items_withdrawn
@@ -560,8 +589,14 @@ class UsageStatisticsService:
         period_type: str,
         branch_location: Optional[str] = None,
         generated_by_id: Optional[int] = None,
+        branch_id: Optional[int] = None,
     ) -> ProgramStatistics:
         """Generate program/event statistics for a period."""
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+        elif branch_id is not None and branch_location is None:
+            branch_location = await self._resolve_branch_label_from_id(branch_id)
+
         start_dt = datetime.combine(period_start, datetime.min.time()).replace(tzinfo=timezone.utc)
         end_dt = datetime.combine(period_end, datetime.max.time()).replace(tzinfo=timezone.utc)
 
@@ -631,6 +666,7 @@ class UsageStatisticsService:
             period_start=period_start,
             period_end=period_end,
             period_type=period_type,
+            branch_id=branch_id,
             branch_location=branch_location,
             events_by_category=events_by_category,
             total_programs_offered=total_programs,
@@ -671,21 +707,29 @@ class UsageStatisticsService:
         period_end: date,
         period_type: str = "monthly",
         branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
     ) -> ProgramStatisticsSummary:
         """Get program statistics summary."""
-        result = await self.db.execute(
-            select(ProgramStatistics).where(
-                ProgramStatistics.period_start == period_start,
-                ProgramStatistics.period_end == period_end,
-                ProgramStatistics.period_type == period_type,
-                ProgramStatistics.branch_location == branch_location,
-            )
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+
+        q = select(ProgramStatistics).where(
+            ProgramStatistics.period_start == period_start,
+            ProgramStatistics.period_end == period_end,
+            ProgramStatistics.period_type == period_type,
         )
+        if branch_id is not None:
+            q = q.where(ProgramStatistics.branch_id == branch_id)
+        else:
+            q = q.where(ProgramStatistics.branch_id.is_(None))
+
+        result = await self.db.execute(q)
         stats = result.scalar_one_or_none()
 
         if not stats:
             stats = await self.generate_program_statistics(
-                period_start, period_end, period_type, branch_location
+                period_start, period_end, period_type, branch_location,
+                branch_id=branch_id,
             )
 
         programs_by_age = {
