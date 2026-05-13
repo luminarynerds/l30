@@ -137,7 +137,6 @@ export default function FederatedSearchPage() {
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {t('catalog.federatedSearch.resultCount', {
                 count: state.total,
-                defaultValue: `${state.total} results found`,
               })}
               {state.sourceStatus.length > 0 && (
                 <span className="ml-2">

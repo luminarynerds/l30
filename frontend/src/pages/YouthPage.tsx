@@ -416,14 +416,14 @@ export default function YouthPage(): React.ReactElement {
       description: t('youth.dropInForAfterSchool'),
       href: '/youth/homework-help',
       icon: <BookOpen aria-hidden="true" className="h-5 w-5" />,
-      ageGroup: t('youth.programs.homeworkHelp.ageGroup', { defaultValue: 'Grades 3-12' }),
+      ageGroup: t('youth.programs.homeworkHelp.ageGroup'),
     },
     {
       title: 'Youth Makerspace',
       description: t('youth.designBuildAndPrototypeWith'),
       href: '/youth/makerspace',
       icon: <Cpu aria-hidden="true" className="h-5 w-5" />,
-      ageGroup: t('youth.programs.makerspace.ageGroup', { defaultValue: 'Ages 9-18' }),
+      ageGroup: t('youth.programs.makerspace.ageGroup'),
     },
   ], [t])
 
@@ -433,21 +433,21 @@ export default function YouthPage(): React.ReactElement {
       description: t('youth.beginnerToAdvancedCodingPathways'),
       href: '/youth/coding-tracks',
       icon: <Code2 aria-hidden="true" className="h-5 w-5" />,
-      ageGroup: t('youth.programs.codingTracks.ageGroup', { defaultValue: 'Ages 10-18' }),
+      ageGroup: t('youth.programs.codingTracks.ageGroup'),
     },
     {
       title: 'Teen Tech Mentors',
       description: t('youth.getPairedWithYouthMentors'),
       href: '/youth/teen-mentors',
       icon: <Users aria-hidden="true" className="h-5 w-5" />,
-      ageGroup: t('youth.programs.teenMentors.ageGroup', { defaultValue: 'Ages 12-18' }),
+      ageGroup: t('youth.programs.teenMentors.ageGroup'),
     },
     {
       title: 'Community Archives',
       description: t('youth.collectLocalStoriesAndPreserve'),
       href: '/youth/archives',
       icon: <Archive aria-hidden="true" className="h-5 w-5" />,
-      ageGroup: t('youth.programs.archives.ageGroup', { defaultValue: 'Ages 12-18' }),
+      ageGroup: t('youth.programs.archives.ageGroup'),
     },
   ], [t])
 

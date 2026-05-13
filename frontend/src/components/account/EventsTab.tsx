@@ -30,18 +30,18 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
 
   async function handleCancel(reg: MyEventRegistration): Promise<void> {
     if (!user?.email) {
-      toast.error(t('account.failedToCancelRegistration', { defaultValue: 'Could not cancel registration' }))
+      toast.error(t('account.failedToCancelRegistration'))
       return
     }
-    const confirmed = window.confirm(t('account.confirmCancelRegistration', { defaultValue: 'Cancel your registration for "{{title}}"?', title: reg.event_title }))
+    const confirmed = window.confirm(t('account.confirmCancelRegistration', { title: reg.event_title }))
     if (!confirmed) return
     setCancellingId(reg.id)
     try {
       await fetchApi(`/events/${reg.event_id}/register/${reg.id}?patron_email=${encodeURIComponent(user.email)}`, { method: 'DELETE' })
-      toast.success(t('account.registrationCancelled', { defaultValue: 'Registration cancelled' }))
+      toast.success(t('account.registrationCancelled'))
       onRefresh()
     } catch (_err) {
-      toast.error(t('account.failedToCancelRegistration', { defaultValue: 'Could not cancel registration' }))
+      toast.error(t('account.failedToCancelRegistration'))
     } finally {
       setCancellingId(null)
     }
@@ -51,7 +51,7 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
     <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          {t('account.myEvents', { defaultValue: 'My events' })}
+          {t('account.myEvents')}
         </h2>
         <button
           onClick={onRefresh}
@@ -72,10 +72,10 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
         <div className="text-center py-12">
           <Calendar className="w-12 h-12 text-sage/30 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-            {t('account.noUpcomingEvents', { defaultValue: 'No upcoming event registrations' })}
+            {t('account.noUpcomingEvents')}
           </p>
           <a href="/events" className="inline-flex items-center gap-1 text-lsc-rose hover:text-lsc-rose/80 text-sm font-medium">
-            {t('account.browseEvents', { defaultValue: 'Browse events' })}
+            {t('account.browseEvents')}
             <ChevronRight className="w-4 h-4" />
           </a>
         </div>
@@ -144,17 +144,17 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
                       {diffDays !== null && (isToday || isTomorrow || diffDays > 0) && (
                         <span className="text-xs">
                           {isToday
-                            ? t('account.today', { defaultValue: 'Today' })
+                            ? t('account.today')
                             : isTomorrow
-                            ? t('account.tomorrow', { defaultValue: 'Tomorrow' })
-                            : t('account.inDays', { defaultValue: 'In {{count}} days', count: diffDays })}
+                            ? t('account.tomorrow')
+                            : t('account.inDays', { count: diffDays })}
                         </span>
                       )}
                     </div>
 
                     {reg.reminder_requested && (
                       <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
-                        {t('account.reminderOn', { defaultValue: 'Reminder email enabled' })}
+                        {t('account.reminderOn')}
                       </p>
                     )}
 
@@ -163,7 +163,7 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
                         href={`/events/${reg.event_id}`}
                         className="text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
                       >
-                        {t('account.viewEvent', { defaultValue: 'View event' })}
+                        {t('account.viewEvent')}
                       </a>
                       <button
                         onClick={() => handleCancel(reg)}
@@ -175,7 +175,7 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
                         ) : (
                           <X className="w-4 h-4" />
                         )}
-                        {t('account.cancelRegistration', { defaultValue: 'Cancel registration' })}
+                        {t('account.cancelRegistration')}
                       </button>
                     </div>
                   </div>
