@@ -24,10 +24,8 @@ import {
   Code,
   ShoppingCart,
   Heart,
-  ListPlus,
   UserPlus,
   UserCheck,
-  ChevronDown,
   Send,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -51,13 +49,11 @@ import {
   followAuthor,
   unfollowAuthor,
   getFollowStatus,
-  getMyReadingLists,
-  addToReadingList,
   getReadingProgress,
 } from '@/api/indie-engagement-api'
 import { useTranslation} from '@/i18n'
-import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { clean } from '@/lib/utils'
+import AddToListButton from '@/components/indie/AddToListButton'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
 import ReadersAlsoEnjoyed from '@/components/indie/ReadersAlsoEnjoyed'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
@@ -222,7 +218,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
   const { user: _user } = useAuth()
   const user = _user
   const queryClient = useQueryClient()
-  const [showListDropdown, setShowListDropdown] = useState(false)
   const [showEmbedModal, setShowEmbedModal] = useState(false)
   const { data: book, isLoading, error } = useQuery({
     queryKey: ['indie-book', slug],
@@ -258,12 +253,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
     queryFn: () => getFollowStatus(book!.author_id),
     enabled: !!book && !!user && !!book.author_id,
   })
-  const { data: readingLists } = useQuery({
-    queryKey: ['my-reading-lists'],
-    queryFn: getMyReadingLists,
-    enabled: !!user && showListDropdown,
-  })
-
   const { data: readingProgress } = useQuery({
     queryKey: ['indie-reading-progress', book?.id],
     queryFn: () => getReadingProgress(book!.id),
@@ -286,14 +275,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['follow-status', book?.author_id] })
     },
     onError: () => toast.error(t('toast.indieAuthorProfile.couldNotUpdateFollow')),
-  })
-  const addToListMutation = useMutation({
-    mutationFn: (listId: number) => addToReadingList(listId, book!.id),
-    onSuccess: () => {
-      toast.success(t('toast.indieBookDetail.addedToList'))
-      setShowListDropdown(false)
-    },
-    onError: (err: Error) => toast.error(friendlyErrorMessage(err)),
   })
 
   const handleShare = async () => {
@@ -440,39 +421,8 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 {favCount?.count ?? 0}
               </button>
 
-              <div className="flex-1 relative">
-                <button
-                  onClick={() => {
-                    if (!user) { toast.error(t('toast.indieBookDetail.signInToAddTo')); return }
-                    setShowListDropdown(!showListDropdown)
-                  }}
-                  className="w-full py-2 border border-lsc-border dark:border-earth-700 rounded-lg flex items-center justify-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800"
-                  aria-label={t('aria.indieBookDetail.addToReadingList')}
-                >
-                  <ListPlus className="w-4 h-4" />
-                  Add to List
-                  <ChevronDown className="w-3 h-3" />
-                </button>
-                {showListDropdown && readingLists && (
-                  <div className="absolute top-full left-0 right-0 mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg z-20 py-1 max-h-48 overflow-y-auto">
-                    {readingLists.length > 0 ? readingLists.map((list) => (
-                      <button
-                        key={list.id}
-                        onClick={() => addToListMutation.mutate(list.id)}
-                        className="w-full text-left px-3 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                      >
-                        {list.name} ({list.item_count})
-                      </button>
-                    )) : (
-                      <p className="px-3 py-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
-                        No lists yet.{' '}
-                        <Link to="/account?tab=lists" className="text-lsc-rose hover:underline">
-                          Create one from your dashboard
-                        </Link>
-                      </p>
-                    )}
-                  </div>
-                )}
+              <div className="flex-1 flex items-center justify-center border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800">
+                <AddToListButton ebookId={book.id} />
               </div>
             </div>
           </div>
