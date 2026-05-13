@@ -18,6 +18,7 @@ import { CrudTable, StatusBadge, type CrudTableColumn, type CrudTableAction } fr
 import { getCategoryDisplayName, type DatabaseSubscription, type SubscriptionStatus, type DatabaseCategory } from '../../api/databases-api'
 import { useTranslation } from '@/i18n'
 import { CATEGORY_OPTIONS, subscriptionStatusTone } from './databases-data'
+import { parseDate } from '@/utils/format-utils'
 
 interface SubscriptionsTabProps {
   subscriptions: DatabaseSubscription[] | undefined
@@ -97,7 +98,7 @@ export function SubscriptionsTab({
           <div className="flex items-center gap-2 text-sm">
             <Calendar className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
             <span className="text-lsc-dark dark:text-lsc-cream">
-              {new Date(sub.subscription_end).toLocaleDateString()}
+              {parseDate(sub.subscription_end)?.toLocaleDateString() ?? '-'}
             </span>
           </div>
           {sub.days_until_expiry <= 60 && sub.days_until_expiry >= 0 && (

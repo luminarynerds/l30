@@ -6,6 +6,7 @@ import { MapPin, Library } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { getBanTypeBadge, getBanTypeIcon, formatReason, US_STATES_MAP } from './ban-tracker-data'
 import type { BanReport } from './types'
+import { parseDate } from '@/utils/format-utils'
 
 export function ReportCard({ report }: { report: BanReport }): React.ReactElement {
   const { t } = useTranslation()
@@ -60,7 +61,7 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
       )}
       {report.date_reported && (
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
-          Reported: {new Date(report.date_reported).toLocaleDateString()}
+          Reported: {parseDate(report.date_reported)?.toLocaleDateString() ?? '-'}
         </p>
       )}
     </div>
