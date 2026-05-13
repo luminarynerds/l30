@@ -58,6 +58,10 @@ async def browse_ebooks(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     limit: Optional[int] = Query(None, ge=1, le=100),
+    exclude_warnings: Optional[list[str]] = Query(
+        None,
+        description="Content warning categories to exclude. Books whose content_warnings intersect with this list are dropped before pagination so totals and page counts stay accurate.",
+    ),
 ):
     """Browse the shared ebook catalog from MetisLib."""
     effective_limit = limit if limit is not None and per_page == 20 else per_page
@@ -67,7 +71,65 @@ async def browse_ebooks(
         filters["source_type"] = source_type
     if sort:
         filters["sort"] = sort
+
+    exclude_set = {w.strip().lower() for w in exclude_warnings or [] if w and w.strip()}
+
     try:
+        if exclude_set:
+            # MetisLib has no native warning filter, so over-fetch and re-paginate
+            # locally to keep totals and page counts accurate. Indie catalog is
+            # small (under a few hundred titles), so a single bulk fetch is fine.
+            fetch_size = 100
+            all_items: list[dict] = []
+            fetch_page = 1
+            metislib_total = 0
+            while True:
+                chunk = await client.search_catalog(
+                    query=q, filters=filters, page=fetch_page, per_page=fetch_size,
+                )
+                if not isinstance(chunk, dict):
+                    break
+                metislib_total = chunk.get("total", metislib_total)
+                items = chunk.get("items", []) or []
+                all_items.extend(items)
+                if not items or len(all_items) >= metislib_total or fetch_page >= 20:
+                    break
+                fetch_page += 1
+
+            def _matches_excluded(item: dict) -> bool:
+                warnings = item.get("content_warnings") or []
+                if not isinstance(warnings, list):
+                    return False
+                for w in warnings:
+                    if isinstance(w, str) and w.strip().lower() in exclude_set:
+                        return True
+                return False
+
+            filtered = [it for it in all_items if not _matches_excluded(it)]
+            total = len(filtered)
+
+            if sort:
+                if sort == "newest":
+                    filtered.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+                elif sort == "popular":
+                    filtered.sort(key=lambda x: x.get("total_borrows", 0), reverse=True)
+                elif sort == "rating":
+                    filtered.sort(key=lambda x: x.get("average_rating") or 0, reverse=True)
+                elif sort == "title":
+                    filtered.sort(key=lambda x: (x.get("title") or "").lower())
+
+            start = (page - 1) * effective_limit
+            end = start + effective_limit
+            page_items = filtered[start:end]
+            pages = max(1, (total + effective_limit - 1) // effective_limit) if total else 1
+            return {
+                "items": page_items,
+                "total": total,
+                "page": page,
+                "per_page": effective_limit,
+                "pages": pages,
+            }
+
         result = await client.search_catalog(query=q, filters=filters, page=page, per_page=effective_limit)
     except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
