@@ -7,7 +7,7 @@ Work/Instance/Item hierarchy to keep linked data current.
 """
 
 from typing import Optional
-from sqlalchemy import select, text
+from sqlalchemy import or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -19,6 +19,30 @@ from ..models.bibframe import (
     ContributorRole, AuthoritySource,
     work_contributors, work_subjects,
 )
+
+
+def _split_isbn(raw: Optional[str]) -> tuple[Optional[str], Optional[str]]:
+    """Normalize an ISBN and route it to (isbn_10, isbn_13).
+
+    The catalog stores a single ISBN string that may be either ISBN-10 or
+    ISBN-13. Hyphens and surrounding whitespace are stripped before length
+    detection. ISBN-10 may end in an uppercase ``X`` check digit; ISBN-13 is
+    digit-only. Anything that doesn't match either shape (including None,
+    empty string, or junk) returns ``(None, None)`` without raising.
+    """
+    if not raw:
+        return (None, None)
+    value = raw.replace("-", "").replace(" ", "").strip()
+    if not value:
+        return (None, None)
+    if len(value) == 10:
+        body, check = value[:9], value[9].upper()
+        if body.isdigit() and (check.isdigit() or check == "X"):
+            return (body + check, None)
+        return (None, None)
+    if len(value) == 13 and value.isdigit():
+        return (None, value)
+    return (None, None)
 
 
 class CatalogBibframeSync:
@@ -155,13 +179,20 @@ class CatalogBibframeSync:
                 await db.flush()
 
             # Step 2: Get or create Instance (dedup by ISBN + item_type combo)
+            isbn_10, isbn_13 = _split_isbn(catalog_item.isbn)
             instance_query = select(BibframeInstance).where(
                 BibframeInstance.work_id == work.id
             )
-            if catalog_item.isbn:
+            if isbn_10 or isbn_13:
+                # Match either column; only one will be non-None for a given catalog row.
                 instance_query = instance_query.where(
-                    BibframeInstance.isbn_13 == catalog_item.isbn
+                    or_(
+                        BibframeInstance.isbn_10 == isbn_10,
+                        BibframeInstance.isbn_13 == isbn_13,
+                    )
                 )
+            # If the catalog ISBN is missing or malformed, skip the ISBN filter
+            # entirely and fall through to the work-title dedup above.
 
             instance_result = await db.execute(instance_query)
             instance = instance_result.scalar_one_or_none()
@@ -180,7 +211,8 @@ class CatalogBibframeSync:
                 instance = BibframeInstance(
                     work_id=work.id,
                     title=catalog_item.title,
-                    isbn_13=catalog_item.isbn,
+                    isbn_10=isbn_10,
+                    isbn_13=isbn_13,
                     publisher=catalog_item.publisher,
                     publication_year=catalog_item.publication_year,
                     instance_type=instance_type,
@@ -257,8 +289,10 @@ class CatalogBibframeSync:
 
             # Update instance metadata if changed
             if bibframe_item.instance:
+                isbn_10, isbn_13 = _split_isbn(catalog_item.isbn)
                 bibframe_item.instance.title = catalog_item.title
-                bibframe_item.instance.isbn_13 = catalog_item.isbn
+                bibframe_item.instance.isbn_10 = isbn_10
+                bibframe_item.instance.isbn_13 = isbn_13
                 bibframe_item.instance.publisher = catalog_item.publisher
 
                 # Update work metadata if needed
