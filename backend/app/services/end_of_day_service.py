@@ -291,12 +291,15 @@ class EndOfDayService:
         """Execute process holds task - prepare holds for pickup"""
         session = await db.get(EODSession, session_id)
 
-        # Get holds ready for pickup at this location
+        # Get holds ready for pickup at this branch.
+        # Uses Hold.pickup_location_id (FK to branches.id) — the previous
+        # filter compared the SQLAlchemy relationship object to a string
+        # and silently returned 0. Phase 3 cross-table fix.
         result = await db.execute(
             select(func.count(Hold.id)).where(
                 and_(
                     Hold.status == HoldStatus.READY,
-                    Hold.pickup_location == session.branch_location,
+                    Hold.pickup_location_id == session.branch_id,
                 )
             )
         )
@@ -470,12 +473,17 @@ class EndOfDayService:
         tomorrow_start = datetime.combine(tomorrow, datetime.min.time()).replace(tzinfo=timezone.utc)
         tomorrow_end = datetime.combine(tomorrow, datetime.max.time()).replace(tzinfo=timezone.utc)
 
+        # Event has no branch_location column — only branch_id + location.
+        # The previous filter compared a non-existent column to a string;
+        # SQLAlchemy raised at query time or silently mismatched. Phase 3
+        # cross-table fix: filter on branch_id, surface location string
+        # for display.
         result = await db.execute(
             select(Event).where(
                 and_(
                     Event.start_time >= tomorrow_start,
                     Event.start_time <= tomorrow_end,
-                    Event.branch_location == session.branch_location,
+                    Event.branch_id == session.branch_id,
                 )
             )
         )
@@ -485,7 +493,7 @@ class EndOfDayService:
             {
                 "title": event.title,
                 "start_time": event.start_time.isoformat(),
-                "location": event.branch_location,
+                "location": event.location,
             }
             for event in tomorrow_events
         ]
@@ -503,14 +511,18 @@ class EndOfDayService:
         """Execute holds pull list generation task"""
         session = await db.get(EODSession, session_id)
 
-        # Get holds ready for this branch
+        # Get holds ready for this branch. See _process_holds for
+        # the broken-filter backstory; same Phase 3 cross-table fix.
+        # (Dropped the dangling selectinload(lambda: None) — invalid syntax
+        # that just raised at query time, masked by the broader silent
+        # failure of the branch filter above it.)
         result = await db.execute(
             select(Hold).where(
                 and_(
                     Hold.status == HoldStatus.READY,
-                    Hold.pickup_location == session.branch_location,
+                    Hold.pickup_location_id == session.branch_id,
                 )
-            ).options(selectinload(Hold.item).selectinload(lambda: None))
+            ).options(selectinload(Hold.item))
         )
         holds = result.scalars().all()
 
