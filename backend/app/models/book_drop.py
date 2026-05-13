@@ -111,7 +111,7 @@ class BookDrop(Base):
     description = Column(Text)
 
     # Location
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=False)  # deprecated; use branch_id
     physical_location = Column(String(255))  # e.g., "Outside main entrance"
 
@@ -242,7 +242,7 @@ class CheckInSession(Base):
 
     # Context
     book_drop_id = Column(Integer, ForeignKey("book_drops.id", ondelete="CASCADE"), nullable=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=False)  # deprecated; use branch_id
     workstation_id = Column(String(50))
 
@@ -407,7 +407,7 @@ class CheckInStatistic(Base):
     day_of_week = Column(Integer, nullable=False)  # 0=Monday, 6=Sunday
 
     # Location
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=False)  # deprecated; use branch_id
     book_drop_id = Column(Integer, ForeignKey("book_drops.id", ondelete="SET NULL"), nullable=True)
 
