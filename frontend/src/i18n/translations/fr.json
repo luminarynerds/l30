@@ -11815,20 +11815,18 @@
   "success": {
     "reportExported": "Report exported successfully"
   },
-  "computerLabMap": {
-    "title": "Salle d'ordinateurs",
-    "freeNow": "Disponible maintenant",
-    "estWaitMin": "Attente est. {{minutes}} min",
-    "freeInMin": "Libre dans {{minutes}} min",
-    "available": "Disponible",
-    "unknownWait": "Temps d'attente inconnu",
-    "legend": "Légende des statuts",
-    "status": {
-      "available": "Disponible",
-      "in_use": "Occupé",
-      "reserved": "Réservé",
-      "maintenance": "Maintenance",
-      "offline": "Hors ligne"
-    }
+  "computerLab": {
+    "title": "Salle informatique",
+    "headline": {
+      "allFree": "Les {{total}} ordinateurs libres",
+      "allBusy": "Les {{total}} occupés",
+      "mixed": "{{free}} sur {{total}} libres"
+    },
+    "subtitle": {
+      "busyAndNextFree": "{{busy}} occupés, prochain libre dans {{minutes}} min",
+      "nextFreeMin": "Prochain libre dans {{minutes}} min",
+      "busyUnknown": "{{busy}} occupés"
+    },
+    "cta": "Réserver un ordinateur"
   }
 }

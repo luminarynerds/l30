@@ -11131,20 +11131,18 @@
   "success": {
     "reportExported": "Report exported successfully"
   },
-  "computerLabMap": {
-    "title": "قاعة الحاسوب",
-    "freeNow": "متاح الآن",
-    "estWaitMin": "وقت الانتظار التقديري {{minutes}} دقيقة",
-    "freeInMin": "يصبح متاحًا خلال {{minutes}} دقيقة",
-    "available": "متاح",
-    "unknownWait": "وقت الانتظار غير معروف",
-    "legend": "مفتاح الحالة",
-    "status": {
-      "available": "متاح",
-      "in_use": "قيد الاستخدام",
-      "reserved": "محجوز",
-      "maintenance": "صيانة",
-      "offline": "غير متصل"
-    }
+  "computerLab": {
+    "title": "مختبر الكمبيوتر",
+    "headline": {
+      "allFree": "جميع أجهزة الكمبيوتر متاحة ({{total}})",
+      "allBusy": "جميع الأجهزة قيد الاستخدام ({{total}})",
+      "mixed": "{{free}} من {{total}} متاحة"
+    },
+    "subtitle": {
+      "busyAndNextFree": "{{busy}} مشغولة، التالي يتوفر خلال {{minutes}} دقيقة",
+      "nextFreeMin": "يتوفر التالي خلال {{minutes}} دقيقة",
+      "busyUnknown": "{{busy}} مشغولة"
+    },
+    "cta": "احجز جهاز كمبيوتر"
   }
 }
