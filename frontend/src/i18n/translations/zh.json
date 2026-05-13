@@ -2462,7 +2462,9 @@
     "familyReadingChallenges": "家庭阅读挑战",
     "familyReadingChallengesDesc": "可与学生家庭分享的阅读挑战",
     "libraryVisitScheduling": "图书馆参观",
-    "libraryVisitSchedulingDesc": "安排班级参观图书馆"
+    "libraryVisitSchedulingDesc": "安排班级参观图书馆",
+    "reserveAComputer": "Reserve a Computer",
+    "reserveAComputerDesc": "Book a session on a public-use computer"
   },
   "notFound": {
     "backToHome": "Back to Home",
@@ -3214,7 +3216,7 @@
     },
     "genealogyInquiry": {
       "failedToSubmitYourInquiry": "无法 submit your inquiry. Please try again.",
-      "inquirySubmittedPatriciaWillRespond": "Inquiry 已提交! Patricia will respond within 2 business days.",
+      "inquirySubmittedPatriciaWillRespond": "Inquiry 已提交! Marlene will respond within 2 business days.",
       "pleaseFillInAllRequired": "Please fill in all required fields."
     },
     "guideFeedback": {
@@ -4564,7 +4566,7 @@
     "youAreAReaderS": "You are a reader's advisory assistant for {{libraryShortName}}. You help patrons discover their next great read.",
     "suggestBooksBasedOnWhat": "Suggest books based on what patrons have enjoyed before",
     "considerMoodReadingLevelAnd": "Consider mood, reading level, and format preferences",
-    "drawFromPattySYears": "Draw from Patty's 30 years of read-alike recommendations",
+    "drawFromPattySYears": "Draw from Marlene's 30 years of read-alike recommendations",
     "prioritizeTitlesAvailableInOur": "Prioritize titles available in our catalog",
     "ourCatalogIncludesTitlesAcross": "Our catalog includes 47,000+ titles across all formats",
     "readingGroupsMeetMonthlySuggest": "Reading groups meet monthly; suggest titles that spark discussion",
@@ -5168,14 +5170,14 @@
     "ccByNcNonCommercial": "CC-BY-NC (Non-commercial use only)"
   },
   "askGenealogy": {
-    "yourQuestionHasBeenSubmitted": "Your question has been 已提交! Patricia will respond within 2 business days.",
+    "yourQuestionHasBeenSubmitted": "Your question has been 已提交! Marlene will respond within 2 business days.",
     "failedToSubmitYourQuestion": "无法 submit your question. Please try again.",
     "eitherWorksForMe": "Either works for me",
     "vitalRecordsBirthMarriageDeath": "Vital Records (Birth, Marriage, Death)",
     "usingAncestryOrFamilysearch": "Using Ancestry or FamilySearch",
     "iMStuckGenealogyRoadblock": "I'm Stuck (Genealogy Roadblock)",
-    "tellPatriciaAboutYourResearch": "Tell Patricia about your research question. Include details like: What are you trying to find? What have you already tried? What time period or location are you researching?",
-    "helpPatriciaUnderstandWhatS": "Help Patricia understand what's been difficult-this helps her give better advice."
+    "tellPatriciaAboutYourResearch": "Tell Marlene about your research question. Include details like: What are you trying to find? What have you already tried? What time period or location are you researching?",
+    "helpPatriciaUnderstandWhatS": "Help Marlene understand what's been difficult-this helps her give better advice."
   },
   "attendanceTracking": {
     "staffOrAdminAccessRequired": "Staff or admin access required.",
@@ -5647,26 +5649,26 @@
   "genealogyInquiry": {
     "yourInquiryHasBeenReceived": "Your inquiry has been received and is waiting for a genealogist.",
     "aGenealogistIsActivelyResearching": "A genealogist is actively researching your question.",
-    "patriciaHasRespondedToYour": "Patricia has responded to your inquiry. Check your email!",
+    "patriciaHasRespondedToYour": "Marlene has responded to your inquiry. Check your email!",
     "thisInquiryHasBeenResolved": "This inquiry has been resolved and closed.",
     "gettingStartedWithGenealogy": "Getting Started with Genealogy",
     "vitalRecordsBirthMarriageDeath": "Vital Records (Birth, Marriage, Death)",
     "usingAncestryOrFamilysearch": "Using Ancestry or FamilySearch",
     "pleaseFillInAllRequired": "Please fill in all required fields.",
-    "inquirySubmittedPatriciaWillRespond": "Inquiry 已提交! Patricia will respond within 2 business days.",
+    "inquirySubmittedPatriciaWillRespond": "Inquiry 已提交! Marlene will respond within 2 business days.",
     "failedToSubmitYourInquiry": "无法 submit your inquiry. Please try again.",
-    "tellPatriciaAboutYourResearch": "Tell Patricia about your research. What are you trying to find? What have you already tried? Include names, dates, and locations if you know them.",
+    "tellPatriciaAboutYourResearch": "Tell Marlene about your research. What are you trying to find? What have you already tried? Include names, dates, and locations if you know them.",
     "needHelpWithTheForm": "Need help with the form?",
     "learnResearchSkillsWithFree": "Learn research skills with free courses",
     "browseHistoricalRecordsContributedBy": "Browse historical records contributed by the community"
   },
   "genealogy": {
-    "submitAResearchQuestionAnd": "Submit a research question and get personalized help from Patricia Williams.",
+    "submitAResearchQuestionAnd": "Submit a research question and get personalized help from Marlene Williams.",
     "freeGenealogyCoursesForAll": "Free genealogy courses for all skill levels, taught by our expert staff.",
     "browseAndContributeToOur": "Browse and contribute to our growing collection of community historical records.",
     "buildYourFamilyTreeManage": "Build your family tree, manage documents, and collaborate with others.",
     "startWithWhatYouKnow": "Start with what you know — family names, birthplaces, and key dates",
-    "submitAnInquiryToAsk": "Submit an inquiry to ask Patricia any questions you have",
+    "submitAnInquiryToAsk": "Submit an inquiry to ask Marlene any questions you have",
     "exploreOurCommunityArchivesAnd": "Explore our community archives and online databases",
     "shareWhatYouFindBy": "Share what you find by contributing to our community archives"
   },
@@ -5678,7 +5680,7 @@
     "noCoursesAvailableYetCheck": "No courses available yet. Check back soon!",
     "chooseACourseThatInterests": "Choose a course that interests you above",
     "clickEnrollInCourse": "Click \"Enroll in Course\"",
-    "contactPatriciaWilliamsOurGenealogy": "Contact Patricia Williams (our genealogy expert) with any questions",
+    "contactPatriciaWilliamsOurGenealogy": "Contact Marlene Williams (our genealogy expert) with any questions",
     "attendDuringTheScheduledTime": "Attend during the scheduled time at your library location",
     "bringQuestionsAndNotebookComputer": "Bring questions and notebook (computer optional)"
   },

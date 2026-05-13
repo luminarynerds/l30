@@ -2509,7 +2509,9 @@
     "familyReadingChallenges": "Desafíos de lectura en familia",
     "familyReadingChallengesDesc": "Desafíos de lectura para compartir con las familias",
     "libraryVisitScheduling": "Visitas a la biblioteca",
-    "libraryVisitSchedulingDesc": "Programa una visita de clase a la biblioteca"
+    "libraryVisitSchedulingDesc": "Programa una visita de clase a la biblioteca",
+    "reserveAComputer": "Reserve a Computer",
+    "reserveAComputerDesc": "Book a session on a public-use computer"
   },
   "notFound": {
     "backToHome": "Volver al inicio",
@@ -3261,7 +3263,7 @@
     },
     "genealogyInquiry": {
       "failedToSubmitYourInquiry": "Error al enviar your inquiry. Please try again",
-      "inquirySubmittedPatriciaWillRespond": "[ES] Inquiry submitted! Patricia will respond within 2 business days.",
+      "inquirySubmittedPatriciaWillRespond": "[ES] Inquiry submitted! Marlene will respond within 2 business days.",
       "pleaseFillInAllRequired": "[ES] Please fill in all required fields."
     },
     "guideFeedback": {
@@ -4611,7 +4613,7 @@
     "youAreAReaderS": "Usted es un asistente de recomendaciones de lectura para {{libraryShortName}}. Ayuda a los usuarios a descubrir su próxima gran lectura.",
     "suggestBooksBasedOnWhat": "Sugiera libros basados en lo que los usuarios han disfrutado antes",
     "considerMoodReadingLevelAnd": "Considere el estado de ánimo, el nivel de lectura y las preferencias de formato",
-    "drawFromPattySYears": "Aproveche los 30 años de recomendaciones de lecturas similares de Patty",
+    "drawFromPattySYears": "Aproveche los 30 años de recomendaciones de lecturas similares de Marlene",
     "prioritizeTitlesAvailableInOur": "Priorice los títulos disponibles en nuestro catálogo",
     "ourCatalogIncludesTitlesAcross": "Nuestro catálogo incluye más de 47 000 títulos en todos los formatos",
     "readingGroupsMeetMonthlySuggest": "Los grupos de lectura se reúnen mensualmente; sugiera títulos que susciten debate",
@@ -5240,14 +5242,14 @@
     "ccByNcNonCommercial": "CC-BY-NC (solo uso no comercial)"
   },
   "askGenealogy": {
-    "yourQuestionHasBeenSubmitted": "¡Su pregunta ha sido enviada! Patricia responderá en un plazo de 2 días hábiles.",
+    "yourQuestionHasBeenSubmitted": "¡Su pregunta ha sido enviada! Marlene responderá en un plazo de 2 días hábiles.",
     "failedToSubmitYourQuestion": "No se pudo enviar su pregunta. Inténtelo de nuevo.",
     "eitherWorksForMe": "Cualquiera me sirve",
     "vitalRecordsBirthMarriageDeath": "Registros vitales (nacimiento, matrimonio, defunción)",
     "usingAncestryOrFamilysearch": "Uso de Ancestry o FamilySearch",
     "iMStuckGenealogyRoadblock": "Estoy atascado (obstáculo genealógico)",
-    "tellPatriciaAboutYourResearch": "Cuéntele a Patricia su pregunta de investigación. Incluya detalles como: ¿qué intenta encontrar? ¿Qué ha probado ya? ¿Qué período de tiempo o ubicación está investigando?",
-    "helpPatriciaUnderstandWhatS": "Ayude a Patricia a entender qué ha sido difícil: esto le ayuda a dar mejores consejos."
+    "tellPatriciaAboutYourResearch": "Cuéntele a Marlene su pregunta de investigación. Incluya detalles como: ¿qué intenta encontrar? ¿Qué ha probado ya? ¿Qué período de tiempo o ubicación está investigando?",
+    "helpPatriciaUnderstandWhatS": "Ayude a Marlene a entender qué ha sido difícil: esto le ayuda a dar mejores consejos."
   },
   "attendanceTracking": {
     "staffOrAdminAccessRequired": "Staff or admin access required.",
@@ -5913,26 +5915,26 @@
   "genealogyInquiry": {
     "yourInquiryHasBeenReceived": "Hemos recibido su consulta y está esperando a un genealogista.",
     "aGenealogistIsActivelyResearching": "Un genealogista está investigando activamente su pregunta.",
-    "patriciaHasRespondedToYour": "Patricia ha respondido a su consulta. ¡Revise su correo electrónico!",
+    "patriciaHasRespondedToYour": "Marlene ha respondido a su consulta. ¡Revise su correo electrónico!",
     "thisInquiryHasBeenResolved": "Esta consulta ha sido resuelta y cerrada.",
     "gettingStartedWithGenealogy": "Primeros pasos en genealogía",
     "vitalRecordsBirthMarriageDeath": "Registros vitales (nacimiento, matrimonio, defunción)",
     "usingAncestryOrFamilysearch": "Uso de Ancestry o FamilySearch",
     "pleaseFillInAllRequired": "Rellene todos los campos obligatorios.",
-    "inquirySubmittedPatriciaWillRespond": "¡Consulta enviada! Patricia responderá en un plazo de 2 días hábiles.",
+    "inquirySubmittedPatriciaWillRespond": "¡Consulta enviada! Marlene responderá en un plazo de 2 días hábiles.",
     "failedToSubmitYourInquiry": "No se pudo enviar su consulta. Inténtelo de nuevo.",
-    "tellPatriciaAboutYourResearch": "Cuéntele a Patricia sobre su investigación. ¿Qué intenta encontrar? ¿Qué ha probado ya? Incluya nombres, fechas y lugares si los conoce.",
+    "tellPatriciaAboutYourResearch": "Cuéntele a Marlene sobre su investigación. ¿Qué intenta encontrar? ¿Qué ha probado ya? Incluya nombres, fechas y lugares si los conoce.",
     "needHelpWithTheForm": "¿Necesita ayuda con el formulario?",
     "learnResearchSkillsWithFree": "Aprenda habilidades de investigación con cursos gratuitos",
     "browseHistoricalRecordsContributedBy": "Explore registros históricos aportados por la comunidad"
   },
   "genealogy": {
-    "submitAResearchQuestionAnd": "Envíe una pregunta de investigación y reciba ayuda personalizada de Patricia Williams.",
+    "submitAResearchQuestionAnd": "Envíe una pregunta de investigación y reciba ayuda personalizada de Marlene Williams.",
     "freeGenealogyCoursesForAll": "Cursos gratuitos de genealogía para todos los niveles, impartidos por nuestro personal experto.",
     "browseAndContributeToOur": "Explore y contribuya a nuestra creciente colección de registros históricos de la comunidad.",
     "buildYourFamilyTreeManage": "Construya su árbol genealógico, gestione documentos y colabore con otros.",
     "startWithWhatYouKnow": "Empiece por lo que sabe: nombres familiares, lugares de nacimiento y fechas clave",
-    "submitAnInquiryToAsk": "Envíe una consulta para hacerle a Patricia cualquier pregunta",
+    "submitAnInquiryToAsk": "Envíe una consulta para hacerle a Marlene cualquier pregunta",
     "exploreOurCommunityArchivesAnd": "Explore nuestros archivos comunitarios y bases de datos en línea",
     "shareWhatYouFindBy": "Comparta lo que encuentre contribuyendo a nuestros archivos comunitarios"
   },
@@ -5944,7 +5946,7 @@
     "noCoursesAvailableYetCheck": "Aún no hay cursos disponibles. ¡Vuelva pronto!",
     "chooseACourseThatInterests": "Elija arriba un curso que le interese",
     "clickEnrollInCourse": "Haga clic en \"Inscribirse en el curso\"",
-    "contactPatriciaWilliamsOurGenealogy": "Póngase en contacto con Patricia Williams (nuestra experta en genealogía) con cualquier pregunta",
+    "contactPatriciaWilliamsOurGenealogy": "Póngase en contacto con Marlene Williams (nuestra experta en genealogía) con cualquier pregunta",
     "attendDuringTheScheduledTime": "Asista a la hora programada en su sede de la biblioteca",
     "bringQuestionsAndNotebookComputer": "Traiga preguntas y un cuaderno (ordenador opcional)"
   },
