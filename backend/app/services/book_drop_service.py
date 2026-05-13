@@ -1055,11 +1055,15 @@ class BookDropService:
             day_of_week = check_time.weekday()
 
             # Find or create statistic record
+            if session.branch_id is not None:
+                stat_filter_branch = CheckInStatistic.branch_id == session.branch_id
+            else:
+                stat_filter_branch = CheckInStatistic.branch_location == session.branch_location
             stat_result = await self.db.execute(
                 select(CheckInStatistic).where(
                     CheckInStatistic.date == stat_date,
                     CheckInStatistic.hour == stat_hour,
-                    CheckInStatistic.branch_location == session.branch_location,
+                    stat_filter_branch,
                     CheckInStatistic.book_drop_id == session.book_drop_id
                 )
             )
@@ -1070,6 +1074,7 @@ class BookDropService:
                     date=stat_date,
                     hour=stat_hour,
                     day_of_week=day_of_week,
+                    branch_id=session.branch_id,
                     branch_location=session.branch_location,
                     book_drop_id=session.book_drop_id
                 )
@@ -1104,15 +1109,22 @@ class BookDropService:
         start_date: date,
         end_date: date,
         branch_location: Optional[str] = None,
-        book_drop_id: Optional[int] = None
+        book_drop_id: Optional[int] = None,
+        branch_id: Optional[int] = None,
     ) -> list[CheckInStatistic]:
         """Get check-in statistics for a date range"""
+        if branch_id is None and branch_location:
+            from ..core.branch_resolver import label_to_branch_id
+            branch_id = label_to_branch_id(branch_location)
+
         query = select(CheckInStatistic).where(
             CheckInStatistic.date >= start_date,
             CheckInStatistic.date <= end_date
         )
 
-        if branch_location:
+        if branch_id is not None:
+            query = query.where(CheckInStatistic.branch_id == branch_id)
+        elif branch_location:
             query = query.where(CheckInStatistic.branch_location == branch_location)
         if book_drop_id:
             query = query.where(CheckInStatistic.book_drop_id == book_drop_id)
