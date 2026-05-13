@@ -24,6 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.branch_resolver import label_to_branch_id
 from ...core.shortcuts import get_or_404
 from ...models.end_of_day import (
     EODTemplate, EODSession, EODTask, EODSecurityCheck, EODStatistics,
@@ -83,6 +84,7 @@ class EODSessionResponse(BaseModel):
     id: int
     session_code: str
     template_id: int
+    branch_id: Optional[int] = None
     branch_location: str
     closing_date: date
     staff_id: int
@@ -107,8 +109,13 @@ class EODSessionResponse(BaseModel):
 
 
 class CreateSessionRequest(BaseModel):
-    """Request to create a new EOD session"""
-    branch_location: str = Field(..., description="Branch location for closing")
+    """Request to create a new EOD session.
+
+    branch_id is preferred. branch_location is accepted for back-compat and
+    resolved via the canonical map.
+    """
+    branch_id: Optional[int] = Field(None, description="Branch id for closing")
+    branch_location: str = Field(..., description="Branch location for closing (deprecated; prefer branch_id)")
     assisted_by_ids: Optional[List[int]] = Field(None, description="IDs of additional staff assisting")
 
 
@@ -129,6 +136,7 @@ class EODStatisticsResponse(BaseModel):
     """Response model for EOD statistics"""
     id: int
     closing_date: date
+    branch_id: Optional[int] = None
     branch_location: str
     total_checkouts: int
     total_checkins: int
@@ -170,6 +178,7 @@ async def create_closing_session(
         session = await EndOfDayService.create_closing_session(
             db=db,
             branch_location=request.branch_location,
+            branch_id=request.branch_id,
             staff_id=current_user.id,
             assisted_by_ids=request.assisted_by_ids,
         )
@@ -208,7 +217,8 @@ async def get_session(
 
 @router.get("/sessions", response_model=List[EODSessionResponse])
 async def list_sessions(
-    branch_location: Optional[str] = Query(None),
+    branch_location: Optional[str] = Query(None, deprecated=True),
+    branch_id: Optional[int] = Query(None),
     status_filter: Optional[str] = Query(None, alias="status"),
     closing_date: Optional[date] = Query(None),
     limit: int = Query(50, ge=1, le=500),
@@ -216,10 +226,19 @@ async def list_sessions(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """List EOD sessions with optional filtering"""
+    """List EOD sessions with optional filtering.
+
+    branch_id is preferred over branch_location; the label resolves via the
+    canonical map and falls back to legacy match when unresolvable.
+    """
+    if branch_id is None and branch_location:
+        branch_id = label_to_branch_id(branch_location)
+
     query = select(EODSession).options(selectinload(EODSession.tasks))
 
-    if branch_location:
+    if branch_id is not None:
+        query = query.where(EODSession.branch_id == branch_id)
+    elif branch_location:
         query = query.where(EODSession.branch_location == branch_location)
     if status_filter:
         query = query.where(EODSession.status == status_filter)
@@ -449,7 +468,8 @@ async def get_statistics(
 
 @router.get("/statistics", response_model=List[EODStatisticsResponse])
 async def list_statistics(
-    branch_location: Optional[str] = Query(None),
+    branch_location: Optional[str] = Query(None, deprecated=True),
+    branch_id: Optional[int] = Query(None),
     start_date: Optional[date] = Query(None),
     end_date: Optional[date] = Query(None),
     limit: int = Query(30, ge=1, le=365),
@@ -457,10 +477,18 @@ async def list_statistics(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """List EOD statistics with optional filtering by date range"""
+    """List EOD statistics with optional filtering by date range.
+
+    branch_id is preferred; branch_location resolves via the canonical map.
+    """
+    if branch_id is None and branch_location:
+        branch_id = label_to_branch_id(branch_location)
+
     query = select(EODStatistics)
 
-    if branch_location:
+    if branch_id is not None:
+        query = query.where(EODStatistics.branch_id == branch_id)
+    elif branch_location:
         query = query.where(EODStatistics.branch_location == branch_location)
     if start_date:
         query = query.where(EODStatistics.closing_date >= start_date)
