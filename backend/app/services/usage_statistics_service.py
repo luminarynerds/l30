@@ -1225,24 +1225,37 @@ class UsageStatisticsService:
         self,
         fiscal_year: int,
         branch_location: Optional[str] = None,
+        branch_id: Optional[int] = None,
     ) -> IMLSSurveyData:
         """
         Generate data formatted for IMLS Public Libraries Survey.
 
         Args:
             fiscal_year: Fiscal year for the survey
-            branch_location: Optional branch filter
+            branch_location: Optional branch label filter (deprecated; prefer branch_id)
+            branch_id: Optional branch id filter
 
         Returns:
             IMLSSurveyData with all required metrics
         """
-        # Get settings for library identifiers
-        settings_result = await self.db.execute(
-            select(UsageStatisticsSettings).where(
+        # Resolve missing side via canonical map.
+        if branch_id is None and branch_location is not None:
+            branch_id = await self._resolve_branch_id_from_label(branch_location)
+        elif branch_id is not None and branch_location is None:
+            branch_location = await self._resolve_branch_label_from_id(branch_id)
+
+        # Get settings for library identifiers (prefer branch_id).
+        if branch_id is not None:
+            settings_q = select(UsageStatisticsSettings).where(
+                UsageStatisticsSettings.is_active == True,
+                UsageStatisticsSettings.branch_id == branch_id,
+            )
+        else:
+            settings_q = select(UsageStatisticsSettings).where(
                 UsageStatisticsSettings.is_active == True,
                 UsageStatisticsSettings.branch_location == branch_location,
             )
-        )
+        settings_result = await self.db.execute(settings_q)
         settings = settings_result.scalar_one_or_none()
 
         # Determine fiscal year dates (default July-June)
