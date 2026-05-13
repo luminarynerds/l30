@@ -1452,7 +1452,7 @@
     "emailPlaceholder": "your.email@example.com",
     "emailResponse": "Respondemos en un plazo de 1-2 días laborables (de lunes a viernes)",
     "emailResponseTime": "Respondemos en un plazo de 1-2 días laborables (de lunes a viernes)",
-    "errorMessage": "No fue posible enviar su mensaje (suele ser un problema temporal de correo). Inténtelo de nuevo en un momento o contáctenos directamente al (555) 123-4567.",
+    "errorMessage": "No fue posible enviar su mensaje (suele ser un problema temporal de correo). Inténtelo de nuevo en un momento o contáctenos directamente al {{phone}}.",
     "faq": {
       "interlibraryLoan": {
         "a": "¡Sí! Si no tenemos lo que busca, podemos solicitarlo a otra biblioteca de nuestro consorcio. Las solicitudes suelen tardar de 1 a 2 semanas. No hay cargo por los libros; puede aplicarse una pequeña tarifa para materiales especiales.",
@@ -1471,7 +1471,7 @@
         "q": "¿Cómo puedo reservar una sala de reuniones?"
       },
       "renewItems": {
-        "a": "Puede renovar materiales en línea desde su cuenta, llamando al (555) 123-4567 o en persona. Los materiales pueden renovarse hasta 2 veces, salvo que otro usuario haya realizado una reserva.",
+        "a": "Puede renovar materiales en línea desde su cuenta, llamando al {{phone}} o en persona. Los materiales pueden renovarse hasta 2 veces, salvo que otro usuario haya realizado una reserva.",
         "q": "¿Cómo puedo renovar mis materiales?"
       },
       "reportIssue": {
@@ -1541,7 +1541,7 @@
       "reportIssue": "Reportar un problema",
       "suggestPurchase": "Sugerir una adquisición"
     },
-    "submitError": "No fue posible enviar su mensaje (suele ser un problema temporal de correo). Inténtelo de nuevo en un momento o contáctenos directamente al (555) 123-4567.",
+    "submitError": "No fue posible enviar su mensaje (suele ser un problema temporal de correo). Inténtelo de nuevo en un momento o contáctenos directamente al {{phone}}.",
     "submitSuccess": "¡Gracias por su mensaje! Le responderemos pronto.",
     "successMessage": "¡Gracias por su mensaje! Le responderemos pronto.",
     "sunday": "Domingo",
@@ -1767,7 +1767,7 @@
     "listView": "Vista de lista",
     "learnMore": "Más información",
     "loadError": "No se pueden cargar los eventos en este momento.",
-    "loadErrorHelp": "Actualice la página o inténtelo de nuevo en unos minutos. Si el problema continúa, llame al (555) 123-4567.",
+    "loadErrorHelp": "Actualice la página o inténtelo de nuevo en unos minutos. Si el problema continúa, llame al {{phone}}.",
     "loadingEvents": "Cargando eventos...",
     "miniCalShort": "Minicalendario",
     "miniCalendar": "Minicalendario",
@@ -1839,7 +1839,7 @@
     "all": "Todas",
     "allCategories": "Todas",
     "andWeWillHelp": "y con gusto le ayudaremos.",
-    "callUs": "Llame al (555) 123-4567",
+    "callUs": "Llame al {{phone}}",
     "cantFindAnswer": "¿No encuentra lo que busca?",
     "contactUs": "Contáctenos",
     "contactUsBtn": "Contáctenos",
@@ -1927,7 +1927,7 @@
     "opensInNewTab": "se abre en una nueva pestaña",
     "opensOnDay": "Abre el {day} a las {time}",
     "opensTomorrow": "Abre mañana a las {time}",
-    "phone": "(555) 123-4567",
+    "phone": "{{phone}}",
     "phoneCallsApp": "Abre la aplicación de teléfono",
     "preferencesSaved": "Preferencias guardadas",
     "privacy": "Privacidad",
@@ -2113,7 +2113,7 @@
       "cityState": "{{cityStateZip}}",
       "email": "{{contactEmail}}",
       "parkingNote": "Estacionamiento en la parte trasera. Entrada accesible por Main St.",
-      "phone": "(555) 123-4567",
+      "phone": "{{phone}}",
       "title": "Dónde encontrarnos"
     },
     "nonBookLending": {

@@ -1452,7 +1452,7 @@
     "emailPlaceholder": "your.email@example.com",
     "emailResponse": "Nous répondons sous 1 à 2 jours ouvrables (du lundi au vendredi)",
     "emailResponseTime": "Nous répondons sous 1 à 2 jours ouvrables (du lundi au vendredi)",
-    "errorMessage": "Impossible d'envoyer votre message (il s'agit généralement d'un problème temporaire de courriel). Veuillez réessayer dans un instant ou nous contacter directement au (555) 123-4567.",
+    "errorMessage": "Impossible d'envoyer votre message (il s'agit généralement d'un problème temporaire de courriel). Veuillez réessayer dans un instant ou nous contacter directement au {{phone}}.",
     "faq": {
       "interlibraryLoan": {
         "a": "Oui ! Si nous n'avons pas ce que vous cherchez, nous pouvons le demander à une autre bibliothèque de notre consortium. Les demandes prennent généralement 1 à 2 semaines. Les livres sont gratuits ; des frais réduits peuvent s'appliquer aux documents spéciaux.",
@@ -1471,7 +1471,7 @@
         "q": "Comment réserver une salle de réunion ?"
       },
       "renewItems": {
-        "a": "Vous pouvez renouveler vos documents en ligne depuis votre compte, en nous appelant au (555) 123-4567 ou en personne. Les documents peuvent être renouvelés jusqu'à 2 fois, sauf si un autre usager a placé une réservation.",
+        "a": "Vous pouvez renouveler vos documents en ligne depuis votre compte, en nous appelant au {{phone}} ou en personne. Les documents peuvent être renouvelés jusqu'à 2 fois, sauf si un autre usager a placé une réservation.",
         "q": "Comment renouveler mes documents ?"
       },
       "reportIssue": {
@@ -1541,7 +1541,7 @@
       "reportIssue": "Signaler un problème",
       "suggestPurchase": "Suggérer un achat"
     },
-    "submitError": "Impossible d'envoyer votre message (il s'agit généralement d'un problème temporaire de courriel). Veuillez réessayer dans un instant ou nous contacter directement au (555) 123-4567.",
+    "submitError": "Impossible d'envoyer votre message (il s'agit généralement d'un problème temporaire de courriel). Veuillez réessayer dans un instant ou nous contacter directement au {{phone}}.",
     "submitSuccess": "Merci pour votre message ! Nous vous répondrons bientôt.",
     "successMessage": "Merci pour votre message ! Nous vous répondrons bientôt.",
     "sunday": "Dimanche",
@@ -1767,7 +1767,7 @@
     "listView": "Vue liste",
     "learnMore": "En savoir plus",
     "loadError": "Impossible de charger les événements pour le moment.",
-    "loadErrorHelp": "Veuillez actualiser la page ou réessayer dans quelques minutes. Si le problème persiste, appelez le (555) 123-4567.",
+    "loadErrorHelp": "Veuillez actualiser la page ou réessayer dans quelques minutes. Si le problème persiste, appelez le {{phone}}.",
     "loadingEvents": "Chargement des événements...",
     "miniCalShort": "Mini-cal.",
     "miniCalendar": "Mini-calendrier",
@@ -1839,7 +1839,7 @@
     "all": "Toutes",
     "allCategories": "Toutes",
     "andWeWillHelp": "et nous nous ferons un plaisir de vous aider.",
-    "callUs": "Appelez le (555) 123-4567",
+    "callUs": "Appelez le {{phone}}",
     "cantFindAnswer": "Vous ne trouvez pas ce que vous cherchez ?",
     "contactUs": "Contactez-nous",
     "contactUsBtn": "Nous contacter",
@@ -1927,7 +1927,7 @@
     "opensInNewTab": "ouvre dans un nouvel onglet",
     "opensOnDay": "Ouvre {day} à {time}",
     "opensTomorrow": "Ouvre demain à {time}",
-    "phone": "(555) 123-4567",
+    "phone": "{{phone}}",
     "phoneCallsApp": "Ouvre l'application de téléphone",
     "preferencesSaved": "Préférences enregistrées",
     "privacy": "Confidentialité",
@@ -2113,7 +2113,7 @@
       "cityState": "{{cityStateZip}}",
       "email": "{{contactEmail}}",
       "parkingNote": "Stationnement à l'arrière. Entrée accessible sur Main St.",
-      "phone": "(555) 123-4567",
+      "phone": "{{phone}}",
       "title": "Où nous trouver"
     },
     "nonBookLending": {

@@ -1422,7 +1422,7 @@
     "emailPlaceholder": "your.email@example.com",
     "emailResponse": "We respond within 1-2 business days (Monday through Friday)",
     "emailResponseTime": "We respond within 1-2 business days (Monday through Friday)",
-    "errorMessage": "Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (555) 123-4567.",
+    "errorMessage": "Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at {{phone}}.",
     "faq": {
       "interlibraryLoan": {
         "a": "Yes! If we do not have what you are looking for, we can request it from another library in our consortium. Requests typically take 1-2 weeks. There is no charge for books; a small fee may apply for special materials.",
@@ -1441,7 +1441,7 @@
         "q": "How do I book a meeting room?"
       },
       "renewItems": {
-        "a": "You can renew items online through your account, by calling us at (555) 123-4567, or in person. Items can be renewed up to 2 times unless there is a hold placed by another patron.",
+        "a": "You can renew items online through your account, by calling us at {{phone}}, or in person. Items can be renewed up to 2 times unless there is a hold placed by another patron.",
         "q": "How do I renew items?"
       },
       "reportIssue": {
@@ -1511,7 +1511,7 @@
       "reportIssue": "Report an Issue",
       "suggestPurchase": "Suggest a Purchase"
     },
-    "submitError": "Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (555) 123-4567.",
+    "submitError": "Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at {{phone}}.",
     "submitSuccess": "Thank you for your message! We will get back to you soon.",
     "successMessage": "Thank you for your message! We will get back to you soon.",
     "sunday": "Sunday",
@@ -1733,7 +1733,7 @@
     "listView": "List view",
     "learnMore": "Learn more",
     "loadError": "Unable to load events right now.",
-    "loadErrorHelp": "Please refresh the page or try again in a few minutes. If the problem continues, call (555) 123-4567.",
+    "loadErrorHelp": "Please refresh the page or try again in a few minutes. If the problem continues, call {{phone}}.",
     "loadingEvents": "Loading events...",
     "miniCalShort": "Mini Cal",
     "miniCalendar": "Mini Calendar",
@@ -1805,7 +1805,7 @@
     "all": "全部",
     "allCategories": "全部",
     "andWeWillHelp": "and we'll be happy to help.",
-    "callUs": "Call (555) 123-4567",
+    "callUs": "Call {{phone}}",
     "cantFindAnswer": "Can't find what you're looking for?",
     "contactUs": "Contact us",
     "contactUsBtn": "Contact Us",
@@ -1892,7 +1892,7 @@
     "opensInNewTab": "opens in new tab",
     "opensOnDay": "Opens {day} at {time}",
     "opensTomorrow": "Opens tomorrow at {time}",
-    "phone": "(555) 123-4567",
+    "phone": "{{phone}}",
     "phoneCallsApp": "Opens phone app",
     "preferencesSaved": "Preferences 已保存",
     "privacy": "Privacy Policy",
@@ -2078,7 +2078,7 @@
       "cityState": "{{cityStateZip}}",
       "email": "{{contactEmail}}",
       "parkingNote": "Parking in back. Accessible entrance on Main St.",
-      "phone": "(555) 123-4567",
+      "phone": "{{phone}}",
       "title": "Where to Find Us"
     },
     "nonBookLending": {

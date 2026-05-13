@@ -12,6 +12,7 @@ import {
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
+import { useBranding } from '@/contexts/BrandingContext'
 import {
   genealogyInquiriesApi,
   genealogyEnrollmentApi,
@@ -235,6 +236,7 @@ const RESEARCH_TOPICS = [
 ]
 
 function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) => void }) {
+  const branding = useBranding()
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -442,7 +444,21 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex gap-3">
         <HelpCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
         <div className="text-sm text-earth-900 dark:text-earth-200">
-          <strong>{'Need help with the form?'}</strong> Call the library at (555) LIBRARY and ask for the genealogy desk. We're happy to take your inquiry by phone.
+          <strong>{'Need help with the form?'}</strong>
+          {branding.phone ? (
+            <>
+              {' '}Call the library at{' '}
+              <a
+                href={`tel:${branding.phone.replace(/\D/g, '')}`}
+                className="text-lsc-rose dark:text-lsc-rose-light hover:underline"
+              >
+                {branding.phone}
+              </a>
+              {' '}and ask for the genealogy desk. We're happy to take your inquiry by phone.
+            </>
+          ) : (
+            " Call the library and ask for the genealogy desk. We're happy to take your inquiry by phone."
+          )}
         </div>
       </div>
 
