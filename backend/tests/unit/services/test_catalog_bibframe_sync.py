@@ -25,7 +25,7 @@ from app.models.bibframe import (
     MediaType,
 )
 from app.models.catalog import CatalogItem, ItemStatus, ItemType
-from app.services.catalog_bibframe_sync import CatalogBibframeSync
+from app.services.catalog_bibframe_sync import CatalogBibframeSync, _split_isbn
 
 
 # ============================================================================
@@ -228,3 +228,68 @@ class TestUpdateFromCatalog:
         assert existing_item.circulation_status == "available"
         assert existing_instance.isbn_13 == "9780123456789"
         assert existing_work.summary == "Updated blurb"
+
+
+# ---------------------------------------------------------------------------
+# _split_isbn helper tests
+# ---------------------------------------------------------------------------
+
+class TestIsbnRouting:
+    def test_thirteen_digit_isbn_routes_to_isbn_13(self):
+        assert _split_isbn("9780062315007") == (None, "9780062315007")
+
+    def test_ten_digit_numeric_isbn_routes_to_isbn_10(self):
+        assert _split_isbn("0062315005") == ("0062315005", None)
+
+    def test_ten_digit_isbn_with_x_check_digit(self):
+        assert _split_isbn("006231500X") == ("006231500X", None)
+
+    def test_ten_digit_isbn_lowercase_x_is_normalized(self):
+        # Lowercase 'x' should still be accepted and normalized to uppercase.
+        assert _split_isbn("006231500x") == ("006231500X", None)
+
+    def test_hyphenated_isbn_13_is_normalized(self):
+        assert _split_isbn("978-0-06-231500-7") == (None, "9780062315007")
+
+    def test_hyphenated_isbn_10_is_normalized(self):
+        assert _split_isbn("0-06-231500-5") == ("0062315005", None)
+
+    def test_spaces_are_stripped(self):
+        assert _split_isbn("  978 0062315007 ") == (None, "9780062315007")
+
+    def test_none_returns_both_none(self):
+        assert _split_isbn(None) == (None, None)
+
+    def test_empty_string_returns_both_none(self):
+        assert _split_isbn("") == (None, None)
+
+    def test_whitespace_only_returns_both_none(self):
+        assert _split_isbn("   ") == (None, None)
+
+    def test_junk_string_returns_both_none(self):
+        assert _split_isbn("not-an-isbn") == (None, None)
+
+    def test_wrong_length_returns_both_none(self):
+        # 12 digits is neither 10 nor 13.
+        assert _split_isbn("123456789012") == (None, None)
+
+    def test_ten_chars_with_letter_other_than_x_returns_both_none(self):
+        # Only 'X' is allowed as a non-digit, and only in the check position.
+        assert _split_isbn("00623150A5") == (None, None)
+
+    def test_thirteen_chars_with_letters_returns_both_none(self):
+        # ISBN-13 must be all digits.
+        assert _split_isbn("978006231500X") == (None, None)
+
+
+# ---------------------------------------------------------------------------
+# create_from_catalog integration with helper
+# ---------------------------------------------------------------------------
+
+# NOTE: An end-to-end create_from_catalog integration test would normally live
+# here ("10-digit ISBN -> BibframeInstance.isbn_10 populated"), but on
+# origin/main the service crashes before reaching the ISBN assignment due to
+# two latent bugs (invalid ItemType members referenced in the type-map dicts,
+# and a `language=` kwarg passed to BibframeInstance which has no such column).
+# Both are fixed in PR #244. The end-to-end ISBN-routing assertion will be
+# added there once the broader sync flow is repairable in tests.
