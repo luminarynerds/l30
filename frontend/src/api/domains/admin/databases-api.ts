@@ -14,6 +14,8 @@
  */
 
 import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // ============ TYPES ============
 
@@ -475,6 +477,7 @@ export async function getUsageStats(
   )
 }
 
+// Upsert: re-posting the same period overwrites; no duplicate rows are created.
 export async function addUsageStats(
   subscriptionId: number,
   data: CreateUsageStatsRequest
@@ -486,6 +489,84 @@ export async function addUsageStats(
       body: JSON.stringify(data),
     }
   )
+}
+
+export type UpdateUsageStatsRequest = Partial<Omit<CreateUsageStatsRequest, 'stat_year' | 'stat_month'>>
+
+export async function updateUsageStats(
+  subscriptionId: number,
+  statsId: number,
+  data: UpdateUsageStatsRequest
+): Promise<DatabaseUsageStats> {
+  return fetchApi<DatabaseUsageStats>(
+    `/databases/subscriptions/${subscriptionId}/usage/${statsId}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }
+  )
+}
+
+export async function deleteUsageStats(
+  subscriptionId: number,
+  statsId: number
+): Promise<void> {
+  await fetchApi<void>(
+    `/databases/subscriptions/${subscriptionId}/usage/${statsId}`,
+    { method: 'DELETE' }
+  )
+}
+
+// COUNTER R5 DR_D1 report (annual rollup)
+export interface UsageReportRow {
+  subscription_id: number
+  database: string
+  publisher: string | null
+  platform: string | null
+  searches_regular: number
+  searches_federated: number
+  searches_automated: number
+  total_item_requests: number
+  unique_item_requests: number
+  total_item_investigations: number
+  unique_item_investigations: number
+  no_license: number
+  annual_cost: string | null
+  cost_per_use: string | null
+}
+
+export interface UsageReportPreview {
+  year: number
+  institution_name: string
+  rows: UsageReportRow[]
+  totals: Record<string, number>
+}
+
+export async function getUsageReportPreview(year: number): Promise<UsageReportPreview> {
+  return fetchApi<UsageReportPreview>(`/databases/reports/usage?year=${year}`)
+}
+
+/**
+ * Download the COUNTER R5 DR_D1 report for a given year. Uses fetch + Bearer
+ * token + blob save, following the MARC export pattern, because the backend
+ * requires the Authorization header (a plain anchor tag can't attach it).
+ */
+export async function downloadUsageReport(year: number, format: 'csv' | 'tsv' = 'tsv'): Promise<void> {
+  const token = getAccessToken()
+  const res = await fetch(`${API_BASE}/databases/reports/usage?year=${year}&format=${format}`, {
+    credentials: 'include',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!res.ok) throw new Error(`Usage report download failed (${res.status})`)
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `dr_d1_${year}.${format}`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
 }
 
 // Dashboard

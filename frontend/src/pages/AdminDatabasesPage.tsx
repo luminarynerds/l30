@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Database, BarChart3, Building2, Settings } from 'lucide-react'
+import { Database, BarChart3, Building2, Settings, FileSpreadsheet } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import { useAuth } from '../contexts/AuthContext'
@@ -25,9 +25,10 @@ import { DashboardTab } from '../components/databases/DashboardTab'
 import { SubscriptionsTab } from '../components/databases/SubscriptionsTab'
 import { VendorsTab } from '../components/databases/VendorsTab'
 import { ProxyConfigTab } from '../components/databases/ProxyConfigTab'
+import { UsageStatsTab } from '../components/databases/UsageStatsTab'
 import { EditSubscriptionModal } from '../components/databases/EditSubscriptionModal'
 
-type TabType = 'dashboard' | 'subscriptions' | 'vendors' | 'proxy'
+type TabType = 'dashboard' | 'subscriptions' | 'vendors' | 'proxy' | 'usage'
 
 export default function AdminDatabasesPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -92,6 +93,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
     { id: 'subscriptions' as const, label: 'Subscriptions', icon: Database },
     { id: 'vendors' as const, label: 'Vendors', icon: Building2 },
     { id: 'proxy' as const, label: 'Proxy Config', icon: Settings },
+    { id: 'usage' as const, label: 'Usage Reports', icon: FileSpreadsheet },
   ]
 
   const handleOpenEdit = (sub: DatabaseSubscription) => {
@@ -147,6 +149,8 @@ export default function AdminDatabasesPage(): React.ReactElement {
       {activeTab === 'proxy' && (
         <ProxyConfigTab configs={proxyConfigs} isLoading={proxyLoading} isAdmin={isAdmin} />
       )}
+
+      {activeTab === 'usage' && <UsageStatsTab isAdmin={isAdmin} />}
 
       <EditSubscriptionModal
         isOpen={showSubModal}
