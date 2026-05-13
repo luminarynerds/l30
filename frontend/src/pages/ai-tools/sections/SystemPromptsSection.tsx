@@ -18,7 +18,7 @@ export default function SystemPromptsSection(): React.ReactElement {
       items: [
         t('aITools.suggestBooksBasedOnWhat', 'Suggest books based on what patrons have enjoyed before'),
         t('aITools.considerMoodReadingLevelAnd', 'Consider mood, reading level, and format preferences'),
-        t('aITools.drawFromPattySYears', "Draw from Patty's 30 years of read-alike recommendations"),
+        t('aITools.drawFromPattySYears', "Draw from Marlene's 30 years of read-alike recommendations"),
         t('aITools.prioritizeTitlesAvailableInOur', 'Prioritize titles available in our catalog'),
       ],
     },
@@ -88,7 +88,7 @@ export default function SystemPromptsSection(): React.ReactElement {
           <span className="font-semibold">{t('aITools.funFactLabel', 'Fun fact:')}</span>{' '}
           {t(
             'aITools.systemPromptsFunFact',
-            "Every system prompt goes through multiple drafts. This one started with Patty's handwritten notes from 30 years of reader's advisory.",
+            "Every system prompt goes through multiple drafts. This one started with Marlene's handwritten notes from 30 years of reader's advisory.",
           )}
         </p>
       </div>

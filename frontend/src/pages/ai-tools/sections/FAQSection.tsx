@@ -27,7 +27,7 @@ export default function FAQSection(): React.ReactElement {
       question: t('aITools.faqReplaceQ', 'Is this going to replace the librarians?'),
       answer: t(
         'aITools.faqReplaceA',
-        'No. These tools handle simple questions at 2 AM so staff can focus on complex help during the day. Patricia has 30 years of experience. No AI can replace that. This just lets her expertise reach more people.',
+        'No. These tools handle simple questions at 2 AM so staff can focus on complex help during the day. Marlene has 30 years of experience. No AI can replace that. This just lets her expertise reach more people.',
       ),
     },
     {
@@ -48,7 +48,7 @@ export default function FAQSection(): React.ReactElement {
       question: t('aITools.faqTrainedQ', 'Did you train this on library data?'),
       answer: t(
         'aITools.faqTrainedA',
-        "The recommendation engine incorporates Patty's knowledge and local reading patterns. But we don't train on individual patron data. Your checkout history is your business.",
+        "The recommendation engine incorporates Marlene's knowledge and local reading patterns. But we don't train on individual patron data. Your checkout history is your business.",
       ),
     },
     {

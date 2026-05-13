@@ -30,7 +30,7 @@ export default function WhySmallLibrarySection(): React.ReactElement {
         <p>
           {t(
             'aITools.whyPara3',
-            'Patricia (30 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we\'re closed. They need answers without judgment. They need tools that don\'t spy on them.',
+            'Marlene (30 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we\'re closed. They need answers without judgment. They need tools that don\'t spy on them.',
           )}
         </p>
         <p>
@@ -42,7 +42,7 @@ export default function WhySmallLibrarySection(): React.ReactElement {
         <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
           {t(
             'aITools.whyPara5',
-            "We're not trying to replace librarians. We're trying to extend their reach. Patty's 30 years of reader's advisory expertise now helps people at 2 AM. And Stevie gets to stop answering the wifi password question.",
+            "We're not trying to replace librarians. We're trying to extend their reach. Marlene's 30 years of reader's advisory expertise now helps people at 2 AM. And Stevie gets to stop answering the wifi password question.",
           )}
         </p>
         <p className="italic">

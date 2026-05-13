@@ -14,7 +14,7 @@ export default function LocalKnowledgeSection(): React.ReactElement {
   const { t } = useTranslation()
   const blocks: KnowledgeBlock[] = [
     {
-      title: t('aITools.knowledgeReadAlikeTitle', "Patty's Read-Alike Database"),
+      title: t('aITools.knowledgeReadAlikeTitle', "Marlene's Read-Alike Database"),
       body: t(
         'aITools.knowledgeReadAlikeBody',
         '30 years of "if you liked X, try Y" recommendations, manually documented over 6 months',
@@ -70,7 +70,7 @@ export default function LocalKnowledgeSection(): React.ReactElement {
       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-6 italic">
         {t(
           'aITools.localKnowledgeOutro',
-          'Patty was skeptical about "training the AI" until she saw it recommend "Anxious People" to someone who liked "A Man Called Ove." "That\'s exactly what I would have suggested," she said. That\'s when we knew it was working.',
+          'Marlene was skeptical about "training the AI" until she saw it recommend "Anxious People" to someone who liked "A Man Called Ove." "That\'s exactly what I would have suggested," she said. That\'s when we knew it was working.',
         )}
       </p>
     </div>
