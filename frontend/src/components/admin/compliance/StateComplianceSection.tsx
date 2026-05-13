@@ -25,6 +25,7 @@ import { useTranslation } from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
 import { API_BASE } from '@/api/types'
 import { SectionShell } from '../ai-settings/SectionShell'
+import { parseDate } from '@/utils/format-utils'
 
 interface StateConfig {
   state_code: string
@@ -434,7 +435,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
                           {deadline.days_until_due} days
                         </p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          Due: {new Date(deadline.due_date).toLocaleDateString()}
+                          Due: {parseDate(deadline.due_date)?.toLocaleDateString() ?? '-'}
                         </p>
                       </div>
                     </div>

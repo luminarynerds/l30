@@ -30,6 +30,7 @@ import {
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { parseDate } from '@/utils/format-utils'
 
 type CalcTab = 'deadline' | 'fee-waiver' | 'expungement'
 
@@ -89,9 +90,9 @@ function DeadlineCalculator() {
   })
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return parseDate(dateStr)?.toLocaleDateString('en-US', {
       weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
-    })
+    }) ?? '-'
   }
 
   const getDaysClass = (days: number) => {
@@ -550,7 +551,7 @@ function ExpungementCalculator() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return null
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    return parseDate(dateStr)?.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) ?? null
   }
 
   return (

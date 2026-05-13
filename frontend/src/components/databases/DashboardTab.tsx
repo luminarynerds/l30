@@ -5,6 +5,7 @@
 import { AlertTriangle, CheckCircle, Clock, DollarSign, RefreshCw } from 'lucide-react'
 import { StatCard, StatGrid, StatusBadge } from '@/components/admin'
 import type { SubscriptionDashboard } from '../../api/databases-api'
+import { parseDate } from '@/utils/format-utils'
 
 interface DashboardTabProps {
   dashboard: SubscriptionDashboard | undefined
@@ -71,7 +72,7 @@ export function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React
                   <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">{alert.name}</h4>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {alert.vendor_name && `${alert.vendor_name} • `}
-                    Expires: {new Date(alert.subscription_end).toLocaleDateString()}
+                    Expires: {parseDate(alert.subscription_end)?.toLocaleDateString() ?? '-'}
                   </p>
                 </div>
                 <div className="text-right">

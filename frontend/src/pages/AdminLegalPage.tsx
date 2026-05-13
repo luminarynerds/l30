@@ -44,6 +44,7 @@ import {
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells'
+import { parseDate } from '@/utils/format-utils'
 import { ClinicFormModal } from '../components/legal/ClinicFormModal'
 import { GuideFormModal } from '../components/legal/GuideFormModal'
 import { LegalCalculatorsTab } from '../components/legal/LegalCalculatorsTab'
@@ -184,7 +185,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const reviewCycles = reviewCyclesData?.review_cycles || []
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    return parseDate(dateStr)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) ?? '-'
   }
 
   const renderOverview = () => (
