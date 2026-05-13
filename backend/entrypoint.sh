@@ -7,7 +7,7 @@ set -e
 ENVIRONMENT="${ENVIRONMENT:-production}"
 
 # --- Skip flags for non-essential startup phases ---
-# SKIP_ALEMBIC_CHECK: skip `alembic check` (dev-only diagnostic, ~10s). Default: true (skip in prod)
+# SKIP_ALEMBIC_CHECK: (deprecated; alembic no longer auto-runs at startup)
 # SKIP_DRIFT_DETECTION: skip drift detection at end (~20s). Default: false (runs in prod)
 # SKIP_SEEDS: skip seed orchestrator when data already exists (~32s). Default: false (still run)
 
@@ -30,27 +30,23 @@ while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
     fi
 done
 
-# Step 1b: Run Alembic migrations (idempotent — no-op when already at head)
-echo "🔄 Running Alembic migrations..."
-if alembic upgrade head 2>&1; then
-    echo "✅ Alembic migrations applied"
-else
-    echo "⚠️  Alembic migrations failed (continuing with startup...)"
-fi
-
-# Step 1c: Check for model/migration drift (warn only, never blocks)
-# Detects when SQLAlchemy models have changed without a corresponding migration
-if [ "${SKIP_ALEMBIC_CHECK:-true}" != "true" ]; then
-    echo "🔍 Checking for unmigrated model changes..."
-    if alembic check 2>&1; then
-        echo "✅ Models match migration history"
-    else
-        echo "⚠️  WARNING: Schema drift detected! Models have changes not captured in migrations."
-        echo "⚠️  Run 'alembic revision --autogenerate -m \"description\"' to generate a migration."
-    fi
-else
-    echo "⏭️  Skipping alembic check (SKIP_ALEMBIC_CHECK=true)"
-fi
+# Step 1b: Alembic is NOT auto-run on startup.
+# init_db.py (Step 1) is canonical for schema — it introspects SQLAlchemy
+# models and creates any missing tables idempotently. Auto-running
+# `alembic upgrade head` after that produced cascading CREATE TABLE
+# failures because the tables already existed; the failures were
+# suppressed by 2>&1 + SKIP_ALEMBIC_CHECK, but the noise hid real issues.
+#
+# Alembic remains available in the container for data migrations and
+# ad-hoc schema changes — run manually:
+#
+#   docker exec l30-backend alembic upgrade head           # apply pending
+#   docker exec l30-backend alembic heads                  # check state
+#   docker exec l30-backend alembic stamp head             # mark applied
+#   docker exec l30-backend alembic revision -m "..." ...  # author new
+#
+# See docs/specs/2026-05-13-branch-fk-phase3-spec.md follow-up notes.
+echo "ℹ️  Alembic auto-run disabled; init_db.py is canonical. Use 'alembic upgrade head' manually for data migrations."
 
 # Step 2: Bootstrap library system (core tables seeding - always run)
 echo "🌳 Bootstrapping library system..."
