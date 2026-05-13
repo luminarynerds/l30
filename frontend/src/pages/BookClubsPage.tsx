@@ -142,40 +142,56 @@ export default function BookClubsPage(): React.ReactElement {
       {/* Club Cards */}
       {!loading && !error && clubs.length > 0 && (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {clubs.map((club) => (
-            <Link
-              key={club.id}
-              to={`/book-clubs/${club.id}`}
-              className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors"
-            >
-              <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
-                {club.name}
-              </h3>
-              {club.description && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={club.description}>
-                  {club.description}
-                </p>
-              )}
-              <div className="flex flex-wrap items-center gap-3 mt-4">
-                <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  <Users className="w-3.5 h-3.5" />
-                  {club.member_count}{club.max_members ? `/${club.max_members}` : ''} members
-                </span>
-                {club.meeting_frequency && (
+          {clubs.map((club) => {
+            const nextMeeting = club.next_meeting_date ? new Date(club.next_meeting_date) : null
+            const nextMeetingFriendly = nextMeeting
+              ? nextMeeting.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+              : null
+            const memberSummary = `${club.member_count}${club.max_members ? ` of ${club.max_members}` : ''} members`
+            const labelParts = [
+              club.name,
+              memberSummary,
+              club.meeting_frequency ? `meets ${club.meeting_frequency}` : null,
+              nextMeetingFriendly ? `next meeting ${nextMeetingFriendly}` : null,
+            ].filter(Boolean) as string[]
+            return (
+              <Link
+                key={club.id}
+                to={`/book-clubs/${club.id}`}
+                aria-label={labelParts.join(', ')}
+                className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors"
+              >
+                <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
+                  {club.name}
+                </h3>
+                {club.description && (
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={club.description}>
+                    {club.description}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-3 mt-4">
                   <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <Calendar className="w-3.5 h-3.5" />
-                    {club.meeting_frequency}
+                    <Users className="w-3.5 h-3.5" />
+                    {memberSummary}
                   </span>
+                  {club.meeting_frequency && (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {club.meeting_frequency}
+                    </span>
+                  )}
+                </div>
+                {nextMeetingFriendly && (
+                  <div className="mt-3 pt-3 border-t border-lsc-border/60 dark:border-earth-700/60">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-lsc-rose font-medium">
+                      <BookOpen className="w-3.5 h-3.5" />
+                      Next: {nextMeetingFriendly}
+                    </span>
+                  </div>
                 )}
-                {club.next_meeting_date && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-lsc-rose font-medium">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    Next: {new Date(club.next_meeting_date).toLocaleDateString()}
-                  </span>
-                )}
-              </div>
-            </Link>
-          ))}
+              </Link>
+            )
+          })}
         </div>
       )}
 
