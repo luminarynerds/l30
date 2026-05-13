@@ -44,6 +44,14 @@ async def list_book_clubs(
     )
 
 
+@router.get("/genres", response_model=List[str])
+async def list_book_club_genres(
+    db: AsyncSession = Depends(get_db),
+):
+    """Return distinct genres in use across active, public book clubs."""
+    return await BookClubPatronService.list_genres(db=db)
+
+
 @router.get("/{club_id}", response_model=Optional[BookClubDetail])
 async def get_book_club(
     club_id: int = Path(...),

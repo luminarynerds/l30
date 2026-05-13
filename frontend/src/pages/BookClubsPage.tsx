@@ -10,14 +10,12 @@ import {
   Loader2
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
-import { listBookClubs, type BookClubListItem } from '../api/book-clubs-api'
+import { listBookClubs, listBookClubGenres, type BookClubListItem } from '../api/book-clubs-api'
 import { clean } from '@/lib/utils'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
-
-const SAMPLE_GENRES = ['Fiction', 'Mystery', 'Sci-Fi', 'Non-Fiction', 'Biography', 'History']
 
 export default function BookClubsPage(): React.ReactElement {
   const branding = useBranding()
@@ -25,9 +23,18 @@ export default function BookClubsPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null)
   const [clubs, setClubs] = useState<BookClubListItem[]>([])
+  const [genres, setGenres] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryKey, setRetryKey] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    listBookClubGenres()
+      .then((g) => { if (!cancelled) setGenres(g) })
+      .catch(() => { /* genre filter is non-critical */ })
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -96,7 +103,7 @@ export default function BookClubsPage(): React.ReactElement {
             <Filter className="w-4 h-4" />
             All
           </button>
-          {SAMPLE_GENRES.map((genre) => (
+          {genres.map((genre) => (
             <button
               key={genre}
               onClick={() => setSelectedGenre(genre)}
