@@ -34,6 +34,7 @@ import {
   User, LogOut, Book, Clock, Calendar,
   Loader2, Settings, Bell, Shield, History,
   Heart, List, BookMarked, AlertCircle, Database,
+  HandHeart,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
@@ -41,6 +42,7 @@ import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { useTranslation } from '@/i18n'
 
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
+const VolunteerDashboard = lazy(() => import('../components/VolunteerManagement').then(m => ({ default: m.VolunteerDashboard })))
 import api from '@/lib/api-client'
 import { fetchApi } from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
@@ -68,7 +70,7 @@ type UnifiedCheckoutItem =
   | { type: 'indie'; data: EbookBorrow }
   | { type: 'metislib'; data: MetisLibCheckout }
 
-type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'events' | 'favorites' | 'lists' | 'history' | 'my-data' | 'settings' | 'notifications' | 'security' | 'author-dashboard'
+type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'events' | 'favorites' | 'lists' | 'history' | 'my-data' | 'settings' | 'notifications' | 'security' | 'author-dashboard' | 'volunteer'
 
 interface OnboardingStatus {
   preferred_genres?: string[]
@@ -81,7 +83,7 @@ export default function AccountPage(): React.ReactElement {
   const { user, token, isLoading, isAuthenticated, logout } = useAuth()
   const [searchParams] = useSearchParams()
   const initialTab = searchParams.get('tab') as AccountTab | null
-  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'events', 'favorites', 'lists', 'history', 'my-data', 'settings', 'notifications', 'security', 'author-dashboard'].includes(initialTab) ? initialTab : 'overview')
+  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'events', 'favorites', 'lists', 'history', 'my-data', 'settings', 'notifications', 'security', 'author-dashboard', 'volunteer'].includes(initialTab) ? initialTab : 'overview')
 
   const accountTracker = useJourneyTracker({ journeyType: "account_self_service" })
   const renewalTracker = useJourneyTracker({ journeyType: "renewal" })
@@ -516,6 +518,7 @@ export default function AccountPage(): React.ReactElement {
         { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked, badge: indieBorrows.length || undefined },
         { id: 'holds' as const, label: t('account.tabHolds'), icon: Clock, badge: holds.length || undefined, dot: holdsReadyCount > 0 },
         { id: 'events' as const, label: t('account.tabEvents', { defaultValue: 'Events' }), icon: Calendar, badge: myEvents.length || undefined },
+        { id: 'volunteer' as const, label: t('account.tabVolunteer', { defaultValue: 'Volunteer' }), icon: HandHeart },
       ],
     },
     {
@@ -823,6 +826,17 @@ export default function AccountPage(): React.ReactElement {
                   }}
                   isChangingPassword={passwordHook.isChanging}
                 />
+              )}
+
+              {activeTab === 'volunteer' && (
+                <Suspense fallback={
+                  <div className="flex justify-center py-12" role="status" aria-live="polite">
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
+                    <span className="sr-only">Loading volunteer dashboard…</span>
+                  </div>
+                }>
+                  <VolunteerDashboard />
+                </Suspense>
               )}
 
               {activeTab === 'author-dashboard' && user?.indie_author && (
