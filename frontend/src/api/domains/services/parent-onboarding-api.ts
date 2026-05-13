@@ -407,22 +407,17 @@ export async function createChildcareSession(data: {
   age_range_max?: number;
   notes?: string;
 }): Promise<ChildcareSession> {
-  return api.post<ChildcareSession>(`${API_BASE}/parent-onboarding/childcare`, data);
+  return api.post<ChildcareSession>(`${API_BASE}/parent-onboarding/childcare/sessions`, data);
 }
 
 export async function listChildcareSessions(params?: {
   status?: ChildcareSessionStatus;
-  date_from?: string;
-  date_to?: string;
-  available_only?: boolean;
+  branch_id?: number;
+  from_date?: string;
   limit?: number;
   offset?: number;
 }): Promise<{ sessions: ChildcareSession[]; total: number }> {
-  return api.get(`${API_BASE}/parent-onboarding/childcare${buildQueryString(params)}`);
-}
-
-export async function getChildcareSession(id: number): Promise<ChildcareSession> {
-  return api.get(`${API_BASE}/parent-onboarding/childcare/${id}`);
+  return api.get(`${API_BASE}/parent-onboarding/childcare/sessions${buildQueryString(params)}`);
 }
 
 export async function registerForChildcare(sessionId: number, data: {
@@ -434,21 +429,13 @@ export async function registerForChildcare(sessionId: number, data: {
   allergies?: string;
   notes?: string;
 }): Promise<ChildcareRegistration> {
-  return api.post<ChildcareRegistration>(`${API_BASE}/parent-onboarding/childcare/${sessionId}/register`, data);
+  return api.post<ChildcareRegistration>(`${API_BASE}/parent-onboarding/childcare/sessions/${sessionId}/register`, data);
 }
 
-export async function listChildcareRegistrations(sessionId: number, params?: {
-  status?: ChildcareRegistrationStatus;
-  limit?: number;
-  offset?: number;
-}): Promise<{ registrations: ChildcareRegistration[]; total: number }> {
-  return api.get(`${API_BASE}/parent-onboarding/childcare/${sessionId}/registrations${buildQueryString(params)}`);
-}
-
-export async function updateChildcareRegistration(sessionId: number, registrationId: number, data: {
+export async function updateChildcareRegistration(registrationId: number, data: {
   status: ChildcareRegistrationStatus;
 }): Promise<ChildcareRegistration> {
-  return api.patch<ChildcareRegistration>(`${API_BASE}/parent-onboarding/childcare/${sessionId}/registrations/${registrationId}`, data);
+  return api.patch<ChildcareRegistration>(`${API_BASE}/parent-onboarding/childcare/registrations/${registrationId}`, data);
 }
 
 // ============================================================================
