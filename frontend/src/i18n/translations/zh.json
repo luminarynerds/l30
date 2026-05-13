@@ -627,7 +627,9 @@
     "cardLabel": "借书证 #{{num}}",
     "ariaHoldsReady": "{{count}} 个预约可取",
     "ariaCheckoutsOverdue": "{{count}} 个借阅已逾期",
-    "ariaNotificationsUnread": "未读通知"
+    "ariaNotificationsUnread": "未读通知",
+    "tabVolunteer": "志愿者",
+    "myEvents": "我的活动"
   },
   "accountSecurity": {
     "checklist": {

@@ -627,7 +627,9 @@
     "cardLabel": "بطاقة #{{num}}",
     "ariaHoldsReady": "{{count}} حجوزات جاهزة للاستلام",
     "ariaCheckoutsOverdue": "{{count}} إعارات متأخرة",
-    "ariaNotificationsUnread": "إشعارات غير مقروءة"
+    "ariaNotificationsUnread": "إشعارات غير مقروءة",
+    "tabVolunteer": "متطوع",
+    "myEvents": "فعالياتي"
   },
   "accountSecurity": {
     "checklist": {

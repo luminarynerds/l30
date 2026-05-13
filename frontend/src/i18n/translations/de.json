@@ -627,7 +627,9 @@
     "cardLabel": "Karte #{{num}}",
     "ariaHoldsReady": "{{count}} Vormerkungen abholbereit",
     "ariaCheckoutsOverdue": "{{count}} Ausleihen überfällig",
-    "ariaNotificationsUnread": "Ungelesene Benachrichtigungen"
+    "ariaNotificationsUnread": "Ungelesene Benachrichtigungen",
+    "tabVolunteer": "Freiwilliger",
+    "myEvents": "Meine Veranstaltungen"
   },
   "accountSecurity": {
     "checklist": {

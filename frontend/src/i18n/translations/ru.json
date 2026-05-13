@@ -627,7 +627,9 @@
     "cardLabel": "Карта #{{num}}",
     "ariaHoldsReady": "{{count}} бронирований готово к выдаче",
     "ariaCheckoutsOverdue": "{{count}} выдач просрочено",
-    "ariaNotificationsUnread": "Непрочитанные уведомления"
+    "ariaNotificationsUnread": "Непрочитанные уведомления",
+    "tabVolunteer": "Волонтер",
+    "myEvents": "Мои мероприятия"
   },
   "accountSecurity": {
     "checklist": {

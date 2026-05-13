@@ -641,7 +641,9 @@
     "cardLabel": "Card #{{num}}",
     "ariaHoldsReady": "{{count}} holds ready for pickup",
     "ariaCheckoutsOverdue": "{{count}} checkouts overdue",
-    "ariaNotificationsUnread": "Unread notifications"
+    "ariaNotificationsUnread": "Unread notifications",
+    "tabVolunteer": "Volunteer",
+    "myEvents": "My events"
   },
   "accountSecurity": {
     "checklist": {

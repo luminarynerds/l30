@@ -636,7 +636,9 @@
     "cardLabel": "Tarjeta #{{num}}",
     "ariaHoldsReady": "{{count}} reservas listas para recoger",
     "ariaCheckoutsOverdue": "{{count}} prestamos vencidos",
-    "ariaNotificationsUnread": "Notificaciones sin leer"
+    "ariaNotificationsUnread": "Notificaciones sin leer",
+    "tabVolunteer": "Voluntario",
+    "myEvents": "Mis eventos"
   },
   "accountSecurity": {
     "checklist": {

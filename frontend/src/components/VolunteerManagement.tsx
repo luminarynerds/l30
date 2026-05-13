@@ -124,16 +124,20 @@ export const VolunteerDashboard: React.FC = () => {
     queryFn: () => volunteerApi.getVolunteerProfile(),
   });
 
-  // Fetch milestones
+  const hasProfile = Boolean(profile?.id);
+
+  // Fetch milestones (only if profile exists)
   const { data: milestones } = useQuery({
     queryKey: ['volunteer', 'milestones'],
     queryFn: () => volunteerApi.getMilestones(),
+    enabled: hasProfile,
   });
 
-  // Fetch hours summary
+  // Fetch hours summary (only if profile exists)
   const { data: hoursSummary } = useQuery({
     queryKey: ['volunteer', 'hours'],
     queryFn: () => volunteerApi.getHoursSummary(),
+    enabled: hasProfile,
   });
 
   // Fetch volunteer roles configuration
@@ -152,6 +156,25 @@ export const VolunteerDashboard: React.FC = () => {
 
   if (profileLoading) {
     return <div>Loading volunteer profile...</div>;
+  }
+
+  if (!hasProfile) {
+    return (
+      <div className="max-w-2xl mx-auto p-6 text-center space-y-4">
+        <h2 className="text-2xl font-serif font-bold">Volunteer with us</h2>
+        <p className="text-muted-foreground">
+          You don't have a volunteer profile yet. Apply to become a volunteer
+          and you'll be able to sign up for shifts, log hours, and track
+          milestones here.
+        </p>
+        <a
+          href="/volunteer/apply"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-lsc-accent text-white hover:opacity-90"
+        >
+          Apply to volunteer
+        </a>
+      </div>
+    );
   }
 
   return (
@@ -278,7 +301,7 @@ const OverviewTab: React.FC<{ profile: VolunteerProfile }> = ({ profile }) => {
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Joined:</span>
-            <span>{new Date(profile?.created_at).toLocaleDateString()}</span>
+            <span>{profile?.created_at ? new Date(profile.created_at).toLocaleDateString() : "—"}</span>
           </div>
         </CardContent>
       </Card>
