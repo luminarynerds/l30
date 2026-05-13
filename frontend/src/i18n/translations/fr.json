@@ -11817,8 +11817,8 @@
   },
   "computerLab": {
     "title": "Salle d'ordinateurs",
-    "available": "{{free}}/{{total}} disponibles",
-    "wait": "{{minutes}} min d'attente",
+    "available": "{{free}} ordinateurs sur {{total}} sont libres",
+    "wait": "Le prochain sera libre dans environ {{minutes}} minutes",
     "cta": "Réserver un ordinateur"
   }
 }

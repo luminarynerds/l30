@@ -11133,8 +11133,8 @@
   },
   "computerLab": {
     "title": "قاعة الحاسوب",
-    "available": "{{free}}/{{total}} متاح",
-    "wait": "وقت الانتظار {{minutes}} دقيقة",
+    "available": "{{free}} من {{total}} حاسوب متاح",
+    "wait": "الحاسوب التالي سيتاح خلال حوالي {{minutes}} دقيقة",
     "cta": "احجز حاسوبًا"
   }
 }
