@@ -31,8 +31,6 @@ interface NavDropdownProps {
   /** Grouped sections (mega-menu panel) */
   sections?: NavSection[]
   isActive: (path: string, exact?: boolean) => boolean
-  /** Custom render content (e.g. account menu) */
-  customContent?: React.ReactNode
   /** Align dropdown panel: 'left' | 'right' | 'center' */
   align?: 'left' | 'right' | 'center'
 }
@@ -44,7 +42,6 @@ export default function NavDropdown({
   items = [],
   sections,
   isActive,
-  customContent,
   align = 'left',
 }: NavDropdownProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)
@@ -96,22 +93,6 @@ export default function NavDropdown({
 
   // Handle keyboard navigation
   const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
-    // For customContent, only handle Escape and Tab
-    if (customContent) {
-      switch (event.key) {
-        case 'Escape':
-          setIsOpen(false)
-          buttonRef.current?.focus()
-          event.preventDefault()
-          break
-        case 'Tab':
-          if (!isOpen) return
-          // Let tab work naturally within the custom content
-          break
-      }
-      return
-    }
-
     const itemCount = allItems.length
     if (itemCount === 0) return
 
@@ -154,7 +135,7 @@ export default function NavDropdown({
         setFocusedIndex(-1)
         break
     }
-  }, [isOpen, allItems.length, customContent])
+  }, [isOpen, allItems.length])
 
   // Focus management for menu items
   useEffect(() => {
@@ -307,45 +288,28 @@ export default function NavDropdown({
       </button>
 
       {isOpen && createPortal(
-        customContent ? (
-          <div
-            id={menuId}
-            ref={menuRef}
-            style={getMenuStyle()}
-            className={clsx(
-              'bg-lsc-white dark:bg-earth-800 ring-1 ring-black/5 dark:ring-white/10 rounded-xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
-              'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[360px]',
-              'motion-safe:animate-menu-enter'
-            )}
-            role="menu"
-            aria-label={label}
-          >
-            {customContent}
-          </div>
-        ) : (
-          <div
-            id={menuId}
-            ref={menuRef}
-            role="menu"
-            aria-label={label}
-            style={getMenuStyle()}
-            className={clsx(
-              'bg-lsc-white dark:bg-earth-800 ring-1 ring-black/5 dark:ring-white/10 rounded-xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
-              isMegaMenu
-                ? 'min-w-[280px] max-w-[calc(100vw-2rem)] sm:max-w-[420px] py-1'
-                : 'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[320px] py-1',
-              'motion-safe:animate-menu-enter'
-            )}
-          >
-            {hasSections ? (
-              renderSections()
-            ) : (
-              <ul>
-                {allItems.map((item, index) => renderItem(item, index))}
-              </ul>
-            )}
-          </div>
-        ),
+        <div
+          id={menuId}
+          ref={menuRef}
+          role="menu"
+          aria-label={label}
+          style={getMenuStyle()}
+          className={clsx(
+            'bg-lsc-white dark:bg-earth-800 ring-1 ring-black/5 dark:ring-white/10 rounded-xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
+            isMegaMenu
+              ? 'min-w-[280px] max-w-[calc(100vw-2rem)] sm:max-w-[420px] py-1'
+              : 'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[320px] py-1',
+            'motion-safe:animate-menu-enter'
+          )}
+        >
+          {hasSections ? (
+            renderSections()
+          ) : (
+            <ul>
+              {allItems.map((item, index) => renderItem(item, index))}
+            </ul>
+          )}
+        </div>,
         document.body
       )}
     </div>
