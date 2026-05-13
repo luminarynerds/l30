@@ -660,6 +660,7 @@ async def start_computer_session(
         patron_id=patron_id,
         patron_name=patron.full_name if patron_id and patron else None,
         workstation_id=session.workstation_id,
+        branch_id=session.branch_id,
         branch_location=session.branch_location,
         status=str(session.status),
         is_minor=is_minor,
@@ -720,6 +721,7 @@ async def end_computer_session(
         patron_id=session.patron_id,
         patron_name=patron_name,
         workstation_id=session.workstation_id,
+        branch_id=session.branch_id,
         branch_location=session.branch_location,
         status=str(session.status),
         is_minor=session.is_minor,
@@ -737,7 +739,8 @@ async def end_computer_session(
 
 @router.get("/sessions/active", response_model=ActiveSessionsResponse)
 async def get_active_sessions(
-    branch_location: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None),
+    branch_location: Optional[str] = Query(None, deprecated=True),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -746,11 +749,18 @@ async def get_active_sessions(
 
     Provides real-time view of computer lab usage for monitoring.
     """
+    from ...core.branch_resolver import label_to_branch_id
+    if branch_id is None:
+        branch_id = label_to_branch_id(branch_location)
+
     query = select(ComputerSession).where(
         ComputerSession.status == ComputerSessionStatus.ACTIVE
     )
 
-    if branch_location:
+    if branch_id is not None:
+        query = query.where(ComputerSession.branch_id == branch_id)
+    elif branch_location:
+        # Unknown label — keep legacy substring match as a fallback during transition.
         query = query.where(ComputerSession.branch_location == branch_location)
 
     result = await db.execute(query.order_by(ComputerSession.started_at))
@@ -776,6 +786,7 @@ async def get_active_sessions(
             patron_id=session.patron_id,
             patron_name=patron_name,
             workstation_id=session.workstation_id,
+            branch_id=session.branch_id,
             branch_location=session.branch_location,
             status=str(session.status),
             is_minor=session.is_minor,
@@ -954,7 +965,13 @@ async def generate_cipa_report(
             ComputerSession.started_at < end,
         )
     )
-    if report_request.branch_location:
+    from ...core.branch_resolver import label_to_branch_id
+    report_branch_id = report_request.branch_id
+    if report_branch_id is None:
+        report_branch_id = label_to_branch_id(report_request.branch_location)
+    if report_branch_id is not None:
+        session_query = session_query.where(ComputerSession.branch_id == report_branch_id)
+    elif report_request.branch_location:
         session_query = session_query.where(
             ComputerSession.branch_location == report_request.branch_location
         )
@@ -1017,6 +1034,7 @@ async def generate_cipa_report(
     summary = CIPAReportSummary(
         report_period_start=start,
         report_period_end=end,
+        branch_id=report_branch_id,
         branch_location=report_request.branch_location,
         total_sessions=total_sessions,
         minor_sessions=minor_sessions,
@@ -1039,6 +1057,7 @@ async def generate_cipa_report(
     report = CIPAComplianceReport(
         report_period_start=start,
         report_period_end=end,
+        branch_id=report_branch_id,
         branch_location=report_request.branch_location,
         total_sessions=total_sessions,
         minor_sessions=minor_sessions,

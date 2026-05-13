@@ -576,7 +576,8 @@ class ReportDateRangeRequest(BaseModel):
 class LostDamagedSettingsResponse(BaseModel):
     """Response for lost/damaged settings."""
     id: Optional[int] = None
-    branch_location: Optional[str] = None
+    branch_id: Optional[int] = None
+    branch_location: Optional[str] = None  # deprecated; use branch_id
     lost_item_processing_fee: Decimal
     default_replacement_cost: Decimal
     overdue_to_lost_days: int

@@ -83,12 +83,19 @@ class ClaimsReturnedService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_settings(self, branch_location: Optional[str] = None) -> LostDamagedSettings:
+    async def get_settings(
+        self,
+        branch_id: Optional[int] = None,
+        branch_location: Optional[str] = None,
+    ) -> LostDamagedSettings:
         """Get lost/damaged settings."""
-        if branch_location:
+        from ..core.branch_resolver import label_to_branch_id
+        if branch_id is None:
+            branch_id = label_to_branch_id(branch_location)
+        if branch_id is not None:
             result = await self.db.execute(
                 select(LostDamagedSettings).where(
-                    LostDamagedSettings.branch_location == branch_location,
+                    LostDamagedSettings.branch_id == branch_id,
                     LostDamagedSettings.is_active == True
                 )
             )
@@ -98,6 +105,7 @@ class ClaimsReturnedService:
 
         result = await self.db.execute(
             select(LostDamagedSettings).where(
+                LostDamagedSettings.branch_id == None,
                 LostDamagedSettings.branch_location == None,
                 LostDamagedSettings.is_active == True
             )
