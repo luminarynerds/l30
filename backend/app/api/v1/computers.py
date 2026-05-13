@@ -30,6 +30,7 @@ from ...schemas.computer import (
     WaitlistResponse, ExtensionRequestResponse,
     UsageStatsResponse, StaffEndSessionRequest,
     StaffBulkActionRequest, StaffBulkActionResponse, StaffBulkActionResultItem,
+    LabMapStation, LabMapResponse,
 )
 from ...schemas.computer_booking import (
     StationResponse, StationListResponse,
@@ -47,6 +48,54 @@ router = APIRouter(prefix="/computers", tags=["computers"])
 
 
 # Computer Management Endpoints
+
+@router.get("/lab-map", response_model=LabMapResponse)
+async def get_lab_map(db: AsyncSession = Depends(get_db)) -> LabMapResponse:
+    """Public lab-map: mapped stations with status and est. availability."""
+    now = datetime.now(timezone.utc)
+
+    result = await db.execute(
+        select(Computer)
+        .where(Computer.is_active.is_(True))
+        .where(Computer.map_x.is_not(None))
+        .where(Computer.map_y.is_not(None))
+        .order_by(Computer.computer_number.asc())
+    )
+    computers = result.scalars().all()
+
+    stations: list[LabMapStation] = []
+    for c in computers:
+        available_at = None
+        if c.status in (ComputerStatus.in_use, ComputerStatus.reserved):
+            res_q = (
+                select(ComputerReservation)
+                .where(ComputerReservation.computer_id == c.id)
+                .where(ComputerReservation.status.in_([
+                    ComputerReservationStatus.in_session,
+                    ComputerReservationStatus.confirmed,
+                    ComputerReservationStatus.extended,
+                ]))
+                .where(ComputerReservation.reserved_end_time > now)
+                .order_by(ComputerReservation.reserved_end_time.asc())
+                .limit(1)
+            )
+            res_row = (await db.execute(res_q)).scalars().first()
+            if res_row is not None:
+                available_at = res_row.reserved_end_time
+        stations.append(LabMapStation(
+            id=c.id,
+            name=c.name,
+            computer_number=c.computer_number,
+            location=c.location,
+            computer_type=c.computer_type.value if hasattr(c.computer_type, "value") else c.computer_type,
+            status=c.status.value if hasattr(c.status, "value") else c.status,
+            map_x=c.map_x,
+            map_y=c.map_y,
+            map_floor=c.map_floor,
+            available_at=available_at,
+        ))
+    return LabMapResponse(stations=stations, generated_at=now)
+
 
 @router.get("", response_model=ComputerListResponse)
 async def list_computers(
