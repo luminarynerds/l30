@@ -36,6 +36,7 @@ import { getVolunteerRoles, getSkillLevels } from '@/api/staff-api/volunteers';
 import type { VolunteerRoleOption, SkillLevelOption } from '@/api/staff-api/volunteers';
 import { useTranslation} from '@/i18n'
 import { t } from '@/i18n'
+import { parseDate } from '@/utils/format-utils';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -347,7 +348,7 @@ const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
                   <div>
                     <p className="font-medium">{shift.title}</p>
                     <p className="text-sm text-muted-foreground">
-                      {new Date(shift.shift_date).toLocaleDateString()} {shift.start_time}
+                      {parseDate(shift.shift_date)?.toLocaleDateString() ?? '-'} {shift.start_time}
                     </p>
                   </div>
                   <Badge>{shift.status}</Badge>
@@ -374,7 +375,7 @@ const ShiftList: React.FC<{ shifts: Shift[] }> = ({ shifts }) => {
                 <h4 className="font-serif font-semibold">{shift.title}</h4>
                 <p className="text-sm text-muted-foreground">{shift.description}</p>
                 <div className="flex gap-4 mt-2 text-sm">
-                  <span>📅 {new Date(shift.shift_date).toLocaleDateString()}</span>
+                  <span>📅 {parseDate(shift.shift_date)?.toLocaleDateString() ?? '-'}</span>
                   <span>🕐 {shift.start_time} - {shift.end_time}</span>
                   <span>📍 {shift.location}</span>
                 </div>

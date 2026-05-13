@@ -12,6 +12,7 @@ import React, { useState } from 'react'
 import { Modal } from '../ui/Modal'
 import { Listing } from '../../pages/ShiftSwapBoard'
 import { useTranslation } from '@/i18n'
+import { parseDate } from '@/utils/format-utils'
 
 interface ClaimSubmitPayload {
   swap_shift_date?: string | null
@@ -54,7 +55,8 @@ export const ListingDetailsModal: React.FC<Props> = ({
     (currentUserId !== undefined && listing.user_id === currentUserId)
 
   const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr)
+    const date = parseDate(dateStr)
+    if (date === null) return '-'
     return date.toLocaleDateString('en-US', {
       weekday: 'short',
       month: 'short',

@@ -12,6 +12,7 @@ import { API_BASE as API_ROOT } from '@/api/types'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { parseDate } from '@/utils/format-utils'
 
 interface Vendor {
   id: number
@@ -353,7 +354,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                             {o.status}
                           </span>
                         </td>
-                        <td className="px-6 py-5 text-sm text-earth-500 dark:text-earth-500">{new Date(o.order_date).toLocaleDateString()}</td>
+                        <td className="px-6 py-5 text-sm text-earth-500 dark:text-earth-500">{parseDate(o.order_date)?.toLocaleDateString() ?? '-'}</td>
                         <td className="px-6 py-5 text-right">
                           <div className="flex gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
                             <button onClick={() => openOrderForm(o)} className="p-2 text-earth-400 hover:text-lsc-rose hover:bg-lsc-rose/5 rounded-lg transition-all" aria-label={`Edit order ${o.po_number}`}>
