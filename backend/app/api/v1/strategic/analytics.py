@@ -80,7 +80,7 @@ async def get_analytics(
     db: AsyncSession = Depends(get_db),
 ):
     """Get comprehensive strategic planning analytics (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
     data = await svc.get_analytics(db)
     return AnalyticsResponse(
         overall_progress=data["overall_progress"],

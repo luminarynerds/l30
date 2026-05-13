@@ -33,7 +33,7 @@ async def list_vendors(
     current_user: User = Depends(get_current_user),
 ):
     """List vendors"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     query = select(Vendor)
     count_query = select(func.count(Vendor.id))
@@ -75,7 +75,7 @@ async def create_vendor(
     current_user: User = Depends(get_current_user),
 ):
     """Create a vendor"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     vendor = Vendor(**vendor_in.model_dump())
     db.add(vendor)
@@ -91,7 +91,7 @@ async def get_vendor(
     current_user: User = Depends(get_current_user),
 ):
     """Get vendor details"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     vendor = await get_or_404(db, Vendor, vendor_id, "Vendor not found")
     return vendor
@@ -105,7 +105,7 @@ async def update_vendor(
     current_user: User = Depends(get_current_user),
 ):
     """Update a vendor"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     vendor = await get_or_404(db, Vendor, vendor_id, "Vendor not found")
 
@@ -126,7 +126,7 @@ async def list_vendor_serial_subscriptions(
     current_user: User = Depends(get_current_user),
 ):
     """List serial subscriptions for a vendor."""
-    require_staff(current_user)
+    await require_staff(current_user)
     from ....models.serial import SerialSubscription, SerialTitle
 
     await get_or_404(db, Vendor, vendor_id, "Vendor not found")
@@ -181,7 +181,7 @@ async def get_vendor_summary(
     current_user: User = Depends(get_current_user),
 ):
     """Consolidated vendor view with PO and serial subscription stats."""
-    require_staff(current_user)
+    await require_staff(current_user)
     from ....models.serial import SerialSubscription, SubscriptionRenewalStatus
     from ....models.acquisition import PurchaseOrder
 

@@ -50,7 +50,7 @@ async def list_funds(
     current_user: User = Depends(get_current_user),
 ):
     """List all funds with optional filters"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     query = select(Fund)
     count_query = select(func.count(Fund.id))
@@ -108,7 +108,7 @@ async def get_fund(
     current_user: User = Depends(get_current_user),
 ):
     """Get fund details"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     fund = await get_or_404(db, Fund, fund_id, "Fund not found")
     return fund

@@ -112,7 +112,7 @@ async def create_publisher(
     Create a new publisher or imprint.
     Requires staff access.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Check if parent exists
     if publisher.parent_publisher_id:
@@ -161,7 +161,7 @@ async def update_publisher(
     Update publisher details.
     Requires staff access.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     db_publisher = await get_or_404(db, Publisher, publisher_id, "Publisher not found")
 
@@ -214,7 +214,7 @@ async def create_magazine(
     Create a manga magazine.
     Requires staff access.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Verify publisher exists
     result = await db.execute(
@@ -258,7 +258,7 @@ async def create_serialization(
     Record manga serialization (e.g., "Weekly Shonen Jump, 2019-2023").
     Requires staff access.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Verify work and magazine exist
     work_result = await db.execute(
@@ -348,7 +348,7 @@ async def create_publisher_series(
     Add series to publisher tracking (e.g., "Viz Media" > "Shonen Jump" series).
     Requires staff access.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Verify publisher exists
     result = await db.execute(
@@ -388,7 +388,7 @@ async def create_manga_metadata(
     Add manga-specific metadata (translator, original title, etc.).
     Requires staff access.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Verify work exists
     result = await db.execute(

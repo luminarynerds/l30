@@ -190,7 +190,7 @@ async def search_external_catalogs(
     current_user: User = Depends(get_current_user),
 ):
     """Search external catalogs (Open Library, Google Books)"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     results = []
 
@@ -610,7 +610,7 @@ async def lookup_isbn(
     - Checks if item was previously ordered
     - Returns price estimate if available
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     normalized = normalize_isbn(isbn)
 
@@ -644,7 +644,7 @@ async def bulk_lookup_isbns(
     - Processes in parallel for speed
     - Returns results for all ISBNs (successful and failed)
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     results = []
     successful = 0
@@ -729,7 +729,7 @@ async def validate_isbn(
 
     Useful for barcode scanner input validation.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     normalized = normalize_isbn(isbn)
     is_10 = is_valid_isbn_10(normalized)
@@ -765,7 +765,7 @@ async def check_isbn_in_catalog(
     """
     Check if an ISBN exists in the library catalog.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     normalized = normalize_isbn(isbn)
     in_catalog, catalog_item_id = await check_catalog_existence(db, normalized)
