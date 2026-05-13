@@ -262,7 +262,9 @@ class BibframeWork(Base):
     # Link to existing catalog items (for migration/compatibility)
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     instances = relationship("BibframeInstance", back_populates="work", cascade="all, delete-orphan")
@@ -379,7 +381,9 @@ class BibframeInstance(Base):
     # Link to existing catalog items
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     work = relationship("BibframeWork", back_populates="instances")
@@ -463,7 +467,9 @@ class BibframeItem(Base):
     # Link to inventory system
     item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     instance = relationship("BibframeInstance", back_populates="items")
@@ -538,7 +544,9 @@ class BibframeContributor(Base):
     # Linked data
     linked_data = Column(JSONB, nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     works = relationship("BibframeWork", secondary=work_contributors, back_populates="contributors")
@@ -603,7 +611,9 @@ class BibframeSubject(Base):
     # Linked data
     linked_data = Column(JSONB, nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     works = relationship("BibframeWork", secondary=work_subjects, back_populates="subjects")
