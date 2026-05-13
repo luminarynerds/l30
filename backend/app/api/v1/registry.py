@@ -751,21 +751,13 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(faq_chatbot.router, prefix="/api/v1", dependencies=[Depends(require_faq_chatbot_enabled)])
 
     # Free ebooks
-    feedbooks = _lazy_import('app.api.v1.feedbooks')
     free_ebooks = _lazy_import('app.api.v1.free_ebooks')
     gutenberg = _lazy_import('app.api.v1.gutenberg')
-    librivox = _lazy_import('app.api.v1.librivox')
-    manybooks = _lazy_import('app.api.v1.manybooks')
     open_library = _lazy_import('app.api.v1.open_library')
-    standard_ebooks = _lazy_import('app.api.v1.standard_ebooks')
     _ebook_deps = [Depends(require_free_ebooks_enabled)]
-    app.include_router(feedbooks.router, prefix="/api/v1", dependencies=_ebook_deps)
     app.include_router(free_ebooks.router, prefix="/api/v1", dependencies=_ebook_deps)
     app.include_router(gutenberg.router, prefix="/api/v1", dependencies=_ebook_deps)
-    app.include_router(librivox.router, prefix="/api/v1", dependencies=_ebook_deps)
-    app.include_router(manybooks.router, prefix="/api/v1", dependencies=_ebook_deps)
     app.include_router(open_library.router, prefix="/api/v1", dependencies=_ebook_deps)
-    app.include_router(standard_ebooks.router, prefix="/api/v1", dependencies=_ebook_deps)
 
     # Patron engagement
     journey_analytics = _lazy_import("app.api.v1.journey_analytics")
