@@ -5132,6 +5132,15 @@
       "failedToLoadZSources": "فشل في load Z39.50 sources",
       "nameHostAndDatabaseAre": "Name, host, and database are required",
       "defaultSourcesLocOclcAdded": "Default sources (LOC + OCLC) تم الإضافة"
+    },
+    "computerMap": {
+      "title": "ترتيب خريطة القاعة",
+      "help": "اسحب المحطات من الصينية إلى الخريطة. يتم حفظ الموضع تلقائيًا.",
+      "trayEmpty": "تم وضع جميع المحطات.",
+      "tabs": {
+        "list": "قائمة",
+        "arrange": "ترتيب الخريطة"
+      }
     }
   },
   "advocacy": {
@@ -11016,7 +11025,17 @@
       "reserveButton": "Reserve Computer",
       "maintenance": "Under Maintenance",
       "offline": "Out of Service",
-      "reserved": "Reserved"
+      "reserved": "Reserved",
+      "featureInternet": "Internet",
+      "featurePrinting": "Printing",
+      "featureAccessible": "Accessible",
+      "maxSessionMinutes": "{minutes}min max",
+      "moreSoftware": "+{count} more",
+      "currentlyInUse": "Currently In Use",
+      "duration30Min": "30 minutes",
+      "duration1Hour": "1 hour",
+      "duration2Hours": "2 hours",
+      "reserveComputer": "Reserve Computer"
     },
     "timer": {
       "sessionTime": "Session Time",
@@ -11111,5 +11130,21 @@
   },
   "success": {
     "reportExported": "Report exported successfully"
+  },
+  "computerLabMap": {
+    "title": "قاعة الحاسوب",
+    "freeNow": "متاح الآن",
+    "estWaitMin": "وقت الانتظار التقديري {{minutes}} دقيقة",
+    "freeInMin": "يصبح متاحًا خلال {{minutes}} دقيقة",
+    "available": "متاح",
+    "unknownWait": "وقت الانتظار غير معروف",
+    "legend": "مفتاح الحالة",
+    "status": {
+      "available": "متاح",
+      "in_use": "قيد الاستخدام",
+      "reserved": "محجوز",
+      "maintenance": "صيانة",
+      "offline": "غير متصل"
+    }
   }
 }

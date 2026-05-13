@@ -30,6 +30,7 @@ from ...schemas.computer import (
     WaitlistResponse, ExtensionRequestResponse,
     UsageStatsResponse, StaffEndSessionRequest,
     StaffBulkActionRequest, StaffBulkActionResponse, StaffBulkActionResultItem,
+    LabMapStation, LabMapResponse,
 )
 from ...schemas.computer_booking import (
     StationResponse, StationListResponse,
@@ -47,6 +48,62 @@ router = APIRouter(prefix="/computers", tags=["computers"])
 
 
 # Computer Management Endpoints
+
+@router.get("/lab-map", response_model=LabMapResponse)
+async def get_lab_map(db: AsyncSession = Depends(get_db)) -> LabMapResponse:
+    """Public lab-map: mapped stations with status and est. availability."""
+    now = datetime.now(timezone.utc)
+
+    result = await db.execute(
+        select(Computer)
+        .where(Computer.is_active.is_(True))
+        .where(Computer.map_x.is_not(None))
+        .where(Computer.map_y.is_not(None))
+        .order_by(Computer.computer_number.asc())
+    )
+    computers = result.scalars().all()
+
+    CANONICAL_STATUSES = {"available", "in_use", "maintenance", "offline", "reserved"}
+    end_expr = sqlfunc.coalesce(
+        ComputerReservation.extended_until,
+        ComputerReservation.reserved_end_time,
+    )
+
+    stations: list[LabMapStation] = []
+    for c in computers:
+        available_at = None
+        if c.status in (ComputerStatus.in_use, ComputerStatus.reserved):
+            res_q = (
+                select(end_expr.label("effective_end"))
+                .where(ComputerReservation.computer_id == c.id)
+                .where(ComputerReservation.status.in_([
+                    ComputerReservationStatus.in_session,
+                    ComputerReservationStatus.confirmed,
+                    ComputerReservationStatus.pending,
+                ]))
+                .where(end_expr > now)
+                .order_by(end_expr.asc())
+                .limit(1)
+            )
+            row = (await db.execute(res_q)).first()
+            if row is not None:
+                available_at = row.effective_end
+        raw_status = c.status.value if hasattr(c.status, "value") else c.status
+        safe_status = raw_status if raw_status in CANONICAL_STATUSES else "offline"
+        stations.append(LabMapStation(
+            id=c.id,
+            name=c.name,
+            computer_number=c.computer_number,
+            location=c.location,
+            computer_type=c.computer_type.value if hasattr(c.computer_type, "value") else c.computer_type,
+            status=safe_status,
+            map_x=c.map_x,
+            map_y=c.map_y,
+            map_floor=c.map_floor,
+            available_at=available_at,
+        ))
+    return LabMapResponse(stations=stations, generated_at=now)
+
 
 @router.get("", response_model=ComputerListResponse)
 async def list_computers(

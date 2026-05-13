@@ -22,6 +22,9 @@ export interface AdminComputer {
   is_active: boolean
   created_at: string | null
   updated_at: string | null
+  map_x: number | null
+  map_y: number | null
+  map_floor: string | null
 }
 
 export interface AdminComputerListResponse {
@@ -62,6 +65,9 @@ export interface AdminComputerUpdate {
   installed_software?: string[]
   status?: string
   is_active?: boolean
+  map_x?: number | null
+  map_y?: number | null
+  map_floor?: string | null
 }
 
 export async function getAdminComputers(): Promise<AdminComputerListResponse> {

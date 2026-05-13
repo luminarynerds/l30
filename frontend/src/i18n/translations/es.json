@@ -5179,6 +5179,15 @@
       "failedToLoadZSources": "Failed to load Z39.50 sources",
       "nameHostAndDatabaseAre": "Name, host, and database are required",
       "defaultSourcesLocOclcAdded": "Default sources (LOC + OCLC) added"
+    },
+    "computerMap": {
+      "title": "Organizar mapa de la sala",
+      "help": "Arrastre las estaciones desde la bandeja hasta el mapa. La posición se guarda automáticamente.",
+      "trayEmpty": "Todas las estaciones están colocadas.",
+      "tabs": {
+        "list": "Lista",
+        "arrange": "Organizar mapa"
+      }
     }
   },
   "advocacy": {
@@ -11755,7 +11764,17 @@
       "reserveButton": "Reserve Computer",
       "maintenance": "Under Maintenance",
       "offline": "Out of Service",
-      "reserved": "Reserved"
+      "reserved": "Reserved",
+      "featureInternet": "Internet",
+      "featurePrinting": "Printing",
+      "featureAccessible": "Accessible",
+      "maxSessionMinutes": "{minutes}min max",
+      "moreSoftware": "+{count} more",
+      "currentlyInUse": "Currently In Use",
+      "duration30Min": "30 minutes",
+      "duration1Hour": "1 hour",
+      "duration2Hours": "2 hours",
+      "reserveComputer": "Reserve Computer"
     },
     "timer": {
       "sessionTime": "Session Time",
@@ -11846,5 +11865,21 @@
   "Website": "Website",
   "success": {
     "reportExported": "Report exported successfully"
+  },
+  "computerLabMap": {
+    "title": "Sala de ordenadores",
+    "freeNow": "Disponible ahora",
+    "estWaitMin": "Espera est. {{minutes}} min",
+    "freeInMin": "Libre en {{minutes}} min",
+    "available": "Disponible",
+    "unknownWait": "Tiempo de espera desconocido",
+    "legend": "Leyenda de estado",
+    "status": {
+      "available": "Disponible",
+      "in_use": "En uso",
+      "reserved": "Reservado",
+      "maintenance": "Mantenimiento",
+      "offline": "Desconectado"
+    }
   }
 }
