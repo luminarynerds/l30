@@ -98,6 +98,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
     if (isNaN(minutes) || minutes < 1) return
     logMutation.mutate({
       minutes,
+      reading_date: new Date().toISOString(),
       ...(logBookTitle ? { book_title: logBookTitle } : {}),
       ...(logNotes ? { notes: logNotes } : {}),
     })
