@@ -1707,7 +1707,9 @@
       "eventNotFoundHint": "ربما تمت إزالتها أو أن الرابط غير صحيح.",
       "viewOnMap": "عرض على خرائط جوجل",
       "partOfSeries": "جزء من سلسلة",
-      "loadingEvent": "جاري تحميل تفاصيل الفعالية"
+      "loadingEvent": "جاري تحميل تفاصيل الفعالية",
+      "youAreRegistered": "أنت مسجل",
+      "youAreOnWaitlist": "أنت على قائمة الانتظار"
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",

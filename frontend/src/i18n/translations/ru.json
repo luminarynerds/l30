@@ -1707,7 +1707,9 @@
       "eventNotFoundHint": "Возможно, оно было удалено или ссылка неверна.",
       "viewOnMap": "Посмотреть на Google Картах",
       "partOfSeries": "Часть серии",
-      "loadingEvent": "Загрузка информации о мероприятии"
+      "loadingEvent": "Загрузка информации о мероприятии",
+      "youAreRegistered": "Вы зарегистрированы",
+      "youAreOnWaitlist": "Вы в списке ожидания"
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",

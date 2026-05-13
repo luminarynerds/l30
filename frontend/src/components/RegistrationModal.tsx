@@ -45,6 +45,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
       setRegistrationStatus(data.status)
       setSuccess(true)
       queryClient.invalidateQueries({ queryKey: ['events'] })
+      queryClient.invalidateQueries({ queryKey: ['my-registrations'] })
     },
   })
 
