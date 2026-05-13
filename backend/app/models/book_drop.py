@@ -111,7 +111,8 @@ class BookDrop(Base):
     description = Column(Text)
 
     # Location
-    branch_location = Column(String(100), nullable=False)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=False)  # deprecated; use branch_id
     physical_location = Column(String(255))  # e.g., "Outside main entrance"
 
     # Status
@@ -241,7 +242,8 @@ class CheckInSession(Base):
 
     # Context
     book_drop_id = Column(Integer, ForeignKey("book_drops.id", ondelete="CASCADE"), nullable=True, index=True)
-    branch_location = Column(String(100), nullable=False)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=False)  # deprecated; use branch_id
     workstation_id = Column(String(50))
 
     # Staff
@@ -341,7 +343,8 @@ class CheckInResult(Base):
     hold_patron_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Transit information (if required)
-    destination_branch = Column(String(100))
+    destination_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    destination_branch = Column(String(100))  # deprecated; use destination_branch_id
 
     # Timing
     checked_in_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -404,7 +407,8 @@ class CheckInStatistic(Base):
     day_of_week = Column(Integer, nullable=False)  # 0=Monday, 6=Sunday
 
     # Location
-    branch_location = Column(String(100), nullable=False)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=False)  # deprecated; use branch_id
     book_drop_id = Column(Integer, ForeignKey("book_drops.id", ondelete="SET NULL"), nullable=True)
 
     # Volume counts
