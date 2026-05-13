@@ -62,6 +62,7 @@ import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 
 import { getRatingInfo } from '@/utils/content-ratings'
 import { t } from '@/i18n'
+import { parseDate } from '@/utils/format-utils'
 
 function formatGenre(genre: string): string {
   try {
@@ -221,7 +222,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
             {ebook.is_preorder && ebook.preorder_release_date ? (
               <span className="flex items-center gap-1">
                 <CalendarClock className="w-3 h-3" />
-                Expected {new Date(ebook.preorder_release_date).toLocaleDateString()}
+                Expected {parseDate(ebook.preorder_release_date)?.toLocaleDateString() ?? '-'}
               </span>
             ) : (
               <span className="flex items-center gap-1">
@@ -673,7 +674,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                     {preorder.release_date && (
                       <p className="text-xs text-category-600 dark:text-category-400 mt-1 flex items-center gap-1">
                         <CalendarClock className="w-3 h-3" />
-                        {new Date(preorder.release_date).toLocaleDateString()}
+                        {parseDate(preorder.release_date)?.toLocaleDateString() ?? '-'}
                       </p>
                     )}
                     {preorder.hold_count > 0 && (

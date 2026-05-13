@@ -9,6 +9,7 @@ import { BarChart3, Download, LayoutGrid, Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { PROGRAM_TYPES } from '../constants'
+import { parseDate } from '@/utils/format-utils'
 
 function SuccessMetricsTab() {
   const { t } = useTranslation();
@@ -259,7 +260,7 @@ function SuccessMetricsTab() {
               {metricsData.programs.map(p => (
                 <tr key={p.program_id} className="border-b border-earth-100 dark:border-earth-700 last:border-0">
                   <td className="p-3 text-lsc-dark dark:text-lsc-cream font-medium">{p.program_title}</td>
-                  <td className="p-3 text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(p.program_date).toLocaleDateString()}</td>
+                  <td className="p-3 text-lsc-dark/70 dark:text-lsc-cream/70">{parseDate(p.program_date)?.toLocaleDateString() ?? '-'}</td>
                   <td className="p-3 text-right text-lsc-dark dark:text-lsc-cream">{p.attendance ?? '---'}</td>
                   <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{p.target_attendance ?? '---'}</td>
                   <td className="p-3 text-right">

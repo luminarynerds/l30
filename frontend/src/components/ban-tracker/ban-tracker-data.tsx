@@ -5,6 +5,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { Ban, Lock, AlertTriangle, Clock } from 'lucide-react'
 import type { BanStats, BanStatsRaw } from './types'
+import { parseDate } from '@/utils/format-utils'
 
 export const US_STATES_MAP: Record<string, string> = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
@@ -84,11 +85,11 @@ export function formatSource(raw: string | null): string {
 export function formatDate(dateStr: string | null): string {
   if (!dateStr) return '--'
   try {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return parseDate(dateStr)?.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
-    })
+    }) ?? '--'
   } catch {
     return dateStr
   }
