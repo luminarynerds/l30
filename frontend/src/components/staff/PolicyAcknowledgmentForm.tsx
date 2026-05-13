@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
 import { t } from '@/i18n'
+import { parseDate } from '@/utils/format-utils';
 
 interface PolicyAcknowledgment {
   id: number
@@ -150,7 +151,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
 
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           v{policy.version} • Effective:{' '}
-                          {new Date(policy.effective_date ?? '').toLocaleDateString()}
+                          {parseDate(policy.effective_date)?.toLocaleDateString() ?? '-'}
                         </p>
                       </div>
 

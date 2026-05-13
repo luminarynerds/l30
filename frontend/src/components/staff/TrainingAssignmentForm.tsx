@@ -21,6 +21,7 @@ import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle, BookOpen } from 'lucide-react';
 import type { TrainingModule } from '@/api/staff-api';
 import { useTranslation} from '@/i18n'
+import { parseDate } from '@/utils/format-utils';
 
 interface TrainingAssignment {
   id: number
@@ -252,7 +253,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
 
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                        Due: {new Date(assignment.due_date).toLocaleDateString()}
+                        Due: {parseDate(assignment.due_date)?.toLocaleDateString() ?? '-'}
                       </span>
                       {!assignment.completed_at && (
                         <span

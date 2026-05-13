@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, Clock, AlertCircle, User, Calendar } from 'lucide-react';
+import { parseDate } from '@/utils/format-utils';
 
 interface OnboardingProgressCardProps {
   onboarding: {
@@ -116,11 +117,11 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
         <div className="space-y-2 text-sm">
           <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Calendar className="w-4 h-4 flex-shrink-0" />
-            <span>Started: {new Date(onboarding.start_date).toLocaleDateString()}</span>
+            <span>Started: {parseDate(onboarding.start_date)?.toLocaleDateString() ?? '-'}</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
             <Clock className="w-4 h-4 flex-shrink-0" />
-            <span>Due: {new Date(onboarding.expected_completion_date).toLocaleDateString()}</span>
+            <span>Due: {parseDate(onboarding.expected_completion_date)?.toLocaleDateString() ?? '-'}</span>
             {isOverdue && <span className="text-status-danger-600 font-semibold">(Overdue)</span>}
           </div>
         </div>
