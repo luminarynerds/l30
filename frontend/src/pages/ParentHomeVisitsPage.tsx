@@ -24,9 +24,12 @@ import {
 import { useTranslation } from '@/i18n'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
+import { parseDate } from '@/utils/format-utils'
 
 function formatDate(d: string): string {
-  return new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+  const parsed = parseDate(d)
+  if (!parsed) return '-'
+  return parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 const STATUS_CONFIG: Record<HomeVisitStatus, { color: string; icon: React.ReactNode }> = {

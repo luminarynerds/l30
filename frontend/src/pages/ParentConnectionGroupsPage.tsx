@@ -25,6 +25,7 @@ import {
 import { useTranslation } from '@/i18n'
 import { useState } from 'react'
 import { AdminShell } from '../components/shells/AdminShell'
+import { parseDate } from '@/utils/format-utils'
 
 const GROUP_TYPE_LABELS: Record<ConnectionGroupType, string> = {
   first_time_parents: 'First-Time Parents',
@@ -43,7 +44,9 @@ const GROUP_TYPE_COLORS: Record<ConnectionGroupType, string> = {
 }
 
 function formatDate(d: string): string {
-  return new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  const parsed = parseDate(d)
+  if (!parsed) return '-'
+  return parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
 export default function ParentConnectionGroupsPage() {
