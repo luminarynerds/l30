@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { parseDate } from "../../../utils/format-utils"
+
 export interface DateRange {
   startDate: string
   endDate: string
@@ -19,14 +21,16 @@ export function formatNumber(num: number): string {
 }
 
 export function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  const parsed = parseDate(dateStr) ?? new Date(dateStr)
+  return parsed.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
   })
 }
 
 export function formatShortDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  const parsed = parseDate(dateStr) ?? new Date(dateStr)
+  return parsed.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "2-digit",
