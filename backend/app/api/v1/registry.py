@@ -415,10 +415,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(genealogy_research.router, prefix="/api/v1", dependencies=_gen_deps)
 
     # --- Learning platform ---
-    learning_platform = _lazy_import('app.api.v1.learning_platform')
     learning_feedback = _lazy_import('app.api.v1.learning_feedback')
     _learn_deps = [Depends(require_learning_platform_enabled)]
-    app.include_router(learning_platform.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_feedback.router, prefix="/api/v1", dependencies=_learn_deps)
 
     # --- Marketing ---
@@ -709,7 +707,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     migration_wizard = _lazy_import('app.api.v1.migration_wizard')
     migration_project = _lazy_import('app.api.v1.migration_project')
     task_batching = _lazy_import('app.api.v1.task_batching')
-    undo_operations = _lazy_import('app.api.v1.undo_operations')
     library_documents = _lazy_import('app.api.v1.library_documents')
     professional_judgment = _lazy_import('app.api.v1.professional_judgment')
     patron_boundaries = _lazy_import('app.api.v1.patron_boundaries')
@@ -724,7 +721,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(migration_wizard.router, prefix="/api/v1")
     app.include_router(migration_project.router, prefix="/api/v1")
     app.include_router(task_batching.router, prefix="/api/v1")
-    app.include_router(undo_operations.router, prefix="/api/v1")
     app.include_router(library_documents.router, prefix="/api/v1")
     app.include_router(professional_judgment.router, prefix="/api/v1")
     app.include_router(patron_boundaries.router, prefix="/api/v1")
@@ -1022,12 +1018,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(material_cost.router, prefix="/api/v1", dependencies=_fin_deps)
 
     # Compliance
-    compliance = _lazy_import('app.api.v1.compliance')
     law_enforcement = _lazy_import('app.api.v1.law_enforcement')
     state_compliance = _lazy_import('app.api.v1.state_compliance')
     unified_compliance_audit = _lazy_import('app.api.v1.unified_compliance_audit')
     _comp_deps = [Depends(require_compliance_enabled)]
-    app.include_router(compliance.router, prefix="/api/v1", dependencies=_comp_deps)
     app.include_router(law_enforcement.router, prefix="/api/v1", dependencies=_comp_deps)
     app.include_router(state_compliance.router, prefix="/api/v1", dependencies=_comp_deps)
     app.include_router(unified_compliance_audit.router, prefix="/api/v1", dependencies=_comp_deps)
