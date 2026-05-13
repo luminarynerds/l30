@@ -22,6 +22,7 @@ from app.models.book_club import (
 CLUBS = [
     {
         "name": "Page Turners",
+        "genre": "Fiction",
         "description": "A general fiction book club that explores contemporary novels, literary fiction, and the occasional classic. We meet the first Tuesday of every month at the Rose Apothecary Meeting Room.",
         "meeting_frequency": "Monthly",
         "max_members": 15,
@@ -32,6 +33,7 @@ CLUBS = [
     },
     {
         "name": "Mystery & Mayhem",
+        "genre": "Mystery",
         "description": "Love a good whodunit? We read mysteries, thrillers, and suspense novels. From cozy mysteries to psychological thrillers, if it keeps you guessing, we're reading it.",
         "meeting_frequency": "Bi-weekly",
         "max_members": 12,
@@ -42,6 +44,7 @@ CLUBS = [
     },
     {
         "name": "Sci-Fi Explorers",
+        "genre": "Sci-Fi",
         "description": "Boldly reading where no book club has read before. We cover science fiction, speculative fiction, and fantasy - from hard sci-fi to space opera to dystopian futures.",
         "meeting_frequency": "Monthly",
         "max_members": 20,
@@ -51,6 +54,7 @@ CLUBS = [
     },
     {
         "name": "Non-Fiction Now",
+        "genre": "Non-Fiction",
         "description": "Real stories, real ideas. We read memoirs, biographies, science writing, history, and current affairs. Expand your understanding of the world one book at a time.",
         "meeting_frequency": "Monthly",
         "max_members": None,
@@ -61,6 +65,7 @@ CLUBS = [
     },
     {
         "name": "Youth Reads (Ages 12-17)",
+        "genre": "Fiction",
         "description": "A book club just for teens! We read YA fiction, graphic novels, and manga. Snacks provided. Come hang out and talk books with other teens.",
         "meeting_frequency": "Bi-weekly",
         "max_members": 10,
@@ -105,6 +110,7 @@ async def seed():
                 description=club_data["description"],
                 meeting_frequency=club_data["meeting_frequency"],
                 max_members=club_data["max_members"],
+                genre=club_data.get("genre"),
                 is_public=True,
                 status=BookClubStatus.active,
                 created_by_id=creator_id,

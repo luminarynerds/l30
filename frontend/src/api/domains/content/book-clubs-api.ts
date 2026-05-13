@@ -98,6 +98,10 @@ export async function listBookClubs(params?: {
   return fetchApi<BookClubListResponse>(`/book-clubs${qs ? `?${qs}` : ''}`)
 }
 
+export async function listBookClubGenres(): Promise<string[]> {
+  return fetchApi<string[]>('/book-clubs/genres')
+}
+
 export async function getBookClub(clubId: number): Promise<BookClubDetail> {
   return fetchApi<BookClubDetail>(`/book-clubs/${clubId}`)
 }

@@ -356,8 +356,9 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     book_clubs = _lazy_import('app.api.v1.book_clubs')
     book_clubs_patron = _lazy_import('app.api.v1.book_clubs_patron')
     _clubs_deps = [Depends(require_book_clubs_enabled)]
-    app.include_router(book_clubs.router, prefix="/api/v1", dependencies=_clubs_deps)
+    # Patron router first so its literal routes (e.g. /genres) win over admin's /{club_id}.
     app.include_router(book_clubs_patron.router, prefix="/api/v1", dependencies=_clubs_deps)
+    app.include_router(book_clubs.router, prefix="/api/v1", dependencies=_clubs_deps)
 
     # --- Compliance ---
     cipa_compliance = _lazy_import('app.api.v1.cipa_compliance')

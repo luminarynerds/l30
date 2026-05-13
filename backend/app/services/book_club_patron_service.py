@@ -65,6 +65,9 @@ class BookClubPatronService:
                 | BookClub.description.ilike(f"%{safe_search}%")
             )
 
+        if genre:
+            query = query.where(BookClub.genre == genre)
+
         # Count total before pagination
         count_query = select(func.count(BookClub.id)).where(
             and_(
@@ -77,6 +80,8 @@ class BookClubPatronService:
                 BookClub.name.ilike(f"%{safe_search}%")
                 | BookClub.description.ilike(f"%{safe_search}%")
             )
+        if genre:
+            count_query = count_query.where(BookClub.genre == genre)
         total_result = await db.execute(count_query)
         total = total_result.scalar() or 0
 
@@ -116,6 +121,25 @@ class BookClubPatronService:
             ))
 
         return BookClubListResponse(clubs=items, total=total, page=page, per_page=per_page)
+
+    @staticmethod
+    async def list_genres(db: Optional[AsyncSession] = None) -> list[str]:
+        """Return distinct genres in use on active, public clubs (sorted)."""
+        if db is None:
+            return []
+        result = await db.execute(
+            select(BookClub.genre)
+            .where(
+                and_(
+                    BookClub.is_public == True,
+                    BookClub.status == BookClubStatus.active,
+                    BookClub.genre.isnot(None),
+                )
+            )
+            .distinct()
+        )
+        rows = result.scalars().all()
+        return sorted([g for g in rows if g])
 
     @staticmethod
     async def get_club_detail(club_id: int, user_id: int, db: Optional[AsyncSession] = None) -> Optional[BookClubDetail]:
