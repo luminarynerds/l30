@@ -51,7 +51,7 @@ export default function MyPrintJobsPage() {
       try {
         setLoading(true)
         const res = await api.get('/print/my-jobs')
-        if (!cancelled) setJobs(res.data)
+        if (!cancelled) setJobs(res)
       } catch {
         if (!cancelled) setError('Could not load print jobs')
       } finally {
