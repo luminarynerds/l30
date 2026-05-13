@@ -30,7 +30,7 @@ async def upload_attachment(
     db: AsyncSession = Depends(get_db),
 ):
     """Upload an attachment to a goal (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
     content = await file.read()
 
     # Magic-byte validation: reject files whose content doesn't match an allowed type
@@ -82,7 +82,7 @@ async def get_attachment(
     db: AsyncSession = Depends(get_db),
 ):
     """Get an attachment (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
     return await svc.get_attachment_by_id(attachment_id, db)
 
 
@@ -93,6 +93,6 @@ async def delete_attachment(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete an attachment (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
     await svc.delete_attachment(attachment_id, db)
     return {"message": "Attachment deleted"}
