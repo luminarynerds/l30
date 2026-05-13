@@ -31,6 +31,9 @@ export interface Branding {
   hero_title: string
   hero_subtitle: string
   tagline: string
+  is_demo: boolean
+  bluesky_url: string
+  mastodon_url: string
 }
 
 interface BrandingContextType {
@@ -66,6 +69,9 @@ const DEFAULT_BRANDING: Branding = {
   hero_title: '',
   hero_subtitle: 'You belong here.',
   tagline: '',
+  is_demo: false,
+  bluesky_url: '',
+  mastodon_url: '',
 }
 
 const BrandingContext = createContext<BrandingContextType | undefined>(undefined)

@@ -1996,7 +1996,12 @@
     "termsOfService": "Terms of Service",
     "timesFriSat": "10 AM – 6 PM",
     "timesMonThu": "9 AM – 8 PM",
-    "timesSunday": "9 AM – 8 PM"
+    "timesSunday": "9 AM – 8 PM",
+    "callPhone": "Call {{phone}}",
+    "language": "Language",
+    "demoNotice": "This is a demo library. The software is real and production-ready -- the community is fictional.",
+    "exploreAsPatron": "Explore as a patron",
+    "imADirector": "I'm a library director"
   },
   "forms": {
     "changesSaved": "Changes saved successfully",

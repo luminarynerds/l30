@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { FooterCarbonBadge } from "./FooterCarbonBadge"
-import { useState, useEffect, useCallback } from 'react'
+import LanguageSwitcher from "./LanguageSwitcher"
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ChevronUp, Heart, Mail } from 'lucide-react'
@@ -92,11 +93,40 @@ export default function Footer() {
     ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie/dmca', label: t('footer.dmcaNotice') }] : []),
   ]
 
-  const socialLinks = [
-    { href: 'https://bsky.app/profile/library2030.org', label: 'Bluesky', icon: BlueskyIcon },
-    { href: 'https://mastodon.social/@library2030', label: 'Mastodon', icon: MastodonIcon },
-    { href: `mailto:${branding.contact_email}`, label: t('footer.emailUs'), icon: Mail },
+  type SocialLink = { href: string; label: string; icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; verify: boolean }
+  const socialLinks: SocialLink[] = [
+    ...(branding.bluesky_url ? [{ href: branding.bluesky_url, label: 'Bluesky', icon: BlueskyIcon, verify: true }] : []),
+    ...(branding.mastodon_url ? [{ href: branding.mastodon_url, label: 'Mastodon', icon: MastodonIcon, verify: true }] : []),
+    ...(branding.contact_email ? [{ href: `mailto:${branding.contact_email}`, label: t('footer.emailUs'), icon: Mail, verify: false }] : []),
   ]
+
+  const jsonLd = useMemo(() => {
+    const sameAs = [branding.bluesky_url, branding.mastodon_url].filter(Boolean)
+    const hasAddress = branding.address_line1 || branding.city
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Library',
+      name: branding.library_name,
+      ...(branding.domain ? { url: branding.domain } : {}),
+      ...(branding.phone ? { telephone: branding.phone } : {}),
+      ...(branding.contact_email ? { email: branding.contact_email } : {}),
+      ...(hasAddress
+        ? {
+            address: {
+              '@type': 'PostalAddress',
+              ...(branding.address_line1 ? { streetAddress: branding.address_line1 } : {}),
+              ...(branding.city ? { addressLocality: branding.city } : {}),
+              ...(branding.state ? { addressRegion: branding.state } : {}),
+              ...(branding.zip_code ? { postalCode: branding.zip_code } : {}),
+            },
+          }
+        : {}),
+      ...(sameAs.length ? { sameAs } : {}),
+    }
+  }, [branding])
+
+  const phoneHref = branding.phone ? `tel:${branding.phone.replace(/[^+\d]/g, '')}` : ''
+  const showAddress = Boolean(branding.address_line1 || branding.address_line2 || branding.city)
 
   return (
     <>
@@ -106,10 +136,11 @@ export default function Footer() {
         role="contentinfo"
         aria-label={t('footer.footerNavigation')}
       >
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="max-w-7xl mx-auto px-4 py-10 sm:py-12">
           {/* Top row: branding + status */}
           <div className="flex flex-wrap items-start justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
-            <div>
+            <address className="not-italic">
               <span className="font-semibold text-base tracking-tight text-white">{t('components.footer.l30Library')}</span>
               <div className="flex items-center gap-2 mt-2">
                 <span
@@ -126,23 +157,51 @@ export default function Footer() {
                   {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
                 </span>
               </div>
-              <p className="text-xs text-[#908F89] mt-1 font-mono">{branding.phone}</p>
-            </div>
+              {branding.phone && (
+                <p className="text-xs text-[#908F89] mt-1 font-mono">
+                  <a
+                    href={phoneHref}
+                    className="hover:text-white transition-colors"
+                    aria-label={t('footer.callPhone', { phone: branding.phone })}
+                  >
+                    {branding.phone}
+                  </a>
+                </p>
+              )}
+              {showAddress && (
+                <p className="text-xs text-[#908F89] mt-1 font-mono not-italic">
+                  {branding.address_line1 && <span>{branding.address_line1}</span>}
+                  {branding.address_line1 && (branding.address_line2 || branding.city) && <br />}
+                  {branding.address_line2
+                    ? <span>{branding.address_line2}</span>
+                    : (branding.city && (
+                        <span>
+                          {branding.city}{branding.state ? `, ${branding.state}` : ''}{branding.zip_code ? ` ${branding.zip_code}` : ''}
+                        </span>
+                      ))}
+                </p>
+              )}
+            </address>
 
-            <div className="flex items-center gap-1">
-              {socialLinks.map(({ href, label, icon: SocialIcon }) => (
-                <a
-                  key={href}
-                  href={href}
-                  className="p-2 text-[#908F89] hover:text-white transition-colors min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
-                  aria-label={label}
-                  target={href.startsWith('mailto:') ? undefined : '_blank'}
-                  rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-                >
-                  <SocialIcon aria-hidden="true" className="w-4 h-4" />
-                </a>
-              ))}
-            </div>
+            {socialLinks.length > 0 && (
+              <div className="flex items-center gap-1">
+                {socialLinks.map(({ href, label, icon: SocialIcon, verify }) => {
+                  const isMail = href.startsWith('mailto:')
+                  return (
+                    <a
+                      key={href}
+                      href={href}
+                      className="p-2 text-[#908F89] hover:text-white transition-colors min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
+                      aria-label={label}
+                      target={isMail ? undefined : '_blank'}
+                      rel={isMail ? undefined : (verify ? 'me noopener noreferrer' : 'noopener noreferrer')}
+                    >
+                      <SocialIcon aria-hidden="true" className="w-4 h-4" />
+                    </a>
+                  )
+                })}
+              </div>
+            )}
           </div>
 
           {/* Link columns */}
@@ -203,24 +262,33 @@ export default function Footer() {
             </Link>
           </div>
 
-          {/* Copyright */}
-          <div className="border-t border-[#2A2A28] pt-4 pb-4">
-            <p className="text-xs text-[#908F89]">
-              This is a demo library. The software is real and production-ready — the community is fictional.{' '}
-              {isFeatureEnabled('collection_management_enabled') && <Link to="/catalog" className="text-[#A8A8A2] hover:text-white transition-colors underline">
-                Explore as a patron
-              </Link>}{' · '}
-              <Link to="/demo/dashboard" className="text-[#A8A8A2] hover:text-white transition-colors underline">
-                I'm a library director
-              </Link>
-            </p>
-          </div>
+          {/* Demo notice (gated on branding.is_demo) */}
+          {branding.is_demo && (
+            <div className="border-t border-[#2A2A28] pt-4 pb-4">
+              <p className="text-xs text-[#908F89]">
+                {t('footer.demoNotice')}{' '}
+                {isFeatureEnabled('collection_management_enabled') && (
+                  <Link to="/catalog" className="text-[#A8A8A2] hover:text-white transition-colors underline">
+                    {t('footer.exploreAsPatron')}
+                  </Link>
+                )}
+                {isFeatureEnabled('collection_management_enabled') && ' · '}
+                <Link to="/demo/dashboard" className="text-[#A8A8A2] hover:text-white transition-colors underline">
+                  {t('footer.imADirector')}
+                </Link>
+              </p>
+            </div>
+          )}
 
+          {/* Copyright + language + carbon */}
           <div className="border-t border-[#2A2A28] pt-6 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-[#908F89] font-mono">
               {t('footer.copyright')}
             </p>
-            <FooterCarbonBadge />
+            <div className="flex items-center gap-3">
+              <LanguageSwitcher />
+              <FooterCarbonBadge />
+            </div>
           </div>
         </div>
       </footer>
