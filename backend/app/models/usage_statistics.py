@@ -99,6 +99,7 @@ class CirculationStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)  # daily, weekly, monthly, yearly
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # NULL = all branches
 
     # Item type breakdowns (JSONB for flexibility)
@@ -151,7 +152,8 @@ class CollectionStatistics(Base):
 
     # Snapshot date
     snapshot_date = Column(Date, nullable=False)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Holdings by format/category (JSONB for flexibility)
     items_owned_by_format = Column(JSONB)  # {"book": 5000, "dvd": 500, ...}
@@ -213,7 +215,8 @@ class PatronStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Patron counts
     total_registered_patrons = Column(Integer, nullable=False, default=0)
@@ -266,7 +269,8 @@ class ProgramStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Event counts by category (JSONB)
     events_by_category = Column(JSONB)  # {"storytime": 20, "book_club": 4, ...}
@@ -329,7 +333,8 @@ class ComputerUsageStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Session counts
     total_sessions = Column(Integer, nullable=False, default=0)
@@ -438,7 +443,8 @@ class ReferenceStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Total
     total_questions = Column(Integer, nullable=False, default=0)
@@ -481,7 +487,8 @@ class VisitCount(Base):
 
     # Date and location
     count_date = Column(Date, nullable=False)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Door count
     door_count = Column(Integer, nullable=False, default=0)
@@ -530,7 +537,8 @@ class VisitStatistics(Base):
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
     period_type = Column(String(20), nullable=False)
-    branch_location = Column(String(100), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100), nullable=True)  # deprecated; use branch_id
 
     # Totals
     total_visits = Column(Integer, nullable=False, default=0)
@@ -690,7 +698,8 @@ class StatisticalReport(Base):
     fiscal_year = Column(Integer)
 
     # Scope
-    branch_location = Column(String(100))
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_location = Column(String(100))  # deprecated; use branch_id
     includes_all_branches = Column(Boolean, nullable=False, default=True)
 
     # Report configuration
@@ -738,6 +747,7 @@ class UsageStatisticsSettings(Base):
     __tablename__ = "usage_statistics_settings"
 
     id = Column(Integer, primary_key=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)  # NULL = system-wide
 
     # Auto-generation settings
