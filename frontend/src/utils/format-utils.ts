@@ -24,6 +24,29 @@ export function formatStatus(status: string): string {
 }
 
 /**
+ * Parse a date input into a Date object using local-timezone semantics for
+ * bare YYYY-MM-DD strings.
+ *
+ * Background: `new Date("2025-09-01")` is parsed as UTC midnight by ECMA-262,
+ * which renders as the prior day in any timezone west of UTC. Bare-date inputs
+ * coming from a backend `Date` column should be displayed as the calendar day
+ * the backend recorded, not shifted by the viewer's offset from UTC. Full ISO
+ * timestamps (with a `T` time component) keep their existing semantics.
+ *
+ * Returns `null` for null/undefined/empty input or unparseable strings.
+ */
+export function parseDate(input: string | Date | null | undefined): Date | null {
+  if (input === null || input === undefined || input === "") return null
+  if (input instanceof Date) {
+    return Number.isNaN(input.getTime()) ? null : input
+  }
+  // Bare YYYY-MM-DD → treat as local midnight to avoid UTC-to-local shift.
+  const bareDate = /^\d{4}-\d{2}-\d{2}$/.test(input) ? `${input}T00:00:00` : input
+  const parsed = new Date(bareDate)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+
+/**
  * Format an ISO date string to a short US locale date.
  * Returns "-" for null, undefined, or invalid date values.
  *
@@ -32,9 +55,8 @@ export function formatStatus(status: string): string {
  * @example formatDate("not-a-date")            // "-"
  */
 export function formatDate(dateString: string | null | undefined): string {
-  if (!dateString) return "-"
-  const parsedDate = new Date(dateString)
-  if (Number.isNaN(parsedDate.getTime())) return "-"
+  const parsedDate = parseDate(dateString)
+  if (parsedDate === null) return "-"
 
   return parsedDate.toLocaleDateString("en-US", {
     month: "short",
@@ -52,9 +74,8 @@ export function formatDate(dateString: string | null | undefined): string {
  * @example formatDateTime("not-a-date")            // "-"
  */
 export function formatDateTime(dateString: string | null | undefined): string {
-  if (!dateString) return "-"
-  const parsedDate = new Date(dateString)
-  if (Number.isNaN(parsedDate.getTime())) return "-"
+  const parsedDate = parseDate(dateString)
+  if (parsedDate === null) return "-"
 
   return parsedDate.toLocaleString("en-US", {
     month: "short",

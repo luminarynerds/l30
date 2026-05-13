@@ -66,7 +66,7 @@ export default function ChildcarePage() {
     error,
   } = useQuery({
     queryKey: ['childcare-sessions'],
-    queryFn: () => listChildcareSessions({ available_only: true, limit: 50 }),
+    queryFn: () => listChildcareSessions({ status: 'available', limit: 50 }),
   })
 
   const registerMutation = useMutation({
