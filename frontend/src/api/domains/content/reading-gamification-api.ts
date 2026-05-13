@@ -68,6 +68,7 @@ export interface LeaderboardEntry {
 
 export interface ReadingLogCreateData {
   minutes: number
+  reading_date: string
   book_title?: string
   notes?: string
 }
