@@ -5132,6 +5132,15 @@
       "failedToLoadZSources": "Не удалось load Z39.50 sources",
       "nameHostAndDatabaseAre": "Name, host, and database are required",
       "defaultSourcesLocOclcAdded": "Default sources (LOC + OCLC) добавлено"
+    },
+    "computerMap": {
+      "title": "Расставить карту класса",
+      "help": "Перетащите станции из лотка на карту. Позиция сохраняется автоматически.",
+      "trayEmpty": "Все станции размещены.",
+      "tabs": {
+        "list": "Список",
+        "arrange": "Расставить карту"
+      }
     }
   },
   "advocacy": {
@@ -11016,7 +11025,17 @@
       "reserveButton": "Reserve Computer",
       "maintenance": "Under Maintenance",
       "offline": "Out of Service",
-      "reserved": "Reserved"
+      "reserved": "Reserved",
+      "featureInternet": "Internet",
+      "featurePrinting": "Printing",
+      "featureAccessible": "Accessible",
+      "maxSessionMinutes": "{minutes}min max",
+      "moreSoftware": "+{count} more",
+      "currentlyInUse": "Currently In Use",
+      "duration30Min": "30 minutes",
+      "duration1Hour": "1 hour",
+      "duration2Hours": "2 hours",
+      "reserveComputer": "Reserve Computer"
     },
     "timer": {
       "sessionTime": "Session Time",
@@ -11111,5 +11130,21 @@
   },
   "success": {
     "reportExported": "Report exported successfully"
+  },
+  "computerLabMap": {
+    "title": "Компьютерный класс",
+    "freeNow": "Доступно сейчас",
+    "estWaitMin": "Прибл. ожидание {{minutes}} мин",
+    "freeInMin": "Освободится через {{minutes}} мин",
+    "available": "Доступно",
+    "unknownWait": "Время ожидания неизвестно",
+    "legend": "Условные обозначения",
+    "status": {
+      "available": "Доступно",
+      "in_use": "Занято",
+      "reserved": "Зарезервировано",
+      "maintenance": "Обслуживание",
+      "offline": "Не в сети"
+    }
   }
 }

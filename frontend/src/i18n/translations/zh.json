@@ -5132,6 +5132,15 @@
       "failedToLoadZSources": "无法 load Z39.50 sources",
       "nameHostAndDatabaseAre": "Name, host, and database are required",
       "defaultSourcesLocOclcAdded": "Default sources (LOC + OCLC) 已添加"
+    },
+    "computerMap": {
+      "title": "布置实验室地图",
+      "help": "将工位从托盘拖到地图上。位置会自动保存。",
+      "trayEmpty": "所有工位已放置。",
+      "tabs": {
+        "list": "列表",
+        "arrange": "布置地图"
+      }
     }
   },
   "advocacy": {
@@ -11016,7 +11025,17 @@
       "reserveButton": "Reserve Computer",
       "maintenance": "Under Maintenance",
       "offline": "Out of Service",
-      "reserved": "Reserved"
+      "reserved": "Reserved",
+      "featureInternet": "Internet",
+      "featurePrinting": "Printing",
+      "featureAccessible": "Accessible",
+      "maxSessionMinutes": "{minutes}min max",
+      "moreSoftware": "+{count} more",
+      "currentlyInUse": "Currently In Use",
+      "duration30Min": "30 minutes",
+      "duration1Hour": "1 hour",
+      "duration2Hours": "2 hours",
+      "reserveComputer": "Reserve Computer"
     },
     "timer": {
       "sessionTime": "Session Time",
@@ -11111,5 +11130,21 @@
   },
   "success": {
     "reportExported": "Report exported successfully"
+  },
+  "computerLabMap": {
+    "title": "电脑室",
+    "freeNow": "现在可用",
+    "estWaitMin": "预计等待 {{minutes}} 分钟",
+    "freeInMin": "{{minutes}} 分钟后空闲",
+    "available": "可用",
+    "unknownWait": "等待时间未知",
+    "legend": "状态图例",
+    "status": {
+      "available": "可用",
+      "in_use": "使用中",
+      "reserved": "已预约",
+      "maintenance": "维护中",
+      "offline": "离线"
+    }
   }
 }
