@@ -16,6 +16,7 @@ import {
   PieChart, ScrollText, Calendar, Sparkles, HeartHandshake,
 } from "lucide-react";
 import { AdminShell } from "../../components/shells";
+import ReportScheduleModal from "../../components/reports/ReportScheduleModal";
 
 interface ReportItem {
   label: string;
@@ -137,6 +138,7 @@ export default function ReportHubPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [favorites, setFavorites] = useState<Set<string>>(() => loadFavorites());
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
 
   useEffect(() => { saveFavorites(favorites); }, [favorites]);
 
@@ -226,10 +228,21 @@ export default function ReportHubPage() {
   };
 
   return (
+    <>
     <AdminShell
       title="Report Hub"
       subtitle={`${totalItems} reports across ${REPORT_CATEGORIES.length} categories`}
       icon={<BarChart3 className="w-7 h-7 text-lsc-rose" />}
+      actions={
+        <button
+          type="button"
+          onClick={() => setScheduleModalOpen(true)}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors text-sm font-medium"
+        >
+          <Calendar className="w-4 h-4" />
+          Schedule report
+        </button>
+      }
     >
       {/* Search */}
       <div className="mb-6 relative max-w-md">
@@ -308,5 +321,10 @@ export default function ReportHubPage() {
         </div>
       )}
     </AdminShell>
+    <ReportScheduleModal
+      isOpen={scheduleModalOpen}
+      onClose={() => setScheduleModalOpen(false)}
+    />
+    </>
   );
 }
