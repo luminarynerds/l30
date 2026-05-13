@@ -164,11 +164,7 @@ export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormPr
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="agent-emoji" className={labelClass}>Emoji Avatar</label>
-              <input id="agent-emoji" type="text" value={form.emoji || ''} onChange={e => setField('emoji', e.target.value)} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.egABookIcon')} maxLength={4} />
-            </div>
+          <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="agent-initials" className={labelClass}>Initials</label>
               <input id="agent-initials" type="text" value={form.initials || ''} onChange={e => setField('initials', e.target.value)} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.egMh')} maxLength={3} />

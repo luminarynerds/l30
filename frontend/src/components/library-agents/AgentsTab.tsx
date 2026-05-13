@@ -6,6 +6,7 @@ import { Bot, Edit2, ToggleLeft, ToggleRight, Loader } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n'
 import type { LibraryAgent } from '../../api/library-agents-api'
+import { getAgentIcon } from '../patron-agents/patron-agents-data'
 
 export function AgentsTab({
   agents,
@@ -34,12 +35,17 @@ export function AgentsTab({
           key={agent.id}
           className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex items-start gap-4"
         >
-          <div className={clsx(
-            'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-lg',
-            'bg-lsc-cream dark:bg-lsc-brown text-lsc-rose dark:text-lsc-rose-light'
-          )}>
-            {agent.emoji || agent.initials || agent.name?.charAt(0) || '?'}
-          </div>
+          {(() => {
+            const Icon = getAgentIcon(agent)
+            return (
+              <div
+                className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-lsc-cream dark:bg-lsc-brown text-lsc-rose dark:text-lsc-rose-light"
+                aria-hidden="true"
+              >
+                <Icon className="w-6 h-6" strokeWidth={1.75} />
+              </div>
+            )
+          })()}
 
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
