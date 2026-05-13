@@ -55,6 +55,17 @@ class MessageChannel(str, Enum):
 
     EMAIL = "email"
     SMS = "sms"
+    PRINT = "print"
+
+
+class MessageStatus(str, Enum):
+    """Lifecycle status of a patron message."""
+
+    QUEUED = "queued"
+    SENT = "sent"
+    DELIVERED = "delivered"
+    FAILED = "failed"
+    PRINTED = "printed"
 
 
 class PatronNote(Base, TimestampMixin, SoftDeleteMixin):
@@ -160,6 +171,12 @@ class PatronMessage(Base):
     sent_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     delivered = Column(Boolean, default=True, nullable=False)
     delivery_error = Column(Text, nullable=True)
+    status = Column(
+        SQLEnum(MessageStatus, name="messagestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=MessageStatus.SENT,
+        nullable=False,
+        index=True,
+    )
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="patron_messages")
