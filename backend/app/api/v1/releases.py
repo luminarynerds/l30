@@ -68,7 +68,10 @@ async def search_authors(
 
     # Search local authors first
     local_query = (
-        select(TrackerAuthor).where(TrackerAuthor.name.ilike(f"%{safe_q}%")).limit(10)
+        select(TrackerAuthor)
+        .options(selectinload(TrackerAuthor.followers))
+        .where(TrackerAuthor.name.ilike(f"%{safe_q}%"))
+        .limit(10)
     )
     local_result = await db.execute(local_query)
     local_authors = local_result.scalars().all()
@@ -656,7 +659,7 @@ async def list_all_authors(
     """List all tracked authors (staff view)"""
     check_staff_access(current_user)
 
-    query = select(TrackerAuthor)
+    query = select(TrackerAuthor).options(selectinload(TrackerAuthor.followers))
 
     if active_only:
         query = query.where(TrackerAuthor.is_active == True)
