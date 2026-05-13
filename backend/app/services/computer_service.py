@@ -109,16 +109,29 @@ async def create_reservation(
     guest_email: Optional[str] = None,
     guest_phone: Optional[str] = None,
 ) -> Optional[ComputerReservation]:
-    """Create a new computer reservation."""
-    # Check availability
-    if not await check_computer_availability(db, computer_id, start_time, duration_minutes):
-        logger.warning(f"Computer {computer_id} not available for requested time")
-        return None
+    """Create a new computer reservation.
 
-    # Get computer to validate settings
-    computer = await db.get(Computer, computer_id)
+    Acquires SELECT FOR UPDATE on the Computer row so concurrent booking
+    attempts for the same computer serialize. The availability check runs
+    after the lock, so a competing transaction that inserted an overlapping
+    reservation while we were waiting is visible when we re-check.
+    """
+    # Lock the computer row first. Concurrent create_reservation calls for
+    # the same computer block here and re-evaluate availability serially,
+    # closing the SELECT-then-INSERT TOCTOU window.
+    computer_q = (
+        select(Computer)
+        .where(Computer.id == computer_id)
+        .with_for_update()
+    )
+    computer = (await db.execute(computer_q)).scalar_one_or_none()
     if not computer or not computer.is_active:
         logger.warning(f"Computer {computer_id} not found or inactive")
+        return None
+
+    # Re-check availability under the row lock.
+    if not await check_computer_availability(db, computer_id, start_time, duration_minutes):
+        logger.warning(f"Computer {computer_id} not available for requested time")
         return None
 
     # Create guest pass code if needed
