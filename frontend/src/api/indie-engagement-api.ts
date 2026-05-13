@@ -297,20 +297,6 @@ export async function getPublicIndieReadingLists(sort = 'newest', limit = 20): P
   return fetchApi<IndieReadingListSummary[]>(`/indie/reading-lists/public?sort=${sort}&limit=${limit}`)
 }
 
-// Backward-compat wrappers for old stub callers
-export async function getMyReadingLists(): Promise<ReadingListResponse[]> {
-  const lists = await getMyIndieReadingLists()
-  return lists.map(l => ({
-    id: l.id, name: l.name, description: l.description,
-    is_public: l.is_public, share_token: l.share_token,
-    item_count: l.item_count, created_at: l.created_at, updated_at: l.updated_at,
-  }))
-}
-
-export async function addToReadingList(listId: number, ebookId: number): Promise<void> {
-  await addToIndieReadingList(listId, ebookId)
-}
-
 // ==================== Author Updates (stubbed) ====================
 
 // STUBBED: returns empty list (indie backend removed)
