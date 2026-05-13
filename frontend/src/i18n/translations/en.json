@@ -12001,20 +12001,10 @@
   "success": {
     "reportExported": "Report exported successfully"
   },
-  "computerLabMap": {
+  "computerLab": {
     "title": "Computer lab",
-    "freeNow": "Available now",
-    "estWaitMin": "Est. wait {{minutes}} min",
-    "freeInMin": "Free in {{minutes}} min",
-    "available": "Available",
-    "unknownWait": "Wait time unknown",
-    "legend": "Status legend",
-    "status": {
-      "available": "Available",
-      "in_use": "In use",
-      "reserved": "Reserved",
-      "maintenance": "Maintenance",
-      "offline": "Offline"
-    }
+    "available": "{{free}}/{{total}} available",
+    "wait": "{{minutes}} minute wait",
+    "cta": "Reserve a computer"
   }
 }

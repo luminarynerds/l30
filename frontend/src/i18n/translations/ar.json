@@ -11131,20 +11131,10 @@
   "success": {
     "reportExported": "Report exported successfully"
   },
-  "computerLabMap": {
+  "computerLab": {
     "title": "قاعة الحاسوب",
-    "freeNow": "متاح الآن",
-    "estWaitMin": "وقت الانتظار التقديري {{minutes}} دقيقة",
-    "freeInMin": "يصبح متاحًا خلال {{minutes}} دقيقة",
-    "available": "متاح",
-    "unknownWait": "وقت الانتظار غير معروف",
-    "legend": "مفتاح الحالة",
-    "status": {
-      "available": "متاح",
-      "in_use": "قيد الاستخدام",
-      "reserved": "محجوز",
-      "maintenance": "صيانة",
-      "offline": "غير متصل"
-    }
+    "available": "{{free}}/{{total}} متاح",
+    "wait": "وقت الانتظار {{minutes}} دقيقة",
+    "cta": "احجز حاسوبًا"
   }
 }

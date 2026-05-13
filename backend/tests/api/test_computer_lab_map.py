@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for GET /api/v1/computers/lab-map.
 
-These are failing tests for the not-yet-implemented public lab-map endpoint.
-The endpoint should return all stations with map_x AND map_y set, exposing
-their normalized position, status, and (for in_use stations) the time the
-station is expected to free up via the in-session reservation's end time.
+The endpoint returns all is_active=True computers (mapped or not), exposing
+status and (for in_use stations) the time the station is expected to free
+up via the in-session reservation's end time. map_x / map_y are nullable.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -114,11 +113,16 @@ async def test_lab_map_available_at_is_session_end_when_in_use(client, test_db):
 
 
 @pytest.mark.asyncio
-async def test_lab_map_excludes_unmapped(client, test_db):
-    """Stations with NULL map_x or map_y should not appear in the lab map."""
+async def test_lab_map_includes_unmapped_active_computers(client, test_db):
+    """All is_active=True computers appear regardless of map coords.
+
+    Per the headline-first homepage redesign, the lab-map endpoint must return
+    the entire active fleet (not just mapped stations) so the availability
+    count is accurate before any station has been placed.
+    """
     c = Computer(
-        name="LabMap-Unmapped",
-        computer_number="LM-NP1",
+        name="LabMap-UnmappedActive",
+        computer_number="LM-UA1",
         computer_type=ComputerType.adult,
         status=ComputerStatus.available,
         is_active=True,
@@ -130,7 +134,7 @@ async def test_lab_map_excludes_unmapped(client, test_db):
     resp = await client.get("/api/v1/computers/lab-map")
     assert resp.status_code == 200, resp.text
     numbers = {s["computer_number"] for s in resp.json()["stations"]}
-    assert "LM-NP1" not in numbers
+    assert "LM-UA1" in numbers
 
 
 from app.api.v1.auth import get_current_user

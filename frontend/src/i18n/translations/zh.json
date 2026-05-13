@@ -11131,20 +11131,10 @@
   "success": {
     "reportExported": "Report exported successfully"
   },
-  "computerLabMap": {
+  "computerLab": {
     "title": "电脑室",
-    "freeNow": "现在可用",
-    "estWaitMin": "预计等待 {{minutes}} 分钟",
-    "freeInMin": "{{minutes}} 分钟后空闲",
-    "available": "可用",
-    "unknownWait": "等待时间未知",
-    "legend": "状态图例",
-    "status": {
-      "available": "可用",
-      "in_use": "使用中",
-      "reserved": "已预约",
-      "maintenance": "维护中",
-      "offline": "离线"
-    }
+    "available": "{{free}}/{{total}} 可用",
+    "wait": "等待 {{minutes}} 分钟",
+    "cta": "预约电脑"
   }
 }

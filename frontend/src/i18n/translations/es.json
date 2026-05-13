@@ -11866,20 +11866,10 @@
   "success": {
     "reportExported": "Report exported successfully"
   },
-  "computerLabMap": {
+  "computerLab": {
     "title": "Sala de ordenadores",
-    "freeNow": "Disponible ahora",
-    "estWaitMin": "Espera est. {{minutes}} min",
-    "freeInMin": "Libre en {{minutes}} min",
-    "available": "Disponible",
-    "unknownWait": "Tiempo de espera desconocido",
-    "legend": "Leyenda de estado",
-    "status": {
-      "available": "Disponible",
-      "in_use": "En uso",
-      "reserved": "Reservado",
-      "maintenance": "Mantenimiento",
-      "offline": "Desconectado"
-    }
+    "available": "{{free}}/{{total}} disponibles",
+    "wait": "{{minutes}} min de espera",
+    "cta": "Reservar un ordenador"
   }
 }

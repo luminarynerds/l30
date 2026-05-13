@@ -11131,20 +11131,10 @@
   "success": {
     "reportExported": "Report exported successfully"
   },
-  "computerLabMap": {
+  "computerLab": {
     "title": "Computerraum",
-    "freeNow": "Jetzt verfügbar",
-    "estWaitMin": "Wartezeit ca. {{minutes}} min",
-    "freeInMin": "Frei in {{minutes}} min",
-    "available": "Verfügbar",
-    "unknownWait": "Wartezeit unbekannt",
-    "legend": "Statuslegende",
-    "status": {
-      "available": "Verfügbar",
-      "in_use": "Belegt",
-      "reserved": "Reserviert",
-      "maintenance": "Wartung",
-      "offline": "Offline"
-    }
+    "available": "{{free}}/{{total}} verfügbar",
+    "wait": "{{minutes}} Min Wartezeit",
+    "cta": "Computer reservieren"
   }
 }
