@@ -5,18 +5,18 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon, FileText, Bot, Printer, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { useTranslation } from '../i18n/I18nContext'
-import { useThemeToggle } from '../hooks/useThemeToggle'
 import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
 import { useStickyHeader } from '../hooks/useStickyHeader'
 import AuthModals from './AuthModals'
 import MobileMoreMenu from './MobileMoreMenu'
 import NavDropdown from './NavDropdown'
+import AccountDropdown from './AccountDropdown'
 import Breadcrumbs from './Breadcrumbs'
 import LanguageSwitcher from './LanguageSwitcher'
 import NotificationsDropdown from './NotificationsDropdown'
@@ -86,16 +86,14 @@ interface LayoutProps {
   staffShell?: boolean
 }
 
-// eslint-disable-next-line complexity
 export default function Layout({ staffShell = false }: LayoutProps = {}): React.ReactElement {
   const location = useLocation()
-  const { isAuthenticated, user, logout } = useAuth()
+  const { isAuthenticated, user } = useAuth()
   const { t } = useTranslation()
-  const { isDark, toggleTheme } = useThemeToggle()
   const branding = useBranding()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const { isSticky, isVisible } = useStickyHeader(80)
-  const { isEssentialsMode, toggleMode, isLoading } = useEssentialsMode()
+  const { isEssentialsMode } = useEssentialsMode()
   const { settings: accessibilitySettings, updateSetting: updateAccessibilitySetting } = useAccessibility()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
@@ -468,302 +466,9 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 )}
 
                 {/* Account dropdown */}
-                <NavDropdown
-                  label={isAuthenticated ? (user?.first_name || t('navigation.account')) : t('navigation.account')}
-                  icon={User}
-                  isActive={() => isActive('/account') || isActive('/staff')}
-                  align="right"
-                  customContent={
-                    <div className="py-2 w-full max-w-[240px]">
-                      {isAuthenticated ? (
-                        <>
-                          {/* User info */}
-                          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                              {user?.first_name} {user?.last_name}
-                            </p>
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={user?.email}>
-                              {user?.email}
-                            </p>
-                          </div>
-
-                          {/* Account links */}
-                          <div className="py-1">
-                            <Link
-                              to="/account"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                            >
-                              <span className="flex items-center gap-3">
-                                <User aria-hidden="true" className="w-4 h-4" />
-                                {t('navigation.myAccount')}
-                              </span>
-                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                            </Link>
-
-                            <Link
-                              to="/account?tab=ebooks"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                            >
-                              <span className="flex items-center gap-3">
-                                <BookMarked aria-hidden="true" className="w-4 h-4" />
-                                {t('navigation.myBooks')}
-                              </span>
-                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                            </Link>
-
-                            <Link
-                              to="/my-shelf"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                            >
-                              <span className="flex items-center gap-3">
-                                <BookOpen aria-hidden="true" className="w-4 h-4" />
-                                {t('navigation.myShelf')}
-                              </span>
-                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                            </Link>
-
-                            <Link
-                              to="/ebooks/my"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                            >
-                              <span className="flex items-center gap-3">
-                                <Monitor aria-hidden="true" className="w-4 h-4" />
-                                {t('navigation.myEbookCheckouts')}
-                              </span>
-                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                            </Link>
-
-                            {isFeatureEnabled('printing_enabled') && (
-                              <Link
-                                to="/my-prints"
-                                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                              >
-                                <span className="flex items-center gap-3">
-                                  <Printer aria-hidden="true" className="w-4 h-4" />
-                                  {t('navigation.myPrintJobs')}
-                                </span>
-                                <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                              </Link>
-                            )}
-
-                            <Link
-                              to="/my-reports"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                            >
-                              <span className="flex items-center gap-3">
-                                <FileText aria-hidden="true" className="w-4 h-4" />
-                                {t('navigation.myReports')}
-                              </span>
-                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                            </Link>
-
-                            <Link
-                              to="/account/notifications"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                            >
-                              <span className="flex items-center gap-3">
-                                <Bell aria-hidden="true" className="w-4 h-4" />
-                                {t('account.notifications')}
-                              </span>
-                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                            </Link>
-
-                            {user?.indie_author && isFeatureEnabled('indie_platform_enabled') && (
-                              <Link
-                                to="/indie/dashboard"
-                                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                              >
-                                <span className="flex items-center gap-3">
-                                  <Feather aria-hidden="true" className="w-4 h-4" />
-                                  {t('navigation.authorDashboard')}
-                                </span>
-                                <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                              </Link>
-                            )}
-
-                            {isStaffUser && (
-                              <>
-                                {/* Staff links */}
-                                <Link
-                                  to="/staff"
-                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                                >
-                                  <span className="flex items-center gap-3">
-                                    <Briefcase aria-hidden="true" className="w-4 h-4" />
-                                    {t('navigation.staff')}
-                                  </span>
-                                  <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                                </Link>
-                                <Link
-                                  to="/staff/circulation"
-                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                                >
-                                  <span className="flex items-center gap-3">
-                                    <ArrowRightLeft aria-hidden="true" className="w-4 h-4" />
-                                    {t('navigation.circulation')}
-                                  </span>
-                                  <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                                </Link>
-                                {isFeatureEnabled('acquisition_enabled') && (
-                                  <Link
-                                    to="/staff/acquisition"
-                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                                  >
-                                    <span className="flex items-center gap-3">
-                                      <ShoppingCart aria-hidden="true" className="w-4 h-4" />
-                                      {t('navigation.acquisitions')}
-                                    </span>
-                                    <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                                  </Link>
-                                )}
-                              </>
-                            )}
-
-                            {/* Admin links */}
-                            {(user?.role === 'admin' || user?.role === 'super_admin') && (
-                              <>
-                                <div className="border-t border-lsc-border dark:border-earth-700 py-1">
-                                  <div className="px-4 py-2">
-                                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                                      {t('navigation.administration')}
-                                    </span>
-                                  </div>
-                                  <Link
-                                    to="/staff/admin/features"
-                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                                  >
-                                    <span className="flex items-center gap-3">
-                                      <Settings aria-hidden="true" className="w-4 h-4" />
-                                      {t('navigation.featureFlags')}
-                                    </span>
-                                    <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                                  </Link>
-                                  <Link
-                                    to="/staff/admin/site-settings"
-                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                                  >
-                                    <span className="flex items-center gap-3">
-                                      <Monitor aria-hidden="true" className="w-4 h-4" />
-                                      {t('navigation.siteSettings')}
-                                    </span>
-                                    <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                                  </Link>
-                                  <Link
-                                    to="/staff/admin"
-                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                                  >
-                                    <span className="flex items-center gap-3">
-                                      <Briefcase aria-hidden="true" className="w-4 h-4" />
-                                      {t('navigation.allAdminTools')}
-                                    </span>
-                                    <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                                  </Link>
-                                </div>
-                              </>
-                            )}
-                          </div>
-
-                          {/* Settings section */}
-                          <div className="border-t border-lsc-border dark:border-earth-700 py-1">
-                            <div className="px-4 py-2">
-                              <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                                {t('navigation.settings')}
-                              </span>
-                            </div>
-                            <button
-                              onClick={toggleTheme}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                              aria-pressed={isDark}
-                            >
-                              {isDark ? (
-                                <Sun aria-hidden="true" className="w-4 h-4" />
-                              ) : (
-                                <Moon aria-hidden="true" className="w-4 h-4" />
-                              )}
-                              {t('header.darkMode')}
-                            </button>
-                            <button
-                              onClick={toggleMode}
-                              disabled={isLoading}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors disabled:opacity-50"
-                              aria-pressed={isEssentialsMode}
-                            >
-                              <Sparkles aria-hidden="true" className="w-4 h-4" />
-                              {isEssentialsMode ? (t('header.switchToFullMode') || 'Full mode') : (t('header.switchToEssentialsMode') || 'Calm mode')}
-                            </button>
-                          </div>
-
-                          {/* Sign out */}
-                          <div className="border-t border-lsc-border dark:border-earth-700 py-1">
-                            <button
-                              onClick={() => logout()}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 transition-colors"
-                            >
-                              <LogOut aria-hidden="true" className="w-4 h-4" />
-                              {t('navigation.logout')}
-                            </button>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          {/* Sign in prompt */}
-                          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-                            <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                              {t('auth.signInToAccount')}
-                            </p>
-                          </div>
-
-                          {/* Auth buttons */}
-                          <div className="p-3 space-y-2">
-                            <button
-                              onClick={handleOpenLogin}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors"
-                            >
-                              <LogIn aria-hidden="true" className="w-4 h-4" />
-                              {t('navigation.login')}
-                            </button>
-                            <button
-                              onClick={handleOpenRegister}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-cream/80 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium transition-colors border border-lsc-border dark:border-earth-700"
-                            >
-                              <CreditCard aria-hidden="true" className="w-4 h-4" />
-                              {t('navigation.register')}
-                            </button>
-                          </div>
-
-                          {/* Settings section (available even when logged out) */}
-                          <div className="border-t border-lsc-border dark:border-earth-700 py-1">
-                            <div className="px-4 py-2">
-                              <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                                {t('navigation.settings')}
-                              </span>
-                            </div>
-                            <button
-                              onClick={toggleTheme}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors"
-                              aria-pressed={isDark}
-                            >
-                              {isDark ? (
-                                <Sun aria-hidden="true" className="w-4 h-4" />
-                              ) : (
-                                <Moon aria-hidden="true" className="w-4 h-4" />
-                              )}
-                              {t('header.darkMode')}
-                            </button>
-                            <button
-                              onClick={toggleMode}
-                              disabled={isLoading}
-                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/20 transition-colors disabled:opacity-50"
-                              aria-pressed={isEssentialsMode}
-                            >
-                              <Sparkles aria-hidden="true" className="w-4 h-4" />
-                              {isEssentialsMode ? (t('header.switchToFullMode') || 'Full mode') : (t('header.switchToEssentialsMode') || 'Calm mode')}
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  }
+                <AccountDropdown
+                  onOpenLogin={handleOpenLogin}
+                  onOpenRegister={handleOpenRegister}
                 />
               </div>
 
