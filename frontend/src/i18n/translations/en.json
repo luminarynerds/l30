@@ -12003,8 +12003,8 @@
   },
   "computerLab": {
     "title": "Computer lab",
-    "available": "{{free}}/{{total}} available",
-    "wait": "{{minutes}} minute wait",
+    "available": "{{free}} of {{total}} computers are free",
+    "wait": "The next one is free in about {{minutes}} minutes",
     "cta": "Reserve a computer"
   }
 }

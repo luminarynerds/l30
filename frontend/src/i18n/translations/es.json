@@ -11868,8 +11868,8 @@
   },
   "computerLab": {
     "title": "Sala de ordenadores",
-    "available": "{{free}}/{{total}} disponibles",
-    "wait": "{{minutes}} min de espera",
+    "available": "{{free}} de {{total}} ordenadores están libres",
+    "wait": "El próximo se libera en unos {{minutes}} minutos",
     "cta": "Reservar un ordenador"
   }
 }
