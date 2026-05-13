@@ -8,14 +8,15 @@ import { useAuth } from "@/contexts/AuthContext"
 import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
 import { getMyReadingCertificates, type ReadingCertificate } from "@/api/reading-certificates-api"
 import StandardPageLayout from "@/components/StandardPageLayout"
+import { parseDate } from "@/utils/format-utils"
 
 function CertificateCard({ cert }: { cert: ReadingCertificate }) {
   const handlePrint = () => {
     const printWindow = window.open("", "_blank")
     if (!printWindow) return
-    const completionDate = new Date(cert.completion_date).toLocaleDateString("en-US", {
+    const completionDate = parseDate(cert.completion_date)?.toLocaleDateString("en-US", {
       year: "numeric", month: "long", day: "numeric",
-    })
+    }) ?? "-"
     printWindow.document.write([
       "<!DOCTYPE html><html><head><title>Certificate</title>",
       "<style>",
@@ -75,7 +76,7 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
           </span>
           <span className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4" aria-hidden="true" />
-            {new Date(cert.completion_date).toLocaleDateString()}
+            {parseDate(cert.completion_date)?.toLocaleDateString() ?? "-"}
           </span>
         </div>
         <div className="mt-3 pt-3 border-t border-earth-100 dark:border-earth-700 flex items-center justify-between">
