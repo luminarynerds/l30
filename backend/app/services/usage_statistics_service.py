@@ -53,42 +53,26 @@ class UsageStatisticsService:
 
     def __init__(self, db: AsyncSession):
         self.db = db
-        self._branch_label_to_id: Optional[Dict[str, int]] = None
-        self._branch_id_to_label: Optional[Dict[int, str]] = None
-
-    async def _load_branch_maps(self) -> None:
-        """Cache branch name<->id maps. Populated lazily on first lookup."""
-        if self._branch_label_to_id is not None:
-            return
-        from app.models.multi_branch import Branch
-        rows = (await self.db.execute(select(Branch.id, Branch.name))).all()
-        self._branch_id_to_label = {bid: name for bid, name in rows}
-        m: Dict[str, int] = {}
-        for bid, name in rows:
-            m[name] = bid
-            short = name.split(" Branch")[0]
-            if short and short not in m:
-                m[short] = bid
-        # Historical aliases observed in prod data (PR #416 backfill map):
-        for alias, target in [
-            ("Main Library", "Main"),
-            ("Main Circulation Desk", "Main"),
-        ]:
-            if target in m:
-                m[alias] = m[target]
-        self._branch_label_to_id = m
 
     async def _resolve_branch_id_from_label(self, label: Optional[str]) -> Optional[int]:
-        if label is None:
-            return None
-        await self._load_branch_maps()
-        return (self._branch_label_to_id or {}).get(label)
+        """Resolve a free-text branch label to a branches.id.
+
+        Thin wrapper over app.core.branch_resolver.label_to_branch_id so
+        every service that does this lookup uses the same canonical map
+        (PR #416 backfill source of truth). Kept as a method (rather than
+        importing the resolver directly at every callsite) so callers
+        within this service stay unchanged.
+        """
+        from ..core.branch_resolver import label_to_branch_id
+        return label_to_branch_id(label)
 
     async def _resolve_branch_label_from_id(self, branch_id: Optional[int]) -> Optional[str]:
-        if branch_id is None:
-            return None
-        await self._load_branch_maps()
-        return (self._branch_id_to_label or {}).get(branch_id)
+        """Resolve a branches.id to its canonical full name.
+
+        Wrapper over app.core.branch_resolver.branch_id_to_label.
+        """
+        from ..core.branch_resolver import branch_id_to_label
+        return branch_id_to_label(branch_id)
 
     # ========================================================================
     # Circulation Statistics

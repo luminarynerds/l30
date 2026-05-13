@@ -49,3 +49,27 @@ def label_to_branch_id(label: Optional[str]) -> Optional[int]:
     if label.startswith("Community Annex") or label.startswith("Annex "):
         return 9
     return None
+
+
+# Canonical labels per id (reverse lookup). Prefers the longer form
+# ('Main Branch' over 'Main') so generated rows carry the full name
+# returned by the branches.name column.
+_BRANCH_CANONICAL_LABEL: dict[int, str] = {
+    7: "Main Branch",
+    8: "Elmdale Branch",
+    9: "Community Annex",
+    10: "Bookmobile",
+}
+
+
+def branch_id_to_label(branch_id: Optional[int]) -> Optional[str]:
+    """Resolve a branches.id to its canonical full name, or None if unknown.
+
+    Used by writers that accept a branch_id and want to persist both
+    columns (branch_id + branch_location) for back-compat with the
+    legacy VARCHAR readers that Phase 4 will eventually drop.
+    """
+    if branch_id is None:
+        return None
+    return _BRANCH_CANONICAL_LABEL.get(branch_id)
+
