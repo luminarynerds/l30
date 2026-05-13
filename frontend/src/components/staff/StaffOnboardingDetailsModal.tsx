@@ -22,6 +22,7 @@ import {
   User,
 } from 'lucide-react';
 import { useTranslation } from '@/i18n'
+import { parseDate } from '@/utils/format-utils';
 
 interface CheckInMeeting {
   id: number
@@ -163,7 +164,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
               <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded-lg">
                 <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Start Date</p>
                 <p className="text-lg font-semibold">
-                  {new Date(onboarding.start_date).toLocaleDateString()}
+                  {parseDate(onboarding.start_date)?.toLocaleDateString() ?? '-'}
                 </p>
               </div>
               <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded-lg">
@@ -187,7 +188,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                       <div>
                         <p className="font-medium capitalize">{meeting.period}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          {new Date(meeting.scheduled_date).toLocaleDateString()}
+                          {parseDate(meeting.scheduled_date)?.toLocaleDateString() ?? '-'}
                         </p>
                       </div>
                       <div>
@@ -287,7 +288,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                       <div>
                         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Due Date</p>
                         <p className="font-medium">
-                          {new Date(assignment.due_date).toLocaleDateString()}
+                          {parseDate(assignment.due_date)?.toLocaleDateString() ?? '-'}
                         </p>
                       </div>
                       <div>

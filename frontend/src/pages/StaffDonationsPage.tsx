@@ -17,6 +17,7 @@ import {
 import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { parseDate } from '@/utils/format-utils'
 
 // ============ Constants ============
 
@@ -568,7 +569,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                         ) : don.donor_name ? (
                           <span>Donor: {don.donor_name}</span>
                         ) : null}
-                        <span>Received: {new Date(don.received_date).toLocaleDateString()}</span>
+                        <span>Received: {parseDate(don.received_date)?.toLocaleDateString() ?? '-'}</span>
                         {don.received_by_name && <span>By: {don.received_by_name}</span>}
                       </div>
                       {don.condition_notes && (
@@ -694,7 +695,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                         {don.is_anonymous ? <span className="italic">Anonymous</span> : don.donor_name || '--'}
                       </td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {new Date(don.received_date).toLocaleDateString()}
+                        {parseDate(don.received_date)?.toLocaleDateString() ?? '-'}
                       </td>
                       <td className="px-4 py-3"><StatusBadge status={don.status} /></td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
