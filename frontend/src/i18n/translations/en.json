@@ -5221,6 +5221,15 @@
       "failedToLoadZSources": "Failed to load Z39.50 sources",
       "nameHostAndDatabaseAre": "Name, host, and database are required",
       "defaultSourcesLocOclcAdded": "Default sources (LOC + OCLC) added"
+    },
+    "computerMap": {
+      "title": "Arrange lab map",
+      "help": "Drag stations from the tray onto the map. Drop position is saved automatically.",
+      "trayEmpty": "All stations placed.",
+      "tabs": {
+        "list": "List",
+        "arrange": "Arrange map"
+      }
     }
   },
   "advocacy": {
@@ -11890,7 +11899,17 @@
       "reserveButton": "Reserve Computer",
       "maintenance": "Under Maintenance",
       "offline": "Out of Service",
-      "reserved": "Reserved"
+      "reserved": "Reserved",
+      "featureInternet": "Internet",
+      "featurePrinting": "Printing",
+      "featureAccessible": "Accessible",
+      "maxSessionMinutes": "{minutes}min max",
+      "moreSoftware": "+{count} more",
+      "currentlyInUse": "Currently In Use",
+      "duration30Min": "30 minutes",
+      "duration1Hour": "1 hour",
+      "duration2Hours": "2 hours",
+      "reserveComputer": "Reserve Computer"
     },
     "timer": {
       "sessionTime": "Session Time",
@@ -11981,5 +12000,21 @@
   "Website": "Website",
   "success": {
     "reportExported": "Report exported successfully"
+  },
+  "computerLabMap": {
+    "title": "Computer lab",
+    "freeNow": "Available now",
+    "estWaitMin": "Est. wait {{minutes}} min",
+    "freeInMin": "Free in {{minutes}} min",
+    "available": "Available",
+    "unknownWait": "Wait time unknown",
+    "legend": "Status legend",
+    "status": {
+      "available": "Available",
+      "in_use": "In use",
+      "reserved": "Reserved",
+      "maintenance": "Maintenance",
+      "offline": "Offline"
+    }
   }
 }

@@ -27,6 +27,7 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 // Lazy load below-fold components to reduce initial bundle size
 const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
+const ComputerLabMap = lazy(() => import('@/components/ComputerLabMap'))
 const BlogCard = lazy(() => import('@/components/BlogCard'))
 
 const LIBRARY_QUOTES = [
@@ -141,6 +142,12 @@ export default function HomePage(): React.ReactElement {
           announcements={announcementsData?.items ?? null}
           upcomingEvent={eventsData?.data?.[0]}
         />
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
+        <Suspense fallback={null}>
+          <ComputerLabMap />
+        </Suspense>
       </div>
 
       <div className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">

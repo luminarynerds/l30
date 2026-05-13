@@ -38,6 +38,9 @@ class ComputerResponse(BaseModel):
     status: str
     is_active: bool
     image_url: Optional[str] = None
+    map_x: Optional[float] = None
+    map_y: Optional[float] = None
+    map_floor: Optional[str] = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
     class Config:
@@ -293,3 +296,26 @@ class UsageStatsResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class LabMapStation(BaseModel):
+    """Single station on the public lab map."""
+    id: int
+    name: str
+    computer_number: str
+    location: Optional[str] = None
+    computer_type: str
+    status: str
+    map_x: Optional[float] = None
+    map_y: Optional[float] = None
+    map_floor: Optional[str] = None
+    available_at: Optional[datetime] = None  # When this station will be free; null = free now or not in normal-use state
+
+    class Config:
+        from_attributes = True
+
+
+class LabMapResponse(BaseModel):
+    """Public lab-map payload."""
+    stations: List[LabMapStation]
+    generated_at: datetime

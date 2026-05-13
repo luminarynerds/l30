@@ -9,6 +9,8 @@ import toast from 'react-hot-toast'
 import api from '../api/api'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { StatusVariant } from '@/components/ui/StatusBadge'
+import { useTranslation } from '@/i18n/I18nContext'
+import AdminComputerMapArranger from '@/features/admin/AdminComputerMapArranger'
 
 
 interface ComputerData {
@@ -23,6 +25,8 @@ const TYPES = ['adult', 'teen', 'kids', 'accessible']
 const STATUSES = ['available', 'in_use', 'maintenance', 'out_of_order', 'reserved', 'retired']
 
 export default function AdminComputersPage(): React.ReactElement {
+  const { t } = useTranslation()
+  const [view, setView] = useState<'list' | 'map'>('list')
   const [computers, setComputers] = useState<ComputerData[]>([])
   const [branches, setBranches] = useState<Branch[]>([])
   const [loading, setLoading] = useState(true)
@@ -84,6 +88,23 @@ export default function AdminComputersPage(): React.ReactElement {
   return (
     <AdminShell title="Computer Management">
       <div>
+        <div className="mb-4 inline-flex rounded border border-earth-200">
+          <button
+            type="button"
+            onClick={() => setView('list')}
+            className={`px-3 py-1 text-sm ${view === 'list' ? 'bg-sage-200' : ''}`}
+          >
+            {t('admin.computerMap.tabs.list')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('map')}
+            className={`px-3 py-1 text-sm ${view === 'map' ? 'bg-sage-200' : ''}`}
+          >
+            {t('admin.computerMap.tabs.arrange')}
+          </button>
+        </div>
+        {view === 'list' && (<>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl"><Monitor className="w-6 h-6 text-lsc-rose" /></div>
@@ -178,6 +199,8 @@ export default function AdminComputersPage(): React.ReactElement {
             </div>
           </div>
         )}
+        </>)}
+        {view === 'map' && <AdminComputerMapArranger />}
       </div>
     </AdminShell>
   )

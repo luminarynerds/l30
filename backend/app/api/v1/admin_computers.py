@@ -54,6 +54,9 @@ class ComputerUpdateRequest(BaseModel):
     installed_software: Optional[list[str]] = None
     status: Optional[str] = None
     is_active: Optional[bool] = None
+    map_x: Optional[float] = None
+    map_y: Optional[float] = None
+    map_floor: Optional[str] = None
 
 
 class ComputerStatusUpdate(BaseModel):
