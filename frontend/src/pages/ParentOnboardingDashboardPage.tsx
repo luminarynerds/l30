@@ -29,6 +29,7 @@ import {
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import { parseDate } from '@/utils/format-utils'
 
 function StatCard({
   label,
@@ -71,7 +72,9 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 function formatDate(d: string): string {
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  const parsed = parseDate(d)
+  if (!parsed) return '-'
+  return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export default function ParentOnboardingDashboardPage() {
