@@ -226,13 +226,11 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             icon={<BookOpen className="w-6 h-6" />}
             label="Active Programs"
             value={dashboardData?.active_programs_count || 0}
-            trend={dashboardData ? '+2 this month' : ''}
           />
           <MetricCard
             icon={<Users className="w-6 h-6" />}
             label="Students Registered"
             value={dashboardData?.student_registration_count || 0}
-            trend={dashboardData ? `${dashboardData.student_registration_count} active` : ''}
           />
           <MetricCard
             icon={<TrendingUp className="w-6 h-6" />}
@@ -295,14 +293,14 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             </div>
           </div>
 
-          {/* Sidebar - Badges & Quick Stats */}
+          {/* Sidebar - Badges */}
           <div className="space-y-6">
             {/* School Badges */}
             <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm p-6">
-              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <Award className="w-5 h-5 text-status-warning-500 dark:text-status-warning-400" />
                 School Badges
-              </h3>
+              </h2>
               <div className="space-y-3">
                 {badges.length === 0 ? (
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -326,30 +324,6 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
               </div>
               <button className="mt-4 w-full px-3 py-2 text-sm bg-education-primary text-white rounded-lg hover:bg-education-primary/90 transition-colors">
                 Manage Badges
-              </button>
-            </div>
-
-            {/* Reading Progress Summary */}
-            <div className="bg-gradient-to-br from-education-primary/10 to-education-secondary/10 dark:from-education-primary/20 dark:to-education-secondary/20 rounded-lg border border-education-primary/20 dark:border-education-primary/30 p-6">
-              <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-                Class Progress
-              </h3>
-              <div className="space-y-3">
-                <ProgressBar
-                  label="Reading Goal Achievement"
-                  value={65}
-                  max={100}
-                  color="bg-education-primary"
-                />
-                <ProgressBar
-                  label="Participation Rate"
-                  value={dashboardData?.student_registration_count || 0}
-                  max={100}
-                  color="bg-status-warning-500"
-                />
-              </div>
-              <button className="mt-4 w-full px-3 py-2 text-sm bg-education-primary text-white rounded-lg hover:bg-education-primary/90 transition-colors">
-                View Detailed Progress
               </button>
             </div>
           </div>
@@ -391,7 +365,7 @@ function MetricCard({
   icon: React.ReactNode
   label: string
   value: number | string
-  trend: string
+  trend?: string
 }): React.ReactElement {
   return (
     <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 p-4 shadow-sm hover:shadow-md transition-shadow">
@@ -400,15 +374,17 @@ function MetricCard({
         <div className="text-education-primary">{icon}</div>
       </div>
       <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">{value}</div>
-      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{trend}</p>
+      {trend && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{trend}</p>}
     </div>
   )
 }
 
 function ProgramCard({ program }: { program: ReadingProgram }): React.ReactElement {
   const isActive = program.is_active
-  const startDate = new Date(program.start_date)
-  const endDate = new Date(program.end_date)
+  // Append T00:00:00 so bare YYYY-MM-DD dates parse as local midnight, not UTC.
+  // Without this, dates render off-by-one in timezones west of UTC.
+  const startDate = new Date(`${program.start_date}T00:00:00`)
+  const endDate = new Date(`${program.end_date}T00:00:00`)
 
   return (
     <div className="p-4 hover:bg-lsc-dark/5 dark:hover:bg-lsc-cream/5 transition-colors">
@@ -449,31 +425,3 @@ function ProgramCard({ program }: { program: ReadingProgram }): React.ReactEleme
   )
 }
 
-function ProgressBar({
-  label,
-  value,
-  max,
-  color,
-}: {
-  label: string
-  value: number
-  max: number
-  color: string
-}): React.ReactElement {
-  const percentage = (value / max) * 100
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
-        <span className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">{percentage.toFixed(0)}%</span>
-      </div>
-      <div className="w-full h-2 bg-lsc-dark/10 dark:bg-lsc-cream/10 rounded-full overflow-hidden">
-        <div
-          className={`h-full ${color} transition-all duration-300`}
-          style={{ width: `${Math.min(percentage, 100)}%` }}
-        ></div>
-      </div>
-    </div>
-  )
-}
