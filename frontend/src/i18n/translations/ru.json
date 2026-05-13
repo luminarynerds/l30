@@ -11011,7 +11011,10 @@
       "duration60": "1 hour",
       "duration120": "2 hours",
       "startTime": "Start Time",
-      "reserveButton": "Reserve Computer"
+      "reserveButton": "Reserve Computer",
+      "maintenance": "Under Maintenance",
+      "offline": "Out of Service",
+      "reserved": "Reserved"
     },
     "timer": {
       "sessionTime": "Session Time",
