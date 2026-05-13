@@ -517,8 +517,8 @@ export default function AccountPage(): React.ReactElement {
         { id: 'checkouts' as const, label: t('account.tabCheckouts'), icon: Book, badge: checkouts.length + indieBorrows.length + metislibCheckouts.filter(c => c.status === 'active').length || undefined, alert: overdueCount > 0 },
         { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked, badge: indieBorrows.length || undefined },
         { id: 'holds' as const, label: t('account.tabHolds'), icon: Clock, badge: holds.length || undefined, dot: holdsReadyCount > 0 },
-        { id: 'events' as const, label: t('account.tabEvents', { defaultValue: 'Events' }), icon: Calendar, badge: myEvents.length || undefined },
-        { id: 'volunteer' as const, label: t('account.tabVolunteer', { defaultValue: 'Volunteer' }), icon: HandHeart },
+        { id: 'events' as const, label: t('account.tabEvents'), icon: Calendar, badge: myEvents.length || undefined },
+        { id: 'volunteer' as const, label: t('account.tabVolunteer'), icon: HandHeart },
       ],
     },
     {

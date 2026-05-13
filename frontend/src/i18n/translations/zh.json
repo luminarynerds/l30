@@ -1226,6 +1226,9 @@
       "queryWithFilters": "No items matched '{query}' with current filters.",
       "queryOnly": "No items matched '{query}'.",
       "filtersOnly": "No items matched your current filters."
+    },
+    "federatedSearch": {
+      "resultCount": "{{count}} results found"
     }
   },
   "catalogItem": {
@@ -1572,7 +1575,11 @@
     "tooManyRequests": "Too many requests. Please slow down.",
     "unauthorized": "You are not authorized to view this page",
     "userNotFound": "User not found",
-    "validationError": "Please check your input and try again"
+    "validationError": "Please check your input and try again",
+    "failedToExport": "Failed to export report",
+    "failedToLoadComparison": "Failed to load comparison",
+    "failedToLoadReport": "Failed to load report",
+    "failedToLoadSchools": "Failed to load schools"
   },
   "events": {
     "a11y": {
@@ -4641,7 +4648,9 @@
       "systemPromptOverrideOptional": "System Prompt Override (optional)",
       "leaveEmptyToUseConfigured": "Leave empty to use configured system prompt",
       "noAiUsageLoggedYet": "No AI usage logged yet.",
-      "fullAdminControlsForAi": "Full admin controls for AI tools - prompts, guardrails, models, usage limits, and audit logs."
+      "fullAdminControlsForAi": "Full admin controls for AI tools - prompts, guardrails, models, usage limits, and audit logs.",
+      "failedToDeleteLimit": "Failed to delete usage limit",
+      "failedToSaveLimit": "Failed to save usage limit"
     },
     "adminAPIStatus": {
       "failedToLoadApiServices": "无法 load API services",
@@ -6411,7 +6420,8 @@
     "pleaseFillInAllRequired": "Please fill in all required fields",
     "failedToDistributeBundle": "无法 distribute bundle",
     "failedToRecordBundleReturn": "无法 record bundle return",
-    "noReadingBundlesAvailable": "No reading bundles available."
+    "noReadingBundlesAvailable": "No reading bundles available.",
+    "failedToLoadDistributions": "Failed to load distributions"
   },
   "readingGamification": {
     "failedToLogReading": "无法 log reading",
@@ -6654,7 +6664,9 @@
     "tabHolds": "Holds",
     "checkOutItem": "Check out item",
     "checkInItem": "Check in item",
-    "deselectPatron": "Deselect patron"
+    "deselectPatron": "Deselect patron",
+    "noActivityYet": "No activity yet",
+    "sessionActivity": "Session activity"
   },
   "staffContentFlags": {
     "provideContextForYourAction": "Provide context for your action...",
@@ -7292,7 +7304,9 @@
     "noReportsArchivedYet": "No reports 已归档 yet",
     "addAtLeastOneEmail": "Add at least one email address",
     "failedToSendReportEmail": "无法 send report email",
-    "failedToGenerateReport": "无法 generate report"
+    "failedToGenerateReport": "无法 generate report",
+    "failedToLoadDashboard": "Failed to load report data",
+    "startBeforeEnd": "Start date must be before end date"
   },
   "meetingDetail": {
     "requiresOllamaToBeRunning": "Requires Ollama to be running locally"
@@ -7547,7 +7561,10 @@
       "name": "Name",
       "memberDate": "Member Since",
       "finesBalance": "Fines",
-      "checkoutCount": "Checkouts"
+      "checkoutCount": "Checkouts",
+      "ariaLabel": "Sort by {{label}} {{direction}}",
+      "ascending": "ascending",
+      "descending": "descending"
     }
   },
   "staffRooms": {
@@ -9042,7 +9059,10 @@
       "usageLimitCreated": "Usage limit 已创建",
       "usageLimitDeleted": "Usage limit 已删除",
       "toolToggled": "Tool {action}",
-      "toolUpdated": "Tool 已更新"
+      "toolUpdated": "Tool 已更新",
+      "limitCreated": "Usage limit created",
+      "limitDeleted": "Usage limit deleted",
+      "limitUpdated": "Usage limit updated"
     }
   },
   "aria": {
@@ -11027,7 +11047,20 @@
       "creating": "Creating...",
       "submit": "Create Guest Pass",
       "nameRequired": "Please enter guest name",
-      "passCodeCopied": "Pass code copied to clipboard"
+      "passCodeCopied": "Pass code copied to clipboard",
+      "allowedTypesLegend": "Allowed computer types",
+      "duration120": "2 hours",
+      "duration180": "3 hours",
+      "duration30": "30 minutes",
+      "duration60": "1 hour",
+      "emailOptional": "Email (optional)",
+      "errorNameRequired": "Guest name is required",
+      "guestNameRequired": "Guest name (required)",
+      "issuePass": "Issue Guest Pass",
+      "maxDurationPerSession": "Max duration per session",
+      "phoneOptional": "Phone (optional)",
+      "sessionsCount": "{{count}} session(s)",
+      "submitButton": "Issue pass"
     },
     "recentPasses": {
       "passCode": "Pass Code",
@@ -11035,5 +11068,43 @@
       "sessions": "Sessions",
       "issued": "Issued"
     }
+  },
+  "Ages": "Ages",
+  "All": "All",
+  "Allergies": "Allergies",
+  "Cancel": "Cancel",
+  "Cancelled": "Cancelled",
+  "Coordinator": "Coordinator",
+  "Date": "Date",
+  "Due": "Due",
+  "Duration": "Duration",
+  "Edit": "Edit",
+  "Eligibility": "Eligibility",
+  "Facilitator": "Facilitator",
+  "Leave": "Leave",
+  "Location": "Location",
+  "members": "members",
+  "more": "more",
+  "Next": "Next",
+  "Notes": "Notes",
+  "Outcomes": "Outcomes",
+  "Patron": "Patron",
+  "Print": "Print",
+  "Refresh": "Refresh",
+  "Refreshed": "Refreshed",
+  "Register": "Register",
+  "registered": "registered",
+  "Retry": "Retry",
+  "Save": "Save",
+  "Scheduled": "Scheduled",
+  "Unassigned": "Unassigned",
+  "Visitor": "Visitor",
+  "Website": "Website",
+  "notificationsDropdown": {
+    "fetchError": "Failed to load notifications",
+    "retry": "Retry"
+  },
+  "success": {
+    "reportExported": "Report exported successfully"
   }
 }
