@@ -11135,6 +11135,8 @@
     "title": "Computerraum",
     "available": "{{free}} von {{total}} Computern sind frei",
     "wait": "Der nächste ist in etwa {{minutes}} Minuten frei",
-    "cta": "Computer reservieren"
+    "cta": "Computer reservieren",
+    "outOfService": "{{count}} außer Betrieb",
+    "allOutOfService": "Zurzeit kein Computer verfügbar"
   }
 }

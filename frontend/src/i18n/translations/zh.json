@@ -11135,6 +11135,8 @@
     "title": "电脑室",
     "available": "{{total}} 台电脑中有 {{free}} 台空闲",
     "wait": "下一台大约 {{minutes}} 分钟后空闲",
-    "cta": "预约电脑"
+    "cta": "预约电脑",
+    "outOfService": "{{count}} 台维修中",
+    "allOutOfService": "目前没有可用电脑"
   }
 }
