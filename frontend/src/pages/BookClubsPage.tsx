@@ -90,8 +90,31 @@ export default function BookClubsPage(): React.ReactElement {
             className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div
+          role="radiogroup"
+          aria-label="Filter by genre"
+          onKeyDown={(e) => {
+            const all: (string | null)[] = [null, ...genres]
+            const idx = all.findIndex((g) => g === selectedGenre)
+            let next = idx
+            if (e.key === 'ArrowRight') next = (idx + 1) % all.length
+            else if (e.key === 'ArrowLeft') next = (idx - 1 + all.length) % all.length
+            else if (e.key === 'Home') next = 0
+            else if (e.key === 'End') next = all.length - 1
+            else return
+            e.preventDefault()
+            setSelectedGenre(all[next])
+            const target = all[next]
+            const id = target === null ? 'genre-chip-all' : `genre-chip-${target}`
+            document.getElementById(id)?.focus()
+          }}
+          className="relative flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]"
+        >
           <button
+            id="genre-chip-all"
+            role="radio"
+            aria-checked={!selectedGenre}
+            tabIndex={!selectedGenre ? 0 : -1}
             onClick={() => setSelectedGenre(null)}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
               !selectedGenre
@@ -105,6 +128,10 @@ export default function BookClubsPage(): React.ReactElement {
           {genres.map((genre) => (
             <button
               key={genre}
+              id={`genre-chip-${genre}`}
+              role="radio"
+              aria-checked={selectedGenre === genre}
+              tabIndex={selectedGenre === genre ? 0 : -1}
               onClick={() => setSelectedGenre(genre)}
               className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
                 selectedGenre === genre
