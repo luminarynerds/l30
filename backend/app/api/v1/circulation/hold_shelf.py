@@ -22,10 +22,8 @@ from ....schemas.circulation import (
     ExpiringHoldItem,
     ExpiringHoldsResponse,
     FulfillHoldResponse,
-    HoldShelfCapacityAlert,
     HoldShelfSlipData,
     LocationGroup,
-    NoShowRecord,
     OnWayCancelResponse,
     PatronOnWayRequest,
     PatronOnWayResponse,
@@ -33,10 +31,7 @@ from ....schemas.circulation import (
     PatronOnWayStatusResponse,
     PullListItem,
     PullListResponse,
-    QrPickupRequest,
-    QrPickupResponse,
     ReQueueResult,
-    ShelfSlotAssignment,
     ShelfSlotUpdateRequest,
     ShelfSlotUpdateResponse,
     StaffPatronOnWayToggleResponse,
@@ -46,12 +41,10 @@ from ....services.smart_hold_shelf_service import (
     auto_assign_slot_and_qr,
     generate_hold_shelf_slip_data,
     get_expiring_holds_sorted,
-    get_patron_no_show_stats,
     get_shelf_capacity_with_expiring,
     mark_patron_on_way,
     record_no_show,
     requeue_hold_after_no_show,
-    validate_qr_pickup,
 )
 from ..auth import get_current_user
 from ..dependencies import require_staff
@@ -241,36 +234,6 @@ async def get_hold_shelf_capacity(
 # =============================================================================
 # Smart Hold Shelf Management Endpoints
 # =============================================================================
-
-
-@router.post("/holds/{hold_id}/assign-shelf-slot", response_model=ShelfSlotAssignment)
-async def assign_hold_shelf_slot(
-    hold_id: int,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Assign an optimal shelf slot to a ready hold and generate a QR code.
-
-    Staff only. Automatically picks the lowest available slot for the
-    hold's pickup branch and generates a unique QR code for patron
-    self-pickup.
-    """
-    hold = await get_or_404(db, Hold, hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
-
-    if hold.status != HoldStatus.ready:
-        raise HTTPException(
-            status_code=400,
-            detail="This hold isn't ready for pickup yet, so it can't be assigned a shelf slot.",
-        )
-
-    slot, qr_code = await auto_assign_slot_and_qr(hold, db)
-    await db.commit()
-
-    return ShelfSlotAssignment(
-        hold_id=hold.id,
-        shelf_slot=slot,
-        qr_pickup_code=qr_code,
-    )
 
 
 @router.get("/holds/expiring", response_model=ExpiringHoldsResponse)
@@ -623,58 +586,6 @@ async def mark_hold_not_picked_up(
     return response_data
 
 
-@router.get("/holds/{hold_id}/no-show-stats", response_model=NoShowRecord)
-async def get_hold_no_show_stats(
-    hold_id: int,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get no-show statistics for the patron of a specific hold."""
-    hold = await get_or_404(db, Hold, hold_id, "We couldn't find that hold. It may have been cancelled or fulfilled.")
-
-    if not hold.user_id:
-        raise HTTPException(status_code=400, detail="This hold doesn't have a patron linked to it. It may need to be re-created.")
-
-    # Get patron info
-    user = await get_or_404(db, User, hold.user_id, "Patron not found")
-    stats = await get_patron_no_show_stats(hold.user_id, db)
-
-    return NoShowRecord(
-        patron_id=hold.user_id,
-        patron_name=user.full_name,
-        total_no_shows=stats["total_no_shows"],
-        recent_no_show_holds=stats["recent_no_show_holds"],
-    )
-
-
-@router.post("/holds/qr-pickup", response_model=QrPickupResponse)
-async def qr_code_pickup(
-    request: QrPickupRequest,
-    db: AsyncSession = Depends(get_db),
-):
-    """Validate a QR code for patron self-pickup.
-
-    Public endpoint (no auth required) - the QR code itself is the auth token.
-    Scanned at a self-checkout kiosk or by staff at the desk.
-    """
-    hold = await validate_qr_pickup(request.qr_code, db)
-
-    if not hold:
-        return QrPickupResponse(
-            valid=False,
-            message="Invalid or expired QR code. Please see staff for assistance.",
-        )
-
-    return QrPickupResponse(
-        valid=True,
-        hold_id=hold.id,
-        item_title=hold.item.title if hold.item else None,
-        patron_name=hold.user.full_name if hold.user else None,
-        shelf_slot=hold.shelf_slot,
-        message=f"Hold found! Pick up from shelf slot {hold.shelf_slot or 'N/A'}.",
-    )
-
-
 @router.get("/holds/{hold_id}/slip", response_model=HoldShelfSlipData)
 async def get_hold_shelf_slip(
     hold_id: int,
@@ -698,27 +609,6 @@ async def get_hold_shelf_slip(
 
     slip_data = await generate_hold_shelf_slip_data(hold, db)
     return HoldShelfSlipData(**slip_data)
-
-
-@router.get(
-    "/holds/shelf-capacity-alert/{branch_id}",
-    response_model=HoldShelfCapacityAlert,
-)
-async def get_shelf_capacity_alert(
-    branch_id: int,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get enhanced hold shelf capacity status with expiring-hold counts.
-
-    Staff only. Returns capacity info plus counts of holds expiring
-    today and tomorrow, to help staff plan shelf space.
-    """
-    result = await get_shelf_capacity_with_expiring(branch_id, db)
-    if not result:
-        raise HTTPException(status_code=404, detail="We couldn't find that branch location.")
-
-    return HoldShelfCapacityAlert(**result)
 
 
 @router.post("/holds/batch-assign-slots")
