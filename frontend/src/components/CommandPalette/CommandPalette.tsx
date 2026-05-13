@@ -166,6 +166,7 @@ const STAFF_COMMANDS: CommandItem[] = [
   // Compliance & Legal
   { id: 'nav-audit-logs', label: 'Audit Logs', description: 'System audit logs and activity history', category: 'navigation', url: '/staff/audit-logs', icon: 'Eye', keywords: ['audit', 'log', 'history', 'activity'] },
   { id: 'nav-audit-reversal', label: 'Audit Reversal', description: 'Reverse and correct audit entries', category: 'navigation', url: '/staff/audit-reversal', icon: 'ArrowRightLeft', keywords: ['audit', 'reversal', 'correct', 'undo'] },
+  { id: 'nav-board-audit-log', label: 'Board Audit Log', description: 'Tamper-resistant governance audit trail with CSV/JSON export', category: 'navigation', url: '/staff/admin/board/audit-log', icon: 'Shield', keywords: ['board', 'audit', 'governance', 'compliance', 'log', 'export', 'csv', 'json'], featureFlag: 'board_features_enabled' },
 
   // Interlibrary Loan
   { id: 'nav-interlibrary-loan', label: 'Interlibrary Loan', description: 'Manage ILL requests and partner libraries', category: 'navigation', url: '/staff/interlibrary-loan', icon: 'ArrowRightLeft', keywords: ['ill', 'interlibrary', 'loan', 'borrow', 'lend', 'partner'], featureFlag: 'ill_enabled' },
