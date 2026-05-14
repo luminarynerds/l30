@@ -14,7 +14,7 @@ import {
   BookOpen,
   ArrowRight,
 } from 'lucide-react'
-import * as Sentry from '@sentry/browser'
+import * as Sentry from "@/lib/sentry-lazy"
 import { AdminShell } from '../components/shells'
 import { getSerialsDashboard, type SerialsDashboard } from '../api/domains/admin/serials-api'
 

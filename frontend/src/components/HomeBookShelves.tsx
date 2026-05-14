@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen } from 'lucide-react'
@@ -11,12 +12,14 @@ import {
   getPublicStaffPicksList,
 } from '@/api/domains/content/staff-picks-api'
 import { useTranslation } from '@/i18n/I18nContext'
+import { clsx } from '@/utils/helpers'
 
 interface ShelfCardItem {
   id: number
   title: string
   author: string | null
   cover_url: string | null
+  note: string | null
 }
 
 interface ShelfProps {
@@ -26,49 +29,180 @@ interface ShelfProps {
   ariaLabel: string
 }
 
+function ShelfCover({ src }: { src: string | null }): React.ReactElement {
+  const [failed, setFailed] = useState(false)
+  if (!src || failed) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100 dark:from-earth-700 dark:to-earth-800">
+        <BookOpen className="w-10 h-10 text-lsc-rose/40" aria-hidden="true" />
+      </div>
+    )
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="w-full h-full object-cover"
+    />
+  )
+}
+
 function Shelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.ReactElement {
   return (
     <section aria-label={ariaLabel} className="space-y-5">
-      <div className="space-y-1">
-        <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">
+      <div className="space-y-1.5">
+        <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight">
           {title}
         </h2>
         {subtitle && (
-          <p className="text-sm text-earth-700 dark:text-earth-400">{subtitle}</p>
+          <p className="text-base text-earth-700 dark:text-earth-400">{subtitle}</p>
         )}
       </div>
-      <div className="grid grid-cols-3 gap-3 md:gap-4">
-        {items.slice(0, 3).map((item) => (
-          <Link
-            key={item.id}
-            to={`/catalog/${item.id}`}
-            className="group block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
-          >
-            <div className="aspect-[2/3] rounded-lg overflow-hidden bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-700 motion-safe:group-hover:scale-[1.03] motion-safe:transition-transform">
-              {item.cover_url ? (
-                <img
-                  src={item.cover_url}
-                  alt=""
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-cream to-sage-100 dark:from-earth-700 dark:to-earth-800">
-                  <BookOpen className="w-8 h-8 text-lsc-rose/40" aria-hidden="true" />
+
+      <div className="overflow-x-auto -mx-6 px-6 scroll-smooth snap-x snap-mandatory [scrollbar-width:thin]">
+        <ul className="flex gap-4 md:gap-5 list-none pb-2">
+          {items.slice(0, 8).map((item) => (
+            <li
+              key={item.id}
+              className="flex-shrink-0 w-32 md:w-36 lg:w-40 snap-start"
+            >
+              <Link
+                to={`/catalog/${item.id}`}
+                className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+              >
+                <div className="aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm motion-safe:group-hover:scale-[1.04] motion-safe:group-hover:shadow-soft-lg motion-safe:transition-all motion-safe:duration-300">
+                  <ShelfCover src={item.cover_url} />
                 </div>
-              )}
-            </div>
-            <p className="mt-2 text-xs md:text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug">
-              {item.title}
-            </p>
-            {item.author && (
-              <p className="text-xs text-earth-700 dark:text-earth-400 line-clamp-1">
-                {item.author}
-              </p>
-            )}
-          </Link>
-        ))}
+
+                <div className="mt-2 space-y-0.5">
+                  <p className="font-serif text-sm font-semibold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">
+                    {item.title}
+                  </p>
+                  {item.author && (
+                    <p className="text-xs italic text-earth-700 dark:text-earth-400 line-clamp-1">
+                      {item.author}
+                    </p>
+                  )}
+                  {item.note && (
+                    <p className="text-xs text-earth-600 dark:text-earth-500 line-clamp-2 italic leading-relaxed pt-1">
+                      &ldquo;{item.note}&rdquo;
+                    </p>
+                  )}
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
+    </section>
+  )
+}
+
+const FAN_TINTS = [
+  'bg-lsc-rose',
+  'bg-lsc-orange',
+  'bg-lsc-gold',
+  'bg-lsc-rose-light',
+  'bg-lsc-green',
+  'bg-lsc-orange/80',
+]
+
+function FanShelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.ReactElement {
+  const [hovered, setHovered] = useState<number | null>(null)
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  )
+
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+
+  const shown = items.slice(0, 6)
+  const count = shown.length
+  const center = (count - 1) / 2
+
+  return (
+    <section aria-label={ariaLabel} className="space-y-7">
+      <div className="space-y-1.5">
+        <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight">
+          {title}
+        </h2>
+        {subtitle && (
+          <p className="text-base text-earth-700 dark:text-earth-400">{subtitle}</p>
+        )}
+      </div>
+
+      <ul
+        className="list-none flex flex-col items-center gap-6 lg:flex-row lg:items-end lg:justify-center lg:gap-0 lg:pt-16 lg:pb-10"
+        onMouseLeave={() => setHovered(null)}
+      >
+        {shown.map((item, idx) => {
+          const offset = idx - center
+          const baseRotation = offset * 5
+          const isHovered = hovered === idx
+          const anyHovered = hovered !== null
+
+          let neighborShift = 0
+          if (isDesktop && anyHovered && !isHovered) {
+            neighborShift = idx < (hovered as number) ? -60 : 60
+          }
+
+          const rotation = isDesktop ? (isHovered ? 0 : baseRotation) : 0
+          const yLift = isDesktop && isHovered ? -36 : 0
+          const scale = isDesktop && isHovered ? 1.08 : 1
+
+          return (
+            <li
+              key={item.id}
+              className="lg:-ml-14 lg:first:ml-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+              style={
+                isDesktop
+                  ? {
+                      transform: `translate(${neighborShift}px, ${yLift}px) rotate(${rotation}deg) scale(${scale})`,
+                      zIndex: isHovered ? 20 : 10 - Math.abs(offset),
+                    }
+                  : undefined
+              }
+              onMouseEnter={() => setHovered(idx)}
+              onFocus={() => setHovered(idx)}
+              onBlur={() => setHovered(null)}
+            >
+              <Link
+                to={`/catalog/${item.id}`}
+                className={clsx(
+                  'block w-56 md:w-60 p-3 rounded-xl shadow-soft-lg',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
+                  FAN_TINTS[idx % FAN_TINTS.length],
+                )}
+              >
+                <div className="aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream border-4 border-white">
+                  <ShelfCover src={item.cover_url} />
+                </div>
+                <div className="mt-3 space-y-0.5">
+                  <p className="font-serif text-sm font-bold text-lsc-dark leading-snug line-clamp-2">
+                    {item.title}
+                  </p>
+                  {item.author && (
+                    <p className="text-xs italic text-lsc-dark/75 line-clamp-1">
+                      {item.author}
+                    </p>
+                  )}
+                  {item.note && (
+                    <p className="text-xs text-lsc-dark/85 line-clamp-2 italic leading-relaxed pt-1">
+                      &ldquo;{item.note}&rdquo;
+                    </p>
+                  )}
+                </div>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }
@@ -102,6 +236,7 @@ export default function HomeBookShelves(): React.ReactElement | null {
       title: i.title,
       author: i.author,
       cover_url: i.cover_url,
+      note: null,
     })) ?? []
 
   const pickItems: ShelfCardItem[] =
@@ -110,6 +245,7 @@ export default function HomeBookShelves(): React.ReactElement | null {
       title: i.catalog_item.title,
       author: i.catalog_item.author ?? null,
       cover_url: i.catalog_item.cover_url ?? null,
+      note: i.staff_notes ?? null,
     })) ?? []
 
   const hasArrivals = arrivalItems.length > 0
@@ -121,7 +257,7 @@ export default function HomeBookShelves(): React.ReactElement | null {
       aria-label={t('catalog.newArrivals.ariaLabel')}
       className="max-w-6xl mx-auto px-6"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
+      <div className="grid grid-cols-1 gap-12">
         {hasArrivals && (
           <Shelf
             title={t('catalog.newArrivals.titleMonth')}
@@ -131,7 +267,7 @@ export default function HomeBookShelves(): React.ReactElement | null {
           />
         )}
         {hasPicks && picksDetail && (
-          <Shelf
+          <FanShelf
             title={picksDetail.title}
             subtitle={picksDetail.description}
             items={pickItems}

@@ -113,7 +113,7 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
   }
 
   return (
-    <div>
+    <div className="p-6 md:p-8">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <StickyNote aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />

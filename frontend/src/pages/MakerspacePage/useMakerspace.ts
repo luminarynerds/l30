@@ -7,7 +7,7 @@
  * Custom hook for MakerspacePage
  * Manages all queries, mutations, form state, and handlers
  */
-import * as Sentry from "@sentry/browser"
+import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../contexts/AuthContext'

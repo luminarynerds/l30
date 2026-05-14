@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import * as Sentry from "@sentry/browser"
+import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { FileText, Plus, RotateCcw, CheckCircle, AlertCircle, Loader2 } from 'lucide-react'

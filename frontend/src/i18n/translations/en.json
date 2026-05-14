@@ -2123,7 +2123,7 @@
         "closing": "Where librarians know your name and the catalog knows your vibe.",
         "opening": "Come in. Stay as long as you want."
       },
-      "tagline": "Serving the Creek since 1962",
+      "tagline": "Serving the Creek since 1952",
       "title": "The Best Things in <br/>The Creek are <em>Free</em>",
       "tryLabel": "Quick Links:",
       "readingProgram": {
@@ -6545,7 +6545,8 @@
     "resultCount": "{count} articles",
     "resultCountFaqs": "{count} FAQs",
     "clearFilters": "Clear filters",
-    "askALibrarian": "Ask a Librarian"
+    "askALibrarian": "Ask a Librarian",
+    "stillStuck": "Didn't answer your question?"
   },
   "labs": {
     "canYouSpotAiGenerated": "Can you spot AI-generated images? Test your eye against the machines.",
@@ -12010,9 +12011,11 @@
   },
   "computerLab": {
     "title": "Computer lab",
-    "available": "{{free}} of {{total}} computers are free",
+    "available": "{{free}} of {{total}} computers available",
     "wait": "The next one is free in about {{minutes}} minutes",
     "cta": "Reserve a computer",
+    "printingNote": "Printing from your phone?",
+    "printingLink": "See wireless printing steps",
     "outOfService": "{{count}} out for repairs",
     "allOutOfService": "No computers are available right now"
   },

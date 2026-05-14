@@ -11,6 +11,7 @@ import {
   getSimilarityColor,
   type SemanticSearchResult,
 } from '@/api/domains/catalog/semantic-search-api'
+import { CatalogCover } from '@/pages/catalog/components/CatalogItemThumbnail'
 import { SOURCE_CONFIG } from './semantic-search-data'
 
 export function SimilarityBadge({ score }: { score: number }) {
@@ -88,11 +89,12 @@ export function SearchResultCard({
       <div className="flex gap-4">
         <div className="flex-shrink-0 w-16 h-24 bg-earth-100 dark:bg-earth-700 rounded-lg overflow-hidden shadow-sm">
           {result.cover_url ? (
-            <img
-              src={result.cover_url}
+            <CatalogCover
+              coverUrl={result.cover_url}
               alt={`Cover of ${result.title}`}
-              className="w-full h-full object-cover"
-              loading="lazy"
+              title={result.title}
+              {...(result.item_type ? { itemType: result.item_type } : {})}
+              size="sm"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">

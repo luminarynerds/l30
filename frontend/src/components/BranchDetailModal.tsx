@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import * as Sentry from "@sentry/browser"
+import * as Sentry from "@/lib/sentry-lazy"
 import { useId, useState, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { X, MapPin, Phone, Mail, Globe, Clock, Navigation2, Accessibility, Users, Wrench, Truck, Zap } from 'lucide-react'

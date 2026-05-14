@@ -89,13 +89,24 @@ export default function ComputerLabStatus(): React.ReactElement | null {
             </p>
           )}
         </div>
-        <Link
-          to="/computers"
-          className="inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors"
-        >
-          {t('computerLab.cta')}
-          <ArrowRight className="w-4 h-4" />
-        </Link>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+          <Link
+            to="/computers"
+            className="inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors"
+          >
+            {t('computerLab.cta')}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <p className="text-sm text-earth-700 dark:text-earth-400">
+            {t('computerLab.printingNote')}{' '}
+            <Link
+              to="/guides/wireless-printing"
+              className="font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 underline-offset-2 hover:underline transition-colors"
+            >
+              {t('computerLab.printingLink')}
+            </Link>
+          </p>
+        </div>
       </div>
     </section>
   )

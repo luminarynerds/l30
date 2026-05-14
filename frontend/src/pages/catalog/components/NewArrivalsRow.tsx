@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n/I18nContext'
 import { getNewArrivals } from '@/api/domains/catalog/catalog-api'
-import CatalogItemThumbnail from './CatalogItemThumbnail'
+import CatalogItemThumbnail, { CatalogCover } from './CatalogItemThumbnail'
 import { catalogItemLink } from '../utils/catalogHelpers'
 
 interface NewArrivalsRowProps {
@@ -53,11 +53,11 @@ export default function NewArrivalsRow({ showImages }: NewArrivalsRowProps) {
               {showImages ? (
                 <div className="w-full h-[180px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
                   {item.cover_url ? (
-                    <img
-                      src={item.cover_url}
+                    <CatalogCover
+                      coverUrl={item.cover_url}
                       alt=""
-                      className="w-full h-full object-cover"
-                      loading="lazy"
+                      title={item.title}
+                      itemType={item.item_type}
                     />
                   ) : (
                     <CatalogItemThumbnail title={item.title} itemType={item.item_type} />

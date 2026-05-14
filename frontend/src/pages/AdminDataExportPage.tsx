@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import * as Sentry from '@sentry/browser'
+import * as Sentry from "@/lib/sentry-lazy"
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download, Database, Loader2, Trash2, Clock, History, Mail, X } from 'lucide-react'
 import toast from 'react-hot-toast'

@@ -579,7 +579,7 @@ class ParentOnboardingDashboardService:
             ]))
         )).scalar() or 0
 
-        upcoming_visits = (await db.execute(
+        upcoming_visits_count = (await db.execute(
             select(func.count(ParentHomeVisit.id))
             .where(
                 ParentHomeVisit.status.in_([HomeVisitStatus.scheduled, HomeVisitStatus.confirmed]),
@@ -587,12 +587,88 @@ class ParentOnboardingDashboardService:
             )
         )).scalar() or 0
 
+        recent_session_rows = (await db.execute(
+            select(ParentOnboardingSession)
+            .options(selectinload(ParentOnboardingSession.patron))
+            .order_by(ParentOnboardingSession.scheduled_at.desc())
+            .limit(5)
+        )).scalars().all()
+
+        recent_sessions = [
+            {
+                "id": s.id,
+                "patron_id": s.patron_id,
+                "patron_name": f"{s.patron.first_name} {s.patron.last_name}".strip() if s.patron else None,
+                "scheduled_date": s.scheduled_at,
+                "status": s.status,
+            }
+            for s in recent_session_rows
+        ]
+
+        overdue_assignment_rows = (await db.execute(
+            select(CareCoordinatorAssignment)
+            .options(
+                selectinload(CareCoordinatorAssignment.patron),
+                selectinload(CareCoordinatorAssignment.check_ins),
+            )
+            .where(CareCoordinatorAssignment.status == CareAssignmentStatus.active)
+        )).scalars().all()
+
+        overdue_assignments: list[dict] = []
+        for a in overdue_assignment_rows:
+            last_ci = max(a.check_ins, key=lambda c: c.scheduled_date) if a.check_ins else None
+            is_overdue = (not a.check_ins) or (
+                last_ci is not None
+                and last_ci.next_check_in_date is not None
+                and last_ci.next_check_in_date < today
+            )
+            if not is_overdue:
+                continue
+            overdue_assignments.append({
+                "id": a.id,
+                "patron_id": a.patron_id,
+                "patron_name": f"{a.patron.first_name} {a.patron.last_name}".strip() if a.patron else None,
+                "next_check_in_due": last_ci.next_check_in_date if last_ci else None,
+                "risk_level": a.risk_level,
+            })
+
+        upcoming_visit_rows = (await db.execute(
+            select(ParentHomeVisit)
+            .options(
+                selectinload(ParentHomeVisit.patron),
+                selectinload(ParentHomeVisit.visitor),
+            )
+            .where(
+                ParentHomeVisit.status.in_([HomeVisitStatus.scheduled, HomeVisitStatus.confirmed]),
+                ParentHomeVisit.scheduled_date >= today,
+            )
+            .order_by(ParentHomeVisit.scheduled_date.asc())
+            .limit(10)
+        )).scalars().all()
+
+        upcoming_visits = [
+            {
+                "id": v.id,
+                "patron_id": v.patron_id,
+                "patron_name": f"{v.patron.first_name} {v.patron.last_name}".strip() if v.patron else None,
+                "visitor_name": f"{v.visitor.first_name} {v.visitor.last_name}".strip() if v.visitor else None,
+                "scheduled_date": v.scheduled_date,
+                "scheduled_time": v.scheduled_time,
+                "purpose": v.purpose,
+                "status": v.status,
+            }
+            for v in upcoming_visit_rows
+        ]
+
         return {
             "active_families": active_families,
             "upcoming_sessions": upcoming_sessions,
-            "overdue_check_ins": overdue_check_ins,
+            "overdue_check_ins": len(overdue_assignments),
             "active_childcare_sessions": active_childcare,
             "active_connection_groups": active_groups,
             "pending_enrollments": pending_enrollments,
-            "upcoming_home_visits": upcoming_visits,
+            "upcoming_home_visits": upcoming_visits_count,
+            "recent_sessions": recent_sessions,
+            "overdue_assignments": overdue_assignments,
+            "upcoming_visits": upcoming_visits,
         }

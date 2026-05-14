@@ -147,7 +147,7 @@ export default function HomePage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-24 md:space-y-32">
+    <div className="space-y-16 md:space-y-20">
       {libraryJsonLd && (
         <script
           type="application/ld+json"
