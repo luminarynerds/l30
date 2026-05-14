@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")  # deprecated, use RESEND_API_KEY
     from_email: str = Field(default="noreply@l30.org", alias="FROM_EMAIL")
     email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
+    email_alert_threshold: int = Field(default=100, alias="EMAIL_ALERT_THRESHOLD")  # warn at this many sends/hour
+    email_dedup_window_hours: int = Field(default=24, alias="EMAIL_DEDUP_WINDOW_HOURS")  # suppress duplicate notifications within this window
 
     # OAuth2 providers
 
