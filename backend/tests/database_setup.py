@@ -11,16 +11,103 @@ import asyncio
 import os
 import sys
 from pathlib import Path
-from sqlalchemy import text, JSON, LargeBinary, create_engine
+from sqlalchemy import text, ARRAY, JSON, LargeBinary, Text, create_engine
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.dialects.postgresql import JSONB, ARRAY, BYTEA
+from sqlalchemy.dialects.postgresql import JSONB, BYTEA, TSVECTOR
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test"
 )
 BACKEND_PATH = Path(__file__).parent.parent
+
+
+def _dedup_indexes(base) -> None:
+    """Drop duplicate Index objects so SQLite create_all doesn't choke.
+
+    Models may declare both ``index=True`` on a Column and an explicit
+    ``Index()`` for the same column, or reuse index names across tables.
+    Postgres tolerates the duplicates; SQLite raises ``OperationalError:
+    index ... already exists``. Iterate all tables, keep the first
+    occurrence of each index name, discard the rest.
+    """
+    seen_names: set = set()
+    for table in base.metadata.tables.values():
+        to_remove = []
+        for idx in table.indexes:
+            if idx.name in seen_names:
+                to_remove.append(idx)
+            else:
+                seen_names.add(idx.name)
+        for idx in to_remove:
+            table.indexes.discard(idx)
+
+
+def _drop_postgres_only_indexes(base) -> None:
+    """Drop indexes that use Postgres-only features so SQLite can ``create_all``.
+
+    Test-side only. An Index is treated as Postgres-only when it carries
+    any non-None ``postgresql_*`` dialect kwarg (partial-index ``where``,
+    ``using gin/hnsw``, custom ``ops``, etc.) -- those are the indexes whose
+    DDL won't compile or won't execute under SQLite. Production schema is
+    untouched; tests just lose the index, which is fine because the unique/
+    partial behaviour is enforced by Postgres in real environments.
+    """
+    for table in base.metadata.tables.values():
+        to_remove = []
+        for idx in table.indexes:
+            pg_kwargs = {
+                k: v for k, v in idx.dialect_kwargs.items()
+                if k.startswith("postgresql_") and v is not None
+            }
+            if pg_kwargs:
+                to_remove.append(idx)
+        for idx in to_remove:
+            table.indexes.discard(idx)
+
+
+def _swap_sqlite_unsupported_types(base) -> None:
+    """Substitute Postgres-only column types with SQLite-compatible ones.
+
+    Mutates ``base.metadata`` in place. Safe to call only when the test run
+    targets SQLite -- the swap is one-way and would break production
+    semantics if applied to the real Postgres engine.
+
+    Currently swaps:
+      - JSONB  -> JSON
+      - ARRAY  -> JSON      (array semantics lost; tests must not rely on them)
+      - BYTEA  -> LargeBinary
+      - TSVECTOR -> Text    (full-text search disabled under SQLite)
+
+    Also rewrites ``server_default=text("'...'::jsonb")`` style literals to
+    drop the ``::jsonb`` cast that SQLite's parser rejects.
+    """
+    import re
+
+    cast_re = re.compile(r"::\s*(jsonb|json|tsvector|bytea)\b", re.IGNORECASE)
+
+    for table in base.metadata.tables.values():
+        for column in table.columns:
+            if isinstance(column.type, JSONB):
+                column.type = JSON()
+            elif isinstance(column.type, ARRAY):
+                column.type = JSON()
+            elif isinstance(column.type, BYTEA):
+                column.type = LargeBinary()
+            elif isinstance(column.type, TSVECTOR):
+                column.type = Text()
+
+            # Strip Postgres-only type casts from server_default text clauses
+            sd = column.server_default
+            if sd is not None and hasattr(sd, "arg"):
+                try:
+                    src = str(sd.arg)
+                except Exception:
+                    continue
+                if cast_re.search(src):
+                    cleaned = cast_re.sub("", src)
+                    column.server_default = text(cleaned)
 
 
 async def create_tables_from_models(database_url: str = DATABASE_URL):
@@ -32,34 +119,15 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
     import app.models  # noqa: F401
     from app.core.database import Base
 
-    # For SQLite, we need to replace JSONB/ARRAY with JSON before creating tables
+    # For SQLite, swap Postgres-only column types and dedup indexes before
+    # create_all (Postgres tolerates both; SQLite doesn't).
     if database_url.startswith("sqlite"):
         # Convert async URL to sync URL for type replacement
         sync_url = database_url.replace("sqlite+aiosqlite://", "sqlite:///")
 
-        # Replace PostgreSQL-specific types with SQLite-compatible equivalents
-        for table in Base.metadata.tables.values():
-            for column in table.columns:
-                if isinstance(column.type, JSONB):
-                    column.type = JSON()
-                elif isinstance(column.type, ARRAY):
-                    column.type = JSON()
-                elif isinstance(column.type, BYTEA):
-                    column.type = LargeBinary()
-
-        # Deduplicate indexes globally: models may define both column-level
-        # index=True AND explicit Index() for the same column, or reuse index
-        # names across tables, causing SQLite creation errors.
-        all_seen_names = set()
-        for table in Base.metadata.tables.values():
-            to_remove = []
-            for idx in table.indexes:
-                if idx.name in all_seen_names:
-                    to_remove.append(idx)
-                else:
-                    all_seen_names.add(idx.name)
-            for idx in to_remove:
-                table.indexes.discard(idx)
+        _swap_sqlite_unsupported_types(Base)
+        _drop_postgres_only_indexes(Base)
+        _dedup_indexes(Base)
 
         # Create tables using synchronous engine
         engine = None
@@ -133,6 +201,11 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
     else:
         # For PostgreSQL, use SYNCHRONOUS engine to avoid AsyncPG prepared statement caching issues
         sync_url = database_url.replace("postgresql+asyncpg://", "postgresql://").replace("postgresql+asyncpg", "postgresql")
+
+        # Postgres tolerates duplicate index *definitions* across models but
+        # `create_all` still emits two `CREATE INDEX` statements with the same
+        # name, which trips `DuplicateTable`. Dedup at the metadata layer.
+        _dedup_indexes(Base)
 
         engine = None
         try:
