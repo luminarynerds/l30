@@ -42,7 +42,7 @@ class Fine(Base, TimestampMixin):
             "ix_fines_idempotent",
             "checkout_id",
             "fine_type",
-            text("(created_at AT TIME ZONE 'UTC')::date"),
+            text("((created_at AT TIME ZONE 'UTC')::date)"),
             unique=True,
             postgresql_where=text("checkout_id IS NOT NULL"),
         ),
