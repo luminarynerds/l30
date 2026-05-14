@@ -37,6 +37,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     acquisition_enabled = Column(Boolean, nullable=False, default=True)
     indie_platform_enabled = Column(Boolean, nullable=False, default=True)
     learning_platform_enabled = Column(Boolean, nullable=False, default=True)
+    for_teachers_enabled = Column(Boolean, nullable=False, default=True)
     home_delivery_enabled = Column(Boolean, nullable=False, default=True)
     ai_tools_enabled = Column(Boolean, nullable=False, default=True)
     makerspace_enabled = Column(Boolean, nullable=False, default=True)

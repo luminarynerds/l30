@@ -119,6 +119,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           label: 'Self-Checkout',
           description: t('components.staff.staffFeatureFlags.patronSelfCheckoutFunctionalityAt'),
         },
+        {
+          key: 'for_teachers_enabled' as const,
+          label: 'For Teachers',
+          description: 'Patron-side teacher portal: reading dashboard, reading lists, PD, consultations, family challenges, library visits',
+        },
       ],
     },
   ];

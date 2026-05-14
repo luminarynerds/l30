@@ -23,6 +23,7 @@ export interface OrganizationFeatures {
   acquisition_enabled: boolean;
   indie_platform_enabled: boolean;
   learning_platform_enabled: boolean;
+  for_teachers_enabled: boolean;
   home_delivery_enabled: boolean;
   ai_tools_enabled: boolean;
   makerspace_enabled: boolean;
@@ -100,6 +101,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   acquisition_enabled: true,
   indie_platform_enabled: true,
   learning_platform_enabled: true,
+  for_teachers_enabled: true,
   home_delivery_enabled: true,
   ai_tools_enabled: true,
   makerspace_enabled: true,
