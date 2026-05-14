@@ -690,6 +690,11 @@ export default function CatalogItemPage(): React.ReactElement {
                     </button>
                   )}
                   {reviews.isSubmitting && <span className="text-xs text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-pulse">Saving...</span>}
+                  {reviews.reviewsLoadError && !reviews.isSubmitting && (
+                    <span className="text-xs text-status-danger-600 dark:text-status-danger-400" role="status">
+                      Couldn&apos;t load your rating. Refresh to retry.
+                    </span>
+                  )}
                 </div>
 
                 {/* Aggregate Rating */}

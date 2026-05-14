@@ -19,10 +19,11 @@ export function useReviews(catalogItemId?: number) {
   const queryClient = useQueryClient()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { data: reviewData } = useQuery({
+  const { data: reviewData, isError: reviewsLoadError } = useQuery({
     queryKey: ['catalog-reviews', catalogItemId, token],
     queryFn: () => getCatalogItemReviews(catalogItemId!, token || undefined),
     enabled: !!catalogItemId,
+    retry: 1,
   })
 
   const handleRate = async (rating: number) => {
@@ -61,6 +62,7 @@ export function useReviews(catalogItemId?: number) {
     staffReviews: reviewData?.staff_reviews ?? [],
     userRating: reviewData?.user_rating ?? null,
     isSubmitting,
+    reviewsLoadError,
     handleRate,
     handleDeleteRating,
   }
