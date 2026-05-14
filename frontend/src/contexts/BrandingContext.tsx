@@ -34,6 +34,7 @@ export interface Branding {
   is_demo: boolean
   bluesky_url: string
   mastodon_url: string
+  seasonal_callout_active: boolean
 }
 
 interface BrandingContextType {
@@ -72,6 +73,7 @@ const DEFAULT_BRANDING: Branding = {
   is_demo: false,
   bluesky_url: '',
   mastodon_url: '',
+  seasonal_callout_active: false,
 }
 
 const BrandingContext = createContext<BrandingContextType | undefined>(undefined)

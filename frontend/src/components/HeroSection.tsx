@@ -162,8 +162,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         ))}
       </div>
 
-      {/* TODO: gate seasonal callout on active program from branding/feature flag */}
-      {/* Seasonal reading program callout */}
+      {branding.seasonal_callout_active && (
       <div className="mt-8 p-4 rounded-xl bg-sage-50/50 dark:bg-sage-900/20 border border-sage-200/50 dark:border-sage-800/30">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-sage-100 dark:bg-sage-800/40 flex items-center justify-center flex-shrink-0">
@@ -185,6 +184,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           </Link>
         </div>
       </div>
+      )}
     </section>
   )
 }
