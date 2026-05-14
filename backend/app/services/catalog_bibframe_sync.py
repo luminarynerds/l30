@@ -365,7 +365,7 @@ class CatalogBibframeSync:
             contrib = contrib_result.scalar_one_or_none()
 
             if not contrib:
-                contrib = BibframeContributor(name=name, role=role)
+                contrib = BibframeContributor(name=name)
                 db.add(contrib)
                 await db.flush()
 
@@ -381,6 +381,7 @@ class CatalogBibframeSync:
                     work_contributors.insert().values(
                         work_id=work.id,
                         contributor_id=contrib.id,
+                        role=role,
                     )
                 )
 
