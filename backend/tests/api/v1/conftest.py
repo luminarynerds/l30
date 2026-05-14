@@ -7,16 +7,11 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _ensure_routers_registered():
-    """Register all API routers so endpoint tests don't get 404s.
+    """Ensure API routers are mounted before endpoint tests.
 
-    The main app registers routers lazily in the startup event, which
-    isn't triggered by httpx's ASGITransport. This fixture forces
-    registration before every test in this directory.
+    Importing app.main triggers register_all_routers(app, ...) at module
+    import time (see app/main.py), so this fixture just needs to perform
+    the import once. The previous implementation referenced a
+    nonexistent _routers_registered guard that broke fixture setup.
     """
-    from app.main import app, _routers_registered
-    import app.main as main_module
-
-    if not main_module._routers_registered:
-        from app.api.v1.registry import register_all_routers
-        register_all_routers(app)
-        main_module._routers_registered = True
+    from app.main import app  # noqa: F401
