@@ -3,7 +3,7 @@
 """Create circulation_policy matrix table + bookbinding enum + catalog_items.binding.
 
 Revision ID: circulation_policy_001
-Revises: teacher_role_001
+Revises: for_teachers_001
 Create Date: 2026-05-14
 
 Per-format / per-audience / per-binding / per-collection circulation rules.
@@ -24,7 +24,7 @@ from sqlalchemy.dialects import postgresql
 
 
 revision = "circulation_policy_001"
-down_revision = "teacher_role_001"
+down_revision = "for_teachers_001"
 branch_labels = None
 depends_on = None
 
