@@ -5,7 +5,7 @@ Patron response schemas for API endpoints.
 
 These schemas provide patron-specific views of user data for the /api/v1/patrons/* endpoints.
 """
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
 from pydantic import BaseModel, EmailStr, Field
@@ -32,7 +32,7 @@ class PatronResponse(BaseModel):
     # Login tracking
     last_login: Optional[datetime] = None
     # COPPA fields
-    date_of_birth: Optional[str] = None
+    date_of_birth: Optional[date] = None
     parental_consent_given: bool = False
     # Enhanced patron fields
     emergency_contact_name: Optional[str] = None
