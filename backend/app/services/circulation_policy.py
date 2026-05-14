@@ -44,6 +44,20 @@ class ResolvedPolicy:
     fine_free: bool
 
 
+@dataclass
+class FieldProvenance:
+    """Where a single resolved field came from.
+
+    source is one of: 'policy', 'system_settings', 'default'.
+    policy_id is set when source == 'policy'; otherwise None.
+    scope is a human-readable string for the admin UI tooltip.
+    """
+
+    source: str
+    policy_id: Optional[int]
+    scope: str
+
+
 _POLICY_FIELDS = (
     "loan_period_days",
     "max_renewals",
@@ -122,6 +136,82 @@ async def get_overdue_fine_per_day(
     if policy.fine_free:
         return Decimal("0.00")
     return policy.overdue_fine_per_day
+
+
+async def resolve_with_provenance(
+    *,
+    user: User,
+    item: CatalogItem,
+    db: AsyncSession,
+    collection_id: Optional[int] = None,
+    library_system_id: Optional[int] = None,
+) -> tuple[ResolvedPolicy, dict[str, FieldProvenance]]:
+    """Same resolution walk as ``resolve()``, but also reports per-field source.
+
+    Returns ``(ResolvedPolicy, provenance_map)`` where ``provenance_map`` has one
+    entry per knob in ``_POLICY_FIELDS``. The admin UI uses this for tooltips
+    like "(inherits 21 days from format default)".
+    """
+    sys_id = library_system_id or getattr(user, "library_system_id", None)
+    if sys_id is None:
+        sys_id = await _default_library_system_id(db)
+
+    candidates = await _load_candidates(
+        db=db,
+        library_system_id=sys_id,
+        role=user.role,
+        item_type=item.item_type,
+        binding=getattr(item, "binding", None),
+        collection_id=collection_id,
+    )
+    candidates_by_rank = sorted(candidates, key=_precedence_rank)
+
+    resolved: dict[str, object] = {}
+    provenance: dict[str, FieldProvenance] = {}
+    for field_name in _POLICY_FIELDS:
+        for policy in candidates_by_rank:
+            val = getattr(policy, field_name)
+            if val is not None:
+                resolved[field_name] = val
+                provenance[field_name] = FieldProvenance(
+                    source="policy",
+                    policy_id=policy.id,
+                    scope=_describe_policy_scope(policy),
+                )
+                break
+
+    settings = await _load_system_settings(db, sys_id)
+    defaults = _system_defaults(settings)
+    for field_name in _POLICY_FIELDS:
+        if field_name not in resolved:
+            resolved[field_name] = defaults[field_name]
+            provenance[field_name] = FieldProvenance(
+                source="system_settings" if settings is not None else "default",
+                policy_id=None,
+                scope=(
+                    "system_settings"
+                    if settings is not None
+                    else "hardcoded default"
+                ),
+            )
+
+    return ResolvedPolicy(**resolved), provenance  # type: ignore[arg-type]
+
+
+def _describe_policy_scope(policy: CirculationPolicy) -> str:
+    """Render a (role, item_type, binding, collection_id) tuple as a short label."""
+    parts = []
+    if policy.role is not None:
+        parts.append(f"role={policy.role.value}")
+    if policy.item_type is not None:
+        parts.append(f"item_type={policy.item_type.value}")
+    if policy.binding is not None:
+        parts.append(f"binding={policy.binding.value}")
+    if policy.collection_id is not None:
+        parts.append(f"collection_id={policy.collection_id}")
+    if not parts:
+        return "system-wide policy row"
+    return ", ".join(parts)
 
 
 # --- internals -------------------------------------------------------------
