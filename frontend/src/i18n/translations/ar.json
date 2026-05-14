@@ -2266,8 +2266,10 @@
       "noPosts": "No blog posts yet."
     },
     "whatsHappening": {
-      "registrationRequired": "Registration required",
-      "spotsLeft": "{count} spots left"
+      "registrationRequired": "التسجيل مطلوب",
+      "spotsLeft": "متبقي {count} مقعد",
+      "title": "ما يحدث هذا الأسبوع",
+      "viewAll": "عرض كل الفعاليات"
     }
   },
   "getStarted": {

@@ -2266,8 +2266,10 @@
       "noPosts": "No blog posts yet."
     },
     "whatsHappening": {
-      "registrationRequired": "Registration required",
-      "spotsLeft": "{count} spots left"
+      "registrationRequired": "Anmeldung erforderlich",
+      "spotsLeft": "Noch {count} Plätze",
+      "title": "Was diese Woche los ist",
+      "viewAll": "Alle Veranstaltungen ansehen"
     }
   },
   "getStarted": {

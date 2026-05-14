@@ -11,7 +11,7 @@ import { getAnnouncements } from '@/api/announcements-api'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { listBranches } from '@/api/branch-api'
 import { getLibrarySchemaOrg } from '@/api/domains/catalog/linked-data-api'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Heart } from 'lucide-react'
 
 import HeroSection from '../components/HeroSection'
 import LibraryPulse from '@/components/LibraryPulse'
@@ -30,9 +30,12 @@ const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 const ComputerLabStatus = lazy(() => import('@/components/ComputerLabStatus'))
 const BlogCard = lazy(() => import('@/components/BlogCard'))
+const UpcomingProgramsStrip = lazy(() => import('@/components/UpcomingProgramsStrip'))
 
 const LIBRARY_QUOTES = [
   { text: "Nah, who gave yall a whole building full of free books?\nThat is wild.", author: "Druski" },
+  { text: "The library is the worst group of people ever assembled in history. They're mean, conniving, rude, and extremely well-read, which makes them dangerous.", author: "Leslie Knope" },
+  { text: "I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.", author: "Andy Dwyer" },
   { text: "I am not a bookworm. I am a book dragon.", author: "Matilda Wormwood" },
   { text: "A room without books is like a body without a soul.", author: "The Doctor" },
   { text: "When you read a book as a child, it becomes a part of your identity in a way that no other reading in your whole life does.", author: "Meg Ryan, You've Got Mail" },
@@ -152,17 +155,6 @@ export default function HomePage(): React.ReactElement {
       )}
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
 
-      {LIBRARY_QUOTES[0] && (
-        <div className="max-w-3xl mx-auto px-6 -mt-12 text-center">
-          <p className="text-base italic text-earth-700 dark:text-earth-300">
-            "{LIBRARY_QUOTES[0].text}"
-          </p>
-          <p className="mt-1 text-sm text-earth-600 dark:text-earth-400">
-            - {LIBRARY_QUOTES[0].author}
-          </p>
-        </div>
-      )}
-
       <section aria-label="Library status and announcements" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
         <LibraryPulse 
           openStatus={openStatus ?? null}
@@ -173,11 +165,19 @@ export default function HomePage(): React.ReactElement {
         />
       </section>
 
+      <Suspense fallback={null}>
+        <HomeBookShelves />
+      </Suspense>
+
       <section aria-label="Computer lab availability" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={null}>
           <ComputerLabStatus />
         </Suspense>
       </section>
+
+      <Suspense fallback={null}>
+        <UpcomingProgramsStrip events={eventsData?.data ?? null} />
+      </Suspense>
 
       <section aria-label="Library services" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
@@ -235,14 +235,23 @@ export default function HomePage(): React.ReactElement {
           </cite>
         </blockquote>
         
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
-          <Link to="/donate" className="text-sage-700 dark:text-sage-400 hover:text-sage-800 underline underline-offset-4 font-medium text-sm">
-            {t('home.support.donateButton')}
-          </Link>
-          <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-rose transition-colors">
-            {t('home.about.learnMore')} 
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
+        <div className="flex flex-col items-center gap-6">
+          <p className="text-sm text-earth-700 dark:text-earth-300 max-w-md text-center">
+            {t('footer.donateMessage')}
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              to="/donate"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-lsc-rose/40 hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 text-lsc-rose dark:text-lsc-rose-light transition-colors font-semibold text-sm motion-safe:hover:scale-105 motion-safe:transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+            >
+              <Heart className="w-4 h-4" aria-hidden="true" />
+              {t('home.support.donateButton')}
+            </Link>
+            <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-rose transition-colors">
+              {t('home.about.learnMore')} 
+              <ArrowRight className="w-4 h-4 motion-safe:group-hover:translate-x-1 motion-safe:transition-transform" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>
