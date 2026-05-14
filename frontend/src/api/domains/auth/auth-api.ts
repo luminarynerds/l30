@@ -19,7 +19,7 @@ export interface User {
   first_name: string
   last_name: string
   full_name?: string
-  role: 'super_admin' | 'admin' | 'director' | 'legal' | 'staff' | 'patron' | 'child' | 'bookmobile' | 'homebond'
+  role: 'super_admin' | 'admin' | 'director' | 'legal' | 'staff' | 'teacher' | 'patron' | 'child' | 'bookmobile' | 'homebond'
   is_active: boolean
   library_card: string | null
   phone: string | null
@@ -30,6 +30,7 @@ export interface User {
   onboarding_completed_at: string | null
   onboarding_skipped: boolean
   home_branch_id: number | null
+  school_id?: number | null
   ui_mode?: 'full' | 'essentials'
   profile_image?: string | null
   preferred_language?: string
