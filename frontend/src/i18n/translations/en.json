@@ -6545,7 +6545,8 @@
     "resultCount": "{count} articles",
     "resultCountFaqs": "{count} FAQs",
     "clearFilters": "Clear filters",
-    "askALibrarian": "Ask a Librarian"
+    "askALibrarian": "Ask a Librarian",
+    "stillStuck": "Didn't answer your question?"
   },
   "labs": {
     "canYouSpotAiGenerated": "Can you spot AI-generated images? Test your eye against the machines.",

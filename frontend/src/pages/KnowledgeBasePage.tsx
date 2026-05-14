@@ -34,6 +34,8 @@ import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/O
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { Link } from 'react-router-dom'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 const ENTRY_TYPE_KEYS = [
   { value: 'faq', labelKey: 'knowledgeBase.entryType.faq', icon: HelpCircle },
@@ -553,21 +555,30 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
               <div className="p-6 overflow-y-auto max-h-[70vh]">
                 <h2 id="modal-title" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">{selectedEntry.title}</h2>
-                <div className="prose dark:prose-invert max-w-none">
-                  <p className="whitespace-pre-wrap text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {entryDetail?.content || selectedEntry.content}
-                  </p>
+                <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:text-lsc-dark dark:prose-headings:text-lsc-cream prose-p:text-lsc-dark/80 dark:prose-p:text-lsc-cream/80 prose-li:text-lsc-dark/80 dark:prose-li:text-lsc-cream/80 prose-strong:text-lsc-dark dark:prose-strong:text-lsc-cream prose-a:text-lsc-rose hover:prose-a:underline">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {entryDetail?.content || selectedEntry.content || ''}
+                  </ReactMarkdown>
                 </div>
-                {selectedEntry.tags && (Array.isArray(selectedEntry.tags) ? selectedEntry.tags : [selectedEntry.tags]).length > 0 && (
-                  <div className="mt-6 flex items-center gap-2 flex-wrap">
-                    <Tag aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    {(Array.isArray(selectedEntry.tags) ? selectedEntry.tags : [selectedEntry.tags]).map((tag: string) => (
-                      <span key={tag} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                {(() => {
+                  const rawTags = selectedEntry.tags
+                  const tagList = Array.isArray(rawTags)
+                    ? rawTags
+                    : typeof rawTags === 'string'
+                      ? rawTags.split(',').map(t => t.trim()).filter(Boolean)
+                      : []
+                  if (tagList.length === 0) return null
+                  return (
+                    <div className="mt-6 flex items-center gap-2 flex-wrap">
+                      <Tag aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                      {tagList.map((tag: string) => (
+                        <span key={tag} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )
+                })()}
                 <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
                   <button
                     onClick={() => helpfulMutation.mutate(selectedEntry.id)}
@@ -583,9 +594,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 </div>
               </div>
               {relatedArticles.length > 0 && (
-                <div className="border-t border-earth-200 dark:border-earth-700 mt-4 pt-4">
-                  <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t("knowledgeBase.relatedArticles")}</h3>
-                  <ul className="space-y-1">
+                <div className="border-t border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-900/30 px-6 pt-5 pb-6">
+                  <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t("knowledgeBase.relatedArticles")}</h3>
+                  <ul className="space-y-2">
                     {relatedArticles.map((article) => (
                       <li key={article.id}>
                         <button
@@ -599,6 +610,26 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   </ul>
                 </div>
               )}
+              <div className="border-t border-earth-200 dark:border-earth-700 px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
+                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  {t('knowledgeBase.stillStuck')}
+                </span>
+                <div className="flex items-center gap-2">
+                  <Link
+                    to={`/ask-librarian?article=${selectedEntry.id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lsc-rose text-white text-sm font-medium hover:bg-lsc-rose/90 transition-colors"
+                  >
+                    <MessageCircle aria-hidden="true" className="w-4 h-4" />
+                    {t('knowledgeBase.askLibrarian')}
+                  </Link>
+                  <Link
+                    to={`/contact?article=${selectedEntry.id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+                  >
+                    {t('knowledgeBase.contactUs')}
+                  </Link>
+                </div>
+              </div>
             </div>
           </ModalBackdrop>
         )}
