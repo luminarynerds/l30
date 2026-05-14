@@ -1414,6 +1414,127 @@ async def start_training_module(
     return completion
 
 
+@router.get("/training-modules/{school_id}/completions")
+@limiter.limit("120/minute")
+async def list_training_completions(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List the current user's training completions for modules belonging to a school."""
+    result = await db.execute(
+        select(TrainingCompletion)
+        .options(selectinload(TrainingCompletion.module))
+        .join(TeacherTrainingModule, TrainingCompletion.module_id == TeacherTrainingModule.id)
+        .where(
+            and_(
+                TrainingCompletion.user_id == current_user.id,
+                TeacherTrainingModule.partner_id == school_id,
+            )
+        )
+    )
+    completions = result.scalars().all()
+
+    return {
+        "completions": [
+            {
+                "module_id": c.module_id,
+                "module_title": c.module.title if c.module else None,
+                "status": c.status,
+                "started_at": c.started_at,
+                "completed_at": c.completed_at,
+                "quiz_score": c.quiz_score,
+                "passed_assessment": c.passed_assessment,
+            }
+            for c in completions
+        ]
+    }
+
+
+@router.get("/training-modules/{school_id}/certificates")
+@limiter.limit("120/minute")
+async def list_training_certificates(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List the current user's reading-ambassador certifications for a school."""
+    result = await db.execute(
+        select(ReadingAmbassadorCertification).where(
+            and_(
+                ReadingAmbassadorCertification.user_id == current_user.id,
+                ReadingAmbassadorCertification.partner_id == school_id,
+            )
+        )
+    )
+    certifications = result.scalars().all()
+
+    return {
+        "certificates": [
+            {
+                "id": cert.id,
+                "certification_name": cert.certification_name,
+                "certification_level": cert.certification_level,
+                "certification_number": cert.certification_number,
+                "issued_at": cert.certified_at,
+                "expires_at": cert.expires_at,
+            }
+            for cert in certifications
+        ]
+    }
+
+
+class CompleteTrainingModuleRequest(BaseModel):
+    partnerId: Optional[int] = None
+    assessmentScore: float
+    answers: Optional[List[str]] = None
+
+
+@router.post("/training-modules/{module_id}/complete", response_model=TrainingCompletionResponse)
+@limiter.limit("60/minute")
+async def complete_training_module(
+    request: Request,
+    module_id: int,
+    body: CompleteTrainingModuleRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a training module completed for the current user. Records quiz score and pass/fail."""
+    module_result = await db.execute(
+        select(TeacherTrainingModule).where(TeacherTrainingModule.id == module_id)
+    )
+    if not module_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
+
+    completion_result = await db.execute(
+        select(TrainingCompletion).where(
+            and_(
+                TrainingCompletion.module_id == module_id,
+                TrainingCompletion.user_id == current_user.id,
+            )
+        )
+    )
+    completion = completion_result.scalar_one_or_none()
+    if not completion:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No in-progress completion found for this module; start the module first",
+        )
+
+    score = int(body.assessmentScore)
+    completion.status = "completed"
+    completion.completed_at = datetime.now(timezone.utc)
+    completion.quiz_score = score
+    completion.passed_assessment = body.assessmentScore >= 70
+
+    await db.commit()
+    await db.refresh(completion)
+
+    return completion
+
+
 @router.post("/ambassador-certifications", response_model=ReadingAmbassadorCertificationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("60/minute")
 async def create_ambassador_certification(
