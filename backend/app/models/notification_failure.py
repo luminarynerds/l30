@@ -65,7 +65,7 @@ class FailedNotificationRecord(Base):
 
     # Recipient (redacted for privacy -- store hash or last 4 chars)
     recipient_hash = Column(String(64), nullable=False)  # SHA-256 hash of email/phone
-    recipient_hint = Column(String(20), nullable=True)    # e.g., "***@gmail.com" or "***4567"
+    recipient_hint = Column(String(100), nullable=True)   # e.g., "***@gmail.com", "***@luminarynerds.com", or "***4567"
 
     # Original send parameters (encrypted or minimal)
     subject = Column(String(500), nullable=True)          # Email subject (NULL for SMS)
