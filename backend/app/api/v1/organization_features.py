@@ -2,13 +2,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for organization-wide feature management."""
 
+import copy
 import logging
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.email_config import resolve_marketing_email_key
 from ...models.user import User, UserRole
 from ...schemas.organization_features import (OrganizationFeaturesResponse,
                                               OrganizationFeaturesUpdate)
@@ -65,6 +69,35 @@ def _ensure_admin(current_user: User) -> None:
         )
 
 
+def _serialize_features(features: OrganizationFeatures) -> OrganizationFeaturesResponse:
+    """Serialize an OrganizationFeatures row, redacting the SendGrid marketing key.
+
+    Replaces `configuration.email_marketing.sendgrid_api_key` (raw value, never
+    safe to leak) with `sendgrid_api_key_present` (bool) and
+    `sendgrid_api_key_source` ('env' | 'db' | 'none'). The frontend uses
+    `_source` to render the input as read-only when env is the truth.
+    """
+    response = OrganizationFeaturesResponse.from_orm(features)
+    config = response.configuration
+    if not isinstance(config, dict):
+        return response
+
+    email_marketing = config.get("email_marketing")
+    if not isinstance(email_marketing, dict):
+        return response
+
+    # Copy the slice we're mutating so we never alter the ORM-tracked dict
+    redacted_config = copy.deepcopy(config)
+    redacted_em: dict[str, Any] = redacted_config["email_marketing"]
+    _, source = resolve_marketing_email_key(email_marketing)
+    redacted_em.pop("sendgrid_api_key", None)
+    redacted_em["sendgrid_api_key_present"] = source != "none"
+    redacted_em["sendgrid_api_key_source"] = source
+
+    response.configuration = redacted_config
+    return response
+
+
 @router.get("", response_model=OrganizationFeaturesResponse)
 async def get_organization_features(
     db: AsyncSession = Depends(get_db),
@@ -77,7 +110,7 @@ async def get_organization_features(
     Contains only non-sensitive feature flags and configuration.
     """
     features = await OrganizationFeaturesService.get_or_create_features(db)
-    return OrganizationFeaturesResponse.from_orm(features)
+    return _serialize_features(features)
 
 
 @router.put("", response_model=OrganizationFeaturesResponse)
@@ -96,10 +129,32 @@ async def update_organization_features(
 
     try:
         update_data = payload.dict(exclude_unset=True)
+
+        # Reject attempts to set the marketing SendGrid key in the DB when the
+        # server already has one from env -- env is the source of truth and we
+        # don't want admins thinking they're rotating a key that actually
+        # comes from elsewhere.
+        config_update = update_data.get("configuration")
+        if isinstance(config_update, dict):
+            email_marketing = config_update.get("email_marketing")
+            if isinstance(email_marketing, dict):
+                incoming_key = (email_marketing.get("sendgrid_api_key") or "").strip()
+                if incoming_key:
+                    settings = get_settings()
+                    env_key = (settings.resend_api_key or settings.sendgrid_api_key or "").strip()
+                    if env_key:
+                        raise HTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=(
+                                "SendGrid is already configured via an environment "
+                                "variable. Contact your system administrator to change it."
+                            ),
+                        )
+
         features = await OrganizationFeaturesService.update_features(
             db=db, update_data=update_data, updated_by=current_user
         )
-        return OrganizationFeaturesResponse.from_orm(features)
+        return _serialize_features(features)
 
     except ProgrammingError as e:
         # Table doesn't exist - cannot perform updates without it
@@ -154,7 +209,7 @@ async def apply_feature_preset(
     features = await OrganizationFeaturesService.update_features(
         db=db, update_data=update_data, updated_by=current_user
     )
-    return OrganizationFeaturesResponse.from_orm(features)
+    return _serialize_features(features)
 
 
 @router.get("/check/{feature_name}")
