@@ -5,7 +5,6 @@ School Reading Partnerships API.
 Manages reading programs tied to schools, shared reading lists, and teacher dashboards.
 """
 
-import json
 import logging
 from datetime import datetime, timezone
 
@@ -74,17 +73,19 @@ router = APIRouter(prefix="/school-partnerships", tags=["school-partnerships"])
 
 
 def require_teacher_or_staff(user: User):
-    """Require teacher or staff access."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        # Check if user is associated with a school as a teacher via custom_fields
-        try:
-            custom = json.loads(user.custom_fields) if user.custom_fields else {}
-        except (json.JSONDecodeError, TypeError):
-            custom = {}
-        if "school_id" not in custom:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN, detail="Teacher or staff access required"
-            )
+    """Allow teachers (real role) and elevated staff roles."""
+    if user.role in (
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+        UserRole.TEACHER,
+    ):
+        return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Teacher or staff access required",
+    )
 
 
 # --------------------------------------------------------------------------
@@ -366,6 +367,13 @@ async def get_teacher_dashboard(
 ):
     """Get teacher dashboard data for a school."""
     require_teacher_or_staff(current_user)
+
+    # Teachers are scoped to their own school. Staff/admin/director see any school.
+    if current_user.role == UserRole.TEACHER and current_user.school_id != school_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Teachers can only view their assigned school",
+        )
 
     # Get school
     school = await get_or_404(db, OutreachPartner, school_id, "School not found")
