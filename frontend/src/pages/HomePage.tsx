@@ -11,7 +11,7 @@ import { getAnnouncements } from '@/api/announcements-api'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { listBranches } from '@/api/branch-api'
 import { getLibrarySchemaOrg } from '@/api/domains/catalog/linked-data-api'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Heart } from 'lucide-react'
 
 import HeroSection from '../components/HeroSection'
 import LibraryPulse from '@/components/LibraryPulse'
@@ -226,14 +226,23 @@ export default function HomePage(): React.ReactElement {
           </cite>
         </blockquote>
         
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
-          <Link to="/donate" className="text-sage-700 dark:text-sage-400 hover:text-sage-800 underline underline-offset-4 font-medium text-sm">
-            {t('home.support.donateButton')}
-          </Link>
-          <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-rose transition-colors">
-            {t('home.about.learnMore')} 
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
+        <div className="flex flex-col items-center gap-6">
+          <p className="text-sm text-earth-700 dark:text-earth-300 max-w-md text-center">
+            {t('footer.donateMessage')}
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              to="/donate"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-lsc-rose/40 hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 text-lsc-rose dark:text-lsc-rose-light transition-colors font-semibold text-sm motion-safe:hover:scale-105 motion-safe:transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+            >
+              <Heart className="w-4 h-4" aria-hidden="true" />
+              {t('home.support.donateButton')}
+            </Link>
+            <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-rose transition-colors">
+              {t('home.about.learnMore')} 
+              <ArrowRight className="w-4 h-4 motion-safe:group-hover:translate-x-1 motion-safe:transition-transform" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>
