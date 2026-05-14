@@ -2266,8 +2266,10 @@
       "noPosts": "No blog posts yet."
     },
     "whatsHappening": {
-      "registrationRequired": "Registration required",
-      "spotsLeft": "{count} spots left"
+      "registrationRequired": "Требуется регистрация",
+      "spotsLeft": "Осталось мест: {count}",
+      "title": "Что происходит на этой неделе",
+      "viewAll": "Все мероприятия"
     }
   },
   "getStarted": {
