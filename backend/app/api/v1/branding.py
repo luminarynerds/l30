@@ -57,6 +57,7 @@ async def get_branding_config(db: AsyncSession = Depends(get_db)):
         "is_demo": branding.is_demo,
         "bluesky_url": branding.bluesky_url,
         "mastodon_url": branding.mastodon_url,
+        "seasonal_callout_active": branding.seasonal_callout_active,
         "card_prefix": branding.CARD_PREFIX,
         "product_name": branding.PRODUCT_NAME,
         "product_tagline": branding.PRODUCT_TAGLINE,
