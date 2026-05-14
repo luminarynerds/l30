@@ -29,6 +29,13 @@ vi.mock('@sentry/browser', () => ({
   captureException: vi.fn(),
 }))
 
+// sentry-lazy is a dynamic wrapper around @sentry/browser; the wrapper file
+// is referenced by 192 imports but isn't checked in (see commit c0407f808).
+// Stub it so test transforms can resolve the import.
+vi.mock('@/lib/sentry-lazy', () => ({
+  captureException: vi.fn(),
+}))
+
 vi.mock('@/components/ui/ModalBackdrop', () => ({
   ModalBackdrop: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
@@ -47,11 +54,14 @@ const MODULE = {
   content: 'content here',
 }
 
-function mockFetchByUrl() {
+// Backend actually returns a bare List[dict] for /schools (see
+// backend/app/api/v1/school_reading_partnerships.py response_model=List[dict]).
+// Frontend should tolerate both shapes so a future contract tweak doesn't break us.
+function mockFetchByUrl(schoolsBody: unknown) {
   return vi.spyOn(global, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
     const url = typeof input === 'string' ? input : (input as URL).toString()
     if (url.endsWith('/school-partnerships/schools')) {
-      return new Response(JSON.stringify({ schools: [SCHOOL] }), { status: 200 })
+      return new Response(JSON.stringify(schoolsBody), { status: 200 })
     }
     if (url.endsWith(`/school-partnerships/training-modules/${SCHOOL.id}`)) {
       return new Response(JSON.stringify({ modules: [MODULE] }), { status: 200 })
@@ -67,15 +77,12 @@ function mockFetchByUrl() {
 }
 
 describe('ProfessionalDevelopmentPage', () => {
-  beforeEach(() => {
-    mockFetchByUrl()
-  })
-
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  it('loads schools + modules + completions + certificates and renders the module with an enabled Start button', async () => {
+  it('loads schools + modules + completions + certificates and renders the module with an enabled Start button (wrapped shape)', async () => {
+    mockFetchByUrl({ schools: [SCHOOL] })
     render(<ProfessionalDevelopmentPage />)
 
     // Module title eventually shows up after schools -> modules fetch chain
@@ -96,5 +103,21 @@ describe('ProfessionalDevelopmentPage', () => {
     expect(calls.some((u) => u.endsWith(`/training-modules/${SCHOOL.id}`))).toBe(true)
     expect(calls.some((u) => u.endsWith(`/training-modules/${SCHOOL.id}/completions`))).toBe(true)
     expect(calls.some((u) => u.endsWith(`/training-modules/${SCHOOL.id}/certificates`))).toBe(true)
+  })
+
+  it('renders modules when /schools returns a bare list (backend actual shape)', async () => {
+    mockFetchByUrl([SCHOOL])
+    render(<ProfessionalDevelopmentPage />)
+
+    // If the page failed to pick a school out of the bare list, modules
+    // would never be fetched and "Phonics Foundations" would never render.
+    await waitFor(() => {
+      expect(screen.getByText('Phonics Foundations')).toBeInTheDocument()
+    })
+
+    const calls = (global.fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls.map(
+      (c) => (typeof c[0] === 'string' ? c[0] : String(c[0])),
+    )
+    expect(calls.some((u) => u.endsWith(`/training-modules/${SCHOOL.id}`))).toBe(true)
   })
 })
