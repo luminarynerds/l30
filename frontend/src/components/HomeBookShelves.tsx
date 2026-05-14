@@ -38,7 +38,7 @@ function Shelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.ReactEl
         )}
       </div>
       <div className="grid grid-cols-3 gap-3 md:gap-4">
-        {items.slice(0, 3).map((item) => (
+        {items.slice(0, 6).map((item) => (
           <Link
             key={item.id}
             to={`/catalog/${item.id}`}
