@@ -449,7 +449,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 {/* Donate CTA */}
                 <Link
                   to="/donate"
-                  className="hidden xl:flex items-center gap-1.5 px-3 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/10 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+                  className="hidden lg:flex items-center gap-1.5 px-3 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/10 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
                 >
                   <Heart aria-hidden="true" className="w-4 h-4" />
                   {t('footer.donate')}
@@ -486,6 +486,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               <div className="flex lg:hidden items-center gap-1">
                 {isStaffUser && <HeaderSOSButton variant="mobile" />}
                 <HeaderSearch variant="mobile" />
+                <LanguageSwitcher />
                 {isAuthenticated && <NotificationsDropdown variant="mobile" />}
               </div>
             </div>
