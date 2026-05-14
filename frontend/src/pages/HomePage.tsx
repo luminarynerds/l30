@@ -30,6 +30,7 @@ const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 const ComputerLabStatus = lazy(() => import('@/components/ComputerLabStatus'))
 const BlogCard = lazy(() => import('@/components/BlogCard'))
+const UpcomingProgramsStrip = lazy(() => import('@/components/UpcomingProgramsStrip'))
 
 const LIBRARY_QUOTES = [
   { text: "Nah, who gave yall a whole building full of free books?\nThat is wild.", author: "Druski" },
@@ -173,6 +174,10 @@ export default function HomePage(): React.ReactElement {
           <ComputerLabStatus />
         </Suspense>
       </section>
+
+      <Suspense fallback={null}>
+        <UpcomingProgramsStrip events={eventsData?.data ?? null} />
+      </Suspense>
 
       <section aria-label="Library services" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
