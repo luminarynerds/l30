@@ -30,6 +30,7 @@ const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 const ComputerLabStatus = lazy(() => import('@/components/ComputerLabStatus'))
 const BlogCard = lazy(() => import('@/components/BlogCard'))
+const HomeBookShelves = lazy(() => import('@/components/HomeBookShelves'))
 const UpcomingProgramsStrip = lazy(() => import('@/components/UpcomingProgramsStrip'))
 
 const LIBRARY_QUOTES = [
