@@ -64,7 +64,7 @@ function stopSpeaking(): void {
 // eslint-disable-next-line complexity
 
 function HoldQueueInfo({ itemId, status }: { itemId: number; status: string }) {
-  const [info, setInfo] = useState<{ queue_size: number; estimated_wait_days: number } | null>(null)
+  const [info, setInfo] = useState<{ queue_size: number; estimated_wait_days: number; total_copies: number } | null>(null)
 
   useEffect(() => {
     if (status !== 'checked_out' && status !== 'on_hold') return
@@ -74,7 +74,17 @@ function HoldQueueInfo({ itemId, status }: { itemId: number; status: string }) {
       .catch(() => {})
   }, [itemId, status])
 
-  if (!info || info.queue_size === 0) {
+  if (!info) return null
+
+  if (info.total_copies === 0) {
+    return (
+      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+        Not currently in our collection -- your hold reserves a spot if a copy is added.
+      </p>
+    )
+  }
+
+  if (info.queue_size === 0) {
     return <p className="text-xs text-status-success-600 dark:text-status-success-400 mt-1">No wait -- you would be first in line!</p>
   }
 
