@@ -152,17 +152,6 @@ export default function HomePage(): React.ReactElement {
       )}
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
 
-      {LIBRARY_QUOTES[0] && (
-        <div className="max-w-3xl mx-auto px-6 -mt-12 text-center">
-          <p className="text-base italic text-earth-700 dark:text-earth-300">
-            "{LIBRARY_QUOTES[0].text}"
-          </p>
-          <p className="mt-1 text-sm text-earth-600 dark:text-earth-400">
-            - {LIBRARY_QUOTES[0].author}
-          </p>
-        </div>
-      )}
-
       <section aria-label="Library status and announcements" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
         <LibraryPulse 
           openStatus={openStatus ?? null}
