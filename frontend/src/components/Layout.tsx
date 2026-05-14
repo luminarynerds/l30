@@ -197,7 +197,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   )
 
   // 4. "For Teachers" dropdown - patron-side teacher portal (gated by feature flag + auth)
-  // All /teacher/* routes use withFeature('learning_platform_enabled', withAuth(...))
+  // All /teacher/* routes use withFeature('for_teachers_enabled', withAuth(...))
   // so the dropdown only renders when both gates pass.
   const teacherSections = useMemo(
     () => [
@@ -215,7 +215,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     ],
     [t]
   )
-  const showTeacherNav = isAuthenticated && isFeatureEnabled('learning_platform_enabled')
+  const showTeacherNav = isAuthenticated && isFeatureEnabled('for_teachers_enabled')
 
   // Mobile bottom nav - Catalog prominent, Account always visible
   const bottomNavItems = useMemo(

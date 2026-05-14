@@ -49,6 +49,7 @@ class OrganizationFeaturesBase(BaseModel):
     acquisition_enabled: bool = True
     indie_platform_enabled: bool = True
     learning_platform_enabled: bool = True
+    for_teachers_enabled: bool = True
     home_delivery_enabled: bool = True
     ai_tools_enabled: bool = True
     makerspace_enabled: bool = True
@@ -143,6 +144,7 @@ class OrganizationFeaturesUpdate(BaseModel):
     acquisition_enabled: Optional[bool] = None
     indie_platform_enabled: Optional[bool] = None
     learning_platform_enabled: Optional[bool] = None
+    for_teachers_enabled: Optional[bool] = None
     home_delivery_enabled: Optional[bool] = None
     ai_tools_enabled: Optional[bool] = None
     makerspace_enabled: Optional[bool] = None
