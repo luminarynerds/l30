@@ -12011,9 +12011,11 @@
   },
   "computerLab": {
     "title": "Computer lab",
-    "available": "{{free}} of {{total}} computers are free",
+    "available": "{{free}} of {{total}} computers available",
     "wait": "The next one is free in about {{minutes}} minutes",
     "cta": "Reserve a computer",
+    "printingNote": "Printing from your phone?",
+    "printingLink": "See wireless printing steps",
     "outOfService": "{{count}} out for repairs",
     "allOutOfService": "No computers are available right now"
   },
