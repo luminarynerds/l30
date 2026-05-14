@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /* eslint-disable react-hooks/set-state-in-effect */
-import * as Sentry from "@sentry/browser"
+import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { API_BASE } from '@/api/types';

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useCallback, useEffect, useState } from 'react'
-import * as Sentry from '@sentry/browser'
+import * as Sentry from "@/lib/sentry-lazy"
 
 const STORAGE_KEY = 'l30:recently-viewed-catalog-items'
 const MAX_ENTRIES = 12

@@ -4,7 +4,7 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import * as Sentry from '@sentry/browser'
+import * as Sentry from "@/lib/sentry-lazy"
 import {
   Users,
   Calendar,

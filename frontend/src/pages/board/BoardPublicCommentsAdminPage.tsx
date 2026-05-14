@@ -6,7 +6,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { Modal } from '@/components/ui/Modal'
 import { useSearchParams } from 'react-router-dom'
 import { API_BASE } from '@/api/types';
-import * as Sentry from "@sentry/browser"
+import * as Sentry from "@/lib/sentry-lazy"
 import {
   MessageSquare,
   AlertCircle,
