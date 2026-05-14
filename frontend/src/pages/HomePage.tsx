@@ -33,6 +33,8 @@ const BlogCard = lazy(() => import('@/components/BlogCard'))
 
 const LIBRARY_QUOTES = [
   { text: "Nah, who gave yall a whole building full of free books?\nThat is wild.", author: "Druski" },
+  { text: "The library is the worst group of people ever assembled in history. They're mean, conniving, rude, and extremely well-read, which makes them dangerous.", author: "Leslie Knope" },
+  { text: "I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.", author: "Andy Dwyer" },
   { text: "I am not a bookworm. I am a book dragon.", author: "Matilda Wormwood" },
   { text: "A room without books is like a body without a soul.", author: "The Doctor" },
   { text: "When you read a book as a child, it becomes a part of your identity in a way that no other reading in your whole life does.", author: "Meg Ryan, You've Got Mail" },
