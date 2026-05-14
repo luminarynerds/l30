@@ -12,7 +12,7 @@ import {
   MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen, Mail, Gift, MessageSquare,
   Receipt, Calculator, Banknote, UserCheck, Rocket, ShieldCheck, Database,
   Archive, Monitor, Network, Tag, MessageSquareText, Upload, Files, LineChart,
-  FileDown, Wand2, BookKey, PackageSearch, TestTube, Flag, Truck, BellOff, Compass} from 'lucide-react'
+  FileDown, Wand2, BookKey, PackageSearch, TestTube, Flag, Truck, BellOff, Compass, School} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -118,6 +118,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Programs', path: '/staff/admin/reading-programs', icon: BookMarked, featureFlag: 'reading_programs_enabled' },
       { label: 'Services', path: '/staff/home-delivery', icon: Home, featureFlag: 'home_delivery_enabled' },
       { label: 'Training', path: '/staff/training', icon: GraduationCap, featureFlag: 'training_modules_enabled' },
+      { label: 'Library Visits', path: '/staff/library-visits', icon: School, featureFlag: 'learning_platform_enabled' },
       { label: 'Onboarding', path: '/staff/onboarding', icon: Compass },
       { label: 'Computers', path: '/staff/computers', icon: Monitor, featureFlag: 'tech_services_enabled' },
       { label: 'Reference Chat', path: '/staff/reference-chat', icon: MessageCircle, featureFlag: 'ai_tools_enabled' },
