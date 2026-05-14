@@ -36,6 +36,7 @@ from ...models.reading import (
     BundleDistribution,
     TeacherTrainingModule,
     TrainingCompletion,
+    LibraryVisitRequest,
     ReadingAmbassadorCertification,
     LibrarianConsultationSlot,
     ConsultationAttendee,
@@ -64,6 +65,10 @@ from ...schemas.reading import (
     ReadingAmbassadorCertificationUpdate,
     LibrarianConsultationSlotCreate,
     LibrarianConsultationSlotResponse,
+    LibraryVisitRequestCreate,
+    LibraryVisitRequestResponse,
+    LibraryVisitApprove,
+    LibraryVisitReject,
 )
 from .auth import get_current_user
 from .dependencies import check_staff_access
@@ -1956,3 +1961,241 @@ async def unregister_from_consultation(
     await db.commit()
 
     # No response body for 204 NO_CONTENT
+
+
+# ============================================================================
+# Library Visit Scheduling
+# Teacher-facing visit requests + scheduled visits at the school's library.
+# Single table - status discriminates pending/scheduled/rejected/cancelled.
+#
+# Registration order matters (see feedback_l30_fastapi_router_shadowing):
+#   1. POST   /library-visits/request                          (literal)
+#   2. GET    /library-visits/requests/{school_id}             (param)
+#   3. DELETE /library-visits/requests/{request_id}            (param, same path)
+#   4. POST   /library-visits/requests/{request_id}/approve    (param + literal)
+#   5. POST   /library-visits/requests/{request_id}/reject     (param + literal)
+#   6. GET    /library-visits/{school_id}                      (param at top - LAST)
+# ============================================================================
+
+
+def _serialize_visit(row: LibraryVisitRequest) -> dict:
+    """Build the response dict for a visit row, including school_name and a
+    legacy `requestDate` field the frontend reads when listing requests."""
+    return {
+        "id": row.id,
+        "school_id": row.school_id,
+        "school_name": row.school.name if row.school is not None else None,
+        "teacher_user_id": row.teacher_user_id,
+        "teacher_name": row.teacher_name,
+        "requested_date": row.requested_date,
+        "scheduled_date": row.scheduled_date,
+        "number_of_students": row.number_of_students,
+        "grade_level": row.grade_level,
+        "purpose": row.purpose,
+        "status": row.status,
+        "approved_by_user_id": row.approved_by_user_id,
+        "approved_at": row.approved_at,
+        "rejection_reason": row.rejection_reason,
+        "created_at": row.created_at,
+        "request_date": row.created_at,
+    }
+
+
+@router.post(
+    "/library-visits/request",
+    response_model=LibraryVisitRequestResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@limiter.limit("60/minute")
+async def create_library_visit_request(
+    request: Request,
+    payload: LibraryVisitRequestCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Teacher submits a request for a library visit at their school."""
+    await get_or_404(db, OutreachPartner, payload.school_id, "School not found")
+
+    row = LibraryVisitRequest(
+        school_id=payload.school_id,
+        teacher_user_id=current_user.id,
+        teacher_name=payload.teacher_name,
+        requested_date=payload.requested_date,
+        number_of_students=payload.number_of_students,
+        grade_level=payload.grade_level,
+        purpose=payload.purpose,
+        status="pending",
+    )
+    db.add(row)
+    await db.commit()
+
+    # Reload with school relationship eagerly populated so serialization doesn't
+    # trigger a lazy load on the async session (see feedback_l30_async_property_landmine).
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(LibraryVisitRequest.id == row.id)
+    )
+    row = result.scalar_one()
+    return _serialize_visit(row)
+
+
+@router.get("/library-visits/requests/{school_id}")
+@limiter.limit("120/minute")
+async def list_library_visit_requests(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List the current teacher's pending/rejected requests for a school.
+
+    Returns {"requests": [...]}. Scheduled visits are surfaced separately by
+    GET /library-visits/{school_id}.
+    """
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(
+            and_(
+                LibraryVisitRequest.school_id == school_id,
+                LibraryVisitRequest.teacher_user_id == current_user.id,
+                LibraryVisitRequest.status.in_(["pending", "rejected"]),
+            )
+        )
+        .order_by(LibraryVisitRequest.created_at.desc())
+    )
+    rows = result.scalars().all()
+    return {"requests": [_serialize_visit(r) for r in rows]}
+
+
+@router.delete("/library-visits/requests/{request_id}", status_code=status.HTTP_200_OK)
+@limiter.limit("60/minute")
+async def cancel_library_visit_request(
+    request: Request,
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Soft-cancel: teacher cancels their own pending request."""
+    row = await get_or_404(db, LibraryVisitRequest, request_id, "Visit request not found")
+
+    if row.teacher_user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only cancel your own visit requests",
+        )
+
+    row.status = "cancelled"
+    await db.commit()
+    return {"status": "cancelled", "id": request_id}
+
+
+@router.post(
+    "/library-visits/requests/{request_id}/approve",
+    response_model=LibraryVisitRequestResponse,
+)
+@limiter.limit("60/minute")
+async def approve_library_visit_request(
+    request: Request,
+    request_id: int,
+    payload: LibraryVisitApprove,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff approves a pending request, transitioning it to scheduled."""
+    check_staff_access(current_user)
+
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(LibraryVisitRequest.id == request_id)
+    )
+    row = result.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Visit request not found"
+        )
+
+    if row.status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Only pending requests can be approved (current status: {row.status})",
+        )
+
+    row.status = "scheduled"
+    row.scheduled_date = payload.scheduled_date
+    row.approved_by_user_id = current_user.id
+    row.approved_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(row)
+    return _serialize_visit(row)
+
+
+@router.post(
+    "/library-visits/requests/{request_id}/reject",
+    response_model=LibraryVisitRequestResponse,
+)
+@limiter.limit("60/minute")
+async def reject_library_visit_request(
+    request: Request,
+    request_id: int,
+    payload: LibraryVisitReject,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff rejects a pending request."""
+    check_staff_access(current_user)
+
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(LibraryVisitRequest.id == request_id)
+    )
+    row = result.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Visit request not found"
+        )
+
+    if row.status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Only pending requests can be rejected (current status: {row.status})",
+        )
+
+    row.status = "rejected"
+    row.rejection_reason = payload.reason
+    await db.commit()
+    await db.refresh(row)
+    return _serialize_visit(row)
+
+
+@router.get("/library-visits/{school_id}")
+@limiter.limit("120/minute")
+async def list_scheduled_library_visits(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all scheduled visits at the given school. No teacher filter -
+    everyone at the school sees the same scheduled-visits calendar.
+    """
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(
+            and_(
+                LibraryVisitRequest.school_id == school_id,
+                LibraryVisitRequest.status == "scheduled",
+            )
+        )
+        .order_by(LibraryVisitRequest.scheduled_date.asc())
+    )
+    rows = result.scalars().all()
+    return {"visits": [_serialize_visit(r) for r in rows]}
