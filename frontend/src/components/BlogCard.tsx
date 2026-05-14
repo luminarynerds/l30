@@ -37,7 +37,7 @@ export default function BlogCard({ post, variant = "default" }: BlogCardProps): 
             <h3 className="text-sm font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2">
               {post.title}
             </h3>
-            <div className="flex items-center gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/50">
+            <div className="flex items-center gap-2 text-xs text-lsc-dark/80 dark:text-lsc-cream/50">
               <span>{post.author_name}</span>
               <span className="text-earth-300 dark:text-earth-600">&middot;</span>
               <span>{post.read_time_minutes} min</span>
@@ -63,7 +63,7 @@ export default function BlogCard({ post, variant = "default" }: BlogCardProps): 
             <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100 dark:from-earth-700 dark:via-earth-700 dark:to-earth-800">
               <Newspaper className="w-10 h-10 text-lsc-rose/40 dark:text-lsc-rose/30" aria-hidden="true" />
               {post.tags?.[0] && (
-                <span className="text-xs font-medium text-lsc-dark/40 dark:text-lsc-cream/30 uppercase tracking-wider">
+                <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/30 uppercase tracking-wider">
                   {post.tags[0].name}
                 </span>
               )}
