@@ -63,7 +63,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           {t('home.hero.tagline')}
         </p>
 
-        <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
+        <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
           {displayTitle.split('<br/>').map((line, i) => (
             <React.Fragment key={i}>
               {line.split(/(<em>.*?<\/em>)/g).map((segment, j) => {
@@ -96,23 +96,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
 
-      {/* Quick actions */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 mb-12 motion-safe:animate-hero-fade-up-2">
-        {highlights.map((item) => (
-          <Link
-            key={item.label}
-            to={item.link}
-            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-lsc-white/80 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-rose/40 hover:bg-lsc-white dark:hover:bg-earth-800 motion-safe:transition-colors duration-300 no-underline"
-          >
-            <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-rose" aria-hidden="true" />
-            <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream">{item.label}</span>
-            <ArrowRight className="w-3 h-3 text-earth-600 dark:text-earth-600 group-hover:text-sage-600 dark:group-hover:text-lsc-rose motion-safe:group-hover:translate-x-0.5 motion-safe:transition-all duration-300" aria-hidden="true" />
-          </Link>
-        ))}
-      </div>
-
       {/* Search */}
-      <div className="max-w-2xl motion-safe:animate-hero-fade-up-3">
+      <div className="max-w-2xl mb-12 motion-safe:animate-hero-fade-up-3">
         <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
           {t('home.hero.searchLabel') || 'Explore our collection'}
         </h2>
@@ -136,7 +121,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               onClick={handleSearch}
               type="button"
-              className="absolute right-3 top-3 bottom-3 px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium motion-safe:transition-colors duration-300 motion-safe:active:scale-95"
+              className="absolute right-3 top-3 bottom-3 px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-safe:transition-colors duration-300 motion-safe:active:scale-95"
             >
               {t('home.hero.searchButton')}
             </button>
@@ -162,6 +147,22 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         )}
       </div>
 
+      {/* Quick actions (secondary) */}
+      <div className="flex flex-wrap gap-x-5 gap-y-2 mb-12 motion-safe:animate-hero-fade-up-2">
+        {highlights.map((item) => (
+          <Link
+            key={item.label}
+            to={item.link}
+            className="inline-flex items-center gap-2 text-sm text-earth-700 hover:text-sage-700 dark:text-earth-300 dark:hover:text-lsc-rose no-underline motion-safe:transition-colors duration-300"
+          >
+            <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-rose" aria-hidden="true" />
+            <span>{item.label}</span>
+            <ArrowRight className="w-3 h-3 motion-safe:transition-all duration-300" aria-hidden="true" />
+          </Link>
+        ))}
+      </div>
+
+      {/* TODO: gate seasonal callout on active program from branding/feature flag */}
       {/* Seasonal reading program callout */}
       <div className="mt-8 p-4 rounded-xl bg-sage-50/50 dark:bg-sage-900/20 border border-sage-200/50 dark:border-sage-800/30">
         <div className="flex items-center gap-3">
@@ -178,7 +179,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
           <Link
             to="/programs"
-            className="flex-shrink-0 text-xs font-medium px-3 py-2 rounded-lg bg-sage-600 dark:bg-sage-700 text-white hover:bg-sage-700 dark:hover:bg-sage-600 transition-colors"
+            className="flex-shrink-0 text-xs font-medium px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg bg-sage-600 dark:bg-sage-700 text-white hover:bg-sage-700 dark:hover:bg-sage-600 transition-colors"
           >
             {t('home.hero.readingProgram.cta') || 'Sign Up'}
           </Link>

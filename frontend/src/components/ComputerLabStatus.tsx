@@ -70,12 +70,12 @@ export default function ComputerLabStatus(): React.ReactElement | null {
       <div className="rounded-2xl border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-8 py-10 md:px-12 md:py-14 space-y-6">
         <h2
           id="computer-lab-status-heading"
-          className="font-mono text-xs uppercase tracking-[0.25em] text-earth-500 dark:text-earth-400"
+          className="font-mono text-xs uppercase tracking-[0.25em] text-earth-700 dark:text-earth-400"
         >
           {t('computerLab.title')}
         </h2>
         <div className="space-y-2">
-          <p className="font-serif text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+          <p className="font-serif text-2xl md:text-3xl font-semibold text-lsc-dark dark:text-lsc-cream leading-tight">
             {headline}
           </p>
           {subtitle && (
@@ -84,7 +84,7 @@ export default function ComputerLabStatus(): React.ReactElement | null {
             </p>
           )}
           {outOfService > 0 && (
-            <p className="text-sm text-earth-500 dark:text-earth-500">
+            <p className="text-sm text-earth-700 dark:text-earth-500">
               {t('computerLab.outOfService', { count: String(outOfService) })}
             </p>
           )}

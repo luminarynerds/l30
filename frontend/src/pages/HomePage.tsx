@@ -10,7 +10,8 @@ import { getBlogPosts } from '@/services/blog-api'
 import { getAnnouncements } from '@/api/announcements-api'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { listBranches } from '@/api/branch-api'
-import { Heart, ArrowRight } from 'lucide-react'
+import { getLibrarySchemaOrg } from '@/api/domains/catalog/linked-data-api'
+import { ArrowRight } from 'lucide-react'
 
 import HeroSection from '../components/HeroSection'
 import LibraryPulse from '@/components/LibraryPulse'
@@ -32,8 +33,6 @@ const BlogCard = lazy(() => import('@/components/BlogCard'))
 
 const LIBRARY_QUOTES = [
   { text: "Nah, who gave yall a whole building full of free books?\nThat is wild.", author: "Druski" },
-  { text: "The library is the worst group of people ever assembled in history. They're mean, conniving, rude, and extremely well-read, which makes them dangerous.", author: "Leslie Knope" },
-  { text: "I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.", author: "Andy Dwyer" },
   { text: "I am not a bookworm. I am a book dragon.", author: "Matilda Wormwood" },
   { text: "A room without books is like a body without a soul.", author: "The Doctor" },
   { text: "When you read a book as a child, it becomes a part of your identity in a way that no other reading in your whole life does.", author: "Meg Ryan, You've Got Mail" },
@@ -112,6 +111,19 @@ export default function HomePage(): React.ReactElement {
     enabled: !isEssentialsMode,
   })
 
+  const { data: libraryJsonLd } = useQuery({
+    queryKey: ['library-jsonld'],
+    queryFn: async () => {
+      try {
+        return await getLibrarySchemaOrg()
+      } catch {
+        return null
+      }
+    },
+    staleTime: 86_400_000,
+    enabled: !isEssentialsMode,
+  })
+
   // --- Derived State ---
 
   const todayHoursLabel = (() => {
@@ -132,29 +144,46 @@ export default function HomePage(): React.ReactElement {
 
   return (
     <div className="space-y-24 md:space-y-32">
+      {libraryJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(libraryJsonLd) }}
+        />
+      )}
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
 
-      <div className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
+      {LIBRARY_QUOTES[0] && (
+        <div className="max-w-3xl mx-auto px-6 -mt-12 text-center">
+          <p className="text-base italic text-earth-700 dark:text-earth-300">
+            "{LIBRARY_QUOTES[0].text}"
+          </p>
+          <p className="mt-1 text-sm text-earth-600 dark:text-earth-400">
+            - {LIBRARY_QUOTES[0].author}
+          </p>
+        </div>
+      )}
+
+      <section aria-label="Library status and announcements" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
         <LibraryPulse 
           openStatus={openStatus ?? null}
-          mainBranch={mainBranch}
+          mainBranch={mainBranch ?? null}
           todayHoursLabel={todayHoursLabel}
           announcements={announcementsData?.items ?? null}
-          upcomingEvent={eventsData?.data?.[0]}
+          upcomingEvent={eventsData?.data?.[0] ?? null}
         />
-      </div>
+      </section>
 
-      <div className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
+      <section aria-label="Computer lab availability" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={null}>
           <ComputerLabStatus />
         </Suspense>
-      </div>
+      </section>
 
-      <div className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
+      <section aria-label="Library services" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
           <ActionGrid />
         </Suspense>
-      </div>
+      </section>
 
       {isFeatureEnabled('community_features_enabled') && (
         <section className="max-w-6xl mx-auto px-6 space-y-12 motion-safe:animate-hero-fade-up-3">
@@ -164,7 +193,7 @@ export default function HomePage(): React.ReactElement {
                 {t('home.blog.title')}
               </h2>
               <p className="text-lg text-earth-600 dark:text-earth-400">
-                Voices from the stacks—stories, updates, and community highlights.
+                Voices from the stacks-stories, updates, and community highlights.
               </p>
             </div>
             <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors">
@@ -177,7 +206,7 @@ export default function HomePage(): React.ReactElement {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
               {/* Featured Post - Large */}
               {blogPostsData?.items?.[0] && (
-                <div className="md:col-span-8 hover:scale-[1.01] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+                <div className="md:col-span-8 motion-safe:hover:scale-[1.01] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
                   <BlogCard post={blogPostsData.items[0]} />
                 </div>
               )}
@@ -202,13 +231,13 @@ export default function HomePage(): React.ReactElement {
             "{LIBRARY_QUOTES[quoteIndex]?.text}"
           </p>
           <cite className="block text-sm text-earth-500 font-mono uppercase tracking-[0.2em] not-italic">
-            — {LIBRARY_QUOTES[quoteIndex]?.author}
+            - {LIBRARY_QUOTES[quoteIndex]?.author}
           </cite>
         </blockquote>
         
         <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
-          <Link to="/donate" className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-4 rounded-full bg-lsc-rose text-white font-bold hover:scale-105 transition-transform shadow-lg shadow-lsc-rose/20">
-            <Heart className="w-5 h-5" /> {t('home.support.donateButton')}
+          <Link to="/donate" className="text-sage-700 dark:text-sage-400 hover:text-sage-800 underline underline-offset-4 font-medium text-sm">
+            {t('home.support.donateButton')}
           </Link>
           <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-rose transition-colors">
             {t('home.about.learnMore')} 
