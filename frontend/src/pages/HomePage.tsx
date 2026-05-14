@@ -164,6 +164,10 @@ export default function HomePage(): React.ReactElement {
         />
       </section>
 
+      <Suspense fallback={null}>
+        <HomeBookShelves />
+      </Suspense>
+
       <section aria-label="Computer lab availability" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={null}>
           <ComputerLabStatus />
