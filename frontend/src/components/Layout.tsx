@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -93,7 +93,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const branding = useBranding()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const { isSticky, isVisible } = useStickyHeader(80)
-  const { isEssentialsMode } = useEssentialsMode()
+  const { isEssentialsMode, toggleMode: toggleEssentialsMode, isLoading: isEssentialsLoading } = useEssentialsMode()
   const { settings: accessibilitySettings, updateSetting: updateAccessibilitySetting } = useAccessibility()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
@@ -350,6 +350,16 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                       {t('navigation.getHelp')}
                     </NavLink>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => toggleEssentialsMode()}
+                      disabled={isEssentialsLoading}
+                      className="ml-auto inline-flex items-center gap-1.5 shrink-0 px-2.5 py-2 rounded-xl text-sm font-medium text-lsc-rose dark:text-lsc-rose-light border border-lsc-rose/40 dark:border-lsc-rose-light/40 hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose motion-safe:transition-colors disabled:opacity-50"
+                      aria-label={t('header.switchToFullMode') || 'Switch to full view'}
+                    >
+                      <Sparkles aria-hidden="true" className="w-4 h-4" />
+                      <span>{t('header.switchToFullMode') || 'Full view'}</span>
+                    </button>
                   </>
                 ) : (
                   <>
@@ -445,15 +455,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
 
                 {/* Notifications (authenticated only) */}
                 {isAuthenticated && <NotificationsDropdown variant="desktop" />}
-
-                {/* Donate CTA */}
-                <Link
-                  to="/donate"
-                  className="hidden lg:flex items-center gap-1.5 px-3 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose/10 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
-                >
-                  <Heart aria-hidden="true" className="w-4 h-4" />
-                  {t('footer.donate')}
-                </Link>
 
                 {/* Get a Library Card CTA (non-authenticated) */}
                 {!isAuthenticated && (
