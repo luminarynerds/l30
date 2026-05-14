@@ -531,6 +531,33 @@ class ParentHomeVisitListResponse(BaseModel):
 # Dashboard
 # ============================================================================
 
+class ParentOnboardingSessionSummary(BaseModel):
+    id: int
+    patron_id: int
+    patron_name: Optional[str] = None
+    scheduled_date: datetime
+    status: ParentOnboardingStatus
+
+
+class CareAssignmentSummary(BaseModel):
+    id: int
+    patron_id: int
+    patron_name: Optional[str] = None
+    next_check_in_due: Optional[date] = None
+    risk_level: RiskLevel
+
+
+class ParentHomeVisitSummary(BaseModel):
+    id: int
+    patron_id: int
+    patron_name: Optional[str] = None
+    visitor_name: Optional[str] = None
+    scheduled_date: date
+    scheduled_time: Optional[str] = None
+    purpose: HomeVisitPurpose
+    status: HomeVisitStatus
+
+
 class ParentOnboardingDashboard(BaseModel):
     """Staff dashboard summary."""
     active_families: int
@@ -540,3 +567,6 @@ class ParentOnboardingDashboard(BaseModel):
     active_connection_groups: int
     pending_enrollments: int
     upcoming_home_visits: int
+    recent_sessions: list[ParentOnboardingSessionSummary] = []
+    overdue_assignments: list[CareAssignmentSummary] = []
+    upcoming_visits: list[ParentHomeVisitSummary] = []
