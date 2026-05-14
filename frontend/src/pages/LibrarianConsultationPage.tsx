@@ -519,9 +519,10 @@ export default function LibrarianConsultationPage() {
       const response = await fetch('/api/v1/school-partnerships/schools')
       if (response.ok) {
         const data = await response.json()
-        setSchools(data)
-        if (data.length > 0) {
-          setSelectedSchool(data[0])
+        const list = Array.isArray(data) ? data : (data?.schools ?? [])
+        setSchools(list)
+        if (list.length > 0) {
+          setSelectedSchool(list[0])
         }
       }
     } catch (error) {
