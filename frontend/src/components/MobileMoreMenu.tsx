@@ -447,7 +447,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 )}
 
                 {/* For Teachers — patron-side teacher portal, auth + feature gated */}
-                {isAuthenticated && isFeatureEnabled('learning_platform_enabled') && (
+                {isAuthenticated && isFeatureEnabled('for_teachers_enabled') && (
                   <section aria-labelledby="mobile-nav-area-for-teachers" className="space-y-1">
                     <h3
                       id="mobile-nav-area-for-teachers"

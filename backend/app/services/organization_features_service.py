@@ -108,6 +108,7 @@ class OrganizationFeaturesService:
             acquisition_enabled=True,
             indie_platform_enabled=True,
             learning_platform_enabled=True,
+            for_teachers_enabled=True,
             home_delivery_enabled=True,
             ai_tools_enabled=True,
             makerspace_enabled=True,

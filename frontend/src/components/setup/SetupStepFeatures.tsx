@@ -58,6 +58,7 @@ const FEATURE_GROUPS: FeatureGroup[] = [
       { key: 'book_clubs_enabled', label: 'Book Clubs' },
       { key: 'storytime_enabled', label: 'Storytime' },
       { key: 'learning_platform_enabled', label: 'Learning Platform' },
+      { key: 'for_teachers_enabled', label: 'For Teachers Portal' },
     ],
   },
   {
@@ -114,6 +115,7 @@ const PRESETS: Record<string, string[]> = {
     'legal_services_enabled',
     'volunteers_enabled',
     'learning_platform_enabled',
+    'for_teachers_enabled',
     'storytime_enabled',
     'collection_management_enabled',
     'home_delivery_enabled',

@@ -42,6 +42,9 @@ require_indie_platform_enabled = _make_feature_guard(
 require_learning_platform_enabled = _make_feature_guard(
     "learning_platform_enabled", "Learning platform"
 )
+require_for_teachers_enabled = _make_feature_guard(
+    "for_teachers_enabled", "For Teachers portal"
+)
 require_home_delivery_enabled = _make_feature_guard(
     "home_delivery_enabled", "Home delivery"
 )
