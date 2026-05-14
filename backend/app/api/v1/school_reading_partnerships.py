@@ -1146,20 +1146,68 @@ async def register_family_in_challenge(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Register a family (parent + child) in a reading challenge."""
-    # Verify challenge exists
-    challenge_result = await db.execute(select(FamilyReadingChallenge).where(FamilyReadingChallenge.id == challenge_id))
-    if not challenge_result.scalar_one_or_none():
+    """Register a family in a reading challenge.
+
+    Accepts two shapes (see FamilyChallengeRegistrationCreate):
+
+    - Page shape: ``{schoolId, familyName, studentAge}`` -- the registering
+      user (teacher/staff) is recorded as ``parent_user_id``.  ``schoolId``
+      must match the challenge's program partner_id so a teacher cannot
+      register a family against another school's challenge.
+    - Linked-account shape: ``{parent_user_id, child_user_id, parent_goal?,
+      child_goal?}`` -- used when both parent and child have user accounts.
+    """
+    # Fetch challenge with its program so we can scope-check schoolId.
+    challenge_result = await db.execute(
+        select(FamilyReadingChallenge)
+        .options(selectinload(FamilyReadingChallenge.program))
+        .where(FamilyReadingChallenge.id == challenge_id)
+    )
+    challenge = challenge_result.scalar_one_or_none()
+    if not challenge:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found")
 
-    # Create registration
-    registration = FamilyChallengeRegistration(
-        challenge_id=challenge_id,
-        parent_user_id=registration_data.parent_user_id,
-        child_user_id=registration_data.child_user_id,
-        parent_goal=registration_data.parent_goal,
-        child_goal=registration_data.child_goal,
+    page_shape = (
+        registration_data.schoolId is not None
+        or registration_data.familyName is not None
+        or registration_data.studentAge is not None
     )
+
+    if page_shape:
+        # Page-shape registration.  schoolId must match the challenge's
+        # program partner_id; otherwise teachers could register families
+        # against challenges that don't belong to their school.
+        program_partner_id = getattr(challenge.program, "partner_id", None) if challenge.program else None
+        if registration_data.schoolId is not None and program_partner_id is not None:
+            if registration_data.schoolId != program_partner_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Challenge does not belong to the specified school",
+                )
+
+        registration = FamilyChallengeRegistration(
+            challenge_id=challenge_id,
+            parent_user_id=current_user.id,
+            child_user_id=None,
+            family_name=registration_data.familyName,
+            student_age=registration_data.studentAge,
+            parent_goal=registration_data.parent_goal,
+            child_goal=registration_data.child_goal,
+        )
+    else:
+        # Linked-account shape (legacy).
+        if registration_data.parent_user_id is None or registration_data.child_user_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Either page shape (schoolId/familyName/studentAge) or linked-account shape (parent_user_id/child_user_id) is required",
+            )
+        registration = FamilyChallengeRegistration(
+            challenge_id=challenge_id,
+            parent_user_id=registration_data.parent_user_id,
+            child_user_id=registration_data.child_user_id,
+            parent_goal=registration_data.parent_goal,
+            child_goal=registration_data.child_goal,
+        )
 
     db.add(registration)
     await db.commit()
