@@ -115,6 +115,7 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     icon: Cpu,
     items: [
       { label: "System Dashboard", path: "/staff/admin/system", description: "Server health, cache, storage, and background jobs in one place" },
+      { label: "System Integrations", path: "/staff/admin/integrations", description: "Status and test buttons for external services (email, SMS, payments, backups, etc.)" },
     ],
   },
   {
