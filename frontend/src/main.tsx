@@ -7,6 +7,7 @@ import ReactDOM from 'react-dom/client'
 import * as Sentry from '@sentry/browser'
 import App from './App'
 import './index.css'
+import { getInitialLanguage, loadLanguage } from './i18n/translations'
 
 if (import.meta.env.VITE_SENTRY_DSN) {
   Sentry.init({
@@ -22,8 +23,18 @@ if (!root) {
   throw new Error('Root element not found')
 }
 
-ReactDOM.createRoot(root).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+// Await the initial locale before mounting so the index.html skeleton
+// stays visible during the brief fetch instead of a blank flicker.
+// English is always loaded (used as fallback for missing keys in other locales).
+const initialLang = getInitialLanguage()
+const loaders = initialLang === 'en'
+  ? [loadLanguage('en')]
+  : [loadLanguage('en'), loadLanguage(initialLang)]
+
+void Promise.all(loaders).finally(() => {
+  ReactDOM.createRoot(root).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  )
+})
