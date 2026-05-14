@@ -538,6 +538,7 @@ async def get_publisher_new_releases(
     # Get tracked books for this publisher
     result = await db.execute(
         select(TrackerBook)
+        .options(selectinload(TrackerBook.author))
         .where(TrackerBook.publisher == publisher.name)
         .order_by(TrackerBook.release_date.desc())
         .limit(50)

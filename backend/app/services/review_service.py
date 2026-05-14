@@ -83,7 +83,9 @@ class ReviewService:
     @staticmethod
     async def publish_review(db: AsyncSession, review_id: int, user_id: int) -> Review:
         result = await db.execute(
-            select(Review).where(
+            select(Review)
+            .options(selectinload(Review.catalog_item))
+            .where(
                 Review.id == review_id,
                 Review.user_id == user_id,
                 Review.is_staff_review == True,
@@ -100,7 +102,9 @@ class ReviewService:
     @staticmethod
     async def unpublish_review(db: AsyncSession, review_id: int, user_id: int) -> Review:
         result = await db.execute(
-            select(Review).where(
+            select(Review)
+            .options(selectinload(Review.catalog_item))
+            .where(
                 Review.id == review_id,
                 Review.user_id == user_id,
                 Review.is_staff_review == True,
