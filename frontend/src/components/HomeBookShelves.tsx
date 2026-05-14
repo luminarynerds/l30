@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen } from 'lucide-react'
@@ -103,6 +103,17 @@ const FAN_TINTS = [
 
 function FanShelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.ReactElement {
   const [hovered, setHovered] = useState<number | null>(null)
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  )
+
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+
   const shown = items.slice(0, 6)
   const count = shown.length
   const center = (count - 1) / 2
@@ -129,22 +140,26 @@ function FanShelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.Reac
           const anyHovered = hovered !== null
 
           let neighborShift = 0
-          if (anyHovered && !isHovered) {
+          if (isDesktop && anyHovered && !isHovered) {
             neighborShift = idx < (hovered as number) ? -60 : 60
           }
 
-          const rotation = isHovered ? 0 : baseRotation
-          const yLift = isHovered ? -36 : 0
-          const scale = isHovered ? 1.08 : 1
+          const rotation = isDesktop ? (isHovered ? 0 : baseRotation) : 0
+          const yLift = isDesktop && isHovered ? -36 : 0
+          const scale = isDesktop && isHovered ? 1.08 : 1
 
           return (
             <li
               key={item.id}
               className="lg:-ml-14 lg:first:ml-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
-              style={{
-                transform: `translate(${neighborShift}px, ${yLift}px) rotate(${rotation}deg) scale(${scale})`,
-                zIndex: isHovered ? 20 : 10 - Math.abs(offset),
-              }}
+              style={
+                isDesktop
+                  ? {
+                      transform: `translate(${neighborShift}px, ${yLift}px) rotate(${rotation}deg) scale(${scale})`,
+                      zIndex: isHovered ? 20 : 10 - Math.abs(offset),
+                    }
+                  : undefined
+              }
               onMouseEnter={() => setHovered(idx)}
               onFocus={() => setHovered(idx)}
               onBlur={() => setHovered(null)}
