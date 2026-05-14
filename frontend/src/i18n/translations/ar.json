@@ -11138,5 +11138,13 @@
     "cta": "احجز حاسوبًا",
     "outOfService": "{{count}} خارج الخدمة",
     "allOutOfService": "لا يوجد حاسوب متاح حاليًا"
+  },
+  "staff": {
+    "onboarding": {
+      "title": "Staff Onboarding",
+      "overview": "Overview",
+      "new": "New Onboarding",
+      "noRecords": "No onboarding records found."
+    }
   }
 }

@@ -11138,5 +11138,13 @@
     "cta": "Computer reservieren",
     "outOfService": "{{count}} außer Betrieb",
     "allOutOfService": "Zurzeit kein Computer verfügbar"
+  },
+  "staff": {
+    "onboarding": {
+      "title": "Staff Onboarding",
+      "overview": "Overview",
+      "new": "New Onboarding",
+      "noRecords": "No onboarding records found."
+    }
   }
 }

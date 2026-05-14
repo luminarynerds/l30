@@ -12015,5 +12015,13 @@
     "cta": "Reserve a computer",
     "outOfService": "{{count}} out for repairs",
     "allOutOfService": "No computers are available right now"
+  },
+  "staff": {
+    "onboarding": {
+      "title": "Staff Onboarding",
+      "overview": "Overview",
+      "new": "New Onboarding",
+      "noRecords": "No onboarding records found."
+    }
   }
 }

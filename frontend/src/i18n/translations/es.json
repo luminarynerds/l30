@@ -11873,5 +11873,13 @@
     "cta": "Reservar un ordenador",
     "outOfService": "{{count}} fuera de servicio",
     "allOutOfService": "Ningún ordenador disponible ahora"
+  },
+  "staff": {
+    "onboarding": {
+      "title": "Incorporación de personal",
+      "overview": "Resumen",
+      "new": "Nueva incorporación",
+      "noRecords": "No se encontraron registros de incorporación."
+    }
   }
 }
