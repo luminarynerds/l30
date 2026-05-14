@@ -218,8 +218,12 @@ class CatalogBibframeSync:
                     instance_type=instance_type,
                     carrier_type=carrier_type,
                     media_type=media_type,
+                    catalog_item_id=catalog_item.id,
                 )
                 db.add(instance)
+                await db.flush()
+            elif instance.catalog_item_id is None:
+                instance.catalog_item_id = catalog_item.id
                 await db.flush()
 
             # Step 3: Create Item
@@ -365,7 +369,7 @@ class CatalogBibframeSync:
             contrib = contrib_result.scalar_one_or_none()
 
             if not contrib:
-                contrib = BibframeContributor(name=name)
+                contrib = BibframeContributor(name=name, role=role)
                 db.add(contrib)
                 await db.flush()
 
@@ -381,7 +385,6 @@ class CatalogBibframeSync:
                     work_contributors.insert().values(
                         work_id=work.id,
                         contributor_id=contrib.id,
-                        role=role,
                     )
                 )
 
