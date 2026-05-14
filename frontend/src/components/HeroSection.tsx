@@ -55,7 +55,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   ]
 
   return (
-    <section className="relative max-w-5xl mx-auto pt-8 pb-4 px-6 rounded-2xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60">
+    <section className="relative max-w-5xl mx-auto pt-2 pb-4 px-6 rounded-2xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60">
 
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
