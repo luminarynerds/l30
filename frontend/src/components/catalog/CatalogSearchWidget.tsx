@@ -8,6 +8,7 @@ import { fetchApi } from '@/lib/api-client'
 import { pgSearch, type PgSearchResponse } from '@/api/domains/catalog/pg-search-api'
 import { getRandomLoadingMessageKey } from '@/constants/brandMessages'
 import { Button } from '@/components/ui/Button'
+import { CatalogCover } from '@/pages/catalog/components/CatalogItemThumbnail'
 import { t } from '@/i18n'
 import DOMPurify from 'dompurify'
 
@@ -590,11 +591,12 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     {/* Book Cover */}
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-lsc-cream dark:bg-earth-800">
                       {hasCover ? (
-                        <img
-                          src={item.cover_url ?? undefined}
+                        <CatalogCover
+                          coverUrl={item.cover_url ?? null}
                           alt={`Cover of ${item.title}`}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
+                          title={item.title}
+                          size="md"
+                          imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
                         <div

@@ -4,7 +4,7 @@
  */
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import * as Sentry from '@sentry/browser'
+import * as Sentry from "@/lib/sentry-lazy"
 import App from './App'
 import './index.css'
 

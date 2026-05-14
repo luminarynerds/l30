@@ -12,6 +12,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import ProgressBar from './ProgressBar'
 import TagInput from './TagInput'
 import type { ReadingStatusRecord } from '@/api/domains/content/reading-status-api'
+import { CatalogCover } from '@/pages/catalog/components/CatalogItemThumbnail'
 import { t } from '@/i18n'
 
 interface CurrentlyReadingHeroProps {
@@ -95,12 +96,15 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
               {/* Cover */}
               <Link to={`/catalog/${item.id}`} className="shrink-0">
                 {item.cover_url ? (
-                  <img
-                    src={item.cover_url}
-                    alt={`Cover of ${item.title}`}
-                    className="w-14 h-20 object-cover rounded-lg"
-                    loading="lazy"
-                  />
+                  <div className="w-14 h-20 rounded-lg overflow-hidden">
+                    <CatalogCover
+                      coverUrl={item.cover_url}
+                      alt={`Cover of ${item.title}`}
+                      title={item.title}
+                      itemType={item.item_type}
+                      size="sm"
+                    />
+                  </div>
                 ) : (
                   <div className="w-14 h-20 bg-earth-100 dark:bg-earth-700 rounded-lg flex items-center justify-center">
                     <BookOpen className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />

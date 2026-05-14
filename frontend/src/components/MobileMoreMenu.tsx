@@ -47,6 +47,7 @@ import {
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
 import { useTranslation } from '../i18n/I18nContext'
 import { useHapticFeedback } from '../hooks/useHapticFeedback'
@@ -65,6 +66,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const location = useLocation()
   const { isAuthenticated, logout, user } = useAuth()
   const { isDark, toggleTheme } = useThemeToggle()
+  const { isEssentialsMode, toggleMode: toggleEssentialsMode, isLoading: isEssentialsLoading } = useEssentialsMode()
   const { t } = useTranslation()
   const haptic = useHapticFeedback()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -553,6 +555,23 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     )}
                     <span className="text-base">
                       {t('header.darkMode')}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      haptic.medium()
+                      toggleEssentialsMode()
+                    }}
+                    disabled={isEssentialsLoading}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors touch-manipulation disabled:opacity-50"
+                    aria-pressed={isEssentialsMode}
+                  >
+                    <Sparkles aria-hidden="true" className="w-5 h-5" />
+                    <span className="text-base">
+                      {isEssentialsMode
+                        ? (t('header.switchToFullMode') || 'Full view')
+                        : (t('header.switchToEssentialsMode') || 'Calm mode')}
                     </span>
                   </button>
 

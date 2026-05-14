@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n/I18nContext'
 import { fetchApi } from '@/lib/api-client'
-import CatalogItemThumbnail from './CatalogItemThumbnail'
+import CatalogItemThumbnail, { CatalogCover } from './CatalogItemThumbnail'
 import { catalogItemLink } from '../utils/catalogHelpers'
 
 interface StaffPickItem {
@@ -80,11 +80,12 @@ export default function StaffPicksSection({ showImages }: StaffPicksSectionProps
             {showImages && (
               <div className="w-[60px] h-[85px] rounded-lg overflow-hidden bg-lsc-border dark:bg-earth-700 flex-shrink-0">
                 {pick.catalog_item.cover_url ? (
-                  <img
-                    src={pick.catalog_item.cover_url}
+                  <CatalogCover
+                    coverUrl={pick.catalog_item.cover_url}
                     alt=""
-                    className="w-full h-full object-cover"
-                    loading="lazy"
+                    title={pick.catalog_item.title}
+                    itemType={pick.catalog_item.item_type}
+                    size="sm"
                   />
                 ) : (
                   <CatalogItemThumbnail title={pick.catalog_item.title} itemType={pick.catalog_item.item_type} />

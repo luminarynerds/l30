@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useState } from 'react'
 import {
   BookOpen,
   Headphones,
@@ -128,5 +129,54 @@ export default function CatalogItemThumbnail({
       </span>
       <Icon aria-hidden="true" className={`${s.icon} text-white relative z-10 drop-shadow-md`} />
     </div>
+  )
+}
+
+interface CatalogCoverProps extends CatalogItemThumbnailProps {
+  coverUrl: string | null | undefined
+  alt: string
+  imgClassName?: string
+  loading?: 'lazy' | 'eager'
+}
+
+/**
+ * Renders the cover image when present, falling back to the generative
+ * `CatalogItemThumbnail` if `coverUrl` is missing OR if the image errors
+ * (404, network failure, hotlink block, etc.).
+ */
+export function CatalogCover({
+  coverUrl,
+  alt,
+  title,
+  itemType,
+  subjects,
+  size = 'md',
+  className = '',
+  imgClassName = 'w-full h-full object-cover',
+  loading = 'lazy',
+}: CatalogCoverProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const failed = failedUrl !== null && failedUrl === coverUrl
+
+  if (!coverUrl || failed) {
+    return (
+      <CatalogItemThumbnail
+        title={title}
+        {...(itemType !== undefined && { itemType })}
+        {...(subjects !== undefined && { subjects })}
+        size={size}
+        className={className}
+      />
+    )
+  }
+
+  return (
+    <img
+      src={coverUrl}
+      alt={alt}
+      loading={loading}
+      onError={() => setFailedUrl(coverUrl)}
+      className={`${imgClassName} ${className}`.trim()}
+    />
   )
 }

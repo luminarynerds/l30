@@ -6,7 +6,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, CircleCheck, Clock } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
-import CatalogItemThumbnail from './CatalogItemThumbnail'
+import CatalogItemThumbnail, { CatalogCover } from './CatalogItemThumbnail'
 import { catalogItemLink } from '../utils/catalogHelpers'
 
 interface ShelfItem {
@@ -41,7 +41,7 @@ function ShelfCard({ item }: { item: ShelfItem }) {
     >
       <div className="w-full h-[220px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2 relative">
         {coverSrc ? (
-          <img src={coverSrc} alt="" className="w-full h-full object-cover" loading="lazy" />
+          <CatalogCover coverUrl={coverSrc} alt="" title={item.title} itemType={item.item_type} />
         ) : (
           <CatalogItemThumbnail title={item.title} itemType={item.item_type} />
         )}

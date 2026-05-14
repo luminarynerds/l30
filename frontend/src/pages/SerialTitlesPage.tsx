@@ -4,7 +4,7 @@
  */
 import { useEffect, useState, useCallback } from 'react'
 import { BookOpen, Plus, Search, Edit3, X } from 'lucide-react'
-import * as Sentry from '@sentry/browser'
+import * as Sentry from "@/lib/sentry-lazy"
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells'
 import {

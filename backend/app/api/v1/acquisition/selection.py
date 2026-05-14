@@ -115,7 +115,9 @@ async def collection_intelligence_report(
     follower_map = {row[0]: int(row[1]) for row in follows_count.all()}
 
     release_rows = await db.execute(
-        select(TrackerBook).order_by(TrackerBook.release_date.desc().nullslast()).limit(150)
+        select(TrackerBook)
+        .options(selectinload(TrackerBook.author))
+        .order_by(TrackerBook.release_date.desc().nullslast()).limit(150)
     )
     popular_titles_not_owned: list[CollectionInsightItem] = []
     missing_award_winners: list[CollectionInsightItem] = []

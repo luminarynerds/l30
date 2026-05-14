@@ -171,9 +171,16 @@ async def follow_author(
     follow = UserFollow(user_id=current_user.id, **follow_data)
     db.add(follow)
     await db.commit()
-    await db.refresh(follow)
 
-    return follow
+    # Re-fetch with author + author.followers eager-loaded so the response
+    # model can serialize FollowResponse.author -> AuthorResponse.follower_count
+    # without hitting MissingGreenlet at Pydantic validation.
+    result = await db.execute(
+        select(UserFollow)
+        .options(selectinload(UserFollow.author).selectinload(TrackerAuthor.followers))
+        .where(UserFollow.id == follow.id)
+    )
+    return result.scalar_one()
 
 
 @router.delete("/authors/{author_id}/follow", status_code=status.HTTP_204_NO_CONTENT)
@@ -223,9 +230,13 @@ async def create_and_follow_author(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new author from external source and follow them"""
-    # Check if author already exists
+    # Check if author already exists. selectinload followers so the
+    # AuthorResponse.follower_count @property doesn't lazy-touch a
+    # relationship outside the greenlet context at serialization.
     existing = await db.execute(
-        select(TrackerAuthor).where(
+        select(TrackerAuthor)
+        .options(selectinload(TrackerAuthor.followers))
+        .where(
             or_(
                 TrackerAuthor.name.ilike(name),
                 TrackerAuthor.google_id == google_id if google_id else False,
@@ -242,7 +253,13 @@ async def create_and_follow_author(
         )
         db.add(author)
         await db.commit()
-        await db.refresh(author)
+        # Re-fetch with followers eager-loaded.
+        refetch = await db.execute(
+            select(TrackerAuthor)
+            .options(selectinload(TrackerAuthor.followers))
+            .where(TrackerAuthor.id == author.id)
+        )
+        author = refetch.scalar_one()
 
     # Follow the author
     check_follow = await db.execute(

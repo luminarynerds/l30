@@ -10,7 +10,7 @@ import type { CatalogItem } from "@/api/api"
 import { buildCoverAlt } from "@/pages/catalog/utils/catalogHelpers"
 import { useTranslation } from "@/i18n/I18nContext"
 import { formatItemType } from "./ItemOverview"
-import CatalogItemThumbnail from "./CatalogItemThumbnail"
+import CatalogItemThumbnail, { CatalogCover } from "./CatalogItemThumbnail"
 
 interface RelatedItemsProps {
   items: CatalogItem[]
@@ -82,10 +82,12 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
                 const pi = candidate.images?.find((img) => img.is_primary) ?? candidate.images?.[0]
                 const src = pi?.image_url || candidate.cover_url
                 return src ? (
-                  <img
-                    src={src}
+                  <CatalogCover
+                    coverUrl={src}
                     alt={buildCoverAlt(candidate.title, candidate.author, candidate.item_type)}
-                    className="w-full h-full object-cover"
+                    title={candidate.title}
+                    itemType={candidate.item_type}
+                    size="sm"
                   />
                 ) : (
                   <CatalogItemThumbnail title={candidate.title} itemType={candidate.item_type} size="sm" />
