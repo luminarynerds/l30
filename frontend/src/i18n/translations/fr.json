@@ -11822,5 +11822,13 @@
     "cta": "Réserver un ordinateur",
     "outOfService": "{{count}} hors service",
     "allOutOfService": "Aucun ordinateur disponible actuellement"
+  },
+  "staff": {
+    "onboarding": {
+      "title": "Intégration du personnel",
+      "overview": "Aperçu",
+      "new": "Nouvelle intégration",
+      "noRecords": "Aucun dossier d'intégration trouvé."
+    }
   }
 }
