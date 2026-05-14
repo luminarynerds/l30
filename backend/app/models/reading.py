@@ -559,12 +559,19 @@ class FamilyChallengeRegistration(Base):
     challenge_id = Column(
         Integer, ForeignKey("family_reading_challenges.id", ondelete="CASCADE"), nullable=False, index=True
     )
+    # Optional user FKs.  Pilot teachers register families by free-text name +
+    # student age rather than picking from user accounts, so these are nullable.
     parent_user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
     )
     child_user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
     )
+
+    # Informal identifiers used by FamilyReadingChallengesPage.  No FK -- just
+    # the teacher-entered family name and student age at registration time.
+    family_name = Column(String(200), nullable=True)
+    student_age = Column(Integer, nullable=True)
 
     # Goals
     parent_goal = Column(Integer, nullable=True)  # Personal goal for parent

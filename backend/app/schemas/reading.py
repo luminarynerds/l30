@@ -432,11 +432,27 @@ class SchoolBadgeEarnedResponse(BaseModel):
 
 
 class FamilyChallengeRegistrationCreate(BaseModel):
-    """Schema for registering family in reading challenge."""
+    """Schema for registering a family in a reading challenge.
 
-    challenge_id: int
-    parent_user_id: int
-    child_user_id: int
+    Two shapes are accepted for back-compat:
+
+    1. Page shape (used by FamilyReadingChallengesPage):
+         { schoolId, familyName, studentAge }
+       parent_user_id is taken from the authenticated user (the teacher
+       registering on the family's behalf).
+
+    2. Linked-account shape (legacy / future):
+         { parent_user_id, child_user_id, parent_goal?, child_goal? }
+    """
+
+    # Page shape (camelCase to match the existing fetch body).
+    schoolId: Optional[int] = None
+    familyName: Optional[str] = Field(default=None, max_length=200)
+    studentAge: Optional[int] = Field(default=None, ge=0, le=120)
+
+    # Linked-account shape.
+    parent_user_id: Optional[int] = None
+    child_user_id: Optional[int] = None
     parent_goal: Optional[int] = None
     child_goal: Optional[int] = None
 
@@ -446,8 +462,10 @@ class FamilyChallengeRegistrationResponse(BaseModel):
 
     id: int
     challenge_id: int
-    parent_user_id: int
-    child_user_id: int
+    parent_user_id: Optional[int] = None
+    child_user_id: Optional[int] = None
+    family_name: Optional[str] = None
+    student_age: Optional[int] = None
     parent_progress: int
     child_progress: int
     combined_progress: int
