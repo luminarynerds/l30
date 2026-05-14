@@ -5,7 +5,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CalendarClock, CheckCircle2, Inbox, AlertCircle, Search } from 'lucide-react'
-import * as Sentry from '@sentry/browser'
+import * as Sentry from "@/lib/sentry-lazy"
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells'
 import {

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
-import * as Sentry from "@sentry/browser"
+import * as Sentry from "@/lib/sentry-lazy"
 import React, { useState, useEffect, useCallback } from 'react'
 import { API_BASE } from '@/api/types';
 import {

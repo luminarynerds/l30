@@ -4,7 +4,7 @@
  */
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-refresh/only-export-components */
-import * as Sentry from "@sentry/browser"
+import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useMemo } from 'react';
 import { Coffee, Lightbulb, RefreshCw, Clock, Star, Shuffle, Target, Zap, TrendingUp } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';

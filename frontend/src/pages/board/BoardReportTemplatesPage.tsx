@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Modal } from "@/components/ui/Modal"
-import * as Sentry from "@sentry/browser"
+import * as Sentry from "@/lib/sentry-lazy"
 import { useEffect, useState } from "react";
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog";
 import { Plus, Edit2, Trash2, Star, Loader2 } from "lucide-react";

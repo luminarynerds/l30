@@ -4,7 +4,7 @@
  */
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-refresh/only-export-components */
-import * as Sentry from "@sentry/browser"
+import * as Sentry from "@/lib/sentry-lazy"
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import {
   triggerPanicAlert,
