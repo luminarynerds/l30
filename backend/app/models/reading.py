@@ -714,6 +714,45 @@ class TrainingCompletion(Base):
     user = relationship("User", backref="training_completions")
 
 
+class LibraryVisitRequest(Base):
+    """A teacher-initiated request for a library visit, plus the scheduled visit once approved.
+
+    Single table - status discriminates pending/scheduled/rejected/cancelled.
+    """
+
+    __tablename__ = "library_visit_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    school_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    teacher_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    teacher_name = Column(String(200), nullable=False)
+    requested_date = Column(DateTime(timezone=True), nullable=False)
+    scheduled_date = Column(DateTime(timezone=True), nullable=True)
+    number_of_students = Column(Integer, nullable=False)
+    grade_level = Column(String(100), nullable=False)
+    purpose = Column(Text, nullable=False)
+    # pending | scheduled | rejected | cancelled
+    status = Column(String(20), nullable=False, default="pending", index=True)
+    approved_by_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+    rejection_reason = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    school = relationship("OutreachPartner", backref="library_visit_requests")
+    teacher = relationship("User", foreign_keys=[teacher_user_id])
+    approver = relationship("User", foreign_keys=[approved_by_user_id])
+
+    __table_args__ = (
+        Index("ix_library_visit_requests_school_status", "school_id", "status"),
+    )
+
+
 class ReadingAmbassadorCertification(Base):
     """Certification for teacher reading ambassadors."""
 
