@@ -781,3 +781,59 @@ class LibraryVisitReject(_CamelModel):
     """Staff rejection payload."""
 
     reason: str = Field(..., min_length=1, max_length=1000)
+
+
+
+
+# ============================================================================
+# Reading List Requests (teacher requests copies of a SharedReadingList)
+# ============================================================================
+
+
+def _rlr_to_camel(s: str) -> str:
+    parts = s.split("_")
+    return parts[0] + "".join(p.capitalize() for p in parts[1:])
+
+
+class _ReadingListRequestCamelModel(BaseModel):
+    """Base for reading-list-request schemas: accept and emit camelCase JSON."""
+
+    model_config = {
+        "alias_generator": _rlr_to_camel,
+        "populate_by_name": True,
+        "from_attributes": True,
+    }
+
+
+class ReadingListRequestCreate(_ReadingListRequestCamelModel):
+    """Payload from the TeacherReadingListsPage Request modal.
+
+    Posted to POST /schools/{school_id}/reading-lists/{list_id}/request.
+    """
+
+    copies: int = Field(1, ge=1, le=200)
+    notes: Optional[str] = Field(None, max_length=2000)
+
+
+class ReadingListRequestResponse(_ReadingListRequestCamelModel):
+    """Single reading-list-request row, shaped for the page's ListRequest interface."""
+
+    id: int
+    school_id: int
+    list_id: int
+    list_title: str
+    teacher_user_id: Optional[int] = None
+    copies: int
+    notes: Optional[str] = None
+    status: str
+    request_date: datetime
+    fulfilled_by_user_id: Optional[int] = None
+    fulfilled_at: Optional[datetime] = None
+    rejection_reason: Optional[str] = None
+    updated_at: Optional[datetime] = None
+
+
+class ReadingListRequestReject(_ReadingListRequestCamelModel):
+    """Staff rejection payload."""
+
+    reason: str = Field(..., min_length=1, max_length=1000)

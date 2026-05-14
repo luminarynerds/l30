@@ -452,6 +452,52 @@ class SharedReadingListItem(Base):
     suggested_by = relationship("User", foreign_keys=[suggested_by_id])
 
 
+class ReadingListRequest(Base):
+    """A teacher-initiated request for copies of a SharedReadingList for their classroom.
+
+    Single table - status discriminates pending/approved/fulfilled/rejected/cancelled.
+    """
+
+    __tablename__ = "reading_list_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    school_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    reading_list_id = Column(
+        Integer,
+        ForeignKey("shared_reading_lists.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    teacher_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    copies = Column(Integer, nullable=False, default=1)
+    notes = Column(Text, nullable=True)
+    # pending | approved | fulfilled | rejected | cancelled
+    status = Column(String(20), nullable=False, default="pending", index=True)
+    fulfilled_by_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    fulfilled_at = Column(DateTime(timezone=True), nullable=True)
+    rejection_reason = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    school = relationship("OutreachPartner", backref="reading_list_requests")
+    reading_list = relationship("SharedReadingList", backref="requests")
+    teacher = relationship("User", foreign_keys=[teacher_user_id])
+    fulfiller = relationship("User", foreign_keys=[fulfilled_by_user_id])
+
+    __table_args__ = (
+        Index("ix_reading_list_requests_school_status", "school_id", "status"),
+        Index("ix_reading_list_requests_teacher_school", "teacher_user_id", "school_id"),
+    )
+
+
 class SchoolBadge(Base):
     """School-specific badges/achievements for reading programs."""
 
