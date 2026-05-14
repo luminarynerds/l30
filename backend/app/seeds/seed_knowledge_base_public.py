@@ -55,7 +55,7 @@ FAQS = [
     {
         "title": "How many items can I check out at once?",
         "summary": "Standard cards allow up to 50 physical items and 10 digital checkouts at a time.",
-        "content": "Standard library cards allow up to 50 physical items (books, DVDs, audiobooks) and 10 digital items (ebooks and audiobooks via Libby) checked out simultaneously. There's no limit on the number of holds you can place. If you need a temporary increase for a class or book club, ask staff at the desk.",
+        "content": "Standard library cards allow up to 50 physical items (books, DVDs, audiobooks) and 10 digital items (ebooks and audiobooks via MetisLib) checked out simultaneously. There's no limit on the number of holds you can place. If you need a temporary increase for a class or book club, ask staff at the desk.",
         "category": "Borrowing & Returns",
         "tags": "checkout limit,how many,maximum,items,borrowing limit",
         "is_featured": True,
@@ -86,10 +86,10 @@ FAQS = [
     },
     {
         "title": "How do I download ebooks and audiobooks?",
-        "summary": "Use the free Libby app to browse, borrow, and download ebooks and audiobooks.",
-        "content": "Download the free Libby app (by OverDrive) on your phone or tablet. Sign in with your library card number and PIN. Browse the collection, tap 'Borrow,' and the title downloads automatically. You can also read in your browser at libbyapp.com. Ebooks loan for 14 or 21 days and return automatically.",
+        "summary": "Use MetisLib in your browser to browse, borrow, and read ebooks and audiobooks.",
+        "content": "Visit [metislib.org](https://metislib.org) in any browser — no app download needed. Sign in with your library card number and PIN, browse the collection, tap **Borrow**, and the title opens immediately. Ebooks loan for 14 or 21 days and return automatically. You can read on phone, tablet, or laptop.",
         "category": "Digital Resources",
-        "tags": "ebooks,audiobooks,libby,overdrive,download,digital",
+        "tags": "ebooks,audiobooks,metislib,download,digital",
         "is_featured": True,
     },
     {
@@ -213,11 +213,11 @@ FAQS = [
 
 GUIDES = [
     {
-        "title": "Getting Started with Libby",
-        "summary": "A step-by-step guide to installing Libby and borrowing your first ebook.",
-        "content": "Libby is the free app for borrowing ebooks and audiobooks from the library. Step 1: Download Libby from the App Store or Google Play. Step 2: Open the app and search for our library by name. Step 3: Sign in with your library card number and PIN. Step 4: Browse the collection, tap a title, and hit 'Borrow.' The book downloads automatically and returns itself when the loan expires. You can place holds on popular titles, create tags to organize your reading, and send ebooks to your Kindle. Visit the Digital Resources page for more details.",
+        "title": "Getting Started with MetisLib",
+        "summary": "A step-by-step guide to using MetisLib to borrow your first ebook or audiobook.",
+        "content": "MetisLib is our cooperative ebook and audiobook platform. No app required — read in any browser on phone, tablet, or laptop.\n\n**Getting started:**\n\n1. Visit [metislib.org](https://metislib.org) and click **Sign in with library card**.\n2. Enter your library card number and PIN.\n3. Browse the collection by genre, mood, or new releases.\n4. Tap a title and hit **Borrow** to start reading immediately.\n\nBorrowed titles return automatically when the loan expires.\n\n**Why MetisLib:**\n\n- No vendor lock-in — your reading data stays with the library cooperative\n- Place holds on popular titles\n- Tag and organize your reading list\n- Authors and publishers receive a fair revenue share\n\nVisit the [Digital Resources](https://l30.org/digital-resources) page for more details.",
         "category": "Digital Resources",
-        "tags": "libby,ebooks,audiobooks,overdrive,guide,getting started,digital",
+        "tags": "metislib,ebooks,audiobooks,cooperative,guide,getting started,digital",
         "is_featured": True,
     },
     {
@@ -401,7 +401,7 @@ FAQ_PATTERNS = {
     ],
     "How do I download ebooks and audiobooks?": [
         {"pattern_text": "How do I get ebooks?", "pattern_keywords": "ebooks,download,digital,get", "priority": 9},
-        {"pattern_text": "How does Libby work?", "pattern_keywords": "libby,app,ebooks,how", "priority": 8},
+        {"pattern_text": "How does MetisLib work?", "pattern_keywords": "metislib,ebooks,reading,how", "priority": 8},
         {"pattern_text": "Can I borrow ebooks from the library?", "pattern_keywords": "borrow,ebooks,library,digital", "priority": 7},
         {"pattern_text": "What digital resources do you offer?", "pattern_keywords": "digital,resources,ebooks,online", "priority": 6},
         {"pattern_text": "Do you have ebooks?", "pattern_keywords": "ebooks,digital,borrow", "priority": 5},

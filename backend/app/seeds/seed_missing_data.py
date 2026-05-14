@@ -556,8 +556,8 @@ async def seed_missing_data(session: AsyncSession) -> bool:
              "general_reference", "https://www.ebscohost.com/novelist", "active", 950.00),
             ("Gale Legal Forms", "GLF", "State-specific legal forms, court documents, and legal guides",
              "legal", "https://www.gale.com/legal-forms", "active", 750.00),
-            ("Libby/OverDrive", "Libby", "Digital ebook and audiobook lending platform",
-             "ebooks", "https://l30.overdrive.com", "active", 15000.00),
+            ("MetisLib", "MetisLib", "Cooperative ebook and audiobook lending platform",
+             "ebooks", "https://metislib.org", "active", 15000.00),
         ]
         for i, (name, short, desc, cat, url, status, cost) in enumerate(subs):
             vid = db_vendor_ids[i % len(db_vendor_ids)] if db_vendor_ids else None
