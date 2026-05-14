@@ -59,7 +59,12 @@ interface ReadingProgram {
 export default function TeacherReadingDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token } = useAuth()
-  const [schoolId, _setSchoolId] = useState<number | null>(null)
+  // For teachers we lock the school to their user.school_id (the only one they can see).
+  // For staff/admin we keep the schoolId state mutable for future picker (the existing placeholder).
+  const isTeacher = user?.role === 'teacher'
+  const [schoolId, _setSchoolId] = useState<number | null>(
+    isTeacher && typeof user?.school_id === 'number' ? user.school_id : null,
+  )
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'active' | 'completed'>('all')
 
   // Check authorization
@@ -75,16 +80,21 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     )
   }
 
-  // For now, use a placeholder school ID (would be derived from user's school association in real implementation)
-  const defaultSchoolId = schoolId || 1
+  // Teachers are pinned to their own school_id. Staff/admin see whatever is
+  // selected in the (future) picker. We still fall back to 1 to keep the
+  // dashboard renderable in non-teacher contexts; the backend enforces access.
+  const effectiveSchoolId =
+    isTeacher && typeof user?.school_id === 'number'
+      ? user.school_id
+      : schoolId || 1
+  const defaultSchoolId = effectiveSchoolId
 
   // Fetch dashboard data
   const {
     data: dashboardData,
     isLoading: dashboardLoading,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    error: _dashboardError,
-  } = useQuery({
+    error: dashboardError,
+  } = useQuery<DashboardData, Error>({
     queryKey: ['teacher-dashboard', defaultSchoolId],
     queryFn: async () => {
       const response = await fetch(
@@ -95,10 +105,22 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
           },
         }
       )
+      if (response.status === 403) {
+        // Teacher's school_id doesn't match the requested dashboard; surfaced
+        // as a friendly notice below instead of an opaque error.
+        const err = new Error('FORBIDDEN_SCHOOL') as Error & { status?: number }
+        err.status = 403
+        throw err
+      }
       if (!response.ok) throw new Error('Failed to load dashboard data')
       return (await response.json()) as DashboardData
     },
     enabled: !!token,
+    retry: (failureCount, err) => {
+      // Don't retry 403s; the school mismatch isn't going to fix itself.
+      const status = (err as Error & { status?: number }).status
+      return status === 403 ? false : failureCount < 3
+    },
   })
 
   // Fetch school reading programs
@@ -145,6 +167,24 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     },
     enabled: !!token,
   })
+
+  // Friendly 403: teacher viewing a school they're not registered with.
+  if (dashboardError && (dashboardError as Error & { status?: number }).status === 403) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+        <div className="max-w-2xl mx-auto px-4 text-center">
+          <AlertCircle className="w-12 h-12 text-lsc-rose mx-auto mb-4" aria-hidden="true" />
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Dashboard not available
+          </h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
+            This dashboard is for a school you&apos;re not registered as a teacher at.
+            Contact the library if this looks wrong.
+          </p>
+        </div>
+      </div>
+    )
+  }
 
   if (dashboardLoading || programsLoading) {
     return (

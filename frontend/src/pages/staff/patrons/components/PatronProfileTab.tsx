@@ -15,6 +15,7 @@ import { PatronTagsSection } from "./PatronTagsSection"
 import { PatronOnboardingStatus } from "./PatronOnboardingStatus"
 
 import { PatronAccountSection } from "./PatronAccountSection"
+import { TeacherCardSection } from "./TeacherCardSection"
 interface PatronProfileTabProps {
   patron: PatronDetail
   isLoadingFamily: boolean
@@ -592,6 +593,8 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
 
       {/* Prepaid Account */}
       <PatronAccountSection patronId={patron.id} />
+
+      <TeacherCardSection patron={patron} onPatronUpdated={onPatronUpdated} />
 
       {/* Family / Linked Accounts */}
       {isLoadingFamily ? (
