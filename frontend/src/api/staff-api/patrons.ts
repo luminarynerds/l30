@@ -52,6 +52,8 @@ export interface Patron {
   // Onboarding fields
   onboarding_completed_at?: string | null
   onboarding_skipped?: boolean
+  // Teacher card linkage (set via PATCH /staff/patrons/{id}/teacher-card)
+  school_id?: number | null
 }
 
 export interface PatronSearchResult {

@@ -12,7 +12,7 @@ export interface AdminUser {
   email: string
   first_name: string
   last_name: string
-  role: 'super_admin' | 'admin' | 'staff' | 'patron' | 'child' | 'bookmobile' | 'homebond'
+  role: 'super_admin' | 'admin' | 'staff' | 'teacher' | 'patron' | 'child' | 'bookmobile' | 'homebond'
   is_active: boolean
   is_locked: boolean
   created_at: string
@@ -29,6 +29,8 @@ export interface AdminUser {
   last_login?: string | null
   // Email verification
   email_verified: boolean
+  // Teacher card linkage (set via PATCH /staff/patrons/{id}/teacher-card)
+  school_id?: number | null
 }
 
 export interface UserSearchResult {
@@ -891,6 +893,75 @@ export async function deleteTraining(token: string, staffId: number, trainingId:
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete training record')
+    }
+    throw error
+  }
+}
+
+// ==================== Teacher Card ====================
+
+/**
+ * Issue or revoke a teacher card for a patron.
+ *
+ * Passing a non-null `schoolId` sets the user's role to `teacher` and links
+ * them to the given OutreachPartner (school). Passing `null` revokes the
+ * teacher card (role reverts to patron and school_id is cleared).
+ *
+ * Backed by PATCH /api/v1/staff/patrons/{patron_id}/teacher-card.
+ */
+export async function setTeacherCard(
+  token: string,
+  patronId: number,
+  schoolId: number | null,
+): Promise<AdminUser> {
+  try {
+    return await fetchApi<AdminUser>(`/staff/patrons/${patronId}/teacher-card`, {
+      method: 'PATCH',
+      token,
+      body: { school_id: schoolId },
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || (schoolId === null ? 'Failed to revoke teacher card' : 'Failed to issue teacher card'))
+    }
+    throw error
+  }
+}
+
+/**
+ * Minimal partner shape used by the teacher-card school picker. Mirrors the
+ * subset of `OutreachPartner` we render in the dropdown. Kept here (not in
+ * outreach-api) so the staff-management module stays self-contained.
+ */
+export interface TeacherCardSchoolOption {
+  id: number
+  name: string
+  partner_type: string
+}
+
+interface PartnersListEnvelope {
+  partners: TeacherCardSchoolOption[]
+  total: number
+  limit: number
+  offset: number
+}
+
+/**
+ * List outreach partners suitable for the teacher-card school picker.
+ * Filters to `partner_type=school` server-side.
+ */
+export async function listSchoolPartnersForTeacherCard(
+  token: string,
+): Promise<TeacherCardSchoolOption[]> {
+  try {
+    const response = await fetchApi<PartnersListEnvelope>(
+      '/outreach/partners?partner_type=school&limit=500',
+      { token },
+    )
+    return response.partners
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to load school partners')
     }
     throw error
   }

@@ -7,7 +7,7 @@
  * Centralized constants for user-related operations
  */
 
-export const USER_ROLES = ['patron', 'staff', 'admin', 'super_admin'] as const
+export const USER_ROLES = ['patron', 'teacher', 'staff', 'admin', 'super_admin'] as const
 export type UserRole = typeof USER_ROLES[number]
 
 export const USER_STATUS_OPTION_KEYS = [
@@ -17,6 +17,7 @@ export const USER_STATUS_OPTION_KEYS = [
 
 export const USER_ROLE_DESCRIPTION_KEYS: Record<UserRole, string> = {
   patron: 'userManagement.rolePatron',
+  teacher: 'userManagement.roleTeacher',
   staff: 'userManagement.roleStaff',
   admin: 'userManagement.roleAdmin',
   super_admin: 'userManagement.roleSuperAdmin',

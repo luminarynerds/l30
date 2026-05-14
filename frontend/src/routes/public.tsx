@@ -249,7 +249,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="youth/makerspace" element={withFeature('community_features_enabled', <YouthMakerspacePage />)} />
       <Route path="youth/archives" element={withFeature('community_features_enabled', <YouthCommunityArchivesPage />)} />
       <Route path="teacher" element={<Navigate to="/teacher/reading-dashboard" replace />} />
-      <Route path="teacher/reading-dashboard" element={withFeature('learning_platform_enabled', withAuth(<TeacherReadingDashboardPage />))} />
+      <Route path="teacher/reading-dashboard" element={withFeature('learning_platform_enabled', withAuth(<TeacherReadingDashboardPage />, ['teacher', 'staff', 'admin', 'super_admin', 'director']))} />
       <Route path="teacher/reading-lists" element={withFeature('learning_platform_enabled', withAuth(<TeacherReadingListsPage />))} />
       <Route path="teacher/professional-development" element={withFeature('learning_platform_enabled', withAuth(<ProfessionalDevelopmentPage />))} />
       <Route path="teacher/library-consultations" element={withFeature('learning_platform_enabled', withAuth(<LibrarianConsultationPage />))} />
