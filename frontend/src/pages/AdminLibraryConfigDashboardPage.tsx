@@ -18,8 +18,11 @@ const OrganizationFeaturesSection = lazy(() =>
 const CommunityResourcesSection = lazy(() =>
   import('../components/admin/library-config/CommunityResourcesSection').then(m => ({ default: m.CommunityResourcesSection }))
 )
+const CirculationPolicySection = lazy(() =>
+  import('../components/admin/library-config/CirculationPolicySection').then(m => ({ default: m.CirculationPolicySection }))
+)
 
-const VALID_SECTIONS: SectionId[] = ['site-settings', 'features', 'community-resources']
+const VALID_SECTIONS: SectionId[] = ['site-settings', 'features', 'community-resources', 'circulation-policies']
 
 function parseSectionFromHash(hash: string): SectionId | null {
   const id = hash.replace('#', '') as SectionId
@@ -64,6 +67,7 @@ export default function AdminLibraryConfigDashboardPage() {
     'site-settings': <SiteSettingsSection onBack={handleBack} />,
     features: <OrganizationFeaturesSection onBack={handleBack} />,
     'community-resources': <CommunityResourcesSection onBack={handleBack} />,
+    'circulation-policies': <CirculationPolicySection onBack={handleBack} />,
   }
 
   return (
