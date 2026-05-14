@@ -24,6 +24,7 @@ from ..core.authorization import (
     get_user_role_settings,
 )
 from .hold_service import process_expired_holds
+from .circulation_policy import get_loan_period_days
 from .fine_service import check_and_create_overdue_fine
 from .collection_alert_service import check_checkout_alerts
 from . import operations_audit_service as ops_audit
@@ -298,8 +299,8 @@ async def create_checkout(
                 ],
             )
 
-        # Get loan period from role settings
-        loan_period = await get_user_loan_period(user, db)
+        # Resolve loan period via (collection x role x item_type x binding) policy matrix
+        loan_period = await get_loan_period_days(user, item, db)
         due_date = utc_now() + timedelta(days=loan_period)
 
         checkout = Checkout(
@@ -558,8 +559,14 @@ async def renew_checkout(
             ],
         )
 
-    # Use role-based loan period for renewals
-    loan_period = await get_user_loan_period(user, db)
+    # Use policy-matrix loan period for renewals (per role x item_type x binding)
+    item_for_policy = (await db.execute(
+        select(CatalogItem).where(CatalogItem.id == checkout.item_id)
+    )).scalar_one_or_none()
+    if item_for_policy is None:
+        loan_period = await get_user_loan_period(user, db)
+    else:
+        loan_period = await get_loan_period_days(user, item_for_policy, db)
     old_due_date = checkout.due_date
 
     # Calculate new due date from NOW (not old due date) to handle overdue renewals correctly
