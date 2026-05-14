@@ -14,6 +14,7 @@ export interface CatalogItemSummary {
   id: number
   title: string
   author: string | null
+  cover_url: string | null
   item_type: string | null
 }
 
