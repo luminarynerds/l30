@@ -47,6 +47,9 @@ from ....models.patron_communication import MessageChannel, MessageStatus, Patro
 from ....schemas.circulation import CheckoutResponse, HoldResponse
 from ....schemas.fine import FineResponse
 from ....schemas.user import UserResponse
+from ....models.audit_log import AuditAction, AuditLog
+from ....models.outreach import OutreachPartner
+from pydantic import BaseModel
 from ....services.bulk_operations_service import (
     bulk_block_patrons as svc_bulk_block,
     bulk_send_notification as svc_bulk_notify,
@@ -1981,4 +1984,79 @@ async def list_patron_active_holds(
         for row in rows
     ]
     return PatronActiveHoldsResponse(patron_id=patron_id, holds=holds)
+
+
+# ---------------------------------------------------------------------------
+# Teacher card management
+# ---------------------------------------------------------------------------
+
+
+class TeacherCardUpdate(BaseModel):
+    """Body for PATCH /staff/patrons/{patron_id}/teacher-card.
+
+    school_id == null revokes the teacher card and restores role=PATRON.
+    school_id == int grants the teacher card and links the user to that school.
+    """
+    school_id: int | None = None
+
+
+@router.patch("/patrons/{patron_id}/teacher-card", response_model=UserResponse)
+@limiter.limit("20/minute")
+async def update_teacher_card(
+    request: Request,
+    patron_id: int,
+    body: TeacherCardUpdate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Grant or revoke a patron's teacher card.
+
+    - Setting ``school_id`` to a valid OutreachPartner id promotes the user
+      to ``UserRole.TEACHER`` and links them to that school.
+    - Setting ``school_id`` to ``None`` revokes: role becomes ``PATRON`` and
+      the school link is cleared.
+
+    Audited via AuditAction.CHANGE_ROLE. Returns the updated user shape used
+    by the staff patron UI.
+    """
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
+
+    previous_role = patron.role
+    previous_school_id = patron.school_id
+
+    if body.school_id is not None:
+        # Validate that the referenced school exists.
+        school = await db.get(OutreachPartner, body.school_id)
+        if school is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="School (outreach partner) not found",
+            )
+        patron.role = UserRole.TEACHER
+        patron.school_id = body.school_id
+        action_detail = "grant"
+    else:
+        patron.role = UserRole.PATRON
+        patron.school_id = None
+        action_detail = "revoke"
+
+    db.add(
+        AuditLog(
+            admin_id=staff_user.id,
+            target_user_id=patron.id,
+            action=AuditAction.CHANGE_ROLE,
+            details={
+                "feature": "teacher_card",
+                "action": action_detail,
+                "previous_role": str(previous_role),
+                "new_role": str(patron.role),
+                "previous_school_id": previous_school_id,
+                "new_school_id": patron.school_id,
+            },
+        )
+    )
+
+    await db.commit()
+    await db.refresh(patron)
+    return patron
 

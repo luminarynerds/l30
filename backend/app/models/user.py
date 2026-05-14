@@ -30,6 +30,7 @@ class UserRole(str, Enum):
     LEGAL = "legal"  # Legal counsel - access to law enforcement requests
     STAFF = "staff"
     PATRON = "patron"
+    TEACHER = "teacher"
     CHILD = "child"
     BOOKMOBILE = "bookmobile"
     HOMEBOND = "homebond"
@@ -171,6 +172,12 @@ class User(Base):
     accessibility_needs = Column(Text, nullable=True)
     patron_type = Column(String(20), nullable=True)  # adult, teen, child
     custom_fields = Column(Text, nullable=True)  # JSON string for key-value pairs
+    # Teacher card: when role==TEACHER, this links the user to a school
+    # OutreachPartner row. NULL for non-teachers.
+    school_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"),
+        nullable=True, index=True,
+    )
     photo_url = Column(Text, nullable=True)  # Base64 or URL to photo
 
     # UI Mode preference
@@ -368,6 +375,8 @@ class User(Base):
     # Circulation relationships
     checkouts = relationship("Checkout", back_populates="user", lazy="select")
     holds = relationship("Hold", back_populates="user", lazy="select")
+    # Teacher card school link (no back_populates to avoid touching OutreachPartner)
+    school = relationship("OutreachPartner", foreign_keys=[school_id], lazy="select")
     # Marketing/Newsletter relationship
     # NOTE: Commented out - NewsletterSubscription model doesn't exist
     # newsletter_subscription = relationship(

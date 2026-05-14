@@ -394,6 +394,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         print("  Seeding role_settings...")
         rs_data = [
             ("patron", 25, 15, 3, 21, 7, 2500, False, False, 0, 0, True, True, True, True, False, False),
+            ("teacher", 100, 50, 5, 42, 14, 0, True, False, 0, 0, True, True, True, True, False, False),
             ("child", 10, 5, 2, 14, 7, 500, False, True, 15, 300, True, False, False, False, True, False),
             ("staff", 50, 25, 5, 28, 10, 0, True, False, 0, 0, True, True, True, True, False, False),
             ("admin", 99, 50, 10, 28, 14, 0, True, False, 0, 0, True, True, True, True, False, False),
