@@ -31,6 +31,26 @@ interface ShelfProps {
   fullWidth?: boolean
 }
 
+function ShelfCover({ src }: { src: string | null }): React.ReactElement {
+  const [failed, setFailed] = useState(false)
+  if (!src || failed) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100 dark:from-earth-700 dark:to-earth-800">
+        <BookOpen className="w-10 h-10 text-lsc-rose/40" aria-hidden="true" />
+      </div>
+    )
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="w-full h-full object-cover"
+    />
+  )
+}
+
 function Shelf({ title, subtitle, items, ariaLabel, fullWidth = false }: ShelfProps): React.ReactElement {
   const gridCols = fullWidth
     ? 'grid grid-cols-2 sm:grid-cols-3 gap-5 md:gap-7 lg:gap-8'
@@ -55,18 +75,7 @@ function Shelf({ title, subtitle, items, ariaLabel, fullWidth = false }: ShelfPr
               className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
             >
               <div className="aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm motion-safe:group-hover:scale-[1.04] motion-safe:group-hover:shadow-soft-lg motion-safe:transition-all motion-safe:duration-300">
-                {item.cover_url ? (
-                  <img
-                    src={item.cover_url}
-                    alt=""
-                    loading="lazy"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100 dark:from-earth-700 dark:to-earth-800">
-                    <BookOpen className="w-10 h-10 text-lsc-rose/40" aria-hidden="true" />
-                  </div>
-                )}
+                <ShelfCover src={item.cover_url} />
               </div>
 
               <div className="mt-3 space-y-1">
@@ -173,18 +182,7 @@ function FanShelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.Reac
                 )}
               >
                 <div className="aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream border-4 border-white">
-                  {item.cover_url ? (
-                    <img
-                      src={item.cover_url}
-                      alt=""
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100">
-                      <BookOpen className="w-10 h-10 text-lsc-rose/40" aria-hidden="true" />
-                    </div>
-                  )}
+                  <ShelfCover src={item.cover_url} />
                 </div>
                 <div className="mt-3 space-y-0.5">
                   <p className="font-serif text-sm font-bold text-lsc-dark leading-snug line-clamp-2">

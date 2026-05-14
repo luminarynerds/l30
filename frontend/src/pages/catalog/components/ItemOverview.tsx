@@ -25,7 +25,7 @@ export {
   getReadingTimeEstimate,
   getComplexityRating,
 } from '../utils/catalogItemUtils'
-import CatalogItemThumbnail from './CatalogItemThumbnail'
+import { CatalogCover } from './CatalogItemThumbnail'
 
 import { buildCoverAlt } from '@/pages/catalog/utils/catalogHelpers'
 import {
@@ -62,15 +62,16 @@ export function ItemOverview({
       {showImages !== false && (
         <div className="flex-shrink-0">
           <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md">
-            {item.cover_url ? (
-              <img
-                src={item.cover_url}
-                alt={buildCoverAlt(item.title, item.author, item.item_type)}
-                className="w-full h-full object-cover rounded-xl"
-              />
-            ) : (
-              <CatalogItemThumbnail title={item.title} itemType={item.item_type} size="lg" className="w-full rounded-xl" />
-            )}
+            <CatalogCover
+              coverUrl={item.cover_url}
+              alt={buildCoverAlt(item.title, item.author, item.item_type)}
+              title={item.title}
+              itemType={item.item_type}
+              size="lg"
+              className="w-full rounded-xl"
+              imgClassName="w-full h-full object-cover"
+              loading="eager"
+            />
           </div>
         </div>
       )}
