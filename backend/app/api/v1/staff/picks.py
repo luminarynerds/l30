@@ -33,6 +33,7 @@ router = APIRouter(prefix="/staff/picks", tags=["staff-picks"])
 class CatalogItemResponse(BaseModel):
     id: int
     title: str
+    author: Optional[str] = None
     cover_url: Optional[str] = None
     item_type: str
 
@@ -142,6 +143,7 @@ async def get_staff_picks_list(
             catalog_item=CatalogItemResponse(
                 id=item.catalog_item.id,
                 title=item.catalog_item.title,
+                author=item.catalog_item.author,
                 cover_url=item.catalog_item.cover_url,
                 item_type=item.catalog_item.item_type,
             ),
@@ -399,6 +401,7 @@ async def get_public_staff_picks_list(
             catalog_item=CatalogItemResponse(
                 id=item.catalog_item.id,
                 title=item.catalog_item.title,
+                author=item.catalog_item.author,
                 cover_url=item.catalog_item.cover_url,
                 item_type=item.catalog_item.item_type,
             ),
