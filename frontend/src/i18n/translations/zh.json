@@ -2266,8 +2266,10 @@
       "noPosts": "No blog posts yet."
     },
     "whatsHappening": {
-      "registrationRequired": "Registration required",
-      "spotsLeft": "{count} spots left"
+      "registrationRequired": "需要报名",
+      "spotsLeft": "还剩 {count} 个名额",
+      "title": "本周精彩活动",
+      "viewAll": "查看所有活动"
     }
   },
   "getStarted": {

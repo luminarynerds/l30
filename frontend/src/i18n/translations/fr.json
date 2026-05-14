@@ -2294,8 +2294,8 @@
     "whatsHappening": {
       "title": "Ce qui se passe cette semaine",
       "viewAll": "Voir tous les événements",
-      "registrationRequired": "Registration required",
-      "spotsLeft": "{count} spots left"
+      "registrationRequired": "Inscription requise",
+      "spotsLeft": "{count} places restantes"
     },
     "visitUs": {
       "title": "Visitez-nous",
