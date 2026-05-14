@@ -1274,10 +1274,12 @@ async def renew_all_eligible_for_patron(
     """
     from ....core.authorization import get_max_renewals
     from ....services.checkout_service import get_user_loan_period
+    from ....services.circulation_policy import get_loan_period_days
 
     patron = await get_or_404(db, User, patron_id, "Patron not found")
     MAX_RENEWALS = await get_max_renewals(patron, db)
-    RENEWAL_PERIOD_DAYS = await get_user_loan_period(patron, db)
+    # Default fallback for checkouts missing their catalog item row.
+    DEFAULT_RENEWAL_PERIOD_DAYS = await get_user_loan_period(patron, db)
 
     checkouts_result = await db.execute(
         select(Checkout, CatalogItem)
@@ -1318,7 +1320,12 @@ async def renew_all_eligible_for_patron(
         from app.core.datetime_utils import utc_now
 
         old_due_date = checkout.due_date
-        checkout.due_date = utc_now() + timedelta(days=RENEWAL_PERIOD_DAYS)
+        renewal_period = (
+            await get_loan_period_days(patron, item, db)
+            if item is not None
+            else DEFAULT_RENEWAL_PERIOD_DAYS
+        )
+        checkout.due_date = utc_now() + timedelta(days=renewal_period)
         checkout.renewal_count += 1
         checkout.status = CheckoutStatus.active
 
