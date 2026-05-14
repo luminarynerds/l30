@@ -21,6 +21,7 @@ export const ADMIN_ROLE_GROUPS = {
   adminOrStaff: ['admin', 'super_admin', 'staff'],
   adminStaffOrDirector: ['admin', 'super_admin', 'staff', 'director'],
   superAdmin: ['super_admin'],
+  teacher: ['teacher'],
 } as const satisfies Record<string, ReadonlyArray<Role>>
 
 export type RoleGroup = keyof typeof ADMIN_ROLE_GROUPS

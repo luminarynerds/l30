@@ -153,6 +153,39 @@ describe('RequireAuth', () => {
       expect(screen.queryByTestId('protected-content')).not.toBeInTheDocument()
     })
 
+    it('allows teacher role access to teacher-gated routes', () => {
+      mockUseAuth.mockReturnValue({
+        user: { id: '1', email: 'teacher@example.com', role: 'teacher' },
+        isLoading: false,
+        isAuthenticated: true,
+      })
+
+      renderWithRouter(
+        <RequireAuth requiredRoles={['teacher', 'staff', 'admin', 'super_admin', 'director']}>
+          <ProtectedContent />
+        </RequireAuth>
+      )
+
+      expect(screen.getByTestId('protected-content')).toBeInTheDocument()
+    })
+
+    it('redirects a patron away from a teacher-gated route', () => {
+      mockUseAuth.mockReturnValue({
+        user: { id: '1', email: 'patron@example.com', role: 'patron' },
+        isLoading: false,
+        isAuthenticated: true,
+      })
+
+      renderWithRouter(
+        <RequireAuth requiredRoles={['teacher', 'staff', 'admin', 'super_admin', 'director']}>
+          <ProtectedContent />
+        </RequireAuth>
+      )
+
+      expect(screen.getByTestId('account-page')).toBeInTheDocument()
+      expect(screen.queryByTestId('protected-content')).not.toBeInTheDocument()
+    })
+
     it('is case-insensitive when checking roles', () => {
       mockUseAuth.mockReturnValue({
         user: { id: '1', email: 'staff@example.com', role: 'staff' },

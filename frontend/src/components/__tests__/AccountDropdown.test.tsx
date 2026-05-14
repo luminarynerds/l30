@@ -10,7 +10,7 @@ import { axe, toHaveNoViolations } from 'jest-axe'
 
 expect.extend(toHaveNoViolations)
 
-type Role = 'patron' | 'staff' | 'admin' | 'super_admin' | 'director' | 'legal' | 'bookmobile' | 'homebond'
+type Role = 'patron' | 'staff' | 'teacher' | 'admin' | 'super_admin' | 'director' | 'legal' | 'bookmobile' | 'homebond'
 
 const mockState = vi.hoisted(() => ({
   auth: {

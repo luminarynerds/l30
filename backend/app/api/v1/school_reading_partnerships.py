@@ -5,7 +5,6 @@ School Reading Partnerships API.
 Manages reading programs tied to schools, shared reading lists, and teacher dashboards.
 """
 
-import json
 import logging
 from datetime import datetime, timezone
 
@@ -74,17 +73,19 @@ router = APIRouter(prefix="/school-partnerships", tags=["school-partnerships"])
 
 
 def require_teacher_or_staff(user: User):
-    """Require teacher or staff access."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        # Check if user is associated with a school as a teacher via custom_fields
-        try:
-            custom = json.loads(user.custom_fields) if user.custom_fields else {}
-        except (json.JSONDecodeError, TypeError):
-            custom = {}
-        if "school_id" not in custom:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN, detail="Teacher or staff access required"
-            )
+    """Allow teachers (real role) and elevated staff roles."""
+    if user.role in (
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+        UserRole.TEACHER,
+    ):
+        return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Teacher or staff access required",
+    )
 
 
 # --------------------------------------------------------------------------
@@ -366,6 +367,13 @@ async def get_teacher_dashboard(
 ):
     """Get teacher dashboard data for a school."""
     require_teacher_or_staff(current_user)
+
+    # Teachers are scoped to their own school. Staff/admin/director see any school.
+    if current_user.role == UserRole.TEACHER and current_user.school_id != school_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Teachers can only view their assigned school",
+        )
 
     # Get school
     school = await get_or_404(db, OutreachPartner, school_id, "School not found")
@@ -1407,6 +1415,127 @@ async def start_training_module(
     else:
         completion.status = "in_progress"
         completion.started_at = datetime.now(timezone.utc)
+
+    await db.commit()
+    await db.refresh(completion)
+
+    return completion
+
+
+@router.get("/training-modules/{school_id}/completions")
+@limiter.limit("120/minute")
+async def list_training_completions(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List the current user's training completions for modules belonging to a school."""
+    result = await db.execute(
+        select(TrainingCompletion)
+        .options(selectinload(TrainingCompletion.module))
+        .join(TeacherTrainingModule, TrainingCompletion.module_id == TeacherTrainingModule.id)
+        .where(
+            and_(
+                TrainingCompletion.user_id == current_user.id,
+                TeacherTrainingModule.partner_id == school_id,
+            )
+        )
+    )
+    completions = result.scalars().all()
+
+    return {
+        "completions": [
+            {
+                "module_id": c.module_id,
+                "module_title": c.module.title if c.module else None,
+                "status": c.status,
+                "started_at": c.started_at,
+                "completed_at": c.completed_at,
+                "quiz_score": c.quiz_score,
+                "passed_assessment": c.passed_assessment,
+            }
+            for c in completions
+        ]
+    }
+
+
+@router.get("/training-modules/{school_id}/certificates")
+@limiter.limit("120/minute")
+async def list_training_certificates(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List the current user's reading-ambassador certifications for a school."""
+    result = await db.execute(
+        select(ReadingAmbassadorCertification).where(
+            and_(
+                ReadingAmbassadorCertification.user_id == current_user.id,
+                ReadingAmbassadorCertification.partner_id == school_id,
+            )
+        )
+    )
+    certifications = result.scalars().all()
+
+    return {
+        "certificates": [
+            {
+                "id": cert.id,
+                "certification_name": cert.certification_name,
+                "certification_level": cert.certification_level,
+                "certification_number": cert.certification_number,
+                "issued_at": cert.certified_at,
+                "expires_at": cert.expires_at,
+            }
+            for cert in certifications
+        ]
+    }
+
+
+class CompleteTrainingModuleRequest(BaseModel):
+    partnerId: Optional[int] = None
+    assessmentScore: float
+    answers: Optional[List[str]] = None
+
+
+@router.post("/training-modules/{module_id}/complete", response_model=TrainingCompletionResponse)
+@limiter.limit("60/minute")
+async def complete_training_module(
+    request: Request,
+    module_id: int,
+    body: CompleteTrainingModuleRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a training module completed for the current user. Records quiz score and pass/fail."""
+    module_result = await db.execute(
+        select(TeacherTrainingModule).where(TeacherTrainingModule.id == module_id)
+    )
+    if not module_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
+
+    completion_result = await db.execute(
+        select(TrainingCompletion).where(
+            and_(
+                TrainingCompletion.module_id == module_id,
+                TrainingCompletion.user_id == current_user.id,
+            )
+        )
+    )
+    completion = completion_result.scalar_one_or_none()
+    if not completion:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No in-progress completion found for this module; start the module first",
+        )
+
+    score = int(body.assessmentScore)
+    completion.status = "completed"
+    completion.completed_at = datetime.now(timezone.utc)
+    completion.quiz_score = score
+    completion.passed_assessment = body.assessmentScore >= 70
 
     await db.commit()
     await db.refresh(completion)
