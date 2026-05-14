@@ -697,3 +697,69 @@ class EventReadingProgramCreditResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ============================================================================
+# Library Visit Scheduling (teacher-initiated visit requests + scheduled visits)
+# ============================================================================
+
+
+def _to_camel(s: str) -> str:
+    parts = s.split("_")
+    return parts[0] + "".join(p.capitalize() for p in parts[1:])
+
+
+class _CamelModel(BaseModel):
+    """Base for library-visit schemas: accept and emit camelCase JSON, but allow
+    snake_case in code (populate_by_name=True so kwargs can use either)."""
+
+    model_config = {
+        "alias_generator": _to_camel,
+        "populate_by_name": True,
+        "from_attributes": True,
+    }
+
+
+class LibraryVisitRequestCreate(_CamelModel):
+    """Payload from the LibraryVisitSchedulingPage Request modal."""
+
+    school_id: int = Field(..., gt=0)
+    requested_date: datetime
+    number_of_students: int = Field(..., ge=1, le=500)
+    grade_level: str = Field(..., min_length=1, max_length=100)
+    teacher_name: str = Field(..., min_length=1, max_length=200)
+    purpose: str = Field(..., min_length=1)
+
+
+class LibraryVisitRequestResponse(_CamelModel):
+    """Single visit/request row returned to the page."""
+
+    id: int
+    school_id: int
+    school_name: Optional[str] = None
+    teacher_user_id: Optional[int] = None
+    teacher_name: str
+    requested_date: datetime
+    scheduled_date: Optional[datetime] = None
+    number_of_students: int
+    grade_level: str
+    purpose: str
+    status: str
+    approved_by_user_id: Optional[int] = None
+    approved_at: Optional[datetime] = None
+    rejection_reason: Optional[str] = None
+    created_at: datetime
+    # Aliased for legacy frontend compatibility - the page reads "requestDate"
+    request_date: Optional[datetime] = None
+
+
+class LibraryVisitApprove(_CamelModel):
+    """Staff approval payload."""
+
+    scheduled_date: datetime
+
+
+class LibraryVisitReject(_CamelModel):
+    """Staff rejection payload."""
+
+    reason: str = Field(..., min_length=1, max_length=1000)
