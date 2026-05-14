@@ -80,19 +80,19 @@ def _serialize_features(features: OrganizationFeatures) -> OrganizationFeaturesR
     response = OrganizationFeaturesResponse.from_orm(features)
     config = response.configuration
     if not isinstance(config, dict):
-        return response
+        config = {}
 
     email_marketing = config.get("email_marketing")
-    if not isinstance(email_marketing, dict):
-        return response
+    db_em = email_marketing if isinstance(email_marketing, dict) else None
 
-    # Copy the slice we're mutating so we never alter the ORM-tracked dict
     redacted_config = copy.deepcopy(config)
-    redacted_em: dict[str, Any] = redacted_config["email_marketing"]
-    _, source = resolve_marketing_email_key(email_marketing)
+    existing_em = redacted_config.get("email_marketing")
+    redacted_em: dict[str, Any] = existing_em if isinstance(existing_em, dict) else {}
+    _, source = resolve_marketing_email_key(db_em)
     redacted_em.pop("sendgrid_api_key", None)
     redacted_em["sendgrid_api_key_present"] = source != "none"
     redacted_em["sendgrid_api_key_source"] = source
+    redacted_config["email_marketing"] = redacted_em
 
     response.configuration = redacted_config
     return response
