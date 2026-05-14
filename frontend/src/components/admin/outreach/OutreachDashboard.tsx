@@ -72,11 +72,13 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
           d.enabledNotifTypes = 0
         }
 
-        // Email marketing settings
+        // Email marketing settings. The GET endpoint redacts the raw SendGrid
+        // key and instead returns `sendgrid_api_key_present` (bool) +
+        // `sendgrid_api_key_source` ('env' | 'db' | 'none').
         const emailCfg = config.email_marketing
         if (emailCfg) {
           d.mailchimpConnected = !!(emailCfg.mailchimp_api_key)
-          d.sendgridConnected = !!(emailCfg.sendgrid_api_key)
+          d.sendgridConnected = !!(emailCfg.sendgrid_api_key_present)
         } else {
           d.mailchimpConnected = false
           d.sendgridConnected = false

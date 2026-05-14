@@ -971,6 +971,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(meta_tags.router, prefix="/api/v1")
     app.include_router(favorites.router, prefix="/api/v1")
     app.include_router(support.router, prefix="/api/v1")
+
+    # --- Admin: integrations status (read-only diagnostics) ---
+    integrations = _lazy_import("app.api.v1.integrations")
+    app.include_router(integrations.router, prefix="/api/v1")
     app.include_router(work_relationships.router, prefix="/api/v1")
     app.include_router(series_management.router, prefix="/api/v1")
     app.include_router(postgres_search.router, prefix="/api/v1")

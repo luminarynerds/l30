@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Key, Globe, Send, Save, RefreshCw } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 import {
   SettingsCard,
@@ -12,6 +13,7 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { SectionShell } from '../ai-settings/SectionShell'
 
 interface MailchimpConfig extends Record<string, unknown> {
@@ -25,6 +27,8 @@ interface MailchimpConfig extends Record<string, unknown> {
   email_dedup_window_hours: number
   email_alert_threshold: number
 }
+
+type SendGridSource = 'env' | 'db' | 'none'
 
 const DEFAULT_MAILCHIMP_CONFIG: MailchimpConfig = {
   mailchimp_api_key: '',
@@ -50,6 +54,15 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
       errorMessage: t('toast.adminMailchimpSettings.failedToUpdateEmailMarketing'),
       defaultReason: 'Admin update via email marketing settings UI',
     })
+
+  // The backend redacts the raw SendGrid key from the GET response and instead
+  // returns `sendgrid_api_key_source` ('env' | 'db' | 'none'). When env is the
+  // source, this admin form can't change it -- env is canonical.
+  const { features } = useOrganizationFeatures()
+  const emailMarketingMeta = (features?.configuration as Record<string, unknown> | null | undefined)
+    ?.email_marketing as Record<string, unknown> | undefined
+  const sendgridSource = (emailMarketingMeta?.sendgrid_api_key_source as SendGridSource | undefined) ?? 'none'
+  const isSendgridEnvManaged = sendgridSource === 'env'
 
   if (loading) {
     return (
@@ -115,10 +128,26 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
           <SettingsCard title="Transactional Email (SendGrid)" icon={Key}>
             <TextField
               label="SendGrid API Key"
-              type="password"
-              value={config.sendgrid_api_key}
-              onChange={(v) => setField('sendgrid_api_key', v)}
-              placeholder={t('placeholder.adminMailchimpSettings.sg')}
+              type={isSendgridEnvManaged ? 'text' : 'password'}
+              value={isSendgridEnvManaged ? '' : config.sendgrid_api_key}
+              onChange={isSendgridEnvManaged ? () => {} : (v) => setField('sendgrid_api_key', v)}
+              placeholder={
+                isSendgridEnvManaged
+                  ? '<set via environment variable>'
+                  : t('placeholder.adminMailchimpSettings.sg')
+              }
+              disabled={isSendgridEnvManaged}
+              help={
+                isSendgridEnvManaged ? (
+                  <>
+                    Configured via environment variable. Contact your system administrator to
+                    change it.{' '}
+                    <Link to="/staff/admin/integrations" className="underline">
+                      Test connection
+                    </Link>
+                  </>
+                ) : undefined
+              }
             />
             <SettingsGrid cols={2}>
               <TextField
