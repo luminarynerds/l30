@@ -15,6 +15,7 @@ import { clsx } from '@/utils/helpers'
 import toast from 'react-hot-toast'
 import TagInput from './TagInput'
 import WantToReadActions from './WantToReadActions'
+import { CatalogCover } from '@/pages/catalog/components/CatalogItemThumbnail'
 import { t } from '@/i18n'
 
 // Shelf tabs WITHOUT "currently_reading" — that's in the Hero zone
@@ -233,7 +234,15 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                     {/* Cover */}
                     <Link to={`/catalog/${item.id}`} className="shrink-0">
                       {item.cover_url ? (
-                        <img src={item.cover_url} alt={`Cover of ${item.title}`} className="w-16 h-24 object-cover rounded-lg" loading="lazy" />
+                        <div className="w-16 h-24 rounded-lg overflow-hidden">
+                          <CatalogCover
+                            coverUrl={item.cover_url}
+                            alt={`Cover of ${item.title}`}
+                            title={item.title}
+                            itemType={item.item_type}
+                            size="sm"
+                          />
+                        </div>
                       ) : (
                         <div className="w-16 h-24 bg-earth-100 dark:bg-earth-700 rounded-lg flex items-center justify-center">
                           <BookOpen className="w-6 h-6 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />

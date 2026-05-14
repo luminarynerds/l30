@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 import { History } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { getCatalogItem, type CatalogItem } from '@/api/domains/catalog/catalog-api'
-import CatalogItemThumbnail from './CatalogItemThumbnail'
+import CatalogItemThumbnail, { CatalogCover } from './CatalogItemThumbnail'
 import { catalogItemLink } from '../utils/catalogHelpers'
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed'
 
@@ -70,11 +70,11 @@ export default function RecentlyViewedRow({ showImages }: RecentlyViewedRowProps
               {showImages ? (
                 <div className="w-full h-[180px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
                   {item.cover_url ? (
-                    <img
-                      src={item.cover_url}
+                    <CatalogCover
+                      coverUrl={item.cover_url}
                       alt=""
-                      className="w-full h-full object-cover"
-                      loading="lazy"
+                      title={item.title}
+                      itemType={item.item_type}
                     />
                   ) : (
                     <CatalogItemThumbnail title={item.title} itemType={item.item_type} />

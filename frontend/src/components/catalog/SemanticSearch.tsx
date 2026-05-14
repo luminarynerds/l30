@@ -24,7 +24,7 @@ import {
   type SimilarAuthor,
   type HiddenGemResult,
 } from '@/api/domains/catalog/semantic-search-api'
-import CatalogItemThumbnail from '@/pages/catalog/components/CatalogItemThumbnail'
+import CatalogItemThumbnail, { CatalogCover } from '@/pages/catalog/components/CatalogItemThumbnail'
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
 
@@ -105,7 +105,13 @@ function SearchResultCard({
         {/* Cover */}
         <div className="flex-shrink-0 w-16 h-24 bg-earth-100 dark:bg-earth-700 rounded overflow-hidden">
           {result.cover_url ? (
-            <img src={result.cover_url} alt={`Cover of ${result.title}`} className="w-full h-full object-cover" />
+            <CatalogCover
+              coverUrl={result.cover_url}
+              alt={`Cover of ${result.title}`}
+              title={result.title}
+              {...(result.item_type ? { itemType: result.item_type } : {})}
+              size="sm"
+            />
           ) : (
             <CatalogItemThumbnail title={result.title} {...(result.item_type ? { itemType: result.item_type } : {})} size="sm" />
           )}
@@ -262,7 +268,14 @@ function AutocompleteDropdown({
         >
           <div className="flex-shrink-0 w-8 h-10 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center">
             {s.cover_url ? (
-              <img src={s.cover_url} alt={`Cover of ${s.title}`} className="w-full h-full object-cover rounded" />
+              <CatalogCover
+                coverUrl={s.cover_url}
+                alt={`Cover of ${s.title}`}
+                title={s.title}
+                itemType={s.format}
+                size="sm"
+                imgClassName="w-full h-full object-cover rounded"
+              />
             ) : (
               <BookOpen className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             )}

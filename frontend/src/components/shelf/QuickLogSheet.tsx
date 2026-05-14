@@ -7,6 +7,7 @@ import { X, BookOpen } from 'lucide-react'
 import { useReadingStatus } from '@/hooks/useReadingStatus'
 import { useReadingProgress } from '@/hooks/useReadingProgress'
 import type { ReadingStatusRecord } from '@/api/domains/content/reading-status-api'
+import { CatalogCover } from '@/pages/catalog/components/CatalogItemThumbnail'
 import { t } from '@/i18n'
 import FocusTrap from 'focus-trap-react'
 
@@ -112,11 +113,15 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                       aria-label={`Log progress for ${item.title}`}
                     >
                       {item.cover_url ? (
-                        <img
-                          src={item.cover_url}
-                          alt={`Cover of ${item.title}`}
-                          className="w-12 h-16 object-cover rounded-lg"
-                        />
+                        <div className="w-12 h-16 rounded-lg overflow-hidden">
+                          <CatalogCover
+                            coverUrl={item.cover_url}
+                            alt={`Cover of ${item.title}`}
+                            title={item.title}
+                            itemType={item.item_type}
+                            size="sm"
+                          />
+                        </div>
                       ) : (
                         <div className="w-12 h-16 bg-earth-100 dark:bg-earth-700 rounded-lg flex items-center justify-center">
                           <BookOpen className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />

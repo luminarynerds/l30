@@ -15,7 +15,7 @@ import {
   getStatusConfig,
   getContentTones,
 } from '../utils/catalogItemUtils'
-import CatalogItemThumbnail from './CatalogItemThumbnail'
+import CatalogItemThumbnail, { CatalogCover } from './CatalogItemThumbnail'
 import { t } from '@/i18n'
 
 interface ItemHeaderProps {
@@ -78,11 +78,13 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
           <div className="relative w-[200px] md:w-56 h-[300px] md:h-80 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md overflow-hidden">
             {allImages.length > 0 ? (
               <>
-                <img
-                  src={allImages[safeIndex]!.url}
+                <CatalogCover
+                  coverUrl={allImages[safeIndex]!.url}
                   alt={allImages[safeIndex]!.alt}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
+                  title={item.title}
+                  itemType={item.item_type}
+                  subjects={item.subjects}
+                  size="lg"
                 />
                 {hasMultipleImages && (
                   <>
