@@ -1120,17 +1120,168 @@ async def create_family_reading_challenge(
     return challenge
 
 
-@router.get("/family-challenges/{challenge_id}", response_model=FamilyReadingChallengeResponse)
+@router.get("/family-challenges/by-id/{challenge_id}", response_model=FamilyReadingChallengeResponse)
 @limiter.limit("120/minute")
 async def get_family_challenge(
     request: Request,
     challenge_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-    """Get family reading challenge details."""
+    """Get family reading challenge details by challenge id.
+
+    Note: previously mounted at ``/family-challenges/{challenge_id}``. Renamed
+    to ``/family-challenges/by-id/{challenge_id}`` to disambiguate from
+    ``/family-challenges/{school_id}`` (list challenges for a school). No
+    frontend caller used the old path at the time of the rename.
+    """
     challenge = await get_or_404(db, FamilyReadingChallenge, challenge_id, "Challenge not found")
 
     return challenge
+
+
+def _serialize_challenge_for_school(c: FamilyReadingChallenge, participant_count: int, school_id: int) -> dict:
+    """Shape a FamilyReadingChallenge to the frontend ReadingChallenge interface."""
+    goal_type = (c.goal_type or "").lower()
+    goal_minutes = c.goal_value if goal_type == "minutes" else 0
+    goal_books = c.goal_value if goal_type == "books" else 0
+    prizes = c.parent_reward_description or c.child_reward_description or None
+    return {
+        "id": str(c.id),
+        "title": c.name,
+        "description": c.description or "",
+        "startDate": c.start_date.isoformat() if c.start_date else "",
+        "endDate": c.end_date.isoformat() if c.end_date else "",
+        "goalMinutes": goal_minutes,
+        "goalBooks": goal_books,
+        "targetAgeGroup": c.challenge_type or "",
+        "theme": c.challenge_type or "",
+        "prizes": prizes,
+        "participantCount": participant_count,
+        "schoolId": str(school_id),
+    }
+
+
+@router.get("/family-challenges/{school_id}/registrations", response_model=dict)
+@limiter.limit("120/minute")
+async def list_family_challenge_registrations_for_school(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List the current user's family-challenge registrations for a given school.
+
+    Scoped to challenges whose underlying ReadingProgram belongs to this school
+    (partner_id == school_id) and to rows where the current user is the parent.
+    """
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    query = (
+        select(FamilyChallengeRegistration)
+        .options(selectinload(FamilyChallengeRegistration.challenge))
+        .join(FamilyReadingChallenge, FamilyChallengeRegistration.challenge_id == FamilyReadingChallenge.id)
+        .join(ReadingProgram, FamilyReadingChallenge.program_id == ReadingProgram.id)
+        .where(
+            and_(
+                ReadingProgram.partner_id == school_id,
+                FamilyChallengeRegistration.parent_user_id == current_user.id,
+            )
+        )
+        .order_by(FamilyChallengeRegistration.registered_at.desc())
+    )
+    result = await db.execute(query)
+    regs = result.scalars().all()
+
+    today = datetime.now(timezone.utc).date()
+    registrations = []
+    for r in regs:
+        c = r.challenge
+        goal_type = (c.goal_type or "").lower() if c else ""
+        goal_value = c.goal_value if c else 0
+        goal_minutes = goal_value if goal_type == "minutes" else 0
+        goal_books = goal_value if goal_type == "books" else 0
+        combined = r.combined_progress or ((r.parent_progress or 0) + (r.child_progress or 0))
+        minutes_read = combined if goal_type == "minutes" else 0
+        books_read = combined if goal_type == "books" else 0
+        progress_pct = 0.0
+        if goal_value > 0:
+            progress_pct = min(100.0, (combined / goal_value) * 100.0)
+        if progress_pct >= 100.0:
+            reg_status = "completed"
+        elif c and c.end_date and today > c.end_date:
+            reg_status = "abandoned"
+        else:
+            reg_status = "active"
+        registrations.append(
+            {
+                "id": str(r.id),
+                "challengeId": str(r.challenge_id),
+                "challengeTitle": c.name if c else "",
+                "familyName": "",
+                "studentAge": 0,
+                "registrationDate": r.registered_at.isoformat() if r.registered_at else "",
+                "minutesRead": minutes_read,
+                "booksRead": books_read,
+                "goalMinutes": goal_minutes,
+                "goalBooks": goal_books,
+                "progressPercentage": progress_pct,
+                "status": reg_status,
+            }
+        )
+
+    return {"registrations": registrations}
+
+
+@router.get("/family-challenges/{school_id}", response_model=dict)
+@limiter.limit("120/minute")
+async def list_family_challenges_for_school(
+    request: Request,
+    school_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List family reading challenges for a school.
+
+    A FamilyReadingChallenge is linked to a school via its ReadingProgram
+    (program.partner_id == school_id), mirroring the take-home-bundles and
+    training-modules patterns.
+    """
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    query = (
+        select(FamilyReadingChallenge)
+        .join(ReadingProgram, FamilyReadingChallenge.program_id == ReadingProgram.id)
+        .where(
+            and_(
+                ReadingProgram.partner_id == school_id,
+                FamilyReadingChallenge.is_active == True,
+            )
+        )
+        .order_by(FamilyReadingChallenge.start_date.desc())
+    )
+    result = await db.execute(query)
+    challenges = result.scalars().all()
+
+    if not challenges:
+        return {"challenges": []}
+
+    challenge_ids = [c.id for c in challenges]
+    count_query = (
+        select(
+            FamilyChallengeRegistration.challenge_id,
+            func.count(FamilyChallengeRegistration.id),
+        )
+        .where(FamilyChallengeRegistration.challenge_id.in_(challenge_ids))
+        .group_by(FamilyChallengeRegistration.challenge_id)
+    )
+    count_result = await db.execute(count_query)
+    counts = {cid: cnt for cid, cnt in count_result.all()}
+
+    return {
+        "challenges": [
+            _serialize_challenge_for_school(c, counts.get(c.id, 0), school_id)
+            for c in challenges
+        ]
+    }
 
 
 @router.post(
