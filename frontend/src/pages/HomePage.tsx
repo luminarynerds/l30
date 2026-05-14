@@ -156,19 +156,19 @@ export default function HomePage(): React.ReactElement {
       )}
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
 
-      <section aria-label="Library status and announcements" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
-        <LibraryPulse 
-          openStatus={openStatus ?? null}
-          mainBranch={mainBranch ?? null}
-          todayHoursLabel={todayHoursLabel}
-          announcements={announcementsData?.items ?? null}
-          upcomingEvent={eventsData?.data?.[0] ?? null}
-        />
-      </section>
-
       <Suspense fallback={null}>
         <HomeBookShelves />
       </Suspense>
+
+      <Suspense fallback={null}>
+        <UpcomingProgramsStrip events={eventsData?.data ?? null} />
+      </Suspense>
+
+      <section aria-label="Library services" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
+        <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
+          <ActionGrid />
+        </Suspense>
+      </section>
 
       <section aria-label="Computer lab availability" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={null}>
@@ -176,14 +176,14 @@ export default function HomePage(): React.ReactElement {
         </Suspense>
       </section>
 
-      <Suspense fallback={null}>
-        <UpcomingProgramsStrip events={eventsData?.data ?? null} />
-      </Suspense>
-
-      <section aria-label="Library services" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
-        <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
-          <ActionGrid />
-        </Suspense>
+      <section aria-label="Library status and announcements" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
+        <LibraryPulse 
+          openStatus={openStatus ?? null}
+          mainBranch={mainBranch ?? null}
+          todayHoursLabel={todayHoursLabel}
+          announcements={announcementsData?.items ?? null}
+          upcomingEvent={eventsData?.data?.[0] ?? null}
+        />
       </section>
 
       {isFeatureEnabled('community_features_enabled') && (
@@ -227,8 +227,8 @@ export default function HomePage(): React.ReactElement {
       </div>
 
       <section className="py-24 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-16 motion-safe:animate-hero-fade-up-3">
-        <blockquote className="space-y-6">
-          <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-tight italic tracking-tight">
+        <blockquote className="space-y-10">
+          <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-snug italic tracking-tight pb-3">
             "{LIBRARY_QUOTES[quoteIndex]?.text}"
           </p>
           <cite className="block text-sm text-earth-500 font-mono uppercase tracking-[0.2em] not-italic">
