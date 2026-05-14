@@ -18,7 +18,7 @@ RUN npm run build
 # No third-party images: we use the trusted nginx:alpine and build from source.
 FROM nginx:alpine AS brotli-builder
 RUN apk add --no-cache --virtual .build-deps \
-    git build-base pcre2-dev zlib-dev openssl-dev linux-headers wget
+    git build-base pcre2-dev zlib-dev openssl-dev linux-headers wget brotli-dev
 RUN NGX_VER=$(nginx -v 2>&1 | awk -F/ '{print $2}') && \
     cd /tmp && \
     git clone --recurse-submodules --depth=1 https://github.com/google/ngx_brotli.git && \
@@ -32,7 +32,7 @@ RUN NGX_VER=$(nginx -v 2>&1 | awk -F/ '{print $2}') && \
 # Stage 3: Runtime
 FROM nginx:alpine
 
-RUN apk add --no-cache curl
+RUN apk add --no-cache curl brotli-libs
 
 RUN addgroup -g 101 -S nginx && \
     adduser -S -D -H -u 101 -h /var/cache/nginx -s /sbin/nologin -G nginx -g nginx nginx || true
