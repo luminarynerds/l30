@@ -11138,5 +11138,13 @@
     "cta": "Зарезервировать компьютер",
     "outOfService": "{{count}} не работает",
     "allOutOfService": "Сейчас нет доступных компьютеров"
+  },
+  "staff": {
+    "onboarding": {
+      "title": "Staff Onboarding",
+      "overview": "Overview",
+      "new": "New Onboarding",
+      "noRecords": "No onboarding records found."
+    }
   }
 }

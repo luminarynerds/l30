@@ -11138,5 +11138,13 @@
     "cta": "预约电脑",
     "outOfService": "{{count}} 台维修中",
     "allOutOfService": "目前没有可用电脑"
+  },
+  "staff": {
+    "onboarding": {
+      "title": "Staff Onboarding",
+      "overview": "Overview",
+      "new": "New Onboarding",
+      "noRecords": "No onboarding records found."
+    }
   }
 }
