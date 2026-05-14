@@ -11,5 +11,8 @@
   "address_line1": "123 Your Street",
   "address_line2": "Your City, State ZIP",
   "primary_color": "#E89B44",
-  "accent_color": "#8B5E5E"
+  "accent_color": "#8B5E5E",
+  "is_demo": false,
+  "bluesky_url": "",
+  "mastodon_url": ""
 }

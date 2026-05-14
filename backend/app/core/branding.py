@@ -81,6 +81,13 @@ class BrandingSettings(BaseSettings):
     primary_color: str = "#E89B44"
     accent_color: str = "#8B5E5E"
 
+    # Demo / instance flags
+    is_demo: bool = False
+
+    # Social presence (fediverse / Bluesky). Empty string hides the link in the UI.
+    bluesky_url: str = ""
+    mastodon_url: str = ""
+
     # --- Product naming ---
     PRODUCT_NAME: str = "Library 2030"
     PRODUCT_SLUG: str = "library-2030"
