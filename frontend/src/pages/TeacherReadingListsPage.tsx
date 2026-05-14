@@ -96,7 +96,8 @@ export default function TeacherReadingListsPage() {
       const response = await fetch(`${API_BASE}/school-partnerships/schools/${selectedSchoolId}/reading-lists`)
       if (response.ok) {
         const data = await response.json()
-        setLists(data.lists || [])
+        const list = Array.isArray(data) ? data : (data?.lists ?? [])
+        setLists(list)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -125,7 +126,8 @@ export default function TeacherReadingListsPage() {
       const response = await fetch(`${API_BASE}/school-partnerships/schools/${selectedSchoolId}/reading-list-requests`)
       if (response.ok) {
         const data = await response.json()
-        setListRequests(data.requests || [])
+        const list = Array.isArray(data) ? data : (data?.requests ?? [])
+        setListRequests(list)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
