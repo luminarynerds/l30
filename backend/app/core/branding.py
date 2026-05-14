@@ -88,6 +88,9 @@ class BrandingSettings(BaseSettings):
     bluesky_url: str = ""
     mastodon_url: str = ""
 
+    # Seasonal callout (e.g. Summer Reading Challenge). False = hide block on landing.
+    seasonal_callout_active: bool = False
+
     # --- Product naming ---
     PRODUCT_NAME: str = "Library 2030"
     PRODUCT_SLUG: str = "library-2030"
