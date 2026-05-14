@@ -155,7 +155,7 @@ class ReviewService:
         # Published staff reviews
         result = await db.execute(
             select(Review)
-            .options(selectinload(Review.user))
+            .options(selectinload(Review.user), selectinload(Review.catalog_item))
             .where(
                 Review.catalog_item_id == catalog_item_id,
                 Review.is_staff_review == True,

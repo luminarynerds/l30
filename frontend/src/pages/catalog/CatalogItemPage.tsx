@@ -583,7 +583,7 @@ export default function CatalogItemPage(): React.ReactElement {
             <div className="p-6 md:p-8">
               <div className="flex flex-wrap items-center gap-4">
                 {/* Shelf Status Dropdown */}
-                <div className="relative" ref={shelfDropdownRef}>
+                <div className="relative z-30" ref={shelfDropdownRef}>
                   <button
                     onClick={() => setShowShelfDropdown(!showShelfDropdown)}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-rose transition-colors"
@@ -599,7 +599,7 @@ export default function CatalogItemPage(): React.ReactElement {
                   </button>
                   {showShelfDropdown && (
                     <div
-                      className="absolute top-full mt-2 left-0 w-56 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-10 py-1"
+                      className="absolute top-full mt-2 left-0 w-56 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-30 py-1"
                       role="listbox"
                       aria-label={t('aria.catalogItem.selectReadingShelf')}
                     >
