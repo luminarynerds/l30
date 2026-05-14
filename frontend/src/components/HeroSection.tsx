@@ -63,7 +63,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           {t('home.hero.tagline')}
         </p>
 
-        <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
+        <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
           {displayTitle.split('<br/>').map((line, i) => (
             <React.Fragment key={i}>
               {line.split(/(<em>.*?<\/em>)/g).map((segment, j) => {
