@@ -130,6 +130,7 @@ const AiSupportTicketsPage = lazy(() => import("../pages/AiSupportTicketsPage"))
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
 const AdminAISettingsPage = lazy(() => import('../pages/AdminAISettingsPage'))
+const AdminIntegrationsPage = lazy(() => import('../pages/AdminIntegrationsPage'))
 const AdminComplianceDashboardPage = lazy(() => import("../pages/AdminComplianceDashboardPage"))
 const AdminAboutUsPage = lazy(() => import('../pages/AdminAboutUsPage'))
 const AdminPersonalizationConfigPage = lazy(() => import('../pages/AdminPersonalizationConfigPage'))
@@ -358,6 +359,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/ai" element={<RequireFeature feature="ai_tools_enabled"><Auth><AdminAISettingsPage /></Auth></RequireFeature>} />
       <Route path="admin/ai/agents" element={<Navigate to="/staff/admin/ai#agents" replace />} />
       <Route path="admin/ai/training" element={<Navigate to="/staff/admin/ai#training" replace />} />
+      <Route path="admin/integrations" element={<Auth><AdminIntegrationsPage /></Auth>} />
       <Route path="admin/about" element={<Auth><AdminAboutUsPage /></Auth>} />
       <Route path="admin/features" element={<Navigate to="/staff/admin/library-config#features" replace />} />
       <Route path="admin/personalization" element={<AdminAuth><AdminPersonalizationConfigPage /></AdminAuth>} />

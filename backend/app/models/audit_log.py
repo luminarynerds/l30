@@ -162,6 +162,9 @@ class AuditAction(str, Enum):
     ALL_SESSIONS_REVOKED = "all_sessions_revoked"
     NEW_DEVICE_DETECTED = "new_device_detected"
 
+    # Integration probes
+    INTEGRATION_PROBE = "integration_probe"
+
 
 
 class AuditLog(Base):
