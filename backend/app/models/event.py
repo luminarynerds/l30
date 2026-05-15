@@ -36,6 +36,12 @@ class Event(Base, TimestampMixin):
     max_attendees = Column(Integer, nullable=True)
     registration_required = Column(Boolean, default=False)
 
+    # Actual attendance recorded after the event. Nullable on purpose:
+    # NULL means "staff hasn't entered a number yet"; 0 means "nobody came".
+    # Mirrors Program.actual_attendance for the events path used in PLS/IMLS
+    # reporting (see usage_statistics_service.generate_program_statistics).
+    attended_count = Column(Integer, nullable=True, default=None)
+
     image_url = Column(String(500), nullable=True)
     is_published = Column(Boolean, default=True)
 
