@@ -2,10 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/set-state-in-effect, complexity */
 import { useState, useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
-import { useTranslation} from '@/i18n'
+import { useTranslation } from '@/i18n'
+import { useAuth } from '@/contexts/AuthContext'
+import { useQuery } from '@tanstack/react-query'
+import { listBranches, type Branch } from '@/api/branch-api'
 
 export interface EventFormData {
   title: string
@@ -17,6 +20,22 @@ export interface EventFormData {
   end_time: string
   registration_required: boolean
   max_attendees: string
+  // New fields
+  tags: string[]
+  image_url: string
+  is_featured: boolean
+  is_virtual: boolean
+  virtual_link: string
+  series_id: string
+  series_name: string
+  branch_id: string
+  accessibility_notes: string
+  wheelchair_accessible: boolean
+  asl_provided: boolean
+  captioning_provided: boolean
+  assistive_listening: boolean
+  sensory_friendly: boolean
+  large_print_available: boolean
 }
 
 interface EventFormProps {
@@ -33,9 +52,58 @@ interface FormErrors {
   start_time?: string
   end_time?: string
   max_attendees?: string
+  series?: string
+  virtual?: string
+  image_url?: string
 }
 
-// eslint-disable-next-line complexity
+const ACCESSIBILITY_FLAG_KEYS = [
+  'wheelchair_accessible',
+  'asl_provided',
+  'captioning_provided',
+  'assistive_listening',
+  'sensory_friendly',
+  'large_print_available',
+] as const
+
+function isValidUrl(value: string): boolean {
+  try {
+    const u = new URL(value)
+    return u.protocol === 'http:' || u.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+function makeDefaultFormData(initial?: Partial<EventFormData>): EventFormData {
+  return {
+    title: initial?.title || '',
+    description: initial?.description || '',
+    category: initial?.category || '',
+    audience: initial?.audience || '',
+    location: initial?.location || '',
+    start_time: initial?.start_time || '',
+    end_time: initial?.end_time || '',
+    registration_required: initial?.registration_required || false,
+    max_attendees: initial?.max_attendees || '',
+    tags: initial?.tags || [],
+    image_url: initial?.image_url || '',
+    is_featured: initial?.is_featured || false,
+    is_virtual: initial?.is_virtual || false,
+    virtual_link: initial?.virtual_link || '',
+    series_id: initial?.series_id || '',
+    series_name: initial?.series_name || '',
+    branch_id: initial?.branch_id || '',
+    accessibility_notes: initial?.accessibility_notes || '',
+    wheelchair_accessible: initial?.wheelchair_accessible || false,
+    asl_provided: initial?.asl_provided || false,
+    captioning_provided: initial?.captioning_provided || false,
+    assistive_listening: initial?.assistive_listening || false,
+    sensory_friendly: initial?.sensory_friendly || false,
+    large_print_available: initial?.large_print_available || false,
+  }
+}
+
 export default function EventForm({
   onSubmit,
   onCancel,
@@ -45,23 +113,35 @@ export default function EventForm({
   availableAudiences = [],
 }: EventFormProps): React.ReactElement {
   const { t } = useTranslation()
-  const [formData, setFormData] = useState<EventFormData>({
-    title: initialData?.title || '',
-    description: initialData?.description || '',
-    category: initialData?.category || '',
-    audience: initialData?.audience || '',
-    location: initialData?.location || '',
-    start_time: initialData?.start_time || '',
-    end_time: initialData?.end_time || '',
-    registration_required: initialData?.registration_required || false,
-    max_attendees: initialData?.max_attendees || '',
-  })
+  const { user } = useAuth()
+  const canFeature = !!user && ['admin', 'super_admin', 'staff'].includes(user.role)
+
+  const [formData, setFormData] = useState<EventFormData>(makeDefaultFormData(initialData))
+  const [tagsInput, setTagsInput] = useState<string>(
+    (initialData?.tags || []).join(', ')
+  )
 
   const [errors, setErrors] = useState<FormErrors>({})
   const [touched, setTouched] = useState<Record<string, boolean>>({})
 
+  // Branches for branch_id select. Use existing API client; do not introduce a new one.
+  const { data: branches = [] } = useQuery<Branch[]>({
+    queryKey: ['event-form-branches'],
+    queryFn: () => listBranches({ active_only: true }),
+    staleTime: 5 * 60 * 1000,
+  })
+
   // Track if this is the initial mount to avoid uncontrolled->controlled issues
   const isInitialMount = useRef(true)
+
+  // Auto-expand Accessibility section if any flag is set on existing event
+  const initialAnyA11yFlag = ACCESSIBILITY_FLAG_KEYS.some(
+    (k) => !!initialData?.[k] || !!initialData?.accessibility_notes
+  )
+  const [a11yOpen, setA11yOpen] = useState<boolean>(initialAnyA11yFlag)
+  const [seriesOpen, setSeriesOpen] = useState<boolean>(
+    !!(initialData?.series_id || initialData?.series_name)
+  )
 
   useEffect(() => {
     // Skip the first render since we already initialized from initialData
@@ -71,21 +151,16 @@ export default function EventForm({
     }
 
     if (initialData) {
-      const newFormData = {
-        title: initialData.title || '',
-        description: initialData.description || '',
-        category: initialData.category || '',
-        audience: initialData.audience || '',
-        location: initialData.location || '',
-        start_time: initialData.start_time || '',
-        end_time: initialData.end_time || '',
-        registration_required: initialData.registration_required || false,
-        max_attendees: initialData.max_attendees || '',
-      }
-      setFormData(newFormData)
+      setFormData(makeDefaultFormData(initialData))
+      setTagsInput((initialData.tags || []).join(', '))
       // Reset touched state when data changes
       setTouched({})
       setErrors({})
+      const anyFlag = ACCESSIBILITY_FLAG_KEYS.some(
+        (k) => !!initialData[k] || !!initialData.accessibility_notes
+      )
+      setA11yOpen(anyFlag)
+      setSeriesOpen(!!(initialData.series_id || initialData.series_name))
     }
   }, [initialData])
 
@@ -93,7 +168,7 @@ export default function EventForm({
     switch (name) {
       case 'title':
         if (typeof value === 'string' && value.trim().length < 3) {
-          return 'Title must be at least 3 characters'
+          return t('eventForm.validation.titleMinLength', 'Title must be at least 3 characters')
         }
         break
       case 'start_time':
@@ -101,7 +176,7 @@ export default function EventForm({
           const startDate = new Date(value)
           const now = new Date()
           if (startDate <= now) {
-            return 'Start time must be in the future'
+            return t('eventForm.validation.startTimeFuture', 'Start time must be in the future')
           }
         }
         break
@@ -110,7 +185,7 @@ export default function EventForm({
           const startDate = new Date(formData.start_time)
           const endDate = new Date(value)
           if (endDate <= startDate) {
-            return 'End time must be after start time'
+            return t('eventForm.validation.endTimeAfterStart', 'End time must be after start time')
           }
         }
         break
@@ -118,10 +193,43 @@ export default function EventForm({
         if (typeof value === 'string' && value) {
           const num = parseInt(value, 10)
           if (isNaN(num) || num < 1) {
-            return 'Max attendees must be a positive number'
+            return t('eventForm.validation.maxAttendeesPositive', 'Max attendees must be a positive number')
           }
         }
         break
+      case 'image_url':
+        if (typeof value === 'string' && value && !isValidUrl(value)) {
+          return t('eventForm.validation.imageUrlInvalid', 'Image URL must be a valid http(s) URL')
+        }
+        break
+    }
+    return undefined
+  }
+
+  const validateSeries = (data: EventFormData): string | undefined => {
+    const hasId = !!data.series_id.trim()
+    const hasName = !!data.series_name.trim()
+    if (hasId !== hasName) {
+      return t(
+        'eventForm.validation.seriesPair',
+        'Series ID and Series Name must be provided together'
+      )
+    }
+    return undefined
+  }
+
+  const validateVirtual = (data: EventFormData): string | undefined => {
+    if (!data.is_virtual) return undefined
+    const hasLink = !!data.virtual_link.trim()
+    const hasNotes = !!data.accessibility_notes.trim()
+    if (!hasLink && !hasNotes) {
+      return t(
+        'eventForm.validation.virtualLinkOrNotes',
+        'Provide a virtual link or accessibility notes explaining how patrons join'
+      )
+    }
+    if (hasLink && !isValidUrl(data.virtual_link.trim())) {
+      return t('eventForm.validation.virtualLinkInvalid', 'Virtual link must be a valid http(s) URL')
     }
     return undefined
   }
@@ -160,6 +268,16 @@ export default function EventForm({
     }))
   }
 
+  const handleTagsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value
+    setTagsInput(raw)
+    const parsed = raw
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean)
+    setFormData((prev) => ({ ...prev, tags: parsed }))
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
@@ -167,7 +285,7 @@ export default function EventForm({
     const requiredFields = ['title', 'start_time']
 
     requiredFields.forEach(field => {
-      const error = validateField(field, formData[field as keyof EventFormData])
+      const error = validateField(field, formData[field as keyof EventFormData] as string)
       if (error) {
         newErrors[field as keyof FormErrors] = error
       }
@@ -187,12 +305,25 @@ export default function EventForm({
       }
     }
 
+    if (formData.image_url) {
+      const error = validateField('image_url', formData.image_url)
+      if (error) {
+        newErrors.image_url = error
+      }
+    }
+
+    const seriesErr = validateSeries(formData)
+    if (seriesErr) newErrors.series = seriesErr
+
+    const virtualErr = validateVirtual(formData)
+    if (virtualErr) newErrors.virtual = virtualErr
+
     if (!formData.title.trim()) {
-      newErrors.title = 'Title is required'
+      newErrors.title = t('eventForm.validation.titleRequired', 'Title is required')
     }
 
     if (!formData.start_time) {
-      newErrors.start_time = 'Start time is required'
+      newErrors.start_time = t('eventForm.validation.startTimeRequired', 'Start time is required')
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -202,12 +333,20 @@ export default function EventForm({
         start_time: true,
         end_time: !!formData.end_time,
         max_attendees: !!formData.max_attendees,
+        image_url: !!formData.image_url,
+        series_id: true,
+        series_name: true,
+        virtual_link: true,
       })
+      // Open the relevant sections so the user can see the error
+      if (seriesErr) setSeriesOpen(true)
       return
     }
 
     await onSubmit(formData)
   }
+
+  const showImagePreview = !!formData.image_url && isValidUrl(formData.image_url)
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -216,7 +355,7 @@ export default function EventForm({
           htmlFor="title"
           className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
         >
-          Event Title <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+          {t('eventForm.field.title', 'Event Title')} <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
         </label>
         <input
           type="text"
@@ -243,7 +382,7 @@ export default function EventForm({
           htmlFor="description"
           className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
         >
-          Description
+          {t('eventForm.field.description', 'Description')}
         </label>
         <textarea
           id="description"
@@ -262,7 +401,7 @@ export default function EventForm({
             htmlFor="category"
             className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
           >
-            Category
+            {t('eventForm.field.category', 'Category')}
           </label>
           <select
             id="category"
@@ -271,7 +410,7 @@ export default function EventForm({
             onChange={handleChange}
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           >
-            <option value="">Select a category...</option>
+            <option value="">{t('eventForm.field.categoryPlaceholder', 'Select a category...')}</option>
             {availableCategories.map((category) => (
               <option key={category} value={category}>
                 {category}
@@ -285,7 +424,7 @@ export default function EventForm({
             htmlFor="audience"
             className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
           >
-            Audience
+            {t('eventForm.field.audience', 'Audience')}
           </label>
           <select
             id="audience"
@@ -294,7 +433,7 @@ export default function EventForm({
             onChange={handleChange}
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           >
-            <option value="">Select an audience...</option>
+            <option value="">{t('eventForm.field.audiencePlaceholder', 'Select an audience...')}</option>
             {availableAudiences.map((audience) => (
               <option key={audience} value={audience}>
                 {audience}
@@ -309,7 +448,7 @@ export default function EventForm({
           htmlFor="location"
           className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
         >
-          Location
+          {t('eventForm.field.location', 'Location')}
         </label>
         <input
           type="text"
@@ -322,13 +461,39 @@ export default function EventForm({
         />
       </div>
 
+      <div>
+        <label
+          htmlFor="branch_id"
+          className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+        >
+          {t('eventForm.field.branch', 'Branch')}
+        </label>
+        <select
+          id="branch_id"
+          name="branch_id"
+          value={formData.branch_id}
+          onChange={handleChange}
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+        >
+          <option value="">{t('eventForm.field.branchPlaceholder', 'Any branch / system-wide')}</option>
+          {branches.map((b) => (
+            <option key={b.id} value={String(b.id)}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          {t('eventForm.help.branch', 'Which branch is hosting this event. Leave empty for system-wide.')}
+        </p>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label
             htmlFor="start_time"
             className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
           >
-            Start Time <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
+            {t('eventForm.field.startTime', 'Start Time')} <span className="text-status-danger-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <input
             type="datetime-local"
@@ -354,7 +519,7 @@ export default function EventForm({
             htmlFor="end_time"
             className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
           >
-            End Time
+            {t('eventForm.field.endTime', 'End Time')}
           </label>
           <input
             type="datetime-local"
@@ -388,7 +553,7 @@ export default function EventForm({
           htmlFor="registration_required"
           className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80"
         >
-          Registration Required
+          {t('eventForm.field.registrationRequired', 'Registration Required')}
         </label>
       </div>
 
@@ -398,7 +563,7 @@ export default function EventForm({
             htmlFor="max_attendees"
             className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
           >
-            Max Attendees <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">(optional, leave empty for unlimited)</span>
+            {t('eventForm.field.maxAttendees', 'Max Attendees')} <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('eventForm.help.maxAttendees', '(optional, leave empty for unlimited)')}</span>
           </label>
           <input
             type="number"
@@ -421,6 +586,352 @@ export default function EventForm({
         </div>
       )}
 
+      {/* Tags */}
+      <div>
+        <label
+          htmlFor="tags_input"
+          className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+        >
+          {t('eventForm.field.tags', 'Tags')}
+        </label>
+        <input
+          type="text"
+          id="tags_input"
+          name="tags_input"
+          value={tagsInput}
+          onChange={handleTagsChange}
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+          placeholder={t('eventForm.field.tagsPlaceholder', 'storytime, kids, fall')}
+        />
+        <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          {t('eventForm.help.tags', 'Comma-separated tags for filtering and discovery.')}
+        </p>
+        {formData.tags.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1" aria-label={t('eventForm.field.tagsList', 'Tags list')}>
+            {formData.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-block px-2 py-0.5 text-xs rounded-full bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Image URL */}
+      <div>
+        <label
+          htmlFor="image_url"
+          className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+        >
+          {t('eventForm.field.imageUrl', 'Image URL')}
+        </label>
+        <input
+          type="url"
+          id="image_url"
+          name="image_url"
+          value={formData.image_url}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          aria-invalid={touched.image_url && !!errors.image_url}
+          aria-describedby={touched.image_url && errors.image_url ? 'image-url-error' : undefined}
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+          placeholder="https://example.com/event.jpg"
+        />
+        {touched.image_url && errors.image_url && (
+          <p id="image-url-error" className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
+            {errors.image_url}
+          </p>
+        )}
+        {showImagePreview && (
+          <div className="mt-2">
+            <img
+              src={formData.image_url}
+              alt={t('eventForm.field.imagePreviewAlt', 'Event image preview')}
+              className="max-h-32 rounded-lg border border-lsc-border dark:border-earth-700"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = 'none'
+              }}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* is_featured (admin/staff only) */}
+      {canFeature && (
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="is_featured"
+            name="is_featured"
+            checked={formData.is_featured}
+            onChange={handleChange}
+            className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+          />
+          <label
+            htmlFor="is_featured"
+            className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80"
+          >
+            {t('eventForm.field.isFeatured', 'Feature on homepage')}
+          </label>
+        </div>
+      )}
+
+      {/* Virtual event toggle + link */}
+      <div>
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="is_virtual"
+            name="is_virtual"
+            checked={formData.is_virtual}
+            onChange={handleChange}
+            className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+          />
+          <label
+            htmlFor="is_virtual"
+            className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80"
+          >
+            {t('eventForm.field.isVirtual', 'Virtual event')}
+          </label>
+        </div>
+        {formData.is_virtual && (
+          <div className="mt-2">
+            <label
+              htmlFor="virtual_link"
+              className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+            >
+              {t('eventForm.field.virtualLink', 'Virtual link')}
+            </label>
+            <input
+              type="url"
+              id="virtual_link"
+              name="virtual_link"
+              value={formData.virtual_link}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+              placeholder="https://meet.example.com/abc"
+            />
+            <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              {t('eventForm.help.virtualLink', 'Zoom/Jitsi/etc. link patrons use to join. If not posting the link publicly, use Accessibility Notes to explain how to join.')}
+            </p>
+            {errors.virtual && (
+              <p className="mt-1 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
+                {errors.virtual}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Series (collapsible) */}
+      <details
+        className="border border-lsc-border dark:border-earth-700 rounded-xl"
+        open={seriesOpen}
+        onToggle={(e) => setSeriesOpen((e.currentTarget as HTMLDetailsElement).open)}
+      >
+        <summary className="px-3 py-2 cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+          {t('eventForm.section.series', 'Series (recurring event group)')}
+        </summary>
+        <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label
+              htmlFor="series_id"
+              className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+            >
+              {t('eventForm.field.seriesId', 'Series ID')}
+            </label>
+            <input
+              type="text"
+              id="series_id"
+              name="series_id"
+              value={formData.series_id}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+              placeholder={t('eventForm.field.seriesIdPlaceholder', 'summer-reading-2026')}
+            />
+            <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              {t('eventForm.help.seriesId', 'Identifier shared by all events in this series.')}
+            </p>
+          </div>
+          <div>
+            <label
+              htmlFor="series_name"
+              className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+            >
+              {t('eventForm.field.seriesName', 'Series Name')}
+            </label>
+            <input
+              type="text"
+              id="series_name"
+              name="series_name"
+              value={formData.series_name}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+              placeholder={t('eventForm.field.seriesNamePlaceholder', 'Summer Reading 2026')}
+            />
+            <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              {t('eventForm.help.seriesName', 'Display name for the series.')}
+            </p>
+          </div>
+          {errors.series && (
+            <p className="md:col-span-2 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
+              {errors.series}
+            </p>
+          )}
+        </div>
+      </details>
+
+      {/* Accessibility (collapsible) */}
+      <details
+        className="border border-lsc-border dark:border-earth-700 rounded-xl"
+        open={a11yOpen}
+        onToggle={(e) => setA11yOpen((e.currentTarget as HTMLDetailsElement).open)}
+      >
+        <summary className="px-3 py-2 cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+          {t('eventForm.section.accessibility', 'Accessibility')}
+        </summary>
+        <div className="p-3 space-y-3">
+          <div>
+            <label
+              htmlFor="accessibility_notes"
+              className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+            >
+              {t('eventForm.field.accessibilityNotes', 'Accessibility notes')}
+            </label>
+            <textarea
+              id="accessibility_notes"
+              name="accessibility_notes"
+              rows={3}
+              value={formData.accessibility_notes}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+            />
+            <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              {t('eventForm.help.accessibilityNotes', 'What to know about accommodations, sensory environment, etc.')}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="wheelchair_accessible"
+                  name="wheelchair_accessible"
+                  checked={formData.wheelchair_accessible}
+                  onChange={handleChange}
+                  className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+                />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+                  {t('eventForm.field.wheelchairAccessible', 'Wheelchair accessible')}
+                </span>
+              </label>
+              <p className="ml-6 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                {t('eventForm.help.wheelchairAccessible', 'Step-free entry, accessible restrooms and seating.')}
+              </p>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="asl_provided"
+                  name="asl_provided"
+                  checked={formData.asl_provided}
+                  onChange={handleChange}
+                  className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+                />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+                  {t('eventForm.field.aslProvided', 'ASL interpretation provided')}
+                </span>
+              </label>
+              <p className="ml-6 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                {t('eventForm.help.aslProvided', 'A qualified ASL interpreter will be present.')}
+              </p>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="captioning_provided"
+                  name="captioning_provided"
+                  checked={formData.captioning_provided}
+                  onChange={handleChange}
+                  className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+                />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+                  {t('eventForm.field.captioningProvided', 'Captioning provided')}
+                </span>
+              </label>
+              <p className="ml-6 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                {t('eventForm.help.captioningProvided', 'Live captions for spoken content (CART or auto-captions).')}
+              </p>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="assistive_listening"
+                  name="assistive_listening"
+                  checked={formData.assistive_listening}
+                  onChange={handleChange}
+                  className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+                />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+                  {t('eventForm.field.assistiveListening', 'Assistive listening available')}
+                </span>
+              </label>
+              <p className="ml-6 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                {t('eventForm.help.assistiveListening', 'Hearing-loop, FM, or infrared assistive listening devices available.')}
+              </p>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="sensory_friendly"
+                  name="sensory_friendly"
+                  checked={formData.sensory_friendly}
+                  onChange={handleChange}
+                  className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+                />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+                  {t('eventForm.field.sensoryFriendly', 'Sensory friendly')}
+                </span>
+              </label>
+              <p className="ml-6 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                {t('eventForm.help.sensoryFriendly', 'Reduced noise, softer lighting, movement breaks welcome.')}
+              </p>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="large_print_available"
+                  name="large_print_available"
+                  checked={formData.large_print_available}
+                  onChange={handleChange}
+                  className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+                />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+                  {t('eventForm.field.largePrintAvailable', 'Large-print materials available')}
+                </span>
+              </label>
+              <p className="ml-6 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                {t('eventForm.help.largePrintAvailable', 'Handouts and signage available in large print on request.')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </details>
+
       <div className="flex gap-3 pt-4">
         <button
           type="button"
@@ -428,7 +939,7 @@ export default function EventForm({
           disabled={isSubmitting}
           className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Cancel
+          {t('eventForm.action.cancel', 'Cancel')}
         </button>
         <button
           type="submit"
@@ -438,10 +949,10 @@ export default function EventForm({
           {isSubmitting ? (
             <>
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-              Saving...
+              {t('eventForm.action.saving', 'Saving...')}
             </>
           ) : (
-            initialData ? 'Update Event' : 'Create Event'
+            initialData ? t('eventForm.action.update', 'Update Event') : t('eventForm.action.create', 'Create Event')
           )}
         </button>
       </div>
