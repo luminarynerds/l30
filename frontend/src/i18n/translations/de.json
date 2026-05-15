@@ -2550,7 +2550,8 @@
     "reserveAComputer": "Reserve a Computer",
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "Meine Ausleihen",
-    "skipToMobileMenu": "Zum mobilen Menü springen"
+    "skipToMobileMenu": "Zum mobilen Menü springen",
+    "search": "Suchen"
   },
   "notFound": {
     "backToHome": "Back to Home",

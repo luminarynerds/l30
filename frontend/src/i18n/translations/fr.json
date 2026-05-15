@@ -2628,7 +2628,8 @@
     "verificationQueue": "File de vérification",
     "downloadMonitor": "Moniteur de téléchargements",
     "myCheckouts": "Mes emprunts",
-    "skipToMobileMenu": "Aller au menu mobile"
+    "skipToMobileMenu": "Aller au menu mobile",
+    "search": "Rechercher"
   },
   "notFound": {
     "backToHome": "Retour à l'accueil",

@@ -2550,7 +2550,8 @@
     "reserveAComputer": "Reserve a Computer",
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "我的借阅",
-    "skipToMobileMenu": "跳至移动菜单"
+    "skipToMobileMenu": "跳至移动菜单",
+    "search": "搜索"
   },
   "notFound": {
     "backToHome": "Back to Home",
