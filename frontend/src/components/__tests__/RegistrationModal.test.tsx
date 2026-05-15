@@ -208,4 +208,71 @@ describe('RegistrationModal', () => {
     })
     expect(heading).toHaveAttribute('tabindex', '-1')
   })
+
+  it('reminder checkbox renders and defaults to checked', () => {
+    renderModal()
+    const checkbox = screen.getByRole('checkbox', {
+      name: /Send me a reminder 24 hours before this event/i,
+    })
+    expect(checkbox).toBeInTheDocument()
+    expect(checkbox).toBeChecked()
+  })
+
+  it('sends reminder_requested=true when checkbox stays checked', async () => {
+    mocks.registerForEvent.mockResolvedValue({
+      id: 1003,
+      event_id: 42,
+      patron_name: 'Ada Lovelace',
+      patron_email: 'ada@example.com',
+      patron_phone: null,
+      registered_at: '2026-05-15T12:00:00Z',
+      status: 'registered',
+      reminder_requested: true,
+      waitlist_position: null,
+    })
+
+    renderModal()
+    await fillAndSubmit()
+
+    await waitFor(() => {
+      expect(mocks.registerForEvent).toHaveBeenCalled()
+    })
+    const call = mocks.registerForEvent.mock.calls[0]!
+    const payload = call[1]
+    expect(payload.reminder_requested).toBe(true)
+  })
+
+  it('sends reminder_requested=false when checkbox is unchecked', async () => {
+    mocks.registerForEvent.mockResolvedValue({
+      id: 1004,
+      event_id: 42,
+      patron_name: 'Ada Lovelace',
+      patron_email: 'ada@example.com',
+      patron_phone: null,
+      registered_at: '2026-05-15T12:00:00Z',
+      status: 'registered',
+      reminder_requested: false,
+      waitlist_position: null,
+    })
+
+    const user = userEvent.setup()
+    renderModal()
+    await user.type(screen.getByLabelText(/Full Name/i), 'Ada Lovelace')
+    await user.type(screen.getByLabelText(/Email Address/i), 'ada@example.com')
+
+    const checkbox = screen.getByRole('checkbox', {
+      name: /Send me a reminder 24 hours before this event/i,
+    })
+    await user.click(checkbox)
+    expect(checkbox).not.toBeChecked()
+
+    await user.click(screen.getByRole('button', { name: /Register/i }))
+
+    await waitFor(() => {
+      expect(mocks.registerForEvent).toHaveBeenCalled()
+    })
+    const call = mocks.registerForEvent.mock.calls[0]!
+    const payload = call[1]
+    expect(payload.reminder_requested).toBe(false)
+  })
 })

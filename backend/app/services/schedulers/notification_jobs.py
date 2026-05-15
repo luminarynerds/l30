@@ -795,37 +795,31 @@ async def _send_hold_expiration_reminder_notification(
 async def send_event_reminders() -> None:
     """Send EVENT_REMINDER notifications ~24h before an event start_time.
 
-    Runs hourly. Scans Event rows joined to EventRegistration where:
+    Runs hourly. Scans EventRegistration joined to Event where:
       - event.start_time is between now+23h and now+25h (2-hour window so a
         missed run still catches it on the next hourly invocation),
       - event.is_published is True,
       - registration.status == CONFIRMED,
-      - registration.reminder_requested is True.
+      - registration.reminder_requested is True,
+      - registration.reminder_sent_at IS NULL (durable dedup).
 
-    Deduplication uses Redis SETNX on key
-    ``event_reminder_sent:{registration_id}`` with TTL covering the event
-    duration plus one day. If Redis is unavailable, the job logs a warning
-    and exits without sending (better to skip a reminder than to spam).
+    Idempotent: ``reminder_sent_at`` is only set after a successful send,
+    so a failure (transient SMTP error, missing template, etc.) lets the
+    next hourly run retry the same row.
 
-    Each per-registration send is wrapped in try/except so one failure does
-    not abort the batch. Errors are recorded via JobExecutionContext for
-    central failure tracking.
+    Uses selectinload(EventRegistration.event) to avoid the async ORM
+    landmine where lazy access to ``reg.event`` during rendering 500s with
+    MissingGreenlet (see feedback_l30_async_property_landmine).
     """
+    from sqlalchemy.orm import selectinload
     from ..notifications.email_sender import EmailSenderService
-    from ..notifications.types import NotificationType
+    from ..notifications.types import NotificationType as _SenderNotificationType
 
     async with JobExecutionContext(
         "event_reminders_24h",
         "Event Reminders (24h)",
         severity=JobSeverity.LOW,
     ) as ctx:
-        redis = await get_redis()
-        if redis is None:
-            logger.warning(
-                "Skipping event reminders: Redis unavailable for dedup tracking"
-            )
-            return
-
         sender = EmailSenderService()
         now = datetime.now(timezone.utc)
         window_start = now + timedelta(hours=23)
@@ -833,7 +827,8 @@ async def send_event_reminders() -> None:
 
         async with AsyncSessionLocal() as db:
             stmt = (
-                select(EventRegistration, Event)
+                select(EventRegistration)
+                .options(selectinload(EventRegistration.event))
                 .join(Event, Event.id == EventRegistration.event_id)
                 .where(
                     and_(
@@ -843,38 +838,21 @@ async def send_event_reminders() -> None:
                         EventRegistration.status
                         == EventRegistrationStatus.CONFIRMED.value,
                         EventRegistration.reminder_requested == True,  # noqa: E712
+                        EventRegistration.reminder_sent_at.is_(None),
                     )
                 )
             )
-            rows = (await db.execute(stmt)).all()
+            registrations = (await db.execute(stmt)).scalars().all()
 
             logger.info(
                 "Event reminder scan complete",
-                extra={"candidates": len(rows)},
+                extra={"candidates": len(registrations)},
             )
 
-            for reg, event in rows:
+            for reg in registrations:
+                event = reg.event
                 try:
-                    if not reg.patron_email:
-                        continue
-
-                    # Compute TTL: event duration (if known) + 1 day, fallback 2 days.
-                    if event.end_time and event.end_time > event.start_time:
-                        duration = event.end_time - event.start_time
-                    else:
-                        duration = timedelta(hours=2)
-                    ttl_seconds = int(duration.total_seconds()) + 86400
-
-                    dedup_key = f"event_reminder_sent:{reg.id}"
-                    # SETNX returns True only if the key did not exist
-                    acquired = await redis.set(
-                        dedup_key, "1", ex=ttl_seconds, nx=True
-                    )
-                    if not acquired:
-                        logger.debug(
-                            "Skipping already-reminded registration",
-                            extra={"registration_id": reg.id, "event_id": event.id},
-                        )
+                    if not reg.patron_email or event is None:
                         continue
 
                     event_date_str = event.start_time.strftime("%B %d, %Y")
@@ -894,14 +872,18 @@ async def send_event_reminders() -> None:
                     }
 
                     sent = await sender.send_templated(
-                        notification_type=NotificationType.EVENT_REMINDER,
+                        notification_type=_SenderNotificationType.EVENT_REMINDER,
                         recipient_email=reg.patron_email,
                         context_data=context,
                     )
 
                     if sent:
+                        # Mark sent BEFORE commit so a concurrent run of the
+                        # same job (overlapping cron tick) does not double-send.
+                        reg.reminder_sent_at = datetime.now(timezone.utc)
+                        await db.commit()
                         ctx.record_success()
-                        logger.debug(
+                        logger.info(
                             "Sent event reminder",
                             extra={
                                 "registration_id": reg.id,
@@ -909,11 +891,7 @@ async def send_event_reminders() -> None:
                             },
                         )
                     else:
-                        # Roll back the dedup key so a future run can retry.
-                        try:
-                            await redis.delete(dedup_key)
-                        except Exception:
-                            pass
+                        # Do NOT set reminder_sent_at -- next hourly run retries.
                         ctx.record_failure(
                             Exception("send_templated returned False"),
                             entity_type="event_registration",
@@ -921,9 +899,10 @@ async def send_event_reminders() -> None:
                             context={"event_id": event.id},
                         )
                 except Exception as e:
-                    # Roll back the dedup key on hard failure too.
+                    # Roll back any pending mutations on this session so a
+                    # later row can still commit its own reminder_sent_at.
                     try:
-                        await redis.delete(f"event_reminder_sent:{reg.id}")
+                        await db.rollback()
                     except Exception:
                         pass
                     logger.error(
@@ -942,4 +921,3 @@ async def send_event_reminders() -> None:
                         context={"event_id": getattr(event, "id", None)},
                     )
                     continue
-
