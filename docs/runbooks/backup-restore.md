@@ -4,11 +4,12 @@
 -->
 # Runbook: Restore the L30 Database from Backup
 
-This runbook walks an on-call sysadmin through restoring the L30 Postgres database from a `pg_dump` backup created by `scripts/automated-backup.sh` (nightly cron) or a hand-cut pre-migration dump in `/opt/l30-backups/`.
+## Who this is for
 
-All commands assume you are on `stacks` with sudo, in `/opt/l30`, and that the production stack is running. Replace `$DB_USER`, `$DB_NAME`, `$DB_PASSWORD` with the values from `/opt/l30/.env.prod` (defaults: `l30`, `l30_library`). The database container is named `l30-database`.
+- **Circulation / front-desk staff:** read Section 1 ("Quick action") and stop. Database restores are not a desk task. If you're seeing data loss symptoms, page the on-call sysadmin.
+- **Ops / engineer on call:** Section 2 ("Full procedure") is the working runbook. All commands assume you're on `stacks` with sudo, in `/opt/l30`, and the production stack is running. DB user / database name come from `/opt/l30/.env.prod` (defaults: user `l30`, db `l30_library`). The DB container is named `l30-database`.
 
-## 1. When to use this runbook
+When to use this runbook:
 
 - Post-incident data recovery after a confirmed loss event.
 - Rolling back a bad Alembic migration that left the schema or data broken.
@@ -17,7 +18,27 @@ All commands assume you are on `stacks` with sudo, in `/opt/l30`, and that the p
 
 The monthly automated drill (`scripts/verify-backup-restore.sh`, cron on the 1st at 04:00) is the non-destructive practice version of this procedure. Read it first if you have not done a real restore before.
 
-## 2. Where backups live
+---
+
+## 1. Quick action (front-desk staff)
+
+If a patron or staff member tells you "data is missing" or "the catalog looks wrong" or "checkouts disappeared":
+
+1. **Do not** make local fixes (don't reseat records, don't re-create patrons, don't "fix" balances). Anything you change now will be overwritten when ops restores.
+2. **Capture what you saw.** Patron ID, item barcode, screenshot if you can.
+3. **Page the on-call sysadmin** (Sam at sam@luminarynerds.com). Provide the timestamp the problem started.
+4. **Tell waiting patrons** the catalog is being checked. The public site will go into a maintenance state for ~15-30 minutes during a real restore. Use the desk script for "we're doing a system check, please come back in 30 minutes" rather than promising specifics.
+5. **Wait for the all-clear** before resuming circulation transactions. Resuming early means double-entries the restore will then overwrite.
+
+That's the entire front-desk procedure. Stop here.
+
+---
+
+## 2. Full procedure (ops / engineer)
+
+Estimated time: 15-30 minutes for a typical database, longer for very large ones.
+
+### 2.1 Where backups live
 
 | Path | What | Naming | Retention |
 |------|------|--------|-----------|
@@ -25,9 +46,11 @@ The monthly automated drill (`scripts/verify-backup-restore.sh`, cron on the 1st
 | `/opt/l30/backups/daily/` | Same, encrypted | `l30_backup_YYYYMMDD-HHMMSS.sql.gz.age` | 30 days |
 | `/opt/l30-backups/` | Hand-cut pre-migration / pre-incident snapshots | `backup_YYYY-MM-DD_<label>.dump` (custom format, `-Fc`) | Manual |
 
-The timestamp in the filename is UTC (set by the cron host). Backups are encrypted when `BACKUP_AGE_RECIPIENTS_FILE` is set in `/opt/l30/.env.prod` and `age` is installed. See `docs/OFFSITE_BACKUP_SETUP.md` for the encryption and off-site replication setup.
+The timestamp in the filename is UTC (set by the cron host). Backups are encrypted when `BACKUP_AGE_RECIPIENTS_FILE` is set in `/opt/l30/.env.prod` and `age` is installed. The matching private key is **not** stored on this host — restoration requires an operator with the identity file. See `docs/OFFSITE_BACKUP_SETUP.md` for encryption and off-site replication setup.
 
-## 3. Pick the right backup
+Off-site copies (if configured) live wherever `BACKUP_S3_BUCKET` and/or `BACKUP_RCLONE_REMOTE` point. The script uploads after the local backup writes successfully; check `/opt/l30/backups/backup.log` for the most recent run's status.
+
+### 2.2 Pick the right backup
 
 ```bash
 ls -lh /opt/l30/backups/daily/ | tail -20
@@ -44,7 +67,7 @@ gzip -t /opt/l30/backups/daily/l30_backup_20260512-020002.sql.gz && echo OK
 ```
 Verify the gzip integrity of an unencrypted backup before you trust it. For `.age` files, integrity is verified at write time by checking the age header (see `automated-backup.sh`); to fully verify you must decrypt first (next step).
 
-## 4. Decrypt the backup (only for `*.sql.gz.age` files)
+### 2.3 Decrypt the backup (only for `*.sql.gz.age` files)
 
 Encrypted backups require the operator's `age` identity file. The matching private key is intentionally NOT stored on this VPS. Pull the file to a trusted workstation that holds the identity, decrypt there, then copy the resulting `.sql.gz` back, or run the command below if you have temporarily provisioned the key under `~/.age/l30-backup.key`.
 
@@ -55,7 +78,9 @@ age -d -i ~/.age/l30-backup.key \
 ```
 Decrypt with your `age` identity file. Output is a regular gzip-compressed SQL dump. Run `gzip -t` against it before continuing, and `shred -u` the plaintext when done.
 
-## 5. Pre-restore safety check
+If you do not have the identity file at all: check whether the previous unencrypted backup will do. `ls -lh /opt/l30/backups/daily/` shows when the `.age` suffix started. If you have to go back further than 30 days, the off-site copies are the next stop.
+
+### 2.4 Pre-restore safety check
 
 Before you overwrite anything, take a current backup of the running database. This is your rollback target if the restore goes wrong.
 
@@ -71,7 +96,7 @@ docker exec l30-database pg_dump -U "$DB_USER" -d "$DB_NAME" -Fc \
 ```
 Take a custom-format dump (`-Fc`). Custom format is the right choice for an emergency rollback target because it works cleanly with `pg_restore --clean`.
 
-## 6. Stop dependent services
+### 2.5 Stop dependent services
 
 Do NOT run `docker compose down`. On this VPS we stop only what needs stopping so other co-located services and network state are preserved.
 
@@ -81,11 +106,11 @@ docker compose -f docker-compose.prod.yml -p l30 stop backend nginx
 ```
 Stop the backend (so no writes hit the DB during restore) and nginx (so users see a clean upstream-down page rather than partial data). The `database` and `redis` containers stay running.
 
-## 7. Restore the SQL dump
+### 2.6 Restore the SQL dump
 
 The format depends on the source.
 
-### 7a. Plain SQL gzip (output of `automated-backup.sh`)
+#### 2.6a. Plain SQL gzip (output of `automated-backup.sh`)
 
 ```bash
 gunzip -c /opt/l30/backups/daily/l30_backup_20260512-020002.sql.gz \
@@ -93,7 +118,7 @@ gunzip -c /opt/l30/backups/daily/l30_backup_20260512-020002.sql.gz \
 ```
 Stream the decompressed dump into `psql`. `automated-backup.sh` already runs `pg_dump --clean --if-exists --no-owner`, so the dump contains drop-if-exists statements that will drop and recreate each object. Watch for `ERROR:` lines in the output.
 
-### 7b. Custom format (`-Fc`, files in `/opt/l30-backups/*.dump`)
+#### 2.6b. Custom format (`-Fc`, files in `/opt/l30-backups/*.dump`)
 
 ```bash
 docker exec -i l30-database pg_restore -U "$DB_USER" -d "$DB_NAME" \
@@ -102,16 +127,27 @@ docker exec -i l30-database pg_restore -U "$DB_USER" -d "$DB_NAME" \
 ```
 Use `pg_restore` for `.dump` files. `--clean --if-exists` drops and recreates objects in place.
 
-### 7c. Fully clean restore (irreversible)
+#### 2.6c. Fully clean restore (irreversible)
 
-If a plain-SQL restore leaves orphan objects, you can drop and recreate the database as the superuser, then re-run the step 7a stream into the empty database. This is irreversible; confirm the pre-restore snapshot from step 5 exists before you proceed.
+If a plain-SQL restore leaves orphan objects, drop and recreate the database as the superuser, then re-run the step 2.6a stream into the empty database:
 
-## 8. Verify the restore
+```bash
+docker exec l30-database psql -U "$DB_USER" -d postgres -c "DROP DATABASE IF EXISTS $DB_NAME;"
+docker exec l30-database psql -U "$DB_USER" -d postgres -c "CREATE DATABASE $DB_NAME OWNER $DB_USER;"
+gunzip -c /opt/l30/backups/daily/l30_backup_20260512-020002.sql.gz \
+  | docker exec -i l30-database psql -U "$DB_USER" -d "$DB_NAME"
+```
+
+This is irreversible; confirm the pre-restore snapshot from 2.4 exists before you proceed.
+
+### 2.7 Verify the restore
 
 ```bash
 docker exec l30-database psql -U "$DB_USER" -d "$DB_NAME" -c \
   "SELECT 'patrons' AS t, count(*) FROM patrons
    UNION ALL SELECT 'catalog_items', count(*) FROM catalog_items
+   UNION ALL SELECT 'checkouts', count(*) FROM checkouts
+   UNION ALL SELECT 'fines', count(*) FROM fines
    UNION ALL SELECT 'holds', count(*) FROM holds;"
 ```
 Row counts on canonical tables should match the source backup's era. A zero on `patrons` or `catalog_items` is a red flag.
@@ -129,7 +165,14 @@ curl -sk https://l30.org/api/v1/healthz
 ```
 Bring the backend back up first (it needs to be running for the next check), wait for startup, then smoke-test the API. You should see `{"status":"ok",...}`.
 
-## 9. Restart services
+After the backend is up, do a UI sanity check:
+
+1. Visit `https://l30.org` — public catalog should load.
+2. Visit `https://l30.org/staff` — staff dashboard should load.
+3. Spot-check a patron account, a catalog item, today's checkouts.
+4. Check the backend logs for errors: `docker logs l30-backend --tail 50`.
+
+### 2.8 Restart services and tail logs
 
 ```bash
 docker compose -f docker-compose.prod.yml -p l30 start backend nginx
@@ -137,9 +180,9 @@ docker compose -f docker-compose.prod.yml -p l30 logs --tail=200 -f backend ngin
 ```
 Start the remaining services and tail logs. Watch for a clean startup: backend runs Alembic migrations on boot. If the restored backup is from an older schema head, Alembic will apply pending migrations automatically. Stop tailing with Ctrl-C once you see `Application startup complete` (backend) and `start worker processes` (nginx).
 
-## 10. Roll forward after a bad-migration restore
+### 2.9 Roll forward after a bad-migration restore
 
-If you restored because a migration corrupted the data, the backend startup in step 9 will reapply the bad migration on top of the restored schema. Two options:
+If you restored because a migration corrupted the data, the backend startup in 2.8 will try to reapply the bad migration on top of the restored schema. Two options:
 
 - Restore a pre-migration `.dump` and stamp Alembic to the prior head. Find the head in the restored DB (`SELECT version_num FROM alembic_version`), then stamp Alembic to that revision before backend starts:
   ```bash
@@ -147,13 +190,13 @@ If you restored because a migration corrupted the data, the backend startup in s
   docker compose -f docker-compose.prod.yml -p l30 run --rm backend alembic stamp <previous_revision>
   docker compose -f docker-compose.prod.yml -p l30 start backend
   ```
-- Pin the Alembic head by reverting the bad migration in code, then redeploy.
+- Pin the Alembic head by reverting the bad migration in code, then redeploy. See `runbooks/code-rollback.md` for the code-rollback procedure.
 
 See `docs/audit-alembic-2026-05-12.md` for the project's Alembic conventions.
 
-## 11. Roll back the restore (if it went wrong)
+### 2.10 Roll back the restore (if it went wrong)
 
-Use the pre-restore snapshot you captured in step 5.
+Use the pre-restore snapshot you captured in 2.4.
 
 ```bash
 docker compose -f docker-compose.prod.yml -p l30 stop backend nginx
@@ -162,9 +205,9 @@ docker exec -i l30-database pg_restore -U "$DB_USER" -d "$DB_NAME" \
   < /opt/l30-backups/pre-restore-<timestamp>.dump
 docker compose -f docker-compose.prod.yml -p l30 start backend nginx
 ```
-Same shape as step 7b. Re-run the verification in step 8.
+Same shape as 2.6b. Re-run the verification in 2.7.
 
-## 12. Run the verifier as an ad-hoc smoke test
+### 2.11 Run the verifier as an ad-hoc smoke test
 
 `scripts/verify-backup-restore.sh` restores a nightly backup into a throwaway PostgreSQL container on port 54321, runs row-count checks on canonical tables, and tears the container down. Prod is never touched.
 
@@ -174,7 +217,7 @@ sudo /opt/l30/scripts/verify-backup-restore.sh /opt/l30/backups/daily/l30_backup
 ```
 First form uses the latest nightly backup; second form targets a specific file. Exit 0 means the pipeline works end to end. The monthly cron job (`0 4 1 * *`) does the same thing and posts to Slack on failure when `SLACK_WEBHOOK` is set.
 
-## 13. When to escalate
+### 2.12 When to escalate
 
 Escalate immediately if any of these are true:
 
