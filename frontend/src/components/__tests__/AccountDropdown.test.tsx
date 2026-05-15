@@ -146,8 +146,11 @@ describe('AccountDropdown', () => {
 
       await screen.findByRole('menu')
       expect(screen.getByRole('menuitem', { name: /my account/i })).toBeInTheDocument()
-      expect(screen.getByRole('menuitem', { name: /my books/i })).toBeInTheDocument()
-      expect(screen.getByRole('menuitem', { name: /my shelf/i })).toBeInTheDocument()
+      // Canonical "My Checkouts" replaces the old "My Books" pileup; "My Shelf"
+      // and "My Ebook Checkouts" now live as tabs inside /account.
+      expect(screen.getByRole('menuitem', { name: /my checkouts/i })).toBeInTheDocument()
+      expect(screen.queryByRole('menuitem', { name: /^my books$/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('menuitem', { name: /my shelf/i })).not.toBeInTheDocument()
     })
 
     it('does NOT show Staff or Administration sections', async () => {
