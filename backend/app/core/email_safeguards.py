@@ -13,6 +13,11 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from .config import get_settings
+from .email_safeguard_config import (
+    get_alert_threshold,
+    get_daily_send_cap,
+    get_dedup_window_hours,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -83,20 +88,20 @@ async def check_daily_cap() -> bool:
         if client is None:
             return True  # fail-open
 
-        settings = get_settings()
+        cap = await get_daily_send_cap()
         key = f"email:daily_count:{_today_key()}"
         count = await client.get(key)
         current_count = int(count) if count is not None else 0
 
-        if current_count >= settings.email_daily_send_cap:
+        if current_count >= cap:
             logger.critical(
                 "EMAIL DAILY CAP REACHED: %d/%d emails sent today. "
                 "All further emails will be blocked until midnight UTC.",
                 current_count,
-                settings.email_daily_send_cap,
+                cap,
                 extra={
                     "daily_count": current_count,
-                    "daily_cap": settings.email_daily_send_cap,
+                    "daily_cap": cap,
                     "date": _today_key(),
                 },
             )
@@ -125,7 +130,6 @@ async def increment_daily_count() -> int:
         if client is None:
             return -1
 
-        settings = get_settings()
         daily_key = f"email:daily_count:{_today_key()}"
         hourly_key = f"email:hourly_count:{_current_hour_key()}"
 
@@ -140,15 +144,16 @@ async def increment_daily_count() -> int:
             await client.expire(hourly_key, 2 * 3600)  # 2 hours TTL
 
         # Check hourly alert threshold
-        if new_hourly_count == settings.email_alert_threshold:
+        alert_threshold = await get_alert_threshold()
+        if new_hourly_count == alert_threshold:
             logger.warning(
                 "EMAIL RATE ALERT: %d emails sent in the current hour "
                 "(threshold: %d). Possible notification storm.",
                 new_hourly_count,
-                settings.email_alert_threshold,
+                alert_threshold,
                 extra={
                     "hourly_count": new_hourly_count,
-                    "alert_threshold": settings.email_alert_threshold,
+                    "alert_threshold": alert_threshold,
                     "hour": _current_hour_key(),
                     "daily_count": new_daily_count,
                 },
@@ -183,8 +188,8 @@ async def check_dedup(patron_id: int, notification_type: str) -> bool:
         if client is None:
             return True  # fail-open
 
-        settings = get_settings()
-        time_key = _dedup_window_key(settings.email_dedup_window_hours)
+        window_hours = await get_dedup_window_hours()
+        time_key = _dedup_window_key(window_hours)
         key = f"email:dedup:{patron_id}:{notification_type}:{time_key}"
         exists = await client.exists(key)
         if exists:
@@ -229,10 +234,10 @@ async def mark_sent(patron_id: int, notification_type: str) -> None:
         if client is None:
             return
 
-        settings = get_settings()
-        time_key = _dedup_window_key(settings.email_dedup_window_hours)
+        window_hours = await get_dedup_window_hours()
+        time_key = _dedup_window_key(window_hours)
         key = f"email:dedup:{patron_id}:{notification_type}:{time_key}"
-        ttl_seconds = settings.email_dedup_window_hours * 3600
+        ttl_seconds = window_hours * 3600
         await client.setex(key, ttl_seconds, "1")
     except Exception as e:
         logger.warning(
@@ -258,13 +263,12 @@ async def get_email_stats() -> dict:
         if client is None:
             return {
                 "daily_count": -1,
-                "daily_cap": get_settings().email_daily_send_cap,
+                "daily_cap": await get_daily_send_cap(),
                 "hourly_count": -1,
                 "status": "unknown",
                 "message": "Redis unavailable - safeguards failing open",
             }
 
-        settings = get_settings()
         daily_key = f"email:daily_count:{_today_key()}"
         hourly_key = f"email:hourly_count:{_current_hour_key()}"
 
@@ -273,7 +277,8 @@ async def get_email_stats() -> dict:
         daily_count = int(daily_count_raw) if daily_count_raw is not None else 0
         hourly_count = int(hourly_count_raw) if hourly_count_raw is not None else 0
 
-        cap = settings.email_daily_send_cap
+        cap = await get_daily_send_cap()
+        alert_threshold = await get_alert_threshold()
         usage_pct = (daily_count / cap * 100) if cap > 0 else 0
 
         if usage_pct >= 100:
@@ -288,7 +293,7 @@ async def get_email_stats() -> dict:
             "daily_cap": cap,
             "usage_percent": round(usage_pct, 1),
             "hourly_count": hourly_count,
-            "alert_threshold": settings.email_alert_threshold,
+            "alert_threshold": alert_threshold,
             "status": email_status,
         }
     except Exception as e:
@@ -296,9 +301,13 @@ async def get_email_stats() -> dict:
             "Email safeguards: get_email_stats failed",
             extra={"error": str(e), "error_type": type(e).__name__},
         )
+        try:
+            fallback_cap = await get_daily_send_cap()
+        except Exception:
+            fallback_cap = get_settings().email_daily_send_cap
         return {
             "daily_count": -1,
-            "daily_cap": get_settings().email_daily_send_cap,
+            "daily_cap": fallback_cap,
             "hourly_count": -1,
             "status": "unknown",
             "message": f"Error retrieving stats: {str(e)}",
