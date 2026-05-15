@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import React, { useEffect, useState } from "react"
-import { API_BASE } from '@/api/types';
-import { getAccessToken } from '@/utils/tokenStore';
+import { fetchApi } from '@/api/fetchApi';
 import {
   AlertTriangle,
   CheckCircle,
@@ -136,24 +135,16 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
     const fetchContextCard = async () => {
       try {
         setLoading(true)
-        const response = await fetch(
-          `${API_BASE}/staff/patrons/${patronId}/context-card`,
-          {
-            headers: {
-              Authorization: `Bearer ${getAccessToken()}`,
-            },
-          }
-        )
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch patron context card")
-        }
-
-        const contextData = await response.json()
+        const contextData = await fetchApi(`/staff/patrons/${patronId}/context-card`)
         setData(contextData)
         setError(null)
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : "We couldn't load patron details. Please try again.")
+        const message =
+          err instanceof Error
+            ? err.message
+            : (err as { message?: string })?.message ||
+              "We couldn't load patron details. Please try again."
+        setError(message)
       } finally {
         setLoading(false)
       }

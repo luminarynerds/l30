@@ -22,6 +22,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useTranslation } from '@/i18n'
+import { fetchApi } from '@/api/fetchApi'
 
 interface ChecklistItem {
   id: number;
@@ -96,16 +97,16 @@ export function EndOfShiftChecklist() {
 
   const loadSession = async () => {
     try {
-      const response = await fetch('/api/v1/staff/shift-sessions/current');
-      if (response.ok) {
-        const data = await response.json();
-        setSession(data);
-      } else if (response.status === 404) {
+      const data = await fetchApi('/staff/shift-sessions/current');
+      setSession(data);
+    } catch (error) {
+      const status = (error as { status?: number })?.status;
+      if (status === 404) {
         // Create new session if none exists
         createNewSession();
+      } else {
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       }
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setLoading(false);
     }
@@ -113,13 +114,10 @@ export function EndOfShiftChecklist() {
 
   const createNewSession = async () => {
     try {
-      const response = await fetch('/api/v1/staff/shift-sessions', {
+      const data = await fetchApi('/staff/shift-sessions', {
         method: 'POST',
       });
-      if (response.ok) {
-        const data = await response.json();
-        setSession(data);
-      }
+      setSession(data);
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
@@ -127,11 +125,8 @@ export function EndOfShiftChecklist() {
 
   const loadWins = async () => {
     try {
-      const response = await fetch('/api/v1/staff/daily-wins');
-      if (response.ok) {
-        const data = await response.json();
-        setLoggedWins(data.wins || []);
-      }
+      const data = await fetchApi('/staff/daily-wins');
+      setLoggedWins(data.wins || []);
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
@@ -141,24 +136,21 @@ export function EndOfShiftChecklist() {
     if (!session) return;
 
     try {
-      const response = await fetch(`/api/v1/staff/checklist-items/${itemId}`, {
+      await fetchApi(`/staff/checklist-items/${itemId}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus, notes }),
       });
 
-      if (response.ok) {
-        // Update local state
-        setSession({
-          ...session,
-          checklist_items: session.checklist_items.map((item) =>
-            item.id === itemId ? { ...item, status: newStatus, ...(notes !== undefined ? { notes } : {}) } : item
-          ),
-          items_completed: session.checklist_items.filter(
-            (i) => (i.id === itemId ? newStatus === 'completed' : i.status === 'completed')
-          ).length,
-        });
-      }
+      // Update local state
+      setSession({
+        ...session,
+        checklist_items: session.checklist_items.map((item) =>
+          item.id === itemId ? { ...item, status: newStatus, ...(notes !== undefined ? { notes } : {}) } : item
+        ),
+        items_completed: session.checklist_items.filter(
+          (i) => (i.id === itemId ? newStatus === 'completed' : i.status === 'completed')
+        ).length,
+      });
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
@@ -168,9 +160,8 @@ export function EndOfShiftChecklist() {
     if (!dailyWin.trim()) return;
 
     try {
-      const response = await fetch('/api/v1/staff/daily-wins', {
+      await fetchApi('/staff/daily-wins', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           description: dailyWin,
           is_public: false,
@@ -178,11 +169,9 @@ export function EndOfShiftChecklist() {
         }),
       });
 
-      if (response.ok) {
-        setDailyWin('');
-        setShowWinForm(false);
-        loadWins();
-      }
+      setDailyWin('');
+      setShowWinForm(false);
+      loadWins();
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
@@ -192,14 +181,10 @@ export function EndOfShiftChecklist() {
     if (!session) return;
 
     try {
-      const response = await fetch(`/api/v1/staff/shift-sessions/${session.id}/complete`, {
+      await fetchApi(`/staff/shift-sessions/${session.id}/complete`, {
         method: 'POST',
       });
-
-      if (response.ok) {
-        await response.json();
-        setSession({ ...session, is_completed: true });
-      }
+      setSession({ ...session, is_completed: true });
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }

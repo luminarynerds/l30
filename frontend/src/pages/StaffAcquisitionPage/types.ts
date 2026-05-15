@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { API_BASE as API_ROOT } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { type OrderTemplate, type TemplateItem } from '@/api/order-templates-api'
 
 export const API_BASE = `${API_ROOT}/acquisition`
@@ -18,23 +19,25 @@ export interface ExternalSearchResult { source: string; source_id: string; title
 
 export { type OrderTemplate, type TemplateItem }
 
-export async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
-  const baseUrl = endpoint.startsWith(`${API_BASE}/releases`) ? "" : API_BASE
-  const res = await fetch(baseUrl + endpoint, {
-    ...options,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: "Request failed" }))
-    let detail = err.detail || "Request failed"
+export async function apiFetch<T>(_token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
+  // _token kept for backward compat; fetchApi reads from tokenStore internally.
+  // Compute path relative to API_ROOT (which fetchApi prepends).
+  // Releases endpoints arrive as absolute URLs starting with `${API_ROOT}/acquisition/releases`;
+  // other endpoints arrive as relative paths (e.g. "/funds") that need the "/acquisition" prefix.
+  const path = endpoint.startsWith(`${API_BASE}/releases`)
+    ? endpoint.slice(API_ROOT.length)
+    : `/acquisition${endpoint}`
+  try {
+    return await fetchApi(path, options)
+  } catch (err) {
+    let detail: unknown = (err as { message?: string })?.message || 'Request failed'
     if (Array.isArray(detail)) {
-      detail = detail.map((d: { msg?: string }) => d.msg || JSON.stringify(d)).join("; ")
-    } else if (typeof detail === "object") {
+      detail = (detail as Array<{ msg?: string }>).map((d) => d.msg || JSON.stringify(d)).join('; ')
+    } else if (typeof detail === 'object' && detail !== null) {
       detail = JSON.stringify(detail)
     }
     throw new Error(String(detail))
   }
-  return res.json()
 }
 
 export const formatMoney = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n)
