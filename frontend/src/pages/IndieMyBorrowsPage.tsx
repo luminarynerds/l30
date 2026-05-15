@@ -9,6 +9,7 @@ import { BookOpen, Clock, Download, RefreshCw, RotateCcw, Loader2, ExternalLink,
 import toast from 'react-hot-toast'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
+import { getAccessToken } from '@/utils/tokenStore'
 import { generateSlug, getBorrowHistory } from '@/api/indie-catalog-api'
 import type { HistoryBorrow } from '@/api/indie-catalog-api'
 import { getActiveReadingProgress } from '@/api/indie-engagement-api'
@@ -218,8 +219,9 @@ export default function IndieMyBorrowsPage() {
                         <button
                           onClick={async () => {
                             try {
+                              const token = getAccessToken()
                               const resp = await fetch(`${API_BASE}/indie/lending/download/${b.access_token}`, {
-                                credentials: 'include',
+                                headers: token ? { Authorization: `Bearer ${token}` } : {},
                               })
                               if (!resp.ok) {
                                 const err = await resp.json().catch(() => null)
