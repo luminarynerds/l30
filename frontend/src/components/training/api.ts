@@ -4,7 +4,7 @@
  */
 // Training Skills API
 
-import { API_BASE as API_ROOT } from '@/api/types';
+import { fetchApi } from '@/api/fetchApi';
 import type {
   Skill,
   SkillCreatePayload,
@@ -12,54 +12,9 @@ import type {
   UserSkillProgress,
   SkillAssessmentQuestion
 } from './types';
-import { getAccessToken } from '../../utils/tokenStore';
 
-const API_BASE = `${API_ROOT}/training`;
-const LEARNING_API_BASE = `${API_ROOT}/learning`;
-
-async function fetchApi<T>(
-  endpoint: string,
-  options?: RequestInit
-): Promise<T> {
-  const token = getAccessToken();
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-      ...options?.headers,
-    },
-    ...options,
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.detail || `API Error: ${response.status}`);
-  }
-
-  return response.json();
-}
-
-async function fetchLearningApi<T>(
-  endpoint: string,
-  options?: RequestInit
-): Promise<T> {
-  const token = getAccessToken();
-  const response = await fetch(`${LEARNING_API_BASE}${endpoint}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-      ...options?.headers,
-    },
-    ...options,
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.detail || `API Error: ${response.status}`);
-  }
-
-  return response.json();
-}
+const TRAINING_PREFIX = '/training';
+const LEARNING_PREFIX = '/learning';
 
 export const skillsApi = {
   async listSkills(filters?: { category?: string; search?: string }): Promise<Skill[]> {
@@ -67,52 +22,52 @@ export const skillsApi = {
     if (filters?.category) params.append('category', filters.category);
     if (filters?.search) params.append('search', filters.search);
     const query = params.toString();
-    return fetchApi<Skill[]>(`/skills${query ? `?${query}` : ''}`);
+    return fetchApi(`${TRAINING_PREFIX}/skills${query ? `?${query}` : ''}`);
   },
 
   async getSkill(id: string): Promise<Skill> {
-    return fetchApi<Skill>(`/skills/${id}`);
+    return fetchApi(`${TRAINING_PREFIX}/skills/${id}`);
   },
 
   async createSkill(payload: SkillCreatePayload): Promise<Skill> {
-    return fetchApi<Skill>('/skills', {
+    return fetchApi(`${TRAINING_PREFIX}/skills`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   },
 
   async updateSkill(id: string, payload: Partial<SkillUpdatePayload>): Promise<Skill> {
-    return fetchApi<Skill>(`/skills/${id}`, {
+    return fetchApi(`${TRAINING_PREFIX}/skills/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
   },
 
   async deleteSkill(id: string): Promise<void> {
-    await fetchApi<void>(`/skills/${id}`, { method: 'DELETE' });
+    await fetchApi(`${TRAINING_PREFIX}/skills/${id}`, { method: 'DELETE' });
   },
 
   async getUserProgress(skillId: string): Promise<UserSkillProgress[]> {
-    return fetchApi<UserSkillProgress[]>(`/skills/${skillId}/users`);
+    return fetchApi(`${TRAINING_PREFIX}/skills/${skillId}/users`);
   },
 
   async getQuestions(skillId: string): Promise<SkillAssessmentQuestion[]> {
-    return fetchApi<SkillAssessmentQuestion[]>(`/skills/${skillId}/questions`);
+    return fetchApi(`${TRAINING_PREFIX}/skills/${skillId}/questions`);
   },
 
   async addQuestion(skillId: string, question: SkillAssessmentQuestion): Promise<SkillAssessmentQuestion> {
-    return fetchApi<SkillAssessmentQuestion>(`/skills/${skillId}/questions`, {
+    return fetchApi(`${TRAINING_PREFIX}/skills/${skillId}/questions`, {
       method: 'POST',
       body: JSON.stringify(question),
     });
   },
 
   async deleteQuestion(skillId: string, questionId: string): Promise<void> {
-    await fetchApi<void>(`/skills/${skillId}/questions/${questionId}`, { method: 'DELETE' });
+    await fetchApi(`${TRAINING_PREFIX}/skills/${skillId}/questions/${questionId}`, { method: 'DELETE' });
   },
 
   async reorderQuestions(skillId: string, orderMap: Record<string, number>): Promise<void> {
-    await fetchApi<void>(`/skills/${skillId}/questions/reorder`, {
+    await fetchApi(`${TRAINING_PREFIX}/skills/${skillId}/questions/reorder`, {
       method: 'POST',
       body: JSON.stringify(orderMap),
     });
@@ -292,62 +247,51 @@ export interface TeamMemberProgress {
 
 export const learningApi = {
   async getMyCourses(): Promise<CourseProgress[]> {
-    return fetchLearningApi<CourseProgress[]>('/my-courses');
+    return fetchApi(`${LEARNING_PREFIX}/my-courses`);
   },
 
   async getCourse(id: number): Promise<{ course: Course; modules: Module[] }> {
-    return fetchLearningApi(`/courses/${id}`);
+    return fetchApi(`${LEARNING_PREFIX}/courses/${id}`);
   },
 
   async getLesson(id: number): Promise<Lesson> {
-    return fetchLearningApi(`/lessons/${id}`);
+    return fetchApi(`${LEARNING_PREFIX}/lessons/${id}`);
   },
 
   async completeLesson(id: number): Promise<{ xp_earned: number }> {
-    return fetchLearningApi(`/lessons/${id}/complete`, { method: 'POST' });
+    return fetchApi(`${LEARNING_PREFIX}/lessons/${id}/complete`, { method: 'POST' });
   },
 
   async getMyStats(): Promise<UserStats> {
-    return fetchLearningApi('/gamification/stats');
+    return fetchApi(`${LEARNING_PREFIX}/gamification/stats`);
   },
 
   async getAchievements(): Promise<Array<{ id: number; slug: string; name: string; description: string; icon: string; xp_value: number; earned_at?: string; category?: string }>> {
-    return fetchLearningApi('/gamification/my-achievements');
+    return fetchApi(`${LEARNING_PREFIX}/gamification/my-achievements`);
   },
 
   async getAllAchievements(): Promise<Array<{ id: number; slug: string; name: string; description: string; icon: string; xp_value: number; category: string }>> {
-    return fetchLearningApi('/gamification/achievements');
+    return fetchApi(`${LEARNING_PREFIX}/gamification/achievements`);
   },
 
   async getAllCourses(): Promise<CourseListItem[]> {
-    return fetchLearningApi<CourseListItem[]>('/courses');
+    return fetchApi(`${LEARNING_PREFIX}/courses`);
   },
 
   async enrollInCourse(courseId: number): Promise<{ message: string; enrollment_id: number }> {
-    return fetchLearningApi(`/courses/${courseId}/enroll`, { method: 'POST' });
+    return fetchApi(`${LEARNING_PREFIX}/courses/${courseId}/enroll`, { method: 'POST' });
   },
 
   async getMyCertCount(): Promise<MyCertCountResponse> {
     // Reuses the existing GET /learning/certificates list endpoint and counts
     // client-side; avoids an extra backend route for a single integer.
-    const certs = await fetchLearningApi<CertificateSummary[]>('/certificates');
+    const certs = await fetchApi(`${LEARNING_PREFIX}/certificates`) as CertificateSummary[];
     return { count: Array.isArray(certs) ? certs.length : 0 };
   },
 
   async getMySkillsSummary(): Promise<MySkillsSummaryResponse> {
     // Hits the training-skills router (different prefix than learning).
-    const token = getAccessToken();
-    const response = await fetch(`${API_BASE}/skills/me/summary`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    });
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.detail || `API Error: ${response.status}`);
-    }
-    return response.json();
+    return fetchApi(`${TRAINING_PREFIX}/skills/me/summary`);
   },
 
   /**
@@ -367,7 +311,7 @@ export const learningApi = {
    * than creating a duplicate row.
    */
   async assignCourse(payload: AssignCourseRequest): Promise<EnrollmentResponse> {
-    return fetchLearningApi<EnrollmentResponse>('/enrollments/assign', {
+    return fetchApi(`${LEARNING_PREFIX}/enrollments/assign`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });
@@ -381,26 +325,19 @@ export const learningApi = {
    * silently showing an empty list.
    */
   async getCoursesForSkill(skillId: number): Promise<CourseBrief[]> {
-    return fetchLearningApi<CourseBrief[]>(`/skills/${skillId}/courses`);
+    return fetchApi(`${LEARNING_PREFIX}/skills/${skillId}/courses`);
   },
 
   async getTeamProgress(): Promise<TeamMemberProgress[]> {
-    const token = getAccessToken();
-    const response = await fetch(`${LEARNING_API_BASE}/team/progress`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    });
-    if (response.status === 403) {
+    try {
+      return await fetchApi(`${LEARNING_PREFIX}/team/progress`);
+    } catch (err) {
       // Caller isn't staff — treat as "no team" so the Team tab stays hidden.
-      return [];
+      if ((err as { status?: number })?.status === 403) {
+        return [];
+      }
+      throw err;
     }
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.detail || `API Error: ${response.status}`);
-    }
-    return response.json();
   },
 };
 
