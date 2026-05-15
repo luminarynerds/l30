@@ -12,7 +12,7 @@ import {
   BarChart3,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { API_BASE } from "@/api/types"
+import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
 interface FundIntelligence {
@@ -57,14 +57,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
   const fetchIntelligence = async () => {
     setLoading(true)
     try {
-      const res = await fetch(`${API_BASE}/acquisition/funds/intelligence`, {
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: "Failed to fetch budget intelligence" }))
-        throw new Error(err.detail || "Failed to fetch budget intelligence")
-      }
-      const json = await res.json()
+      const json = await fetchApi('/acquisition/funds/intelligence')
       setData(json)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadBudgetIntelligence'))

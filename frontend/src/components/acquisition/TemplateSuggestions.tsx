@@ -13,7 +13,7 @@ import {
   Star,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { API_BASE } from "@/api/types"
+import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
 interface TemplateSuggestion {
@@ -42,11 +42,6 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
   const [creating, setCreating] = useState<Record<number, boolean>>({})
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
 
-  const headers = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  }
-
   useEffect(() => {
     fetchSuggestions()
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,14 +50,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
   const fetchSuggestions = async () => {
     setLoading(true)
     try {
-      const res = await fetch(`${API_BASE}/acquisition/templates/suggestions`, {
-        headers,
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: "Failed to fetch template suggestions" }))
-        throw new Error(err.detail || "Failed to fetch template suggestions")
-      }
-      const data = await res.json()
+      const data = await fetchApi('/acquisition/templates/suggestions')
       setSuggestions(Array.isArray(data) ? data : data.suggestions || [])
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadTemplateSuggestions'))
@@ -74,19 +62,14 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
   const createTemplate = async (suggestion: TemplateSuggestion, index: number) => {
     setCreating((prev) => ({ ...prev, [index]: true }))
     try {
-      const res = await fetch(`${API_BASE}/acquisition/templates`, {
+      await fetchApi('/acquisition/templates', {
         method: "POST",
-        headers,
         body: JSON.stringify({
           name: suggestion.name,
           description: suggestion.description,
           items: suggestion.items || [],
         }),
       })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: "Failed to create template" }))
-        throw new Error(err.detail || "Failed to create template")
-      }
       toast.success(t('toast.acquisition.templateNameCreatedSuccessfully', { name: suggestion.name }))
       onTemplateCreated()
     } catch (err) {
