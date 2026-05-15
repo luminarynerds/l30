@@ -4,16 +4,32 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 /**
- * Translation system with ICU message format support
+ * Translation system with ICU message format support.
  *
- * Performance: Only English is bundled in the main chunk (~386 KB raw).
- * Other languages (~870 KB combined) are lazy-loaded on demand via
- * dynamic import() when the user switches language.
+ * All language packs (including English ~598 KB raw) are dynamically
+ * imported via loadLanguage(). main.tsx awaits the initial language
+ * before mounting React, so the index.html skeleton stays visible
+ * during the brief locale fetch instead of a blank flicker.
  */
 
-import enTranslations from './translations/en.json'
-
 export type Language = 'en' | 'es' | 'fr' | 'de' | 'zh' | 'ar' | 'ru'
+
+const VALID_LANGUAGES: readonly Language[] = ['en', 'es', 'fr', 'de', 'zh', 'ar', 'ru']
+
+export function isValidLanguage(lang: string): lang is Language {
+  return (VALID_LANGUAGES as readonly string[]).includes(lang)
+}
+
+const STORAGE_KEY = 'lsc-language-preference'
+
+export function getInitialLanguage(): Language {
+  if (typeof window === 'undefined') return 'en'
+  const stored = localStorage.getItem(STORAGE_KEY)
+  if (stored && isValidLanguage(stored)) return stored
+  const browserLang = navigator.language.split('-')[0] ?? ''
+  if (isValidLanguage(browserLang)) return browserLang
+  return 'en'
+}
 
 interface LanguageInfo {
   name: string
@@ -37,48 +53,59 @@ export const LANGUAGES = languages
 // Translation storage
 type TranslationObject = Record<string, unknown>
 
-const translations: Partial<Record<Language, TranslationObject>> & { en: TranslationObject } = {
-  en: enTranslations,
-}
+const translations: Partial<Record<Language, TranslationObject>> = {}
 
-const loadedLanguages = new Set<Language>(['en'])
+const loadedLanguages = new Set<Language>()
+const inflight = new Map<Language, Promise<void>>()
 
 /**
  * Load a language's translations on demand.
- * Returns immediately if already loaded. Safe to call multiple times.
+ * Returns immediately if already loaded. Concurrent calls for the same
+ * language share a single in-flight promise. Safe to call multiple times.
  */
 export async function loadLanguage(lang: Language): Promise<void> {
   if (loadedLanguages.has(lang)) return
+  const existing = inflight.get(lang)
+  if (existing) return existing
 
-  try {
-    let mod: { default: TranslationObject }
-    switch (lang) {
-      case 'es':
-        mod = await import('./translations/es.json')
-        break
-      case 'fr':
-        mod = await import('./translations/fr.json')
-        break
-      case 'de':
-        mod = await import('./translations/de.json')
-        break
-      case 'zh':
-        mod = await import('./translations/zh.json')
-        break
-      case 'ar':
-        mod = await import('./translations/ar.json')
-        break
-      case 'ru':
-        mod = await import('./translations/ru.json')
-        break
-      default:
-        return
+  const p = (async () => {
+    try {
+      let mod: { default: TranslationObject }
+      switch (lang) {
+        case 'en':
+          mod = await import('./translations/en.json')
+          break
+        case 'es':
+          mod = await import('./translations/es.json')
+          break
+        case 'fr':
+          mod = await import('./translations/fr.json')
+          break
+        case 'de':
+          mod = await import('./translations/de.json')
+          break
+        case 'zh':
+          mod = await import('./translations/zh.json')
+          break
+        case 'ar':
+          mod = await import('./translations/ar.json')
+          break
+        case 'ru':
+          mod = await import('./translations/ru.json')
+          break
+        default:
+          return
+      }
+      translations[lang] = mod.default
+      loadedLanguages.add(lang)
+    } catch (err) {
+      Sentry.captureException(err)
+    } finally {
+      inflight.delete(lang)
     }
-    translations[lang] = mod.default
-    loadedLanguages.add(lang)
-  } catch (err) {
-    Sentry.captureException(err)
-  }
+  })()
+  inflight.set(lang, p)
+  return p
 }
 
 /**
@@ -212,11 +239,16 @@ export function getTranslation(
   // Get translations for language, fallback to English
   const langTranslations = translations[language] || translations.en
 
+  // If no language is loaded yet (pre-mount window), return the key.
+  // main.tsx awaits loadLanguage() before mounting React, so this only
+  // fires from non-render paths called too early.
+  if (!langTranslations) return key
+
   // Get the translation value
   let value = getNestedValue(langTranslations, key)
 
   // Fallback to English if not found
-  if (value === undefined && language !== 'en') {
+  if (value === undefined && language !== 'en' && translations.en) {
     value = getNestedValue(translations.en, key)
   }
 
@@ -251,7 +283,7 @@ export function createTranslator(lang: Language) {
  * Get all translations for a language
  */
 export function getLanguageTranslations(lang: Language): TranslationObject {
-  return translations[lang] || translations.en
+  return translations[lang] || translations.en || {}
 }
 
 /**
