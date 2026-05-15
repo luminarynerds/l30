@@ -12012,5 +12012,78 @@
       "new": "Nueva incorporación",
       "noRecords": "No se encontraron registros de incorporación."
     }
+  },
+  "eventForm": {
+    "section": {
+      "series": "Series (recurring event group)",
+      "accessibility": "Accessibility"
+    },
+    "field": {
+      "title": "Event Title",
+      "description": "Description",
+      "category": "Category",
+      "categoryPlaceholder": "Select a category...",
+      "audience": "Audience",
+      "audiencePlaceholder": "Select an audience...",
+      "location": "Location",
+      "branch": "Branch",
+      "branchPlaceholder": "Any branch / system-wide",
+      "startTime": "Start Time",
+      "endTime": "End Time",
+      "registrationRequired": "Registration Required",
+      "maxAttendees": "Max Attendees",
+      "tags": "Tags",
+      "tagsPlaceholder": "storytime, kids, fall",
+      "tagsList": "Tags list",
+      "imageUrl": "Image URL",
+      "imagePreviewAlt": "Event image preview",
+      "isFeatured": "Feature on homepage",
+      "isVirtual": "Virtual event",
+      "virtualLink": "Virtual link",
+      "seriesId": "Series ID",
+      "seriesIdPlaceholder": "summer-reading-2026",
+      "seriesName": "Series Name",
+      "seriesNamePlaceholder": "Summer Reading 2026",
+      "accessibilityNotes": "Accessibility notes",
+      "wheelchairAccessible": "Wheelchair accessible",
+      "aslProvided": "ASL interpretation provided",
+      "captioningProvided": "Captioning provided",
+      "assistiveListening": "Assistive listening available",
+      "sensoryFriendly": "Sensory friendly",
+      "largePrintAvailable": "Large-print materials available"
+    },
+    "help": {
+      "branch": "Which branch is hosting this event. Leave empty for system-wide.",
+      "maxAttendees": "(optional, leave empty for unlimited)",
+      "tags": "Comma-separated tags for filtering and discovery.",
+      "virtualLink": "Zoom/Jitsi/etc. link patrons use to join. If not posting the link publicly, use Accessibility Notes to explain how to join.",
+      "seriesId": "Identifier shared by all events in this series.",
+      "seriesName": "Display name for the series.",
+      "accessibilityNotes": "What to know about accommodations, sensory environment, etc.",
+      "wheelchairAccessible": "Step-free entry, accessible restrooms and seating.",
+      "aslProvided": "A qualified ASL interpreter will be present.",
+      "captioningProvided": "Live captions for spoken content (CART or auto-captions).",
+      "assistiveListening": "Hearing-loop, FM, or infrared assistive listening devices available.",
+      "sensoryFriendly": "Reduced noise, softer lighting, movement breaks welcome.",
+      "largePrintAvailable": "Handouts and signage available in large print on request."
+    },
+    "validation": {
+      "titleRequired": "Title is required",
+      "titleMinLength": "Title must be at least 3 characters",
+      "startTimeRequired": "Start time is required",
+      "startTimeFuture": "Start time must be in the future",
+      "endTimeAfterStart": "End time must be after start time",
+      "maxAttendeesPositive": "Max attendees must be a positive number",
+      "imageUrlInvalid": "Image URL must be a valid http(s) URL",
+      "virtualLinkInvalid": "Virtual link must be a valid http(s) URL",
+      "virtualLinkOrNotes": "Provide a virtual link or accessibility notes explaining how patrons join",
+      "seriesPair": "Series ID and Series Name must be provided together"
+    },
+    "action": {
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "update": "Update Event",
+      "create": "Create Event"
+    }
   }
 }

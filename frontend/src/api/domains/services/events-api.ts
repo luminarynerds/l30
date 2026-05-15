@@ -14,6 +14,7 @@ export interface Event {
   end_time: string | null
   location: string | null
   is_virtual: boolean
+  virtual_link?: string | null
   audience: string | null
   category: string | null
   tags: string[] | null
@@ -28,6 +29,14 @@ export interface Event {
   created_at: string
   average_rating: number | null
   review_count: number
+  branch_id?: number | null
+  accessibility_notes?: string | null
+  wheelchair_accessible?: boolean
+  asl_provided?: boolean
+  captioning_provided?: boolean
+  assistive_listening?: boolean
+  sensory_friendly?: boolean
+  large_print_available?: boolean
 }
 
 export interface EventsResult {
@@ -187,6 +196,21 @@ export interface EventCreate {
   end_time?: string
   registration_required: boolean
   max_attendees?: number | null
+  tags?: string[]
+  image_url?: string
+  is_featured?: boolean
+  is_virtual?: boolean
+  virtual_link?: string
+  series_id?: string
+  series_name?: string
+  branch_id?: number | null
+  accessibility_notes?: string
+  wheelchair_accessible?: boolean
+  asl_provided?: boolean
+  captioning_provided?: boolean
+  assistive_listening?: boolean
+  sensory_friendly?: boolean
+  large_print_available?: boolean
 }
 
 // ==================== Events Functions ====================
