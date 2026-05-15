@@ -6,7 +6,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReadingChallenge {
@@ -68,14 +68,11 @@ export default function FamilyReadingChallengesPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
-      if (response.ok) {
-        const data = await response.json()
-        const list = Array.isArray(data) ? data : (data?.schools ?? [])
-        setSchools(list)
-        if (list.length > 0) {
-          setSelectedSchoolId(list[0].id)
-        }
+      const data = await fetchApi('/school-partnerships/schools')
+      const list = Array.isArray(data) ? data : (data?.schools ?? [])
+      setSchools(list)
+      if (list.length > 0) {
+        setSelectedSchoolId(list[0].id)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -87,11 +84,8 @@ export default function FamilyReadingChallengesPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/family-challenges/${selectedSchoolId}`)
-      if (response.ok) {
-        const data = await response.json()
-        setChallenges(data.challenges || [])
-      }
+      const data = await fetchApi(`/school-partnerships/family-challenges/${selectedSchoolId}`)
+      setChallenges(data.challenges || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('familyReadingChallenges.failedToLoadChallenges'))
@@ -103,13 +97,10 @@ export default function FamilyReadingChallengesPage() {
   const fetchRegistrations = async () => {
     if (!selectedSchoolId) return
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/family-challenges/${selectedSchoolId}/registrations`
+      const data = await fetchApi(
+        `/school-partnerships/family-challenges/${selectedSchoolId}/registrations`
       )
-      if (response.ok) {
-        const data = await response.json()
-        setRegistrations(data.registrations || [])
-      }
+      setRegistrations(data.registrations || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
@@ -123,27 +114,21 @@ export default function FamilyReadingChallengesPage() {
 
     setRegistering(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/family-challenges/${selectedChallenge.id}/register`, {
+      await fetchApi(`/school-partnerships/family-challenges/${selectedChallenge.id}/register`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           schoolId: selectedSchoolId,
           familyName,
           studentAge: parseInt(studentAge),
         }),
       })
-
-      if (response.ok) {
-        toast.success(t('toast.familyReadingChallenges.challengeRegisteredSuccessfully'))
-        setShowRegistrationModal(false)
-        setSelectedChallenge(null)
-        setFamilyName('')
-        setStudentAge('')
-        fetchChallenges()
-        fetchRegistrations()
-      } else {
-        toast.error('Failed to register for challenge')
-      }
+      toast.success(t('toast.familyReadingChallenges.challengeRegisteredSuccessfully'))
+      setShowRegistrationModal(false)
+      setSelectedChallenge(null)
+      setFamilyName('')
+      setStudentAge('')
+      fetchChallenges()
+      fetchRegistrations()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('familyReadingChallenges.failedToRegisterForChallenge'))
