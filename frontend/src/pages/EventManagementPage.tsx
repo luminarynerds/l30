@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getEvents, createEvent, updateEvent, deleteEvent, getEventCategories, getEventAudiences, type Event, type EventCreate } from '@/api/events-api'
 import EventForm, { type EventFormData } from '../components/EventForm'
-import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search } from 'lucide-react'
+import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search, ClipboardList } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { toApiDateTime, toDateTimeLocalValue } from '@/pages/events/utils/eventDateTime'
 import { useTranslation} from '@/i18n'
@@ -349,6 +350,14 @@ export default function EventManagementPage(): React.ReactElement {
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            <Link
+                              to={`/staff/events/${event.id}/roster`}
+                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors"
+                              aria-label={t('events.roster.openRosterAria', 'Open roster for {{title}}').replace('{{title}}', event.title)}
+                              title={t('events.roster.openRoster', 'Roster')}
+                            >
+                              <ClipboardList className="w-4 h-4" />
+                            </Link>
                             <button
                               onClick={() => handleEdit(event)}
                               className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors"
