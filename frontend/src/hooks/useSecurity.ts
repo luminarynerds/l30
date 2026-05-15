@@ -21,7 +21,7 @@ export function useSessions(token: string | null) {
   const [revokingId, setRevokingId] = useState<number | null>(null)
   const [revokingAll, setRevokingAll] = useState(false)
 
-  const fetch = useCallback(async () => {
+  const refresh = useCallback(async () => {
     if (!token) return
     setLoading(true)
     try {
@@ -40,13 +40,13 @@ export function useSessions(token: string | null) {
     try {
       await revokeSession(token, sessionId)
       toast.success('Session revoked successfully', { duration: 5000 })
-      await fetch()
+      await refresh()
     } catch (_err) {
       toast.error("We couldn't revoke that session. Please try again.")
     } finally {
       setRevokingId(null)
     }
-  }, [token, fetch])
+  }, [token, refresh])
 
   const revokeAllOthers = useCallback(async () => {
     if (!token) return
@@ -54,15 +54,15 @@ export function useSessions(token: string | null) {
     try {
       const result = await revokeAllOtherSessions(token)
       toast.success(result.message, { duration: 5000 })
-      await fetch()
+      await refresh()
     } catch (_err) {
       toast.error("We couldn't revoke those sessions. Please try again.")
     } finally {
       setRevokingAll(false)
     }
-  }, [token, fetch])
+  }, [token, refresh])
 
-  return { sessions, loading, revokingId, revokingAll, fetch, revoke, revokeAllOthers }
+  return { sessions, loading, revokingId, revokingAll, refresh, revoke, revokeAllOthers }
 }
 
 export interface PasswordFormData {
