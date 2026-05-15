@@ -97,6 +97,8 @@ class AgentConversation(Base):
 
     # Context
     conversation_context = Column(JSONB)  # Previous messages, user preferences, etc.
+    seen_by_patron_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    patron_followup_email = Column(String(255), nullable=True)
     detected_intent = Column(String(100))  # "book_recommendation", "hours_question", etc.
 
     # Feedback

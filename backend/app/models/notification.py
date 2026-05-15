@@ -116,6 +116,9 @@ class PatronNotificationCategory(str, Enum):
     ACCOUNT_BLOCKED = "account_blocked"
     ACCOUNT_UNBLOCKED = "account_unblocked"
 
+    # Reference chat
+    REFERENCE_CHAT_REPLY = "reference_chat_reply"
+
 
 class Notification(Base):
     """General notification model for internal notification tracking"""

@@ -112,6 +112,9 @@ class NotificationType(str, Enum):
     EVENT_REMINDER = "event_reminder"
     EVENT_CANCELLED = "event_cancelled"
 
+    # Reference chat
+    REFERENCE_CHAT_REPLY = "reference_chat_reply"
+
 
 # =============================================================================
 # Domain-Specific Notification Type Enums
