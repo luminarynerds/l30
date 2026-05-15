@@ -115,6 +115,15 @@ export interface Registration {
   status: string
   reminder_requested: boolean
   waitlist_position: number | null
+  accommodation_requested?: boolean
+  accommodation_details?: string | null
+}
+
+export interface RegistrationListResult {
+  registrations: Registration[]
+  total: number
+  waitlist_count: number
+  spots_remaining: number | null
 }
 
 // ==================== Review Types ====================
@@ -391,6 +400,47 @@ export async function getEventReviewSummary(eventId: number): Promise<EventRevie
 }
 
 // ==================== Admin Registration Functions ====================
+
+
+// ==================== Roster / Attendance Reconciliation ====================
+
+export async function getEvent(eventId: number): Promise<Event> {
+  return await fetchApi<Event>(`/events/${eventId}`)
+}
+
+export async function getEventRegistrations(
+  token: string,
+  eventId: number,
+  options: { includeWaitlist?: boolean; page?: number; perPage?: number } = {}
+): Promise<RegistrationListResult> {
+  const params = new URLSearchParams()
+  if (options.includeWaitlist) params.set('include_waitlist', 'true')
+  if (options.page) params.set('page', String(options.page))
+  if (options.perPage) params.set('per_page', String(options.perPage))
+  const qs = params.toString()
+  return await fetchApi<RegistrationListResult>(
+    `/events/${eventId}/registrations${qs ? `?${qs}` : ''}`,
+    { token }
+  )
+}
+
+export async function acknowledgeAccommodation(
+  token: string,
+  eventId: number,
+  registrationId: number
+): Promise<void> {
+  try {
+    await fetchApi<{ ok: boolean }>(
+      `/events/${eventId}/registrations/${registrationId}/acknowledge-accommodation`,
+      { method: 'POST', token }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to acknowledge accommodation')
+    }
+    throw error
+  }
+}
 
 export async function adminCancelRegistration(
   token: string,
