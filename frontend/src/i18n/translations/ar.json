@@ -2548,7 +2548,9 @@
     "libraryVisitScheduling": "زيارات المكتبة",
     "libraryVisitSchedulingDesc": "حدد موعد زيارة صفية للمكتبة",
     "reserveAComputer": "Reserve a Computer",
-    "reserveAComputerDesc": "Book a session on a public-use computer"
+    "reserveAComputerDesc": "Book a session on a public-use computer",
+    "myCheckouts": "إعاراتي",
+    "skipToMobileMenu": "الانتقال إلى القائمة المتنقلة"
   },
   "notFound": {
     "backToHome": "Back to Home",

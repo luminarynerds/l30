@@ -2548,7 +2548,9 @@
     "libraryVisitScheduling": "Bibliotheksbesuche",
     "libraryVisitSchedulingDesc": "Planen Sie einen Klassenbesuch in der Bibliothek",
     "reserveAComputer": "Reserve a Computer",
-    "reserveAComputerDesc": "Book a session on a public-use computer"
+    "reserveAComputerDesc": "Book a session on a public-use computer",
+    "myCheckouts": "Meine Ausleihen",
+    "skipToMobileMenu": "Zum mobilen Menü springen"
   },
   "notFound": {
     "backToHome": "Back to Home",
