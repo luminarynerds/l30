@@ -52,6 +52,7 @@ async def _execute_catalog_search(
     sensitivity_level: SensitivityLevel | None = None,
     is_new: bool = False,
     is_large_print: bool | None = None,
+    available_for_hold: bool | None = None,
     sort_by: str | None = None,
     sort_direction: str | None = None,
     page: int = 1,
@@ -93,6 +94,7 @@ async def _execute_catalog_search(
         sensitivity_level=sensitivity_level.value if sensitivity_level else None,
         is_new=is_new,
         is_large_print=is_large_print,
+        available_for_hold=available_for_hold,
         sort_by=sort_by,
         sort_direction=sort_direction,
         page=page,
@@ -178,6 +180,17 @@ async def _execute_catalog_search(
     if is_large_print is not None:
         query = query.where(CatalogItem.is_large_print == is_large_print)
         count_query = count_query.where(CatalogItem.is_large_print == is_large_print)
+
+    # Holdability filter — derived from ItemStatus (no DB column). Mirrors the
+    # CatalogItemResponse.available_for_hold computed field so SQL stays in sync.
+    if available_for_hold is not None:
+        from ....schemas.catalog import NON_HOLDABLE_STATUSES
+        if available_for_hold:
+            query = query.where(CatalogItem.status.notin_(NON_HOLDABLE_STATUSES))
+            count_query = count_query.where(CatalogItem.status.notin_(NON_HOLDABLE_STATUSES))
+        else:
+            query = query.where(CatalogItem.status.in_(NON_HOLDABLE_STATUSES))
+            count_query = count_query.where(CatalogItem.status.in_(NON_HOLDABLE_STATUSES))
 
     # Cataloging status filter - role-based visibility
     if cataloging_status:

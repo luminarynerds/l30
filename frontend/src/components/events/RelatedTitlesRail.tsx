@@ -85,7 +85,7 @@ export default function RelatedTitlesRail({
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['related-titles', event.id, query],
-    queryFn: () => searchCatalog({ query, per_page: 3, page: 1 }),
+    queryFn: () => searchCatalog({ query, per_page: 3, page: 1, availableForHold: true }),
     enabled: enabled && query.length > 0,
     staleTime: 5 * 60 * 1000,
     retry: false,

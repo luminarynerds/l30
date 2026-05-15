@@ -16,6 +16,7 @@ export function toDisplayItem(r: UnifiedSearchResult): CatalogDisplayItem {
     author: r.author,
     item_type: r.format as CatalogItem['item_type'],
     status: r.is_available ? 'available' : 'checked_out',
+    available_for_hold: r.is_available !== false,
     isbn: r.isbn,
     publisher: r.publisher,
     publication_year: r.publication_year,
