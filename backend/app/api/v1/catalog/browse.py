@@ -407,6 +407,15 @@ async def search_catalog(
     sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     is_large_print: bool | None = Query(None, description="Filter by large print editions"),
+    available_for_hold: bool | None = Query(
+        None,
+        description=(
+            "Filter by holdability derived from item status. When true, returns "
+            "only items where placing a hold is meaningful (i.e. not lost, "
+            "withdrawn, missing, reference, or restricted). When false, returns "
+            "only items in those non-holdable statuses. Omit to return all."
+        ),
+    ),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
@@ -415,13 +424,20 @@ async def search_catalog(
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ):
-    """Search catalog items with filtering, caching, and role-based access control."""
+    """Search catalog items with filtering, caching, and role-based access control.
+
+    The ``available_for_hold`` filter mirrors the response field of the same
+    name (computed from ``status``) and is intended for UX rails that only
+    want to surface titles a patron can actually place a hold on, such as
+    the event-detail "Bring the book" rail.
+    """
     return await _execute_catalog_search(
         db=db, q=q, title=title, author=author, subject=subject,
         publication_year=publication_year, item_type=item_type, status=status,
         year_min=year_min, year_max=year_max, location=location,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
         is_new=is_new, is_large_print=is_large_print,
+        available_for_hold=available_for_hold,
         sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
         include_facets=include_facets,
