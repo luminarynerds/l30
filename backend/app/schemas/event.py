@@ -284,3 +284,50 @@ class RelatedEventsResponse(BaseModel):
                 "source_event_id": 1,
             }
         }
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Bulk-create recurring series (parent + N real children with parent_event_id)
+# ──────────────────────────────────────────────────────────────────────────────
+class EventBulkCreateRequest(EventBase):
+    """Request body for POST /events/bulk-from-recurrence.
+
+    Inherits all EventBase fields, including `recurrence_rule`. The rule is
+    stored on the parent event only; each generated child carries
+    `recurrence_rule=NULL` and `parent_event_id=parent.id`.
+
+    `start_time` / `end_time` describe the FIRST occurrence; subsequent
+    occurrences are computed by expanding the rule.
+
+    `dry_run=True` returns the expansion preview WITHOUT persisting.
+    """
+
+    # Inherited `recurrence_rule` (declared optional on EventBase) is REQUIRED here.
+    recurrence_rule: str = Field(
+        ...,
+        min_length=1,
+        max_length=2000,
+        description="RFC 5545 RRULE string. Required for bulk-create.",
+    )
+    dry_run: bool = Field(
+        default=False,
+        description="If true, return the expansion preview without writing to the DB.",
+    )
+
+
+class EventBulkInstancePreview(BaseModel):
+    start_time: datetime
+    end_time: datetime | None = None
+
+
+class EventBulkCreateDryRunResponse(BaseModel):
+    count: int
+    first_start: datetime | None = None
+    last_start: datetime | None = None
+    instances: List[EventBulkInstancePreview]
+
+
+class EventBulkCreateResponse(BaseModel):
+    parent_id: int
+    child_ids: List[int]
+    count: int

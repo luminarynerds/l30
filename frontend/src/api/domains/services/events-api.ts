@@ -252,6 +252,45 @@ export interface EventCreate {
   large_print_available?: boolean
 }
 
+
+// ---- Bulk-create recurring series (parent + N real children with parent_event_id) ----
+// Mirror of backend EventBulkCreateRequest / EventBulkCreateResponse /
+// EventBulkCreateDryRunResponse in app/schemas/event.py. The backend enforces:
+//   - hard cap of 52 child rows per call
+//   - +366d horizon even if RRULE UNTIL is further out
+//   - atomic insert (parent + all children rollback together)
+
+export interface EventBulkCreateRequest extends EventCreate {
+  recurrence_rule: string
+  dry_run?: boolean
+  // Phase 2 fields that EventCreate doesn't yet declare but the bulk endpoint accepts:
+  presenters?: Array<{ name: string; bio?: string; fee?: string; partner_organization_id?: number | null }>
+  partner_organization_id?: number | null
+  photos_will_be_taken?: boolean
+  min_age?: number | null
+  max_age?: number | null
+  caregiver_required?: boolean
+  accessibility_notes?: string
+}
+
+export interface EventBulkInstancePreview {
+  start_time: string
+  end_time: string | null
+}
+
+export interface EventBulkCreateDryRunResponse {
+  count: number
+  first_start: string | null
+  last_start: string | null
+  instances: EventBulkInstancePreview[]
+}
+
+export interface EventBulkCreateResponse {
+  parent_id: number
+  child_ids: number[]
+  count: number
+}
+
 // ==================== Events Functions ====================
 
 export async function getEventTags(): Promise<string[]> {
@@ -357,6 +396,37 @@ export async function createEvent(token: string, data: EventCreate): Promise<Eve
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create event')
+    }
+    throw error
+  }
+}
+
+/**
+ * Bulk-create a recurring series. The backend creates one parent event
+ * carrying the RRULE plus N child events (one per expanded occurrence)
+ * linked via parent_event_id. Each child gets its own roster / capacity /
+ * accommodations.
+ *
+ * Pass dry_run=true to preview the expansion (count + dates) without
+ * persisting. The backend caps creates at 52 children and at a +366d
+ * horizon; over either, it returns 422 with an explanatory detail.
+ */
+export async function bulkCreateRecurringEvents(
+  token: string,
+  data: EventBulkCreateRequest,
+): Promise<EventBulkCreateResponse | EventBulkCreateDryRunResponse> {
+  const payload = {
+    ...data,
+    max_attendees: data.max_attendees ? Number(data.max_attendees) : null,
+  }
+  try {
+    return await fetchApi<EventBulkCreateResponse | EventBulkCreateDryRunResponse>(
+      '/events/bulk-from-recurrence',
+      { method: 'POST', token, body: payload },
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create recurring series')
     }
     throw error
   }
