@@ -1973,7 +1973,13 @@
     "termsOfService": "Términos de servicio",
     "timesFriSat": "10 AM – 6 PM",
     "timesMonThu": "9 AM – 8 PM",
-    "timesSunday": "9 AM – 8 PM"
+    "timesSunday": "9 AM – 8 PM",
+    "viewHours": "Ver horarios de la biblioteca",
+    "callPhone": "Llamar al {{phone}}",
+    "rss": "Canal RSS",
+    "demoNotice": "Esta es una biblioteca de demostración. El software es real y está listo para producción; la comunidad es ficticia.",
+    "exploreAsPatron": "Explorar como usuario",
+    "imADirector": "Soy director de biblioteca"
   },
   "forms": {
     "changesSaved": "Cambios guardados correctamente",
@@ -2093,7 +2099,12 @@
       },
       "tagline": "Gratis para todos. Abierto a todos.",
       "title": "Las mejores cosas en <br/>The Creek son <em>Gratis</em>",
-      "tryLabel": "Enlaces rápidos:"
+      "tryLabel": "Enlaces rápidos:",
+      "readingProgram": {
+        "title": "Desafío de lectura de verano",
+        "subtitle": "Inscríbete en nuestro programa de lectura de verano y gana premios durante toda la temporada.",
+        "cta": "Inscribirse"
+      }
     },
     "hours": {
       "closed": "Cerrado",
@@ -2303,8 +2314,8 @@
       "closedToday": "Cerrado hoy"
     },
     "blog": {
-      "title": "Latest from the Blog",
-      "viewAll": "View all posts",
+      "title": "Lo último del blog",
+      "viewAll": "Ver todas las publicaciones",
       "noPosts": "No blog posts yet."
     }
   },
@@ -2519,8 +2530,8 @@
     "familyReadingChallengesDesc": "Desafíos de lectura para compartir con las familias",
     "libraryVisitScheduling": "Visitas a la biblioteca",
     "libraryVisitSchedulingDesc": "Programa una visita de clase a la biblioteca",
-    "reserveAComputer": "Reserve a Computer",
-    "reserveAComputerDesc": "Book a session on a public-use computer"
+    "reserveAComputer": "Reservar una computadora",
+    "reserveAComputerDesc": "Reserva una sesión en una computadora de uso público"
   },
   "notFound": {
     "backToHome": "Volver al inicio",
@@ -11872,7 +11883,9 @@
     "wait": "El próximo se libera en unos {{minutes}} minutos",
     "cta": "Reservar un ordenador",
     "outOfService": "{{count}} fuera de servicio",
-    "allOutOfService": "Ningún ordenador disponible ahora"
+    "allOutOfService": "Ningún ordenador disponible ahora",
+    "printingNote": "¿Imprimir desde tu teléfono?",
+    "printingLink": "Ver pasos para impresión inalámbrica"
   },
   "staff": {
     "onboarding": {

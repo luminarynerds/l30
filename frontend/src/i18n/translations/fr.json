@@ -1973,7 +1973,13 @@
     "termsOfService": "Conditions d'utilisation",
     "timesFriSat": "10 AM – 6 PM",
     "timesMonThu": "9 AM – 8 PM",
-    "timesSunday": "9 AM – 8 PM"
+    "timesSunday": "9 AM – 8 PM",
+    "viewHours": "Voir les horaires d'ouverture",
+    "callPhone": "Appeler le {{phone}}",
+    "rss": "Flux RSS",
+    "demoNotice": "Ceci est une bibliothèque de démonstration. Le logiciel est réel et prêt pour la production ; la communauté est fictive.",
+    "exploreAsPatron": "Explorer en tant qu'usager",
+    "imADirector": "Je suis directeur de bibliothèque"
   },
   "forms": {
     "changesSaved": "Modifications enregistrées avec succès",
@@ -2093,7 +2099,12 @@
       },
       "tagline": "Gratuit pour tous. Ouvert à tous.",
       "title": "Les meilleures choses à <br/>The Creek sont <em>Gratuites</em>",
-      "tryLabel": "Liens rapides :"
+      "tryLabel": "Liens rapides :",
+      "readingProgram": {
+        "title": "Défi lecture d'été",
+        "subtitle": "Inscrivez-vous à notre programme de lecture d'été et gagnez des prix tout l'été.",
+        "cta": "S'inscrire"
+      }
     },
     "hours": {
       "closed": "Fermé",
@@ -2303,8 +2314,8 @@
       "closedToday": "Fermé aujourd'hui"
     },
     "blog": {
-      "title": "Latest from the Blog",
-      "viewAll": "View all posts",
+      "title": "Dernières publications du blog",
+      "viewAll": "Voir toutes les publications",
       "noPosts": "No blog posts yet."
     }
   },
@@ -2519,8 +2530,8 @@
     "familyReadingChallengesDesc": "Défis de lecture à partager avec les familles des élèves",
     "libraryVisitScheduling": "Visites de la bibliothèque",
     "libraryVisitSchedulingDesc": "Planifiez une visite de classe à la bibliothèque",
-    "reserveAComputer": "Reserve a Computer",
-    "reserveAComputerDesc": "Book a session on a public-use computer"
+    "reserveAComputer": "Réserver un ordinateur",
+    "reserveAComputerDesc": "Réservez une séance sur un ordinateur d'usage public"
   },
   "notFound": {
     "backToHome": "Retour à l'accueil",
@@ -11821,7 +11832,9 @@
     "wait": "Le prochain sera libre dans environ {{minutes}} minutes",
     "cta": "Réserver un ordinateur",
     "outOfService": "{{count}} hors service",
-    "allOutOfService": "Aucun ordinateur disponible actuellement"
+    "allOutOfService": "Aucun ordinateur disponible actuellement",
+    "printingNote": "Imprimer depuis votre téléphone ?",
+    "printingLink": "Voir les étapes pour l'impression sans fil"
   },
   "staff": {
     "onboarding": {
