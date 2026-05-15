@@ -1861,7 +1861,15 @@
       "popular": "{count} personnes participeront — événement populaire !"
     },
     "discoverWorkshopsClassesAndCommunity": "Découvrez des ateliers, des cours et des rencontres communautaires.",
-    "full": "Complet"
+    "full": "Complet",
+    "savedSection": {
+      "title": "Saved Events",
+      "emptyState": "You haven't saved any events yet."
+    },
+    "recommendedSection": {
+      "title": "For You",
+      "emptyState": "No upcoming events match your preferences right now."
+    }
   },
   "faq": {
     "all": "Toutes",

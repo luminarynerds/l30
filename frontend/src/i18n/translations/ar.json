@@ -1827,7 +1827,15 @@
       "popular": "{count} people are going - popular event!"
     },
     "discoverWorkshopsClassesAndCommunity": "Discover workshops, classes, and community gatherings.",
-    "full": "ممتلئ"
+    "full": "ممتلئ",
+    "savedSection": {
+      "title": "Saved Events",
+      "emptyState": "You haven't saved any events yet."
+    },
+    "recommendedSection": {
+      "title": "For You",
+      "emptyState": "No upcoming events match your preferences right now."
+    }
   },
   "faq": {
     "all": "الكل",

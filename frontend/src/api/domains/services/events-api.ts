@@ -238,6 +238,11 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
   }
 }
 
+
+export async function getEventById(eventId: number): Promise<Event> {
+  return await fetchApi<Event>(`/events/${eventId}`)
+}
+
 export async function getRelatedEvents(eventId: number, limit = 3): Promise<RelatedEventsResult> {
   try {
     return await fetchApi<RelatedEventsResult>(`/events/${eventId}/related?limit=${limit}`)
