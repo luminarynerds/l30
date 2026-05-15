@@ -4,7 +4,7 @@ import enum
 import math
 import re
 
-from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -70,8 +70,6 @@ class BlogPostTag(Base):
 
     post_id = Column(Integer, ForeignKey("blog_posts.id", ondelete="CASCADE"), primary_key=True)
     tag_id = Column(Integer, ForeignKey("blog_tags.id", ondelete="CASCADE"), primary_key=True)
-
-    __table_args__ = (UniqueConstraint("post_id", "tag_id"),)
 
 
 class BlogPostView(Base):
