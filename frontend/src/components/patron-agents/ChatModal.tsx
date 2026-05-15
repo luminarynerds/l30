@@ -100,6 +100,58 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
   }, [agent.id, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (!token || !sessionId) return
+    let cancelled = false
+    let lastSeenConvId = messages
+      .filter((m) => m.conversationId !== undefined)
+      .reduce((max, m) => Math.max(max, m.conversationId as number), 0)
+
+    const tick = async () => {
+      try {
+        const detail = await getChatSessionMessages(sessionId, token)
+        if (cancelled) return
+        const newStaffReplies = detail.messages.filter(
+          (m) => m.is_staff_reply && m.conversation_id > lastSeenConvId,
+        )
+        if (newStaffReplies.length > 0) {
+          lastSeenConvId = Math.max(
+            ...newStaffReplies.map((m) => m.conversation_id),
+          )
+          setMessages((prev) => [
+            ...prev,
+            ...newStaffReplies.map((m) => {
+              const item: ChatMessage = {
+                role: 'agent' as const,
+                content: m.agent_response,
+                timestamp: new Date(m.created_at),
+                conversationId: m.conversation_id,
+                isStaffReply: true,
+              }
+              if (m.staff_name) item.staffName = m.staff_name
+              return item
+            }),
+          ])
+          const region = document.getElementById('chat-toast-region')
+          if (region) {
+            region.textContent = t('patron_agents.chat.toast_new_reply')
+          }
+        }
+      } catch {
+        // Silent - poll resumes on the next tick.
+      }
+    }
+
+    const id = window.setInterval(() => {
+      void tick()
+    }, 15000)
+    return () => {
+      cancelled = true
+      window.clearInterval(id)
+    }
+  }, [sessionId, token])  // eslint-disable-line react-hooks/exhaustive-deps
+
+
+  useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false
       return
@@ -163,6 +215,14 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
           <span className="text-xs text-earth-600 dark:text-earth-400">Online</span>
         </div>
       </div>
+
+
+      <div
+        id="chat-toast-region"
+        role="status"
+        aria-live="polite"
+        className="sr-only"
+      />
 
       <div
         className="flex-1 overflow-y-auto p-4 space-y-4 bg-earth-50/50 dark:bg-earth-900/30"
