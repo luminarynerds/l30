@@ -54,7 +54,7 @@ export default tseslint.config(
       // Warning, not error, because ~36 raw-fetch callsites still need
       // migration; bump to 'error' once the backlog is gone. The src/api/**
       // and __tests__/** overrides below carve out the legitimate homes.
-      'no-restricted-syntax': ['warn', {
+      'no-restricted-syntax': ['error', {
         selector: "CallExpression[callee.type='Identifier'][callee.name='fetch']",
         message: 'Do not call fetch() directly outside src/api/. Use fetchApi() from @/api/fetchApi - it attaches the Authorization header. For binary downloads or custom Content-Type, add // eslint-disable-next-line no-restricted-syntax with a one-line reason.',
       }],
