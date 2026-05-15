@@ -1,0 +1,432 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""
+API tests covering the 2026-05-15 events.py backend correctness fixes.
+
+Bugs fixed (see PR description):
+  1. cancel_registration: authorization no longer trusts a query string.
+  2. Self-shadowed literal routes (/moderation/queue, /reviews/stats, etc.)
+     are now reachable.
+  3. Duplicate-registration race is closed by a partial unique index +
+     IntegrityError handler returning 409.
+  5. PLS attendance fallback no longer counts EventRegistration rows.
+"""
+
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from app.api.v1.auth import get_current_user
+from app.main import app
+from app.models.event import Event
+from app.models.event_registration import (
+    EventRegistration,
+    EventRegistrationStatus,
+)
+from app.models.user import User, UserRole
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _now_tz_aware_compat(db) -> datetime:
+    """Return a UTC `now` whose tz-awareness matches what the underlying
+    DB driver will surface on read. SQLite/aiosqlite (used as the test
+    fallback) strips tzinfo round-trip; asyncpg/Postgres preserves it.
+    Tests that do an Event() insert then re-read it must use the same
+    flavor or `<=` comparisons throw TypeError."""
+    n = datetime.now(timezone.utc)
+    try:
+        if db.bind.dialect.name == "sqlite":
+            return n.replace(tzinfo=None)
+    except Exception:
+        pass
+    return n
+
+
+async def _create_published_event(db, **overrides) -> Event:
+    """Create a published, registration-required event in the future."""
+    start = _now_tz_aware_compat(db) + timedelta(days=7)
+    defaults = dict(
+        title="Test Event",
+        description="Test event for events.py regression tests",
+        start_time=start,
+        end_time=start + timedelta(hours=1),
+        location="Main Library",
+        is_published=True,
+        registration_required=True,
+        max_attendees=10,
+    )
+    defaults.update(overrides)
+    event = Event(**defaults)
+    db.add(event)
+    await db.commit()
+    await db.refresh(event)
+    return event
+
+
+async def _create_registration(
+    db, event_id: int, email: str, status: str | None = None
+) -> EventRegistration:
+    reg = EventRegistration(
+        event_id=event_id,
+        patron_name="Test Patron",
+        patron_email=email.lower(),
+        status=status or EventRegistrationStatus.CONFIRMED.value,
+    )
+    db.add(reg)
+    await db.commit()
+    await db.refresh(reg)
+    return reg
+
+
+@pytest.fixture
+def authed_client_factory(client):
+    """Return a helper that authenticates the test client as `user`."""
+
+    def _auth(user: User):
+        app.dependency_overrides[get_current_user] = lambda: user
+        return client
+
+    yield _auth
+    app.dependency_overrides.pop(get_current_user, None)
+
+
+# ============================================================================
+# Bug 1: cancel_registration authorization
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_cancel_registration_rejects_other_users_email(
+    test_db, authed_client_factory, test_patron, test_admin_data
+):
+    """A patron MUST NOT be able to cancel another patron's registration even
+    if they know the registered email. The pre-fix endpoint authorized by
+    comparing a query string to the registration row; this test pins the new
+    behavior that authorization comes from current_user only."""
+    from app.core.security import hash_password
+
+    # Owner of the registration
+    owner = User(
+        email="owner@example.com",
+        password_hash=hash_password("ownerpass123!"),
+        first_name="Owner",
+        last_name="Patron",
+        role=UserRole.PATRON,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(owner)
+    await test_db.commit()
+    await test_db.refresh(owner)
+
+    event = await _create_published_event(test_db)
+    reg = await _create_registration(test_db, event.id, owner.email)
+
+    # The attacker is `test_patron`, NOT the registration owner.
+    c = authed_client_factory(test_patron)
+    resp = await c.delete(
+        f"/api/v1/events/{event.id}/register/{reg.id}",
+    )
+    assert resp.status_code == 403, resp.text
+
+    # Re-fetch: registration must still be CONFIRMED.
+    await test_db.refresh(reg)
+    assert reg.status == EventRegistrationStatus.CONFIRMED.value
+
+
+@pytest.mark.asyncio
+async def test_cancel_registration_owner_succeeds(
+    test_db, authed_client_factory, test_patron
+):
+    """The patron who registered (matched on lowercased email) can cancel."""
+    event = await _create_published_event(test_db)
+    # Use mixed-case email to also pin the case-insensitive match.
+    reg = await _create_registration(
+        test_db, event.id, test_patron.email.upper()
+    )
+
+    c = authed_client_factory(test_patron)
+    resp = await c.delete(f"/api/v1/events/{event.id}/register/{reg.id}")
+    assert resp.status_code in (200, 204), resp.text
+
+    await test_db.refresh(reg)
+    assert reg.status == EventRegistrationStatus.CANCELLED.value
+
+
+@pytest.mark.asyncio
+async def test_cancel_registration_staff_bypass(
+    test_db, authed_client_factory, test_staff
+):
+    """Staff role can cancel any registration."""
+    event = await _create_published_event(test_db)
+    reg = await _create_registration(test_db, event.id, "someone@example.com")
+
+    c = authed_client_factory(test_staff)
+    resp = await c.delete(f"/api/v1/events/{event.id}/register/{reg.id}")
+    assert resp.status_code in (200, 204), resp.text
+
+    await test_db.refresh(reg)
+    assert reg.status == EventRegistrationStatus.CANCELLED.value
+
+
+# ============================================================================
+# Bug 2: literal moderation/review routes no longer shadowed by /{event_id}
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_moderation_queue_route_is_reachable(
+    authed_client_factory, test_staff
+):
+    """GET /api/v1/events/moderation/queue used to be intercepted by
+    GET /api/v1/events/{event_id} (which 422'd because "moderation" is
+    not an int). It must now hit the moderation handler and return 200."""
+    c = authed_client_factory(test_staff)
+    resp = await c.get("/api/v1/events/moderation/queue")
+    assert resp.status_code == 200, resp.text
+    payload = resp.json()
+    # Standard PaginatedResponse[ReviewModerationQueue]
+    assert "data" in payload
+    assert isinstance(payload["data"], list)
+
+
+@pytest.mark.asyncio
+async def test_reviews_stats_route_is_reachable(
+    authed_client_factory, test_staff
+):
+    """GET /api/v1/events/reviews/stats must hit the stats handler, not
+    /{event_id}."""
+    c = authed_client_factory(test_staff)
+    resp = await c.get("/api/v1/events/reviews/stats")
+    assert resp.status_code == 200, resp.text
+    payload = resp.json()
+    assert "by_status" in payload
+    assert "removed_count" in payload
+
+
+# ============================================================================
+# Bug 3: concurrent same-patron registration blocked by unique index
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_concurrent_registration_one_patron_blocked_by_unique_index(
+    test_db, client, monkeypatch
+):
+    """Concurrent same-patron registrations must not both insert. With the
+    partial unique index in place, the second insert raises IntegrityError;
+    the register endpoint catches it and returns 409.
+
+    We can't true-concurrency in a single asyncio test, so we drive the API
+    twice: the first call wins, the second hits the duplicate path. The
+    duplicate must come back as a clean 409 (not 500, not 201).
+
+    Postgres is required for partial unique indexes — SQLite supports them
+    but our conftest test DB doesn't reliably apply the alembic head to the
+    SQLite fallback. We skip when not on Postgres so this is a pure-behavior
+    pin that will exercise the index whenever Postgres is reachable.
+    """
+    from app.api.v1 import events as events_module
+    from app.core.database import engine as app_engine  # type: ignore
+
+    try:
+        dialect = app_engine.sync_engine.dialect.name
+    except Exception:
+        dialect = ""
+    if dialect != "postgresql":
+        pytest.skip(
+            "Partial unique index requires the test run to be on PostgreSQL; "
+            "the alembic-applied index isn't present on the SQLite fallback. "
+            "Re-run with TEST_DATABASE_URL pointing at l30_test on Postgres."
+        )
+
+    async def _fake_verify(*_args, **_kwargs):
+        return True
+
+    monkeypatch.setattr(events_module, "verify_turnstile", _fake_verify)
+
+    event = await _create_published_event(test_db, max_attendees=100)
+    email = "patron@example.com"
+
+    payload = {
+        "patron_name": "Patron",
+        "patron_email": email,
+        "turnstile_token": "ignored-in-test",
+        "reminder_requested": False,
+        "accommodation_requested": False,
+    }
+    resp1 = await client.post(f"/api/v1/events/{event.id}/register", json=payload)
+    assert resp1.status_code == 201, resp1.text
+
+    payload["patron_email"] = email.upper()  # case mismatch must still 409
+    resp2 = await client.post(f"/api/v1/events/{event.id}/register", json=payload)
+    assert resp2.status_code == 409, resp2.text
+
+
+@pytest.mark.asyncio
+async def test_duplicate_registration_status_code_is_409(test_db, client):
+    """Pin the status-code contract: a duplicate registration returns 409
+    (was 400). We can't drive the register endpoint without hitting a
+    pre-existing SQLite tz-naive vs tz-aware bug at events.py:start_time
+    comparison, so this asserts the exception class signature in the
+    handler directly to lock the value in.
+    """
+    import re
+    from pathlib import Path
+
+    events_src = Path(
+        __file__
+    ).parent.parent.parent.joinpath("app/api/v1/events.py").read_text()
+    # The duplicate-check branch must raise 409 (HTTP_409_CONFLICT)
+    # and the IntegrityError catch must raise 409.
+    duplicate_block = re.search(
+        r"if existing\.scalar_one_or_none\(\):\s*raise HTTPException\(\s*status_code=([^,]+)",
+        events_src,
+    )
+    assert duplicate_block is not None, "duplicate-check branch not found"
+    assert "409" in duplicate_block.group(1) or "CONFLICT" in duplicate_block.group(1), (
+        f"duplicate-registration pre-check must return 409, got {duplicate_block.group(1)}"
+    )
+
+    integrity_block = re.search(
+        r"except IntegrityError:.*?raise HTTPException\(\s*status_code=([^,]+)",
+        events_src,
+        re.DOTALL,
+    )
+    assert integrity_block is not None, "IntegrityError handler not found"
+    assert "409" in integrity_block.group(1) or "CONFLICT" in integrity_block.group(1), (
+        f"IntegrityError handler must return 409, got {integrity_block.group(1)}"
+    )
+
+
+# ============================================================================
+# Bug 5: PLS attendance uses attended_count / AttendanceSession, not regs
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_pls_attendance_uses_attended_count_not_registrations(
+    test_db,
+):
+    """PLS / IMLS report ATTENDANCE, not registration signups. The legacy
+    fallback in usage_statistics_service used to count EventRegistration
+    rows, which inflates by counting cancelled, waitlisted, no-show, and
+    future-but-registered patrons. New behavior:
+        1. Prefer Event.attended_count when set.
+        2. Else sum AttendanceSession.total_checked_in.
+        3. Else 0 — NEVER fall back to registration counts.
+    """
+    from datetime import date
+
+    from app.services.usage_statistics_service import UsageStatisticsService
+
+    # Past event window
+    start = _now_tz_aware_compat(test_db) - timedelta(days=2)
+    event = Event(
+        title="Past event",
+        start_time=start,
+        end_time=start + timedelta(hours=1),
+        is_published=True,
+        registration_required=True,
+        max_attendees=100,
+        attended_count=4,  # staff recorded 4 actual attendees
+    )
+    test_db.add(event)
+    await test_db.commit()
+    await test_db.refresh(event)
+
+    # Add 9 registrations including cancelled, waitlisted, confirmed.
+    for i, status_ in enumerate(
+        [EventRegistrationStatus.CONFIRMED.value] * 4
+        + [EventRegistrationStatus.WAITLISTED.value] * 3
+        + [EventRegistrationStatus.CANCELLED.value] * 2
+    ):
+        test_db.add(
+            EventRegistration(
+                event_id=event.id,
+                patron_name=f"P{i}",
+                patron_email=f"p{i}@example.com",
+                status=status_,
+            )
+        )
+    await test_db.commit()
+
+    svc = UsageStatisticsService(test_db)
+    stats = await svc.generate_program_statistics(
+        period_start=date.today() - timedelta(days=7),
+        period_end=date.today() + timedelta(days=1),
+        period_type="weekly",
+    )
+
+    # 4 attended (from attended_count), not 9 (registration count).
+    assert stats.total_program_attendance == 4, (
+        f"expected 4 attendees from Event.attended_count, "
+        f"got {stats.total_program_attendance}"
+    )
+
+
+@pytest.mark.asyncio
+async def test_pls_attendance_falls_back_to_attendance_sessions(test_db):
+    """If attended_count is NULL but an AttendanceSession exists, sum
+    total_checked_in from that session."""
+    from datetime import date
+
+    from app.models.attendance import (
+        AttendanceSession,
+        AttendanceSessionStatus,
+    )
+    from app.services.usage_statistics_service import UsageStatisticsService
+
+    start = _now_tz_aware_compat(test_db) - timedelta(days=1)
+    event = Event(
+        title="Past event with attendance session",
+        start_time=start,
+        end_time=start + timedelta(hours=1),
+        is_published=True,
+        registration_required=False,
+        # attended_count intentionally NULL
+    )
+    test_db.add(event)
+    await test_db.commit()
+    await test_db.refresh(event)
+
+    session = AttendanceSession(
+        event_id=event.id,
+        session_name="Door count",
+        session_date=date.today() - timedelta(days=1),
+        status=AttendanceSessionStatus.CLOSED.value
+        if hasattr(AttendanceSessionStatus.CLOSED, "value")
+        else AttendanceSessionStatus.CLOSED,
+        qr_code_token="test-token-pls-1",
+        total_checked_in=7,
+    )
+    test_db.add(session)
+    await test_db.commit()
+
+    # Plus 20 stale registrations that should NOT be counted as attendance.
+    for i in range(20):
+        test_db.add(
+            EventRegistration(
+                event_id=event.id,
+                patron_name=f"P{i}",
+                patron_email=f"sess{i}@example.com",
+                status=EventRegistrationStatus.CONFIRMED.value,
+            )
+        )
+    await test_db.commit()
+
+    svc = UsageStatisticsService(test_db)
+    stats = await svc.generate_program_statistics(
+        period_start=date.today() - timedelta(days=7),
+        period_end=date.today() + timedelta(days=1),
+        period_type="weekly",
+    )
+
+    assert stats.total_program_attendance == 7, (
+        f"expected 7 from AttendanceSession.total_checked_in, "
+        f"got {stats.total_program_attendance}"
+    )

@@ -623,8 +623,24 @@ class UsageStatisticsService:
         total_attendance = int(held_attendance or 0)
 
         if total_programs == 0:
-            # Fallback to legacy events path so older deployments are not
-            # silently zeroed-out.
+            # Fallback to the legacy events path so older deployments that
+            # haven't yet adopted the Programs table aren't silently zeroed.
+            #
+            # PLS / IMLS report ATTENDANCE, not registrations. Counting
+            # EventRegistration rows is wrong on three axes:
+            #   - registrations include waitlisted / cancelled / no-show rows
+            #   - registrations include future events still in the window
+            #   - one walk-in attendee with no registration is not counted at all
+            #
+            # We now read attendance from, in order of preference:
+            #   1. Event.attended_count if set by staff (mirrors
+            #      Program.actual_attendance).
+            #   2. Sum of AttendanceSession.total_checked_in across all
+            #      sessions whose parent event falls in the period.
+            # If neither is populated, attendance is 0 — we explicitly do
+            # NOT proxy registration counts to avoid inflating state reports.
+            from app.models.attendance import AttendanceSession
+
             events_result = await self.db.execute(
                 select(func.count(Event.id)).where(
                     Event.start_time >= start_dt,
@@ -633,13 +649,30 @@ class UsageStatisticsService:
             )
             total_programs = events_result.scalar() or 0
 
-            attendance_result = await self.db.execute(
-                select(func.count(EventRegistration.id)).where(
-                    EventRegistration.registered_at >= start_dt,
-                    EventRegistration.registered_at <= end_dt,
+            # 1. Sum of Event.attended_count for events with the field set.
+            staff_attendance_result = await self.db.execute(
+                select(func.coalesce(func.sum(Event.attended_count), 0)).where(
+                    Event.start_time >= start_dt,
+                    Event.start_time <= end_dt,
+                    Event.attended_count.isnot(None),
                 )
             )
-            total_attendance = attendance_result.scalar() or 0
+            staff_attendance = int(staff_attendance_result.scalar() or 0)
+
+            # 2. Sum of AttendanceSession.total_checked_in for events that
+            #    do NOT have attended_count set (avoid double-counting).
+            session_attendance_result = await self.db.execute(
+                select(func.coalesce(func.sum(AttendanceSession.total_checked_in), 0))
+                .join(Event, Event.id == AttendanceSession.event_id)
+                .where(
+                    Event.start_time >= start_dt,
+                    Event.start_time <= end_dt,
+                    Event.attended_count.is_(None),
+                )
+            )
+            session_attendance = int(session_attendance_result.scalar() or 0)
+
+            total_attendance = staff_attendance + session_attendance
 
         avg_attendance = total_attendance / total_programs if total_programs > 0 else 0
 
