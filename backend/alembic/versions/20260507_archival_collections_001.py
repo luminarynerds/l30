@@ -15,6 +15,7 @@ from typing import Sequence, Union
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 
 revision: str = "archival_collections_001"
@@ -23,15 +24,17 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
-FINDING_AID_STATUS = sa.Enum(
+FINDING_AID_STATUS = postgresql.ENUM(
     "draft", "in_progress", "published", "revised",
     name="findingaidstatus",
+    create_type=False,
 )
 
-ARCHIVAL_LEVEL = sa.Enum(
+ARCHIVAL_LEVEL = postgresql.ENUM(
     "collection", "fonds", "recordgrp", "subgrp",
     "series", "subseries", "file", "item", "otherlevel",
     name="archivallevel",
+    create_type=False,
 )
 
 
@@ -67,10 +70,7 @@ def upgrade() -> None:
         sa.Column("finding_aid_url", sa.String(length=500), nullable=True),
         sa.Column(
             "finding_aid_status",
-            sa.Enum(
-                "draft", "in_progress", "published", "revised",
-                name="findingaidstatus", create_type=False,
-            ),
+            FINDING_AID_STATUS,
             nullable=False,
             server_default="draft",
         ),
@@ -135,11 +135,7 @@ def upgrade() -> None:
         ),
         sa.Column(
             "level",
-            sa.Enum(
-                "collection", "fonds", "recordgrp", "subgrp",
-                "series", "subseries", "file", "item", "otherlevel",
-                name="archivallevel", create_type=False,
-            ),
+            ARCHIVAL_LEVEL,
             nullable=False,
             server_default="series",
         ),
