@@ -27,6 +27,8 @@ interface ShelfProps {
   subtitle?: string | null
   items: ShelfCardItem[]
   ariaLabel: string
+  /** When true, lay out covers in a denser 3-up gallery row on lg+. */
+  fullWidth?: boolean
 }
 
 function ShelfCover({ src }: { src: string | null }): React.ReactElement {
@@ -49,9 +51,13 @@ function ShelfCover({ src }: { src: string | null }): React.ReactElement {
   )
 }
 
-function Shelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.ReactElement {
+function Shelf({ title, subtitle, items, ariaLabel, fullWidth = false }: ShelfProps): React.ReactElement {
+  const gridCols = fullWidth
+    ? 'grid grid-cols-2 sm:grid-cols-3 gap-5 md:gap-7 lg:gap-8'
+    : 'grid grid-cols-3 gap-4 md:gap-5'
+
   return (
-    <section aria-label={ariaLabel} className="space-y-5">
+    <section aria-label={ariaLabel} className="space-y-7">
       <div className="space-y-1.5">
         <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight">
           {title}
@@ -61,41 +67,36 @@ function Shelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.ReactEl
         )}
       </div>
 
-      <div className="overflow-x-auto -mx-6 px-6 scroll-smooth snap-x snap-mandatory [scrollbar-width:thin]">
-        <ul className="flex gap-4 md:gap-5 list-none pb-2">
-          {items.slice(0, 8).map((item) => (
-            <li
-              key={item.id}
-              className="flex-shrink-0 w-32 md:w-36 lg:w-40 snap-start"
+      <ul className={gridCols + ' list-none'}>
+        {items.slice(0, 6).map((item) => (
+          <li key={item.id}>
+            <Link
+              to={`/catalog/${item.id}`}
+              className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
             >
-              <Link
-                to={`/catalog/${item.id}`}
-                className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
-              >
-                <div className="aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm motion-safe:group-hover:scale-[1.04] motion-safe:group-hover:shadow-soft-lg motion-safe:transition-all motion-safe:duration-300">
-                  <ShelfCover src={item.cover_url} />
-                </div>
+              <div className="aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm motion-safe:group-hover:scale-[1.04] motion-safe:group-hover:shadow-soft-lg motion-safe:transition-all motion-safe:duration-300">
+                <ShelfCover src={item.cover_url} />
+              </div>
 
-                <div className="mt-2 space-y-0.5">
-                  <p className="font-serif text-sm font-semibold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">
-                    {item.title}
+              <div className="mt-3 space-y-1">
+                <p className="font-serif text-sm md:text-base font-semibold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">
+                  {item.title}
+                </p>
+                {item.author && (
+                  <p className="text-xs md:text-sm italic text-earth-700 dark:text-earth-400 line-clamp-1">
+                    {item.author}
                   </p>
-                  {item.author && (
-                    <p className="text-xs italic text-earth-700 dark:text-earth-400 line-clamp-1">
-                      {item.author}
-                    </p>
-                  )}
-                  {item.note && (
-                    <p className="text-xs text-earth-600 dark:text-earth-500 line-clamp-2 italic leading-relaxed pt-1">
-                      &ldquo;{item.note}&rdquo;
-                    </p>
-                  )}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+                )}
+                {item.note && (
+                  <p className="text-xs text-earth-600 dark:text-earth-500 line-clamp-2 italic leading-relaxed pt-1">
+                    &ldquo;{item.note}&rdquo;
+                  </p>
+                )}
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -252,18 +253,24 @@ export default function HomeBookShelves(): React.ReactElement | null {
   const hasPicks = pickItems.length > 0
   if (!hasArrivals && !hasPicks) return null
 
+  const bothActive = hasArrivals && hasPicks
+  const parentGrid = bothActive
+    ? 'grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-14'
+    : 'grid grid-cols-1 gap-12'
+
   return (
     <section
       aria-label={t('catalog.newArrivals.ariaLabel')}
       className="max-w-6xl mx-auto px-6"
     >
-      <div className="grid grid-cols-1 gap-12">
+      <div className={parentGrid}>
         {hasArrivals && (
           <Shelf
             title={t('catalog.newArrivals.titleMonth')}
             subtitle={t('catalog.newArrivals.subtitle')}
             items={arrivalItems}
             ariaLabel={t('catalog.newArrivals.ariaLabel')}
+            fullWidth={!bothActive}
           />
         )}
         {hasPicks && picksDetail && (
@@ -272,6 +279,7 @@ export default function HomeBookShelves(): React.ReactElement | null {
             subtitle={picksDetail.description}
             items={pickItems}
             ariaLabel={picksDetail.title}
+            fullWidth={!bothActive}
           />
         )}
       </div>
