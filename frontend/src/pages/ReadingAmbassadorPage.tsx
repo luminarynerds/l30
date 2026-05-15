@@ -7,6 +7,8 @@ import { useState, useEffect, useRef } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
+import { getAccessToken } from '@/utils/tokenStore'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
@@ -67,20 +69,15 @@ export default function ReadingAmbassadorPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
-      if (response.ok) {
-        const data = await response.json()
-        const list = Array.isArray(data) ? data : data.schools || []
-        const mapped = list.map((s: { id: number; name: string }) => ({
-          id: String(s.id),
-          name: s.name,
-        }))
-        setSchools(mapped)
-        if (mapped.length > 0) {
-          setSelectedSchoolId(mapped[0].id)
-        } else {
-          setLoading(false)
-        }
+      const data = await fetchApi('/school-partnerships/schools')
+      const list = Array.isArray(data) ? data : data.schools || []
+      const mapped = list.map((s: { id: number; name: string }) => ({
+        id: String(s.id),
+        name: s.name,
+      }))
+      setSchools(mapped)
+      if (mapped.length > 0) {
+        setSelectedSchoolId(mapped[0].id)
       } else {
         setLoading(false)
       }
@@ -95,13 +92,10 @@ export default function ReadingAmbassadorPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/ambassador-certifications/${selectedSchoolId}`
+      const data = await fetchApi(
+        `/school-partnerships/ambassador-certifications/${selectedSchoolId}`
       )
-      if (response.ok) {
-        const data = await response.json()
-        setCertifications(data.certifications || [])
-      }
+      setCertifications(data.certifications || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingAmbassador.failedToLoadCertifications'))
@@ -112,8 +106,12 @@ export default function ReadingAmbassadorPage() {
 
   const handleDownloadCertificate = async (certId: number) => {
     try {
+      // Binary download (PDF blob); fetchApi parses JSON, so keep raw fetch
+      // with manual Authorization header.
+      const token = getAccessToken()
       const response = await fetch(
-        `${API_BASE}/school-partnerships/ambassador-certifications/${certId}/download`
+        `${API_BASE}/school-partnerships/ambassador-certifications/${certId}/download`,
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       )
       if (response.ok) {
         const blob = await response.blob()
@@ -135,16 +133,12 @@ export default function ReadingAmbassadorPage() {
 
   const handleRenew = async (certId: number) => {
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/ambassador-certifications/${certId}/renew`,
+      await fetchApi(
+        `/school-partnerships/ambassador-certifications/${certId}/renew`,
         { method: 'POST' }
       )
-      if (response.ok) {
-        toast.success('Certification renewed successfully')
-        fetchCertifications()
-      } else {
-        toast.error('Failed to renew certification')
-      }
+      toast.success('Certification renewed successfully')
+      fetchCertifications()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error('Failed to renew certification')
@@ -157,11 +151,10 @@ export default function ReadingAmbassadorPage() {
       return
     }
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/ambassador-certifications`,
+      await fetchApi(
+        '/school-partnerships/ambassador-certifications',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             user_id: parseInt(newCert.user_id),
             partner_id: parseInt(newCert.partner_id),
@@ -170,18 +163,14 @@ export default function ReadingAmbassadorPage() {
           }),
         }
       )
-      if (response.ok) {
-        toast.success('Certification created successfully')
-        setShowCreateModal(false)
-        setNewCert({ user_id: '', partner_id: '', certification_level: 'bronze', certification_name: 'Reading Ambassador - Bronze' })
-        fetchCertifications()
-      } else {
-        const data = await response.json().catch(() => ({}))
-        toast.error(data.detail || 'Failed to create certification')
-      }
+      toast.success('Certification created successfully')
+      setShowCreateModal(false)
+      setNewCert({ user_id: '', partner_id: '', certification_level: 'bronze', certification_name: 'Reading Ambassador - Bronze' })
+      fetchCertifications()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error('Failed to create certification')
+      const message = (error && typeof error === 'object' && 'message' in error) ? String((error as { message: unknown }).message) : 'Failed to create certification'
+      toast.error(message)
     }
   }
 
