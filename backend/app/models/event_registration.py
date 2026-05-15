@@ -25,6 +25,7 @@ class EventRegistration(Base):
     registered_at = Column(DateTime(timezone=True), server_default=func.now())
     status = Column(String(20), default=EventRegistrationStatus.CONFIRMED.value)
     reminder_requested = Column(Boolean, default=False)
+    reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
 
     # Accommodation request workflow. accommodation_requested is the boolean
     # flag for "patron is asking for an accommodation"; accommodation_details

@@ -44,6 +44,7 @@ class RegistrationResponse(BaseModel):
     registered_at: datetime
     status: str
     reminder_requested: bool = False
+    reminder_sent_at: datetime | None = None
     accommodation_requested: bool = False
     accommodation_details: str | None = None
     waitlist_position: int | None = None  # Position on waitlist (1-based), None if confirmed
@@ -59,6 +60,7 @@ class MyEventRegistrationResponse(BaseModel):
     status: str
     registered_at: datetime
     reminder_requested: bool = False
+    reminder_sent_at: datetime | None = None
     accommodation_requested: bool = False
     accommodation_details: str | None = None
     event_title: str
