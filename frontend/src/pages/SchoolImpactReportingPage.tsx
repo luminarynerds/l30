@@ -178,6 +178,7 @@ export default function SchoolImpactReportingPage() {
       // Edge case: binary/file download — keep raw fetch with manual Authorization header.
       const token = getAccessToken()
       const endpoint = `${API_BASE}/school-partnerships/reports/school-program-impact/${selectedSchoolId}/export?format=${exportFormat}`
+      // eslint-disable-next-line no-restricted-syntax -- School-impact CSV/PDF blob export
       const response = await fetch(endpoint, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       })

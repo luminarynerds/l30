@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
+import { fetchApi } from '@/api/fetchApi'
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
@@ -67,9 +68,7 @@ LIMIT 10`)
 
   const fetchPrefixes = useCallback(async () => {
     try {
-      const response = await fetch(`${API_BASE}/sparql/prefixes`)
-      if (!response.ok) throw new Error("Failed to fetch prefixes")
-      const data = await response.json()
+      const data = await fetchApi('/sparql/prefixes')
       setPrefixes(data.prefixes || {})
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -78,9 +77,7 @@ LIMIT 10`)
 
   const fetchExamples = useCallback(async () => {
     try {
-      const response = await fetch(`${API_BASE}/sparql/examples`)
-      if (!response.ok) throw new Error("Failed to fetch examples")
-      const data = await response.json()
+      const data = await fetchApi('/sparql/examples')
       setExamples(data.examples || [])
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -105,6 +102,7 @@ LIMIT 10`)
     setResults(null)
 
     try {
+      // eslint-disable-next-line no-restricted-syntax -- SPARQL POST needs Content-Type: application/sparql-query, not JSON
       const response = await fetch(`${API_BASE}/sparql/query?format=json`, {
         method: "POST",
         headers: {

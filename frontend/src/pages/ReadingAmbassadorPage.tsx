@@ -109,6 +109,7 @@ export default function ReadingAmbassadorPage() {
       // Binary download (PDF blob); fetchApi parses JSON, so keep raw fetch
       // with manual Authorization header.
       const token = getAccessToken()
+      // eslint-disable-next-line no-restricted-syntax -- Ambassador cert PDF binary download
       const response = await fetch(
         `${API_BASE}/school-partnerships/ambassador-certifications/${certId}/download`,
         { headers: token ? { Authorization: `Bearer ${token}` } : {} }
