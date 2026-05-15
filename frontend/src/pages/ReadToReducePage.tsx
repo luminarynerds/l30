@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { API_BASE } from '@/api/types';
+import { fetchApi } from '@/api/fetchApi';
 import {
   Book, Clock, Star, Send, CheckCircle, XCircle, Loader2, Trophy, Sparkles,
   Flame, Zap, Crown, Compass, PenTool, BookMarked, Sword, BookOpen,
@@ -136,13 +136,10 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
     if (!token) return
     setIsExporting(true)
     try {
-      const res = await fetch(`${API_BASE}/reading/export`, {
+      const data = await fetchApi('/reading/export', {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ date_from: dateFrom || null, date_to: dateTo || null, teacher_name: teacherName || null, school_name: schoolName || null }),
       })
-      if (!res.ok) throw new Error("Failed to export")
-      const data = await res.json()
       setExportData(data)
       toast.success(t('toast.readToReduce.reportGenerated'))
     } catch { toast.error(t('readToReduce.failedToGenerateReport')) } finally { setIsExporting(false) }
@@ -228,28 +225,12 @@ export default function ReadToReducePage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const headers = { Authorization: `Bearer ${token}` }
       const [balanceRes, statsRes, achievementsRes, logsRes, communityRes] = await Promise.all([
-        fetch(`${API_BASE}/reading/balance`, { headers }).then(r => {
-          if (!r.ok) throw new Error('Failed to fetch balance');
-          return r.json();
-        }),
-        fetch(`${API_BASE}/reading/my-stats`, { headers }).then(r => {
-          if (!r.ok) throw new Error('Failed to fetch stats');
-          return r.json();
-        }),
-        fetch(`${API_BASE}/reading/achievements`, { headers }).then(r => {
-          if (!r.ok) throw new Error('Failed to fetch achievements');
-          return r.json();
-        }),
-        fetch(`${API_BASE}/reading/logs?limit=10`, { headers }).then(r => {
-          if (!r.ok) throw new Error('Failed to fetch logs');
-          return r.json();
-        }),
-        fetch(`${API_BASE}/reading/community`, { headers }).then(r => {
-          if (!r.ok) throw new Error('Failed to fetch community data');
-          return r.json();
-        }),
+        fetchApi('/reading/balance'),
+        fetchApi('/reading/my-stats'),
+        fetchApi('/reading/achievements'),
+        fetchApi('/reading/logs?limit=10'),
+        fetchApi('/reading/community'),
       ])
       setBalance(balanceRes)
       setStats(statsRes)
@@ -273,17 +254,17 @@ export default function ReadToReducePage(): React.ReactElement {
     setIsSubmitting(true)
     try {
       const dateObj = new Date(readingDate + "T12:00:00")
-      const res = await fetch(`${API_BASE}/reading/log`, {
+      const data = await fetchApi('/reading/log', {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ minutes, book_title: bookTitle || null, book_author: bookAuthor || null, notes: notes || null, reading_date: dateObj.toISOString() }),
       })
-      if (!res.ok) { const err = await res.json(); throw new Error(err.detail || "Failed to submit") }
-      const data = await res.json()
       if (data.badges_earned?.length > 0) { data.badges_earned.forEach((badge: BadgeEarned) => { toast.success(`Badge earned: ${badge.name}!`, { duration: 5000 }) }) }
       else { toast.success(t('readToReduce.readingLoggedKeepItUp')) }
       setMinutes(15); setBookTitle(""); setBookAuthor(""); setNotes(""); fetchData()
-    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : t('toast.readToReduce.failedToSubmitReadingLog')) } finally { setIsSubmitting(false) }
+    } catch (err: unknown) {
+      const message = (err && typeof err === 'object' && 'message' in err) ? String((err as { message: unknown }).message) : t('toast.readToReduce.failedToSubmitReadingLog')
+      toast.error(message)
+    } finally { setIsSubmitting(false) }
   }
 
   const getStatusBadge = (status: string) => {
