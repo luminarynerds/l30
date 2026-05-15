@@ -239,9 +239,9 @@ class ComputerReservation(Base):
 
     __table_args__ = (
         Index("ix_reservations_computer_time", "computer_id", "reserved_start_time", "reserved_end_time"),
-        Index("ix_reservations_patron_status", "patron_id", "status"),
-        Index("ix_reservations_start_status", "reserved_start_time", "status"),
-        Index("ix_guest_pass_code", "guest_pass_code"),
+        Index("ix_computer_reservations_patron_status", "patron_id", "status"),
+        Index("ix_computer_reservations_start_status", "reserved_start_time", "status"),
+        Index("ix_computer_reservations_guest_pass_code", "guest_pass_code"),
     )
 
 
@@ -303,8 +303,8 @@ class ComputerWaitlist(Base):
 
     __table_args__ = (
         Index("ix_waitlist_computer_status", "computer_id", "status"),
-        Index("ix_waitlist_patron_status", "patron_id", "status"),
-        Index("ix_waitlist_expires", "expires_at", "status"),
+        Index("ix_computer_waitlist_patron_status", "patron_id", "status"),
+        Index("ix_computer_waitlist_expires", "expires_at", "status"),
     )
 
 
@@ -358,7 +358,7 @@ class GuestPass(Base):
     issued_by = relationship("User", foreign_keys=[issued_by_staff_id], backref="guest_passes_issued")
 
     __table_args__ = (
-        Index("ix_guest_pass_code", "pass_code"),
+        Index("ix_guest_passes_pass_code", "pass_code"),
         Index("ix_guest_pass_active", "is_active", "valid_until"),
         Index("ix_guest_pass_phone", "guest_phone"),
     )
