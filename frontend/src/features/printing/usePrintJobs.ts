@@ -89,6 +89,7 @@ export function usePrintJobs() {
       if (jobData.double_sided !== undefined) formData.append('double_sided', String(jobData.double_sided))
 
       const token = getAccessToken()
+      // eslint-disable-next-line no-restricted-syntax -- multipart/form-data upload; fetchApi forces JSON content-type
       const res = await fetch(`${API_BASE}/print/jobs`, {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},

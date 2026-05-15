@@ -52,6 +52,7 @@ import type {
 } from '@/api/system-status-api'
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
+import { fetchApi } from '@/api/fetchApi'
 
 const STATUS_POLL_INTERVAL = 30_000
 
@@ -507,9 +508,7 @@ function WebSocketHealthSection() {
   const { data } = useQuery({
     queryKey: ['ws-health'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/ws/patron/health')
-      if (!res.ok) throw new Error('Failed to fetch WebSocket health')
-      return res.json() as Promise<{
+      return fetchApi('/ws/patron/health') as Promise<{
         active_connections: number
         unique_users: number
         disconnected_sessions: number

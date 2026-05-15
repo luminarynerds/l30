@@ -11,7 +11,7 @@ import {
   Star, Award, Loader2, ArrowRight,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 
 interface PatronStats {
   total_checkouts: number
@@ -46,29 +46,24 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
   const loadData = async () => {
     setIsLoading(true)
     setLoadError(false)
-    const headers = { Authorization: `Bearer ${token}` }
 
     try {
       const [accountRes, checkoutsRes, holdsRes, insightsRes] = await Promise.allSettled([
-        fetch(`${API_BASE}/patron/account`, { headers }),
-        fetch(`${API_BASE}/circulation/checkouts`, { headers }),
-        fetch(`${API_BASE}/circulation/holds`, { headers }),
-        fetch(`${API_BASE}/reading/insights/summary`, { headers }),
+        fetchApi('/patron/account'),
+        fetchApi('/circulation/checkouts'),
+        fetchApi('/circulation/holds'),
+        fetchApi('/reading/insights/summary'),
       ])
 
       let accountOk = false
       let insightsOk = false
 
       // Build stats from account balance + checkout/hold counts
-      const finesBalance = accountRes.status === 'fulfilled' && accountRes.value.ok
-        ? (await accountRes.value.json()).balance ?? 0
+      const finesBalance = accountRes.status === 'fulfilled'
+        ? accountRes.value?.balance ?? 0
         : 0
-      const checkouts = checkoutsRes.status === 'fulfilled' && checkoutsRes.value.ok
-        ? await checkoutsRes.value.json()
-        : []
-      const holds = holdsRes.status === 'fulfilled' && holdsRes.value.ok
-        ? await holdsRes.value.json()
-        : []
+      const checkouts = checkoutsRes.status === 'fulfilled' ? checkoutsRes.value : []
+      const holds = holdsRes.status === 'fulfilled' ? holdsRes.value : []
 
       const activeCheckouts = Array.isArray(checkouts) ? checkouts : []
       const activeHolds = Array.isArray(holds) ? holds : []
@@ -82,9 +77,9 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
       })
       accountOk = activeCheckouts.length > 0 || finesBalance > 0 || true
 
-      if (insightsRes.status === 'fulfilled' && insightsRes.value.ok) {
+      if (insightsRes.status === 'fulfilled') {
         try {
-          const data = await insightsRes.value.json()
+          const data = insightsRes.value
           setReadingSummary({
             books_read_this_year: data.total_books_this_year ?? 0,
             books_read_all_time: data.total_books_all_time ?? 0,

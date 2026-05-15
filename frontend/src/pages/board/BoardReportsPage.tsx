@@ -124,6 +124,7 @@ export default function BoardReportsPage() {
         : `${API_BASE}/board/reports/${reportId}/pdf`;
 
       const token = getAccessToken();
+      // eslint-disable-next-line no-restricted-syntax -- PDF/PowerPoint report download, blob response
       const res = await fetch(endpoint, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });

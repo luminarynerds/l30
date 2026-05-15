@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { DollarSign, TrendingUp, TrendingDown, Download } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 
@@ -49,11 +49,14 @@ export default function FinancialReportsPage(): React.ReactElement {
     setIsLoading(true)
     setError(null)
     try {
-      const [revenueRes, fundsRes] = await Promise.all([fetch(`${API_BASE}/financial/reports/revenue-summary`, { headers: { Authorization: `Bearer ${token}` } }), fetch(`${API_BASE}/financial/board/funds`, { headers: { Authorization: `Bearer ${token}` } })])
+      const [revenueRes, fundsRes] = await Promise.allSettled([
+        fetchApi('/financial/reports/revenue-summary'),
+        fetchApi('/financial/board/funds'),
+      ])
 
-      if (revenueRes.ok) {
+      if (revenueRes.status === 'fulfilled') {
         try {
-          const data = await revenueRes.json()
+          const data = revenueRes.value
           const items = (data.monthly_breakdown || []).map((m: { month: string; revenue: number }) => ({
             month: m.month,
             revenue: m.revenue,
@@ -68,12 +71,13 @@ export default function FinancialReportsPage(): React.ReactElement {
           setError('Failed to parse financial data from server.')
         }
       } else {
+        Sentry.captureException(revenueRes.reason instanceof Error ? revenueRes.reason : new Error(String(revenueRes.reason)))
         setError('Failed to load financial data. Server returned an error.')
       }
 
-      if (fundsRes.ok) {
+      if (fundsRes.status === 'fulfilled') {
         try {
-          const data = await fundsRes.json()
+          const data = fundsRes.value
           const fundItems = (data.funds || []).map((f: { id: number; name: string; available_amount: number; allocated_amount: number }) => ({
             id: f.id,
             name: f.name,
@@ -87,7 +91,8 @@ export default function FinancialReportsPage(): React.ReactElement {
         }
       } else {
         // Funds endpoint may return 501 if not yet configured - that's ok
-        if (fundsRes.status !== 501) {
+        const reason = fundsRes.reason as { status?: number } | undefined
+        if (reason?.status !== 501) {
           setError('Failed to load fund data. Server returned an error.')
         }
       }
