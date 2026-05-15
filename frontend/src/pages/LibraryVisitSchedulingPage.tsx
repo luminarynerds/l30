@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface LibraryVisit {
@@ -67,14 +67,11 @@ export default function LibraryVisitSchedulingPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
-      if (response.ok) {
-        const data = await response.json()
-        const list = Array.isArray(data) ? data : (data?.schools ?? [])
-        setSchools(list)
-        if (list.length > 0) {
-          setSelectedSchoolId(list[0].id)
-        }
+      const data = await fetchApi('/school-partnerships/schools')
+      const list = Array.isArray(data) ? data : (data?.schools ?? [])
+      setSchools(list)
+      if (list.length > 0) {
+        setSelectedSchoolId(list[0].id)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -86,11 +83,8 @@ export default function LibraryVisitSchedulingPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/library-visits/${selectedSchoolId}`)
-      if (response.ok) {
-        const data = await response.json()
-        setVisits(data.visits || [])
-      }
+      const data = await fetchApi(`/school-partnerships/library-visits/${selectedSchoolId}`)
+      setVisits(data.visits || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('libraryVisitScheduling.failedToLoadLibraryVisits'))
@@ -102,11 +96,8 @@ export default function LibraryVisitSchedulingPage() {
   const fetchRequests = async () => {
     if (!selectedSchoolId) return
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/library-visits/requests/${selectedSchoolId}`)
-      if (response.ok) {
-        const data = await response.json()
-        setRequests(data.requests || [])
-      }
+      const data = await fetchApi(`/school-partnerships/library-visits/requests/${selectedSchoolId}`)
+      setRequests(data.requests || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
@@ -119,9 +110,8 @@ export default function LibraryVisitSchedulingPage() {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/library-visits/request`, {
+      await fetchApi('/school-partnerships/library-visits/request', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           schoolId: selectedSchoolId,
           requestedDate,
@@ -131,17 +121,14 @@ export default function LibraryVisitSchedulingPage() {
           purpose,
         }),
       })
-
-      if (response.ok) {
-        toast.success(t('libraryVisitScheduling.visitRequestSubmittedSuccessfully'))
-        setShowRequestModal(false)
-        setRequestedDate('')
-        setNumberOfStudents('')
-        setGradeLevel('')
-        setTeacherName('')
-        setPurpose('')
-        fetchRequests()
-      }
+      toast.success(t('libraryVisitScheduling.visitRequestSubmittedSuccessfully'))
+      setShowRequestModal(false)
+      setRequestedDate('')
+      setNumberOfStudents('')
+      setGradeLevel('')
+      setTeacherName('')
+      setPurpose('')
+      fetchRequests()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('libraryVisitScheduling.failedToSubmitVisitRequest'))
@@ -150,14 +137,11 @@ export default function LibraryVisitSchedulingPage() {
 
   const handleCancelRequest = async (requestId: string) => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/library-visits/requests/${requestId}`, {
+      await fetchApi(`/school-partnerships/library-visits/requests/${requestId}`, {
         method: 'DELETE',
       })
-
-      if (response.ok) {
-        toast.success(t('toast.interlibraryLoan.requestCancelled'))
-        fetchRequests()
-      }
+      toast.success(t('toast.interlibraryLoan.requestCancelled'))
+      fetchRequests()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('libraryVisitScheduling.failedToCancelRequest'))
