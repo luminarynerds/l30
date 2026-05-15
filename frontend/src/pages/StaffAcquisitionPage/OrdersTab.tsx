@@ -10,6 +10,7 @@ import RejectPOModal from "../../components/acquisition/RejectPOModal"
 import ReceiveItemsModal from "../../components/acquisition/ReceiveItemsModal"
 import { useTranslation} from "@/i18n"
 import { type Fund, type Vendor, type PurchaseOrder, type PurchaseOrderDetail, apiFetch, formatMoney, API_BASE } from "./types"
+import { getAccessToken } from "@/utils/tokenStore"
 
 interface OrdersTabProps {
   token: string
@@ -64,8 +65,10 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
   const handlePrintPO = async (poId: number) => {
     if (!token) return
     try {
+      // Binary download — fetchApi can't handle blob responses, use raw fetch with manual Bearer header
+      const authToken = getAccessToken()
       const res = await fetch(`${API_BASE}/purchase-orders/${poId}/pdf`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       })
       if (!res.ok) throw new Error("Failed to download PDF")
       const blob = await res.blob()

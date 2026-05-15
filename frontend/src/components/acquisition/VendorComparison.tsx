@@ -16,7 +16,7 @@ import {
   Calendar,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { API_BASE } from "@/api/types"
+import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
 interface Vendor {
@@ -61,24 +61,12 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
   const [selectedVendors, setSelectedVendors] = useState<number[]>([])
   const [activeVendorId, setActiveVendorId] = useState<number | null>(null)
 
-  const headers = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  }
-
   const fetchPerformance = useCallback(
     async (vendorId: number) => {
       if (performances[vendorId]) return
       setLoading((prev) => ({ ...prev, [vendorId]: true }))
       try {
-        const res = await fetch(`${API_BASE}/acquisition/vendors/${vendorId}/performance`, {
-          headers,
-        })
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({ detail: "Failed to fetch vendor performance" }))
-          throw new Error(err.detail || "Failed to fetch vendor performance")
-        }
-        const data: VendorPerformance = await res.json()
+        const data: VendorPerformance = await fetchApi(`/acquisition/vendors/${vendorId}/performance`)
         setPerformances((prev) => ({ ...prev, [vendorId]: data }))
       } catch (err) {
         toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadVendorPerformance'))

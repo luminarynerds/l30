@@ -14,7 +14,7 @@ import {
   CheckCircle,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { API_BASE } from "@/api/types"
+import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
 interface SelectionItem {
@@ -45,28 +45,17 @@ interface Props {
   onRefresh: () => void
 }
 
-export default function SelectionEnrichment({ token, items, onRefresh }: Props) {
+export default function SelectionEnrichment({ token: _token, items, onRefresh }: Props) {
   const [enriching, setEnriching] = useState<Record<number, boolean>>({})
   const [enrichmentData, setEnrichmentData] = useState<Record<number, EnrichmentData>>({})
   const [bulkEnriching, setBulkEnriching] = useState(false)
 
-  const headers = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  }
-
   const enrichItem = async (itemId: number) => {
     setEnriching((prev) => ({ ...prev, [itemId]: true }))
     try {
-      const res = await fetch(`${API_BASE}/acquisition/selection-list/${itemId}/enrich`, {
+      const data = await fetchApi(`/acquisition/selection-list/${itemId}/enrich`, {
         method: "POST",
-        headers,
       })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: "Enrichment failed" }))
-        throw new Error(err.detail || "Enrichment failed")
-      }
-      const data = await res.json()
       setEnrichmentData((prev) => ({ ...prev, [itemId]: data }))
       toast.success(t('toast.acquisition.enrichedTitleitem', { titleitem: items.find((i) => i.id === itemId)?.title || "item" }))
     } catch (err) {
@@ -79,15 +68,9 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
   const autoEnrichAll = async () => {
     setBulkEnriching(true)
     try {
-      const res = await fetch(`${API_BASE}/acquisition/selection-list/auto-enrich`, {
+      const data = await fetchApi('/acquisition/selection-list/auto-enrich', {
         method: "POST",
-        headers,
       })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: "Auto-enrich failed" }))
-        throw new Error(err.detail || "Auto-enrich failed")
-      }
-      const data = await res.json()
       if (data.enriched && typeof data.enriched === "object") {
         setEnrichmentData((prev) => ({ ...prev, ...data.enriched }))
       }

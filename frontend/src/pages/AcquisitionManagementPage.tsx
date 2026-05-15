@@ -8,7 +8,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { Plus, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { API_BASE as API_ROOT } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
@@ -39,8 +39,6 @@ interface AcquisitionFund {
   balance: number
   allocated: number
 }
-
-const API_BASE = `${API_ROOT}/acquisition`
 
 export default function AcquisitionManagementPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -84,23 +82,14 @@ export default function AcquisitionManagementPage(): React.ReactElement {
     setIsLoading(true)
     try {
       if (activeTab === 'vendors') {
-        const res = await fetch(`${API_BASE}/vendors?search=${vendorSearch}`, { headers: { Authorization: `Bearer ${token}` } })
-        if (res.ok) {
-          const data = await res.json()
-          setVendors(Array.isArray(data) ? data : data.items ?? [])
-        }
+        const data = await fetchApi(`/acquisition/vendors?search=${vendorSearch}`)
+        setVendors(Array.isArray(data) ? data : data.items ?? [])
       } else if (activeTab === 'orders') {
-        const res = await fetch(`${API_BASE}/purchase-orders`, { headers: { Authorization: `Bearer ${token}` } })
-        if (res.ok) {
-          const data = await res.json()
-          setOrders(Array.isArray(data) ? data : data.items ?? [])
-        }
+        const data = await fetchApi('/acquisition/purchase-orders')
+        setOrders(Array.isArray(data) ? data : data.items ?? [])
       } else if (activeTab === 'funds') {
-        const res = await fetch(`${API_BASE}/funds`, { headers: { Authorization: `Bearer ${token}` } })
-        if (res.ok) {
-          const data = await res.json()
-          setFunds(Array.isArray(data) ? data : data.items ?? [])
-        }
+        const data = await fetchApi('/acquisition/funds')
+        setFunds(Array.isArray(data) ? data : data.items ?? [])
       }
     } catch (_err) {
       toast.error(t('acquisitionManagement.failedToLoadData'))
@@ -127,13 +116,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
     setIsSubmitting(true)
     try {
       const method = editingVendor ? 'PUT' : 'POST'
-      const url = editingVendor ? `${API_BASE}/vendors/${editingVendor}` : `${API_BASE}/vendors`
-      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(vendorForm) })
-      if (res.ok) {
-        toast.success(editingVendor ? t('toast.acquisitionVendors.vendorUpdated') : t('toast.acquisitionManagement.vendorAdded'))
-        setShowForm(false)
-        loadData()
-      }
+      const path = editingVendor ? `/acquisition/vendors/${editingVendor}` : '/acquisition/vendors'
+      await fetchApi(path, { method, body: JSON.stringify(vendorForm) })
+      toast.success(editingVendor ? t('toast.acquisitionVendors.vendorUpdated') : t('toast.acquisitionManagement.vendorAdded'))
+      setShowForm(false)
+      loadData()
     } catch (_err) {
       toast.error(t('acquisitionManagement.failedToSaveVendor'))
     } finally {
@@ -144,7 +131,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   const deleteVendor = async (id: number) => {
     if (!token) return
     try {
-      await fetch(`${API_BASE}/vendors/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+      await fetchApi(`/acquisition/vendors/${id}`, { method: 'DELETE' })
       toast.success(t('toast.acquisitionManagement.vendorDeleted'))
       setDeleteVendorConfirm(null)
       loadData()
@@ -171,13 +158,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
     setIsSubmitting(true)
     try {
       const method = editingOrder ? 'PUT' : 'POST'
-      const url = editingOrder ? `${API_BASE}/purchase-orders/${editingOrder}` : `${API_BASE}/purchase-orders`
-      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(orderForm) })
-      if (res.ok) {
-        toast.success(editingOrder ? t('toast.acquisitionManagement.orderUpdated') : t('toast.acquisitionManagement.orderCreated'))
-        setShowForm(false)
-        loadData()
-      }
+      const path = editingOrder ? `/acquisition/purchase-orders/${editingOrder}` : '/acquisition/purchase-orders'
+      await fetchApi(path, { method, body: JSON.stringify(orderForm) })
+      toast.success(editingOrder ? t('toast.acquisitionManagement.orderUpdated') : t('toast.acquisitionManagement.orderCreated'))
+      setShowForm(false)
+      loadData()
     } catch (_err) {
       toast.error(t('acquisitionManagement.failedToSaveOrder'))
     } finally {
@@ -188,7 +173,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   const deleteOrder = async (id: number) => {
     if (!token) return
     try {
-      await fetch(`${API_BASE}/purchase-orders/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+      await fetchApi(`/acquisition/purchase-orders/${id}`, { method: 'DELETE' })
       toast.success(t('toast.acquisitionManagement.orderDeleted'))
       setDeleteOrderConfirm(null)
       loadData()
@@ -215,13 +200,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
     setIsSubmitting(true)
     try {
       const method = editingFund ? 'PUT' : 'POST'
-      const url = editingFund ? `${API_BASE}/funds/${editingFund}` : `${API_BASE}/funds`
-      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(fundForm) })
-      if (res.ok) {
-        toast.success(editingFund ? t('toast.acquisitionFunds.fundUpdated') : t('toast.acquisitionFunds.fundCreated'))
-        setShowForm(false)
-        loadData()
-      }
+      const path = editingFund ? `/acquisition/funds/${editingFund}` : '/acquisition/funds'
+      await fetchApi(path, { method, body: JSON.stringify(fundForm) })
+      toast.success(editingFund ? t('toast.acquisitionFunds.fundUpdated') : t('toast.acquisitionFunds.fundCreated'))
+      setShowForm(false)
+      loadData()
     } catch (_err) {
       toast.error(t('acquisitionManagement.failedToSaveFund'))
     } finally {
