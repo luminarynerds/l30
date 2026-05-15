@@ -9,7 +9,8 @@ import FocusTrap from 'focus-trap-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { registerForEvent, type Registration, type RegistrationCreate } from '@/api/events-api'
 import type { Event } from '@/services/api'
-import { t } from '@/i18n'
+import { useTranslation } from '@/i18n'
+import { useEventPersonalization } from '@/hooks/useEventPersonalization'
 
 interface RegistrationModalProps {
   event: Event
@@ -20,7 +21,10 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
   const queryClient = useQueryClient()
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user, token: _token } = useAuth()
+  const { t, language } = useTranslation()
+  const personalization = useEventPersonalization()
   const previousActiveElement = useRef<HTMLElement | null>(null)
+  const successHeadingRef = useRef<HTMLHeadingElement | null>(null)
 
   // Store trigger element and restore focus on close
   useEffect(() => {
@@ -42,12 +46,33 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
   const mutation = useMutation({
     mutationFn: (data: RegistrationCreate) => registerForEvent(event.id, data),
     onSuccess: (data: Registration) => {
+      // Wire personalization BEFORE invalidating queries so anonymous patrons
+      // see their registrations in MyEventsSection and can cancel via EventsPageContent.
+      personalization.setUserEmail(formData.patron_email)
+      personalization.addRegistration({
+        registrationId: data.id,
+        eventId: data.event_id,
+        eventTitle: event.title,
+        eventStartTime: event.start_time,
+        eventLocation: event.location,
+        registeredAt: data.registered_at,
+        status: data.status,
+        reminderRequested: data.reminder_requested,
+      })
       setRegistrationStatus(data.status)
       setSuccess(true)
       queryClient.invalidateQueries({ queryKey: ['events'] })
       queryClient.invalidateQueries({ queryKey: ['my-registrations'] })
     },
   })
+
+  // Move focus to success heading when the modal swaps to success view
+  // so screen readers announce the state change.
+  useEffect(() => {
+    if (success) {
+      successHeadingRef.current?.focus()
+    }
+  }, [success])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -60,6 +85,14 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
       [e.target.name]: e.target.value,
     }))
   }
+
+  const formattedEventDate = new Intl.DateTimeFormat(language, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(event.start_time))
 
   return (
     <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: false, fallbackFocus: () => document.body }}>
@@ -76,7 +109,9 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
       >
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 id="registration-modal-title" className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-            {success ? 'Registration Confirmed' : 'Register for Event'}
+            {success
+              ? t('registration.title.confirmed', 'Registration Confirmed')
+              : t('registration.title.register', 'Register for Event')}
           </h2>
           <button
             onClick={onClose}
@@ -91,19 +126,25 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
           {success ? (
             <div className="text-center py-6">
               <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-rose dark:text-lsc-rose mx-auto mb-4" />
-              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                {registrationStatus === 'waitlisted' ? 'Added to Waitlist' : "You're Registered!"}
+              <h3
+                ref={successHeadingRef}
+                tabIndex={-1}
+                className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 focus:outline-none"
+              >
+                {registrationStatus === 'waitlisted'
+                  ? t('registration.success.heading.waitlisted', 'Added to Waitlist')
+                  : t('registration.success.heading.registered', "You're Registered!")}
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 {registrationStatus === 'waitlisted'
-                  ? `This event is at capacity. We've added you to the waitlist for "${event.title}". We'll contact you if a spot opens up.`
-                  : `You've successfully registered for "${event.title}". A confirmation has been sent to your email.`}
+                  ? t('registration.success.body.waitlisted', { title: event.title })
+                  : t('registration.success.body.registered', { title: event.title })}
               </p>
               <button
                 onClick={onClose}
                 className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose text-white rounded-xl transition-colors"
               >
-                Done
+                {t('common.done', 'Done')}
               </button>
             </div>
           ) : (
@@ -113,19 +154,13 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                   {event.title}
                 </h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {new Date(event.start_time).toLocaleDateString('en-US', {
-                    weekday: 'long',
-                    month: 'long',
-                    day: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
+                  {formattedEventDate}
                 </p>
                 {event.spots_remaining !== null && (
                   <p className="text-sm text-lsc-rose dark:text-lsc-rose mt-1">
                     {event.spots_remaining > 0
-                      ? `${event.spots_remaining} spots remaining`
-                      : 'Event is full - join waitlist'}
+                      ? t('registration.spotsRemaining', { count: event.spots_remaining })
+                      : t('registration.eventFull', 'Event is full - join waitlist')}
                   </p>
                 )}
               </div>
@@ -136,7 +171,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     htmlFor="patron_name"
                     className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
                   >
-                    Full Name *
+                    {t('registration.field.fullName', 'Full Name *')}
                   </label>
                   <input
                     type="text"
@@ -155,7 +190,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     htmlFor="patron_email"
                     className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
                   >
-                    Email Address *
+                    {t('registration.field.email', 'Email Address *')}
                   </label>
                   <input
                     type="email"
@@ -174,7 +209,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     htmlFor="patron_phone"
                     className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
                   >
-                    Phone Number (optional)
+                    {t('registration.field.phone', 'Phone Number (optional)')}
                   </label>
                   <input
                     type="tel"
@@ -188,7 +223,11 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                 </div>
 
                 {mutation.isError && (
-                  <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-xl text-sm">
+                  <div
+                    role="alert"
+                    aria-live="assertive"
+                    className="p-3 bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-xl text-sm"
+                  >
                     {mutation.error.message}
                   </div>
                 )}
@@ -199,7 +238,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     onClick={onClose}
                     className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
                   >
-                    Cancel
+                    {t('common.cancel', 'Cancel')}
                   </button>
                   <button
                     type="submit"
@@ -209,12 +248,12 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     {mutation.isPending ? (
                       <>
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                        Registering...
+                        {t('registration.button.registering', 'Registering...')}
                       </>
                     ) : event.spots_remaining === 0 ? (
-                      'Join Waitlist'
+                      t('registration.button.joinWaitlist', 'Join Waitlist')
                     ) : (
-                      'Register'
+                      t('registration.button.register', 'Register')
                     )}
                   </button>
                 </div>
