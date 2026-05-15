@@ -6,7 +6,6 @@ Sparse matrix: NULL columns mean "fall through to next level." Resolution is
 per-field, not per-row, so a (juvenile, dvd) row can override only fine_free
 while inheriting loan_period_days from the format-only default.
 """
-import enum
 
 from sqlalchemy import (
     Boolean,
@@ -23,18 +22,8 @@ from sqlalchemy.sql import func
 
 from app.core.database import Base
 
-from .catalog import ItemType
+from .catalog import BookBinding, ItemType  # BookBinding re-exported for back-compat
 from .user import UserRole
-
-
-class BookBinding(str, enum.Enum):
-    hardback = "hardback"
-    paperback = "paperback"
-    mass_market = "mass_market"
-    board_book = "board_book"
-    spiral = "spiral"
-    library_binding = "library_binding"
-    other = "other"
 
 
 class CirculationPolicy(Base):
