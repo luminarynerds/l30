@@ -4,16 +4,20 @@
  */
 /**
  * RecommendedEventsSection - Shows personalized event recommendations
- * Based on user's category and audience preferences
+ *
+ * Fetches its own upcoming-events page independently of the active
+ * filter/pagination so recommended events never silently disappear
+ * when the user filters the main list. Filters client-side by the
+ * user's preferences.
  */
-import { Sparkles, Settings } from 'lucide-react'
-import type { Event } from '@/api/api'
-import type { EventPreferences } from '@/hooks/useEventPersonalization'
-import HorizontalEventCarousel from './HorizontalEventCarousel'
-import { t } from '@/i18n'
+import { Sparkles, Settings } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
+import { getEvents, type Event } from "@/api/events-api"
+import type { EventPreferences } from "@/hooks/useEventPersonalization"
+import HorizontalEventCarousel from "./HorizontalEventCarousel"
+import { t } from "@/i18n"
 
 interface RecommendedEventsSectionProps {
-  events: Event[]
   preferences: EventPreferences
   matchesPreferences: (category: string | null, audience: string | null) => boolean
   onToggleBookmark: (eventId: number) => void
@@ -24,8 +28,10 @@ interface RecommendedEventsSectionProps {
   onOpenPreferences: () => void
 }
 
+const RECOMMENDED_FETCH_LIMIT = 50
+const RECOMMENDED_DISPLAY_LIMIT = 6
+
 export default function RecommendedEventsSection({
-  events,
   preferences,
   matchesPreferences,
   onToggleBookmark,
@@ -37,6 +43,15 @@ export default function RecommendedEventsSection({
 }: RecommendedEventsSectionProps): React.ReactElement | null {
   // Check if user has any preferences set
   const hasPreferences = preferences.categories.length > 0 || preferences.audiences.length > 0
+
+  // Fetch upcoming events independently of the page's active filters.
+  // staleTime keeps the query warm across filter/pagination changes.
+  const { data } = useQuery({
+    queryKey: ["events", "recommended", "upcoming"],
+    queryFn: () => getEvents({ upcoming: true, per_page: RECOMMENDED_FETCH_LIMIT }),
+    staleTime: 5 * 60 * 1000,
+    enabled: hasPreferences,
+  })
 
   if (!hasPreferences) {
     // Show a prompt to set preferences
@@ -75,8 +90,10 @@ export default function RecommendedEventsSection({
     )
   }
 
+  const allEvents: Event[] = data?.data ?? []
+
   // Filter events that match user preferences
-  const recommendedEvents = events.filter(event =>
+  const recommendedEvents = allEvents.filter(event =>
     matchesPreferences(event.category, event.audience)
   )
 
@@ -84,7 +101,7 @@ export default function RecommendedEventsSection({
   const now = new Date()
   const upcomingRecommended = recommendedEvents
     .filter(event => new Date(event.start_time) > now)
-    .slice(0, 6) // Limit to 6 recommendations
+    .slice(0, RECOMMENDED_DISPLAY_LIMIT)
 
   if (upcomingRecommended.length === 0) {
     return (
@@ -105,7 +122,7 @@ export default function RecommendedEventsSection({
                 id="for-you-heading"
                 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
               >
-                For You
+                {t("events.recommendedSection.title")}
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Based on your interests
@@ -115,14 +132,14 @@ export default function RecommendedEventsSection({
           <button
             onClick={onOpenPreferences}
             className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
-            aria-label={t('aria.events.editPreferences')}
+            aria-label={t("aria.events.editPreferences")}
           >
             <Settings aria-hidden="true" className="w-5 h-5" />
           </button>
         </div>
         <div className="text-center py-6">
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-            No upcoming events match your preferences right now.
+            {t("events.recommendedSection.emptyState")}
           </p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Check back later or adjust your preferences to see more events.
@@ -162,17 +179,17 @@ export default function RecommendedEventsSection({
               id="for-you-heading"
               className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
             >
-              For You
+              {t("events.recommendedSection.title")}
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              {upcomingRecommended.length} event{upcomingRecommended.length !== 1 ? 's' : ''} matching your interests
+              {upcomingRecommended.length} event{upcomingRecommended.length !== 1 ? "s" : ""} matching your interests
             </p>
           </div>
         </div>
         <button
           onClick={onOpenPreferences}
           className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
-          aria-label={t('aria.events.editPreferences')}
+          aria-label={t("aria.events.editPreferences")}
         >
           <Settings aria-hidden="true" className="w-5 h-5" />
         </button>
