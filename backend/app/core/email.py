@@ -509,6 +509,201 @@ async def send_hold_ready_notification(
     return await send_email(to_email, f"Your Hold is Ready: {book_title}", html)
 
 
+# ============================================================================
+# Card Application Notifications
+# ============================================================================
+
+CARD_APPLICATION_REVIEW_DAYS = 3
+
+
+async def send_card_application_received(
+    to_email: str,
+    first_name: str,
+) -> bool:
+    """Send confirmation email when a library card application is submitted.
+
+    Args:
+        to_email: Applicant's email address
+        first_name: Applicant's first name
+
+    Returns True if email was sent successfully, False otherwise.
+    """
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">We Received Your Library Card Application</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            Thanks for applying for a library card with {settings.app_name}.
+            Your application has been received and is in our review queue.
+        </p>
+
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">What happens next?</h3>
+            <p style="color: {COLORS['body']}; margin: 0;">
+                A staff member will review your application within
+                <strong>{CARD_APPLICATION_REVIEW_DAYS} business days</strong>.
+                You'll get another email from us as soon as a decision is made.
+            </p>
+        </div>
+
+        <p style="color: {COLORS['body']};">
+            If you have questions in the meantime, just reply to this email or
+            stop by the library and ask for help at the front desk.
+        </p>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+
+    return await send_email(
+        to_email,
+        "We received your library card application",
+        html,
+        categories=["card_application_received"],
+        notification_type="card_application_received",
+    )
+
+
+async def send_card_application_approved(
+    to_email: str,
+    first_name: str,
+    card_number: str,
+    pickup_location: str | None,
+) -> bool:
+    """Send notification when a library card application is approved.
+
+    Args:
+        to_email: Applicant's email address
+        first_name: Applicant's first name
+        card_number: The newly-assigned library card number
+        pickup_location: Where to pick up the physical card, or None for
+            digital-only access.
+
+    Returns True if email was sent successfully, False otherwise.
+    """
+    if pickup_location:
+        pickup_block = f"""
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">Pick up your physical card</h3>
+            <p style="color: {COLORS['body']}; margin: 0;">
+                Stop by <strong>{pickup_location}</strong> with a photo ID to
+                collect your physical library card. Until then, you can use the
+                card number above to sign in online and place holds.
+            </p>
+        </div>
+        """
+    else:
+        pickup_block = f"""
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">You're all set</h3>
+            <p style="color: {COLORS['body']}; margin: 0;">
+                Your card is digital-only — you can use the number above to
+                sign in online and start placing holds right away. If you'd
+                like a physical card later, just ask at any branch.
+            </p>
+        </div>
+        """
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Welcome to {settings.app_name}!</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            Good news — your library card application has been
+            <strong>approved</strong>. Your new card number is:
+        </p>
+
+        <p style="text-align: center; font-size: 22px; font-weight: bold;
+                  color: {COLORS['heading']}; letter-spacing: 2px;
+                  background-color: #F0EDE8; padding: 18px; border-radius: 6px;">
+            {card_number}
+        </p>
+
+        {pickup_block}
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+
+    return await send_email(
+        to_email,
+        "Your library card application was approved",
+        html,
+        categories=["card_application_approved"],
+        notification_type="card_application_approved",
+    )
+
+
+async def send_card_application_denied(
+    to_email: str,
+    first_name: str,
+    denial_reason: str | None,
+) -> bool:
+    """Send notification when a library card application is denied.
+
+    Args:
+        to_email: Applicant's email address
+        first_name: Applicant's first name
+        denial_reason: Staff-provided reason for denial. If None, the email
+            uses generic copy directing the applicant to contact staff.
+
+    Returns True if email was sent successfully, False otherwise.
+    """
+    if denial_reason:
+        reason_block = f"""
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px;
+                    margin: 20px 0; border-left: 4px solid {COLORS['button']};">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">Reason</h3>
+            <p style="color: {COLORS['body']}; margin: 0;">{denial_reason}</p>
+        </div>
+        """
+    else:
+        reason_block = f"""
+        <p style="color: {COLORS['body']};">
+            Please contact staff for more details about this decision.
+        </p>
+        """
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">An update on your library card application</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            We weren't able to approve your library card application at this time.
+        </p>
+
+        {reason_block}
+
+        <p style="color: {COLORS['body']};">
+            If your situation changes or you have questions, please reach out
+            to library staff — we're happy to help you figure out next steps.
+        </p>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+
+    return await send_email(
+        to_email,
+        "Update on your library card application",
+        html,
+        categories=["card_application_denied"],
+        notification_type="card_application_denied",
+    )
+
+
 async def send_deletion_request_email(
     to_email: str,
     first_name: str,
