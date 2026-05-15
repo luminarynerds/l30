@@ -75,6 +75,7 @@ from ...schemas.reading import (
 )
 from .auth import get_current_user
 from .dependencies import check_staff_access
+from .feature_guards import require_for_teachers_enabled
 
 router = APIRouter(prefix="/school-partnerships", tags=["school-partnerships"])
 
@@ -173,7 +174,11 @@ async def create_shared_reading_list(
     return reading_list
 
 
-@router.get("/schools/{school_id}/reading-lists", response_model=List[SharedReadingListResponse])
+@router.get(
+    "/schools/{school_id}/reading-lists",
+    response_model=List[SharedReadingListResponse],
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_school_reading_lists(
     request: Request,
@@ -203,7 +208,11 @@ async def list_school_reading_lists(
     return reading_lists
 
 
-@router.get("/reading-lists/{list_id}", response_model=SharedReadingListResponse)
+@router.get(
+    "/reading-lists/{list_id}",
+    response_model=SharedReadingListResponse,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def get_reading_list(
     request: Request,
@@ -325,7 +334,11 @@ async def create_school_badge(
     return badge
 
 
-@router.get("/schools/{school_id}/badges", response_model=List[SchoolBadgeResponse])
+@router.get(
+    "/schools/{school_id}/badges",
+    response_model=List[SchoolBadgeResponse],
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_school_badges(
     request: Request,
@@ -366,7 +379,11 @@ class TeacherDashboardData(BaseModel):
     school_badges_available: List[SchoolBadgeResponse]
 
 
-@router.get("/teacher-dashboard/{school_id}", response_model=dict)
+@router.get(
+    "/teacher-dashboard/{school_id}",
+    response_model=dict,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def get_teacher_dashboard(
     request: Request,
@@ -482,7 +499,11 @@ async def create_school_reading_program(
     return program
 
 
-@router.get("/schools/{school_id}/programs", response_model=List[dict])
+@router.get(
+    "/schools/{school_id}/programs",
+    response_model=List[dict],
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_school_programs(
     request: Request,
@@ -1297,6 +1318,7 @@ async def list_family_challenges_for_school(
     "/family-challenges/{challenge_id}/register",
     response_model=FamilyChallengeRegistrationResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_for_teachers_enabled)],
 )
 @limiter.limit("60/minute")
 async def register_family_in_challenge(
@@ -1570,7 +1592,11 @@ async def create_training_module(
     return module
 
 
-@router.get("/training-modules/{school_id}", response_model=List[TeacherTrainingModuleResponse])
+@router.get(
+    "/training-modules/{school_id}",
+    response_model=List[TeacherTrainingModuleResponse],
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_training_modules(
     request: Request,
@@ -1590,7 +1616,11 @@ async def list_training_modules(
     return modules
 
 
-@router.post("/training-modules/{module_id}/start", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/training-modules/{module_id}/start",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("60/minute")
 async def start_training_module(
     request: Request,
@@ -1630,7 +1660,10 @@ async def start_training_module(
     return completion
 
 
-@router.get("/training-modules/{school_id}/completions")
+@router.get(
+    "/training-modules/{school_id}/completions",
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_training_completions(
     request: Request,
@@ -1668,7 +1701,10 @@ async def list_training_completions(
     }
 
 
-@router.get("/training-modules/{school_id}/certificates")
+@router.get(
+    "/training-modules/{school_id}/certificates",
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_training_certificates(
     request: Request,
@@ -1708,7 +1744,11 @@ class CompleteTrainingModuleRequest(BaseModel):
     answers: Optional[List[str]] = None
 
 
-@router.post("/training-modules/{module_id}/complete", response_model=TrainingCompletionResponse)
+@router.post(
+    "/training-modules/{module_id}/complete",
+    response_model=TrainingCompletionResponse,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("60/minute")
 async def complete_training_module(
     request: Request,
@@ -2040,7 +2080,11 @@ async def renew_ambassador_certification(
     return cert
 
 
-@router.get("/consultation-slots/{school_id}", response_model=List[LibrarianConsultationSlotResponse])
+@router.get(
+    "/consultation-slots/{school_id}",
+    response_model=List[LibrarianConsultationSlotResponse],
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_consultation_slots(
     request: Request,
@@ -2101,7 +2145,11 @@ async def create_consultation_slot(
     return slot
 
 
-@router.post("/consultation-slots/{slot_id}/register", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/consultation-slots/{slot_id}/register",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("60/minute")
 async def register_for_consultation(
     request: Request,
@@ -2146,7 +2194,11 @@ async def register_for_consultation(
 # ============================================================================
 
 
-@router.get("/schools", response_model=List[dict])
+@router.get(
+    "/schools",
+    response_model=List[dict],
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_active_schools(
     request: Request,
@@ -2180,7 +2232,10 @@ async def list_active_schools(
     ]
 
 
-@router.get("/consultation-slots/{school_id}/my-registrations")
+@router.get(
+    "/consultation-slots/{school_id}/my-registrations",
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def get_user_consultation_registrations(
     request: Request,
@@ -2248,7 +2303,11 @@ async def get_user_consultation_registrations(
     return {"registrations": registrations}
 
 
-@router.delete("/consultation-slots/{slot_id}/unregister", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/consultation-slots/{slot_id}/unregister",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("60/minute")
 async def unregister_from_consultation(
     request: Request,
@@ -2337,6 +2396,7 @@ def _serialize_visit(row: LibraryVisitRequest) -> dict:
     "/library-visits/request",
     response_model=LibraryVisitRequestResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_for_teachers_enabled)],
 )
 @limiter.limit("60/minute")
 async def create_library_visit_request(
@@ -2372,7 +2432,10 @@ async def create_library_visit_request(
     return _serialize_visit(row)
 
 
-@router.get("/library-visits/requests/{school_id}")
+@router.get(
+    "/library-visits/requests/{school_id}",
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_library_visit_requests(
     request: Request,
@@ -2403,7 +2466,11 @@ async def list_library_visit_requests(
     return {"requests": [_serialize_visit(r) for r in rows]}
 
 
-@router.delete("/library-visits/requests/{request_id}", status_code=status.HTTP_200_OK)
+@router.delete(
+    "/library-visits/requests/{request_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("60/minute")
 async def cancel_library_visit_request(
     request: Request,
@@ -2505,7 +2572,10 @@ async def reject_library_visit_request(
     return _serialize_visit(row)
 
 
-@router.get("/library-visits/{school_id}")
+@router.get(
+    "/library-visits/{school_id}",
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_scheduled_library_visits(
     request: Request,
@@ -2574,6 +2644,7 @@ def _serialize_reading_list_request(row: ReadingListRequest) -> dict:
     "/schools/{school_id}/reading-lists/{list_id}/request",
     response_model=ReadingListRequestResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_for_teachers_enabled)],
 )
 @limiter.limit("60/minute")
 async def create_reading_list_request(
@@ -2625,7 +2696,10 @@ async def create_reading_list_request(
     return _serialize_reading_list_request(row)
 
 
-@router.get("/schools/{school_id}/reading-list-requests")
+@router.get(
+    "/schools/{school_id}/reading-list-requests",
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("120/minute")
 async def list_reading_list_requests(
     request: Request,
@@ -2781,7 +2855,11 @@ async def reject_reading_list_request(
     return _serialize_reading_list_request(row)
 
 
-@router.delete("/reading-list-requests/{request_id}", status_code=status.HTTP_200_OK)
+@router.delete(
+    "/reading-list-requests/{request_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
 @limiter.limit("60/minute")
 async def cancel_reading_list_request(
     request: Request,
