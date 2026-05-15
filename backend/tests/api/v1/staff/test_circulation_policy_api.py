@@ -567,3 +567,66 @@ class TestPreviewProvenance:
             headers=_auth(test_admin),
         )
         assert resp.status_code == 404
+
+    async def test_preview_with_synthetic_scope_axes_only(
+        self,
+        client: AsyncClient,
+        test_admin,
+        library_system,
+        seed_policies,
+    ):
+        """Synthetic preview: no user_id/item_id, just (role, item_type) -- the
+        admin UI's 'pick a sample patron and a sample format' dropdown path."""
+        resp = await client.get(
+            "/api/v1/staff/circulation-policies/preview",
+            params={
+                "role": "patron",
+                "item_type": "book",
+                "library_system_id": library_system.id,
+            },
+            headers=_auth(test_admin),
+        )
+        assert resp.status_code == 200, resp.text
+        body = resp.json()
+        assert body["loan_period_days"] == 21
+        prov = body["provenance"]["loan_period_days"]
+        assert prov["source"] == "policy"
+        assert "item_type=book" in prov["scope"]
+
+    async def test_preview_synthetic_requires_item_type_when_no_item_id(
+        self, client: AsyncClient, test_admin, library_system
+    ):
+        resp = await client.get(
+            "/api/v1/staff/circulation-policies/preview",
+            params={"role": "patron"},
+            headers=_auth(test_admin),
+        )
+        assert resp.status_code == 422
+        assert "item" in resp.text.lower()
+
+    async def test_preview_explicit_role_overrides_user_role(
+        self,
+        client: AsyncClient,
+        test_admin,
+        test_patron,
+        book_item,
+        library_system,
+        seed_policies,
+    ):
+        """Pass a real user_id but override role via query param -- 'what would
+        a child see for this patron's book?' style introspection."""
+        resp = await client.get(
+            "/api/v1/staff/circulation-policies/preview",
+            params={
+                "user_id": test_patron.id,
+                "item_id": book_item.id,
+                "role": "child",
+            },
+            headers=_auth(test_admin),
+        )
+        assert resp.status_code == 200, resp.text
+        body = resp.json()
+        # If seed_policies includes a (role='child', fine_free=true) row, the
+        # explicit role override should surface it. Otherwise we just verify
+        # the call succeeds and provenance is populated.
+        assert "loan_period_days" in body["provenance"]

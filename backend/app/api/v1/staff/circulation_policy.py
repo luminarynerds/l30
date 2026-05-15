@@ -133,31 +133,73 @@ async def list_policies(
 
 @router.get("/preview", response_model=ResolvedPolicyResponse)
 async def preview_resolution(
-    user_id: int = Query(...),
-    item_id: int = Query(...),
+    # ID-pair mode: look up real records.
+    user_id: Optional[int] = Query(default=None),
+    item_id: Optional[int] = Query(default=None),
+    # Scope-axes mode: pass the axes directly for hypothetical lookups
+    # ("what would a child see for a hardback book?"). All four axes optional;
+    # NULL means "any" for that axis -- same semantics as the policy table.
+    role: Optional[UserRole] = Query(default=None),
+    item_type: Optional[ItemType] = Query(default=None),
+    binding: Optional[BookBinding] = Query(default=None),
+    library_system_id: Optional[int] = Query(default=None),
     collection_id: Optional[int] = Query(default=None),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_admin),
 ) -> ResolvedPolicyResponse:
-    """Run the resolver for a (user, item) pair and report per-field provenance.
+    """Run the resolver and report per-field provenance.
 
-    Used by the admin UI's "(inherits 21 days from format default)" tooltips.
-    Does not modify state.
+    Two modes:
+    - Pass user_id + item_id to resolve against real records.
+    - Pass any of role / item_type / binding / library_system_id
+      to synthesize a lookup (admin UI's "pick a sample patron" dropdown).
+    Mixing modes is allowed; explicit scope axes win over the lookup user/item.
     """
-    user = await db.get(User, user_id)
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+    # Resolve user: real record or synthetic stand-in carrying just the role
+    # the resolver inspects (User.role + User.library_system_id).
+    if user_id is not None:
+        user = await db.get(User, user_id)
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
+            )
+    else:
+        user = User()
+        user.id = 0
+    if role is not None:
+        user.role = role
+    elif user_id is None:
+        # No real user and no explicit role -> default to patron for the resolver
+        # (so the (role=NULL) format rows win).
+        user.role = UserRole.PATRON
+    if library_system_id is not None:
+        user.library_system_id = library_system_id
 
-    item = await db.get(CatalogItem, item_id)
-    if item is None:
+    # Resolve item: real record or synthetic stand-in carrying item_type + binding.
+    if item_id is not None:
+        item = await db.get(CatalogItem, item_id)
+        if item is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found"
+            )
+    elif item_type is not None:
+        item = CatalogItem()
+        item.id = 0
+        item.item_type = item_type
+    else:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found"
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Provide item_id or item_type for preview",
         )
+    if binding is not None:
+        item.binding = binding
 
     resolved, provenance = await resolve_with_provenance(
-        user=user, item=item, db=db, collection_id=collection_id
+        user=user,
+        item=item,
+        db=db,
+        collection_id=collection_id,
+        library_system_id=library_system_id,
     )
 
     return ResolvedPolicyResponse(
