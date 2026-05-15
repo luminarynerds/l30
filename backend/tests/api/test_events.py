@@ -533,3 +533,77 @@ async def test_event_create_with_recurrence_rule_persists(
     )
     assert resp.status_code in (200, 201), resp.text
     assert resp.json()["recurrence_rule"] == rrule
+
+
+# ============================================================================
+# Accommodation acknowledgment: persistence + RegistrationResponse exposure
+# (2026-05-15: schema fields missing meant the staff Roster UI re-showed the
+# Acknowledge button after a hard refresh.)
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_acknowledge_accommodation_persists_at_and_by(
+    test_db, authed_client_factory, test_staff
+):
+    """POST acknowledge-accommodation writes BOTH accommodation_acknowledged_at
+    and accommodation_acknowledged_by (= current_user.id) to the row."""
+    event = await _create_published_event(test_db)
+    reg = EventRegistration(
+        event_id=event.id,
+        patron_name="Accom Patron",
+        patron_email="accom@example.com",
+        status=EventRegistrationStatus.CONFIRMED.value,
+        accommodation_requested=True,
+        accommodation_details="Wheelchair access",
+    )
+    test_db.add(reg)
+    await test_db.commit()
+    await test_db.refresh(reg)
+    assert reg.accommodation_acknowledged_at is None
+    assert reg.accommodation_acknowledged_by is None
+
+    c = authed_client_factory(test_staff)
+    resp = await c.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/acknowledge-accommodation"
+    )
+    assert resp.status_code == 200, resp.text
+
+    await test_db.refresh(reg)
+    assert reg.accommodation_acknowledged_at is not None
+    assert reg.accommodation_acknowledged_by == test_staff.id
+
+
+@pytest.mark.asyncio
+async def test_registration_response_exposes_accommodation_ack_fields(
+    test_db, authed_client_factory, test_staff
+):
+    """GET /events/{id}/registrations returns accommodation_acknowledged_at +
+    accommodation_acknowledged_by so the staff Roster UI can render the
+    'Acknowledged' state across page refreshes (not just session-local)."""
+    event = await _create_published_event(test_db)
+    ack_time = _now_tz_aware_compat(test_db)
+    reg = EventRegistration(
+        event_id=event.id,
+        patron_name="Already Acked",
+        patron_email="acked@example.com",
+        status=EventRegistrationStatus.CONFIRMED.value,
+        accommodation_requested=True,
+        accommodation_details="Sign language interpreter",
+        accommodation_acknowledged_at=ack_time,
+        accommodation_acknowledged_by=test_staff.id,
+    )
+    test_db.add(reg)
+    await test_db.commit()
+    await test_db.refresh(reg)
+
+    c = authed_client_factory(test_staff)
+    resp = await c.get(f"/api/v1/events/{event.id}/registrations")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    rows = body["registrations"]
+    row = next(r for r in rows if r["id"] == reg.id)
+    assert "accommodation_acknowledged_at" in row
+    assert "accommodation_acknowledged_by" in row
+    assert row["accommodation_acknowledged_at"] is not None
+    assert row["accommodation_acknowledged_by"] == test_staff.id
