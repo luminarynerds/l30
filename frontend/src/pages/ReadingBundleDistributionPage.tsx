@@ -6,7 +6,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
@@ -64,16 +64,11 @@ export default function ReadingBundleDistributionPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
-      if (response.ok) {
-        const data = await response.json()
-        const schoolList = Array.isArray(data) ? data : (data.schools || [])
-        setSchools(schoolList)
-        if (schoolList.length > 0) {
-          setSelectedSchoolId(schoolList[0].id)
-        }
-      } else {
-        toast.error(t('readingBundleDistribution.failedToLoadSchools'))
+      const data = await fetchApi('/school-partnerships/schools')
+      const schoolList = Array.isArray(data) ? data : (data.schools || [])
+      setSchools(schoolList)
+      if (schoolList.length > 0) {
+        setSelectedSchoolId(schoolList[0].id)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -85,13 +80,8 @@ export default function ReadingBundleDistributionPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/take-home-bundles/${selectedSchoolId}`)
-      if (response.ok) {
-        const data = await response.json()
-        setBundles(data.bundles || [])
-      } else {
-        toast.error(t('readingBundleDistribution.failedToLoadReadingBundles'))
-      }
+      const data = await fetchApi(`/school-partnerships/take-home-bundles/${selectedSchoolId}`)
+      setBundles(data.bundles || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingBundleDistribution.failedToLoadReadingBundles'))
@@ -104,15 +94,10 @@ export default function ReadingBundleDistributionPage() {
     if (!selectedSchoolId) return
     setDistributionsLoading(true)
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/take-home-bundles/${selectedSchoolId}/distributions`
+      const data = await fetchApi(
+        `/school-partnerships/take-home-bundles/${selectedSchoolId}/distributions`
       )
-      if (response.ok) {
-        const data = await response.json()
-        setDistributions(data.distributions || [])
-      } else {
-        toast.error(t('readingBundleDistribution.failedToLoadDistributions'))
-      }
+      setDistributions(data.distributions || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingBundleDistribution.failedToLoadDistributions'))
@@ -128,11 +113,10 @@ export default function ReadingBundleDistributionPage() {
     }
 
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/take-home-bundles/${selectedBundle.id}/distribute`,
+      await fetchApi(
+        `/school-partnerships/take-home-bundles/${selectedBundle.id}/distribute`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             schoolId: selectedSchoolId,
             studentName,
@@ -140,18 +124,13 @@ export default function ReadingBundleDistributionPage() {
           }),
         }
       )
-
-      if (response.ok) {
-        toast.success(t('toast.readingBundleDistribution.bundleDistributedSuccessfully'))
-        setShowDistributionModal(false)
-        setSelectedBundle(null)
-        setStudentName('')
-        setClassName('')
-        fetchBundles()
-        fetchDistributions()
-      } else {
-        toast.error(t('readingBundleDistribution.failedToDistributeBundle'))
-      }
+      toast.success(t('toast.readingBundleDistribution.bundleDistributedSuccessfully'))
+      setShowDistributionModal(false)
+      setSelectedBundle(null)
+      setStudentName('')
+      setClassName('')
+      fetchBundles()
+      fetchDistributions()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingBundleDistribution.failedToDistributeBundle'))
@@ -160,22 +139,16 @@ export default function ReadingBundleDistributionPage() {
 
   const handleReturnBundle = async (distributionId: string, feedback?: string) => {
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/take-home-bundles/distributions/${distributionId}/return`,
+      await fetchApi(
+        `/school-partnerships/take-home-bundles/distributions/${distributionId}/return`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ feedback }),
         }
       )
-
-      if (response.ok) {
-        toast.success(t('toast.readingBundleDistribution.bundleReturnRecorded'))
-        fetchDistributions()
-        fetchBundles()
-      } else {
-        toast.error(t('readingBundleDistribution.failedToRecordBundleReturn'))
-      }
+      toast.success(t('toast.readingBundleDistribution.bundleReturnRecorded'))
+      fetchDistributions()
+      fetchBundles()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingBundleDistribution.failedToRecordBundleReturn'))

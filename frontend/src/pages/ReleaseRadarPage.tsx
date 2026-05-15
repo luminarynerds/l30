@@ -9,8 +9,8 @@ import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
+import { fetchApi } from '@/api/fetchApi'
 
-const API_BASE = "/api/v1/releases"
 const PAGE_SIZE = 10
 
 type SortOption = "date_asc" | "date_desc" | "author_name"
@@ -60,16 +60,18 @@ interface AuthorSearchResult {
   image_url: string | null
 }
 
-async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(API_BASE + endpoint, {
-    ...options,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: "Request failed" }))
-    throw new Error(err.detail || "Request failed")
+// Wraps the shared fetchApi (which attaches the JWT and base URL) and preserves
+// the existing call-site signature. The token arg is intentionally unused but
+// kept so the !token short-circuits in callers stay meaningful.
+async function apiFetch<T>(_token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
+  try {
+    return await fetchApi("/releases" + endpoint, options) as T
+  } catch (err: unknown) {
+    if (err && typeof err === 'object' && 'message' in err) {
+      throw new Error(String((err as { message: unknown }).message))
+    }
+    throw err instanceof Error ? err : new Error(String(err))
   }
-  return res.json()
 }
 
 const formatDate = (d: string | null, isExact: boolean): string => {

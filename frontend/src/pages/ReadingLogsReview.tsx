@@ -8,7 +8,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
 import { Book, CheckCircle, XCircle, Loader2, RefreshCw, Clock, User, Users, Trophy, Calendar } from "lucide-react"
 import toast from "react-hot-toast"
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation} from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { parseDate } from '@/utils/format-utils'
@@ -65,20 +65,10 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const headers = { Authorization: `Bearer ${token}` }
       const [logsRes, statsRes, programsRes] = await Promise.all([
-        fetch(`${API_BASE}/reading/pending`, { headers }).then(r => {
-          if (!r.ok) throw new Error('Failed to fetch pending logs');
-          return r.json();
-        }),
-        fetch(`${API_BASE}/reading/stats`, { headers }).then(r => {
-          if (!r.ok) throw new Error('Failed to fetch stats');
-          return r.json();
-        }),
-        fetch(`${API_BASE}/reading-programs?active_only=true&limit=20`, { headers }).then(r => {
-          if (!r.ok) return { items: [] };
-          return r.json();
-        }).catch(() => ({ items: [] })),
+        fetchApi('/reading/pending'),
+        fetchApi('/reading/stats'),
+        fetchApi('/reading-programs?active_only=true&limit=20').catch(() => ({ items: [] })),
       ])
       setLogs(logsRes)
       setHasMore(Array.isArray(logsRes) && logsRes.length >= 50)
@@ -101,20 +91,13 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
     if (!token) return
     setReviewingId(logId)
     try {
-      const res = await fetch(`${API_BASE}/reading/${logId}/review`, {
+      await fetchApi(`/reading/${logId}/review`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({
           approved,
           rejection_reason: reason || null,
         }),
       })
-      
-      if (!res.ok) throw new Error("Failed to review")
-      
       toast.success(approved ? t('toast.readingLogsReview.readingLogApproved') : t('toast.readingLogsReview.readingLogRejected'))
       setShowRejectModal(null)
       setRejectionReason("")
