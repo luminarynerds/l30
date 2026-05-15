@@ -63,7 +63,6 @@ const STAFF_COMMANDS: CommandItem[] = [
   { id: 'nav-comic-cataloging', label: 'Comic Cataloging', description: 'Catalog comic books and graphic novels', category: 'navigation', url: '/staff/comic-cataloging', icon: 'BookOpen', keywords: ['comics', 'graphic novel', 'manga'] },
   { id: 'nav-linked-data', label: 'Linked Data', description: 'Manage linked data and metadata', category: 'navigation', url: '/staff/linked-data', icon: 'Link', keywords: ['rdf', 'metadata', 'marc', 'bibframe'] },
   { id: 'nav-sparql', label: 'SPARQL Query', description: 'Run SPARQL queries against catalog data', category: 'navigation', url: '/staff/sparql', icon: 'Terminal', keywords: ['sparql', 'query', 'rdf', 'linked data'] },
-  { id: 'nav-lcsh', label: 'LCSH Browser', description: 'Browse Library of Congress subject headings', category: 'navigation', url: '/staff/lcsh', icon: 'Tag', keywords: ['subject headings', 'lcsh', 'library of congress', 'classification'] },
   { id: 'nav-reading-review', label: 'Reading Review', description: 'Staff reading reviews and recommendations', category: 'navigation', url: '/staff/reading-review', icon: 'Star', keywords: ['review', 'reading', 'recommend'] },
 
   // Inventory & Collection
