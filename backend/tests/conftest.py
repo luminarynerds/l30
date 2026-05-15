@@ -239,6 +239,11 @@ async def client(test_db):
 
     app.dependency_overrides[get_db] = override_get_db
 
+    # Bypass FirstBootMiddleware: tests use an empty DB with no admin users,
+    # which would otherwise trip the setup-required check and return 503 on
+    # every request. Endpoint tests assume the app is past first-boot.
+    app.state.setup_complete = True
+
     try:
         # Create AsyncClient with ASGITransport to connect to FastAPI app
         transport = ASGITransport(app=app)
