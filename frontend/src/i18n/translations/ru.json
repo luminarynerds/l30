@@ -6498,7 +6498,8 @@
     "field": {
       "email": "Email Address *",
       "fullName": "Full Name *",
-      "phone": "Phone Number (optional)"
+      "phone": "Phone Number (optional)",
+      "reminderRequested": "Send me a reminder 24 hours before this event"
     },
     "spotsRemaining": "{{count}} spots remaining",
     "success": {
@@ -6514,6 +6515,9 @@
     "title": {
       "confirmed": "Registration Confirmed",
       "register": "Register for Event"
+    },
+    "help": {
+      "reminderRequested": "We'll send one email the day before. You can opt out anytime."
     }
   },
   "releaseRadar": {
