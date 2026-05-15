@@ -312,7 +312,7 @@ export default function AccountPage(): React.ReactElement {
 
   useEffect(() => {
     if (activeTab === 'security' && isAuthenticated) {
-      sessionsHook.fetch()
+      sessionsHook.refresh()
     }
   }, [activeTab, isAuthenticated]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -817,7 +817,7 @@ export default function AccountPage(): React.ReactElement {
                   sessions={sessionsHook.sessions}
                   sessionsLoading={sessionsHook.loading}
                   revokingSessionId={sessionsHook.revokingId}
-                  onSessionRefresh={sessionsHook.fetch}
+                  onSessionRefresh={sessionsHook.refresh}
                   onRevokeSession={sessionsHook.revoke}
                   onRevokeAllOtherSessions={sessionsHook.revokeAllOthers}
                   isRevokingAllSessions={sessionsHook.revokingAll}

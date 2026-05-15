@@ -99,6 +99,7 @@ export interface BlogPostVersionResponse {
 // ==================== Helpers ====================
 
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  // eslint-disable-next-line no-restricted-syntax -- custom Pydantic array-detail error parsing below; fetchApi only handles string detail
   const res = await fetch(`${BLOG_BASE}${path}`, {
     ...options,
     headers: {
@@ -242,6 +243,7 @@ export async function getAdminPost(token: string, postId: number): Promise<BlogP
 export async function uploadBlogMedia(token: string, file: File): Promise<{ url: string }> {
   const formData = new FormData()
   formData.append("file", file)
+  // eslint-disable-next-line no-restricted-syntax -- multipart FormData upload; fetchApi forces Content-Type: application/json which breaks boundary
   const res = await fetch(`${BLOG_BASE}/media`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },

@@ -11,7 +11,7 @@ import {
   ensurePersistentStorage,
 } from '@/lib/offlinePatronCache'
 import { getPendingOperations, syncAllPending } from '@/lib/offlineCheckoutQueue'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 
 export type RouteStatus = 'idle' | 'preparing' | 'ready' | 'departed' | 'returned' | 'synced'
 
@@ -83,14 +83,7 @@ export function useBookmobileRoute(): {
 
     let data: { patrons: Parameters<typeof bulkUpsertPatrons>[0]; items: Parameters<typeof bulkUpsertItems>[0] }
     try {
-      const response = await fetch(`${API_BASE}/offline/prepare-route?branch_id=${branchId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) {
-        const text = await response.text().catch(() => response.statusText)
-        throw new Error(text)
-      }
-      data = await response.json()
+      data = await fetchApi(`/offline/prepare-route?branch_id=${branchId}`)
     } catch (err) {
       setState(s => ({
         ...s,
@@ -111,29 +104,20 @@ export function useBookmobileRoute(): {
       patronsCached: stats.patrons,
       branchId,
     }))
-  }, [token])
+  }, [])
 
   const depart = useCallback(async () => {
     if (state.status !== 'ready') return
 
     try {
-      const response = await fetch(`${API_BASE}/offline/depart`, {
+      const result = await fetchApi(`/offline/depart`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({
           branch_id: state.branchId,
           items_cached: state.itemsCached,
           patrons_cached: state.patronsCached,
         }),
       })
-      if (!response.ok) {
-        const text = await response.text().catch(() => response.statusText)
-        throw new Error(text)
-      }
-      const result = await response.json()
       setState(s => ({
         ...s,
         status: 'departed',
@@ -146,7 +130,7 @@ export function useBookmobileRoute(): {
         error: err instanceof Error ? err.message : 'Failed to depart',
       }))
     }
-  }, [state.status, state.branchId, state.itemsCached, state.patronsCached, token])
+  }, [state.status, state.branchId, state.itemsCached, state.patronsCached])
 
   const returnAndSync = useCallback(async () => {
     if (state.status !== 'departed') return
@@ -156,23 +140,16 @@ export function useBookmobileRoute(): {
     const pending = await getPendingOperations()
     setState(s => ({ ...s, operationsQueued: pending.length }))
 
-    const authHeader = state.offlineToken
+    const extraHeaders: Record<string, string> = state.offlineToken
       ? { 'X-Offline-Token': state.offlineToken }
-      : { Authorization: `Bearer ${token}` }
+      : {}
 
     try {
-      const response = await fetch(`${API_BASE}/offline/return`, {
+      await fetchApi(`/offline/return`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...authHeader,
-        },
+        headers: extraHeaders,
         body: JSON.stringify({ session_id: state.sessionId }),
       })
-      if (!response.ok) {
-        const text = await response.text().catch(() => response.statusText)
-        throw new Error(text)
-      }
     } catch (err) {
       setState(s => ({
         ...s,

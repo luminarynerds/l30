@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useQuery } from '@tanstack/react-query'
+import { fetchApi } from '@/api/fetchApi'
 
 export interface CuratedShelf {
   id: number
@@ -34,9 +35,11 @@ export function useCatalogLandingData() {
   const { data: curatedShelves } = useQuery({
     queryKey: ['curated-shelves'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/curated-shelves')
-      if (!res.ok) return []
-      return res.json() as Promise<CuratedShelf[]>
+      try {
+        return (await fetchApi('/curated-shelves')) as CuratedShelf[]
+      } catch {
+        return []
+      }
     },
     staleTime: 300_000,
   })
@@ -44,10 +47,12 @@ export function useCatalogLandingData() {
   const { data: readingLists } = useQuery({
     queryKey: ['public-reading-lists'],
     queryFn: async () => {
-      const res = await fetch('/api/v1/reading-lists/public?sort=alphabetical&per_page=10')
-      if (!res.ok) return []
-      const json = await res.json()
-      return (json.data || json.lists || []) as ReadingListSummary[]
+      try {
+        const json = await fetchApi('/reading-lists/public?sort=alphabetical&per_page=10')
+        return (json.data || json.lists || []) as ReadingListSummary[]
+      } catch {
+        return []
+      }
     },
     staleTime: 300_000,
   })
