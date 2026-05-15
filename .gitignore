@@ -87,6 +87,7 @@ monitoring/.env.monitoring
 
 # Backup files containing secrets (CRITICAL: Never commit)
 backups/
+.backups/
 .env.backup*
 .env.example.backup*
 *_secure_backups/
