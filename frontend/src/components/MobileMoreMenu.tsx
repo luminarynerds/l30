@@ -150,19 +150,19 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
           {
             heading: t('navigation.libraryServices'),
             items: [
-              ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard }] : []),
-              ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck }] : []),
-              ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen }] : []),
-              { to: '/suggest-purchase', label: t('navigation.suggestPurchase'), icon: ShoppingCart },
+              ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') }] : []),
+              ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
+              ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') }] : []),
+              { to: '/suggest-purchase', label: t('navigation.suggestPurchase'), icon: ShoppingCart, description: t('navigation.suggestPurchaseDesc') },
             ],
           },
           {
             heading: t('navigation.helpAndSupport'),
             items: [
-              { to: '/contact', label: t('navigation.contactUs'), icon: PhoneIcon },
-              { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle },
-              ...(isFeatureEnabled('legal_services_enabled') ? [{ to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale }] : []),
-              { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
+              { to: '/contact', label: t('navigation.contactUs'), icon: PhoneIcon, description: t('navigation.contactUsDesc') },
+              { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
+              ...(isFeatureEnabled('legal_services_enabled') ? [{ to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale, description: t('navigation.legalHelpDesc') || 'Free legal resources, forms, and aid connections' }] : []),
+              { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
             ],
           },
         ],
@@ -174,21 +174,21 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
           {
             heading: t('navigation.exploreReadAndDiscover'),
             items: [
-              ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: t('navigation.blog', 'Blog'), icon: FileText }] : []),
-              ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: t('navigation.bookClubs'), icon: BookOpen }] : []),
-              ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor }] : []),
-              ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: t('navigation.discover', 'Discover'), icon: Compass }] : []),
-              ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
+              ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: t('navigation.blog', 'Blog'), icon: FileText, description: t('navigation.blogDesc', 'Insights on library technology and digital literacy') }] : []),
+              ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: t('navigation.bookClubs'), icon: BookOpen, description: t('navigation.bookClubsDesc') }] : []),
+              ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') }] : []),
+              ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: t('navigation.discover', 'Discover'), icon: Compass, description: t('navigation.discoverDesc', 'Staff picks, new arrivals, and what your neighbors are reading') }] : []),
+              ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
             ],
           },
           {
             heading: t('navigation.exploreLearnAndCreate'),
             items: [
-              ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles }] : []),
-              ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai/agents', label: t('navigation.aiAgents'), icon: Bot }] : []),
-              ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale }] : []),
-              ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap }] : []),
-              ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather }] : []),
+              ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') }] : []),
+              ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai/agents', label: t('navigation.aiAgents'), icon: Bot, description: t('navigation.aiAgentsDesc') }] : []),
+              ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale, description: t('navigation.intellectualFreedomDesc') }] : []),
+              ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
+              ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
             ],
           },
         ],
@@ -201,8 +201,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
             // Single-section area — render with no subheading to avoid duplicate
             heading: null,
             items: [
-              ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel }] : []),
-              ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench }] : []),
+              ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
+              ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') }] : []),
             ],
           },
         ],
@@ -404,15 +404,22 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                             {section.heading}
                           </h4>
                         )}
-                        {section.items.map(({ to, label, icon: Icon }) => (
+                        {section.items.map(({ to, label, icon: Icon, description }: { to: string; label: string; icon: React.ElementType; description?: string }) => (
                           <Link
                             key={to}
                             to={to}
                             className={linkClasses(to)}
                             aria-current={isActive(to) ? 'page' : undefined}
                           >
-                            <Icon aria-hidden="true" className="w-5 h-5" />
-                            <span className="text-base">{label}</span>
+                            <Icon aria-hidden="true" className="w-5 h-5 shrink-0" />
+                            <span className="flex flex-col items-start min-w-0 flex-1">
+                              <span className="text-base">{label}</span>
+                              {description && (
+                                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 leading-tight">
+                                  {description}
+                                </span>
+                              )}
+                            </span>
                           </Link>
                         ))}
                       </div>
@@ -420,7 +427,10 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   </section>
                 ))}
 
-                {/* My Library — personal items for authenticated patrons */}
+                {/* My Library — personal items for authenticated patrons.
+                    Mirrors the AccountDropdown cleanup: canonical My Account and
+                    My Checkouts links; ebooks/shelf reachable as tabs inside /account.
+                    My Print Jobs and My Reports remain (separate top-level routes). */}
                 {isAuthenticated && (
                   <section aria-labelledby="mobile-nav-area-my-library" className="space-y-1">
                     <h3
@@ -429,9 +439,13 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     >
                       {t('navigation.myLibrary')}
                     </h3>
-                    <Link to="/ebooks/my" className={linkClasses('/ebooks/my')} aria-current={isActive('/ebooks/my') ? 'page' : undefined}>
+                    <Link to="/account" className={linkClasses('/account')} aria-current={isActive('/account') ? 'page' : undefined}>
                       <Monitor aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{t('navigation.myEbookCheckouts')}</span>
+                      <span className="text-base">{t('navigation.myAccount')}</span>
+                    </Link>
+                    <Link to="/account?tab=checkouts" className={linkClasses('/account?tab=checkouts')}>
+                      <Monitor aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.myCheckouts', 'My Checkouts')}</span>
                     </Link>
                     {isFeatureEnabled('printing_enabled') && (
                       <Link to="/my-prints" className={linkClasses('/my-prints')} aria-current={isActive('/my-prints') ? 'page' : undefined}>
