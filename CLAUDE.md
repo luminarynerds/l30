@@ -39,6 +39,18 @@
 Changing container names, ports, or volume names breaks host nginx.
 Host nginx config: `/etc/nginx/sites-available/l30` → proxies to `127.0.0.1:8081`
 
+## Docker / Network Gotchas
+
+- **Canonical compose network is `l30_l30_network`**. After every `docker compose up -d --build`, verify with `docker network inspect l30_l30_network`. If a container drops off, reconnect with `docker network connect --alias <name> l30_l30_network <container>`.
+- **Backend recreate drops the `l30-db` DNS alias** on the database container. Before restarting backend after a `db` recreate, run `docker network connect --alias l30-db l30_l30_network l30-database` — that's the alias the backend resolves.
+- **Compose service names ≠ container names.** `backend` is the compose service; `l30-backend` is the container. Use the compose name for `docker compose <verb> backend`; the container name for `docker exec`, `docker logs`, `docker network connect`.
+- **Never `docker compose down` on prod.** It tears down volumes/networks. Use `docker compose stop`/`start`, or recreate individual services with `docker compose up -d --build <service>`.
+- **Worktree bind-mount shadow.** `docker-compose.prod.yml` uses RELATIVE paths for some bind mounts. Running `docker compose` from a worktree (`/opt/l30-wt-*`) silently swaps the prod container's mount path for the worktree's. Always run compose from `/opt/l30`.
+- **Backend image bakes `app/`, no bind mount.** Editing `/opt/l30/backend/` does not affect the running container — that's the #1 mistake. Use `docker cp` for hot-fix iteration, or rebuild for the durable change.
+- **`docker run l30-backend` (no compose) ignores CMD overrides** and always runs the bootstrap seeder. Don't spin up parallel backend containers against the prod DB — they create duplicate `library_system` rows.
+- **Alembic does NOT auto-run on entrypoint.** After every backend rebuild that includes a migration: `docker exec l30-backend alembic upgrade head`.
+- **Nginx config is image-baked**, not bind-mounted. Workflow: edit on host, then `docker cp /opt/l30/nginx/<file> l30-nginx:/etc/nginx/<path>` + `docker exec l30-nginx nginx -s reload`. Bake the change on next image rebuild.
+
 ## Database
 
 - User: `l30`
@@ -105,6 +117,12 @@ Enum drift has caused repeated production issues. These rules are non-negotiable
 - Use `ondelete="SET NULL"` for entities with independent lifecycle
 - Use `ondelete="RESTRICT"` to prevent deletion when children exist
 
+## Backend Pitfalls
+
+- **MissingGreenlet on serialization.** Accessing an ORM relationship through a `@property` or via a `response_model` field triggers lazy-load mid-serialization → `MissingGreenlet`. Eager-load with `selectinload(...)` in the query, or move the relationship out of the response shape.
+- **FastAPI router shadowing.** Paired routers mounted at the same prefix shadow each other based on `include_router()` order. A literal route like `/foo` registered AFTER `/{id}` in the other router will never match. Order matters; put literal routes first.
+- **Pytest is NOT in the backend image.** Run tests on the host: `PII_ENCRYPTION_ENABLED=false /opt/l30/backend/.venv/bin/python -m pytest <args>`. Image rebuilds don't restore pytest.
+
 ## Frontend Design Mandates (MANDATORY)
 
 The L/30 experience must feel Nordic, institutional, and ergonomically comfortable.
@@ -156,6 +174,22 @@ When editing staff portal components, follow these rules. When building new comp
 - Cancel buttons: `text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg`
 - Empty states: centered icon (`w-12 h-12 opacity-50`) + heading + description text
 
+## Frontend Build & Serve Gotchas
+
+- **Vite inlines small wrappers into the central chunk.** When verifying that a migration has propagated through the bundle, check (a) ABSENCE in the page chunk you migrated AND (b) PRESENCE in the central chunk — don't expect a dedicated wrapper chunk.
+- **Don't remove transitive deps from `package.json`.** Even if a package is only pulled in transitively, Vite emits bare specifiers that break at runtime. Verify by grepping `dist/*.js` for the specifier after build.
+- **Stale React.lazy chunk = generic error boundary.** "Something unexpected happened" with no specific error after a frontend rebuild is almost always a stale lazy chunk in the user's browser. Hard-refresh before deep debugging.
+- **Stale compressed index after `docker cp dist`.** When copying frontend dist into the nginx container, REMOVE stale `.br` and `.gz` files (`docker exec l30-nginx rm -f /usr/share/nginx/html/index.html.br /usr/share/nginx/html/index.html.gz`). Otherwise nginx serves old compressed HTML referencing dead chunk hashes.
+- **Brotli without pre-compressed `.br` files makes perf worse.** Always pre-compress at build (`brotli -q 11`) so `brotli_static` serves directly. Runtime brotli compression slows requests.
+- **Frontend tooling lives on the stacks host**, not in the frontend image. `node`, `npm`, `vitest`, `tsc` all run from `/opt/l30/frontend/`. For worktree work, symlink `/opt/l30/frontend/node_modules` into the worktree to avoid `npm ci` overhead.
+
+## i18n (custom `t()`)
+
+The custom `t()` helper has three traps:
+- It does NOT support `{ defaultValue }`. Always provide a literal English fallback as the second arg or via the dictionary.
+- Placeholders use double-brace `{{name}}` only; single-brace `{name}` does nothing.
+- No runtime warning on key drift. A component requesting `staff.foo` while the locale only has `staff.bar` silently renders the raw key. Verify locale entries when introducing keys.
+
 ## Tech Debt (non-blocking backlog)
 
 - ~99 `any` TypeScript types remaining
@@ -192,5 +226,36 @@ docker compose logs --tail=50 frontend
 **Use `docker compose up -d`** (not individual service restart) to avoid network issues.
 
 **Rollback:** `git revert <bad-commit>`, then rebuild and redeploy.
+
+## Testing & Verification
+
+- **Post-deploy verification is two-phase.** First scan logs for new errors; SECOND, sanity-check that traffic is actually flowing (`docker logs l30-nginx --since 1m | grep -E " (200|3..) "`). An empty error log is meaningless if no requests hit.
+- **AI-generated backend-only drops MUST NOT merge to main.** If a feature lands in the API, the same PR must ship the UI surface AND tests, OR be explicitly external-integration-only with integration tests covering the integration. No orphan endpoints.
+
+## Git & PR Workflow
+
+- **Squash-merge only.** `gh pr merge <n> --squash`. Linear history, one commit per PR on main.
+- **Adjacent-line squash collision.** Two PRs that add adjacent lines to the same file can both squash-merge cleanly with no conflict and silently drop one of the additions. After sequential merges to the same file, verify the lines you expected are actually in main.
+- **Git signing override.** The default git identity on `stacks` has no GPG secret key. For commits, override per-invocation: `git -c user.email=sam@... -c user.name=Sam commit ...`. Don't disable signing globally.
+- **CI is disabled** (workflow_dispatch only) due to compute cost. Don't suggest triggering it. Use inline validation: targeted `tsc --noEmit`, `eslint <changed-files>`, `pytest <changed-tests>` on the host before pushing.
+- **Pre-commit a11y hook OOMs the host.** Use `git commit --no-verify` after running the targeted `tsc`/`eslint` checks above. Don't run the full hook chain on the live host.
+
+## Working With Co-Agents
+
+- **Cap concurrent agents at ~4.** 8 OOM'd the host previously. Heavy parallel builds (tsc, webpack, docker) compound the problem.
+- **Parallel agents must use worktrees** (`/opt/l30-wt-*`) or sequential edits to avoid stomping each other in the shared working tree. Never run two agents in the same checkout.
+- **Re-check authoritative DB state immediately before any write** when co-agents share the prod DB. Diagnosis from 5 minutes ago can be stale.
+- **`/opt/l30` may not be on `main`.** Some deploys pin a feature branch. Always `git -C /opt/l30 branch --show-current` before reasoning about divergence vs. main.
+
+## Feature Work
+
+- **8 touchpoints to add a boolean feature flag.** Miss any and the toggle silently no-ops: model, schemas, service, guard, alembic migration, context, admin UI, setup wizard.
+- **EssentialsMode is opt-in calm-mode**, not the accessible/WCAG layer. The default page must independently meet WCAG AA — Essentials is for users who want a stripped-down view, not the accessibility floor.
+- **Dead-code sweeps delete unrouted pages.** When adding a new page, add the page AND the route in the same PR. Otherwise the next sweep agent will (correctly) flag it as orphaned and remove it.
+- **Orphan UI components are ~90% superseded by later refactors**, not half-built. Default to verify-then-delete on audit findings; the working version is usually elsewhere in the tree.
+
+## Operational State
+
+- **Patron AI agents run on the rule-based fallback** (`DISABLE_AGENT_LLM=1`) until GPU hardware lands. Don't enable LLM mode without confirming the hardware is in place.
 
 <!-- Git rules, denies, deploy sequence, and rollback are in the global CLAUDE.md -->
