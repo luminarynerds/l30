@@ -27,6 +27,7 @@ import {
   acknowledgeAccommodation,
   adminCancelRegistration,
   markRegistrationNoShow,
+  markRegistrationAttended,
   type Registration,
   type Event as EventModel,
 } from '@/api/events-api'
@@ -188,17 +189,18 @@ export default function EventRosterPage(): React.ReactElement {
   const markAttendedMutation = useMutation({
     mutationFn: async (regs: Registration[]) => {
       if (!event) throw new Error('Event not loaded')
-      const session = await ensureAttendanceSession(event)
-      // Each registration → one walk-in check-in row tied to the session.
-      // We use checkInWalkIn rather than a dedicated registration→checkin
-      // endpoint because no such endpoint exists yet (see PR body 'gaps').
-      for (const reg of regs) {
-        await checkInWalkIn({
-          session_id: session.id,
-          guest_name: reg.patron_name,
-          guest_email: reg.patron_email,
-        })
-      }
+      // Pre-registered attendance now uses the dedicated registration
+      // → check-in endpoint, which creates an AttendanceCheckIn with
+      // check_in_method='pre_registered' and registration_id set so
+      // attribution rolls up correctly (total_pre_registered, not
+      // total_walk_ins). The backend lazily ensures an AttendanceSession
+      // exists for the event. Walk-ins below still use the original
+      // walk_in path because they have no registration to link to.
+      await Promise.all(
+        regs.map((reg) =>
+          markRegistrationAttended(token || '', eventId, reg.id)
+        )
+      )
       return regs.length
     },
     onSuccess: (count) => {

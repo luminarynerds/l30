@@ -859,3 +859,130 @@ async def test_get_events_expand_horizon_caps_at_183_days(test_db, client):
         last_start = last_start.replace(tzinfo=timezone.utc)
     horizon = datetime.now(timezone.utc) + timedelta(days=183)
     assert last_start <= horizon
+
+# Roster "Mark attended" -> pre_registered check-in
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_mark_attended_via_roster_creates_pre_registered_check_in(
+    test_db, authed_client_factory, test_staff
+):
+    """POST /events/{id}/registrations/{rid}/check-in creates an
+    AttendanceCheckIn with check_in_method='pre_registered' linked back to
+    the registration (and rolls up total_pre_registered, NOT walk_ins)."""
+    from sqlalchemy import select
+    from app.models.attendance import AttendanceCheckIn, AttendanceSession
+
+    event = await _create_published_event(test_db)
+    reg = await _create_registration(test_db, event.id, "patron@l.org")
+
+    c = authed_client_factory(test_staff)
+    resp = await c.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/check-in",
+    )
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+    assert body["registration_id"] == reg.id
+    assert body["check_in_method"] == "pre_registered"
+
+    # Persisted row has FK + method set.
+    result = await test_db.execute(
+        select(AttendanceCheckIn).where(AttendanceCheckIn.id == body["id"])
+    )
+    check_in = result.scalar_one()
+    method_value = (
+        check_in.check_in_method.value
+        if hasattr(check_in.check_in_method, "value")
+        else check_in.check_in_method
+    )
+    assert method_value == "pre_registered"
+    assert check_in.registration_id == reg.id
+
+    # Rollup correctness: counted as pre_registered, not walk_in.
+    sresult = await test_db.execute(
+        select(AttendanceSession).where(AttendanceSession.id == body["session_id"])
+    )
+    session = sresult.scalar_one()
+    assert session.total_pre_registered == 1
+    assert session.total_walk_ins == 0
+
+
+@pytest.mark.asyncio
+async def test_mark_attended_is_idempotent(
+    test_db, authed_client_factory, test_staff
+):
+    """Re-posting for the same registration returns the existing check-in
+    and does not double-count the session totals."""
+    from sqlalchemy import select
+    from app.models.attendance import AttendanceSession
+
+    event = await _create_published_event(test_db)
+    reg = await _create_registration(test_db, event.id, "patron@l.org")
+
+    c = authed_client_factory(test_staff)
+    r1 = await c.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/check-in",
+    )
+    r2 = await c.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/check-in",
+    )
+    assert r1.status_code == 201
+    assert r2.status_code == 201
+    assert r1.json()["id"] == r2.json()["id"]
+
+    sresult = await test_db.execute(
+        select(AttendanceSession).where(AttendanceSession.id == r1.json()["session_id"])
+    )
+    session = sresult.scalar_one()
+    assert session.total_pre_registered == 1
+
+
+@pytest.mark.asyncio
+async def test_mark_attended_validates_event_id_match(
+    test_db, authed_client_factory, test_staff
+):
+    """Registration belongs to a different event → 422."""
+    event_a = await _create_published_event(test_db, title="Event A")
+    event_b = await _create_published_event(test_db, title="Event B")
+    reg = await _create_registration(test_db, event_a.id, "patron@l.org")
+
+    c = authed_client_factory(test_staff)
+    resp = await c.post(
+        f"/api/v1/events/{event_b.id}/registrations/{reg.id}/check-in",
+    )
+    assert resp.status_code == 422, resp.text
+
+
+@pytest.mark.asyncio
+async def test_mark_attended_returns_404_for_missing_registration(
+    test_db, authed_client_factory, test_staff
+):
+    """Missing registration → 404 (not 422)."""
+    event = await _create_published_event(test_db)
+
+    c = authed_client_factory(test_staff)
+    resp = await c.post(
+        f"/api/v1/events/{event.id}/registrations/999999/check-in",
+    )
+    assert resp.status_code == 404, resp.text
+
+
+@pytest.mark.asyncio
+async def test_mark_attended_requires_staff(
+    test_db, authed_client_factory, test_patron, client
+):
+    """Anonymous → 401; patron-role → 403."""
+    event = await _create_published_event(test_db)
+    reg = await _create_registration(test_db, event.id, "patron@l.org")
+
+    resp = await client.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/check-in",
+    )
+    assert resp.status_code == 401, resp.text
+
+    c = authed_client_factory(test_patron)
+    resp = await c.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/check-in",
+    )
+    assert resp.status_code == 403, resp.text
