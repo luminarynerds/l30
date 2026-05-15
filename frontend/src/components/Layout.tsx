@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState, useMemo, useCallback, useEffect, memo, Component, type ReactNode, type ErrorInfo } from 'react'
-import { Outlet, Link, useLocation } from 'react-router-dom'
+import { useState, useMemo, useCallback, useEffect, useRef, memo, Component, type ReactNode, type ErrorInfo } from 'react'
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
@@ -88,6 +88,7 @@ interface LayoutProps {
 
 export default function Layout({ staffShell = false }: LayoutProps = {}): React.ReactElement {
   const location = useLocation()
+  const navigate = useNavigate()
   const { isAuthenticated, user } = useAuth()
   const { t } = useTranslation()
   const branding = useBranding()
@@ -98,6 +99,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
+  const [shortcutHelpOpen, setShortcutHelpOpen] = useState(false)
   const isStaffUser = Boolean(user && (['staff', 'admin', 'super_admin', 'director', 'legal', 'bookmobile', 'homebond'].includes(user.role) || user.is_board_member))
 
   // Track whether we're at lg+ width — skip-link targets differ between
@@ -114,6 +116,58 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     mq.addEventListener('change', handler)
     return () => mq.removeEventListener('change', handler)
   }, [])
+
+  // Global staff keyboard shortcuts (Cmd/Ctrl+K, g-prefixed nav, ? help)
+  // Skip when focus is in an input/textarea/contenteditable
+  const gPrefixRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (!isStaffUser) return
+    const isEditable = (el: EventTarget | null): boolean => {
+      if (!(el instanceof HTMLElement)) return false
+      const tag = el.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
+      if (el.isContentEditable) return true
+      return false
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCommandPaletteOpen(true)
+        gPrefixRef.current = null
+        return
+      }
+      if (isEditable(e.target)) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === '?' && !e.repeat) {
+        e.preventDefault()
+        setShortcutHelpOpen((prev) => !prev)
+        gPrefixRef.current = null
+        return
+      }
+      if (e.key === 'g' && !e.repeat) {
+        gPrefixRef.current = Date.now()
+        return
+      }
+      if (gPrefixRef.current && Date.now() - gPrefixRef.current < 1000) {
+        const target: Record<string, string> = {
+          c: '/staff/circulation',
+          h: '/staff/holds/shelf',
+          p: '/staff/patrons',
+          r: '/staff/book-drop',
+        }
+        const dest = target[e.key.toLowerCase()]
+        if (dest) {
+          e.preventDefault()
+          navigate(dest)
+          gPrefixRef.current = null
+          return
+        }
+        gPrefixRef.current = null
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isStaffUser, navigate])
 
   const isActive = useCallback((path: string, exact = false): boolean => {
     if (exact) return location.pathname === path
@@ -634,6 +688,49 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
         isOpen={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
       />
+
+      {/* Staff keyboard shortcut help overlay (?) */}
+      {shortcutHelpOpen && isStaffUser && (
+        <div
+          className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center motion-safe:animate-fade-in"
+          onClick={() => setShortcutHelpOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Keyboard shortcuts"
+        >
+          <div
+            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 max-w-md w-full mx-4 p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Keyboard Shortcuts</h2>
+            <dl className="space-y-2 text-sm">
+              {[
+                ['⌘K / Ctrl+K', 'Open command palette'],
+                ['g c', 'Go to Circulation'],
+                ['g h', 'Go to Holds Shelf'],
+                ['g p', 'Go to Patrons'],
+                ['g r', 'Go to Book Drop'],
+                ['?', 'Toggle this help'],
+                ['Esc', 'Close dialogs'],
+              ].map(([keys, desc]) => (
+                <div key={keys} className="flex items-center justify-between gap-3 py-1">
+                  <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{desc}</span>
+                  <kbd className="px-2 py-1 text-xs font-mono bg-lsc-cream dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream">{keys}</kbd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              Shortcuts skip when focus is in an input field.
+            </p>
+            <button
+              onClick={() => setShortcutHelpOpen(false)}
+              className="mt-4 w-full px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

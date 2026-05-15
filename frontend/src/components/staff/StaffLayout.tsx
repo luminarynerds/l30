@@ -56,7 +56,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
         />
       )}
 
-      {/* Desktop sidebar - fixed left */}
+      {/* Full sidebar at lg+ */}
       <div
         className={`hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto lg:overflow-x-hidden transition-all duration-200 ${
           sidebarCollapsed ? 'lg:w-20' : 'lg:w-68'
@@ -68,7 +68,12 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
         />
       </div>
 
-      {/* Mobile sidebar - overlay */}
+      {/* Collapsed rail at md (768-1023px): icons only, no toggle (tap a row to navigate, hamburger still opens overlay below md) */}
+      <div className="hidden md:flex lg:hidden md:flex-col md:sticky md:top-0 md:self-start md:max-h-screen md:overflow-y-auto md:overflow-x-hidden md:w-20 transition-all duration-200">
+        <UnifiedStaffSidebar collapsed={true} />
+      </div>
+
+      {/* Mobile sidebar - overlay (<md) */}
       <UnifiedStaffSidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
