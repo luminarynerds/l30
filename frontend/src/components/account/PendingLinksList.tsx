@@ -10,7 +10,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { CheckCircle, XCircle, Loader, AlertCircle } from 'lucide-react';
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation } from '@/i18n'
 
 interface PendingLink {
@@ -46,13 +46,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
     setError(null);
 
     try {
-      const response = await fetch(`${API_BASE}/households/pending-requests`);
-
-      if (!response.ok) {
-        throw new Error('Failed to load pending requests');
-      }
-
-      const data = await response.json();
+      const data = await fetchApi('/households/pending-requests');
       setPendingLinks(data.links || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load pending requests');
@@ -66,20 +60,12 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
     setProcessingId(linkId);
 
     try {
-      const response = await fetch(`${API_BASE}/households/${linkId}/approve-link`, {
+      await fetchApi(`/households/${linkId}/approve-link`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           approved: true,
         }),
       });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail || 'Failed to approve link');
-      }
 
       // Remove from list
       setPendingLinks(pendingLinks.filter((link) => link.id !== linkId));
@@ -105,21 +91,13 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
     setProcessingId(linkId);
 
     try {
-      const response = await fetch(`${API_BASE}/households/${linkId}/approve-link`, {
+      await fetchApi(`/households/${linkId}/approve-link`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           approved: false,
           decline_reason: reason,
         }),
       });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail || 'Failed to decline link');
-      }
 
       // Remove from list
       setPendingLinks(pendingLinks.filter((link) => link.id !== linkId));

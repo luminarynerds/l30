@@ -11,7 +11,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Users, ChevronDown, Loader } from 'lucide-react';
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 
 interface LinkedAccount {
   id: number;
@@ -45,13 +45,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
     setError(null);
 
     try {
-      const response = await fetch(`${API_BASE}/households/me`);
-
-      if (!response.ok) {
-        throw new Error('Failed to load household information');
-      }
-
-      const data = await response.json();
+      const data = await fetchApi('/households/me');
 
       // Map household members to linked accounts
       const accounts = data.household_members.map(
