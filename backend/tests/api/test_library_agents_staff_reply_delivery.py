@@ -188,3 +188,42 @@ async def test_staff_get_messages_does_not_mark_seen(
         )
     )
     assert post.scalar_one() is None
+
+
+@pytest.fixture
+async def other_patron(test_db):
+    from app.core.security import hash_password
+
+    user = User(
+        email="other-patron@example.test",
+        password_hash=hash_password("OtherPwd123!"),
+        first_name="Otto",
+        last_name="Other",
+        role=UserRole.PATRON,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.fixture
+def other_patron_client(client, other_patron):
+    """Client where get_current_user resolves to a patron who does NOT own the session."""
+    app.dependency_overrides[get_current_user] = lambda: other_patron
+    yield client
+    app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.mark.asyncio
+async def test_get_messages_403s_for_non_owner_non_staff(
+    test_db, seeded_session, other_patron_client
+):
+    """A logged-in patron who is not the session owner gets 403, not the messages."""
+    sid = seeded_session["session_id"]
+    response = await other_patron_client.get(
+        f"/api/v1/library-agents/chat-sessions/{sid}/messages"
+    )
+    assert response.status_code == 403

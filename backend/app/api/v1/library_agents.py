@@ -36,6 +36,16 @@ from ...services.notifications.reference_chat import send_staff_reply_notificati
 
 logger = logging.getLogger(__name__)
 
+
+def _is_staff_role(user: "User") -> bool:
+    return user.role in (
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    )
+
+
 router = APIRouter(prefix="/library-agents", tags=["Library Agents"])
 
 
@@ -382,12 +392,7 @@ async def get_active_chat_sessions(
     # Get distinct sessions with their latest message
     from sqlalchemy import distinct, case
 
-    is_staff = current_user.role in (
-        UserRole.STAFF,
-        UserRole.ADMIN,
-        UserRole.SUPER_ADMIN,
-        UserRole.DIRECTOR,
-    )
+    is_staff = _is_staff_role(current_user)
 
     base = select(
         AgentConversation.session_id,
@@ -486,6 +491,10 @@ async def get_session_messages(
 
     if not conversations:
         raise HTTPException(status_code=404, detail="Session not found")
+
+    is_staff = _is_staff_role(current_user)
+    if not is_staff and conversations[0].user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to view this session")
 
     # Mark unread staff replies as seen ONLY when the requester owns the
     # session. Staff hitting this endpoint via the reference-chat dashboard
