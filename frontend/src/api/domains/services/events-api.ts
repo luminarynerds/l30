@@ -454,6 +454,24 @@ export async function acknowledgeAccommodation(
   }
 }
 
+export async function markRegistrationNoShow(
+  token: string,
+  eventId: number,
+  registrationId: number
+): Promise<{ id: number; status: string }> {
+  try {
+    return await fetchApi<{ id: number; status: string }>(
+      `/events/${eventId}/registrations/${registrationId}/mark-no-show`,
+      { method: 'POST', token }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to mark no-show')
+    }
+    throw error
+  }
+}
+
 export async function adminCancelRegistration(
   token: string,
   eventId: number,

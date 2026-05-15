@@ -38,11 +38,13 @@ const mockGetEvent = vi.fn()
 const mockGetRegistrations = vi.fn()
 const mockAcknowledge = vi.fn()
 const mockAdminCancel = vi.fn()
+const mockMarkNoShow = vi.fn()
 vi.mock('@/api/events-api', () => ({
   getEvent: (...args: unknown[]) => mockGetEvent(...args),
   getEventRegistrations: (...args: unknown[]) => mockGetRegistrations(...args),
   acknowledgeAccommodation: (...args: unknown[]) => mockAcknowledge(...args),
   adminCancelRegistration: (...args: unknown[]) => mockAdminCancel(...args),
+  markRegistrationNoShow: (...args: unknown[]) => mockMarkNoShow(...args),
 }))
 
 const mockListSessions = vi.fn()
@@ -235,5 +237,87 @@ describe('EventRosterPage', () => {
     // The 'Go home' button calls navigate('/')
     fireEvent.click(screen.getByText('Go home'))
     expect(mockNavigate).toHaveBeenCalledWith('/')
+  })
+
+  it('bulk-select + Mark selected no-show calls markRegistrationNoShow for each, invalidates query, shows toast', async () => {
+    const toastModule = await import('react-hot-toast')
+    const toast = toastModule.default as unknown as { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> }
+    mockMarkNoShow.mockResolvedValue({ id: 1, status: 'no_show' })
+
+    renderPage()
+    await waitFor(() => screen.getByText('Ada Lovelace'))
+
+    const onlyRow = screen
+      .getAllByRole('checkbox')
+      .filter(
+        (cb) =>
+          (cb.getAttribute('aria-label') || '').startsWith('Select ') &&
+          cb.getAttribute('aria-label') !== 'Select all'
+      )
+    expect(onlyRow.length).toBe(2)
+    fireEvent.click(onlyRow[0]!)
+    fireEvent.click(onlyRow[1]!)
+
+    fireEvent.click(screen.getByText(/Mark selected no-show/i))
+
+    await waitFor(() => {
+      expect(mockMarkNoShow).toHaveBeenCalledTimes(2)
+    })
+    expect(mockMarkNoShow).toHaveBeenCalledWith('tok', 42, 1)
+    expect(mockMarkNoShow).toHaveBeenCalledWith('tok', 42, 2)
+
+    // Roster query gets invalidated → refetch fires.
+    await waitFor(() => {
+      // First fetch on mount, plus the refetch after invalidate.
+      expect(mockGetRegistrations).toHaveBeenCalledTimes(2)
+    })
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith(
+        expect.stringMatching(/Marked 2 no-show/)
+      )
+    })
+  })
+
+  it('Mark no-show button is disabled when nothing selected, enabled when selection exists', async () => {
+    renderPage()
+    await waitFor(() => screen.getByText('Ada Lovelace'))
+
+    const button = screen.getByRole('button', { name: /Mark selected no-show/i })
+    expect(button).toBeDisabled()
+
+    const firstRowCheckbox = screen
+      .getAllByRole('checkbox')
+      .find(
+        (cb) =>
+          (cb.getAttribute('aria-label') || '').startsWith('Select ') &&
+          cb.getAttribute('aria-label') !== 'Select all'
+      )!
+    fireEvent.click(firstRowCheckbox)
+
+    expect(button).not.toBeDisabled()
+  })
+
+  it('shows error toast when markRegistrationNoShow rejects', async () => {
+    const toastModule = await import('react-hot-toast')
+    const toast = toastModule.default as unknown as { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> }
+    mockMarkNoShow.mockRejectedValue(new Error('Network exploded'))
+
+    renderPage()
+    await waitFor(() => screen.getByText('Ada Lovelace'))
+
+    const firstRowCheckbox = screen
+      .getAllByRole('checkbox')
+      .find(
+        (cb) =>
+          (cb.getAttribute('aria-label') || '').startsWith('Select ') &&
+          cb.getAttribute('aria-label') !== 'Select all'
+      )!
+    fireEvent.click(firstRowCheckbox)
+    fireEvent.click(screen.getByText(/Mark selected no-show/i))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith('Network exploded')
+    })
   })
 })
