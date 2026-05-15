@@ -3,7 +3,7 @@
 # logs the report, and emails on errors (warnings are silent).
 set -u
 LOGFILE=/opt/l30/logs/drift-check.log
-ALERT_TO=sam@luminarynerds.com
+ALERT_TO="${DRIFT_ALERT_TO:-sam@luminarynerds.com}"
 TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 JSON_OUT=$(docker exec l30-backend python scripts/check_drift.py --mode full --json 2>/dev/null)
 EXIT_CODE=$?
