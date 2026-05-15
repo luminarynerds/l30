@@ -813,6 +813,106 @@ async def mark_registration_no_show(
     return {"id": registration.id, "status": registration.status}
 
 
+@router.post(
+    "/{event_id}/registrations/{registration_id}/check-in",
+    status_code=status.HTTP_201_CREATED,
+)
+async def check_in_registered_patron(
+    event_id: int,
+    registration_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Record day-of attendance for a pre-registered patron.
+
+    Replaces the synthetic walk-in row the staff Roster "Mark attended"
+    action used to create. The resulting AttendanceCheckIn has
+    check_in_method='pre_registered' and registration_id pointing back at
+    the EventRegistration, so rollups and per-row attribution are correct.
+
+    Lazily ensures an AttendanceSession exists for the event (one is
+    created with sensible defaults if missing), so the frontend doesn't
+    have to.
+
+    Idempotent: re-calling for the same (event, registration) returns the
+    existing pre_registered check-in row, no double-count.
+
+    Returns 404 if the registration does not exist, 422 if the registration
+    exists but belongs to a different event (client wiring bug). Requires
+    staff or admin role.
+
+    Placed BEFORE GET /{event_id} so the literal `/check-in` suffix is
+    matched before the catch-all event-detail handler (see PR #555 for the
+    history of route-shadowing in this file).
+    """
+    from ...models.attendance import AttendanceSession, AttendanceSessionStatus
+    from ...services.attendance_service import AttendanceService
+
+    result = await db.execute(
+        select(EventRegistration).where(EventRegistration.id == registration_id)
+    )
+    registration = result.scalar_one_or_none()
+    if not registration:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found"
+        )
+    if registration.event_id != event_id:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Registration does not belong to this event",
+        )
+
+    event = await get_or_404(db, Event, event_id)
+    session_q = await db.execute(
+        select(AttendanceSession)
+        .where(AttendanceSession.event_id == event_id)
+        .where(AttendanceSession.status == AttendanceSessionStatus.OPEN)
+        .order_by(AttendanceSession.id.desc())
+    )
+    session = session_q.scalars().first()
+    if not session:
+        session = await AttendanceService.create_session(
+            db=db,
+            session_name=event.title,
+            session_date=event.start_time.date(),
+            staff_id=current_user.id,
+            event_id=event.id,
+        )
+
+    try:
+        check_in = await AttendanceService.check_in_pre_registered(
+            db=db,
+            session_id=session.id,
+            registration_id=registration_id,
+            staff_id=current_user.id,
+            guest_name=registration.patron_name,
+            guest_email=registration.patron_email,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    await db.commit()
+    await db.refresh(check_in)
+    logger.info(
+        f"Registration {registration_id} pre-registered check-in by "
+        f"user_id={current_user.id} (event_id={event_id}, "
+        f"session_id={session.id}, check_in_id={check_in.id})"
+    )
+
+    method_value = (
+        check_in.check_in_method.value
+        if hasattr(check_in.check_in_method, "value")
+        else check_in.check_in_method
+    )
+    return {
+        "id": check_in.id,
+        "session_id": check_in.session_id,
+        "registration_id": check_in.registration_id,
+        "check_in_method": method_value,
+        "checked_in_at": check_in.checked_in_at.isoformat() if check_in.checked_in_at else None,
+    }
+
+
 @router.get("/{event_id}", response_model=EventWithStats)
 @limiter.limit("120/minute")
 async def get_event(

@@ -171,6 +171,11 @@ class CheckInResponse(BaseModel):
     id: int
     session_id: int
     patron_id: Optional[int] = None
+    registration_id: Optional[int] = Field(
+        None,
+        description="EventRegistration this check-in satisfies, when "
+        "check_in_method='pre_registered'. NULL for all other paths.",
+    )
     guest_name: Optional[str] = None
     guest_email: Optional[str] = None
     check_in_method: str

@@ -185,6 +185,18 @@ class AttendanceCheckIn(Base, TimestampMixin):
         index=True,
     )
 
+    # Pre-registration attribution link. NULL except for the
+    # check_in_method='pre_registered' path created by the staff Roster
+    # "Mark attended" action — there it points back to the
+    # EventRegistration the check-in satisfies. ON DELETE SET NULL so
+    # historical attendance survives registration deletion.
+    registration_id = Column(
+        Integer,
+        ForeignKey("event_registrations.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
     # Walk-in info (when patron_id is null)
     guest_name = Column(String(255), nullable=True)
     guest_email = Column(String(255), nullable=True)
