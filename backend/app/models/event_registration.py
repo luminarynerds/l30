@@ -40,4 +40,10 @@ class EventRegistration(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
 
+    # Phase 2: photo-release consent. NULL means the question was never asked
+    # (event.photos_will_be_taken was False at registration time); True/False
+    # are explicit answers. Three-valued on purpose so we can distinguish
+    # "didn't ask" from "asked, said no" in audits.
+    photo_release_granted = Column(Boolean, nullable=True)
+
     event = relationship("Event", backref="registrations")
