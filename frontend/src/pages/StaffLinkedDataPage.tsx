@@ -26,6 +26,8 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
+import { fetchApi } from '@/api/fetchApi'
+import { getAccessToken } from '@/utils/tokenStore'
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
@@ -85,11 +87,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/linked-data/stats`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error("Failed to fetch stats")
-      const data = await response.json()
+      const data = await fetchApi('/linked-data/stats')
       setStats(data)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -106,11 +104,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       })
       if (searchQuery) params.set("q", searchQuery)
 
-      const response = await fetch(`${API_BASE}/linked-data/works?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error("Failed to fetch works")
-      const data = await response.json()
+      const data = await fetchApi(`/linked-data/works?${params}`)
       setWorks(data.items || [])
     } catch (_error: unknown) {
       toast.error(t('staffLinkedData.failedToLoadBibframeWorks'))
@@ -126,11 +120,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       const params = new URLSearchParams({ per_page: "20" })
       if (workId) params.set("work_id", String(workId))
 
-      const response = await fetch(`${API_BASE}/linked-data/instances?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error("Failed to fetch instances")
-      const data = await response.json()
+      const data = await fetchApi(`/linked-data/instances?${params}`)
       setInstances(data.items || [])
     } catch (_error: unknown) {
       toast.error(t('staffLinkedData.failedToLoadInstances'))
@@ -164,9 +154,14 @@ export default function StaffLinkedDataPage(): React.ReactElement {
   const handleExportRdf = async (format: "jsonld" | "turtle") => {
     if (!token || !selectedWork) return
     try {
+      // Raw fetch retained: this export needs custom Accept headers
+      // (application/ld+json or text/turtle) and reads as text/blob, not the
+      // JSON contract fetchApi enforces.
+      const accessToken = getAccessToken()
+      // eslint-disable-next-line no-restricted-syntax -- RDF export needs custom Accept + blob response
       const response = await fetch(`${API_BASE}/linked-data/works/${selectedWork.id}`, {
         headers: {
-          Authorization: `Bearer ${token}`,
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
           Accept: format === "jsonld" ? "application/ld+json" : "text/turtle",
         },
       })

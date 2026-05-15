@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { MessageCircle, CheckCircle2, AlertCircle, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
 import { RequiredMark } from '@/components/ui/RequiredMark'
@@ -41,11 +41,8 @@ export default function AskGenealogyPage(): React.ReactElement {
     setIsSubmitting(true)
 
     try {
-      const response = await fetch(`${API_BASE}/genealogy/inquiries`, {
+      await fetchApi('/genealogy/inquiries', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           first_name: formData.firstName,
           last_name: formData.lastName,
@@ -57,10 +54,6 @@ export default function AskGenealogyPage(): React.ReactElement {
           current_challenges: formData.currentChallenges || null,
         }),
       })
-
-      if (!response.ok) {
-        throw new Error('Failed to submit inquiry')
-      }
 
       setIsSubmitting(false)
       setSubmitted(true)

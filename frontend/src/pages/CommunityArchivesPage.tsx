@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, HelpCircle, Loader, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
 import { useAuth } from '@/contexts/AuthContext'
@@ -176,23 +176,15 @@ export default function CommunityArchivesPage(): React.ReactElement {
   useEffect(() => {
     const loadData = async () => {
       try {
-        // Load dashboard stats
-        const dashResponse = await fetch(`${API_BASE}/genealogy/dashboard`)
-        if (dashResponse.ok) {
-          const dashData = await dashResponse.json()
-          setStats({
-            active_courses: dashData.active_courses || 0,
-            pending_inquiries: dashData.pending_inquiries || 0,
-            published_submissions: dashData.published_submissions || 0,
-          })
-        }
+        const dashData = await fetchApi('/genealogy/dashboard')
+        setStats({
+          active_courses: dashData.active_courses || 0,
+          pending_inquiries: dashData.pending_inquiries || 0,
+          published_submissions: dashData.published_submissions || 0,
+        })
 
-        // Load published submissions
-        const submissionsResponse = await fetch(`${API_BASE}/genealogy/archives/public?limit=10`)
-        if (submissionsResponse.ok) {
-          const submissionsData = await submissionsResponse.json()
-          setSubmissions(submissionsData)
-        }
+        const submissionsData = await fetchApi('/genealogy/archives/public?limit=10')
+        setSubmissions(submissionsData)
       } catch (error: unknown) {
         Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         toast.error(t('communityArchives.failedToLoadSomeData'))

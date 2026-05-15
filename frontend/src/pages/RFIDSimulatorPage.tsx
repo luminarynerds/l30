@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
-import { API_BASE as API_ROOT } from '@/api/types';
+import { fetchApi } from '@/api/fetchApi';
 import { Loader2, Wrench, FlaskConical } from "lucide-react"
 import toast from "react-hot-toast"
 import * as rfidSimulatorApi from "../api/rfid-simulator-api"
@@ -21,18 +21,10 @@ import { ResultsTab } from "../components/rfid/ResultsTab"
 import { CreateReaderModal } from "../components/rfid/CreateReaderModal"
 import type { RFIDReader, RFIDSession } from "../components/rfid/types"
 
-const API_BASE = `${API_ROOT}/rfid`
-
-async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(API_BASE + endpoint, {
-    ...options,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: "Request failed" }))
-    throw new Error(err.detail || "Request failed")
-  }
-  return res.json()
+async function apiFetch<T>(_token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
+  // fetchApi attaches the Bearer token from tokenStore, so the token param
+  // here is kept only to preserve the existing call-site signature.
+  return fetchApi(`/rfid${endpoint}`, options);
 }
 
 export default function RFIDSimulatorPage(): React.ReactElement {

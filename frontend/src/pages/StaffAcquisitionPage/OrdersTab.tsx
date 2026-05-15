@@ -67,6 +67,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
     try {
       // Binary download — fetchApi can't handle blob responses, use raw fetch with manual Bearer header
       const authToken = getAccessToken()
+      // eslint-disable-next-line no-restricted-syntax -- PO PDF binary download
       const res = await fetch(`${API_BASE}/purchase-orders/${poId}/pdf`, {
         headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       })

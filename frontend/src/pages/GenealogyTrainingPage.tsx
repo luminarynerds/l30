@@ -9,7 +9,7 @@ import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { genealogyEnrollmentApi } from '@/api/genealogy-api'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation } from '@/i18n'
 
 interface Course {
@@ -184,9 +184,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
   useEffect(() => {
     const loadCourses = async () => {
       try {
-        const response = await fetch(`${API_BASE}/genealogy/courses`)
-        if (!response.ok) throw new Error('Failed to load courses')
-        const data = await response.json()
+        const data = await fetchApi('/genealogy/courses')
         setCourses(data)
       } catch (error: unknown) {
         Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
