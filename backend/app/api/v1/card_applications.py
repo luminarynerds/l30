@@ -11,8 +11,8 @@ Provides endpoints for:
 """
 import secrets
 import string
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import datetime, timedelta, timezone
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse
@@ -23,6 +23,13 @@ from sqlalchemy.orm import joinedload
 from ...core.coppa import COPPA_AGE_THRESHOLD, calculate_age, is_under_coppa_age
 from ...core.database import get_db
 from ...core.branding import branding
+from ...core.config import get_settings
+from ...core.email import (
+    send_card_application_approved,
+    send_card_application_denied,
+    send_card_application_received,
+)
+from ...core.logging import get_logger
 from ...models.card_application import CardApplicationStatus, LibraryCardApplication
 from ...models.user import User
 from ...schemas.card_application import (
@@ -36,7 +43,16 @@ from ...schemas.card_application import (
 from .auth import get_optional_user
 from .dependencies import require_authenticated, require_staff
 
+logger = get_logger(__name__)
+settings = get_settings()
+
 router = APIRouter(prefix="/card-applications", tags=["card-applications"])
+
+# How recently an approved or denied application blocks a resubmit.
+# Approved-within-this-window means "you already have a card, talk to staff"
+# Denied-within-this-window means "wait or contact staff if things changed"
+APPROVED_RESUBMIT_BLOCK_DAYS = 90
+DENIED_RESUBMIT_BLOCK_DAYS = 30
 
 
 def generate_card_number() -> str:
@@ -132,22 +148,54 @@ async def submit_application(
             ).model_dump(),
         )
 
-    # Check if there's already a pending application with this email
+    # Check for any existing application on this email and apply the
+    # right block based on its status + recency. UTC for all date math.
+    now = datetime.now(timezone.utc)
+    approved_cutoff = now - timedelta(days=APPROVED_RESUBMIT_BLOCK_DAYS)
+    denied_cutoff = now - timedelta(days=DENIED_RESUBMIT_BLOCK_DAYS)
+
     existing_result = await db.execute(
-        select(LibraryCardApplication).where(
-            LibraryCardApplication.email == data.email,
-            LibraryCardApplication.status.in_([
-                CardApplicationStatus.pending,
-                CardApplicationStatus.under_review
-            ])
-        )
+        select(LibraryCardApplication)
+        .where(LibraryCardApplication.email == data.email)
+        .order_by(LibraryCardApplication.submitted_at.desc())
     )
-    existing = existing_result.scalar_one_or_none()
-    if existing:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="An application with this email is already pending review"
-        )
+    for existing in existing_result.scalars():
+        if existing.status in (
+            CardApplicationStatus.pending,
+            CardApplicationStatus.under_review,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="You already have an application in review.",
+            )
+        if existing.status == CardApplicationStatus.approved:
+            approved_at = existing.reviewed_at or existing.submitted_at
+            if approved_at and approved_at >= approved_cutoff:
+                approved_date = approved_at.strftime("%Y-%m-%d")
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        f"An application for this email was approved on "
+                        f"{approved_date}. Contact staff to recover your card."
+                    ),
+                )
+            # Older approval -- clean slate, fall through to next existing or create.
+            continue
+        if existing.status == CardApplicationStatus.denied:
+            denied_at = existing.reviewed_at or existing.submitted_at
+            if denied_at and denied_at >= denied_cutoff:
+                denied_date = denied_at.strftime("%Y-%m-%d")
+                reason = existing.denial_reason or "no reason provided"
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        f"Your previous application was denied on "
+                        f"{denied_date}: {reason}. Contact staff if "
+                        f"circumstances have changed."
+                    ),
+                )
+            # Older denial -- clean slate, fall through.
+            continue
 
     # Create the application
     application = LibraryCardApplication(
@@ -170,6 +218,19 @@ async def submit_application(
     db.add(application)
     await db.commit()
     await db.refresh(application)
+
+    # Send confirmation email -- failures are non-fatal; the application
+    # is already saved.
+    try:
+        await send_card_application_received(
+            to_email=application.email,
+            first_name=application.first_name,
+        )
+    except Exception as exc:
+        logger.warning(
+            "Failed to send card application received email",
+            extra={"application_id": application.id, "error": str(exc)},
+        )
 
     return _build_application_response(application)
 
@@ -236,6 +297,13 @@ async def get_my_applications(
 async def list_applications(
     status_filter: Optional[CardApplicationStatus] = Query(None, alias="status"),
     search: Optional[str] = Query(None, description="Search by name or email"),
+    sort: Optional[Literal["oldest_first", "newest_first"]] = Query(
+        None,
+        description=(
+            "Sort order. Defaults to oldest_first for pending/under_review "
+            "(fair triage) and newest_first for approved/denied."
+        ),
+    ),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     staff_user: User = Depends(require_staff),
@@ -265,7 +333,25 @@ async def list_applications(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    query = query.order_by(LibraryCardApplication.submitted_at.desc()).limit(limit).offset(offset)
+    # Default sort: oldest-first for actionable queue (fair triage), newest-first
+    # for review history. Caller can override via `sort` param.
+    if sort is None:
+        if status_filter in (
+            CardApplicationStatus.pending,
+            CardApplicationStatus.under_review,
+        ):
+            effective_sort = "oldest_first"
+        else:
+            effective_sort = "newest_first"
+    else:
+        effective_sort = sort
+
+    if effective_sort == "oldest_first":
+        order_clause = LibraryCardApplication.submitted_at.asc()
+    else:
+        order_clause = LibraryCardApplication.submitted_at.desc()
+
+    query = query.order_by(order_clause).limit(limit).offset(offset)
     result = await db.execute(query)
     applications = result.unique().scalars().all()
 
@@ -386,6 +472,28 @@ async def review_application(
             detail=f"Application has already been {application.status}"
         )
 
+    # If approving, refuse early when the linked user already has a card.
+    # Overwriting silently is destructive; staff should consciously
+    # deactivate the old card first.
+    if data.status == CardApplicationStatus.approved and application.user_id:
+        user_result = await db.execute(
+            select(User).where(User.id == application.user_id)
+        )
+        linked_user = user_result.scalar_one_or_none()
+        if linked_user and linked_user.library_card:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "message": (
+                        "This patron already has an active library card "
+                        f"({linked_user.library_card}). Deactivate the "
+                        "existing card before approving a new application."
+                    ),
+                    "existing_card_number": linked_user.library_card,
+                    "user_id": linked_user.id,
+                },
+            )
+
     # Update application
     application.status = data.status
     application.review_notes = data.review_notes
@@ -409,7 +517,8 @@ async def review_application(
 
         application.assigned_card_number = card_number
 
-        # If linked to a user, update their library_card field
+        # If linked to a user, update their library_card field. The guard
+        # above already rejected the case where the user already has one.
         if application.user_id:
             user_result = await db.execute(
                 select(User).where(User.id == application.user_id)
@@ -427,5 +536,31 @@ async def review_application(
         .where(LibraryCardApplication.id == application_id)
     )
     application = result.scalar_one()
+
+    # Send approval / denial notifications -- failures are non-fatal; the
+    # review decision is already persisted.
+    try:
+        if application.status == CardApplicationStatus.approved:
+            await send_card_application_approved(
+                to_email=application.email,
+                first_name=application.first_name,
+                card_number=application.assigned_card_number,
+                pickup_location=settings.library_name,
+            )
+        elif application.status == CardApplicationStatus.denied:
+            await send_card_application_denied(
+                to_email=application.email,
+                first_name=application.first_name,
+                denial_reason=application.denial_reason,
+            )
+    except Exception as exc:
+        logger.warning(
+            "Failed to send card application review email",
+            extra={
+                "application_id": application.id,
+                "decision": application.status,
+                "error": str(exc),
+            },
+        )
 
     return _build_application_response(application, staff_user)
