@@ -31,6 +31,7 @@ import { QuietModeToggle } from '@/components/neurodivergent/QuietModeToggle'
 import HeaderSOSButton from './HeaderSOSButton'
 import CommandPalette from './CommandPalette/CommandPalette'
 import { clsx } from '../utils/helpers'
+import { isActive as isActiveShared } from '../utils/nav'
 
 // Error boundary for panic alert system — prevents crashes from breaking the page
 class PanicErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean}> {
@@ -64,7 +65,7 @@ const NavLink = memo(function NavLink({
         'flex items-center shrink-0 gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-all whitespace-normal',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
         isActive
-          ? 'bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-b-2 border-lsc-rose'
+          ? 'nav-active bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light font-bold'
           : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
       )}
       aria-current={isActive ? 'page' : undefined}
@@ -168,11 +169,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [isStaffUser, navigate])
-
-  const isActive = useCallback((path: string, exact = false): boolean => {
-    if (exact) return location.pathname === path
-    return location.pathname.startsWith(path)
-  }, [location.pathname])
 
   // ─────────────────────────────────────────────────────────
   // NAVIGATION STRUCTURE — 5 top-level items
@@ -286,16 +282,65 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   )
   const showTeacherNav = isAuthenticated && isFeatureEnabled('for_teachers_enabled')
 
-  // Mobile bottom nav - Catalog prominent, Account always visible
+  // Track viewport width to drop the lowest-priority mobile tile on tiny phones (<360px).
+  const [isTinyPhone, setIsTinyPhone] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 359px)').matches
+      : false,
+  )
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia('(max-width: 359px)')
+    const handler = (e: MediaQueryListEvent) => setIsTinyPhone(e.matches)
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', handler)
+      return () => mq.removeEventListener('change', handler)
+    }
+    // Safari < 14 fallback
+    mq.addListener(handler)
+    return () => mq.removeListener(handler)
+  }, [])
+
+  // Mobile bottom nav — Search prominent, Account always visible.
+  // Lowest-priority tile (Hours) drops into MobileMoreMenu on <360px screens.
   const bottomNavItems = useMemo(
     () => [
-      ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/catalog', label: t('navigation.catalog'), icon: Search }] : []),
+      ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/catalog', label: t('navigation.search'), icon: Search }] : []),
       ...(isFeatureEnabled('events_enabled') ? [{ to: '/events', label: t('navigation.events'), icon: Calendar }] : []),
-      ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.rooms'), icon: DoorOpen }] : []),
-      ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin }] : []),
+      ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: t('navigation.browse'), icon: Compass }] : []),
+      ...(!isTinyPhone && isFeatureEnabled('front_desk_enabled') ? [{ to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin }] : []),
       { to: '/account', label: t('navigation.account'), icon: User },
     ],
-    [t, isFeatureEnabled]
+    [t, isFeatureEnabled, isTinyPhone]
+  )
+
+  // Longest-prefix-aware isActive shared across desktop nav + dropdowns + bottom nav.
+  // Built from every section we render so prefix collisions (e.g. /staff vs
+  // /staff/circulation) get resolved correctly.
+  const knownNavPaths = useMemo(() => {
+    const fromSections = (
+      sections: { items: { to: string }[] }[],
+    ): string[] => sections.flatMap((s) => s.items.map((i) => i.to))
+    return [
+      '/catalog',
+      '/events',
+      '/discover',
+      '/branches',
+      '/account',
+      '/ask-librarian',
+      '/get-help',
+      '/staff',
+      ...fromSections(filteredServicesSections),
+      ...fromSections(filteredExploreSections),
+      ...fromSections(filteredVisitSections),
+      ...fromSections(teacherSections),
+    ]
+  }, [filteredServicesSections, filteredExploreSections, filteredVisitSections, teacherSections])
+
+  const isActive = useCallback(
+    (path: string, exact = false): boolean =>
+      isActiveShared(location.pathname, path, { exact, knownPaths: knownNavPaths }),
+    [location.pathname, knownNavPaths],
   )
 
 
@@ -661,21 +706,21 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           aria-label={t('navigation.mobileNavigation')}
         >
-          <div className="flex justify-around items-stretch gap-0.5">
+          <div className="flex justify-around items-stretch gap-1">
             {bottomNavItems.map(({ to, label, icon: Icon }) => (
               <Link
                 key={to}
                 to={to}
                 className={clsx(
-                  'flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-4 py-2.5 min-w-[48px] sm:min-w-[68px] min-h-[56px] sm:min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation relative',
+                  'flex flex-col items-center justify-center gap-1 px-1 sm:px-4 py-2.5 min-w-[64px] min-h-[48px] sm:min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation relative',
                   isActive(to)
-                    ? 'text-lsc-rose dark:text-lsc-rose-light'
+                    ? 'nav-active text-lsc-rose dark:text-lsc-rose-light font-bold'
                     : 'text-lsc-dark hover:text-lsc-rose dark:text-lsc-cream dark:hover:text-lsc-rose active:bg-lsc-border/30 dark:active:bg-lsc-dark/30'
                 )}
                 aria-label={label}
                 aria-current={isActive(to) ? 'page' : undefined}
               >
-                {/* Active indicator bar */}
+                {/* Active indicator bar (absolute — no layout shift) */}
                 {isActive(to) && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-lsc-rose dark:bg-lsc-rose-light rounded-b-lg motion-safe:animate-scale-in" aria-hidden="true" />
                 )}

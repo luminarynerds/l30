@@ -2628,7 +2628,8 @@
     "verificationQueue": "Cola de verificación",
     "downloadMonitor": "Monitor de descargas",
     "myCheckouts": "Mis préstamos",
-    "skipToMobileMenu": "Ir al menú móvil"
+    "skipToMobileMenu": "Ir al menú móvil",
+    "search": "Buscar"
   },
   "notFound": {
     "backToHome": "Volver al inicio",
