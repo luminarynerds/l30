@@ -107,6 +107,11 @@ class EventUpdate(BaseModel):
     sensory_friendly: bool | None = None
     large_print_available: bool | None = None
     accessibility_notes: str | None = Field(None, max_length=2000)
+    attended_count: int | None = Field(
+        None,
+        ge=0,
+        description="Actual attendance after the event ran; mirrors Program.actual_attendance",
+    )
 
     @field_validator("start_time", mode="after")
     @classmethod
@@ -143,6 +148,8 @@ class EventResponse(EventBase):
     id: int
     is_published: Optional[bool] = True
     created_at: datetime | None = None
+    # Column on Event; NULL means staff haven't entered actual attendance yet.
+    attended_count: int | None = None
     class Config:
         from_attributes = True
 
