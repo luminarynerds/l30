@@ -93,6 +93,7 @@ def _checkin_to_response(check_in, patron_name: str = None) -> dict:
         "id": check_in.id,
         "session_id": check_in.session_id,
         "patron_id": check_in.patron_id,
+        "registration_id": check_in.registration_id,
         "guest_name": check_in.guest_name,
         "guest_email": check_in.guest_email,
         "check_in_method": check_in.check_in_method.value if hasattr(check_in.check_in_method, 'value') else check_in.check_in_method,

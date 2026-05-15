@@ -491,6 +491,40 @@ export async function markRegistrationNoShow(
   }
 }
 
+/**
+ * Mark a pre-registered patron as attended.
+ *
+ * Hits POST /events/{eventId}/registrations/{registrationId}/check-in,
+ * which creates an AttendanceCheckIn with check_in_method='pre_registered'
+ * and registration_id pointing at the registration. The backend lazily
+ * ensures an AttendanceSession exists for the event, so callers don't have
+ * to thread session_id through. Idempotent — re-calling for the same
+ * registration returns the existing check-in row.
+ */
+export async function markRegistrationAttended(
+  token: string,
+  eventId: number,
+  registrationId: number
+): Promise<{
+  id: number
+  session_id: number
+  registration_id: number
+  check_in_method: string
+  checked_in_at: string | null
+}> {
+  try {
+    return await fetchApi(
+      `/events/${eventId}/registrations/${registrationId}/check-in`,
+      { method: 'POST', token }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to mark attended')
+    }
+    throw error
+  }
+}
+
 export async function adminCancelRegistration(
   token: string,
   eventId: number,

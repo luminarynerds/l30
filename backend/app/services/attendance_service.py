@@ -398,6 +398,73 @@ class AttendanceService:
         return check_in
 
     @staticmethod
+    async def check_in_pre_registered(
+        db: AsyncSession,
+        session_id: int,
+        registration_id: int,
+        staff_id: int,
+        patron_id: Optional[int] = None,
+        guest_name: Optional[str] = None,
+        guest_email: Optional[str] = None,
+        age_range: str = "unknown",
+    ) -> AttendanceCheckIn:
+        """Record a pre-registered patron's attendance.
+
+        Called by the staff Roster "Mark attended" action. Distinct from
+        check_in_walk_in so attribution links back to the EventRegistration
+        (via registration_id) and rolls up to total_pre_registered, not
+        total_walk_ins.
+
+        Idempotent: if a pre_registered check-in already exists for this
+        (session_id, registration_id), it is returned as-is without
+        creating a duplicate row or double-counting the session totals.
+        """
+        session = await AttendanceService.get_session(db, session_id)
+        if not session:
+            raise ValueError("Session not found")
+        if session.status != AttendanceSessionStatus.OPEN:
+            raise ValueError("This session is no longer accepting check-ins")
+
+        # Idempotency guard: don't double-count if the staff member
+        # re-clicks "Mark attended" on the same row.
+        existing = await db.execute(
+            select(AttendanceCheckIn).where(
+                and_(
+                    AttendanceCheckIn.session_id == session_id,
+                    AttendanceCheckIn.registration_id == registration_id,
+                    AttendanceCheckIn.check_in_method == CheckInMethod.PRE_REGISTERED,
+                )
+            )
+        )
+        existing_row = existing.scalar_one_or_none()
+        if existing_row:
+            return existing_row
+
+        is_repeat, visit_count, first_date = await AttendanceService._detect_repeat_attendee(
+            db, patron_id=patron_id, guest_email=guest_email
+        )
+
+        check_in = AttendanceCheckIn(
+            session_id=session_id,
+            registration_id=registration_id,
+            patron_id=patron_id,
+            guest_name=guest_name,
+            guest_email=guest_email,
+            check_in_method=CheckInMethod.PRE_REGISTERED,
+            checked_in_by_id=staff_id,
+            age_range=age_range or AgeRange.UNKNOWN,
+            is_repeat_attendee=is_repeat,
+            previous_visit_count=visit_count,
+            first_visit_date=first_date,
+        )
+        db.add(check_in)
+        await AttendanceService._update_session_counts(db, session, CheckInMethod.PRE_REGISTERED)
+        await db.flush()
+        await db.refresh(check_in)
+        await _try_grant_event_credits(db, check_in)
+        return check_in
+
+    @staticmethod
     async def update_head_count(
         db: AsyncSession,
         session_id: int,

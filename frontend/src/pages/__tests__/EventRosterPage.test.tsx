@@ -39,12 +39,14 @@ const mockGetRegistrations = vi.fn()
 const mockAcknowledge = vi.fn()
 const mockAdminCancel = vi.fn()
 const mockMarkNoShow = vi.fn()
+const mockMarkAttended = vi.fn()
 vi.mock('@/api/events-api', () => ({
   getEvent: (...args: unknown[]) => mockGetEvent(...args),
   getEventRegistrations: (...args: unknown[]) => mockGetRegistrations(...args),
   acknowledgeAccommodation: (...args: unknown[]) => mockAcknowledge(...args),
   adminCancelRegistration: (...args: unknown[]) => mockAdminCancel(...args),
   markRegistrationNoShow: (...args: unknown[]) => mockMarkNoShow(...args),
+  markRegistrationAttended: (...args: unknown[]) => mockMarkAttended(...args),
 }))
 
 const mockListSessions = vi.fn()
@@ -172,24 +174,31 @@ describe('EventRosterPage', () => {
     expect(screen.getByText('Acknowledged')).toBeInTheDocument()
   })
 
-  it('bulk-select + Mark selected attended calls walk-in check-in for each selected registration', async () => {
-    mockListSessions.mockResolvedValue({
-      data: [{ id: 7, event_id: 42 }],
-      pagination: { page: 1, per_page: 50, total: 1, total_pages: 1, has_next: false, has_previous: false },
+  it('mark attended for selected pre-registered patrons uses pre_registered check-in path (registration_id passed)', async () => {
+    // The bug we're pinning: before this change, "Mark attended" POSTed a
+    // walk-in check-in (check_in_method='walk_in', no registration link)
+    // so attribution was muddier than it should be. Now it must hit the
+    // new POST /events/{id}/registrations/{rid}/check-in endpoint, which
+    // creates a check_in_method='pre_registered' row with registration_id
+    // set.
+    mockMarkAttended.mockResolvedValue({
+      id: 100,
+      session_id: 7,
+      registration_id: 1,
+      check_in_method: 'pre_registered',
+      checked_in_at: '2099-01-15T18:00:00Z',
     })
-    mockCheckInWalkIn.mockResolvedValue({ id: 100 })
 
     renderPage()
     await waitFor(() => screen.getByText('Ada Lovelace'))
 
-    // Check both row checkboxes
-    const rowCheckboxes = screen
+    const onlyRow = screen
       .getAllByRole('checkbox')
-      .filter((cb) => (cb.getAttribute('aria-label') || '').startsWith('Select '))
-    // Filter out the 'Select all' checkbox
-    const onlyRow = rowCheckboxes.filter(
-      (cb) => cb.getAttribute('aria-label') !== 'Select all'
-    )
+      .filter(
+        (cb) =>
+          (cb.getAttribute('aria-label') || '').startsWith('Select ') &&
+          cb.getAttribute('aria-label') !== 'Select all'
+      )
     expect(onlyRow.length).toBe(2)
     fireEvent.click(onlyRow[0]!)
     fireEvent.click(onlyRow[1]!)
@@ -197,14 +206,49 @@ describe('EventRosterPage', () => {
     fireEvent.click(screen.getByText(/Mark selected attended/i))
 
     await waitFor(() => {
-      expect(mockCheckInWalkIn).toHaveBeenCalledTimes(2)
+      expect(mockMarkAttended).toHaveBeenCalledTimes(2)
+    })
+    // Each call carries (token, eventId, registrationId) — registrationId
+    // is the attribution link that the backend writes onto the
+    // AttendanceCheckIn.
+    expect(mockMarkAttended).toHaveBeenCalledWith('tok', 42, 1)
+    expect(mockMarkAttended).toHaveBeenCalledWith('tok', 42, 2)
+
+    // Critically, the walk-in path is NOT used for pre-registered rows;
+    // walk_in remains reserved for the "Add walk-in" form below.
+    expect(mockCheckInWalkIn).not.toHaveBeenCalled()
+  })
+
+  it('Add walk-in form still uses checkInWalkIn (walk_in path untouched)', async () => {
+    mockListSessions.mockResolvedValue({
+      data: [{ id: 7, event_id: 42 }],
+      pagination: {
+        page: 1,
+        per_page: 50,
+        total: 1,
+        total_pages: 1,
+        has_next: false,
+        has_previous: false,
+      },
+    })
+    mockCheckInWalkIn.mockResolvedValue({ id: 200 })
+
+    renderPage()
+    await waitFor(() => screen.getByText('Ada Lovelace'))
+
+    // The small "Add walk-in" form for unregistered patrons.
+    const nameInput = screen.getByLabelText(/Name/i)
+    fireEvent.change(nameInput, { target: { value: 'Walk-In Patron' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Add$/ }))
+
+    await waitFor(() => {
+      expect(mockCheckInWalkIn).toHaveBeenCalledTimes(1)
     })
     expect(mockCheckInWalkIn).toHaveBeenCalledWith(
-      expect.objectContaining({ session_id: 7, guest_name: 'Ada Lovelace' })
+      expect.objectContaining({ session_id: 7, guest_name: 'Walk-In Patron' })
     )
-    expect(mockCheckInWalkIn).toHaveBeenCalledWith(
-      expect.objectContaining({ session_id: 7, guest_name: 'Grace Hopper' })
-    )
+    // And no pre_registered path for the walk-in form.
+    expect(mockMarkAttended).not.toHaveBeenCalled()
   })
 
   it('Print roster triggers window.print', async () => {
