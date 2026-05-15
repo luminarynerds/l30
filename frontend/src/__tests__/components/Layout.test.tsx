@@ -57,6 +57,8 @@ vi.mock("../../i18n/I18nContext", () => ({
     t: (key: string) => {
       const translations: Record<string, string> = {
         "navigation.skipToNavigation": "Skip to navigation",
+        "navigation.skipToMobileMenu": "Skip to mobile menu",
+        "a11y.skipLinks": "Skip links",
         "navigation.skipToMainContent": "Skip to main content",
         "footer.skipToFooter": "Skip to footer",
         "navigation.mainNavigation": "Main navigation",
@@ -261,12 +263,15 @@ describe("Layout Component", () => {
       expect(skipLink).toHaveAttribute("href", "#main-content")
     })
 
-    it("should have skip to navigation link", () => {
+    it("should have skip to mobile menu link on mobile (default jsdom width)", () => {
+      // matchMedia is stubbed in src/__tests__/setup.ts to return matches=false,
+      // so the Layout treats the viewport as < lg and points the skip-to-nav
+      // link at the mobile bottom nav landmark.
       renderLayout()
 
-      const skipNavLink = screen.getByRole("link", { name: /skip to navigation/i })
+      const skipNavLink = screen.getByRole("link", { name: /skip to mobile menu/i })
       expect(skipNavLink).toBeInTheDocument()
-      expect(skipNavLink).toHaveAttribute("href", "#main-navigation")
+      expect(skipNavLink).toHaveAttribute("href", "#mobile-bottom-nav")
     })
 
     it("should have main navigation with aria-label", () => {

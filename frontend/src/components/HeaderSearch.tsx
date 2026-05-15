@@ -9,7 +9,7 @@
  * advanced staff search across patrons, items, purchase orders, and events.
  */
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, X, ArrowLeft, Clock, Mic, MicOff, Trash2, Sparkles, BookOpen, User, Filter } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
@@ -121,9 +121,16 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
   const [catalogFacetFilter, setCatalogFacetFilter] = useState<string | null>(null)
   const speechSupported = checkSpeechSupport()
   const [_isLargeScreen, setIsLargeScreen] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
+  // Combobox state (catalog scope listbox)
+  const listboxId = useId()
+  const optionIdPrefix = useId()
+  const [activeOptionIndex, setActiveOptionIndex] = useState(-1)
+  const [suggestionAnnouncement, setSuggestionAnnouncement] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<SpeechRecognition | null>(null)
+  const optionId = useCallback((index: number) => `${optionIdPrefix}option-${index}`, [optionIdPrefix])
+  const activeOptionId = activeOptionIndex >= 0 ? optionId(activeOptionIndex) : undefined
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)')
@@ -149,7 +156,10 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
         return
       }
 
-      if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+      // Bare `/` shortcut removed: it traps screen-reader & switch-control users who
+      // need to type a literal slash (WCAG 2.1.4 Character Key Shortcuts). Only
+      // modifier-gated Cmd/Ctrl+K remains.
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setIsExpanded(true)
       }
@@ -310,6 +320,29 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     }
   }, [query, searchScope])
 
+  // Reset active option whenever the suggestion set changes.
+  useEffect(() => {
+    setActiveOptionIndex(-1)
+  }, [catalogSuggestions])
+
+  // Polite sr-only announcement of suggestion count, debounced 300ms.
+  useEffect(() => {
+    if (searchScope !== 'catalog' || !query.trim()) {
+      setSuggestionAnnouncement('')
+      return
+    }
+    const timer = window.setTimeout(() => {
+      const n = catalogSuggestions.length
+      setSuggestionAnnouncement(
+        n === 0
+          ? t('components.headerSearch.noSuggestions', 'No suggestions.')
+          : t('components.headerSearch.suggestionsCount', `${n} suggestions available.`)
+              .replace('{count}', String(n))
+      )
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [catalogSuggestions, query, searchScope, t])
+
   const filteredNavResults = useMemo(() => {
     if (staffFilter !== 'all' && staffFilter !== ('page' as StaffSearchEntityType)) return []
     return navResults
@@ -411,6 +444,60 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     setIsExpanded(false)
   }, [navigate])
 
+  const handleInputKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Combobox keyboard model applies only when catalog suggestions are visible.
+    if (searchScope !== 'catalog' || catalogSuggestions.length === 0) {
+      if (e.key === 'Escape') {
+        if (query) {
+          e.preventDefault()
+          handleClear()
+        }
+      }
+      return
+    }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActiveOptionIndex(prev => (prev + 1) % catalogSuggestions.length)
+      return
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActiveOptionIndex(prev =>
+        prev <= 0 ? catalogSuggestions.length - 1 : prev - 1
+      )
+      return
+    }
+    if (e.key === 'Home') {
+      e.preventDefault()
+      setActiveOptionIndex(0)
+      return
+    }
+    if (e.key === 'End') {
+      e.preventDefault()
+      setActiveOptionIndex(catalogSuggestions.length - 1)
+      return
+    }
+    if (e.key === 'Enter' && activeOptionIndex >= 0) {
+      const suggestion = catalogSuggestions[activeOptionIndex]
+      if (suggestion) {
+        e.preventDefault()
+        handleSuggestionClick(suggestion)
+      }
+      return
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      if (activeOptionIndex >= 0) {
+        setActiveOptionIndex(-1)
+      } else if (query) {
+        handleClear()
+      } else {
+        handleClose()
+      }
+    }
+  }, [searchScope, catalogSuggestions, activeOptionIndex, query, handleSuggestionClick, handleClose])
+
   const startListening = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) return
@@ -500,6 +587,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                       type="search"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
+                      onKeyDown={handleInputKeyDown}
                       placeholder={searchScope === 'staff'
                         ? t('components.headerSearch.staffPlaceholder', 'Search barcode, ISBN, patron ID, phone, email, name...')
                         : searchScope === 'site'
@@ -510,6 +598,11 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                         query ? 'pr-10' : 'pr-12'
                       )}
                       aria-label={t('catalog.searchButton')}
+                      role="combobox"
+                      aria-expanded={searchScope === 'catalog' && catalogSuggestions.length > 0}
+                      aria-controls={listboxId}
+                      aria-autocomplete="list"
+                      aria-activedescendant={activeOptionId}
                       autoFocus
                     />
                     {query ? (
@@ -710,13 +803,29 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
 
                     {/* Search suggestions from trigram similarity */}
                     {catalogSuggestions.length > 0 && (
-                      <ul className="space-y-1" role="listbox" aria-label={t('aria.headerSearch.searchSuggestions')}>
+                      <ul
+                        id={listboxId}
+                        className="space-y-1"
+                        role="listbox"
+                        aria-label={t('aria.headerSearch.searchSuggestions')}
+                      >
                         {catalogSuggestions.map((suggestion, idx) => (
-                          <li key={suggestion.id ?? `sug-${idx}`} role="option">
+                          <li
+                            key={suggestion.id ?? `sug-${idx}`}
+                            id={optionId(idx)}
+                            role="option"
+                            aria-selected={activeOptionIndex === idx}
+                          >
                             <button
                               type="button"
                               onClick={() => handleSuggestionClick(suggestion)}
-                              className="w-full text-left px-3 py-2 bg-[#2A2A28] hover:bg-[#333] rounded-lg flex items-center gap-3 transition-colors"
+                              tabIndex={-1}
+                              className={clsx(
+                                'w-full text-left px-3 py-2 rounded-lg flex items-center gap-3 transition-colors',
+                                activeOptionIndex === idx
+                                  ? 'bg-[#333] ring-2 ring-[#A86060]'
+                                  : 'bg-[#2A2A28] hover:bg-[#333]'
+                              )}
                             >
                               {suggestion.suggestion_type === 'author' ? (
                                 <User aria-hidden="true" className="w-4 h-4 text-[#A86060] shrink-0" />
@@ -771,6 +880,10 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                     {speechSupported && <p className="text-xs mt-2 text-[#888]">{t('components.headerSearch.tipTapTheMicrophoneTo')}</p>}
                   </div>
                 )}
+                {/* Polite sr-only live region announcing suggestion count after debounce. */}
+                <div className="sr-only" aria-live="polite" aria-atomic="true">
+                  {suggestionAnnouncement}
+                </div>
               </div>
             </div>
           </div>
