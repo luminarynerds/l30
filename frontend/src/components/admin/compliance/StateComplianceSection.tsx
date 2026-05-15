@@ -23,7 +23,7 @@ import {
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { SectionShell } from '../ai-settings/SectionShell'
 import { parseDate } from '@/utils/format-utils'
 
@@ -79,11 +79,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/state-compliance/states`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch states')
-      const data = await response.json()
+      const data = await fetchApi('/state-compliance/states')
       setStates(data)
     } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadStateConfigurations'))
@@ -96,11 +92,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
   const fetchDeadlines = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/state-compliance/deadlines?days_ahead=90`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch deadlines')
-      const data = await response.json()
+      const data = await fetchApi('/state-compliance/deadlines?days_ahead=90')
       setDeadlines(data)
     } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadDeadlines'))
@@ -111,11 +103,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
   const fetchAlerts = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/state-compliance/alerts`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch alerts')
-      const data = await response.json()
+      const data = await fetchApi('/state-compliance/alerts')
       setAlerts(data)
     } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadAlerts'))
@@ -126,11 +114,7 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
   const fetchStateDetails = useCallback(async (stateCode: string) => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/state-compliance/states/${stateCode}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch state details')
-      const data = await response.json()
+      const data = await fetchApi(`/state-compliance/states/${stateCode}`)
       setStateDetails(data)
     } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadStateDetails'))
@@ -155,15 +139,10 @@ export function StateComplianceSection({ onBack }: StateComplianceSectionProps) 
   const handleResolveAlert = async (alertId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/state-compliance/alerts/${alertId}/resolve`, {
+      await fetchApi(`/state-compliance/alerts/${alertId}/resolve`, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({ resolution_notes: 'Resolved by staff' }),
       })
-      if (!response.ok) throw new Error('Failed to resolve alert')
       toast.success(t('toast.adminLinkHealth.alertResolved'))
       fetchAlerts()
     } catch (_error: unknown) {

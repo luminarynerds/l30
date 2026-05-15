@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { SectionShell } from '../ai-settings/SectionShell'
 import {
   Shield,
@@ -96,11 +96,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/cipa/dashboard`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch dashboard')
-      const data = await response.json()
+      const data = await fetchApi('/cipa/dashboard')
       setStats(data)
     } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToLoadCipaDashboard'))
@@ -113,11 +109,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
   const fetchSessions = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/cipa/sessions/active`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch sessions')
-      const data = await response.json()
+      const data = await fetchApi('/cipa/sessions/active')
       setSessions(data.sessions || [])
     } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToLoadActiveSessions'))
@@ -128,11 +120,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
   const fetchBypasses = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/cipa/bypass?active_only=true`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch bypasses')
-      const data = await response.json()
+      const data = await fetchApi('/cipa/bypass?active_only=true')
       setBypasses(data.bypasses || [])
     } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToLoadBypassRequests'))
@@ -151,15 +139,10 @@ export function CIPASection({ onBack }: CIPASectionProps) {
   const handleRevokeBypass = async (bypassId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/cipa/bypass/${bypassId}/revoke`, {
+      await fetchApi(`/cipa/bypass/${bypassId}/revoke`, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({ reason: 'Revoked by staff' }),
       })
-      if (!response.ok) throw new Error('Failed to revoke bypass')
       toast.success(t('toast.adminCIPACompliance.bypassRevokedSuccessfully'))
       fetchBypasses()
       fetchDashboard()
@@ -174,19 +157,13 @@ export function CIPASection({ onBack }: CIPASectionProps) {
       return
     }
     try {
-      const response = await fetch(`${API_BASE}/cipa/report/generate`, {
+      const data = await fetchApi('/cipa/report/generate', {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           start_date: reportPeriod.start,
           end_date: reportPeriod.end,
         }),
       })
-      if (!response.ok) throw new Error('Failed to generate report')
-      const data = await response.json()
       toast.success(data.message || t('toast.adminCIPACompliance.reportGeneratedSuccessfully'))
     } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToGenerateReport'))

@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { API_BASE } from "@/api/types"
+import { fetchApi } from "@/api/fetchApi"
 import {
   Shield,
   FileText,
@@ -93,11 +93,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
       if (typeFilter) params.set("request_type", typeFilter)
       if (yearFilter) params.set("year", yearFilter)
 
-      const response = await fetch(`${API_BASE}/law-enforcement/requests?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error("Failed to fetch requests")
-      const data = await response.json()
+      const data = await fetchApi(`/law-enforcement/requests?${params}`)
       setRequests(data.items || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
     } catch (_error: unknown) {
@@ -111,11 +107,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/law-enforcement/stats`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error("Failed to fetch stats")
-      const data = await response.json()
+      const data = await fetchApi('/law-enforcement/stats')
       setStats(data)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -127,11 +119,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
       if (!token) return
       setDetailLoading(true)
       try {
-        const response = await fetch(`${API_BASE}/law-enforcement/requests/${requestId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        if (!response.ok) throw new Error("Failed to fetch request details")
-        const data = await response.json()
+        const data = await fetchApi(`/law-enforcement/requests/${requestId}`)
         setSelectedRequest(data)
       } catch (_error: unknown) {
         toast.error(t("admin.adminLawEnforcement.failedToLoadRequestDetails"))
@@ -147,11 +135,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
     async (requestId: number) => {
       if (!token) return
       try {
-        const response = await fetch(`${API_BASE}/law-enforcement/requests/${requestId}/checklist`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        if (!response.ok) throw new Error("Failed to fetch checklist")
-        const data = await response.json()
+        const data = await fetchApi(`/law-enforcement/requests/${requestId}/checklist`)
         setChecklist(Array.isArray(data) ? data : data.items || [])
       } catch (_error: unknown) {
         toast.error(t("admin.adminLawEnforcement.failedToLoadChecklist"))
@@ -165,11 +149,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
     async (requestId: number) => {
       if (!token) return
       try {
-        const response = await fetch(`${API_BASE}/law-enforcement/requests/${requestId}/audit`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        if (!response.ok) throw new Error("Failed to fetch audit log")
-        const data = await response.json()
+        const data = await fetchApi(`/law-enforcement/requests/${requestId}/audit`)
         setAuditLog(Array.isArray(data) ? data : data.items || [])
       } catch (_error: unknown) {
         toast.error(t("admin.adminLawEnforcement.failedToLoadAuditLog"))
@@ -192,12 +172,8 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
       return
     }
     try {
-      const response = await fetch(`${API_BASE}/law-enforcement/requests`, {
+      await fetchApi('/law-enforcement/requests', {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({
           requesting_agency: newRequest.requesting_agency,
           request_type: newRequest.request_type,
@@ -209,7 +185,6 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
           description: newRequest.description || undefined,
         }),
       })
-      if (!response.ok) throw new Error("Failed to create request")
       toast.success(t("toast.adminLawEnforcement.requestCreatedSuccessfully"))
       setShowCreateModal(false)
       setNewRequest({
@@ -244,16 +219,10 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
   ) => {
     if (!token || !selectedRequest) return
     try {
-      const endpoint = `${API_BASE}/law-enforcement/requests/${selectedRequest.id}/${action}`
-      const response = await fetch(endpoint, {
+      await fetchApi(`/law-enforcement/requests/${selectedRequest.id}/${action}`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(data),
       })
-      if (!response.ok) throw new Error(`Failed to perform ${action}`)
       toast.success(t("toast.adminLawEnforcement.replacegCompletedSuccessfully", { replaceg: action.replace(/_/g, " ") }))
       setShowWorkflowModal(false)
       setWorkflowAction(null)
@@ -270,19 +239,13 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
   const handleChecklistToggle = async (itemId: number, completed: boolean) => {
     if (!token || !selectedRequest) return
     try {
-      const response = await fetch(
-        `${API_BASE}/law-enforcement/requests/${selectedRequest.id}/checklist/${itemId}`,
+      const updatedItem = await fetchApi(
+        `/law-enforcement/requests/${selectedRequest.id}/checklist/${itemId}`,
         {
           method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
           body: JSON.stringify({ completed }),
         }
       )
-      if (!response.ok) throw new Error("Failed to update checklist item")
-      const updatedItem = await response.json()
       setChecklist(checklist.map((item) => (item.id === itemId ? updatedItem : item)))
       toast.success(completed ? t("toast.adminLawEnforcement.itemCompleted") : t("toast.adminLawEnforcement.itemMarkedIncomplete"))
       await fetchAuditLog(selectedRequest.id)
@@ -297,18 +260,13 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
       return
     }
     try {
-      const response = await fetch(
-        `${API_BASE}/law-enforcement/requests/${selectedRequest.id}/notes`,
+      await fetchApi(
+        `/law-enforcement/requests/${selectedRequest.id}/notes`,
         {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
           body: JSON.stringify({ content: noteText }),
         }
       )
-      if (!response.ok) throw new Error("Failed to add note")
       toast.success(t("toast.adminLawEnforcement.noteAddedSuccessfully"))
       setNoteText("")
       await fetchAuditLog(selectedRequest.id)

@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { API_BASE } from "@/api/types"
+import { fetchApi } from "@/api/fetchApi"
 import { SectionShell } from "../ai-settings/SectionShell"
 import {
   FileText,
@@ -95,11 +95,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
       })
       if (statusFilter) params.set("status", statusFilter)
 
-      const response = await fetch(`${API_BASE}/public-records/requests?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error("Failed to fetch requests")
-      const data = await response.json()
+      const data = await fetchApi(`/public-records/requests?${params}`)
       setRequests(data.items || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
     } catch (_error: unknown) {
@@ -113,11 +109,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/public-records/stats`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error("Failed to fetch stats")
-      const data = await response.json()
+      const data = await fetchApi('/public-records/stats')
       setStats(data)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -137,12 +129,8 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
       return
     }
     try {
-      const response = await fetch(`${API_BASE}/public-records/requests`, {
+      await fetchApi('/public-records/requests', {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({
           requester_name: newRequest.requester_name,
           requester_email: newRequest.requester_email || undefined,
@@ -152,7 +140,6 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
           response_format: newRequest.response_format,
         }),
       })
-      if (!response.ok) throw new Error("Failed to create request")
       toast.success(t("toast.adminLawEnforcement.requestCreatedSuccessfully"))
       setShowCreateModal(false)
       setNewRequest({
@@ -173,15 +160,10 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
   const handleUpdateStatus = async (requestId: number, newStatus: string) => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/public-records/requests/${requestId}`, {
+      await fetchApi(`/public-records/requests/${requestId}`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({ status: newStatus }),
       })
-      if (!response.ok) throw new Error("Failed to update status")
       toast.success(t("toast.adminMaterialCosts.statusUpdated"))
       fetchRequests()
       fetchStats()
