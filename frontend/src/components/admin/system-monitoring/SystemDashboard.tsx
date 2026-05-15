@@ -6,9 +6,8 @@ import { useEffect, useState } from 'react'
 import {
   Activity, BarChart3, Server, Database, HardDrive, Shield, Clock, ShieldCheck,
 } from 'lucide-react'
-import { API_BASE } from '@/api/types'
 import { useAuth } from '@/contexts/AuthContext'
-import api from '@/lib/api-client'
+import { fetchApi } from '@/api/fetchApi'
 import { SystemStatusCard } from './SystemStatusCard'
 import type { SystemStatus } from './SystemStatusBadge'
 import { CarbonMetricsCard } from '../CarbonMetricsCard'
@@ -86,10 +85,8 @@ function formatUptime(seconds: number): string {
   return parts.join(' ')
 }
 
-async function fetchJson(url: string, token: string) {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error(`${res.status}`)
-  return res.json()
+async function fetchJson(path: string) {
+  return fetchApi(path)
 }
 
 interface SystemDashboardProps {
@@ -106,14 +103,14 @@ export function SystemDashboard({ onSelectSection }: SystemDashboardProps) {
     const load = async () => {
       const d = { ...EMPTY }
       const results = await Promise.allSettled([
-        api.get<Record<string, unknown>>(`${API_BASE}/health/dashboard`),
-        fetchJson(`${API_BASE}/admin/monitoring/system-health`, token),
-        fetchJson(`${API_BASE}/api-status/summary`, token),
-        api.get<Record<string, unknown>>(`${API_BASE}/admin/cache/stats`),
-        fetchJson(`${API_BASE}/admin/configuration/storage`, token),
-        fetchJson(`${API_BASE}/admin/configuration/security`, token),
-        fetchJson(`${API_BASE}/admin/configuration/scheduler`, token),
-        fetchJson(`${API_BASE}/admin/configuration/virus_scan`, token),
+        fetchJson('/health/dashboard'),
+        fetchJson('/admin/monitoring/system-health'),
+        fetchJson('/api-status/summary'),
+        fetchJson('/admin/cache/stats'),
+        fetchJson('/admin/configuration/storage'),
+        fetchJson('/admin/configuration/security'),
+        fetchJson('/admin/configuration/scheduler'),
+        fetchJson('/admin/configuration/virus_scan'),
       ])
 
       if (results[0].status === 'fulfilled') {

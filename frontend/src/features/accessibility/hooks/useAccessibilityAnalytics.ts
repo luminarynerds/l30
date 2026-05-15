@@ -4,6 +4,7 @@
  */
 import { useCallback, useRef } from "react";
 import { useAccessibility } from "./useAccessibility";
+import { fetchApi } from "@/api/fetchApi";
 
 interface AnalyticsEvent {
   setting: string;
@@ -32,9 +33,8 @@ export function useAccessibilityAnalytics() {
           timestamp: new Date().toISOString(),
         };
 
-        fetch("/api/v1/accessibility-analytics/event", {
+        fetchApi("/accessibility-analytics/event", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(event),
         }).catch(() => {});
 

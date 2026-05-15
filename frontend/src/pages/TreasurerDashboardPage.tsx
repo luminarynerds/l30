@@ -152,6 +152,7 @@ export default function TreasurerDashboardPage() {
       setDownloadingId(billingId)
       const endpoint = `/consortiums/billing/${billingId}/export/${format}`
 
+      // eslint-disable-next-line no-restricted-syntax -- CSV/PDF invoice export, blob response
       const response = await fetch(`${import.meta.env.VITE_API_URL}${endpoint}`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -199,6 +200,7 @@ export default function TreasurerDashboardPage() {
       if (filters.dateFrom) params.append('from_date', filters.dateFrom)
       if (filters.dateTo) params.append('to_date', filters.dateTo)
 
+      // eslint-disable-next-line no-restricted-syntax -- CSV bulk export, blob response
       const response = await fetch(`${import.meta.env.VITE_API_URL}${endpoint}?${params.toString()}`, {
         headers: {
           Authorization: `Bearer ${token}`,
