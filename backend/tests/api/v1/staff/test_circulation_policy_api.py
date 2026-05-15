@@ -478,7 +478,7 @@ class TestPreviewProvenance:
         prov = body["provenance"]["loan_period_days"]
         assert prov["source"] == "policy"
         assert prov["policy_id"] is not None
-        assert "item_type=book" in prov["scope"]
+        assert "books" in prov["scope"]
 
     async def test_preview_falls_back_to_system_settings(
         self,
@@ -591,7 +591,7 @@ class TestPreviewProvenance:
         assert body["loan_period_days"] == 21
         prov = body["provenance"]["loan_period_days"]
         assert prov["source"] == "policy"
-        assert "item_type=book" in prov["scope"]
+        assert "books" in prov["scope"]
 
     async def test_preview_synthetic_requires_item_type_when_no_item_id(
         self, client: AsyncClient, test_admin, library_system

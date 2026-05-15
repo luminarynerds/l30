@@ -199,28 +199,104 @@ async def resolve_with_provenance(
                 source="system_settings" if settings is not None else "default",
                 policy_id=None,
                 scope=(
-                    "system_settings"
+                    "site-wide settings"
                     if settings is not None
-                    else "hardcoded default"
+                    else "factory default"
                 ),
             )
 
     return ResolvedPolicy(**resolved), provenance  # type: ignore[arg-type]
 
 
+# Friendly audience names for the provenance label.
+# Roles not listed fall through to the .replace('_', ' ') fallback.
+_ROLE_LABELS = {
+    "super_admin": "super admins",
+    "admin": "admins",
+    "director": "directors",
+    "legal": "legal staff",
+    "staff": "staff",
+    "patron": "patrons",
+    "teacher": "teachers",
+    "child": "children",
+    "bookmobile": "bookmobile patrons",
+    "homebond": "homebound patrons",
+}
+
+_ITEM_TYPE_LABELS = {
+    "book": "books",
+    "audiobook": "audiobooks",
+    "ebook": "eBooks",
+    "dvd": "DVDs",
+    "bluray": "Blu-rays",
+    "cd": "CDs",
+    "vinyl": "vinyl records",
+    "magazine": "magazines",
+    "game": "games",
+    "equipment": "equipment",
+    "kit": "kits",
+    "tool": "tools",
+    "other": "other items",
+}
+
+_BINDING_LABELS = {
+    "hardback": "hardback",
+    "paperback": "paperback",
+    "mass_market": "mass-market paperback",
+    "board_book": "board books",
+    "spiral": "spiral-bound",
+    "library_binding": "library binding",
+    "other": "other binding",
+}
+
+
 def _describe_policy_scope(policy: CirculationPolicy) -> str:
-    """Render a (role, item_type, binding, collection_id) tuple as a short label."""
+    """Render a (role, item_type, binding, collection_id) tuple as a friendly label.
+
+    Examples:
+      - all NULL -> "all formats, all patrons"
+      - item_type=book -> "books"
+      - role=child, item_type=book -> "children, books"
+      - item_type=book, binding=hardback -> "hardback books"
+      - collection_id=42, item_type=book -> "collection #42, books"
+    """
+    role = (
+        _ROLE_LABELS.get(policy.role.value, policy.role.value.replace("_", " "))
+        if policy.role is not None
+        else None
+    )
+    item_type = (
+        _ITEM_TYPE_LABELS.get(policy.item_type.value, policy.item_type.value)
+        if policy.item_type is not None
+        else None
+    )
+    binding = (
+        _BINDING_LABELS.get(policy.binding.value, policy.binding.value)
+        if policy.binding is not None
+        else None
+    )
+
+    # When binding is set alongside item_type=book, render as "hardback books"
+    # rather than two separate phrases.
+    if binding and item_type == "books":
+        format_phrase = f"{binding} books"
+    elif binding and item_type:
+        format_phrase = f"{item_type} ({binding})"
+    elif binding:
+        format_phrase = binding
+    else:
+        format_phrase = item_type
+
     parts = []
-    if policy.role is not None:
-        parts.append(f"role={policy.role.value}")
-    if policy.item_type is not None:
-        parts.append(f"item_type={policy.item_type.value}")
-    if policy.binding is not None:
-        parts.append(f"binding={policy.binding.value}")
     if policy.collection_id is not None:
-        parts.append(f"collection_id={policy.collection_id}")
+        parts.append(f"collection #{policy.collection_id}")
+    if format_phrase:
+        parts.append(format_phrase)
+    if role:
+        parts.append(role)
+
     if not parts:
-        return "system-wide policy row"
+        return "all formats, all patrons"
     return ", ".join(parts)
 
 
