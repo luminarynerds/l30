@@ -986,3 +986,279 @@ async def test_mark_attended_requires_staff(
         f"/api/v1/events/{event.id}/registrations/{reg.id}/check-in",
     )
     assert resp.status_code == 403, resp.text
+
+# ============================================================================
+# Bulk-create recurring series: POST /events/bulk-from-recurrence
+# (2026-05-15 — parent + N real children with parent_event_id; see PR for caps)
+# ============================================================================
+
+from sqlalchemy import select as _bulk_select  # local alias to avoid clashing
+from app.models.event import Event as _BulkEvent
+
+
+def _bulk_payload(
+    *,
+    start: datetime,
+    end: datetime,
+    rrule: str = "FREQ=WEEKLY;BYDAY=TU;COUNT=4",
+    dry_run: bool = False,
+    **overrides,
+) -> dict:
+    body = {
+        "title": "Weekly Storytime",
+        "description": "Bulk-create test",
+        "start_time": start.isoformat(),
+        "end_time": end.isoformat(),
+        "location": "Main Library",
+        "audience": "All ages",
+        "category": "Story Time",
+        "registration_required": True,
+        "max_attendees": 20,
+        "recurrence_rule": rrule,
+        "dry_run": dry_run,
+    }
+    body.update(overrides)
+    return body
+
+
+@pytest.mark.asyncio
+async def test_bulk_from_recurrence_creates_parent_and_children(
+    test_db, authed_client_factory, test_admin
+):
+    """Real-create path: parent gets the RRULE, children get parent_event_id
+    and recurrence_rule=NULL. Inherited fields are copied to every child."""
+    c = authed_client_factory(test_admin)
+    start = datetime.now(timezone.utc) + timedelta(days=7)
+    end = start + timedelta(hours=1)
+    resp = await c.post(
+        "/api/v1/events/bulk-from-recurrence",
+        json=_bulk_payload(start=start, end=end, rrule="FREQ=WEEKLY;BYDAY=TU;COUNT=4"),
+    )
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+    assert body["count"] == 4
+    assert isinstance(body["parent_id"], int)
+    assert len(body["child_ids"]) == 4
+
+    # Verify shape in DB: parent has rule, children have parent_event_id.
+    parent = (
+        await test_db.execute(_bulk_select(_BulkEvent).where(_BulkEvent.id == body["parent_id"]))
+    ).scalar_one()
+    assert parent.recurrence_rule == "FREQ=WEEKLY;BYDAY=TU;COUNT=4"
+    assert parent.parent_event_id is None
+
+    children = (
+        await test_db.execute(
+            _bulk_select(_BulkEvent).where(_BulkEvent.parent_event_id == parent.id)
+        )
+    ).scalars().all()
+    assert len(children) == 4
+    for ch in children:
+        assert ch.recurrence_rule is None
+        assert ch.parent_event_id == parent.id
+        assert ch.title == "Weekly Storytime"
+        assert ch.location == "Main Library"
+        assert ch.max_attendees == 20
+        assert ch.registration_required is True
+
+
+@pytest.mark.asyncio
+async def test_bulk_from_recurrence_dry_run_returns_count_no_writes(
+    test_db, authed_client_factory, test_admin
+):
+    """dry_run=True returns expansion preview without inserting any rows."""
+    # Snapshot row count before the call.
+    before = (
+        await test_db.execute(_bulk_select(_BulkEvent))
+    ).scalars().all()
+    n_before = len(before)
+
+    c = authed_client_factory(test_admin)
+    start = datetime.now(timezone.utc) + timedelta(days=10)
+    end = start + timedelta(hours=1)
+    resp = await c.post(
+        "/api/v1/events/bulk-from-recurrence",
+        json=_bulk_payload(
+            start=start,
+            end=end,
+            rrule="FREQ=WEEKLY;BYDAY=TU;COUNT=6",
+            dry_run=True,
+        ),
+    )
+    assert resp.status_code in (200, 201), resp.text
+    body = resp.json()
+    assert body["count"] == 6
+    assert len(body["instances"]) == 6
+    assert body["first_start"] is not None
+    assert body["last_start"] is not None
+    assert body["first_start"] <= body["last_start"]
+
+    # No new events written.
+    after = (
+        await test_db.execute(_bulk_select(_BulkEvent))
+    ).scalars().all()
+    assert len(after) == n_before
+
+
+@pytest.mark.asyncio
+async def test_bulk_from_recurrence_invalid_rule_returns_422(
+    test_db, authed_client_factory, test_admin
+):
+    """Garbage RRULE → clean 422, not a 500."""
+    c = authed_client_factory(test_admin)
+    start = datetime.now(timezone.utc) + timedelta(days=7)
+    end = start + timedelta(hours=1)
+    resp = await c.post(
+        "/api/v1/events/bulk-from-recurrence",
+        json=_bulk_payload(start=start, end=end, rrule="THIS-IS-NOT-AN-RRULE"),
+    )
+    assert resp.status_code == 422, resp.text
+
+
+@pytest.mark.asyncio
+async def test_bulk_from_recurrence_over_52_returns_422(
+    test_db, authed_client_factory, test_admin
+):
+    """Expansion above 52 occurrences → 422 referencing the cap."""
+    c = authed_client_factory(test_admin)
+    start = datetime.now(timezone.utc) + timedelta(days=1)
+    end = start + timedelta(hours=1)
+    # 60 weekly occurrences > 52.
+    resp = await c.post(
+        "/api/v1/events/bulk-from-recurrence",
+        json=_bulk_payload(start=start, end=end, rrule="FREQ=WEEKLY;COUNT=60"),
+    )
+    assert resp.status_code == 422, resp.text
+    assert "52" in resp.text
+
+
+@pytest.mark.asyncio
+async def test_bulk_from_recurrence_caps_at_366d_horizon(
+    test_db, authed_client_factory, test_admin
+):
+    """Unbounded daily rule must not blow past the 366d horizon AND its
+    expansion (>366 occurrences) must trip the 52-row cap. Either way, no
+    rows are created and the response is 422."""
+    before = (await test_db.execute(_bulk_select(_BulkEvent))).scalars().all()
+    n_before = len(before)
+
+    c = authed_client_factory(test_admin)
+    start = datetime.now(timezone.utc) + timedelta(days=1)
+    end = start + timedelta(hours=1)
+    # No COUNT, no UNTIL: relies on the in-endpoint horizon cap + 52-row cap.
+    resp = await c.post(
+        "/api/v1/events/bulk-from-recurrence",
+        json=_bulk_payload(start=start, end=end, rrule="FREQ=DAILY"),
+    )
+    assert resp.status_code == 422, resp.text
+
+    after = (await test_db.execute(_bulk_select(_BulkEvent))).scalars().all()
+    assert len(after) == n_before, "horizon-capped path must NOT create rows"
+
+
+@pytest.mark.asyncio
+async def test_bulk_from_recurrence_atomic_on_failure(
+    test_db, authed_client_factory, test_admin, monkeypatch
+):
+    """If the Nth insert fails, NO parent and NO children must persist."""
+    before = (await test_db.execute(_bulk_select(_BulkEvent))).scalars().all()
+    n_before = len(before)
+
+    # Patch AsyncSession.flush to fail on the second invocation (children flush).
+    from sqlalchemy.ext.asyncio import AsyncSession as _AS
+
+    orig_flush = _AS.flush
+    call_count = {"n": 0}
+
+    async def flaky_flush(self, *args, **kwargs):
+        call_count["n"] += 1
+        if call_count["n"] == 2:
+            raise RuntimeError("simulated failure mid-bulk-create")
+        return await orig_flush(self, *args, **kwargs)
+
+    monkeypatch.setattr(_AS, "flush", flaky_flush)
+
+    c = authed_client_factory(test_admin)
+    start = datetime.now(timezone.utc) + timedelta(days=14)
+    end = start + timedelta(hours=1)
+    resp = await c.post(
+        "/api/v1/events/bulk-from-recurrence",
+        json=_bulk_payload(start=start, end=end, rrule="FREQ=WEEKLY;COUNT=4"),
+    )
+    # Endpoint surfaces InternalServerError as 5xx.
+    assert resp.status_code >= 500, resp.text
+
+    # No rows should remain — atomicity proof.
+    after = (await test_db.execute(_bulk_select(_BulkEvent))).scalars().all()
+    assert len(after) == n_before
+
+
+@pytest.mark.asyncio
+async def test_bulk_from_recurrence_requires_staff(
+    test_db, client, authed_client_factory, test_patron
+):
+    """Anonymous → 401. Patron → 403. Staff-or-admin only."""
+    start = datetime.now(timezone.utc) + timedelta(days=14)
+    end = start + timedelta(hours=1)
+    body = _bulk_payload(start=start, end=end)
+
+    # Anonymous
+    resp = await client.post("/api/v1/events/bulk-from-recurrence", json=body)
+    assert resp.status_code == 401, resp.text
+
+    # Patron role
+    c = authed_client_factory(test_patron)
+    resp = await c.post("/api/v1/events/bulk-from-recurrence", json=body)
+    assert resp.status_code == 403, resp.text
+
+
+@pytest.mark.asyncio
+async def test_bulk_from_recurrence_children_inherit_accessibility_fields(
+    test_db, authed_client_factory, test_admin
+):
+    """Accessibility flags + notes on the request body propagate to every
+    child row, not just the parent."""
+    c = authed_client_factory(test_admin)
+    start = datetime.now(timezone.utc) + timedelta(days=21)
+    end = start + timedelta(hours=1)
+    resp = await c.post(
+        "/api/v1/events/bulk-from-recurrence",
+        json=_bulk_payload(
+            start=start,
+            end=end,
+            rrule="FREQ=WEEKLY;COUNT=3",
+            wheelchair_accessible=True,
+            asl_provided=True,
+            captioning_provided=False,
+            assistive_listening=True,
+            sensory_friendly=True,
+            large_print_available=True,
+            accessibility_notes="Quiet room available on request",
+            photos_will_be_taken=True,
+            min_age=3,
+            max_age=8,
+            caregiver_required=True,
+        ),
+    )
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+
+    parent_id = body["parent_id"]
+    children = (
+        await test_db.execute(
+            _bulk_select(_BulkEvent).where(_BulkEvent.parent_event_id == parent_id)
+        )
+    ).scalars().all()
+    assert len(children) == 3
+    for ch in children:
+        assert ch.wheelchair_accessible is True
+        assert ch.asl_provided is True
+        assert ch.captioning_provided is False
+        assert ch.assistive_listening is True
+        assert ch.sensory_friendly is True
+        assert ch.large_print_available is True
+        assert ch.accessibility_notes == "Quiet room available on request"
+        assert ch.photos_will_be_taken is True
+        assert ch.min_age == 3
+        assert ch.max_age == 8
+        assert ch.caregiver_required is True

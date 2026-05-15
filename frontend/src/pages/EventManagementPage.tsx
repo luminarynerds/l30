@@ -8,7 +8,8 @@ import { useAuth } from '../contexts/AuthContext'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getEvents, createEvent, updateEvent, deleteEvent, getEventCategories, getEventAudiences, type Event, type EventCreate } from '@/api/events-api'
 import EventForm, { type EventFormData } from '../components/EventForm'
-import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search, ClipboardList } from 'lucide-react'
+import EventBulkRecurringForm from '../components/EventBulkRecurringForm'
+import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search, ClipboardList, Repeat } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { toApiDateTime, toDateTimeLocalValue } from '@/pages/events/utils/eventDateTime'
 import { useTranslation} from '@/i18n'
@@ -20,6 +21,7 @@ export default function EventManagementPage(): React.ReactElement {
   const { user, token } = useAuth()
   const queryClient = useQueryClient()
   const [showModal, setShowModal] = useState(false)
+  const [showBulkModal, setShowBulkModal] = useState(false)
   const [editingEvent, setEditingEvent] = useState<Event | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<Event | null>(null)
   const [filterMode, setFilterMode] = useState<'all' | 'upcoming' | 'past'>('all')
@@ -200,16 +202,25 @@ export default function EventManagementPage(): React.ReactElement {
               Create, edit, and manage library events
             </p>
           </div>
-          <button
-            onClick={() => {
-              setEditingEvent(null)
-              setShowModal(true)
-            }}
-            className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-rose"
-          >
-            <Plus className="w-5 h-5" />
-            Create New Event
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowBulkModal(true)}
+              className="px-4 py-2 bg-lsc-brown hover:bg-lsc-brown/90 text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-brown"
+            >
+              <Repeat className="w-5 h-5" />
+              Create recurring series
+            </button>
+            <button
+              onClick={() => {
+                setEditingEvent(null)
+                setShowModal(true)
+              }}
+              className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-rose"
+            >
+              <Plus className="w-5 h-5" />
+              Create New Event
+            </button>
+          </div>
         </div>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6">
@@ -435,6 +446,28 @@ export default function EventManagementPage(): React.ReactElement {
                 availableCategories={availableCategories}
                 availableAudiences={availableAudiences}
               />
+            </div>
+          </div>
+        </ModalBackdrop>
+      )}
+
+      {showBulkModal && (
+        <ModalBackdrop onClose={() => setShowBulkModal(false)} title="Create recurring series">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
+            <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800 z-10">
+              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                Create recurring series
+              </h2>
+              <button
+                onClick={() => setShowBulkModal(false)}
+                className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+                aria-label={t('aria.addRoleModal.closeModal')}
+              >
+                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+              </button>
+            </div>
+            <div className="p-4">
+              <EventBulkRecurringForm onCancel={() => setShowBulkModal(false)} />
             </div>
           </div>
         </ModalBackdrop>
