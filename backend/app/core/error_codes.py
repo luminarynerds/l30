@@ -120,6 +120,7 @@ class ErrorCode(str, Enum):
     RATE_LIMIT_EXCEEDED = "RATE_LIMIT_EXCEEDED"
     INVALID_TRANSITION = "INVALID_TRANSITION"
     CIRCULAR_DEPENDENCY = "CIRCULAR_DEPENDENCY"
+    ITEM_NOT_HOLDABLE = "ITEM_NOT_HOLDABLE"
 
     # =========================================================================
     # SYSTEM ERRORS (50x - Server responsibility)
@@ -213,6 +214,7 @@ ERROR_MESSAGES: Dict[ErrorCode, str] = {
     ErrorCode.RATE_LIMIT_EXCEEDED: "Too many requests. Please wait a moment and try again.",
     ErrorCode.INVALID_TRANSITION: "Invalid state transition requested",
     ErrorCode.CIRCULAR_DEPENDENCY: "Circular dependency detected",
+    ErrorCode.ITEM_NOT_HOLDABLE: "This item is not currently available for hold",
 
     # System Errors
     ErrorCode.INTERNAL_ERROR: "An internal server error occurred",
@@ -314,6 +316,7 @@ ERROR_CODE_TO_STATUS: Dict[ErrorCode, int] = {
     ErrorCode.QUOTA_EXCEEDED: 422,
     ErrorCode.INVALID_TRANSITION: 422,
     ErrorCode.CIRCULAR_DEPENDENCY: 422,
+    ErrorCode.ITEM_NOT_HOLDABLE: 422,
     ErrorCode.DUPLICATE_EMAIL: 422,
     ErrorCode.DUPLICATE_ISBN: 422,
     ErrorCode.DUPLICATE_BARCODE: 422,

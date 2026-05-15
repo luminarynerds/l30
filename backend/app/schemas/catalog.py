@@ -187,8 +187,8 @@ class MultiPartSetResponse(MultiPartSetBase):
 
 
 # Statuses where a patron-placed hold would be meaningless or misleading.
-# Holds on these are blocked at the UX layer via the available_for_hold signal.
-# (The /holds endpoint itself does not enforce a status whitelist today.)
+# Holds on these are blocked both at the UX layer (available_for_hold signal)
+# and server-side at the /holds POST endpoint (422 ITEM_NOT_HOLDABLE).
 NON_HOLDABLE_STATUSES: frozenset[ItemStatus] = frozenset({
     ItemStatus.lost,
     ItemStatus.lost_by_patron,
