@@ -5,10 +5,12 @@
 import { useState, useEffect } from 'react'
 import { Leaf } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from '../i18n/I18nContext'
 
 const CO2_GRAMS_PER_BYTE = 0.00000040014
 
 export function FooterCarbonBadge() {
+  const { t } = useTranslation()
   const [co2Grams, setCo2Grams] = useState<number | null>(null)
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function FooterCarbonBadge() {
     <Link
       to="/sustainability"
       className="inline-flex items-center gap-1.5 text-xs text-[#908F89] hover:text-status-success-400 transition-colors"
-      title="This page's estimated carbon footprint. Click to learn more."
+      title={t('footer.carbonBadgeTitle', "This page's estimated carbon footprint. Click to learn more.")}
     >
       <Leaf className="w-3 h-3" aria-hidden="true" />
       <span>{display} CO<sub>2</sub></span>
