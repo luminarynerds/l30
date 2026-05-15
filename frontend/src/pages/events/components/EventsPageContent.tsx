@@ -293,7 +293,6 @@ export default function EventsPage(): React.ReactElement {
 
           {/* Recommended Events Section - based on preferences */}
           <RecommendedEventsSection
-            events={data.data}
             preferences={personalization.preferences}
             matchesPreferences={personalization.matchesPreferences}
             onToggleBookmark={personalization.toggleBookmark}
@@ -307,8 +306,8 @@ export default function EventsPage(): React.ReactElement {
           {/* Saved Events Section - bookmarked events */}
           <SavedEventsSection
             bookmarkedEventIds={personalization.bookmarks}
-            events={data.data}
             onToggleBookmark={personalization.toggleBookmark}
+            onRemoveBookmark={personalization.removeBookmark}
             onViewEvent={setDetailEvent}
             onRegister={setSelectedEvent}
             isRegistered={personalization.isRegistered}
