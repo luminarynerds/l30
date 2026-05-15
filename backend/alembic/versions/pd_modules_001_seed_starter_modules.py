@@ -142,7 +142,7 @@ def upgrade() -> None:
         "       :category, :level, true "
         "WHERE NOT EXISTS ("
         "  SELECT 1 FROM teacher_training_modules "
-        "  WHERE partner_id = :partner_id AND title = :title"
+        "  WHERE partner_id = CAST(:partner_id AS INTEGER) AND title = CAST(:title AS VARCHAR)"
         ")"
     )
 
