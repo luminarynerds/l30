@@ -113,6 +113,25 @@ export default function EventManagementPage(): React.ReactElement {
     if (formData.location) eventData.location = formData.location
     if (formData.end_time) eventData.end_time = toApiDateTime(formData.end_time)
 
+    // Expanded fields
+    if (formData.tags.length > 0) eventData.tags = formData.tags
+    if (formData.image_url) eventData.image_url = formData.image_url
+    if (formData.is_featured) eventData.is_featured = true
+    if (formData.is_virtual) {
+      eventData.is_virtual = true
+      if (formData.virtual_link) eventData.virtual_link = formData.virtual_link
+    }
+    if (formData.series_id) eventData.series_id = formData.series_id
+    if (formData.series_name) eventData.series_name = formData.series_name
+    if (formData.branch_id) eventData.branch_id = parseInt(formData.branch_id, 10)
+    if (formData.accessibility_notes) eventData.accessibility_notes = formData.accessibility_notes
+    if (formData.wheelchair_accessible) eventData.wheelchair_accessible = true
+    if (formData.asl_provided) eventData.asl_provided = true
+    if (formData.captioning_provided) eventData.captioning_provided = true
+    if (formData.assistive_listening) eventData.assistive_listening = true
+    if (formData.sensory_friendly) eventData.sensory_friendly = true
+    if (formData.large_print_available) eventData.large_print_available = true
+
     if (editingEvent) {
       await updateMutation.mutateAsync({ id: editingEvent.id, data: eventData })
     } else {
@@ -386,6 +405,21 @@ export default function EventManagementPage(): React.ReactElement {
                     end_time: editingEvent.end_time ? toDateTimeLocalValue(editingEvent.end_time) : '',
                     registration_required: editingEvent.registration_required,
                     max_attendees: editingEvent.max_attendees?.toString() || '',
+                    tags: editingEvent.tags || [],
+                    image_url: editingEvent.image_url || '',
+                    is_featured: editingEvent.is_featured,
+                    is_virtual: editingEvent.is_virtual,
+                    virtual_link: editingEvent.virtual_link || '',
+                    series_id: editingEvent.series_id || '',
+                    series_name: editingEvent.series_name || '',
+                    branch_id: editingEvent.branch_id != null ? String(editingEvent.branch_id) : '',
+                    accessibility_notes: editingEvent.accessibility_notes || '',
+                    wheelchair_accessible: editingEvent.wheelchair_accessible || false,
+                    asl_provided: editingEvent.asl_provided || false,
+                    captioning_provided: editingEvent.captioning_provided || false,
+                    assistive_listening: editingEvent.assistive_listening || false,
+                    sensory_friendly: editingEvent.sensory_friendly || false,
+                    large_print_available: editingEvent.large_print_available || false,
                   } : undefined
                 }
                 isSubmitting={createMutation.isPending || updateMutation.isPending}
