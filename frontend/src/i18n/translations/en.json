@@ -6766,7 +6766,10 @@
     "chat": {
       "resuming_session": "Resuming your previous conversation with {{agent}}",
       "staff_reply_label": "Library staff",
-      "toast_new_reply": "A librarian replied to your question"
+      "toast_new_reply": "A librarian replied to your question",
+      "optional_email_prompt": "Want a librarian to follow up by email? (optional)",
+      "optional_email_placeholder": "your@email.com",
+      "optional_email_save": "Save"
     }
   },
   "patronHomeDelivery": {

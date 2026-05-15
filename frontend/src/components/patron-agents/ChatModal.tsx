@@ -24,6 +24,10 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
   const [isLoading, setIsLoading] = useState(false)
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
+  const [followupEmail, setFollowupEmail] = useState<string>('')
+  const [followupEmailSubmitted, setFollowupEmailSubmitted] = useState(false)
+  const showFollowupPrompt =
+    !token && !followupEmailSubmitted && messages.some((m) => m.role === 'user')
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const { settings: a11y } = useAccessibility()
   const isInitialMount = useRef(true)
@@ -168,7 +172,15 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
     setError(null)
 
     try {
-      const response = await chatWithAgent(agent.id, text, sessionId, undefined, token || undefined)
+      const response = await chatWithAgent(
+        agent.id,
+        text,
+        sessionId,
+        undefined,
+        token || undefined,
+        // Only forward the email once the patron has explicitly saved it
+        followupEmailSubmitted ? followupEmail : undefined,
+      )
       setSessionId(response.session_id)
       setMessages(prev => [...prev, {
         role: 'agent',
@@ -332,6 +344,35 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
 
         <div ref={messagesEndRef} />
       </div>
+
+      {showFollowupPrompt && (
+        <div className="px-4 py-2 bg-earth-100 dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700 text-sm">
+          <p className="text-earth-700 dark:text-lsc-cream mb-2">
+            {t('patron_agents.chat.optional_email_prompt')}
+          </p>
+          <div className="flex gap-2">
+            <input
+              type="email"
+              value={followupEmail}
+              onChange={(e) => setFollowupEmail(e.target.value)}
+              placeholder={t('patron_agents.chat.optional_email_placeholder')}
+              aria-label={t('patron_agents.chat.optional_email_prompt')}
+              className="flex-1 px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-900 text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (followupEmail.includes('@')) {
+                  setFollowupEmailSubmitted(true)
+                }
+              }}
+              className="px-3 py-1 rounded bg-lsc-rose text-white text-sm"
+            >
+              {t('patron_agents.chat.optional_email_save')}
+            </button>
+          </div>
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit}
