@@ -16,6 +16,7 @@ import EventCalendarView, { type CalendarViewMode } from '@/components/EventCale
 import EventAgendaView from '@/components/EventAgendaView'
 import PrintableCalendar from '@/components/PrintableCalendar'
 import { EventCardSkeletonList } from '@/components/skeletons/EventCardSkeleton'
+import { useDebounce } from '@/hooks/useDebounce'
 import { useEventPersonalization } from '@/hooks/useEventPersonalization'
 import { MyEventsSection, SavedEventsSection, RecommendedEventsSection, EventPreferencesModal } from '@/components/events'
 import toast from 'react-hot-toast'
@@ -138,11 +139,22 @@ export default function EventsPage(): React.ReactElement {
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   })
 
-  // Compute effective filters based on past events toggle
-  const effectiveFilters = useMemo(() => ({
-    ...filters,
-    upcoming: !showPastEvents,
-  }), [filters, showPastEvents])
+  // Debounce the search portion of filters so we do not refetch / re-announce on every keystroke.
+  // 300ms balances responsiveness vs. screen-reader announcement churn.
+  const debouncedSearch = useDebounce(filters.search ?? "", 300)
+
+  // Compute effective filters based on past events toggle.
+  // Non-search filters (category, audience, tag) apply immediately; only the
+  // free-text search is debounced because thats where keystroke-rate refetches hurt.
+  const effectiveFilters = useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { search: _search, ...rest } = filters
+    return {
+      ...rest,
+      ...(debouncedSearch ? { search: debouncedSearch } : {}),
+      upcoming: !showPastEvents,
+    }
+  }, [filters, debouncedSearch, showPastEvents])
 
   const { data, isLoading, isFetching, error } = useQuery({
     queryKey: ['events', effectiveFilters],
@@ -305,9 +317,9 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {/* Screen reader announcement for event results and filter changes */}
-      <div role="status" aria-live="assertive" aria-atomic="true" className="sr-only">
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {isLoading
-          ? 'Loading events...'
+          ? t('events.status.loading', 'Loading events...')
           : data
             ? `${data.data.length} ${data.data.length === 1 ? 'event' : 'events'} found`
             : ''}
@@ -437,9 +449,9 @@ export default function EventsPage(): React.ReactElement {
                 setShowPastEvents(false)
               }}
               className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose-dark active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose/50 shadow-sm hover:shadow-md touch-manipulation"
-              aria-label="Clear filters"
+              aria-label={t('events.actions.clearFilters', 'Clear filters')}
             >
-              Clear filters
+              {t('events.actions.clearFilters', 'Clear filters')}
             </button>
           )}
         </div>

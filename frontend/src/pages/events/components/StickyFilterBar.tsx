@@ -5,7 +5,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Search, X } from 'lucide-react'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
-import { t } from '@/i18n'
+import { useTranslation } from '@/i18n/I18nContext'
 
 interface StickyFilterBarProps {
   filterRef: React.RefObject<HTMLElement>
@@ -22,6 +22,7 @@ export default function StickyFilterBar({
   onClearFilters,
   onExpandFilters,
 }: StickyFilterBarProps): React.ReactElement | null {
+  const { t } = useTranslation()
   const [isVisible, setIsVisible] = useState(false)
   const { settings } = useAccessibility()
   const reduceMotion = settings.reduceMotion || false
@@ -71,8 +72,8 @@ export default function StickyFilterBar({
         className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1 rounded-lg px-1 py-0.5"
         aria-label={
           activeFilterCount > 0
-            ? `Show filters (${activeFilterCount} active)`
-            : 'Show filters'
+            ? `${t('events.actions.showFilters', 'Show filters')} (${activeFilterCount} active)`
+            : t('events.actions.showFilters', 'Show filters')
         }
       >
         <Search className="w-4 h-4" aria-hidden="true" />
@@ -99,7 +100,7 @@ export default function StickyFilterBar({
           aria-label={t('aria.catalog.clearAllFilters')}
         >
           <X className="w-3 h-3" aria-hidden="true" />
-          Clear
+          {t('events.actions.clearShort', 'Clear')}
         </button>
       )}
     </div>

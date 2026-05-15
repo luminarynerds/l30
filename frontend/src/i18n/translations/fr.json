@@ -1630,6 +1630,11 @@
       "settingsSaved": "Les paramètres sont enregistrés automatiquement et seront mémorisés lors de votre prochaine visite.",
       "title": "Accessibilité"
     },
+    "actions": {
+      "clearFilters": "Clear filters",
+      "clearShort": "Clear",
+      "showFilters": "Show filters"
+    },
     "agenda": {
       "addToCal": "Ajouter au calendrier",
       "calendarOptions": "Options de calendrier",
@@ -1832,6 +1837,9 @@
     "spotsOfTotal": "{remaining} places restantes sur {total}",
     "spotsRemaining": "{count, plural, =0 {Aucune place restante} =1 {1 place restante} other {# places restantes}}",
     "startsIn": "Commence dans {time} !",
+    "status": {
+      "loading": "Loading events..."
+    },
     "thisWeek": "Cette semaine",
     "ticketsRequired": "Billets requis",
     "title": "Événements",
