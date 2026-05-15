@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Partner organizations that co-host or sponsor library events.
+"""Programming partners that co-host or sponsor library events.
 
-Used by Event.partner_organization_id and by per-presenter entries in
-Event.presenters (JSONB array of {name, bio, fee, partner_organization_id}).
+Distinct from immigrant_services.partner_organizations (a separate community
+referral concept). Used by Event.program_partner_id and by per-presenter
+entries in Event.presenters (JSONB array of {name, bio, fee, program_partner_id}).
 """
 from sqlalchemy import Boolean, Column, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -13,8 +14,8 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class EventPartnerOrganization(Base, TimestampMixin):
-    __tablename__ = "event_partner_organizations"
+class EventProgramPartner(Base, TimestampMixin):
+    __tablename__ = "event_program_partners"
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(200), nullable=False, unique=True)
@@ -28,5 +29,5 @@ class EventPartnerOrganization(Base, TimestampMixin):
     # Soft-delete flag. DELETE endpoint flips this to False unless force=true.
     is_active = Column(Boolean, default=True, nullable=False, server_default="true", index=True)
 
-    # Back-pop from Event.partner_organization (declared on Event side).
-    events = relationship("Event", back_populates="partner_organization")
+    # Back-pop from Event.program_partner (declared on Event side).
+    events = relationship("Event", back_populates="program_partner")

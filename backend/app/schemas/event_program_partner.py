@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for partner organizations.
+"""Pydantic schemas for event program partners.
 
 Slug is derived server-side from name on create. Patch does NOT change slug
 unless slug is explicitly provided in the update payload.
@@ -26,7 +26,7 @@ def slugify(name: str) -> str:
     return cleaned or "partner"
 
 
-class PartnerOrganizationBase(BaseModel):
+class EventProgramPartnerBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
     website: Optional[str] = Field(None, max_length=500)
     contact_email: Optional[EmailStr] = None
@@ -35,13 +35,13 @@ class PartnerOrganizationBase(BaseModel):
     is_active: bool = True
 
 
-class PartnerOrganizationCreate(PartnerOrganizationBase):
+class EventProgramPartnerCreate(EventProgramPartnerBase):
     """Slug omitted on create — server derives it from name."""
 
     pass
 
 
-class PartnerOrganizationUpdate(BaseModel):
+class EventProgramPartnerUpdate(BaseModel):
     """All fields optional. Slug ONLY changes if explicitly provided."""
 
     name: Optional[str] = Field(None, min_length=1, max_length=200)
@@ -53,13 +53,13 @@ class PartnerOrganizationUpdate(BaseModel):
     is_active: Optional[bool] = None
 
     @model_validator(mode="after")
-    def normalize_slug(self) -> "PartnerOrganizationUpdate":
+    def normalize_slug(self) -> "EventProgramPartnerUpdate":
         if self.slug is not None:
             self.slug = slugify(self.slug)
         return self
 
 
-class PartnerOrganizationResponse(PartnerOrganizationBase):
+class EventProgramPartnerResponse(EventProgramPartnerBase):
     id: int
     slug: str
     created_at: datetime

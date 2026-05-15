@@ -484,18 +484,18 @@ async def test_event_create_rejects_invalid_age_range_with_422(
 
 
 @pytest.mark.asyncio
-async def test_event_create_with_partner_organization_id(
+async def test_event_create_with_program_partner_id(
     test_db, authed_client_factory, test_admin
 ):
-    """Event accepts partner_organization_id FK and round-trips it."""
-    from app.models.partner_organization import EventPartnerOrganization
+    """Event accepts program_partner_id FK and round-trips it."""
+    from app.models.event_program_partner import EventProgramPartner
 
-    org = EventPartnerOrganization(
+    partner = EventProgramPartner(
         name="Test Partner", slug="test_partner", is_active=True
     )
-    test_db.add(org)
+    test_db.add(partner)
     await test_db.commit()
-    await test_db.refresh(org)
+    await test_db.refresh(partner)
 
     c = authed_client_factory(test_admin)
     start = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
@@ -506,11 +506,11 @@ async def test_event_create_with_partner_organization_id(
             "title": "Co-Hosted Event",
             "start_time": start,
             "end_time": end,
-            "partner_organization_id": org.id,
+            "program_partner_id": partner.id,
         },
     )
     assert resp.status_code in (200, 201), resp.text
-    assert resp.json()["partner_organization_id"] == org.id
+    assert resp.json()["program_partner_id"] == partner.id
 
 
 @pytest.mark.asyncio
