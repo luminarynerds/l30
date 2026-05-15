@@ -23,8 +23,6 @@ import {
   X,
   TrendingUp,
   BookOpen,
-  ChevronUp,
-  ChevronDown,
   Filter,
   BarChart3,
   Plus,
@@ -46,6 +44,7 @@ import {
   type MonthlyCompletion,
 } from '../utils/dueDate';
 import { CourseRow } from './CourseRow';
+import { SortableTh } from './SortableTh';
 
 export function CoursesTab(): React.ReactElement {
   const { t } = useTranslation();
@@ -139,8 +138,7 @@ export function CoursesTab(): React.ReactElement {
       : String(skillsSummaryData.skills_covered);
 
   const enrollMutation = useMutation({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mutationFn: (courseId: number) => (learningApi as Record<string, any>).enrollInCourse(courseId),
+    mutationFn: (courseId: number) => learningApi.enrollInCourse(courseId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-courses'] });
       queryClient.invalidateQueries({ queryKey: ['all-courses'] });
@@ -272,11 +270,23 @@ export function CoursesTab(): React.ReactElement {
       );
     }
     if (statusFilter !== 'all') {
+      const now = new Date();
+      const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
       filtered = filtered.filter((c) => {
         const status = getTrainingStatus(c);
         if (statusFilter === 'completed') return status === 'completed';
         if (statusFilter === 'in_progress') return status === 'in_progress' || status === 'overdue';
         if (statusFilter === 'not_started') return status === 'not_started';
+        if (statusFilter === 'overdue') {
+          if (c.enrollment.completed_at) return false;
+          const dueDate = getDueDate(c.enrollment);
+          return !!dueDate && dueDate < now;
+        }
+        if (statusFilter === 'due_soon') {
+          if (c.enrollment.completed_at) return false;
+          const dueDate = getDueDate(c.enrollment);
+          return !!dueDate && dueDate >= now && dueDate <= sevenDaysFromNow;
+        }
         return true;
       });
     }
@@ -349,15 +359,6 @@ export function CoursesTab(): React.ReactElement {
     );
   };
 
-  const SortIcon = ({ field }: { field: SortField }) => {
-    if (sortField !== field) return null;
-    return sortDirection === 'asc' ? (
-      <ChevronUp aria-hidden="true" className="w-4 h-4 inline ml-1" />
-    ) : (
-      <ChevronDown aria-hidden="true" className="w-4 h-4 inline ml-1" />
-    );
-  };
-
   const isLoading = coursesLoading;
   const maxCount = Math.max(...completionTimeline.map((m) => m.count), 1);
 
@@ -371,94 +372,34 @@ export function CoursesTab(): React.ReactElement {
   const renderTableHead = () => (
     <thead>
       <tr className="bg-lsc-cream dark:bg-lsc-brown/50">
-        <th
-          className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
-          tabIndex={0}
-          role="button"
-          onClick={() => handleSort('title')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleSort('title');
-            }
-          }}
-          scope="col"
-          aria-sort={
-            sortField === 'title'
-              ? sortDirection === 'asc'
-                ? 'ascending'
-                : 'descending'
-              : undefined
-          }
-        >
-          Training <SortIcon field="title" />
-        </th>
-        <th
-          className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
-          tabIndex={0}
-          role="button"
-          onClick={() => handleSort('status')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleSort('status');
-            }
-          }}
-          scope="col"
-          aria-sort={
-            sortField === 'status'
-              ? sortDirection === 'asc'
-                ? 'ascending'
-                : 'descending'
-              : undefined
-          }
-        >
-          Status <SortIcon field="status" />
-        </th>
-        <th
-          className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
-          tabIndex={0}
-          role="button"
-          onClick={() => handleSort('progress')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleSort('progress');
-            }
-          }}
-          scope="col"
-          aria-sort={
-            sortField === 'progress'
-              ? sortDirection === 'asc'
-                ? 'ascending'
-                : 'descending'
-              : undefined
-          }
-        >
-          Progress <SortIcon field="progress" />
-        </th>
-        <th
-          className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
-          tabIndex={0}
-          role="button"
-          onClick={() => handleSort('enrolled_at')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleSort('enrolled_at');
-            }
-          }}
-          scope="col"
-          aria-sort={
-            sortField === 'enrolled_at'
-              ? sortDirection === 'asc'
-                ? 'ascending'
-                : 'descending'
-              : undefined
-          }
-        >
-          Enrolled <SortIcon field="enrolled_at" />
-        </th>
+        <SortableTh
+          label="Training"
+          sortKey="title"
+          currentSort={sortField}
+          currentDir={sortDirection}
+          onSort={handleSort}
+        />
+        <SortableTh
+          label="Status"
+          sortKey="status"
+          currentSort={sortField}
+          currentDir={sortDirection}
+          onSort={handleSort}
+        />
+        <SortableTh
+          label="Progress"
+          sortKey="progress"
+          currentSort={sortField}
+          currentDir={sortDirection}
+          onSort={handleSort}
+        />
+        <SortableTh
+          label="Enrolled"
+          sortKey="enrolled_at"
+          currentSort={sortField}
+          currentDir={sortDirection}
+          onSort={handleSort}
+        />
         <th
           className="px-4 py-3 text-left text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
           scope="col"
@@ -531,7 +472,18 @@ export function CoursesTab(): React.ReactElement {
           </div>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+        <button
+          type="button"
+          onClick={() => setStatusFilter(statusFilter === 'overdue' ? 'all' : 'overdue')}
+          aria-pressed={statusFilter === 'overdue'}
+          aria-label={`Filter by overdue training: ${kpis.overdueCount} ${kpis.overdueCount === 1 ? 'course' : 'courses'}`}
+          className={clsx(
+            'text-left bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose hover:border-lsc-rose dark:hover:border-lsc-rose-light',
+            statusFilter === 'overdue'
+              ? 'border-lsc-rose dark:border-lsc-rose-light ring-2 ring-lsc-rose/30'
+              : 'border-lsc-border dark:border-earth-700',
+          )}
+        >
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue</p>
@@ -551,6 +503,7 @@ export function CoursesTab(): React.ReactElement {
               )}
             >
               <AlertTriangle
+                aria-hidden="true"
                 className={clsx(
                   'w-5 h-5',
                   kpis.overdueCount > 0 ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-lsc-dark/70 dark:text-lsc-cream/70',
@@ -558,9 +511,20 @@ export function CoursesTab(): React.ReactElement {
               />
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+        <button
+          type="button"
+          onClick={() => setStatusFilter(statusFilter === 'due_soon' ? 'all' : 'due_soon')}
+          aria-pressed={statusFilter === 'due_soon'}
+          aria-label={`Filter by due soon: ${kpis.dueSoonCount} ${kpis.dueSoonCount === 1 ? 'course' : 'courses'} due in 7 days`}
+          className={clsx(
+            'text-left bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose hover:border-lsc-rose dark:hover:border-lsc-rose-light',
+            statusFilter === 'due_soon'
+              ? 'border-lsc-rose dark:border-lsc-rose-light ring-2 ring-lsc-rose/30'
+              : 'border-lsc-border dark:border-earth-700',
+          )}
+        >
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Due Soon (7 days)</p>
@@ -582,6 +546,7 @@ export function CoursesTab(): React.ReactElement {
               )}
             >
               <Clock
+                aria-hidden="true"
                 className={clsx(
                   'w-5 h-5',
                   kpis.dueSoonCount > 0
@@ -591,7 +556,7 @@ export function CoursesTab(): React.ReactElement {
               />
             </div>
           </div>
-        </div>
+        </button>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
           <div className="flex items-start justify-between">
@@ -716,6 +681,8 @@ export function CoursesTab(): React.ReactElement {
                 className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <option value="all">All Status</option>
+                <option value="overdue">Overdue</option>
+                <option value="due_soon">Due Soon (7 days)</option>
                 <option value="completed">Completed</option>
                 <option value="in_progress">In Progress</option>
                 <option value="not_started">Not Started</option>
@@ -725,61 +692,105 @@ export function CoursesTab(): React.ReactElement {
         </div>
       </div>
 
-      {/* Required trainings section. */}
-      <section
-        aria-labelledby="required-trainings-heading"
-        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden"
-      >
-        <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
+      {/* Required trainings section. Collapses to a single line when empty so
+          ND users aren't scanning empty tables. */}
+      {!isLoading && requiredCourses.length === 0 ? (
+        <section
+          aria-labelledby="required-trainings-heading"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center gap-2"
+        >
           <AlertTriangle
             aria-hidden="true"
-            className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400"
+            className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0"
           />
           <h2
             id="required-trainings-heading"
-            className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-sm font-semibold text-lsc-dark dark:text-lsc-cream"
           >
-            Required
+            Required:
           </h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            {renderTableHead()}
-            {renderSectionBody(
-              requiredCourses,
-              'No required training assigned.',
-            )}
-          </table>
-        </div>
-      </section>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            No required training assigned.
+          </span>
+        </section>
+      ) : (
+        <section
+          aria-labelledby="required-trainings-heading"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden"
+        >
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
+            <AlertTriangle
+              aria-hidden="true"
+              className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400"
+            />
+            <h2
+              id="required-trainings-heading"
+              className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+            >
+              Required
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              {renderTableHead()}
+              {renderSectionBody(
+                requiredCourses,
+                'No required training assigned.',
+              )}
+            </table>
+          </div>
+        </section>
+      )}
 
-      {/* Recommended trainings section. */}
-      <section
-        aria-labelledby="recommended-trainings-heading"
-        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden"
-      >
-        <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
+      {/* Recommended trainings section. Collapses to a single line when empty;
+          the message points users at the Available Courses card below. */}
+      {!isLoading && recommendedCourses.length === 0 ? (
+        <section
+          aria-labelledby="recommended-trainings-heading"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center gap-2"
+        >
           <BookOpen
             aria-hidden="true"
-            className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light"
+            className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0"
           />
           <h2
             id="recommended-trainings-heading"
-            className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+            className="font-serif text-sm font-semibold text-lsc-dark dark:text-lsc-cream"
           >
-            Recommended
+            Recommended:
           </h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            {renderTableHead()}
-            {renderSectionBody(
-              recommendedCourses,
-              'No recommended training enrolled.',
-            )}
-          </table>
-        </div>
-      </section>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            No recommended training - browse Available Courses below.
+          </span>
+        </section>
+      ) : (
+        <section
+          aria-labelledby="recommended-trainings-heading"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden"
+        >
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
+            <BookOpen
+              aria-hidden="true"
+              className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light"
+            />
+            <h2
+              id="recommended-trainings-heading"
+              className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+            >
+              Recommended
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              {renderTableHead()}
+              {renderSectionBody(
+                recommendedCourses,
+                'No recommended training enrolled.',
+              )}
+            </table>
+          </div>
+        </section>
+      )}
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
@@ -791,24 +802,51 @@ export function CoursesTab(): React.ReactElement {
             <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
           </div>
         ) : (
-          <div className="flex items-end justify-between gap-2 h-32">
-            {completionTimeline.map((month, index) => (
-              <div key={index} className="flex-1 flex flex-col items-center">
-                <div
-                  className="w-full max-w-[40px] bg-lsc-rose dark:bg-sage-400 rounded-t transition-all hover:bg-lsc-rose dark:hover:bg-sage-300"
-                  style={{
-                    height: month.count > 0 ? `${(month.count / maxCount) * 80 + 20}%` : '4px',
-                    minHeight: month.count > 0 ? '20px' : '4px',
-                  }}
-                  title={`${month.count} completed`}
-                />
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 text-center">{month.label}</p>
-                {month.count > 0 && (
-                  <p className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">{month.count}</p>
-                )}
-              </div>
-            ))}
-          </div>
+          <figure>
+            <div
+              role="img"
+              aria-label={`Completion timeline: ${completionTimeline
+                .map((m) => `${m.label}: ${m.count}`)
+                .join(', ')}`}
+              className="flex items-end justify-between gap-2 h-32"
+            >
+              {completionTimeline.map((month, index) => (
+                <div key={index} className="flex-1 flex flex-col items-center">
+                  <div
+                    className="w-full max-w-[40px] bg-lsc-rose dark:bg-sage-400 rounded-t transition-all hover:bg-lsc-rose dark:hover:bg-sage-300"
+                    style={{
+                      height: month.count > 0 ? `${(month.count / maxCount) * 80 + 20}%` : '4px',
+                      minHeight: month.count > 0 ? '20px' : '4px',
+                    }}
+                    title={`${month.count} completed`}
+                  />
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 text-center">{month.label}</p>
+                  {month.count > 0 && (
+                    <p className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">{month.count}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+            <figcaption className="sr-only">
+              <table>
+                <caption>Modules completed per month</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Month</th>
+                    <th scope="col">Completed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {completionTimeline.map((month, index) => (
+                    <tr key={index}>
+                      <th scope="row">{month.label}</th>
+                      <td>{month.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </figcaption>
+          </figure>
         )}
         {!isLoading && (
           <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700 grid grid-cols-3 gap-4 text-center">
