@@ -38,6 +38,17 @@ export default tseslint.config(
           message: 'Use the canonical API modules under @/api/* (services/* is deprecated compatibility only).',
         }],
       }],
+      // Outside src/api/, no caller should know the API base URL or call
+      // fetch() directly. fetchApi() in @/api/fetchApi attaches the JWT
+      // Bearer token and parses JSON. Bypassing it caused the 2026-05-15
+      // library-visits/requests 401. Warning, not error, because the
+      // existing 170+ callsites migrate incrementally; bump to 'error'
+      // once the backlog is gone. The src/api/** override below allows
+      // legitimate use inside the API layer itself.
+      'no-restricted-syntax': ['warn', {
+        selector: "ImportSpecifier[imported.name='API_BASE']",
+        message: 'Do not import API_BASE outside src/api/. Use fetchApi() from @/api/fetchApi instead - it attaches the Authorization header and base URL.',
+      }],
       // Design token enforcement — see src/theme/design-tokens.ts
       'lsc-design-tokens/no-banned-tokens': 'error',
       'lsc-design-tokens/no-low-contrast-text': 'warn',
@@ -62,6 +73,14 @@ export default tseslint.config(
     rules: {
       complexity: ['warn', 40],
       'max-lines': ['warn', { max: 1200, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    // The API layer (and the two adapter files that bridge to it) are the
+    // legitimate homes for API_BASE.
+    files: ['src/api/**/*.{ts,tsx}', 'src/constants/api.ts', 'src/lib/api-client.ts'],
+    rules: {
+      'no-restricted-syntax': 'off',
     },
   }
 );
