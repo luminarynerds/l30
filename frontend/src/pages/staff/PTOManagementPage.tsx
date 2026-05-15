@@ -8,7 +8,7 @@ import { Calendar, Clock, AlertCircle, CheckCircle, Plus } from 'lucide-react';
 import { PTORequestForm, PTORequestData } from '../../components/pto/PTORequestForm';
 import { PTOBalanceCard } from '../../components/pto/PTOBalanceCard';
 import { PTOCalendarView } from '../../components/pto/PTOCalendarView';
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation } from '@/i18n'
 import ConfirmDialog from "@/components/ConfirmDialog"
 
@@ -61,34 +61,26 @@ export const PTOManagementPage: React.FC = () => {
   const loadPTOData = async () => {
     setLoading(true);
     try {
-      const [balanceRes, requestsRes, coverageRes] = await Promise.all([
-        fetch(`${API_BASE}/pto/balance`),
-        fetch(`${API_BASE}/pto/requests`),
-        fetch(`${API_BASE}/pto/team-coverage?start_date=${new Date().toISOString().split('T')[0]}&end_date=${getDateStr(90)}`),
+      const [balanceData, requestsData, coverage] = await Promise.all([
+        fetchApi(`/pto/balance`),
+        fetchApi(`/pto/requests`),
+        fetchApi(`/pto/team-coverage?start_date=${new Date().toISOString().split('T')[0]}&end_date=${getDateStr(90)}`),
       ]);
 
-      if (balanceRes.ok) {
-        const balanceData = await balanceRes.json();
-        const balanceMap: PTOBalance = {
-          vacation: 0,
-          sick: 0,
-          personal: 0,
-          bereavement: 0,
-        };
-        balanceData.forEach((b: { pto_type: string; accrued_days: number; used_days: number }) => {
-          balanceMap[b.pto_type] = b.accrued_days - b.used_days;
-        });
-        setPTOBalance(balanceMap);
-      }
+      const balanceMap: PTOBalance = {
+        vacation: 0,
+        sick: 0,
+        personal: 0,
+        bereavement: 0,
+      };
+      balanceData.forEach((b: { pto_type: string; accrued_days: number; used_days: number }) => {
+        balanceMap[b.pto_type] = b.accrued_days - b.used_days;
+      });
+      setPTOBalance(balanceMap);
 
-      if (requestsRes.ok) {
-        setRequests(await requestsRes.json());
-      }
+      setRequests(requestsData);
 
-      if (coverageRes.ok) {
-        const coverage = await coverageRes.json();
-        setTeamCoverage(coverage.team_members_off || []);
-      }
+      setTeamCoverage(coverage.team_members_off || []);
     } catch (err) {
       setError('Failed to load PTO data');
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
@@ -107,15 +99,10 @@ export const PTOManagementPage: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch(`${API_BASE}/pto/requests`, {
+      await fetchApi(`/pto/requests`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-
-      if (!response.ok) {
-        throw new Error(await response.text());
-      }
 
       setSuccess('PTO request submitted successfully!');
       setShowForm(false);
@@ -130,13 +117,9 @@ export const PTOManagementPage: React.FC = () => {
   const handleCancelRequest = (requestId: number) => {
     setPendingAction(() => async () => {
       try {
-        const response = await fetch(`${API_BASE}/pto/requests/${requestId}`, {
+        await fetchApi(`/pto/requests/${requestId}`, {
           method: 'DELETE',
         });
-
-        if (!response.ok) {
-          throw new Error('Failed to cancel request');
-        }
 
         setSuccess('Request cancelled');
         await loadPTOData();

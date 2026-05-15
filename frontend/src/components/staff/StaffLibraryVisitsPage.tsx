@@ -9,7 +9,7 @@ import { CheckCircle2, XCircle, RefreshCw, Calendar } from 'lucide-react'
 import { StaffLayout } from './StaffLayout'
 import { Button } from '@/components/ui/Button'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation } from '@/i18n'
 
 interface VisitRequest {
@@ -69,13 +69,7 @@ export const StaffLibraryVisitsPage: React.FC = () => {
 
   const fetchRequests = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/school-partnerships/library-visits/requests`, {
-        credentials: 'include',
-      })
-      if (!res.ok) {
-        throw new Error(`Failed to load visit requests (${res.status})`)
-      }
-      const data = await res.json()
+      const data = await fetchApi(`/school-partnerships/library-visits/requests`)
       setRequests(Array.isArray(data?.requests) ? data.requests : [])
     } catch (err) {
       Sentry.captureException(err)
@@ -116,19 +110,13 @@ export const StaffLibraryVisitsPage: React.FC = () => {
     setModal({ ...modal, submitting: true })
     try {
       const iso = new Date(modal.scheduledDate).toISOString()
-      const res = await fetch(
-        `${API_BASE}/school-partnerships/library-visits/requests/${modal.req.id}/approve`,
+      await fetchApi(
+        `/school-partnerships/library-visits/requests/${modal.req.id}/approve`,
         {
           method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ scheduledDate: iso }),
         },
       )
-      if (!res.ok) {
-        const detail = await res.text()
-        throw new Error(`Approve failed (${res.status}): ${detail}`)
-      }
       toast.success(t('components.staff.staffLibraryVisits.approvedToast'))
       closeModal()
       await fetchRequests()
@@ -147,19 +135,13 @@ export const StaffLibraryVisitsPage: React.FC = () => {
     }
     setModal({ ...modal, submitting: true })
     try {
-      const res = await fetch(
-        `${API_BASE}/school-partnerships/library-visits/requests/${modal.req.id}/reject`,
+      await fetchApi(
+        `/school-partnerships/library-visits/requests/${modal.req.id}/reject`,
         {
           method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ reason: modal.reason.trim() }),
         },
       )
-      if (!res.ok) {
-        const detail = await res.text()
-        throw new Error(`Reject failed (${res.status}): ${detail}`)
-      }
       toast.success(t('components.staff.staffLibraryVisits.rejectedToast'))
       closeModal()
       await fetchRequests()
