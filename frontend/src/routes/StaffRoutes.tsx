@@ -137,7 +137,7 @@ const AdminPersonalizationConfigPage = lazy(() => import('../pages/AdminPersonal
 const AdminUsersPage = lazy(() => import('../pages/AdminUsersPage'))
 const AdminBetaInvitesPage = lazy(() => import('../pages/AdminBetaInvitesPage'))
 const EventManagementPage = lazy(() => import('../pages/EventManagementPage'))
-const StaffPartnerOrganizationsPage = lazy(() => import('../pages/StaffPartnerOrganizationsPage'))
+const StaffProgramPartnersPage = lazy(() => import('../pages/StaffProgramPartnersPage'))
 const EventRosterPage = lazy(() => import('../pages/EventRosterPage'))
 const AdminLearningPathsPage = lazy(() => import('../pages/AdminLearningPathsPage'))
 const AdminLearningPathFormPage = lazy(() => import('../pages/AdminLearningPathFormPage'))
@@ -316,7 +316,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="found-items" element={<Auth><StaffFoundItemsPage /></Auth>} />
       <Route path="positivity" element={<RequireFeature feature="staff_wellness_enabled"><Auth><StaffPositivityHubPage /></Auth></RequireFeature>} />
       <Route path="events" element={<RequireFeature feature="events_enabled"><Auth><EventManagementPage /></Auth></RequireFeature>} />
-      <Route path="partner-organizations" element={<RequireFeature feature="events_enabled"><Auth><StaffPartnerOrganizationsPage /></Auth></RequireFeature>} />
+      <Route path="program-partners" element={<RequireFeature feature="events_enabled"><Auth><StaffProgramPartnersPage /></Auth></RequireFeature>} />
       <Route path="events/:eventId/roster" element={<RequireFeature feature="events_enabled"><Auth><EventRosterPage /></Auth></RequireFeature>} />
       <Route path="attendance" element={<RequireFeature feature="events_enabled"><Auth><AttendanceTrackingPage /></Auth></RequireFeature>} />
       <Route path="interlibrary-loan" element={<RequireFeature feature="ill_enabled"><Auth><InterlibraryLoanPage /></Auth></RequireFeature>} />

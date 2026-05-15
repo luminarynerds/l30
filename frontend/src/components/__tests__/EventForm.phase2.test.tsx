@@ -41,7 +41,7 @@ function renderForm(props: Partial<React.ComponentProps<typeof EventForm>> = {})
       <EventForm
         onSubmit={vi.fn()}
         onCancel={vi.fn()}
-        availablePartnerOrganizations={[
+        availableProgramPartners={[
           { id: 1, name: 'Friends of the Library' },
           { id: 2, name: 'Local Bookstore Co-op' },
         ]}
