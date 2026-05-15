@@ -186,6 +186,21 @@ class MultiPartSetResponse(MultiPartSetBase):
     model_config = {"from_attributes": True}
 
 
+# Statuses where a patron-placed hold would be meaningless or misleading.
+# Holds on these are blocked at the UX layer via the available_for_hold signal.
+# (The /holds endpoint itself does not enforce a status whitelist today.)
+NON_HOLDABLE_STATUSES: frozenset[ItemStatus] = frozenset({
+    ItemStatus.lost,
+    ItemStatus.lost_by_patron,
+    ItemStatus.lost_in_transit,
+    ItemStatus.withdrawn,
+    ItemStatus.damaged_withdrawn,
+    ItemStatus.missing,
+    ItemStatus.reference,
+    ItemStatus.restricted,
+})
+
+
 class CatalogItemResponse(CatalogItemBase):
     id: int
     status: ItemStatus
@@ -202,6 +217,18 @@ class CatalogItemResponse(CatalogItemBase):
     # Timestamps
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def available_for_hold(self) -> bool:
+        """UX hint: whether placing a hold on this item is meaningful.
+
+        Derived from item status (no separate DB column). True when status is
+        not in NON_HOLDABLE_STATUSES (lost/withdrawn/missing/reference/restricted
+        variants). Items currently checked_out/on_hold/in_transit remain
+        holdable since holds queue behind active loans.
+        """
+        return self.status not in NON_HOLDABLE_STATUSES
 
     model_config = {"from_attributes": True}
 

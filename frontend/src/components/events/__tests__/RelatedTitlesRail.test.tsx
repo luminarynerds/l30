@@ -96,6 +96,7 @@ function makeItem(id: number, overrides: Record<string, unknown> = {}) {
     created_at: '2026-01-01T00:00:00Z',
     updated_at: null,
     is_large_print: false,
+    available_for_hold: true,
     images: [],
     series_name: null,
     series_number: null,
@@ -240,5 +241,31 @@ describe('RelatedTitlesRail', () => {
       expect(mockedToastSuccess).toHaveBeenCalled()
     })
     expect(await screen.findByRole('button', { name: /Place hold on Book 99/i })).toBeDisabled()
+  })
+
+  it('requests only holdable titles from the catalog API', async () => {
+    mockedSearch.mockResolvedValueOnce({
+      items: [makeItem(1, { available_for_hold: true })],
+      total: 1, page: 1, per_page: 3, pages: 1,
+    })
+    render(wrap(<RelatedTitlesRail event={makeEvent({ tags: ['book-club'] })} />))
+    await waitFor(() => {
+      expect(mockedSearch).toHaveBeenCalledWith(
+        expect.objectContaining({ availableForHold: true, per_page: 3, page: 1 }),
+      )
+    })
+  })
+
+  it('renders the holdable items the server returned', async () => {
+    mockedSearch.mockResolvedValueOnce({
+      items: [
+        makeItem(11, { available_for_hold: true, title: 'Holdable One' }),
+        makeItem(12, { available_for_hold: true, title: 'Holdable Two' }),
+      ],
+      total: 2, page: 1, per_page: 3, pages: 1,
+    })
+    render(wrap(<RelatedTitlesRail event={makeEvent({ tags: ['book-club'] })} />))
+    expect(await screen.findByRole('heading', { level: 4, name: 'Holdable One' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 4, name: 'Holdable Two' })).toBeInTheDocument()
   })
 })

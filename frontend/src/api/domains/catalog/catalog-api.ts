@@ -96,6 +96,11 @@ export interface CatalogItem {
   created_at: string
   updated_at: string | null
   is_large_print: boolean
+  /**
+   * UX hint derived server-side from item status. True when placing a hold
+   * is meaningful (i.e. not lost/withdrawn/missing/reference/restricted).
+   */
+  available_for_hold: boolean
   images: CatalogImage[]
 
   // Catalog metadata
@@ -187,6 +192,7 @@ export interface CatalogSearchParams {
   location?: string
   is_new?: boolean
   is_large_print?: boolean
+  availableForHold?: boolean
   character?: string
   publisher?: string
   page?: number
@@ -227,6 +233,12 @@ export async function searchCatalog(
       publisher: params.publisher,
       is_new: params.is_new ? 'true' : undefined,
       is_large_print: params.is_large_print ? 'true' : undefined,
+      available_for_hold:
+        params.availableForHold === undefined
+          ? undefined
+          : params.availableForHold
+            ? 'true'
+            : 'false',
       page: params.page,
       per_page: params.per_page,
       sort_by: params.sort_by,
