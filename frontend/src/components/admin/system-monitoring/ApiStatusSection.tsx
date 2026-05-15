@@ -18,9 +18,8 @@ import {
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
+import { fetchApi } from '@/api/fetchApi'
 import { SectionShell } from '../ai-settings/SectionShell'
-
-const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
 interface MonitoredEndpoint {
   name: string
@@ -72,11 +71,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/api-status/endpoints`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch endpoints')
-      const data: EndpointsResponse = await response.json()
+      const data: EndpointsResponse = await fetchApi('/api-status/endpoints')
       setEndpoints(data.endpoints || [])
       setEndpointsSummary(data.summary || null)
     } catch (_error: unknown) {
@@ -89,11 +84,7 @@ export function ApiStatusSection({ onBack }: ApiStatusSectionProps) {
   const fetchSummary = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/api-status/summary`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch summary')
-      const data: APIStatusSummary = await response.json()
+      const data: APIStatusSummary = await fetchApi('/api-status/summary')
       setSummary(data)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
