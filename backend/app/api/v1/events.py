@@ -40,6 +40,7 @@ from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
                                      EventReviewSummary, EventReviewDetailResponse,
                                      ReviewModerationAction, ReviewModerationQueue,
                                      EventReviewEditRequest)
+from ...services.event_recurrence import expand_event_instances
 from .auth import get_current_user
 from .dependencies import require_staff
 
@@ -49,6 +50,17 @@ router = APIRouter(prefix="/events", tags=["events"])
 def normalize_email(email: str) -> str:
     """Normalize email to lowercase for consistent comparison."""
     return email.lower().strip()
+
+
+def _ensure_aware_start(dt: datetime) -> datetime:
+    """Coerce naive datetimes to UTC.
+
+    Used when sorting a list that may mix tz-aware (Postgres) and tz-naive
+    (SQLite test fallback) datetimes, since comparing them raises TypeError.
+    """
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt
 
 
 @router.get("/tags", response_model=list[str])
@@ -278,9 +290,30 @@ async def list_events(
     featured_only: bool = Query(False, description="Only show featured events"),
     series_id: str | None = Query(None, description="Filter by series ID"),
     search: str | None = Query(None, description="Search in title and description"),
+    expand_recurrence: bool = Query(
+        False,
+        description=(
+            "If true, events with a recurrence_rule are expanded into virtual "
+            "instances within a 183-day horizon (matches the iCal feed). "
+            "Pagination still applies to the BASE event list before expansion, "
+            "so one recurring parent may yield many response rows."
+        ),
+    ),
     pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
 ) -> PaginatedResponse[EventWithStats]:
+    """List published events, optionally expanding recurring events into instances.
+
+    Pagination note: page/per_page apply to the BASE Event rows. When
+    `expand_recurrence=true`, each recurring parent in the page is replaced by
+    its expanded virtual instances, so the response `data` length can exceed
+    `per_page`. `pagination.total` still reflects the count of base rows, not
+    of expanded instances.
+
+    Virtual instances have `id=None`, `is_virtual_instance=True`, and the
+    parent's PK in `parent_event_id`. See EventWithStats docstring for the
+    convention; see app/services/event_recurrence.py for the expander.
+    """
     query = select(Event).where(Event.is_published == True)
     count_query = select(func.count(Event.id)).where(Event.is_published == True)
 
@@ -343,9 +376,12 @@ async def list_events(
         )
         reg_counts = dict(count_result.all())
 
-    # Get average ratings for past events (only approved, non-removed reviews)
+    # Get average ratings for past events (only approved, non-removed reviews).
+    # Coerce naive starts to UTC: SQLite (test fallback) drops tzinfo on read
+    # round-trips even when the column is DateTime(timezone=True), so the
+    # comparison with `now` would otherwise TypeError.
     now = datetime.now(timezone.utc)
-    past_event_ids = [e.id for e in events if e.start_time < now]
+    past_event_ids = [e.id for e in events if _ensure_aware_start(e.start_time) < now]
     avg_ratings = {}
     review_counts = {}
     if past_event_ids:
@@ -364,6 +400,10 @@ async def list_events(
             avg_ratings[row[0]] = round(float(row[1]), 1)
             review_counts[row[0]] = row[2]
 
+    # 183 days matches the iCal feed horizon (PR #555); rationale: prevents
+    # runaway expansion of unbounded RRULEs while still covering ~6 months.
+    expansion_window_end = datetime.now(timezone.utc) + timedelta(days=183)
+
     items: list[EventWithStats] = []
     for e in events:
         reg_count = reg_counts.get(e.id, 0)
@@ -371,14 +411,52 @@ async def list_events(
         if e.max_attendees:
             spots_remaining = max(0, e.max_attendees - reg_count)
 
-        event_with_stats = EventWithStats(
-            **EventResponse.model_validate(e).model_dump(),
-            registration_count=reg_count,
-            spots_remaining=spots_remaining,
-            average_rating=avg_ratings.get(e.id),
-            review_count=review_counts.get(e.id, 0),
-        )
-        items.append(event_with_stats)
+        base_payload = EventResponse.model_validate(e).model_dump()
+
+        # When expand_recurrence is on AND this row has an RRULE, replace it
+        # with its virtual instances. Otherwise it passes through unchanged.
+        # ID convention for virtual instances: id=None + is_virtual_instance=True
+        # + parent_event_id=<parent PK>. Chosen over a string composite id
+        # because EventResponse.id is typed `int` upstream; making it Optional
+        # only on EventWithStats keeps the contract change scoped to this list
+        # endpoint, and consumers already know `parent_event_id`.
+        if expand_recurrence and e.recurrence_rule:
+            instances = expand_event_instances(e, expansion_window_end)
+            for inst in instances:
+                inst_payload = dict(base_payload)
+                inst_payload["id"] = None
+                inst_payload["parent_event_id"] = inst["parent_event_id"]
+                inst_payload["start_time"] = inst["start_time"]
+                inst_payload["end_time"] = inst["end_time"]
+                # recurrence_rule is intentionally kept on each instance so
+                # consumers can still identify the source rule, but instances
+                # themselves are not further expandable (id=None).
+                items.append(
+                    EventWithStats(
+                        **inst_payload,
+                        is_virtual_instance=True,
+                        registration_count=reg_count,
+                        spots_remaining=spots_remaining,
+                        average_rating=avg_ratings.get(e.id),
+                        review_count=review_counts.get(e.id, 0),
+                    )
+                )
+        else:
+            items.append(
+                EventWithStats(
+                    **base_payload,
+                    registration_count=reg_count,
+                    spots_remaining=spots_remaining,
+                    average_rating=avg_ratings.get(e.id),
+                    review_count=review_counts.get(e.id, 0),
+                )
+            )
+
+    # When expansion is active, ensure the combined list is ordered by
+    # start_time (the base query ordered by featured-then-start, but post-
+    # expansion the virtual instances need to be re-sorted into place).
+    if expand_recurrence:
+        items.sort(key=lambda it: _ensure_aware_start(it.start_time))
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(

@@ -7,6 +7,12 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 // ==================== Events Types ====================
 
 export interface Event {
+  /**
+   * Persisted event PK. When the backend was called with
+   * `expand_recurrence=true`, virtual recurrence instances arrive with
+   * `id` null at runtime; callers opting into expansion MUST guard with
+   * `is_virtual_instance` before treating `id` as defined.
+   */
   id: number
   title: string
   description: string | null
@@ -44,6 +50,10 @@ export interface Event {
   min_age?: number | null
   max_age?: number | null
   caregiver_required?: boolean
+  // Set to true by the backend when this row was synthesized from RRULE
+  // expansion (id will be null, parent_event_id is the source row's PK).
+  is_virtual_instance?: boolean
+  parent_event_id?: number | null
 }
 
 export interface EventsResult {
@@ -200,6 +210,14 @@ export interface EventFilters {
   search?: string
   page?: number
   per_page?: number
+  /**
+   * When true, recurring events (those with `recurrence_rule`) are expanded
+   * into virtual instances within a 183-day horizon by the backend.
+   * Virtual instances have `id=null` and `is_virtual_instance=true`, with
+   * the parent's PK in `parent_event_id`. Default false to preserve the
+   * legacy "one row per persisted event" semantics.
+   */
+  expand_recurrence?: boolean
 }
 
 export interface RelatedEventsResult {
@@ -275,6 +293,7 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
     if (filters.search) params.set('search', filters.search)
     if (filters.page) params.set('page', String(filters.page))
     if (filters.per_page) params.set('per_page', String(filters.per_page))
+    if (filters.expand_recurrence) params.set('expand_recurrence', 'true')
 
     const response = await fetchApi<EventsResult | Event[] | LegacyEventsResult>(`/events?${params}`)
     return normalizeEventsResult(response)
