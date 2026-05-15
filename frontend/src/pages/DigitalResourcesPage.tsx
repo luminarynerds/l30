@@ -20,6 +20,7 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
 import { useAuth } from '@/contexts/AuthContext'
 import DigitalActivityPanel from '@/components/DigitalActivityPanel'
+import { fetchApi } from '@/api/fetchApi'
 
 // Enhanced Resource interface with new fields for better user guidance
 interface Resource {
@@ -552,8 +553,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
   useEffect(() => {
     let cancelled = false
-    fetch('/api/v1/digital-resources/status')
-      .then(r => { if (!r.ok) throw new Error('status fetch failed'); return r.json() })
+    fetchApi('/digital-resources/status')
       .then((data: { services: ServiceStatusEntry[] }) => {
         if (cancelled) return
         const map = new Map<string, ServiceStatusEntry>()
