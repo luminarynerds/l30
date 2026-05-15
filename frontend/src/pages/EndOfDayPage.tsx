@@ -19,6 +19,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useCallback } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
+import { fetchApi } from "@/api/fetchApi"
 import { useNavigate } from "react-router-dom"
 import { WorkflowStatus } from "@/constants/statuses"
 import {
@@ -241,7 +242,7 @@ const StatusBadge = ({ status }: { status: string }) => {
 
 export default function EndOfDayPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading } = useAuth()
+  const { user, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
 
   const [session, setSession] = useState<EODSession | null>(null)
@@ -288,22 +289,12 @@ export default function EndOfDayPage(): React.ReactElement {
   const startSession = useCallback(async () => {
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/end-of-day/sessions", {
+      const newSession: EODSession = await fetchApi("/end-of-day/sessions", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({
           branch_location: branchLocation,
         }),
       })
-
-      if (!response.ok) {
-        throw new Error("Failed to create EOD session")
-      }
-
-      const newSession: EODSession = await response.json()
       setSession(newSession)
       toast.success(t('toast.endOfDay.eodSessionStarted'))
     } catch (error: unknown) {
@@ -313,7 +304,7 @@ export default function EndOfDayPage(): React.ReactElement {
       setIsLoading(false)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, token])
+  }, [user])
 
   const executeTask = useCallback(
     async (taskId: number) => {
@@ -321,28 +312,16 @@ export default function EndOfDayPage(): React.ReactElement {
 
       setIsExecuting(true)
       try {
-        const response = await fetch(`/api/v1/end-of-day/tasks/${taskId}/execute`, {
+        await fetchApi(`/end-of-day/tasks/${taskId}/execute`, {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
         })
-
-        if (!response.ok) {
-          throw new Error("Failed to execute task")
-        }
 
         // Refresh session
-        const sessionResponse = await fetch(`/api/v1/end-of-day/sessions/${session.id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
-
-        if (sessionResponse.ok) {
-          const updatedSession: EODSession = await sessionResponse.json()
+        try {
+          const updatedSession: EODSession = await fetchApi(`/end-of-day/sessions/${session.id}`)
           setSession(updatedSession)
+        } catch {
+          // Non-fatal: keep existing session state if refresh fails
         }
 
         toast.success(t('toast.endOfDay.taskCompleted'))
@@ -354,41 +333,27 @@ export default function EndOfDayPage(): React.ReactElement {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [session, token]
+    [session]
   )
 
   const quickClose = useCallback(async () => {
     setIsLoading(true)
     try {
-      const response = await fetch(
-        `/api/v1/end-of-day/quick-close?branch_location=${encodeURIComponent(branchLocation)}`,
+      const result = await fetchApi(
+        `/end-of-day/quick-close?branch_location=${encodeURIComponent(branchLocation)}`,
         {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
         }
       )
-
-      if (!response.ok) {
-        throw new Error("Failed to execute quick close")
-      }
-
-      const result = await response.json()
       toast.success(t('toast.endOfDay.quickCloseCompletedInTotaldurationseconds', { totaldurationseconds: result.total_duration_seconds }))
 
       // Refresh session data
       if (result.session_id) {
-        const sessionResponse = await fetch(`/api/v1/end-of-day/sessions/${result.session_id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
-
-        if (sessionResponse.ok) {
-          const updatedSession: EODSession = await sessionResponse.json()
+        try {
+          const updatedSession: EODSession = await fetchApi(`/end-of-day/sessions/${result.session_id}`)
           setSession(updatedSession)
+        } catch {
+          // Non-fatal: keep existing session state if refresh fails
         }
       }
     } catch (error: unknown) {
@@ -398,26 +363,16 @@ export default function EndOfDayPage(): React.ReactElement {
       setIsLoading(false)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, token])
+  }, [user])
 
   const completeSession = useCallback(async () => {
     if (!session) return
 
     setIsLoading(true)
     try {
-      const response = await fetch(`/api/v1/end-of-day/sessions/${session.id}/complete`, {
+      const completedSession: EODSession = await fetchApi(`/end-of-day/sessions/${session.id}/complete`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
       })
-
-      if (!response.ok) {
-        throw new Error("Failed to complete session")
-      }
-
-      const completedSession: EODSession = await response.json()
       setSession(completedSession)
       toast.success(t('toast.endOfDay.eodSessionCompleted'))
     } catch (error: unknown) {
@@ -427,24 +382,16 @@ export default function EndOfDayPage(): React.ReactElement {
       setIsLoading(false)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, token])
+  }, [session])
 
   const scheduleLogout = useCallback(async () => {
     if (!session) return
 
     try {
-      const response = await fetch(`/api/v1/end-of-day/sessions/${session.id}/schedule-logout`, {
+      await fetchApi(`/end-of-day/sessions/${session.id}/schedule-logout`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({ logout_delay_minutes: 5 }),
       })
-
-      if (!response.ok) {
-        throw new Error("Failed to schedule logout")
-      }
 
       toast.success(t('endOfDay.autoLogoutScheduledForMinutes'))
     } catch (error: unknown) {
@@ -452,7 +399,7 @@ export default function EndOfDayPage(): React.ReactElement {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, token])
+  }, [session])
 
   // Confirmation handlers
   const handleConfirmAction = useCallback(async () => {
