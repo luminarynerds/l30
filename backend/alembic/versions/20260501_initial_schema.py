@@ -24,6 +24,14 @@ depends_on = None
 def upgrade():
     sql_file = Path(__file__).parent / "initial_schema.sql"
     sql = sql_file.read_text()
+    # Strip psql meta-commands (e.g. \\restrict, \\unrestrict) emitted by
+    # pg_dump v16+. These are interpreted by the psql client, not by the
+    # PostgreSQL server, so feeding them through SQLAlchemy/asyncpg
+    # raises a syntax error.
+    sql = "\n".join(
+        line for line in sql.splitlines()
+        if not line.lstrip().startswith(("\\restrict", "\\unrestrict"))
+    )
     # Execute the full schema SQL
     op.execute(sql)
 

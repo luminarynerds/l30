@@ -68,32 +68,32 @@ CIVIC_BADGES = [
 
 
 def upgrade() -> None:
-    for badge in CIVIC_BADGES:
-        op.execute(
-            sa.text("""INSERT INTO learning_badges
-                (name, description, badge_type, rarity, category,
-                 criteria, xp_value, is_active, is_secret,
-                 current_awards, created_at, updated_at)
-            VALUES (
-                :name, :description, :badge_type, :rarity, :category,
-                :criteria::jsonb, :xp_value,
-                true, false, 0, NOW(), NOW()
-            )
-            ON CONFLICT (name) DO NOTHING"""),
-            badge,
+    bind = op.get_bind()
+    stmt = sa.text("""INSERT INTO learning_badges
+            (name, description, badge_type, rarity, category,
+             criteria, xp_value, is_active, is_secret,
+             current_awards, created_at, updated_at)
+        VALUES (
+            :name, :description, :badge_type, :rarity, :category,
+            CAST(:criteria AS jsonb), :xp_value,
+            true, false, 0, NOW(), NOW()
         )
+        ON CONFLICT (name) DO NOTHING""")
+    for badge in CIVIC_BADGES:
+        bind.execute(stmt, badge)
 
 
 def downgrade() -> None:
     names = [b["name"] for b in CIVIC_BADGES]
-    op.execute(
+    bind = op.get_bind()
+    bind.execute(
         sa.text(
             "DELETE FROM learning_user_badges"
             " WHERE badge_id IN (SELECT id FROM learning_badges WHERE name = ANY(:names))"
         ),
         {"names": names},
     )
-    op.execute(
+    bind.execute(
         sa.text("DELETE FROM learning_badges WHERE name = ANY(:names)"),
         {"names": names},
     )
