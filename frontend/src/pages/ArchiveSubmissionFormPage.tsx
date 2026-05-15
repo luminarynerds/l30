@@ -8,6 +8,7 @@ import { Upload, CheckCircle2, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useTranslation} from '@/i18n'
+import { fetchApi } from '@/api/fetchApi'
 
 export default function ArchiveSubmissionFormPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -55,11 +56,8 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/v1/genealogy/archives/submit', {
+      await fetchApi('/genealogy/archives/submit', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           submitter_name: formData.submitterName,
           submitter_email: formData.submitterEmail,
@@ -80,10 +78,6 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
           creative_commons_license: formData.creativeCommonsLicense,
         }),
       })
-
-      if (!response.ok) {
-        throw new Error('Failed to submit archive item')
-      }
 
       setIsSubmitting(false)
       setStep('success')

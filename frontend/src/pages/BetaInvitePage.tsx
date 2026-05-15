@@ -8,6 +8,7 @@ import { useParams, Link } from 'react-router-dom'
 import { Sparkles, CheckCircle, XCircle, BookOpen, Users, Calendar, Search } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
+import { fetchApi } from '@/api/fetchApi'
 
 export default function BetaInvitePage() {
   const branding = useBranding()
@@ -19,9 +20,8 @@ export default function BetaInvitePage() {
   useEffect(() => {
     if (!code) { setStatus('invalid'); setMessage('No invite code provided'); return }
 
-    fetch(`/api/v1/beta-invites/validate/${code}`)
-      .then(res => res.json())
-      .then(data => {
+    fetchApi(`/beta-invites/validate/${code}`)
+      .then((data: { valid: boolean; message: string }) => {
         setStatus(data.valid ? 'valid' : 'invalid')
         setMessage(data.message)
       })

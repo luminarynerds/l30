@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useEffect, useState } from "react"
 import { X, Loader2, BookOpen, RotateCcw, User } from "lucide-react"
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
@@ -56,22 +56,12 @@ export default function DailyDrillDownModal({
       setIsLoading(true)
       setError(null)
       try {
-        const response = await fetch(
-          `${API_BASE}/reports/circulation/daily-details?date=${date}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        )
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch daily details")
-        }
-
-        const result = await response.json()
+        const result = await fetchApi(`/reports/circulation/daily-details?date=${date}`)
         setData(result)
       } catch (_err) {
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
-        setError(_err instanceof Error ? _err.message : "Failed to load data")
+        const msg = _err instanceof Error ? _err.message : (_err as { message?: string })?.message
+        setError(msg || "Failed to load data")
       } finally {
         setIsLoading(false)
       }

@@ -12,6 +12,7 @@
 import React, { useState } from 'react';
 import { CheckCircle, XCircle, Loader } from 'lucide-react'
 import { useTranslation} from '@/i18n'
+import { fetchApi } from '@/api/fetchApi'
 
 interface LinkFamilyAccountFormProps {
   onSuccess?: () => void;
@@ -36,21 +37,13 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
     setSuccess(false);
 
     try {
-      const response = await fetch('/api/v1/households/link-request', {
+      await fetchApi('/households/link-request', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           parent_email: parentEmail,
           message: message || null,
         }),
       });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail || 'Failed to send link request');
-      }
 
       setSuccess(true);
       setParentEmail('');
@@ -60,7 +53,8 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
         setTimeout(() => onSuccess(), 1500);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "We couldn't link that account. Please check the details and try again.");
+      const msg = err instanceof Error ? err.message : (err as { message?: string })?.message;
+      setError(msg || "We couldn't link that account. Please check the details and try again.");
     } finally {
       setLoading(false);
     }

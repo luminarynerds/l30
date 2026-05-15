@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BookOpen, Users, DollarSign, Clock, Shield, Mail, TrendingUp } from 'lucide-react'
 import { useBranding } from '@/contexts/BrandingContext'
+import { fetchApi } from '@/api/fetchApi'
 
 export default function LibrarianConnectPage() {
   const branding = useBranding()
@@ -15,10 +16,10 @@ export default function LibrarianConnectPage() {
 
   useEffect(() => {
     if (!libId) return;
-    const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
-    fetch(`${API_BASE}/patron-requests/stats/${libId}`)
-      .then(r => r.ok ? r.json() : null)
-      .then(data => { if (data) setLibStats(data); })
+    fetchApi(`/patron-requests/stats/${libId}`)
+      .then((data: { library_name: string; total_requests: number; unique_titles_requested: number } | null) => {
+        if (data) setLibStats(data);
+      })
       .catch(() => {});
   }, [libId]);
 

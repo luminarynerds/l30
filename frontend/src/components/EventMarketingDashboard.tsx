@@ -4,7 +4,7 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import React, { useState, useEffect } from 'react';
-import { API_BASE } from '@/api/types';
+import { fetchApi } from '@/api/fetchApi';
 import {
   Plus,
   Share2,
@@ -38,7 +38,7 @@ interface Distribution {
   clicks: number;
 }
 
-const EVENT_MARKETING_API = `${API_BASE}/event-marketing`;
+const EVENT_MARKETING_API = '/event-marketing';
 
 // Consolidated status icon helper -- used by both CampaignDetail and DistributionStatus
 const getStatusIcon = (status: string) => {
@@ -61,8 +61,7 @@ export const EventMarketingDashboard: React.FC = () => {
   const loadCampaigns = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${EVENT_MARKETING_API}/campaigns`);
-      const data = await response.json();
+      const data = await fetchApi(`${EVENT_MARKETING_API}/campaigns`);
       setCampaigns(data.data || []);
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -261,10 +260,7 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
   const loadDistributions = async () => {
     setLoading(true);
     try {
-      const response = await fetch(
-        `${EVENT_MARKETING_API}/campaigns/${campaign.id}/distributions`
-      );
-      const data = await response.json();
+      const data = await fetchApi(`${EVENT_MARKETING_API}/campaigns/${campaign.id}/distributions`);
       setDistributions(data.distributions || []);
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -275,14 +271,10 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
 
   const handleDistribute = async () => {
     try {
-      await fetch(
-        `${EVENT_MARKETING_API}/campaigns/${campaign.id}/distribute`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ channels: campaign.channels })
-        }
-      );
+      await fetchApi(`${EVENT_MARKETING_API}/campaigns/${campaign.id}/distribute`, {
+        method: 'POST',
+        body: JSON.stringify({ channels: campaign.channels }),
+      });
       loadDistributions();
       onRefresh();
     } catch (error) {
@@ -292,14 +284,10 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
 
   const handleGenerateFlyer = async () => {
     try {
-      await fetch(
-        `${EVENT_MARKETING_API}/campaigns/${campaign.id}/flyers`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ size: 'letter' })
-        }
-      );
+      await fetchApi(`${EVENT_MARKETING_API}/campaigns/${campaign.id}/flyers`, {
+        method: 'POST',
+        body: JSON.stringify({ size: 'letter' }),
+      });
       alert('Flyer generated successfully!');
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -308,13 +296,9 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
 
   const handleGenerateGraphics = async () => {
     try {
-      await fetch(
-        `${EVENT_MARKETING_API}/campaigns/${campaign.id}/graphics/generate-all`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' }
-        }
-      );
+      await fetchApi(`${EVENT_MARKETING_API}/campaigns/${campaign.id}/graphics/generate-all`, {
+        method: 'POST',
+      });
       alert('All graphics generated successfully!');
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -484,10 +468,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
   const loadAnalytics = async () => {
     setLoading(true);
     try {
-      const response = await fetch(
-        `${EVENT_MARKETING_API}/campaigns/${campaignId}/analytics`
-      );
-      const data = await response.json();
+      const data = await fetchApi(`${EVENT_MARKETING_API}/campaigns/${campaignId}/analytics`);
       setAnalytics(data);
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -590,10 +571,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
   const loadFeedback = async () => {
     setLoading(true);
     try {
-      const response = await fetch(
-        `${EVENT_MARKETING_API}/campaigns/${campaignId}/feedback/summary`
-      );
-      const data = await response.json();
+      const data = await fetchApi(`${EVENT_MARKETING_API}/campaigns/${campaignId}/feedback/summary`);
       setSummary(data);
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
