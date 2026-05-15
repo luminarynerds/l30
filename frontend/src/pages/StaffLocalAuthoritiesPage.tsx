@@ -18,8 +18,7 @@ import {
   AlertTriangle,
 } from "lucide-react"
 import toast from "react-hot-toast"
-
-const API_BASE = import.meta.env.VITE_API_BASE || "/api/v1"
+import { fetchApi } from "@/api/fetchApi"
 
 const AUTHORITY_TYPES = [
   "name_personal",
@@ -125,11 +124,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
       if (typeFilter) params.set("authority_type", typeFilter)
       if (statusFilter) params.set("status", statusFilter)
 
-      const res = await fetch(`${API_BASE}/local-authorities?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!res.ok) throw new Error("Failed to fetch local authorities")
-      const data: LocalAuthorityListResponse = await res.json()
+      const data: LocalAuthorityListResponse = await fetchApi(`/local-authorities?${params}`)
       setItems(data.items)
       setTotal(data.total)
     } catch (error: unknown) {
@@ -190,23 +185,15 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
         source_notes: form.source_notes.trim() || null,
         variants: variantList.length ? variantList : null,
       }
-      const url = editing
-        ? `${API_BASE}/local-authorities/${editing.id}`
-        : `${API_BASE}/local-authorities`
+      const path = editing
+        ? `/local-authorities/${editing.id}`
+        : `/local-authorities`
       const method = editing ? "PATCH" : "POST"
 
-      const res = await fetch(url, {
+      await fetchApi(path, {
         method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify(body),
       })
-      if (!res.ok) {
-        const detail = await res.json().catch(() => null)
-        throw new Error(detail?.detail ?? `Save failed (${res.status})`)
-      }
       toast.success(editing ? "Authority updated" : "Authority created")
       closeForm()
       void fetchItems()
@@ -223,14 +210,9 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
     if (!token) return
     if (!window.confirm(`Delete "${record.label}"? This cannot be undone.`)) return
     try {
-      const res = await fetch(`${API_BASE}/local-authorities/${record.id}`, {
+      await fetchApi(`/local-authorities/${record.id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       })
-      if (!res.ok) {
-        const detail = await res.json().catch(() => null)
-        throw new Error(detail?.detail ?? `Delete failed (${res.status})`)
-      }
       toast.success("Authority deleted")
       void fetchItems()
     } catch (error: unknown) {
