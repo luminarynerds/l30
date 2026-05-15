@@ -60,7 +60,7 @@ class BoardMeeting(Base, TimestampMixin, AuditMixin):
     notice_lead_days_required = Column(Integer, default=2)
     notice_posted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     notice_posting_locations = Column(JSONB, default=list)
-    notice_document_id = Column(Integer, ForeignKey("board_documents.id", ondelete="SET NULL"), nullable=True)
+    notice_document_id = Column(Integer, ForeignKey("board_documents.id", ondelete="SET NULL", use_alter=True, name="board_meetings_notice_document_id_fkey"), nullable=True)
 
     # Agenda publishing
     agenda_published_at = Column(DateTime(timezone=True))
