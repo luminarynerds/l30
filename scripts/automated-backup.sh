@@ -8,7 +8,14 @@
 #   0 2 * * * /opt/l30/scripts/automated-backup.sh >> /opt/l30/backups/backup.log 2>&1
 #
 # Optional environment variables:
-#   BACKUP_S3_BUCKET            - S3 bucket name for off-site replication
+#   BACKUP_S3_BUCKET            - S3 bucket name for off-site replication via
+#                                 the aws CLI.
+#   BACKUP_RCLONE_REMOTE        - rclone remote name for off-site replication
+#                                 (e.g. "b2backup" for Backblaze B2). Uses
+#                                 ${BACKUP_RCLONE_PATH:-l30-backups/daily} as
+#                                 the destination path within the remote.
+#                                 S3 and rclone uploads are independent — both
+#                                 can be configured for redundant replication.
 #   BACKUP_WEBHOOK_URL          - Webhook URL for success/failure notifications
 #   BACKUP_AGE_RECIPIENTS_FILE  - Path to a file with age public-key recipients
 #                                 (one per line). When set, archives are encrypted
@@ -151,6 +158,22 @@ if [ -n "${BACKUP_S3_BUCKET:-}" ]; then
     else
         echo "[$(date)] WARNING: Off-site backup upload failed!"
         send_notification "warning" "Off-site S3 upload failed (local backup succeeded)"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
+# Optional rclone off-site replication (gated by BACKUP_RCLONE_REMOTE)
+# Use for Backblaze B2, Cloudflare R2, Hetzner Storage Box, etc. The remote
+# must be pre-configured via `rclone config` for the user running this cron
+# (typically root). See docs/OFFSITE_BACKUP_SETUP.md.
+# ---------------------------------------------------------------------------
+if [ -n "${BACKUP_RCLONE_REMOTE:-}" ]; then
+    DEST_PATH="${BACKUP_RCLONE_PATH:-l30-backups/daily}"
+    if rclone copy "$BACKUP_FILE" "${BACKUP_RCLONE_REMOTE}:${DEST_PATH}/" --quiet; then
+        echo "[$(date)] Off-site backup uploaded to ${BACKUP_RCLONE_REMOTE}:${DEST_PATH}/"
+    else
+        echo "[$(date)] WARNING: rclone upload failed!"
+        send_notification "warning" "Off-site rclone upload failed (local backup succeeded)"
     fi
 fi
 
