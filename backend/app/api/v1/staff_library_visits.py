@@ -20,7 +20,7 @@ from sqlalchemy.orm import selectinload
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-from ...database import get_db
+from ...core.database import get_db
 from ...models.reading import LibraryVisitRequest
 from ...models.user import User
 from .auth import get_current_user
