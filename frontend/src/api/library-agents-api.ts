@@ -583,21 +583,14 @@ export interface ChatSessionDetail {
   messages: ChatSessionMessage[]
 }
 
-// Patron-facing session list entry (extends staff summary shape with patron-specific fields)
-export type MyChatSession = {
-  session_id: string
-  agent_id: number
-  agent_name: string
-  last_message_at: string
-  has_staff_reply: boolean
-  unread_staff_reply_count: number
-}
+// Patron-facing session list entry — same shape as staff ChatSessionSummary; patron_user_id absent/null for non-staff callers
+export type MyChatSession = ChatSessionSummary
 
 // ==================== Patron Chat Session Functions ====================
 
 export async function getMyChatSessions(token: string): Promise<MyChatSession[]> {
   try {
-    return await fetchApi<MyChatSession[]>('/library-agents/my-chat-sessions', { token })
+    return await fetchApi<MyChatSession[]>('/library-agents/chat-sessions', { token })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch chat sessions')

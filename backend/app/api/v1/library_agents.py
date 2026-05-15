@@ -531,6 +531,11 @@ async def get_session_messages(
                 if conv.conversation_context
                 else None
             ),
+            "staff_name": (
+                conv.conversation_context.get("staff_name")
+                if conv.conversation_context
+                else None
+            ),
         })
 
     return {
