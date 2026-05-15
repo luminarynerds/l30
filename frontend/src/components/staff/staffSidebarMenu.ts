@@ -115,6 +115,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     items: [
       { label: 'Library Hub', path: '/staff/library-hub', icon: Heart },
       { label: 'Events', path: '/staff/events', icon: Calendar, featureFlag: 'events_enabled' },
+      { label: 'Blog', path: '/staff/blog', icon: FileText },
       { label: 'Programs', path: '/staff/admin/reading-programs', icon: BookMarked, featureFlag: 'reading_programs_enabled' },
       { label: 'Services', path: '/staff/home-delivery', icon: Home, featureFlag: 'home_delivery_enabled' },
       { label: 'Training', path: '/staff/training', icon: GraduationCap, featureFlag: 'training_modules_enabled' },
