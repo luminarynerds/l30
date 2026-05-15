@@ -24,6 +24,34 @@ fi
 echo "Copying dist -> $CONTAINER:$HTML"
 docker cp "$DIST/." "$CONTAINER:$HTML/"
 
+echo "Pruning orphan chunks in $CONTAINER:$HTML/assets/"
+# docker cp adds new files but doesn't remove ones no longer in $DIST. Without
+# this step every prior build's hashed chunks accumulate forever in
+# $HTML/assets/. Scoped to assets/ on purpose: top-level files (index.html,
+# favicons, robots.txt, sw.js) are stable and named non-uniquely, and the
+# Alpine image ships a baseline 50x.html at the top level that we must NOT
+# remove. The .br/.gz companions are excluded since the regen step below
+# wipes and regenerates those unconditionally.
+# Note: container runs busybox, so this avoids GNU-only find features.
+if [ -d "$DIST/assets" ]; then
+    (cd "$DIST/assets" && find . -type f | sed 's|^\./||' | sort) > /tmp/deploy-expected.txt
+    docker cp /tmp/deploy-expected.txt "$CONTAINER:/tmp/deploy-expected.txt"
+    docker exec "$CONTAINER" sh -ec '
+        cd /usr/share/nginx/html/assets
+        find . -type f ! -name "*.br" ! -name "*.gz" | sed "s|^\./||" | sort > /tmp/deploy-actual.txt
+        comm -23 /tmp/deploy-actual.txt /tmp/deploy-expected.txt > /tmp/deploy-orphans.txt
+        n=$(wc -l < /tmp/deploy-orphans.txt)
+        if [ "$n" -gt 0 ]; then
+            echo "  removing $n orphan chunk(s) from assets/"
+            tr "\n" "\0" < /tmp/deploy-orphans.txt | xargs -0 -r rm -f
+        else
+            echo "  no orphan chunks"
+        fi
+        rm -f /tmp/deploy-expected.txt /tmp/deploy-actual.txt /tmp/deploy-orphans.txt
+    '
+    rm -f /tmp/deploy-expected.txt
+fi
+
 echo "Regenerating brotli/gzip pairs in $CONTAINER"
 docker exec "$CONTAINER" sh -ec '
     HTML=/usr/share/nginx/html
