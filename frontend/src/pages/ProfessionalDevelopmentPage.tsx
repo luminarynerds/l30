@@ -6,7 +6,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface TrainingModule {
@@ -82,14 +82,11 @@ export default function ProfessionalDevelopmentPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
-      if (response.ok) {
-        const data = await response.json()
-        const list = Array.isArray(data) ? data : (data?.schools ?? [])
-        setSchools(list)
-        if (list.length > 0) {
-          setSelectedSchoolId(list[0].id)
-        }
+      const data = await fetchApi('/school-partnerships/schools')
+      const list = Array.isArray(data) ? data : (data?.schools ?? [])
+      setSchools(list)
+      if (list.length > 0) {
+        setSelectedSchoolId(list[0].id)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -101,11 +98,8 @@ export default function ProfessionalDevelopmentPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${selectedSchoolId}`)
-      if (response.ok) {
-        const data = await response.json()
-        setModules(data.modules || [])
-      }
+      const data = await fetchApi(`/school-partnerships/training-modules/${selectedSchoolId}`)
+      setModules(data.modules || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('professionalDevelopment.failedToLoadTrainingModules'))
@@ -117,11 +111,8 @@ export default function ProfessionalDevelopmentPage() {
   const fetchCompletions = async () => {
     if (!selectedSchoolId) return
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${selectedSchoolId}/completions`)
-      if (response.ok) {
-        const data = await response.json()
-        setCompletions(data.completions || [])
-      }
+      const data = await fetchApi(`/school-partnerships/training-modules/${selectedSchoolId}/completions`)
+      setCompletions(data.completions || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
@@ -130,11 +121,8 @@ export default function ProfessionalDevelopmentPage() {
   const fetchCertificates = async () => {
     if (!selectedSchoolId) return
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${selectedSchoolId}/certificates`)
-      if (response.ok) {
-        const data = await response.json()
-        setCertificates(data.certificates || [])
-      }
+      const data = await fetchApi(`/school-partnerships/training-modules/${selectedSchoolId}/certificates`)
+      setCertificates(data.certificates || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
@@ -144,20 +132,16 @@ export default function ProfessionalDevelopmentPage() {
     if (!selectedSchoolId) return
 
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${module.id}/start`, {
+      await fetchApi(`/school-partnerships/training-modules/${module.id}/start`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ partnerId: selectedSchoolId }),
       })
-
-      if (response.ok) {
-        setSelectedModule(module)
-        setShowModuleModal(true)
-        if (module.quizItems) {
-          setQuizAnswers(new Array(module.quizItems.length).fill(''))
-        }
-        toast.success(t('toast.professionalDevelopment.startedTitle', { title: module.title }))
+      setSelectedModule(module)
+      setShowModuleModal(true)
+      if (module.quizItems) {
+        setQuizAnswers(new Array(module.quizItems.length).fill(''))
       }
+      toast.success(t('toast.professionalDevelopment.startedTitle', { title: module.title }))
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('professionalDevelopment.failedToStartModule'))
@@ -179,28 +163,24 @@ export default function ProfessionalDevelopmentPage() {
     const finalScore = (score / (selectedModule.quizItems?.length || 1)) * 100
 
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${selectedModule.id}/complete`, {
+      await fetchApi(`/school-partnerships/training-modules/${selectedModule.id}/complete`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           partnerId: selectedSchoolId,
           assessmentScore: finalScore,
           answers: quizAnswers,
         }),
       })
-
-      if (response.ok) {
-        setQuizScore(finalScore)
-        setQuizSubmitted(true)
-        toast.success(t('toast.professionalDevelopment.moduleCompletedWithScoreTofixed1', { toFixed1: finalScore.toFixed(1) }))
-        setTimeout(() => {
-          setShowModuleModal(false)
-          setQuizSubmitted(false)
-          setCurrentQuestion(0)
-          fetchCompletions()
-          fetchCertificates()
-        }, 2000)
-      }
+      setQuizScore(finalScore)
+      setQuizSubmitted(true)
+      toast.success(t('toast.professionalDevelopment.moduleCompletedWithScoreTofixed1', { toFixed1: finalScore.toFixed(1) }))
+      setTimeout(() => {
+        setShowModuleModal(false)
+        setQuizSubmitted(false)
+        setCurrentQuestion(0)
+        fetchCompletions()
+        fetchCertificates()
+      }, 2000)
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('professionalDevelopment.failedToSubmitModule'))
