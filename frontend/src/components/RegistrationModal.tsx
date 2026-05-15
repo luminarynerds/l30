@@ -40,6 +40,10 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
     patron_email: user?.email || '',
     patron_phone: user?.phone || '',
     reminder_requested: true,
+    // Phase 2: photo release consent. Defaults to null ("not yet answered" /
+    // "not asked"). The submit handler decides whether to send the value
+    // based on event.photos_will_be_taken.
+    photo_release_granted: null,
   })
   const [success, setSuccess] = useState(false)
   const [registrationStatus, setRegistrationStatus] = useState<string>('')
@@ -77,7 +81,13 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    mutation.mutate(formData)
+    // Phase 2: only include photo_release_granted when the event is asking.
+    // If the event has photos_will_be_taken=false, send null so the server
+    // can persist the three-valued "not asked" state.
+    const payload: RegistrationCreate = event.photos_will_be_taken
+      ? formData
+      : { ...formData, photo_release_granted: null }
+    mutation.mutate(payload)
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -256,6 +266,24 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     </p>
                   </div>
                 </div>
+
+                {event.photos_will_be_taken && (
+                  <div className="flex items-start gap-2">
+                    <input
+                      type="checkbox"
+                      id="photo_release_granted"
+                      checked={formData.photo_release_granted === true}
+                      onChange={(e) => setFormData((prev: RegistrationCreate) => ({
+                        ...prev,
+                        photo_release_granted: e.target.checked,
+                      }))}
+                      className="mt-1 w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+                    />
+                    <label htmlFor="photo_release_granted" className="text-sm text-lsc-dark dark:text-lsc-cream/80">
+                      {t('registration.field.photoRelease', 'I consent to being photographed at this event.')}
+                    </label>
+                  </div>
+                )}
 
                 {mutation.isError && (
                   <div

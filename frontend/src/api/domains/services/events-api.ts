@@ -37,6 +37,13 @@ export interface Event {
   assistive_listening?: boolean
   sensory_friendly?: boolean
   large_print_available?: boolean
+  // Phase 2: photo release flag — drives the consent checkbox in RegistrationModal.
+  photos_will_be_taken?: boolean
+  // Phase 2: optional recurrence + audience metadata (read-only on the patron side).
+  recurrence_rule?: string | null
+  min_age?: number | null
+  max_age?: number | null
+  caregiver_required?: boolean
 }
 
 export interface EventsResult {
@@ -103,6 +110,9 @@ export interface RegistrationCreate {
   patron_email: string
   patron_phone?: string
   reminder_requested?: boolean
+  // Phase 2: photo-release consent. null = not asked (event has
+  // photos_will_be_taken=false); true/false = patron's explicit answer.
+  photo_release_granted?: boolean | null
 }
 
 export interface Registration {

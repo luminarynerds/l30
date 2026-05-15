@@ -10,6 +10,17 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useQuery } from '@tanstack/react-query'
 import { listBranches, type Branch } from '@/api/branch-api'
 
+export interface Presenter {
+  name: string
+  bio: string
+  partner_organization_id: number | null
+}
+
+export interface PartnerOrganizationOption {
+  id: number
+  name: string
+}
+
 export interface EventFormData {
   title: string
   description: string
@@ -36,6 +47,16 @@ export interface EventFormData {
   assistive_listening: boolean
   sensory_friendly: boolean
   large_print_available: boolean
+  // Phase 2: recurrence
+  recurrence_rule: string
+  // Phase 2: presenters (dynamic rows)
+  presenters: Presenter[]
+  // Phase 2: audience age range + caregiver flag
+  min_age: string
+  max_age: string
+  caregiver_required: boolean
+  // Phase 2: photo release
+  photos_will_be_taken: boolean
 }
 
 interface EventFormProps {
@@ -45,6 +66,10 @@ interface EventFormProps {
   isSubmitting?: boolean
   availableCategories?: string[]
   availableAudiences?: string[]
+  // Phase 2: list of partner orgs to populate the per-presenter select.
+  // Pass [] to render only "None"; caller is responsible for fetching from
+  // /partner-organizations.
+  availablePartnerOrganizations?: PartnerOrganizationOption[]
 }
 
 interface FormErrors {
@@ -101,6 +126,12 @@ function makeDefaultFormData(initial?: Partial<EventFormData>): EventFormData {
     assistive_listening: initial?.assistive_listening || false,
     sensory_friendly: initial?.sensory_friendly || false,
     large_print_available: initial?.large_print_available || false,
+    recurrence_rule: initial?.recurrence_rule || '',
+    presenters: initial?.presenters || [],
+    min_age: initial?.min_age || '',
+    max_age: initial?.max_age || '',
+    caregiver_required: initial?.caregiver_required || false,
+    photos_will_be_taken: initial?.photos_will_be_taken || false,
   }
 }
 
@@ -111,6 +142,7 @@ export default function EventForm({
   isSubmitting = false,
   availableCategories = [],
   availableAudiences = [],
+  availablePartnerOrganizations = [],
 }: EventFormProps): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -142,6 +174,13 @@ export default function EventForm({
   const [seriesOpen, setSeriesOpen] = useState<boolean>(
     !!(initialData?.series_id || initialData?.series_name)
   )
+
+  // Phase 2: client-side mirror of the DB CHECK + Pydantic validator on min/max age.
+  const ageRangeError =
+    formData.min_age !== '' && formData.max_age !== '' &&
+    Number(formData.min_age) > Number(formData.max_age)
+      ? t('eventForm.ageRangeError', 'Min age must be less than or equal to max age')
+      : ''
 
   useEffect(() => {
     // Skip the first render since we already initialized from initialData
@@ -340,6 +379,11 @@ export default function EventForm({
       })
       // Open the relevant sections so the user can see the error
       if (seriesErr) setSeriesOpen(true)
+      return
+    }
+
+    // Phase 2: block submission if min/max age range is invalid.
+    if (ageRangeError) {
       return
     }
 
@@ -929,6 +973,202 @@ export default function EventForm({
               </p>
             </div>
           </div>
+        </div>
+      </details>
+
+      {/* ------------------------------------------------------------ */}
+      {/* Phase 2: collapsible sections for recurrence, presenters,       */}
+      {/* audience age range, and photo release. Placed at the bottom so  */}
+      {/* parallel agents adding mid-form sections do not collide here.   */}
+      {/* ------------------------------------------------------------ */}
+
+      <details className="border border-lsc-border dark:border-earth-700 rounded-xl p-3">
+        <summary className="cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+          {t('section.recurrence', 'Recurrence')}
+        </summary>
+        <div className="mt-3">
+          <label htmlFor="recurrence_rule" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+            {t('eventForm.recurrenceLabel', 'Recurrence rule (RFC 5545)')}
+          </label>
+          <textarea
+            id="recurrence_rule"
+            name="recurrence_rule"
+            rows={2}
+            value={formData.recurrence_rule}
+            onChange={handleChange}
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm"
+            placeholder="FREQ=WEEKLY;BYDAY=TU;UNTIL=20260815T120000Z"
+          />
+          <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            {t('eventForm.recurrenceHelp', 'Leave empty for a one-time event. Example: FREQ=WEEKLY;BYDAY=TU;UNTIL=20260815T120000Z.')}
+          </p>
+        </div>
+      </details>
+
+      <details className="border border-lsc-border dark:border-earth-700 rounded-xl p-3">
+        <summary className="cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+          {t('section.presenters', 'Presenters')}
+        </summary>
+        <div className="mt-3 space-y-3">
+          {formData.presenters.map((p, idx) => (
+            <div key={idx} className="border border-lsc-border dark:border-earth-700 rounded-xl p-3 space-y-2">
+              <div>
+                <label htmlFor={`presenter_name_${idx}`} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                  {t('eventForm.presenterName', 'Name')} <span className="text-status-danger-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id={`presenter_name_${idx}`}
+                  value={p.name}
+                  onChange={(e) => {
+                    const next = [...formData.presenters]
+                    next[idx] = { ...next[idx]!, name: e.target.value }
+                    setFormData({ ...formData, presenters: next })
+                  }}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label htmlFor={`presenter_bio_${idx}`} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                  {t('eventForm.presenterBio', 'Bio')}
+                </label>
+                <textarea
+                  id={`presenter_bio_${idx}`}
+                  rows={2}
+                  value={p.bio}
+                  onChange={(e) => {
+                    const next = [...formData.presenters]
+                    next[idx] = { ...next[idx]!, bio: e.target.value }
+                    setFormData({ ...formData, presenters: next })
+                  }}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label htmlFor={`presenter_partner_${idx}`} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                  {t('eventForm.presenterPartnerOrg', 'Partner organization')}
+                </label>
+                <select
+                  id={`presenter_partner_${idx}`}
+                  value={p.partner_organization_id == null ? '' : String(p.partner_organization_id)}
+                  onChange={(e) => {
+                    const next = [...formData.presenters]
+                    const v = e.target.value
+                    next[idx] = { ...next[idx]!, partner_organization_id: v === '' ? null : Number(v) }
+                    setFormData({ ...formData, presenters: next })
+                  }}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                >
+                  <option value="">{t('eventForm.presenterPartnerNone', 'None')}</option>
+                  {availablePartnerOrganizations.map((org) => (
+                    <option key={org.id} value={org.id}>{org.name}</option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = formData.presenters.filter((_, i) => i !== idx)
+                  setFormData({ ...formData, presenters: next })
+                }}
+                className="text-sm text-status-danger-600 hover:underline"
+              >
+                {t('eventForm.presenterRemove', 'Remove presenter')}
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              setFormData({
+                ...formData,
+                presenters: [...formData.presenters, { name: '', bio: '', partner_organization_id: null }],
+              })
+            }}
+            className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-xl text-sm hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+          >
+            {t('eventForm.presenterAdd', 'Add presenter')}
+          </button>
+        </div>
+      </details>
+
+      <details className="border border-lsc-border dark:border-earth-700 rounded-xl p-3">
+        <summary className="cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+          {t('section.audience', 'Audience')}
+        </summary>
+        <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="min_age" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              {t('eventForm.minAge', 'Min age')}
+            </label>
+            <input
+              type="number"
+              id="min_age"
+              name="min_age"
+              min={0}
+              max={120}
+              value={formData.min_age}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label htmlFor="max_age" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              {t('eventForm.maxAge', 'Max age')}
+            </label>
+            <input
+              type="number"
+              id="max_age"
+              name="max_age"
+              min={0}
+              max={120}
+              value={formData.max_age}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+            />
+          </div>
+          <div className="md:col-span-2 flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="caregiver_required"
+              name="caregiver_required"
+              checked={formData.caregiver_required}
+              onChange={handleChange}
+              className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+            />
+            <label htmlFor="caregiver_required" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+              {t('eventForm.caregiverRequired', 'Caregiver required')}
+            </label>
+          </div>
+          {ageRangeError && (
+            <p id="age-range-error" className="md:col-span-2 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
+              {ageRangeError}
+            </p>
+          )}
+        </div>
+      </details>
+
+      <details className="border border-lsc-border dark:border-earth-700 rounded-xl p-3">
+        <summary className="cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+          {t('section.photoRelease', 'Photo Release')}
+        </summary>
+        <div className="mt-3 space-y-2">
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="photos_will_be_taken"
+              name="photos_will_be_taken"
+              checked={formData.photos_will_be_taken}
+              onChange={handleChange}
+              className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+            />
+            <label htmlFor="photos_will_be_taken" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+              {t('eventForm.photosWillBeTaken', 'Photos may be taken at this event')}
+            </label>
+          </div>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            {t('eventForm.photoReleaseHelp', 'If checked, patrons will be asked to consent to being photographed when they register.')}
+          </p>
         </div>
       </details>
 
