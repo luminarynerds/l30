@@ -101,6 +101,21 @@ class CatalogingStatus(str, Enum):
     CATALOGED = "cataloged"
 
 
+class BookBinding(str, Enum):
+    """Physical binding format for print books.
+
+    Used by CatalogItem.binding and circulation_policy.binding.
+    Only meaningful when item_type == 'book'; NULL for everything else.
+    """
+    hardback = "hardback"
+    paperback = "paperback"
+    mass_market = "mass_market"
+    board_book = "board_book"
+    spiral = "spiral"
+    library_binding = "library_binding"
+    other = "other"
+
+
 class CatalogItem(Base, TimestampMixin):
     __tablename__ = "catalog_items"
 
@@ -113,6 +128,14 @@ class CatalogItem(Base, TimestampMixin):
         default=ItemType.book,
         nullable=False,
         index=True,
+    )
+
+    # Physical binding for print books; NULL for all non-book item_types.
+    # Indexed sparsely (partial WHERE binding IS NOT NULL) by alembic migration
+    # circulation_policy_001.
+    binding = Column(
+        SQLEnum(BookBinding, name="bookbinding", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        nullable=True,
     )
     status = Column(
         SQLEnum(ItemStatus, name="itemstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),

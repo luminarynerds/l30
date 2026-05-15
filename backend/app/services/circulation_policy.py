@@ -86,9 +86,15 @@ async def resolve(
         collection_id: scope override; defaults to None (no collection)
         library_system_id: defaults to user.library_system_id when present
     """
-    sys_id = library_system_id or getattr(user, "library_system_id", None)
+    sys_id = (
+        library_system_id
+        or getattr(user, "library_system_id", None)
+        or getattr(user, "home_library_system_id", None)
+    )
     if sys_id is None:
-        # Single-library deployment: pick the only system_settings row.
+        # No user/system context at all (e.g. resolver smoke tests with synthetic
+        # users): pick the only system_settings row. Works as long as L30 stays
+        # single-system.
         sys_id = await _default_library_system_id(db)
 
     candidates = await _load_candidates(
@@ -152,7 +158,11 @@ async def resolve_with_provenance(
     entry per knob in ``_POLICY_FIELDS``. The admin UI uses this for tooltips
     like "(inherits 21 days from format default)".
     """
-    sys_id = library_system_id or getattr(user, "library_system_id", None)
+    sys_id = (
+        library_system_id
+        or getattr(user, "library_system_id", None)
+        or getattr(user, "home_library_system_id", None)
+    )
     if sys_id is None:
         sys_id = await _default_library_system_id(db)
 

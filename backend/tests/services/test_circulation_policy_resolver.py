@@ -120,8 +120,19 @@ def _matches_input(policy, *, role, item_type, binding, collection_id, library_s
     return True
 
 
-def stub_db(policies, settings, *, user, item, collection_id=None):
-    """Build an AsyncMock db that mirrors real Postgres filtering behavior."""
+def stub_db(policies, settings, *, user, item, collection_id=None, library_system_id=None):
+    """Build an AsyncMock db that mirrors real Postgres filtering behavior.
+
+    Derives library_system_id the same way resolve() does so tests can exercise
+    the home_library_system_id fallback path.
+    """
+    sys_id = (
+        library_system_id
+        or getattr(user, "library_system_id", None)
+        or getattr(user, "home_library_system_id", None)
+    )
+    if sys_id is None and settings is not None:
+        sys_id = settings.library_system_id
     filtered = [
         p for p in policies
         if _matches_input(
@@ -130,7 +141,7 @@ def stub_db(policies, settings, *, user, item, collection_id=None):
             item_type=item.item_type,
             binding=getattr(item, "binding", None),
             collection_id=collection_id,
-            library_system_id=user.library_system_id,
+            library_system_id=sys_id,
         )
     ]
     candidate_result = MagicMock()
@@ -297,3 +308,48 @@ async def test_collection_scope_overrides_format_default():
 
     resolved = await resolve(user=user, item=item, db=db, collection_id=5)
     assert resolved.loan_period_days == 3
+
+
+
+@pytest.mark.asyncio
+async def test_falls_back_to_home_library_system_id():
+    """When user.library_system_id is None but home_library_system_id is set,
+    resolver uses the home value. This is the typical staff/admin shape."""
+    policies = [
+        make_policy(library_system_id=7, item_type=ItemType.book, loan_period_days=42),
+    ]
+    user = User()
+    user.id = 99
+    user.role = UserRole.PATRON
+    user.library_system_id = None
+    user.home_library_system_id = 7
+    item = make_item(item_type=ItemType.book)
+    db = stub_db(policies, make_settings(library_system_id=7), user=user, item=item)
+
+    resolved = await resolve(user=user, item=item, db=db)
+    assert resolved.loan_period_days == 42
+
+
+@pytest.mark.asyncio
+async def test_library_system_id_param_beats_user_home_value():
+    """Explicit library_system_id param wins over user's home_library_system_id."""
+    policies = [
+        make_policy(library_system_id=3, item_type=ItemType.book, loan_period_days=21),
+        make_policy(library_system_id=7, item_type=ItemType.book, loan_period_days=42),
+    ]
+    user = User()
+    user.id = 99
+    user.role = UserRole.PATRON
+    user.library_system_id = None
+    user.home_library_system_id = 7
+    item = make_item(item_type=ItemType.book)
+    db = stub_db(
+        policies,
+        make_settings(library_system_id=3),
+        user=user,
+        item=item,
+        library_system_id=3,
+    )
+
+    resolved = await resolve(user=user, item=item, db=db, library_system_id=3)
+    assert resolved.loan_period_days == 21

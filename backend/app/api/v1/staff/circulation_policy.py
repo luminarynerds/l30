@@ -78,11 +78,21 @@ def _validate_binding_for_item_type(
 
 
 async def _resolve_library_system_id(
-    db: AsyncSession, requested: Optional[int]
+    db: AsyncSession, requested: Optional[int], caller: Optional[User] = None
 ) -> int:
-    """Caller-provided library_system_id if given, else the default deployment."""
+    """Pick the library_system_id for this request.
+
+    Precedence: explicit query/body value > caller's home_library_system_id >
+    single-deployment default. The caller-aware path matters once L30 supports
+    multiple library systems; today it's a no-op because every staff/admin
+    user has the same home_library_system_id.
+    """
     if requested is not None:
         return requested
+    if caller is not None:
+        home_id = getattr(caller, "home_library_system_id", None)
+        if home_id is not None:
+            return home_id
     return await _default_library_system_id(db)
 
 
@@ -110,7 +120,7 @@ async def list_policies(
     Filters match by exact value (no wildcard expansion -- the resolver does
     that at runtime). Results are ordered most-specific first, then by id.
     """
-    sys_id = await _resolve_library_system_id(db, library_system_id)
+    sys_id = await _resolve_library_system_id(db, library_system_id, current_user)
 
     conds = [CirculationPolicy.library_system_id == sys_id]
     if role is not None:
@@ -260,7 +270,7 @@ async def create_policy(
     """
     _validate_binding_for_item_type(data.item_type, data.binding)
 
-    sys_id = await _resolve_library_system_id(db, data.library_system_id)
+    sys_id = await _resolve_library_system_id(db, data.library_system_id, current_user)
 
     payload = data.model_dump(exclude_unset=False)
     payload["library_system_id"] = sys_id
