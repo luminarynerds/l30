@@ -119,7 +119,7 @@ export interface CirculationPolicyListParams {
 // Provenance: per-field, which policy row supplied the resolved value.
 export interface ResolvedFieldProvenance {
   policy_id: number | null
-  scope_label: string  // e.g. 'format default for "book"' or 'system default'
+  scope: string  // e.g. 'format default for "book"' or 'system default'
 }
 
 export interface ResolvedPolicyResponse {
