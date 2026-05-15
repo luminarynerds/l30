@@ -7,6 +7,7 @@ import { X, Package, AlertCircle, CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { fetchApi } from '@/api/fetchApi'
 
 interface POItem {
   id: number
@@ -34,20 +35,6 @@ interface ReceiveItemsModalProps {
   token: string
   onClose: () => void
   onSuccess: () => void
-}
-
-const API_BASE = "/api/v1/acquisition"
-
-async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(API_BASE + endpoint, {
-    ...options,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: "Request failed" }))
-    throw new Error(err.detail || "Request failed")
-  }
-  return res.json()
 }
 
 export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: ReceiveItemsModalProps) {
@@ -96,7 +83,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
 
     setIsSubmitting(true)
     try {
-      await apiFetch(token, `/purchase-orders/${po.id}/receive`, {
+      await fetchApi(`/acquisition/purchase-orders/${po.id}/receive`, {
         method: "PATCH",
         body: JSON.stringify({ items }),
       })
