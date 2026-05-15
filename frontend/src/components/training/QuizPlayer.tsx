@@ -9,8 +9,7 @@ import * as Sentry from "@/lib/sentry-lazy"
  * Shows feedback and final score with pass/fail status
  */
 import { useState, useCallback, useEffect, useRef } from "react";
-import { getAccessToken } from "../../utils/tokenStore";
-import { API_BASE as API_ROOT } from '@/api/types';
+import { fetchApi } from '@/api/fetchApi';
 import {
   ChevronLeft, ChevronRight, CheckCircle, XCircle,
   Trophy, RefreshCw, ArrowLeft, Clock, Award
@@ -65,27 +64,6 @@ interface QuizPlayerProps {
   onComplete?: () => void;
 }
 
-const API_BASE = `${API_ROOT}/learning`;
-
-async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const token = getAccessToken();
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options?.headers,
-    },
-    ...options,
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.detail || `API Error: ${response.status}`);
-  }
-
-  return response.json();
-}
-
 type QuizPhase = "loading" | "ready" | "in_progress" | "review" | "complete";
 
 // eslint-disable-next-line complexity
@@ -106,7 +84,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
   // Load previous attempts on mount
   const loadPreviousAttempts = useCallback(async () => {
     try {
-      const attempts = await fetchApi<QuizAttempt[]>(`/lessons/${lessonId}/quiz/attempts`);
+      const attempts = await fetchApi(`/learning/lessons/${lessonId}/quiz/attempts`) as QuizAttempt[];
       setPreviousAttempts(attempts);
       setPhase("ready");
     } catch (_err) {
@@ -123,12 +101,12 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
     setError(null);
     setPhase("loading");
     try {
-      const data = await fetchApi<{
+      const data = await fetchApi(`/learning/lessons/${lessonId}/quiz/start`, { method: "POST" }) as {
         attempt_id: number;
         questions: QuizQuestion[];
         total_questions: number;
         passing_score: number;
-      }>(`/lessons/${lessonId}/quiz/start`, { method: "POST" });
+      };
 
       setQuestions(data.questions);
       setCurrentIndex(0);
@@ -164,10 +142,10 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
     }));
 
     try {
-      const data = await fetchApi<QuizResult>(`/lessons/${lessonId}/quiz/submit`, {
+      const data = await fetchApi(`/learning/lessons/${lessonId}/quiz/submit`, {
         method: "POST",
         body: JSON.stringify({ answers: answerPayload }),
-      });
+      }) as QuizResult;
 
       setResult(data);
       setReviewIndex(0);
