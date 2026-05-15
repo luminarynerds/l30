@@ -2548,7 +2548,9 @@
     "libraryVisitScheduling": "图书馆参观",
     "libraryVisitSchedulingDesc": "安排班级参观图书馆",
     "reserveAComputer": "Reserve a Computer",
-    "reserveAComputerDesc": "Book a session on a public-use computer"
+    "reserveAComputerDesc": "Book a session on a public-use computer",
+    "myCheckouts": "我的借阅",
+    "skipToMobileMenu": "跳至移动菜单"
   },
   "notFound": {
     "backToHome": "Back to Home",

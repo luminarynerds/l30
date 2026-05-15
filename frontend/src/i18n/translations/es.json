@@ -2626,7 +2626,9 @@
     "lifeSituationsCommunityHelp": "Situaciones de la vida y ayuda comunitaria",
     "dmcaReview": "Revisión DMCA",
     "verificationQueue": "Cola de verificación",
-    "downloadMonitor": "Monitor de descargas"
+    "downloadMonitor": "Monitor de descargas",
+    "myCheckouts": "Mis préstamos",
+    "skipToMobileMenu": "Ir al menú móvil"
   },
   "notFound": {
     "backToHome": "Volver al inicio",

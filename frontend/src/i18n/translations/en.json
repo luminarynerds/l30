@@ -2658,7 +2658,9 @@
     "lifeSituationsCommunityHelp": "Life Situations & Community Help",
     "dmcaReview": "DMCA Review",
     "verificationQueue": "Verification Queue",
-    "downloadMonitor": "Download Monitor"
+    "downloadMonitor": "Download Monitor",
+    "myCheckouts": "My Checkouts",
+    "skipToMobileMenu": "Skip to mobile menu"
   },
   "notFound": {
     "backToHome": "Back to Home",

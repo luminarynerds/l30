@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useMemo, useCallback, useEffect, useRef, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users, Leaf } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -538,6 +538,34 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
 
                 <QuietModeToggle showLabel={false} className="!px-2 !py-2 !rounded-lg !border-0" />
 
+                {/* Calm mode pill — surfaces what was buried in AccountDropdown settings.
+                    Toggles the same EssentialsMode context. Visible to guests; persists
+                    on the server only for authenticated users. */}
+                <button
+                  type="button"
+                  onClick={() => toggleEssentialsMode()}
+                  disabled={isEssentialsLoading}
+                  className={clsx(
+                    'inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose disabled:opacity-50',
+                    isEssentialsMode
+                      ? 'bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-b-2 border-lsc-rose'
+                      : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]',
+                  )}
+                  aria-pressed={isEssentialsMode}
+                  aria-label={isEssentialsMode
+                    ? (t('header.switchToFullMode') || 'Switch to full mode')
+                    : (t('header.switchToEssentialsMode') || 'Switch to calm mode')}
+                  title={isEssentialsMode ? 'Calm mode is on' : 'Calm mode — simplify the page'}
+                >
+                  <Leaf aria-hidden="true" className="w-4 h-4" />
+                  <span className="hidden xl:inline">
+                    {isEssentialsMode
+                      ? (t('header.switchToFullMode') || 'Full mode')
+                      : (t('header.switchToEssentialsMode') || 'Calm mode')}
+                  </span>
+                </button>
+
                 <LanguageSwitcher />
 
                 {/* Notifications (authenticated only) */}
@@ -651,13 +679,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 {isActive(to) && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-lsc-rose dark:bg-lsc-rose-light rounded-b-lg motion-safe:animate-scale-in" aria-hidden="true" />
                 )}
-                <div className="relative">
-                  <Icon aria-hidden="true" className="w-6 h-6" />
-                  {/* Notification badge for Account tab */}
-                  {to === '/account' && isAuthenticated && (
-                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-status-danger-500 rounded-full ring-2 ring-lsc-cream dark:ring-lsc-brown" aria-hidden="true" />
-                  )}
-                </div>
+                <Icon aria-hidden="true" className="w-6 h-6" />
                 <span className="text-xs leading-tight max-w-[60px] sm:max-w-none whitespace-normal">{label}</span>
               </Link>
             ))}

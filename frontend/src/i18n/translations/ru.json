@@ -2548,7 +2548,9 @@
     "libraryVisitScheduling": "Посещения библиотеки",
     "libraryVisitSchedulingDesc": "Запланируйте посещение библиотеки классом",
     "reserveAComputer": "Reserve a Computer",
-    "reserveAComputerDesc": "Book a session on a public-use computer"
+    "reserveAComputerDesc": "Book a session on a public-use computer",
+    "myCheckouts": "Мои выдачи",
+    "skipToMobileMenu": "Перейти к мобильному меню"
   },
   "notFound": {
     "backToHome": "Back to Home",

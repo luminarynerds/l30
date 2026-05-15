@@ -2,20 +2,22 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import {
-  User, BookMarked, BookOpen, Monitor, Printer, FileText, Bell, Feather,
+  User, BookMarked, FileText, Bell, Feather, Printer,
   Briefcase, ArrowRightLeft, ShoppingCart, Settings, Sun, Moon, Sparkles,
-  LogOut, LogIn, CreditCard, ChevronDown, ChevronRight,
+  LogOut, LogIn, CreditCard, ChevronDown, ChevronRight, RefreshCw, Loader2, Monitor,
 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { useTranslation } from '../i18n/I18nContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
 import { clsx } from '../utils/helpers'
+import { getMyCheckouts, renewCheckout, type Checkout } from '../api/domains/circulation/circulation-api'
 
 interface AccountDropdownProps {
   onOpenLogin: () => void
@@ -25,6 +27,7 @@ interface AccountDropdownProps {
 interface AccountItem {
   to: string
   labelKey: string
+  fallback?: string
   icon: React.ElementType
   show: boolean
 }
@@ -68,13 +71,59 @@ export default function AccountDropdown({
   onOpenLogin,
   onOpenRegister,
 }: AccountDropdownProps): React.ReactElement {
-  const { isAuthenticated, user, logout } = useAuth()
+  const { isAuthenticated, user, token, logout } = useAuth()
   const { t } = useTranslation()
   const { isDark, toggleTheme } = useThemeToggle()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const { isEssentialsMode, toggleMode, isLoading } = useEssentialsMode()
   const location = useLocation()
   const [open, setOpen] = useState(false)
+  const [renewable, setRenewable] = useState<Checkout[]>([])
+  const [renewingAll, setRenewingAll] = useState(false)
+
+  const fetchRenewable = useCallback(async () => {
+    if (!token) return
+    try {
+      const data = await getMyCheckouts(token)
+      setRenewable(
+        data.filter((c) =>
+          c.renewals_remaining === undefined || c.renewals_remaining > 0,
+        ),
+      )
+    } catch {
+      // Silent — chip simply won't show
+    }
+  }, [token])
+
+  useEffect(() => {
+    if (isAuthenticated && open) {
+      void fetchRenewable()
+    }
+  }, [isAuthenticated, open, fetchRenewable])
+
+  const handleRenewAll = useCallback(async () => {
+    if (renewable.length === 0 || !token) return
+    setRenewingAll(true)
+    let succeeded = 0
+    let failed = 0
+    for (const c of renewable) {
+      try {
+        await renewCheckout(token, c.id)
+        succeeded++
+      } catch {
+        failed++
+      }
+    }
+    if (failed === 0) {
+      toast.success(`Renewed all ${succeeded} books.`)
+    } else if (succeeded === 0) {
+      toast.error(`Couldn't renew any books. They may have holds or hit the renewal limit.`)
+    } else {
+      toast.error(`Renewed ${succeeded} of ${succeeded + failed}. ${failed} couldn't be renewed.`)
+    }
+    setRenewingAll(false)
+    await fetchRenewable()
+  }, [renewable, token, fetchRenewable])
 
   const isStaffUser = Boolean(
     user &&
@@ -89,9 +138,7 @@ export default function AccountDropdown({
 
   const patronItems: AccountItem[] = [
     { to: '/account', labelKey: 'navigation.myAccount', icon: User, show: true },
-    { to: '/account?tab=ebooks', labelKey: 'navigation.myBooks', icon: BookMarked, show: true },
-    { to: '/my-shelf', labelKey: 'navigation.myShelf', icon: BookOpen, show: true },
-    { to: '/ebooks/my', labelKey: 'navigation.myEbookCheckouts', icon: Monitor, show: true },
+    { to: '/account?tab=checkouts', labelKey: 'navigation.myCheckouts', fallback: 'My Checkouts', icon: BookMarked, show: true },
     { to: '/my-prints', labelKey: 'navigation.myPrintJobs', icon: Printer, show: isFeatureEnabled('printing_enabled') },
     { to: '/my-reports', labelKey: 'navigation.myReports', icon: FileText, show: true },
     { to: '/account/notifications', labelKey: 'account.notifications', icon: Bell, show: true },
@@ -181,16 +228,50 @@ export default function AccountDropdown({
                 </p>
               </DropdownMenu.Label>
 
+              <div className="px-3 py-2">
+                {renewable.length > 0 ? (
+                  <DropdownMenu.Item
+                    onSelect={(e) => {
+                      e.preventDefault()
+                      void handleRenewAll()
+                    }}
+                    disabled={renewingAll}
+                    className={clsx(
+                      'w-full flex items-center justify-center gap-2 px-4 py-2 rounded-full cursor-pointer',
+                      'bg-lsc-rose/10 hover:bg-lsc-rose/20 dark:bg-lsc-rose/15 dark:hover:bg-lsc-rose/25',
+                      'data-[highlighted]:bg-lsc-rose/20 dark:data-[highlighted]:bg-lsc-rose/25',
+                      'text-lsc-rose dark:text-lsc-rose-light text-sm font-medium',
+                      'border border-lsc-rose/30 dark:border-lsc-rose/40',
+                      'outline-none transition-colors data-[disabled]:opacity-50',
+                      'focus-visible:ring-2 focus-visible:ring-lsc-rose',
+                    )}
+                  >
+                    {renewingAll ? (
+                      <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
+                    ) : (
+                      <RefreshCw aria-hidden="true" className="w-4 h-4" />
+                    )}
+                    {renewingAll
+                      ? `Renewing ${renewable.length}...`
+                      : `Renew all ${renewable.length} book${renewable.length === 1 ? '' : 's'}`}
+                  </DropdownMenu.Item>
+                ) : (
+                  <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60 py-1">
+                    Nothing to renew today
+                  </p>
+                )}
+              </div>
+
               <DropdownMenu.Group className="py-1">
                 {patronItems
                   .filter((i) => i.show)
                   .map((item) => (
-                    <LinkItem key={item.to} item={item} label={t(item.labelKey)} />
+                    <LinkItem key={item.to} item={item} label={item.fallback ? t(item.labelKey, item.fallback) : t(item.labelKey)} />
                   ))}
                 {staffItems
                   .filter((i) => i.show)
                   .map((item) => (
-                    <LinkItem key={item.to} item={item} label={t(item.labelKey)} />
+                    <LinkItem key={item.to} item={item} label={item.fallback ? t(item.labelKey, item.fallback) : t(item.labelKey)} />
                   ))}
               </DropdownMenu.Group>
 
@@ -202,7 +283,7 @@ export default function AccountDropdown({
                     {adminItems
                       .filter((i) => i.show)
                       .map((item) => (
-                        <LinkItem key={item.to} item={item} label={t(item.labelKey)} />
+                        <LinkItem key={item.to} item={item} label={item.fallback ? t(item.labelKey, item.fallback) : t(item.labelKey)} />
                       ))}
                   </DropdownMenu.Group>
                 </>

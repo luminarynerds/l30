@@ -189,15 +189,9 @@ export default function NotificationsDropdown({ className, variant }: Notificati
           >
             <Bell aria-hidden className="w-6 h-6" />
             {unreadCount > 0 && (
-              <>
-                <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
-                  <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-lsc-rose opacity-75" />
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-lsc-rose" />
-                </span>
-                <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold bg-lsc-rose text-white rounded-full shadow-sm">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              </>
+              <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold bg-lsc-rose text-white rounded-full shadow-sm ring-2 ring-lsc-white dark:ring-earth-950">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
             )}
           </button>
         </DropdownMenu.Trigger>
