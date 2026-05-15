@@ -202,6 +202,39 @@ for backup_file in "$BACKUP_DIR"/*; do
   fi
 done
 
+# ----------------------------------------------------------------------------
+# Off-site replication check (optional, gated by BACKUP_RCLONE_REMOTE)
+# Confirms the latest local backup exists on the remote with matching size.
+# Sourced from .env.prod so cron picks up the same config the backup script uses.
+# ----------------------------------------------------------------------------
+if [ -f /opt/l30/.env.prod ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source /opt/l30/.env.prod
+  set +a
+fi
+
+if [ -n "${BACKUP_RCLONE_REMOTE:-}" ]; then
+  DEST_PATH="${BACKUP_RCLONE_PATH:-l30-backups/daily}"
+  latest_local=$(find "$BACKUP_DIR/daily" \( -name "l30_backup_*.sql.gz" -o -name "l30_backup_*.sql.gz.age" \) -type f -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | awk '{print $2}')
+  if [ -z "$latest_local" ]; then
+    warning "Off-site check skipped: no local backup found to compare against"
+  else
+    latest_name=$(basename "$latest_local")
+    local_size=$(stat -c%s "$latest_local" 2>/dev/null)
+    remote_size=$(rclone size --json "${BACKUP_RCLONE_REMOTE}:${DEST_PATH}/${latest_name}" 2>/dev/null | sed -n 's/.*"bytes":\([0-9]*\).*/\1/p')
+    if [ -z "$remote_size" ] || [ "$remote_size" = "0" ]; then
+      error "Off-site replication: latest backup not found on ${BACKUP_RCLONE_REMOTE}:${DEST_PATH}/${latest_name}"
+      ((FAILED_BACKUPS++))
+    elif [ "$local_size" != "$remote_size" ]; then
+      error "Off-site replication: size mismatch for $latest_name (local: $local_size, remote: $remote_size)"
+      ((FAILED_BACKUPS++))
+    else
+      success "Off-site replication verified: $latest_name on ${BACKUP_RCLONE_REMOTE}:${DEST_PATH}/ ($local_size bytes)"
+    fi
+  fi
+fi
+
 # Verification summary
 {
   echo "=========================================="
