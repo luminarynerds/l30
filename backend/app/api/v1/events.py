@@ -1028,6 +1028,13 @@ async def register_for_event(
         if current_count >= event.max_attendees:
             reg_status = EventRegistrationStatus.WAITLISTED.value
 
+    # Photo-release: only persist patron's answer when the event actually
+    # asked the question. If event.photos_will_be_taken is False, store NULL
+    # regardless of what the client sent so the three-valued semantics hold.
+    photo_release = (
+        registration.photo_release_granted if event.photos_will_be_taken else None
+    )
+
     new_registration = EventRegistration(
         event_id=event_id,
         patron_name=registration.patron_name,
@@ -1037,6 +1044,7 @@ async def register_for_event(
         reminder_requested=registration.reminder_requested,
         accommodation_requested=registration.accommodation_requested,
         accommodation_details=registration.accommodation_details,
+        photo_release_granted=photo_release,
     )
     db.add(new_registration)
     try:
