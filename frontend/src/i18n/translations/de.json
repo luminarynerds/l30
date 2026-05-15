@@ -11350,5 +11350,86 @@
     "ageRangeError": "Min age must be less than or equal to max age",
     "photosWillBeTaken": "Photos may be taken at this event",
     "photoReleaseHelp": "If checked, patrons will be asked to consent to being photographed when they register."
+  },
+  "partnerOrgs": {
+    "pageTitle": "Programming Partners",
+    "subtitle": "Manage partner organizations for library events.",
+    "searchPlaceholder": "Search by name...",
+    "searchAria": "Search partner organizations by name",
+    "showInactive": "Show inactive",
+    "addButton": "Add partner",
+    "loading": "Loading partner organizations",
+    "tableAria": "Partner organizations",
+    "noResults": "No partner organizations match your filters.",
+    "col": {
+      "name": "Name",
+      "email": "Contact email",
+      "phone": "Contact phone",
+      "website": "Website",
+      "status": "Status",
+      "updated": "Last updated",
+      "actions": "Actions"
+    },
+    "badge": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "actions": {
+      "editAria": "Edit {{name}}",
+      "deactivateAria": "Deactivate {{name}}",
+      "reactivateAria": "Reactivate {{name}}"
+    },
+    "empty": {
+      "title": "No partner organizations yet",
+      "body": "Add your first programming partner to use them on event records.",
+      "cta": "Add your first partner"
+    },
+    "error": {
+      "title": "Could not load partner organizations",
+      "retry": "Retry"
+    },
+    "pagination": {
+      "summary": "Page {{page}} of {{total}}",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "form": {
+      "createTitle": "Add partner organization",
+      "editTitle": "Edit partner organization",
+      "name": "Name",
+      "website": "Website",
+      "contactEmail": "Contact email",
+      "contactPhone": "Contact phone",
+      "notes": "Notes",
+      "isActive": "Active",
+      "cancel": "Cancel",
+      "create": "Create partner",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "closeAria": "Close form",
+      "errors": {
+        "nameRequired": "Name is required",
+        "nameTooLong": "Name must be 200 characters or fewer",
+        "websiteInvalid": "Website must start with http:// or https://",
+        "emailInvalid": "Enter a valid email address"
+      }
+    },
+    "deactivate": {
+      "title": "Deactivate partner organization",
+      "body": "Deactivate {{name}}? It will be hidden from new event creation but existing events keep the link.",
+      "cancel": "Cancel",
+      "confirm": "Deactivate",
+      "working": "Deactivating..."
+    },
+    "toast": {
+      "created": "Partner organization created",
+      "createFailed": "Could not create partner organization",
+      "updated": "Partner organization updated",
+      "updateFailed": "Could not update partner organization",
+      "deactivated": "Partner organization deactivated",
+      "deactivateFailed": "Could not deactivate partner organization",
+      "reactivated": "Partner organization reactivated",
+      "reactivateFailed": "Could not reactivate partner organization"
+    }
   }
 }
