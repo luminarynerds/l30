@@ -1772,7 +1772,15 @@
       "partOfSeries": "Part of a series",
       "loadingEvent": "Loading event details",
       "youAreRegistered": "You're registered",
-      "youAreOnWaitlist": "You're on the waitlist"
+      "youAreOnWaitlist": "You're on the waitlist",
+      "relatedTitles": {
+        "heading": "Bring the book to this event",
+        "subtext": "These titles pair well with this program. Place a hold and pick up before you come.",
+        "placeHold": "Place Hold",
+        "placeHoldFor": "Place hold on {{title}}",
+        "placingHold": "Placing hold...",
+        "holdPlaced": "Hold placed"
+      }
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",

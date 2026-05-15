@@ -1749,7 +1749,15 @@
       "partOfSeries": "Fait partie d'une serie",
       "loadingEvent": "Chargement des details de l'evenement",
       "youAreRegistered": "Vous êtes inscrit",
-      "youAreOnWaitlist": "Vous êtes sur la liste d'attente"
+      "youAreOnWaitlist": "Vous êtes sur la liste d'attente",
+      "relatedTitles": {
+        "heading": "Bring the book to this event",
+        "subtext": "These titles pair well with this program. Place a hold and pick up before you come.",
+        "placeHold": "Place Hold",
+        "placeHoldFor": "Place hold on {{title}}",
+        "placingHold": "Placing hold...",
+        "holdPlaced": "Hold placed"
+      }
     },
     "emailNotFound": "Adresse courriel introuvable. Veuillez vous inscrire à nouveau.",
     "eventCapacity": "Capacité",
