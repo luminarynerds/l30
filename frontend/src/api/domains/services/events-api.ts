@@ -127,6 +127,8 @@ export interface Registration {
   waitlist_position: number | null
   accommodation_requested?: boolean
   accommodation_details?: string | null
+  accommodation_acknowledged_at?: string | null
+  accommodation_acknowledged_by?: number | null
 }
 
 export interface RegistrationListResult {

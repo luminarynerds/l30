@@ -426,7 +426,13 @@ export default function EventRosterPage(): React.ReactElement {
                 </thead>
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                   {registrations.map((r) => {
-                    const isAcked = ackedThisSession.has(r.id)
+                    // API field is source of truth so the "Acknowledged" pill
+                    // survives a hard refresh. ackedThisSession is still
+                    // consulted as an optimistic-update layer so the UI flips
+                    // before the roster query re-fetch completes.
+                    const isAcked =
+                      r.accommodation_acknowledged_at != null ||
+                      ackedThisSession.has(r.id)
                     const showAck =
                       r.accommodation_requested === true && !isAcked
                     return (

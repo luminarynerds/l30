@@ -145,6 +145,31 @@ describe('EventRosterPage', () => {
     })
   })
 
+  it('hides Acknowledge button on initial render when accommodation_acknowledged_at is set (no session Set involvement)', async () => {
+    // Server returns a row that has already been acknowledged in a prior
+    // session. The bug we're pinning: pre-fix, the page tracked acks in a
+    // session-local Set, so a hard refresh re-showed the button.
+    mockGetRegistrations.mockResolvedValue({
+      registrations: [
+        {
+          ...REG_ACCOMM,
+          accommodation_acknowledged_at: '2026-05-15T12:00:00Z',
+          accommodation_acknowledged_by: 99,
+        },
+      ],
+      total: 1,
+      waitlist_count: 0,
+      spots_remaining: 19,
+    })
+    renderPage()
+    await waitFor(() => screen.getByText('Grace Hopper'))
+
+    // No Acknowledge button anywhere — API field is source of truth.
+    expect(screen.queryByText('Acknowledge')).not.toBeInTheDocument()
+    // And the "Acknowledged" pill is shown instead.
+    expect(screen.getByText('Acknowledged')).toBeInTheDocument()
+  })
+
   it('bulk-select + Mark selected attended calls walk-in check-in for each selected registration', async () => {
     mockListSessions.mockResolvedValue({
       data: [{ id: 7, event_id: 42 }],
