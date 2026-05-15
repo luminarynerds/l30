@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { API_BASE } from '@/api/types';
+import { fetchApi } from '@/api/fetchApi';
 import {
   Play, Pause, Trash2, Eye, CheckCircle2,
   XCircle, AlertTriangle, Zap, GitBranch, Timer, Bell,
@@ -85,18 +85,15 @@ interface WorkflowTemplate {
 // API helpers
 // ---------------------------------------------------------------------------
 
-const API = `${API_BASE}/staff/workflows`
+const API = `/staff/workflows`
 
-async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }))
-    throw new Error(err.detail || 'Request failed')
+async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  try {
+    return await fetchApi(path, options)
+  } catch (err) {
+    const message = (err as { message?: string })?.message || 'Request failed'
+    throw new Error(message)
   }
-  return res.json()
 }
 
 // ---------------------------------------------------------------------------

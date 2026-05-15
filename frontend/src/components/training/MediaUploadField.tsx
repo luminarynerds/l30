@@ -46,6 +46,7 @@ export default function MediaUploadField({
       formData.append('file', file);
 
       const token = getAccessToken();
+      // eslint-disable-next-line no-restricted-syntax -- multipart/form-data upload; fetchApi forces JSON Content-Type
       const res = await fetch(
         `${API_BASE}/learning/lessons/${lessonId}/media?media_type=${mediaType}`,
         {
