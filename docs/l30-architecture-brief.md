@@ -301,6 +301,74 @@ The following capabilities are not code gaps. They are institutional commitments
 
 ---
 
+### 19. OPERATIONAL BASELINE
+
+This section documents the deployment topology and the operational gotchas a sysadmin needs to know on day one. It is intentionally short. The runbooks in `docs/runbooks/` carry the per-incident detail.
+
+**Deployment topology.** Single VPS, Docker Compose, five containers:
+
+- `l30-backend` — FastAPI / asyncpg / Alembic. Listens on `:8000` internally.
+- `l30-frontend` — Vite / React, served as static assets by an nginx process inside the container on `:80`.
+- `l30-nginx` — Public ingress on `:80` and `:443`. Terminates TLS, proxies `/api/*` to backend and `/` to frontend.
+- `l30-database` — PostgreSQL 16. Listens on `:5432` inside the Docker network and `:5434` on the VPS host (for local diagnostic access via `psql` from the host venv).
+- `l30-redis` — Redis 7, used for sessions, rate limiting, and cache warming. Listens on `:6379` inside the Docker network.
+
+This is a **single point of failure topology**. If the VPS goes down, L30 goes down. There is no warm standby, no read replica in production, and no multi-region failover. This is an explicit trade-off for the deployment size; libraries that need higher availability should plan for an active/standby pair or external managed PostgreSQL.
+
+Compose project: `l30`. Compose file: `/opt/l30/docker-compose.prod.yml`. Run from `/opt/l30` (see the build-context note below).
+
+**Logs.** Per-container, via Docker's logging driver:
+
+```
+docker logs l30-backend --tail 200
+docker logs l30-frontend --tail 200
+docker logs l30-nginx --tail 200
+docker logs l30-database --tail 200
+docker logs l30-redis --tail 200
+```
+
+Job logs and cron output land in `/opt/l30/logs/` (drift-check, backup, etc.). The audit log (`AUDIT_LOG_PATH`, default `/var/log/l30/audit.log`) is signed and append-only when enabled.
+
+**Healthcheck endpoints.** Backend exposes `GET /api/v1/healthz`, which returns a small JSON document and HTTP 200 when the backend can reach the database. nginx forwards this without rewriting. There is no separate frontend healthcheck — a 200 on the public root URL is good enough.
+
+**The `l30-db` DNS alias quirk.** This is the most-referenced gotcha across runbooks, so it lives here as the canonical reference.
+
+L30 has historically run two Docker networks both labeled `l30_network` (`l30_network` and the legacy `l30_l30_network` from a pre-2026-05-03 compose layout). The canonical network is `l30_l30_network` (confirmed 2026-05-13). When `docker compose up -d` recreates a container, it can land on the wrong network — leaving nginx unable to resolve its upstream, every API request returning 502, and the backend unable to reach the database via the `l30-db` alias.
+
+Mitigation: after any `compose up -d`, `compose recreate`, `compose build`, or `compose up -d --force-recreate`, run:
+
+```
+/opt/l30/scripts/reconnect-network.sh
+```
+
+The script is idempotent. It connects each L30 container to `l30_l30_network` with the correct aliases if it isn't already there. Safe to run repeatedly.
+
+Verification:
+
+```
+docker inspect l30-database --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}: {{$v.Aliases}}{{println}}{{end}}'
+```
+
+The database container's aliases must include both `database` and `l30-db`. If they don't, the backend's `DATABASE_URL` (which uses `l30-db` as the host) will fail to resolve.
+
+**Build context: always rebuild from `/opt/l30`, not from a worktree.** L30 prod's `docker-compose.prod.yml` uses a relative bind mount for `scripts/` (`./scripts:/app/scripts`, read-only inside the container, used by cron-style jobs and migrations).
+
+If you run `docker compose -f /opt/l30/docker-compose.prod.yml build` while your shell is `cd`'d into a worktree (`/opt/l30-wt-*`), the bind mount resolves relative to **your current working directory**, not the compose file's directory. The container then mounts the worktree's `scripts/` instead of the prod `scripts/`. This is silent — the container starts fine — but jobs run unexpected code.
+
+Rule: always `cd /opt/l30` before any `docker compose` command that touches a build or recreate. The host-level prompt change is the single most reliable mitigation.
+
+**Incident response.** The full per-incident procedures live in `docs/runbooks/`:
+
+- `runbooks/backup-restore.md` — data recovery.
+- `runbooks/drift-response.md` — drift-check cron alert response.
+- `runbooks/patron-lockout.md` — patron unable to log in or transact.
+- `runbooks/code-rollback.md` — rolling back a bad deploy.
+- `runbooks/incident-triage.md` — decision tree for "the pager fired and I don't know what's wrong yet."
+
+Start at `runbooks/incident-triage.md` for any unfamiliar incident.
+
+---
+
 ### ABOUT THIS BRIEF
 
 This brief is intentionally honest about gaps because L/30 is built in public under AGPL. Libraries evaluating L/30 deserve an accurate picture of what is production-ready, what requires additional process or configuration, and what requires institutional commitment before it can be built.
