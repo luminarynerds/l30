@@ -26,6 +26,7 @@ import {
   getEventRegistrations,
   acknowledgeAccommodation,
   adminCancelRegistration,
+  markRegistrationNoShow,
   type Registration,
   type Event as EventModel,
 } from '@/api/events-api'
@@ -215,6 +216,31 @@ export default function EventRosterPage(): React.ReactElement {
     },
   })
 
+  const markNoShowMutation = useMutation({
+    mutationFn: async (regs: Registration[]) => {
+      // Promise.all over the sequenced calls — the backend endpoint is
+      // idempotent so a partial failure on retry will not re-mark already-
+      // no_show registrations.
+      const results = await Promise.all(
+        regs.map((reg) => markRegistrationNoShow(token || '', eventId, reg.id))
+      )
+      return results.length
+    },
+    onSuccess: (count) => {
+      queryClient.invalidateQueries({ queryKey: ['event-roster', eventId] })
+      setSelectedIds(new Set())
+      toast.success(
+        t('events.roster.markedNoShow', 'Marked {{count}} no-show').replace(
+          '{{count}}',
+          String(count)
+        )
+      )
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || t('events.roster.markNoShowFailed', 'Failed to mark no-show'))
+    },
+  })
+
   const walkInMutation = useMutation({
     mutationFn: async () => {
       if (!event) throw new Error('Event not loaded')
@@ -253,6 +279,12 @@ export default function EventRosterPage(): React.ReactElement {
     const regs = registrations.filter((r) => selectedIds.has(r.id))
     if (regs.length === 0) return
     markAttendedMutation.mutate(regs)
+  }
+
+  function handleBulkNoShow() {
+    const regs = registrations.filter((r) => selectedIds.has(r.id))
+    if (regs.length === 0) return
+    markNoShowMutation.mutate(regs)
   }
 
   function handlePrint() {
@@ -371,9 +403,10 @@ export default function EventRosterPage(): React.ReactElement {
           </button>
           <button
             type="button"
-            disabled
-            title={t('events.roster.noShowComingSoon', 'No-show endpoint pending backend support')}
-            className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl opacity-60 cursor-not-allowed"
+            disabled={selectedIds.size === 0 || markNoShowMutation.isPending}
+            onClick={handleBulkNoShow}
+            className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-disabled={selectedIds.size === 0}
           >
             {t('events.roster.bulkNoShow', 'Mark selected no-show')} ({selectedIds.size})
           </button>
