@@ -175,7 +175,13 @@ class User(Base):
     # Teacher card: when role==TEACHER, this links the user to a school
     # OutreachPartner row. NULL for non-teachers.
     school_id = Column(
-        Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"),
+        Integer,
+        ForeignKey(
+            "outreach_partners.id",
+            ondelete="SET NULL",
+            use_alter=True,
+            name="users_school_id_fkey",
+        ),
         nullable=True, index=True,
     )
     photo_url = Column(Text, nullable=True)  # Base64 or URL to photo
