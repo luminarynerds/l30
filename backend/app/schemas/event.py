@@ -3,7 +3,7 @@
 # ──────────────────────────────────────────────────────────────────────────────
 # Validation-Sync Report
 # Frontend files that consume this schema's constraints:
-#   - frontend/src/components/EventForm.tsx  (title min_length/maxLength, description maxLength, location maxLength, max_attendees min)
+#   - frontend/src/components/EventForm.tsx  (title min_length/maxLength, description maxLength, location maxLength, max_attendees min, min_age/max_age 0..120, recurrence_rule)
 # ──────────────────────────────────────────────────────────────────────────────
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -16,6 +16,15 @@ def ensure_timezone_aware(dt: datetime) -> datetime:
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
+
+
+class PresenterEntry(BaseModel):
+    """One presenter on an event. Fee is free-text (e.g. "$200", "honorarium")."""
+
+    name: str = Field(..., min_length=1, max_length=255)
+    bio: Optional[str] = Field(None, max_length=2000)
+    fee: Optional[str] = Field(None, max_length=100)
+    partner_organization_id: Optional[int] = None
 
 
 class EventBase(BaseModel):
@@ -49,6 +58,40 @@ class EventBase(BaseModel):
         None, max_length=2000, description="Free-text per-event accessibility statement"
     )
 
+    # ------------------------------------------------------------------
+    # Phase 2: recurrence, presenters, partner orgs, photo release, age range
+    # ------------------------------------------------------------------
+    recurrence_rule: Optional[str] = Field(
+        None,
+        max_length=2000,
+        description="RFC 5545 RRULE string (FREQ=WEEKLY;BYDAY=TU;UNTIL=...). Empty for one-time events.",
+    )
+    parent_event_id: Optional[int] = Field(
+        None,
+        description="If this event is an override instance, the FK to its parent recurring series.",
+    )
+    presenters: Optional[List[PresenterEntry]] = Field(
+        None,
+        description="Inline list of presenters; partner_organization_id optional per presenter.",
+    )
+    partner_organization_id: Optional[int] = Field(
+        None, description="Primary partner organization hosting/co-hosting this event."
+    )
+    photos_will_be_taken: bool = Field(
+        default=False,
+        description="If true, registration form asks patrons to consent to being photographed.",
+    )
+    min_age: Optional[int] = Field(
+        None, ge=0, le=120, description="Inclusive lower age bound (years)."
+    )
+    max_age: Optional[int] = Field(
+        None, ge=0, le=120, description="Inclusive upper age bound (years)."
+    )
+    caregiver_required: bool = Field(
+        default=False,
+        description="If true, attending patrons must be accompanied by a caregiver.",
+    )
+
     @field_validator("start_time", mode="after")
     @classmethod
     def validate_start_time_tz(cls, v: datetime) -> datetime:
@@ -72,6 +115,17 @@ class EventBase(BaseModel):
         if bool(self.series_id) != bool(self.series_name):
             raise ValueError("series_id and series_name must be provided together")
 
+        return self
+
+    @model_validator(mode="after")
+    def validate_age_range(self) -> "EventBase":
+        # Mirrors the DB CHECK constraint so users get a 422 not a 500.
+        if (
+            self.min_age is not None
+            and self.max_age is not None
+            and self.min_age > self.max_age
+        ):
+            raise ValueError("min_age must be <= max_age")
         return self
 
 
@@ -113,6 +167,18 @@ class EventUpdate(BaseModel):
         description="Actual attendance after the event ran; mirrors Program.actual_attendance",
     )
 
+    # ------------------------------------------------------------------
+    # Phase 2 fields (all optional for partial update)
+    # ------------------------------------------------------------------
+    recurrence_rule: Optional[str] = Field(None, max_length=2000)
+    parent_event_id: Optional[int] = None
+    presenters: Optional[List[PresenterEntry]] = None
+    partner_organization_id: Optional[int] = None
+    photos_will_be_taken: Optional[bool] = None
+    min_age: Optional[int] = Field(None, ge=0, le=120)
+    max_age: Optional[int] = Field(None, ge=0, le=120)
+    caregiver_required: Optional[bool] = None
+
     @field_validator("start_time", mode="after")
     @classmethod
     def validate_start_time_tz(cls, v: datetime | None) -> datetime | None:
@@ -141,6 +207,20 @@ class EventUpdate(BaseModel):
             if bool(self.series_id) != bool(self.series_name):
                 raise ValueError("series_id and series_name must be provided together")
 
+        return self
+
+    @model_validator(mode="after")
+    def validate_age_range(self) -> "EventUpdate":
+        # Only enforce when BOTH are present in this partial update payload.
+        # If only one is present, the DB CHECK still protects against bad combos
+        # (the unsupplied side is whatever is currently persisted, and we don't
+        # have the row here to compare against).
+        if (
+            self.min_age is not None
+            and self.max_age is not None
+            and self.min_age > self.max_age
+        ):
+            raise ValueError("min_age must be <= max_age")
         return self
 
 

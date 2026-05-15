@@ -18,6 +18,12 @@ class RegistrationCreate(BaseModel):
         max_length=2000,
         description="Patron-supplied free-text describing the accommodation needed",
     )
+    # Three-valued photo release: None means "event did not ask" (i.e.
+    # event.photos_will_be_taken was False); True/False are explicit answers.
+    photo_release_granted: bool | None = Field(
+        None,
+        description="Whether patron consents to being photographed at this event. None when not asked.",
+    )
     turnstile_token: str | None = Field(
         None, description="Cloudflare Turnstile token from the public registration form"
     )
@@ -47,6 +53,7 @@ class RegistrationResponse(BaseModel):
     reminder_sent_at: datetime | None = None
     accommodation_requested: bool = False
     accommodation_details: str | None = None
+    photo_release_granted: bool | None = None
     waitlist_position: int | None = None  # Position on waitlist (1-based), None if confirmed
 
     class Config:

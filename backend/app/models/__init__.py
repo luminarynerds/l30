@@ -14,6 +14,7 @@ from .archival import (
     ArchivalCollection, ArchivalComponent,
     ArchivalLevel, FindingAidStatus,
 )
+from .partner_organization import EventPartnerOrganization
 from .event import Event
 from .event_registration import EventRegistration, EventRegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus

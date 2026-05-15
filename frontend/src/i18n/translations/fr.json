@@ -6896,7 +6896,8 @@
       "email": "Email Address *",
       "fullName": "Full Name *",
       "phone": "Phone Number (optional)",
-      "reminderRequested": "Send me a reminder 24 hours before this event"
+      "reminderRequested": "Send me a reminder 24 hours before this event",
+      "photoRelease": "I consent to being photographed at this event."
     },
     "spotsRemaining": "{{count}} spots remaining",
     "success": {
@@ -12022,6 +12023,12 @@
       "noRecords": "Aucun dossier d'intégration trouvé."
     }
   },
+  "section": {
+    "recurrence": "Recurrence",
+    "presenters": "Presenters",
+    "audience": "Audience",
+    "photoRelease": "Photo Release"
+  },
   "eventForm": {
     "section": {
       "series": "Series (recurring event group)",
@@ -12093,6 +12100,20 @@
       "saving": "Saving...",
       "update": "Update Event",
       "create": "Create Event"
-    }
+    },
+    "recurrenceLabel": "Recurrence rule (RFC 5545)",
+    "recurrenceHelp": "Leave empty for a one-time event. Example: FREQ=WEEKLY;BYDAY=TU;UNTIL=20260815T120000Z.",
+    "presenterName": "Name",
+    "presenterBio": "Bio",
+    "presenterPartnerOrg": "Partner organization",
+    "presenterPartnerNone": "None",
+    "presenterRemove": "Remove presenter",
+    "presenterAdd": "Add presenter",
+    "minAge": "Min age",
+    "maxAge": "Max age",
+    "caregiverRequired": "Caregiver required",
+    "ageRangeError": "Min age must be less than or equal to max age",
+    "photosWillBeTaken": "Photos may be taken at this event",
+    "photoReleaseHelp": "If checked, patrons will be asked to consent to being photographed when they register."
   }
 }
