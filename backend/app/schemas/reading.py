@@ -432,11 +432,27 @@ class SchoolBadgeEarnedResponse(BaseModel):
 
 
 class FamilyChallengeRegistrationCreate(BaseModel):
-    """Schema for registering family in reading challenge."""
+    """Schema for registering a family in a reading challenge.
 
-    challenge_id: int
-    parent_user_id: int
-    child_user_id: int
+    Two shapes are accepted for back-compat:
+
+    1. Page shape (used by FamilyReadingChallengesPage):
+         { schoolId, familyName, studentAge }
+       parent_user_id is taken from the authenticated user (the teacher
+       registering on the family's behalf).
+
+    2. Linked-account shape (legacy / future):
+         { parent_user_id, child_user_id, parent_goal?, child_goal? }
+    """
+
+    # Page shape (camelCase to match the existing fetch body).
+    schoolId: Optional[int] = None
+    familyName: Optional[str] = Field(default=None, max_length=200)
+    studentAge: Optional[int] = Field(default=None, ge=0, le=120)
+
+    # Linked-account shape.
+    parent_user_id: Optional[int] = None
+    child_user_id: Optional[int] = None
     parent_goal: Optional[int] = None
     child_goal: Optional[int] = None
 
@@ -446,8 +462,10 @@ class FamilyChallengeRegistrationResponse(BaseModel):
 
     id: int
     challenge_id: int
-    parent_user_id: int
-    child_user_id: int
+    parent_user_id: Optional[int] = None
+    child_user_id: Optional[int] = None
+    family_name: Optional[str] = None
+    student_age: Optional[int] = None
     parent_progress: int
     child_progress: int
     combined_progress: int
@@ -697,3 +715,125 @@ class EventReadingProgramCreditResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ============================================================================
+# Library Visit Scheduling (teacher-initiated visit requests + scheduled visits)
+# ============================================================================
+
+
+def _to_camel(s: str) -> str:
+    parts = s.split("_")
+    return parts[0] + "".join(p.capitalize() for p in parts[1:])
+
+
+class _CamelModel(BaseModel):
+    """Base for library-visit schemas: accept and emit camelCase JSON, but allow
+    snake_case in code (populate_by_name=True so kwargs can use either)."""
+
+    model_config = {
+        "alias_generator": _to_camel,
+        "populate_by_name": True,
+        "from_attributes": True,
+    }
+
+
+class LibraryVisitRequestCreate(_CamelModel):
+    """Payload from the LibraryVisitSchedulingPage Request modal."""
+
+    school_id: int = Field(..., gt=0)
+    requested_date: datetime
+    number_of_students: int = Field(..., ge=1, le=500)
+    grade_level: str = Field(..., min_length=1, max_length=100)
+    teacher_name: str = Field(..., min_length=1, max_length=200)
+    purpose: str = Field(..., min_length=1)
+
+
+class LibraryVisitRequestResponse(_CamelModel):
+    """Single visit/request row returned to the page."""
+
+    id: int
+    school_id: int
+    school_name: Optional[str] = None
+    teacher_user_id: Optional[int] = None
+    teacher_name: str
+    requested_date: datetime
+    scheduled_date: Optional[datetime] = None
+    number_of_students: int
+    grade_level: str
+    purpose: str
+    status: str
+    approved_by_user_id: Optional[int] = None
+    approved_at: Optional[datetime] = None
+    rejection_reason: Optional[str] = None
+    created_at: datetime
+    # Aliased for legacy frontend compatibility - the page reads "requestDate"
+    request_date: Optional[datetime] = None
+
+
+class LibraryVisitApprove(_CamelModel):
+    """Staff approval payload."""
+
+    scheduled_date: datetime
+
+
+class LibraryVisitReject(_CamelModel):
+    """Staff rejection payload."""
+
+    reason: str = Field(..., min_length=1, max_length=1000)
+
+
+
+
+# ============================================================================
+# Reading List Requests (teacher requests copies of a SharedReadingList)
+# ============================================================================
+
+
+def _rlr_to_camel(s: str) -> str:
+    parts = s.split("_")
+    return parts[0] + "".join(p.capitalize() for p in parts[1:])
+
+
+class _ReadingListRequestCamelModel(BaseModel):
+    """Base for reading-list-request schemas: accept and emit camelCase JSON."""
+
+    model_config = {
+        "alias_generator": _rlr_to_camel,
+        "populate_by_name": True,
+        "from_attributes": True,
+    }
+
+
+class ReadingListRequestCreate(_ReadingListRequestCamelModel):
+    """Payload from the TeacherReadingListsPage Request modal.
+
+    Posted to POST /schools/{school_id}/reading-lists/{list_id}/request.
+    """
+
+    copies: int = Field(1, ge=1, le=200)
+    notes: Optional[str] = Field(None, max_length=2000)
+
+
+class ReadingListRequestResponse(_ReadingListRequestCamelModel):
+    """Single reading-list-request row, shaped for the page's ListRequest interface."""
+
+    id: int
+    school_id: int
+    list_id: int
+    list_title: str
+    teacher_user_id: Optional[int] = None
+    copies: int
+    notes: Optional[str] = None
+    status: str
+    request_date: datetime
+    fulfilled_by_user_id: Optional[int] = None
+    fulfilled_at: Optional[datetime] = None
+    rejection_reason: Optional[str] = None
+    updated_at: Optional[datetime] = None
+
+
+class ReadingListRequestReject(_ReadingListRequestCamelModel):
+    """Staff rejection payload."""
+
+    reason: str = Field(..., min_length=1, max_length=1000)

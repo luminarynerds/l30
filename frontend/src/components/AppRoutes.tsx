@@ -16,7 +16,16 @@ import { renderGenealogyRoutesFragment } from '../routes/genealogy'
 import { legalRoutes } from '../routes/legal'
 import RequireFeature from './RequireFeature'
 import { NudgeProvider } from '@/contexts/NudgeContext'
-import { NudgeRenderer } from '@/components/nudges'
+
+// NudgeRenderer returns null until a server-pushed nudge is active, so its
+// tree (NudgeToast/NudgePanel/NudgeModalLite) doesn't need to ship in the
+// entry chunk. Suspense fallback is null -- same reasoning as the eager
+// case rendering nothing on idle.
+const NudgeRenderer = lazy(() =>
+  import('@/components/nudges/NudgeRenderer').then((m) => ({
+    default: m.NudgeRenderer,
+  })),
+)
 
 const StaffRoutes = lazy(() => import('../routes/StaffRoutes'))
 const BoardRoutes = lazy(() => import('../routes/BoardRoutes'))
@@ -127,7 +136,9 @@ export default function AppRoutes(): React.ReactElement {
             },
           }}
         />
-        <NudgeRenderer />
+        <Suspense fallback={null}>
+          <NudgeRenderer />
+        </Suspense>
         </NudgeProvider>
       </BrowserRouter>
     </ErrorBoundary>

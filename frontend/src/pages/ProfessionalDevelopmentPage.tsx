@@ -85,9 +85,10 @@ export default function ProfessionalDevelopmentPage() {
       const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
-        setSchools(data.schools || [])
-        if (data.schools && data.schools.length > 0) {
-          setSelectedSchoolId(data.schools[0].id)
+        const list = Array.isArray(data) ? data : (data?.schools ?? [])
+        setSchools(list)
+        if (list.length > 0) {
+          setSelectedSchoolId(list[0].id)
         }
       }
     } catch (error) {

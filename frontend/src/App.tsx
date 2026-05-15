@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { lazy, Suspense } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext'
 import { BrandingProvider } from './contexts/BrandingContext'
@@ -16,7 +17,16 @@ import { ToastProvider } from './hooks/useToast'
 import PanicAlertOverlay from "./components/PanicAlertOverlay"
 import { AdvancedSearchProvider } from './contexts/AdvancedSearchContext'
 import AppRoutes from './components/AppRoutes'
-import { AccessibilityOverlay } from './features/accessibility/components/AccessibilityOverlay'
+
+// AccessibilityOverlay renders nothing until the user opens the a11y panel,
+// so its tree (plus focus-trap / tabbable / radix-menu) doesn't need to be
+// in the entry chunk. Suspense fallback is null because there is no visible
+// surface to placeholder during the brief chunk fetch.
+const AccessibilityOverlay = lazy(() =>
+  import('./features/accessibility/components/AccessibilityOverlay').then((m) => ({
+    default: m.AccessibilityOverlay,
+  })),
+)
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,7 +68,9 @@ export default function App(): React.ReactElement {
                     <AdvancedSearchProvider>
                       <PanicAlertOverlay />
                       <AppRoutes />
-                      <AccessibilityOverlay />
+                      <Suspense fallback={null}>
+                        <AccessibilityOverlay />
+                      </Suspense>
                     </AdvancedSearchProvider>
                   </PreferencesProvider>
                   </ToastProvider>

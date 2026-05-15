@@ -78,7 +78,8 @@ export default function PartnershipTierManagementPage() {
       const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
-        setSchools(data.schools || [])
+        const list = Array.isArray(data) ? data : (data?.schools ?? [])
+        setSchools(list)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))

@@ -657,6 +657,12 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(print_notices.router, prefix="/api/v1", dependencies=[Depends(require_printing_enabled)])
 
     # --- Reading programs ---
+    # NOTE: staff_library_visits MUST be included before school_reading_partnerships.
+    # The latter registers GET /library-visits/requests/{school_id} which would
+    # otherwise shadow our literal GET /library-visits/requests
+    # (see feedback_l30_fastapi_router_shadowing).
+    staff_library_visits = _lazy_import('app.api.v1.staff_library_visits')
+    app.include_router(staff_library_visits.router, prefix="/api/v1", dependencies=_read_deps)
     school_reading_partnerships = _lazy_import('app.api.v1.school_reading_partnerships')
     app.include_router(school_reading_partnerships.router, prefix="/api/v1", dependencies=_read_deps)
 

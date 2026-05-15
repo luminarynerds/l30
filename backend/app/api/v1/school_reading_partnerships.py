@@ -35,6 +35,8 @@ from ...models.reading import (
     BundleDistribution,
     TeacherTrainingModule,
     TrainingCompletion,
+    LibraryVisitRequest,
+    ReadingListRequest,
     ReadingAmbassadorCertification,
     LibrarianConsultationSlot,
     ConsultationAttendee,
@@ -63,6 +65,13 @@ from ...schemas.reading import (
     ReadingAmbassadorCertificationUpdate,
     LibrarianConsultationSlotCreate,
     LibrarianConsultationSlotResponse,
+    LibraryVisitRequestCreate,
+    LibraryVisitRequestResponse,
+    LibraryVisitApprove,
+    LibraryVisitReject,
+    ReadingListRequestCreate,
+    ReadingListRequestResponse,
+    ReadingListRequestReject,
 )
 from .auth import get_current_user
 from .dependencies import check_staff_access
@@ -1141,21 +1150,168 @@ async def create_family_reading_challenge(
     return challenge
 
 
-@router.get(
-    "/family-challenges/{challenge_id}",
-    response_model=FamilyReadingChallengeResponse,
-    dependencies=[Depends(require_for_teachers_enabled)],
-)
+@router.get("/family-challenges/by-id/{challenge_id}", response_model=FamilyReadingChallengeResponse)
 @limiter.limit("120/minute")
 async def get_family_challenge(
     request: Request,
     challenge_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-    """Get family reading challenge details."""
+    """Get family reading challenge details by challenge id.
+
+    Note: previously mounted at ``/family-challenges/{challenge_id}``. Renamed
+    to ``/family-challenges/by-id/{challenge_id}`` to disambiguate from
+    ``/family-challenges/{school_id}`` (list challenges for a school). No
+    frontend caller used the old path at the time of the rename.
+    """
     challenge = await get_or_404(db, FamilyReadingChallenge, challenge_id, "Challenge not found")
 
     return challenge
+
+
+def _serialize_challenge_for_school(c: FamilyReadingChallenge, participant_count: int, school_id: int) -> dict:
+    """Shape a FamilyReadingChallenge to the frontend ReadingChallenge interface."""
+    goal_type = (c.goal_type or "").lower()
+    goal_minutes = c.goal_value if goal_type == "minutes" else 0
+    goal_books = c.goal_value if goal_type == "books" else 0
+    prizes = c.parent_reward_description or c.child_reward_description or None
+    return {
+        "id": str(c.id),
+        "title": c.name,
+        "description": c.description or "",
+        "startDate": c.start_date.isoformat() if c.start_date else "",
+        "endDate": c.end_date.isoformat() if c.end_date else "",
+        "goalMinutes": goal_minutes,
+        "goalBooks": goal_books,
+        "targetAgeGroup": c.challenge_type or "",
+        "theme": c.challenge_type or "",
+        "prizes": prizes,
+        "participantCount": participant_count,
+        "schoolId": str(school_id),
+    }
+
+
+@router.get("/family-challenges/{school_id}/registrations", response_model=dict)
+@limiter.limit("120/minute")
+async def list_family_challenge_registrations_for_school(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List the current user's family-challenge registrations for a given school.
+
+    Scoped to challenges whose underlying ReadingProgram belongs to this school
+    (partner_id == school_id) and to rows where the current user is the parent.
+    """
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    query = (
+        select(FamilyChallengeRegistration)
+        .options(selectinload(FamilyChallengeRegistration.challenge))
+        .join(FamilyReadingChallenge, FamilyChallengeRegistration.challenge_id == FamilyReadingChallenge.id)
+        .join(ReadingProgram, FamilyReadingChallenge.program_id == ReadingProgram.id)
+        .where(
+            and_(
+                ReadingProgram.partner_id == school_id,
+                FamilyChallengeRegistration.parent_user_id == current_user.id,
+            )
+        )
+        .order_by(FamilyChallengeRegistration.registered_at.desc())
+    )
+    result = await db.execute(query)
+    regs = result.scalars().all()
+
+    today = datetime.now(timezone.utc).date()
+    registrations = []
+    for r in regs:
+        c = r.challenge
+        goal_type = (c.goal_type or "").lower() if c else ""
+        goal_value = c.goal_value if c else 0
+        goal_minutes = goal_value if goal_type == "minutes" else 0
+        goal_books = goal_value if goal_type == "books" else 0
+        combined = r.combined_progress or ((r.parent_progress or 0) + (r.child_progress or 0))
+        minutes_read = combined if goal_type == "minutes" else 0
+        books_read = combined if goal_type == "books" else 0
+        progress_pct = 0.0
+        if goal_value > 0:
+            progress_pct = min(100.0, (combined / goal_value) * 100.0)
+        if progress_pct >= 100.0:
+            reg_status = "completed"
+        elif c and c.end_date and today > c.end_date:
+            reg_status = "abandoned"
+        else:
+            reg_status = "active"
+        registrations.append(
+            {
+                "id": str(r.id),
+                "challengeId": str(r.challenge_id),
+                "challengeTitle": c.name if c else "",
+                "familyName": "",
+                "studentAge": 0,
+                "registrationDate": r.registered_at.isoformat() if r.registered_at else "",
+                "minutesRead": minutes_read,
+                "booksRead": books_read,
+                "goalMinutes": goal_minutes,
+                "goalBooks": goal_books,
+                "progressPercentage": progress_pct,
+                "status": reg_status,
+            }
+        )
+
+    return {"registrations": registrations}
+
+
+@router.get("/family-challenges/{school_id}", response_model=dict)
+@limiter.limit("120/minute")
+async def list_family_challenges_for_school(
+    request: Request,
+    school_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List family reading challenges for a school.
+
+    A FamilyReadingChallenge is linked to a school via its ReadingProgram
+    (program.partner_id == school_id), mirroring the take-home-bundles and
+    training-modules patterns.
+    """
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    query = (
+        select(FamilyReadingChallenge)
+        .join(ReadingProgram, FamilyReadingChallenge.program_id == ReadingProgram.id)
+        .where(
+            and_(
+                ReadingProgram.partner_id == school_id,
+                FamilyReadingChallenge.is_active == True,
+            )
+        )
+        .order_by(FamilyReadingChallenge.start_date.desc())
+    )
+    result = await db.execute(query)
+    challenges = result.scalars().all()
+
+    if not challenges:
+        return {"challenges": []}
+
+    challenge_ids = [c.id for c in challenges]
+    count_query = (
+        select(
+            FamilyChallengeRegistration.challenge_id,
+            func.count(FamilyChallengeRegistration.id),
+        )
+        .where(FamilyChallengeRegistration.challenge_id.in_(challenge_ids))
+        .group_by(FamilyChallengeRegistration.challenge_id)
+    )
+    count_result = await db.execute(count_query)
+    counts = {cid: cnt for cid, cnt in count_result.all()}
+
+    return {
+        "challenges": [
+            _serialize_challenge_for_school(c, counts.get(c.id, 0), school_id)
+            for c in challenges
+        ]
+    }
 
 
 @router.post(
@@ -1172,20 +1328,68 @@ async def register_family_in_challenge(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Register a family (parent + child) in a reading challenge."""
-    # Verify challenge exists
-    challenge_result = await db.execute(select(FamilyReadingChallenge).where(FamilyReadingChallenge.id == challenge_id))
-    if not challenge_result.scalar_one_or_none():
+    """Register a family in a reading challenge.
+
+    Accepts two shapes (see FamilyChallengeRegistrationCreate):
+
+    - Page shape: ``{schoolId, familyName, studentAge}`` -- the registering
+      user (teacher/staff) is recorded as ``parent_user_id``.  ``schoolId``
+      must match the challenge's program partner_id so a teacher cannot
+      register a family against another school's challenge.
+    - Linked-account shape: ``{parent_user_id, child_user_id, parent_goal?,
+      child_goal?}`` -- used when both parent and child have user accounts.
+    """
+    # Fetch challenge with its program so we can scope-check schoolId.
+    challenge_result = await db.execute(
+        select(FamilyReadingChallenge)
+        .options(selectinload(FamilyReadingChallenge.program))
+        .where(FamilyReadingChallenge.id == challenge_id)
+    )
+    challenge = challenge_result.scalar_one_or_none()
+    if not challenge:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found")
 
-    # Create registration
-    registration = FamilyChallengeRegistration(
-        challenge_id=challenge_id,
-        parent_user_id=registration_data.parent_user_id,
-        child_user_id=registration_data.child_user_id,
-        parent_goal=registration_data.parent_goal,
-        child_goal=registration_data.child_goal,
+    page_shape = (
+        registration_data.schoolId is not None
+        or registration_data.familyName is not None
+        or registration_data.studentAge is not None
     )
+
+    if page_shape:
+        # Page-shape registration.  schoolId must match the challenge's
+        # program partner_id; otherwise teachers could register families
+        # against challenges that don't belong to their school.
+        program_partner_id = getattr(challenge.program, "partner_id", None) if challenge.program else None
+        if registration_data.schoolId is not None and program_partner_id is not None:
+            if registration_data.schoolId != program_partner_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Challenge does not belong to the specified school",
+                )
+
+        registration = FamilyChallengeRegistration(
+            challenge_id=challenge_id,
+            parent_user_id=current_user.id,
+            child_user_id=None,
+            family_name=registration_data.familyName,
+            student_age=registration_data.studentAge,
+            parent_goal=registration_data.parent_goal,
+            child_goal=registration_data.child_goal,
+        )
+    else:
+        # Linked-account shape (legacy).
+        if registration_data.parent_user_id is None or registration_data.child_user_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Either page shape (schoolId/familyName/studentAge) or linked-account shape (parent_user_id/child_user_id) is required",
+            )
+        registration = FamilyChallengeRegistration(
+            challenge_id=challenge_id,
+            parent_user_id=registration_data.parent_user_id,
+            child_user_id=registration_data.child_user_id,
+            parent_goal=registration_data.parent_goal,
+            child_goal=registration_data.child_goal,
+        )
 
     db.add(registration)
     await db.commit()
@@ -2148,3 +2352,536 @@ async def unregister_from_consultation(
     await db.commit()
 
     # No response body for 204 NO_CONTENT
+
+
+# ============================================================================
+# Library Visit Scheduling
+# Teacher-facing visit requests + scheduled visits at the school's library.
+# Single table - status discriminates pending/scheduled/rejected/cancelled.
+#
+# Registration order matters (see feedback_l30_fastapi_router_shadowing):
+#   1. POST   /library-visits/request                          (literal)
+#   2. GET    /library-visits/requests/{school_id}             (param)
+#   3. DELETE /library-visits/requests/{request_id}            (param, same path)
+#   4. POST   /library-visits/requests/{request_id}/approve    (param + literal)
+#   5. POST   /library-visits/requests/{request_id}/reject     (param + literal)
+#   6. GET    /library-visits/{school_id}                      (param at top - LAST)
+# ============================================================================
+
+
+def _serialize_visit(row: LibraryVisitRequest) -> dict:
+    """Build the response dict for a visit row, including school_name and a
+    legacy `requestDate` field the frontend reads when listing requests."""
+    return {
+        "id": row.id,
+        "school_id": row.school_id,
+        "school_name": row.school.name if row.school is not None else None,
+        "teacher_user_id": row.teacher_user_id,
+        "teacher_name": row.teacher_name,
+        "requested_date": row.requested_date,
+        "scheduled_date": row.scheduled_date,
+        "number_of_students": row.number_of_students,
+        "grade_level": row.grade_level,
+        "purpose": row.purpose,
+        "status": row.status,
+        "approved_by_user_id": row.approved_by_user_id,
+        "approved_at": row.approved_at,
+        "rejection_reason": row.rejection_reason,
+        "created_at": row.created_at,
+        "request_date": row.created_at,
+    }
+
+
+@router.post(
+    "/library-visits/request",
+    response_model=LibraryVisitRequestResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
+@limiter.limit("60/minute")
+async def create_library_visit_request(
+    request: Request,
+    payload: LibraryVisitRequestCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Teacher submits a request for a library visit at their school."""
+    await get_or_404(db, OutreachPartner, payload.school_id, "School not found")
+
+    row = LibraryVisitRequest(
+        school_id=payload.school_id,
+        teacher_user_id=current_user.id,
+        teacher_name=payload.teacher_name,
+        requested_date=payload.requested_date,
+        number_of_students=payload.number_of_students,
+        grade_level=payload.grade_level,
+        purpose=payload.purpose,
+        status="pending",
+    )
+    db.add(row)
+    await db.commit()
+
+    # Reload with school relationship eagerly populated so serialization doesn't
+    # trigger a lazy load on the async session (see feedback_l30_async_property_landmine).
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(LibraryVisitRequest.id == row.id)
+    )
+    row = result.scalar_one()
+    return _serialize_visit(row)
+
+
+@router.get(
+    "/library-visits/requests/{school_id}",
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
+@limiter.limit("120/minute")
+async def list_library_visit_requests(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List the current teacher's pending/rejected requests for a school.
+
+    Returns {"requests": [...]}. Scheduled visits are surfaced separately by
+    GET /library-visits/{school_id}.
+    """
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(
+            and_(
+                LibraryVisitRequest.school_id == school_id,
+                LibraryVisitRequest.teacher_user_id == current_user.id,
+                LibraryVisitRequest.status.in_(["pending", "rejected"]),
+            )
+        )
+        .order_by(LibraryVisitRequest.created_at.desc())
+    )
+    rows = result.scalars().all()
+    return {"requests": [_serialize_visit(r) for r in rows]}
+
+
+@router.delete(
+    "/library-visits/requests/{request_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
+@limiter.limit("60/minute")
+async def cancel_library_visit_request(
+    request: Request,
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Soft-cancel: teacher cancels their own pending request."""
+    row = await get_or_404(db, LibraryVisitRequest, request_id, "Visit request not found")
+
+    if row.teacher_user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only cancel your own visit requests",
+        )
+
+    row.status = "cancelled"
+    await db.commit()
+    return {"status": "cancelled", "id": request_id}
+
+
+@router.post(
+    "/library-visits/requests/{request_id}/approve",
+    response_model=LibraryVisitRequestResponse,
+)
+@limiter.limit("60/minute")
+async def approve_library_visit_request(
+    request: Request,
+    request_id: int,
+    payload: LibraryVisitApprove,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff approves a pending request, transitioning it to scheduled."""
+    check_staff_access(current_user)
+
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(LibraryVisitRequest.id == request_id)
+    )
+    row = result.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Visit request not found"
+        )
+
+    if row.status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Only pending requests can be approved (current status: {row.status})",
+        )
+
+    row.status = "scheduled"
+    row.scheduled_date = payload.scheduled_date
+    row.approved_by_user_id = current_user.id
+    row.approved_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(row)
+    return _serialize_visit(row)
+
+
+@router.post(
+    "/library-visits/requests/{request_id}/reject",
+    response_model=LibraryVisitRequestResponse,
+)
+@limiter.limit("60/minute")
+async def reject_library_visit_request(
+    request: Request,
+    request_id: int,
+    payload: LibraryVisitReject,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff rejects a pending request."""
+    check_staff_access(current_user)
+
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(LibraryVisitRequest.id == request_id)
+    )
+    row = result.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Visit request not found"
+        )
+
+    if row.status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Only pending requests can be rejected (current status: {row.status})",
+        )
+
+    row.status = "rejected"
+    row.rejection_reason = payload.reason
+    await db.commit()
+    await db.refresh(row)
+    return _serialize_visit(row)
+
+
+@router.get(
+    "/library-visits/{school_id}",
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
+@limiter.limit("120/minute")
+async def list_scheduled_library_visits(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all scheduled visits at the given school. No teacher filter -
+    everyone at the school sees the same scheduled-visits calendar.
+    """
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    result = await db.execute(
+        select(LibraryVisitRequest)
+        .options(selectinload(LibraryVisitRequest.school))
+        .where(
+            and_(
+                LibraryVisitRequest.school_id == school_id,
+                LibraryVisitRequest.status == "scheduled",
+            )
+        )
+        .order_by(LibraryVisitRequest.scheduled_date.asc())
+    )
+    rows = result.scalars().all()
+    return {"visits": [_serialize_visit(r) for r in rows]}
+
+
+
+# ============================================================================
+# Reading List Requests
+# Teacher requests copies of a SharedReadingList for their classroom.
+# Single table - status discriminates pending/approved/fulfilled/rejected/cancelled.
+#
+# Registration order (literal segments first, then params) to avoid the
+# /{id} shadowing trap (see feedback_l30_fastapi_router_shadowing):
+#   1. POST   /schools/{school_id}/reading-lists/{list_id}/request   (create)
+#   2. GET    /schools/{school_id}/reading-list-requests             (teacher list)
+#   3. POST   /reading-list-requests/{request_id}/approve            (staff)
+#   4. POST   /reading-list-requests/{request_id}/fulfill            (staff)
+#   5. POST   /reading-list-requests/{request_id}/reject             (staff)
+#   6. DELETE /reading-list-requests/{request_id}                    (teacher cancel)
+# ============================================================================
+
+
+def _serialize_reading_list_request(row: ReadingListRequest) -> dict:
+    """Build the response dict for a reading-list request row, including the
+    parent reading-list title which the page's request table renders."""
+    return {
+        "id": row.id,
+        "school_id": row.school_id,
+        "list_id": row.reading_list_id,
+        "list_title": row.reading_list.name if row.reading_list is not None else "",
+        "teacher_user_id": row.teacher_user_id,
+        "copies": row.copies,
+        "notes": row.notes,
+        "status": row.status,
+        "request_date": row.created_at,
+        "fulfilled_by_user_id": row.fulfilled_by_user_id,
+        "fulfilled_at": row.fulfilled_at,
+        "rejection_reason": row.rejection_reason,
+        "updated_at": row.updated_at,
+    }
+
+
+@router.post(
+    "/schools/{school_id}/reading-lists/{list_id}/request",
+    response_model=ReadingListRequestResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
+@limiter.limit("60/minute")
+async def create_reading_list_request(
+    request: Request,
+    school_id: int,
+    list_id: int,
+    payload: ReadingListRequestCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Teacher requests copies of a reading list for their classroom."""
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    # Verify the reading list exists and belongs to this school
+    rl_result = await db.execute(
+        select(SharedReadingList).where(
+            and_(
+                SharedReadingList.id == list_id,
+                SharedReadingList.partner_id == school_id,
+            )
+        )
+    )
+    reading_list = rl_result.scalar_one_or_none()
+    if reading_list is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Reading list not found for this school",
+        )
+
+    row = ReadingListRequest(
+        school_id=school_id,
+        reading_list_id=list_id,
+        teacher_user_id=current_user.id,
+        copies=payload.copies,
+        notes=payload.notes,
+        status="pending",
+    )
+    db.add(row)
+    await db.commit()
+
+    # Reload with reading_list eagerly populated so serialization doesn't
+    # lazy-load on the async session (see feedback_l30_async_property_landmine).
+    result = await db.execute(
+        select(ReadingListRequest)
+        .options(selectinload(ReadingListRequest.reading_list))
+        .where(ReadingListRequest.id == row.id)
+    )
+    row = result.scalar_one()
+    return _serialize_reading_list_request(row)
+
+
+@router.get(
+    "/schools/{school_id}/reading-list-requests",
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
+@limiter.limit("120/minute")
+async def list_reading_list_requests(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List the current teacher's reading-list requests for a school.
+
+    Excludes cancelled requests. Returns {"requests": [...]} with each row in
+    camelCase to match the page's ListRequest interface.
+    """
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
+
+    result = await db.execute(
+        select(ReadingListRequest)
+        .options(selectinload(ReadingListRequest.reading_list))
+        .where(
+            and_(
+                ReadingListRequest.school_id == school_id,
+                ReadingListRequest.teacher_user_id == current_user.id,
+                ReadingListRequest.status != "cancelled",
+            )
+        )
+        .order_by(ReadingListRequest.created_at.desc())
+    )
+    rows = result.scalars().all()
+    # Run each row through the Pydantic response model so the keys come out
+    # camelCase (matching POST /request and the page's TS interface), rather
+    # than the snake_case _serialize_reading_list_request() emits directly.
+    return {
+        "requests": [
+            ReadingListRequestResponse.model_validate(
+                _serialize_reading_list_request(r)
+            ).model_dump(by_alias=True, mode="json")
+            for r in rows
+        ]
+    }
+
+
+@router.post(
+    "/reading-list-requests/{request_id}/approve",
+    response_model=ReadingListRequestResponse,
+)
+@limiter.limit("60/minute")
+async def approve_reading_list_request(
+    request: Request,
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff approves a pending reading-list request (queued for fulfillment)."""
+    check_staff_access(current_user)
+
+    result = await db.execute(
+        select(ReadingListRequest)
+        .options(selectinload(ReadingListRequest.reading_list))
+        .where(ReadingListRequest.id == request_id)
+    )
+    row = result.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Reading list request not found"
+        )
+
+    if row.status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Only pending requests can be approved (current status: {row.status})",
+        )
+
+    row.status = "approved"
+    await db.commit()
+    await db.refresh(row)
+    return _serialize_reading_list_request(row)
+
+
+@router.post(
+    "/reading-list-requests/{request_id}/fulfill",
+    response_model=ReadingListRequestResponse,
+)
+@limiter.limit("60/minute")
+async def fulfill_reading_list_request(
+    request: Request,
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff marks an approved request as fulfilled (copies delivered)."""
+    check_staff_access(current_user)
+
+    result = await db.execute(
+        select(ReadingListRequest)
+        .options(selectinload(ReadingListRequest.reading_list))
+        .where(ReadingListRequest.id == request_id)
+    )
+    row = result.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Reading list request not found"
+        )
+
+    if row.status not in ("pending", "approved"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Only pending or approved requests can be fulfilled (current status: {row.status})",
+        )
+
+    row.status = "fulfilled"
+    row.fulfilled_by_user_id = current_user.id
+    row.fulfilled_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(row)
+    return _serialize_reading_list_request(row)
+
+
+@router.post(
+    "/reading-list-requests/{request_id}/reject",
+    response_model=ReadingListRequestResponse,
+)
+@limiter.limit("60/minute")
+async def reject_reading_list_request(
+    request: Request,
+    request_id: int,
+    payload: ReadingListRequestReject,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff rejects a pending request."""
+    check_staff_access(current_user)
+
+    result = await db.execute(
+        select(ReadingListRequest)
+        .options(selectinload(ReadingListRequest.reading_list))
+        .where(ReadingListRequest.id == request_id)
+    )
+    row = result.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Reading list request not found"
+        )
+
+    if row.status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Only pending requests can be rejected (current status: {row.status})",
+        )
+
+    row.status = "rejected"
+    row.rejection_reason = payload.reason
+    await db.commit()
+    await db.refresh(row)
+    return _serialize_reading_list_request(row)
+
+
+@router.delete(
+    "/reading-list-requests/{request_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_for_teachers_enabled)],
+)
+@limiter.limit("60/minute")
+async def cancel_reading_list_request(
+    request: Request,
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Soft-cancel: teacher cancels their own pending request."""
+    row = await get_or_404(db, ReadingListRequest, request_id, "Reading list request not found")
+
+    if row.teacher_user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only cancel your own reading list requests",
+        )
+
+    if row.status not in ("pending", "approved"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot cancel a request in status: {row.status}",
+        )
+
+    row.status = "cancelled"
+    await db.commit()
+    return {"status": "cancelled", "id": request_id}

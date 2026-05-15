@@ -972,28 +972,28 @@ async def get_hold_queue_info(
     db: AsyncSession = Depends(get_db),
 ):
     """Get hold queue size and estimated wait for a catalog item. Public endpoint."""
-    from ....models.hold import Hold
-    from ....models.item_copy import ItemCopy
+    from ....models.circulation import Hold
+    from ....models.inventory import ItemCopy
 
-    # Count active holds
     hold_result = await db.execute(
         select(func.count(Hold.id)).where(
-            Hold.catalog_item_id == item_id,
+            Hold.item_id == item_id,
             Hold.status.in_(["pending", "ready"]),
         )
     )
     queue_size = hold_result.scalar() or 0
 
-    # Count total copies
     copy_result = await db.execute(
         select(func.count(ItemCopy.id)).where(
             ItemCopy.catalog_item_id == item_id,
         )
     )
-    total_copies = copy_result.scalar() or 1  # avoid division by zero
+    total_copies = copy_result.scalar() or 0
 
-    # Estimate: (queue_size / total_copies) * 21 days per checkout cycle
-    estimated_wait_days = int((queue_size / total_copies) * 21) if queue_size > 0 else 0
+    if total_copies > 0 and queue_size > 0:
+        estimated_wait_days = int((queue_size / total_copies) * 21)
+    else:
+        estimated_wait_days = 0
 
     return {
         "queue_size": queue_size,

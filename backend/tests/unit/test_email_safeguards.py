@@ -18,6 +18,16 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
 
+# Mock resolver helpers so tests don't hit the DB. Each test composes these
+# with the Redis mock via the `with patch(...), patch(...):` form below.
+def _mock_resolver(name: str, value: int):
+    """Return a patch() target that replaces the resolver with an AsyncMock."""
+    return patch(
+        f"app.core.email_safeguards.{name}",
+        new=AsyncMock(return_value=value),
+    )
+
+
 @pytest.mark.unit
 class TestDailyCap:
     """Test daily email send cap enforcement."""
@@ -31,10 +41,7 @@ class TestDailyCap:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_daily_send_cap = 500
+        ), _mock_resolver("get_daily_send_cap", 500):
             from app.core.email_safeguards import check_daily_cap
 
             result = await check_daily_cap()
@@ -49,10 +56,7 @@ class TestDailyCap:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_daily_send_cap = 500
+        ), _mock_resolver("get_daily_send_cap", 500):
             from app.core.email_safeguards import check_daily_cap
 
             result = await check_daily_cap()
@@ -67,10 +71,7 @@ class TestDailyCap:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_daily_send_cap = 500
+        ), _mock_resolver("get_daily_send_cap", 500):
             from app.core.email_safeguards import check_daily_cap
 
             result = await check_daily_cap()
@@ -85,10 +86,7 @@ class TestDailyCap:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_daily_send_cap = 500
+        ), _mock_resolver("get_daily_send_cap", 500):
             from app.core.email_safeguards import check_daily_cap
 
             result = await check_daily_cap()
@@ -108,7 +106,7 @@ class TestDedup:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ):
+        ), _mock_resolver("get_dedup_window_hours", 24):
             from app.core.email_safeguards import check_dedup
 
             result = await check_dedup(patron_id=42, notification_type="hold_ready")
@@ -123,7 +121,7 @@ class TestDedup:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ):
+        ), _mock_resolver("get_dedup_window_hours", 24):
             from app.core.email_safeguards import check_dedup
 
             result = await check_dedup(patron_id=42, notification_type="hold_ready")
@@ -171,7 +169,7 @@ class TestDedup:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ):
+        ), _mock_resolver("get_dedup_window_hours", 24):
             from app.core.email_safeguards import check_dedup
 
             result = await check_dedup(patron_id=42, notification_type="hold_ready")
@@ -186,13 +184,10 @@ class TestDedup:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings, patch(
+        ), _mock_resolver("get_dedup_window_hours", 24), patch(
             "app.core.email_safeguards._dedup_window_key",
             return_value="2026-02-26",
         ):
-            mock_settings.return_value.email_dedup_window_hours = 24
             from app.core.email_safeguards import check_dedup
 
             await check_dedup(patron_id=42, notification_type="hold_ready")
@@ -215,13 +210,10 @@ class TestMarkSent:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings, patch(
+        ), _mock_resolver("get_dedup_window_hours", 24), patch(
             "app.core.email_safeguards._dedup_window_key",
             return_value="2026-02-26",
         ):
-            mock_settings.return_value.email_dedup_window_hours = 24
             from app.core.email_safeguards import mark_sent
 
             await mark_sent(patron_id=42, notification_type="hold_ready")
@@ -259,10 +251,7 @@ class TestIncrementDailyCount:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_alert_threshold = 100
+        ), _mock_resolver("get_alert_threshold", 100):
             from app.core.email_safeguards import increment_daily_count
 
             result = await increment_daily_count()
@@ -278,10 +267,7 @@ class TestIncrementDailyCount:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_alert_threshold = 100
+        ), _mock_resolver("get_alert_threshold", 100):
             from app.core.email_safeguards import increment_daily_count
 
             await increment_daily_count()
@@ -366,7 +352,7 @@ class TestFailOpen:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ):
+        ), _mock_resolver("get_dedup_window_hours", 24):
             from app.core.email_safeguards import check_dedup
 
             result = await check_dedup(patron_id=42, notification_type="hold_ready")
@@ -414,11 +400,7 @@ class TestGetEmailStats:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_daily_send_cap = 500
-            mock_settings.return_value.email_alert_threshold = 100
+        ), _mock_resolver("get_daily_send_cap", 500), _mock_resolver("get_alert_threshold", 100):
             from app.core.email_safeguards import get_email_stats
 
             stats = await get_email_stats()
@@ -438,11 +420,7 @@ class TestGetEmailStats:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_daily_send_cap = 500
-            mock_settings.return_value.email_alert_threshold = 100
+        ), _mock_resolver("get_daily_send_cap", 500), _mock_resolver("get_alert_threshold", 100):
             from app.core.email_safeguards import get_email_stats
 
             stats = await get_email_stats()
@@ -458,11 +436,7 @@ class TestGetEmailStats:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_daily_send_cap = 500
-            mock_settings.return_value.email_alert_threshold = 100
+        ), _mock_resolver("get_daily_send_cap", 500), _mock_resolver("get_alert_threshold", 100):
             from app.core.email_safeguards import get_email_stats
 
             stats = await get_email_stats()
@@ -493,11 +467,7 @@ class TestGetEmailStats:
         with patch(
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
-        ), patch(
-            "app.core.email_safeguards.get_settings",
-        ) as mock_settings:
-            mock_settings.return_value.email_daily_send_cap = 500
-            mock_settings.return_value.email_alert_threshold = 100
+        ), _mock_resolver("get_daily_send_cap", 500), _mock_resolver("get_alert_threshold", 100):
             from app.core.email_safeguards import get_email_stats
 
             stats = await get_email_stats()

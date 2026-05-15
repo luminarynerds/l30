@@ -452,6 +452,52 @@ class SharedReadingListItem(Base):
     suggested_by = relationship("User", foreign_keys=[suggested_by_id])
 
 
+class ReadingListRequest(Base):
+    """A teacher-initiated request for copies of a SharedReadingList for their classroom.
+
+    Single table - status discriminates pending/approved/fulfilled/rejected/cancelled.
+    """
+
+    __tablename__ = "reading_list_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    school_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    reading_list_id = Column(
+        Integer,
+        ForeignKey("shared_reading_lists.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    teacher_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    copies = Column(Integer, nullable=False, default=1)
+    notes = Column(Text, nullable=True)
+    # pending | approved | fulfilled | rejected | cancelled
+    status = Column(String(20), nullable=False, default="pending", index=True)
+    fulfilled_by_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    fulfilled_at = Column(DateTime(timezone=True), nullable=True)
+    rejection_reason = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    school = relationship("OutreachPartner", backref="reading_list_requests")
+    reading_list = relationship("SharedReadingList", backref="requests")
+    teacher = relationship("User", foreign_keys=[teacher_user_id])
+    fulfiller = relationship("User", foreign_keys=[fulfilled_by_user_id])
+
+    __table_args__ = (
+        Index("ix_reading_list_requests_school_status", "school_id", "status"),
+        Index("ix_reading_list_requests_teacher_school", "teacher_user_id", "school_id"),
+    )
+
+
 class SchoolBadge(Base):
     """School-specific badges/achievements for reading programs."""
 
@@ -559,12 +605,19 @@ class FamilyChallengeRegistration(Base):
     challenge_id = Column(
         Integer, ForeignKey("family_reading_challenges.id", ondelete="CASCADE"), nullable=False, index=True
     )
+    # Optional user FKs.  Pilot teachers register families by free-text name +
+    # student age rather than picking from user accounts, so these are nullable.
     parent_user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
     )
     child_user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
     )
+
+    # Informal identifiers used by FamilyReadingChallengesPage.  No FK -- just
+    # the teacher-entered family name and student age at registration time.
+    family_name = Column(String(200), nullable=True)
+    student_age = Column(Integer, nullable=True)
 
     # Goals
     parent_goal = Column(Integer, nullable=True)  # Personal goal for parent
@@ -712,6 +765,45 @@ class TrainingCompletion(Base):
     # Relationships
     module = relationship("TeacherTrainingModule", back_populates="completions")
     user = relationship("User", backref="training_completions")
+
+
+class LibraryVisitRequest(Base):
+    """A teacher-initiated request for a library visit, plus the scheduled visit once approved.
+
+    Single table - status discriminates pending/scheduled/rejected/cancelled.
+    """
+
+    __tablename__ = "library_visit_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    school_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    teacher_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    teacher_name = Column(String(200), nullable=False)
+    requested_date = Column(DateTime(timezone=True), nullable=False)
+    scheduled_date = Column(DateTime(timezone=True), nullable=True)
+    number_of_students = Column(Integer, nullable=False)
+    grade_level = Column(String(100), nullable=False)
+    purpose = Column(Text, nullable=False)
+    # pending | scheduled | rejected | cancelled
+    status = Column(String(20), nullable=False, default="pending", index=True)
+    approved_by_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+    rejection_reason = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    school = relationship("OutreachPartner", backref="library_visit_requests")
+    teacher = relationship("User", foreign_keys=[teacher_user_id])
+    approver = relationship("User", foreign_keys=[approved_by_user_id])
+
+    __table_args__ = (
+        Index("ix_library_visit_requests_school_status", "school_id", "status"),
+    )
 
 
 class ReadingAmbassadorCertification(Base):
