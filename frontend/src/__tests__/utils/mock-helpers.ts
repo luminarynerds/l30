@@ -94,6 +94,7 @@ export const mockOrganizationFeatures = {
   acquisition_enabled: true,
   indie_platform_enabled: true,
   learning_platform_enabled: true,
+  for_teachers_enabled: true,
   home_delivery_enabled: true,
   ai_tools_enabled: true,
   makerspace_enabled: true,
