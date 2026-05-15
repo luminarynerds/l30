@@ -104,6 +104,7 @@ const EVENT = {
   created_at: '2026-01-01T00:00:00Z',
   average_rating: null,
   review_count: 0,
+  photos_will_be_taken: false,
 }
 
 function renderModal(overrides: Partial<typeof EVENT> = {}) {
@@ -274,5 +275,78 @@ describe('RegistrationModal', () => {
     const call = mocks.registerForEvent.mock.calls[0]!
     const payload = call[1]
     expect(payload.reminder_requested).toBe(false)
+  })
+  // ----- Phase 2: photo-release consent -----
+
+  it('renders the photo-release checkbox ONLY when event.photos_will_be_taken is true', () => {
+    const { rerender } = renderModal({ photos_will_be_taken: false })
+    expect(
+      screen.queryByLabelText(/I consent to being photographed/i),
+    ).not.toBeInTheDocument()
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <RegistrationModal event={{ ...EVENT, photos_will_be_taken: true }} onClose={() => {}} />
+      </QueryClientProvider>,
+    )
+    expect(
+      screen.getByLabelText(/I consent to being photographed/i),
+    ).toBeInTheDocument()
+  })
+
+  it('checked consent flows into the API payload as photo_release_granted=true', async () => {
+    mocks.registerForEvent.mockResolvedValue({
+      id: 2001,
+      event_id: 42,
+      patron_name: 'Ada Lovelace',
+      patron_email: 'ada@example.com',
+      patron_phone: null,
+      registered_at: '2026-05-15T12:00:00Z',
+      status: 'registered',
+      reminder_requested: false,
+      waitlist_position: null,
+      photo_release_granted: true,
+    })
+
+    renderModal({ photos_will_be_taken: true })
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText(/Full Name/i), 'Ada Lovelace')
+    await user.type(screen.getByLabelText(/Email Address/i), 'ada@example.com')
+    await user.click(screen.getByLabelText(/I consent to being photographed/i))
+    await user.click(screen.getByRole('button', { name: /Register/i }))
+
+    await waitFor(() => {
+      expect(mocks.registerForEvent).toHaveBeenCalled()
+    })
+    const [, payload] = mocks.registerForEvent.mock.calls[0]!
+    expect(payload.photo_release_granted).toBe(true)
+  })
+
+  it('omits / nulls photo_release_granted when event.photos_will_be_taken is false', async () => {
+    mocks.registerForEvent.mockResolvedValue({
+      id: 2002,
+      event_id: 42,
+      patron_name: 'Ada Lovelace',
+      patron_email: 'ada@example.com',
+      patron_phone: null,
+      registered_at: '2026-05-15T12:00:00Z',
+      status: 'registered',
+      reminder_requested: false,
+      waitlist_position: null,
+    })
+
+    renderModal({ photos_will_be_taken: false })
+    await fillAndSubmit()
+
+    await waitFor(() => {
+      expect(mocks.registerForEvent).toHaveBeenCalled()
+    })
+    const [, payload] = mocks.registerForEvent.mock.calls[0]!
+    // Modal sends null (server treats null as 'not asked'); never sends true
+    // when the event hasn't enabled photo-release prompting.
+    expect(payload.photo_release_granted).toBeNull()
   })
 })

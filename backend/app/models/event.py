@@ -1,16 +1,21 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import relationship
 from app.models.mixins import TimestampMixin
-from sqlalchemy.sql import func
 
 from ..core.database import Base
 
 
 class Event(Base, TimestampMixin):
     __tablename__ = "events"
+    __table_args__ = (
+        CheckConstraint(
+            "min_age IS NULL OR max_age IS NULL OR min_age <= max_age",
+            name="ck_events_age_range_valid",
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False)
@@ -81,3 +86,65 @@ class Event(Base, TimestampMixin):
     sensory_friendly = Column(Boolean, default=False, nullable=False, server_default="false")
     large_print_available = Column(Boolean, default=False, nullable=False, server_default="false")
     accessibility_notes = Column(Text, nullable=True)
+
+    # ------------------------------------------------------------------
+    # Phase 2: recurrence, presenters, partner orgs, photo-release, age range
+    # ------------------------------------------------------------------
+
+    # RFC 5545 RRULE string (e.g., "FREQ=WEEKLY;BYDAY=TU;UNTIL=20260815T120000Z").
+    # When set, GET endpoints (deferred to a follow-up PR) will expand virtual
+    # instances within a requested window using app.services.event_recurrence.
+    recurrence_rule = Column(Text, nullable=True)
+
+    # Self-FK for one-off override instances of a recurring series. Cascade so
+    # deleting the parent removes orphaned overrides.
+    parent_event_id = Column(
+        Integer,
+        ForeignKey("events.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    parent = relationship(
+        "Event",
+        remote_side="Event.id",
+        back_populates="overrides",
+        foreign_keys=[parent_event_id],
+    )
+    overrides = relationship(
+        "Event",
+        back_populates="parent",
+        foreign_keys=[parent_event_id],
+        cascade="all, delete-orphan",
+    )
+
+    # Inline presenters array: [{name, bio?, fee?, partner_organization_id?}].
+    # Kept as JSONB to avoid a separate join table for a low-cardinality list.
+    presenters = Column(JSONB, nullable=True)
+
+    # Primary partner organization for the event. SET NULL on delete so the
+    # event survives a partner-org soft/hard delete without cascading.
+    partner_organization_id = Column(
+        Integer,
+        ForeignKey("event_partner_organizations.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    partner_organization = relationship(
+        "EventPartnerOrganization",
+        back_populates="events",
+        foreign_keys=[partner_organization_id],
+    )
+
+    # Photo-release: when True, patrons are prompted to consent on registration.
+    photos_will_be_taken = Column(
+        Boolean, default=False, nullable=False, server_default="false"
+    )
+
+    # Age-range targeting (inclusive). DB-level CHECK enforces min <= max.
+    min_age = Column(Integer, nullable=True)
+    max_age = Column(Integer, nullable=True)
+
+    # If True, attending patrons must be accompanied by a caregiver (typically
+    # used in conjunction with min_age for young-children events).
+    caregiver_required = Column(
+        Boolean, default=False, nullable=False, server_default="false"
+    )
