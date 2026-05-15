@@ -6,7 +6,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface ReadingList {
@@ -74,14 +74,11 @@ export default function TeacherReadingListsPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
-      if (response.ok) {
-        const data = await response.json()
-        const list = Array.isArray(data) ? data : (data?.schools ?? [])
-        setSchools(list)
-        if (list.length > 0) {
-          setSelectedSchoolId(list[0].id)
-        }
+      const data = await fetchApi('/school-partnerships/schools')
+      const list = Array.isArray(data) ? data : (data?.schools ?? [])
+      setSchools(list)
+      if (list.length > 0) {
+        setSelectedSchoolId(list[0].id)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -93,12 +90,9 @@ export default function TeacherReadingListsPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools/${selectedSchoolId}/reading-lists`)
-      if (response.ok) {
-        const data = await response.json()
-        const list = Array.isArray(data) ? data : (data?.lists ?? [])
-        setLists(list)
-      }
+      const data = await fetchApi(`/school-partnerships/schools/${selectedSchoolId}/reading-lists`)
+      const list = Array.isArray(data) ? data : (data?.lists ?? [])
+      setLists(list)
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('teacherReadingLists.failedToLoadReadingLists'))
@@ -109,11 +103,8 @@ export default function TeacherReadingListsPage() {
 
   const fetchListItems = async (listId: string) => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/reading-lists/${listId}`)
-      if (response.ok) {
-        const data = await response.json()
-        setListItems(data.items || [])
-      }
+      const data = await fetchApi(`/school-partnerships/reading-lists/${listId}`)
+      setListItems(data.items || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('teacherReadingLists.failedToLoadReadingList'))
@@ -123,12 +114,9 @@ export default function TeacherReadingListsPage() {
   const fetchListRequests = async () => {
     if (!selectedSchoolId) return
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools/${selectedSchoolId}/reading-list-requests`)
-      if (response.ok) {
-        const data = await response.json()
-        const list = Array.isArray(data) ? data : (data?.requests ?? [])
-        setListRequests(list)
-      }
+      const data = await fetchApi(`/school-partnerships/schools/${selectedSchoolId}/reading-list-requests`)
+      const list = Array.isArray(data) ? data : (data?.requests ?? [])
+      setListRequests(list)
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
@@ -144,21 +132,17 @@ export default function TeacherReadingListsPage() {
     if (!selectedList || !selectedSchoolId) return
 
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools/${selectedSchoolId}/reading-lists/${selectedList.id}/request`, {
+      await fetchApi(`/school-partnerships/schools/${selectedSchoolId}/reading-lists/${selectedList.id}/request`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           copies: requestCopies,
           notes: '',
         }),
       })
-
-      if (response.ok) {
-        toast.success(t('toast.teacherReadingLists.readingListRequestedTitle', { title: selectedList.title }))
-        setShowRequestModal(false)
-        setRequestCopies(1)
-        fetchListRequests()
-      }
+      toast.success(t('toast.teacherReadingLists.readingListRequestedTitle', { title: selectedList.title }))
+      setShowRequestModal(false)
+      setRequestCopies(1)
+      fetchListRequests()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('teacherReadingLists.failedToRequestReadingList'))

@@ -6,6 +6,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useMemo } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // ============================================================================
@@ -507,8 +508,8 @@ export default function LibrarianConsultationPage() {
   // API Functions
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/v1/auth/me')
-      setIsLoggedIn(response.ok)
+      await fetchApi('/auth/me')
+      setIsLoggedIn(true)
     } catch {
       setIsLoggedIn(false)
     }
@@ -516,14 +517,11 @@ export default function LibrarianConsultationPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools')
-      if (response.ok) {
-        const data = await response.json()
-        const list = Array.isArray(data) ? data : (data?.schools ?? [])
-        setSchools(list)
-        if (list.length > 0) {
-          setSelectedSchool(list[0])
-        }
+      const data = await fetchApi('/school-partnerships/schools')
+      const list = Array.isArray(data) ? data : (data?.schools ?? [])
+      setSchools(list)
+      if (list.length > 0) {
+        setSelectedSchool(list[0])
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -535,11 +533,8 @@ export default function LibrarianConsultationPage() {
     if (!selectedSchool) return
     setLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${selectedSchool.id}`)
-      if (response.ok) {
-        const data: ConsultationSlot[] = await response.json()
-        setAllSlots(data)
-      }
+      const data: ConsultationSlot[] = await fetchApi(`/school-partnerships/consultation-slots/${selectedSchool.id}`)
+      setAllSlots(data)
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('librarianConsultation.failedToLoadConsultationSlots'))
@@ -551,11 +546,8 @@ export default function LibrarianConsultationPage() {
   const fetchUserRegistrations = async () => {
     if (!selectedSchool || !isLoggedIn) return
     try {
-      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${selectedSchool.id}/my-registrations`)
-      if (response.ok) {
-        const data = await response.json()
-        setUserRegistrations(data.registrations || [])
-      }
+      const data = await fetchApi(`/school-partnerships/consultation-slots/${selectedSchool.id}/my-registrations`)
+      setUserRegistrations(data.registrations || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
@@ -574,24 +566,24 @@ export default function LibrarianConsultationPage() {
   const handleConfirmBooking = async (slot: ConsultationSlot) => {
     setIsBookingLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${slot.id}/register`, {
+      await fetchApi(`/school-partnerships/consultation-slots/${slot.id}/register`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
       })
-
-      if (response.ok) {
-        toast.success(t('toast.librarianConsultation.consultationBookedSuccessfully'))
-        setShowBookingModal(false)
-        setSelectedSlotForBooking(null)
-        await fetchSlots()
-        await fetchUserRegistrations()
-      } else if (response.status === 400) {
-        const error = await response.json()
-        toast.error(error.detail || t('toast.librarianConsultation.couldNotBookConsultation'))
-      }
+      toast.success(t('toast.librarianConsultation.consultationBookedSuccessfully'))
+      setShowBookingModal(false)
+      setSelectedSlotForBooking(null)
+      await fetchSlots()
+      await fetchUserRegistrations()
     } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('librarianConsultation.failedToBookConsultation'))
+      // fetchApi throws { status, message } for non-ok responses; surface 400
+      // detail to the user, fall back to generic error otherwise.
+      const err = error as { status?: number; message?: string }
+      if (err?.status === 400) {
+        toast.error(err.message || t('toast.librarianConsultation.couldNotBookConsultation'))
+      } else {
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+        toast.error(t('librarianConsultation.failedToBookConsultation'))
+      }
     } finally {
       setIsBookingLoading(false)
     }
@@ -599,15 +591,12 @@ export default function LibrarianConsultationPage() {
 
   const handleCancelRegistration = async (_attendeeId: number, slotId: number) => {
     try {
-      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${slotId}/unregister`, {
+      await fetchApi(`/school-partnerships/consultation-slots/${slotId}/unregister`, {
         method: 'DELETE',
       })
-
-      if (response.ok) {
-        toast.success(t('toast.librarianConsultation.bookingCancelledSuccessfully'))
-        await fetchSlots()
-        await fetchUserRegistrations()
-      }
+      toast.success(t('toast.librarianConsultation.bookingCancelledSuccessfully'))
+      await fetchSlots()
+      await fetchUserRegistrations()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('librarianConsultation.failedToCancelBooking'))
