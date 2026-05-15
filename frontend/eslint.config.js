@@ -38,16 +38,25 @@ export default tseslint.config(
           message: 'Use the canonical API modules under @/api/* (services/* is deprecated compatibility only).',
         }],
       }],
-      // Outside src/api/, no caller should know the API base URL or call
-      // fetch() directly. fetchApi() in @/api/fetchApi attaches the JWT
-      // Bearer token and parses JSON. Bypassing it caused the 2026-05-15
-      // library-visits/requests 401. Warning, not error, because the
-      // existing 170+ callsites migrate incrementally; bump to 'error'
-      // once the backlog is gone. The src/api/** override below allows
-      // legitimate use inside the API layer itself.
+      // Outside src/api/, no caller should call raw fetch(). fetchApi() in
+      // @/api/fetchApi attaches the JWT Bearer token and parses JSON.
+      // Bypassing it caused the 2026-05-15 library-visits 401 outage.
+      //
+      // The rule targets the call site (CallExpression where callee is the
+      // identifier `fetch`), not the import of API_BASE, because legitimate
+      // uses of the URL constant (WebSocket bases, useQuery wrappers, hard
+      // navs, test mocks) don't bypass fetchApi and shouldn't be flagged.
+      //
+      // Edge cases that legitimately need raw fetch (binary downloads where
+      // fetchApi's JSON contract doesn't fit; custom Content-Type like
+      // SPARQL POST) get an inline eslint-disable-next-line.
+      //
+      // Warning, not error, because ~36 raw-fetch callsites still need
+      // migration; bump to 'error' once the backlog is gone. The src/api/**
+      // and __tests__/** overrides below carve out the legitimate homes.
       'no-restricted-syntax': ['warn', {
-        selector: "ImportSpecifier[imported.name='API_BASE']",
-        message: 'Do not import API_BASE outside src/api/. Use fetchApi() from @/api/fetchApi instead - it attaches the Authorization header and base URL.',
+        selector: "CallExpression[callee.type='Identifier'][callee.name='fetch']",
+        message: 'Do not call fetch() directly outside src/api/. Use fetchApi() from @/api/fetchApi - it attaches the Authorization header. For binary downloads or custom Content-Type, add // eslint-disable-next-line no-restricted-syntax with a one-line reason.',
       }],
       // Design token enforcement — see src/theme/design-tokens.ts
       'lsc-design-tokens/no-banned-tokens': 'error',
@@ -77,8 +86,15 @@ export default tseslint.config(
   },
   {
     // The API layer (and the two adapter files that bridge to it) are the
-    // legitimate homes for API_BASE.
-    files: ['src/api/**/*.{ts,tsx}', 'src/constants/api.ts', 'src/lib/api-client.ts'],
+    // legitimate homes for raw fetch(). fetchApi itself lives in src/api/.
+    // Test mocks intercept fetch via MSW and need the bare global too.
+    files: [
+      'src/api/**/*.{ts,tsx}',
+      'src/constants/api.ts',
+      'src/lib/api-client.ts',
+      'src/__tests__/**/*.{ts,tsx}',
+      'src/**/__tests__/**/*.{ts,tsx}',
+    ],
     rules: {
       'no-restricted-syntax': 'off',
     },

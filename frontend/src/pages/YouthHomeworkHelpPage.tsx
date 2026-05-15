@@ -4,8 +4,7 @@
  */
 import { useState, useMemo, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useAuth } from '@/contexts/AuthContext'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { capitalizeFirst } from '@/utils/helpers';
 import {
   BookOpen,
@@ -71,7 +70,6 @@ function getResourceTypeIcon(type: string): React.ReactNode {
 
 export default function YouthHomeworkHelpPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { token } = useAuth()
   const subjects: Subject[] = useMemo(() => [
     {
       id: 'math',
@@ -145,16 +143,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
       }
       params.append('limit', '50')
 
-      const headers: HeadersInit = {}
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`
-      }
-
-      const response = await fetch(`${API_BASE}/learning/external-resources?${params.toString()}`, { headers })
-      if (!response.ok) {
-        throw new Error('Failed to fetch resources')
-      }
-      return response.json()
+      return await fetchApi(`/learning/external-resources?${params.toString()}`)
     },
   })
 

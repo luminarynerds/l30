@@ -220,6 +220,7 @@ export default function IndieMyBorrowsPage() {
                           onClick={async () => {
                             try {
                               const token = getAccessToken()
+                              // eslint-disable-next-line no-restricted-syntax -- EPUB binary download; fetchApi parses JSON
                               const resp = await fetch(`${API_BASE}/indie/lending/download/${b.access_token}`, {
                                 headers: token ? { Authorization: `Bearer ${token}` } : {},
                               })

@@ -208,6 +208,7 @@ export default function CourseDetailPage() {
       return;
     }
     try {
+      // eslint-disable-next-line no-restricted-syntax -- Certificate PDF binary download; fetchApi parses JSON
       const response = await fetch(`${API_BASE}/learning/certificates/${id}/download`, {
         headers: {
           Authorization: `Bearer ${token}`,
