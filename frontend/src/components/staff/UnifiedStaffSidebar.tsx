@@ -15,6 +15,7 @@ import { usePersistedState } from '@/hooks/usePersistedState'
 import { filterMenuItems } from '@/hooks/useStaffSidebarSearch'
 import { t } from '@/i18n'
 import { FeatureFlag, MenuItem, ROLE_SIDEBAR_ACCESS, MENU_CATEGORIES } from './staffSidebarMenu'
+import { isActive as isActiveShared } from '../../utils/nav'
 
 // ---------------------------------------------------------------------------
 
@@ -192,16 +193,14 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     [filteredCategories],
   )
 
-  const isActive = (path: string) => {
-    if (location.pathname === path) return true
-    if (path === '/staff' && location.pathname === '/staff') return true
-    if (path === '/staff') return false // exact match only for dashboard
-    if (!location.pathname.startsWith(path + '/') && location.pathname !== path) return false
-    // Don't prefix-match if a more specific item exists
-    return !allPaths.some(
-      (p) => p !== path && p.length > path.length && (location.pathname === p || location.pathname.startsWith(p + '/')),
-    )
-  }
+  const isActive = useCallback(
+    (path: string): boolean => {
+      // /staff is the dashboard landing — exact match only, never prefix.
+      if (path === '/staff') return location.pathname === '/staff'
+      return isActiveShared(location.pathname, path, { knownPaths: allPaths })
+    },
+    [location.pathname, allPaths],
+  )
 
   // Multi-expand: any number of categories can be open at once, persisted
   const [expandedIdsList, setExpandedIdsList] = usePersistedState<string[]>(

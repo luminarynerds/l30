@@ -2550,7 +2550,8 @@
     "reserveAComputer": "Reserve a Computer",
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "إعاراتي",
-    "skipToMobileMenu": "الانتقال إلى القائمة المتنقلة"
+    "skipToMobileMenu": "الانتقال إلى القائمة المتنقلة",
+    "search": "بحث"
   },
   "notFound": {
     "backToHome": "Back to Home",

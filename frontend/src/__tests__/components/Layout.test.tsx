@@ -65,6 +65,8 @@ vi.mock("../../i18n/I18nContext", () => ({
         "navigation.mobileNavigation": "Mobile navigation",
         "navigation.home": "Home",
         "navigation.catalog": "Catalog",
+        "navigation.search": "Search",
+        "navigation.browse": "Browse",
         "navigation.events": "Events",
         "navigation.explore": "Explore",
         "navigation.services": "Services",
@@ -340,10 +342,11 @@ describe("Layout Component", () => {
 
       const mobileNav = screen.getByRole("navigation", { name: /mobile navigation/i })
 
-      // Current bottom nav items: Catalog, Events, Hours & Locations, Account
-      // (see bottomNavItems in components/Layout.tsx — no Home link)
-      expect(within(mobileNav).getByRole("link", { name: /catalog/i })).toBeInTheDocument()
+      // Current bottom nav items: Search (→/catalog), Events, Browse (→/discover),
+      // Hours & Locations, Account. See bottomNavItems in components/Layout.tsx.
+      expect(within(mobileNav).getByRole("link", { name: /search/i })).toBeInTheDocument()
       expect(within(mobileNav).getByRole("link", { name: /events/i })).toBeInTheDocument()
+      expect(within(mobileNav).getByRole("link", { name: /browse/i })).toBeInTheDocument()
       expect(within(mobileNav).getByRole("link", { name: /account/i })).toBeInTheDocument()
     })
   })

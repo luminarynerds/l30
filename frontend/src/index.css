@@ -748,6 +748,15 @@ textarea:focus-visible,
   button {
     border: 1px solid ButtonText;
   }
+
+  /* Nav active state — `bg-lsc-rose/10` collapses to transparent under
+     forced colors. Re-establish the active cue with a system-color border
+     and bold weight so HC users get a visible "you are here". */
+  .nav-active {
+    forced-color-adjust: none;
+    border-inline-start: 2px solid CanvasText;
+    font-weight: 700;
+  }
 }
 
 /* ============================================================================

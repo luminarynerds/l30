@@ -2550,7 +2550,8 @@
     "reserveAComputer": "Reserve a Computer",
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "Мои выдачи",
-    "skipToMobileMenu": "Перейти к мобильному меню"
+    "skipToMobileMenu": "Перейти к мобильному меню",
+    "search": "Поиск"
   },
   "notFound": {
     "backToHome": "Back to Home",
