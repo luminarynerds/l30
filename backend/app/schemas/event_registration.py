@@ -53,6 +53,8 @@ class RegistrationResponse(BaseModel):
     reminder_sent_at: datetime | None = None
     accommodation_requested: bool = False
     accommodation_details: str | None = None
+    accommodation_acknowledged_at: datetime | None = None
+    accommodation_acknowledged_by: int | None = None
     photo_release_granted: bool | None = None
     waitlist_position: int | None = None  # Position on waitlist (1-based), None if confirmed
 
@@ -70,6 +72,8 @@ class MyEventRegistrationResponse(BaseModel):
     reminder_sent_at: datetime | None = None
     accommodation_requested: bool = False
     accommodation_details: str | None = None
+    accommodation_acknowledged_at: datetime | None = None
+    accommodation_acknowledged_by: int | None = None
     event_title: str
     event_start_time: datetime
     event_end_time: datetime | None = None
