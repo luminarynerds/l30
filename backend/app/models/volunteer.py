@@ -715,7 +715,7 @@ class GeneralVolunteerHourLog(Base):
     verified_by = relationship("User")
 
     __table_args__ = (
-        Index("ix_volunteer_hour_logs_volunteer_date", "volunteer_id", "log_date"),
+        Index("ix_general_volunteer_hour_logs_volunteer_date", "volunteer_id", "log_date"),
         Index("ix_volunteer_hour_logs_status", "status"),
     )
 
