@@ -14,12 +14,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision = "ref_chat_unread_001"
-down_revision: Union[str, Sequence[str], None] = (
-    "family_challenge_register_001",
-    "for_teachers_backfill_001",
-    "library_visits_001",
-    "pd_modules_001",
-)
+down_revision: Union[str, Sequence[str], None] = "rename_dup_indexes_001"
 branch_labels = None
 depends_on = None
 
