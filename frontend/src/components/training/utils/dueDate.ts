@@ -17,7 +17,13 @@
  */
 import type { CourseProgress } from '../api';
 
-export type StatusFilter = 'all' | 'completed' | 'in_progress' | 'not_started';
+export type StatusFilter =
+  | 'all'
+  | 'completed'
+  | 'in_progress'
+  | 'not_started'
+  | 'overdue'
+  | 'due_soon';
 export type SortField = 'title' | 'progress' | 'enrolled_at' | 'status';
 export type SortDirection = 'asc' | 'desc';
 export type TrainingTab = 'courses' | 'skills' | 'team';

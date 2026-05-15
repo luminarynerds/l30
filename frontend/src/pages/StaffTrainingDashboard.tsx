@@ -14,13 +14,14 @@
  * Non-managers never see the tab; if they navigate to ?tab=team directly,
  * we fall back to the Courses tab.
  */
-import React, { useEffect, useMemo } from 'react';
+import React, { Suspense, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Loader2, BookOpen, Award, Users } from 'lucide-react';
+import { Loader2, BookOpen, Award, Users, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from '@/i18n';
 import { useAuth } from '../contexts/AuthContext';
 import { AdminShell } from '../components/shells/AdminShell';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import {
   TrainingTabNav,
   tabIdFor,
@@ -32,6 +33,51 @@ import {
   type TrainingTabDescriptor,
   type TrainingTab,
 } from '../components/training';
+
+/**
+ * Lightweight per-tab loading skeleton. Suspense fallback in case a tab
+ * panel suspends (e.g. lazy-loaded route, suspended query). Kept minimal
+ * because the tab content itself owns its own loading states.
+ */
+function TabLoadingSkeleton(): React.ReactElement {
+  return (
+    <div className="flex items-center justify-center min-h-[200px]">
+      <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
+    </div>
+  );
+}
+
+/**
+ * Per-tab error fallback. Distinct from the global ErrorBoundary fallback
+ * because a stale React.lazy chunk after a deploy bricks one tab cleanly;
+ * the user shouldn't get bounced to the full-screen "Something unexpected"
+ * page when a refresh of just this tab is the actual fix.
+ */
+function TabLoadError({ tab }: { tab: TrainingTab }): React.ReactElement {
+  const labels: Record<TrainingTab, string> = {
+    courses: 'Course Training',
+    skills: 'Skills Training',
+    team: 'Team',
+  };
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6 text-center">
+      <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        {labels[tab]} couldn't load
+      </h2>
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+        This is often caused by an outdated browser tab after a recent update. Refreshing should fix it.
+      </p>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+      >
+        <RefreshCw aria-hidden="true" className="w-4 h-4" />
+        Refresh page
+      </button>
+    </div>
+  );
+}
 
 export default function StaffTrainingDashboard(): React.ReactElement {
   const { t } = useTranslation();
@@ -112,7 +158,11 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           tabIndex={0}
           className="space-y-6 focus:outline-none"
         >
-          <CoursesTab />
+          <ErrorBoundary fallback={<TabLoadError tab="courses" />}>
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <CoursesTab />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
 
@@ -124,7 +174,11 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           tabIndex={0}
           className="space-y-6 focus:outline-none"
         >
-          <SkillsTab />
+          <ErrorBoundary fallback={<TabLoadError tab="skills" />}>
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <SkillsTab />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
 
@@ -136,7 +190,11 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           tabIndex={0}
           className="space-y-6 focus:outline-none"
         >
-          <TeamTab />
+          <ErrorBoundary fallback={<TabLoadError tab="team" />}>
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <TeamTab />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
     </AdminShell>
