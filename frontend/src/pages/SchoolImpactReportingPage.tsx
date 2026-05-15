@@ -8,8 +8,9 @@ import { useTranslation } from '../i18n/I18nContext'
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
+import { getAccessToken } from '../utils/tokenStore'
 import { AdminShell } from '../components/shells/AdminShell'
-import { useAuth } from '../contexts/AuthContext'
 
 function useDarkMode() {
   const [isDark, setIsDark] = useState(() =>
@@ -76,7 +77,6 @@ interface ComparisonMetrics {
 
 export default function SchoolImpactReportingPage() {
   const { t } = useTranslation()
-  const { token } = useAuth()
   const isDark = useDarkMode()
   const [loading, setLoading] = useState(true)
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
@@ -100,16 +100,11 @@ export default function SchoolImpactReportingPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
-      if (response.ok) {
-        const data = await response.json()
-        const schools = Array.isArray(data) ? data : (data.schools || [])
-        setSchools(schools)
-        if (schools.length > 0) {
-          setSelectedSchoolId(String(schools[0].id))
-        }
+      const data = await fetchApi('/school-partnerships/schools')
+      const schools = Array.isArray(data) ? data : (data.schools || [])
+      setSchools(schools)
+      if (schools.length > 0) {
+        setSelectedSchoolId(String(schools[0].id))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -121,45 +116,40 @@ export default function SchoolImpactReportingPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/reports/school-program-impact/${selectedSchoolId}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
-      if (response.ok) {
-        const raw = await response.json()
-        // Map backend flat response to frontend SchoolImpactData shape
-        const agg = raw.aggregate_metrics || {}
-        const mapped: SchoolImpactData = {
-          schoolId: String(raw.school_id),
-          schoolName: raw.school_name || '',
-          readingActivityAggregation: {
-            totalMinutes: agg.total_minutes_read || 0,
-            totalBooks: agg.total_books_read || 0,
-            totalPages: 0,
-            averageReadingMinutes: agg.average_minutes_per_student || 0,
-          },
-          participationMetrics: {
-            totalStudents: agg.total_students || 0,
-            activeStudents: agg.total_students || 0,
-            participationRate: agg.total_students > 0 ? 100 : 0,
-          },
-          readingGoals: {
-            goalMinutes: 0,
-            achievedMinutes: agg.total_minutes_read || 0,
-            goalAchievementPercentage: 0,
-          },
-          badgeEarnings: {
-            totalBadgesEarned: 0,
-            uniqueBadgesEarned: 0,
-            badgesByType: [],
-          },
-          programMetrics: {
-            activePrograms: (raw.programs || []).length,
-            totalPrograms: (raw.programs || []).length,
-            averageProgramParticipation: 0,
-          },
-        }
-        setImpactData(mapped)
+      const raw = await fetchApi(`/school-partnerships/reports/school-program-impact/${selectedSchoolId}`)
+      // Map backend flat response to frontend SchoolImpactData shape
+      const agg = raw.aggregate_metrics || {}
+      const mapped: SchoolImpactData = {
+        schoolId: String(raw.school_id),
+        schoolName: raw.school_name || '',
+        readingActivityAggregation: {
+          totalMinutes: agg.total_minutes_read || 0,
+          totalBooks: agg.total_books_read || 0,
+          totalPages: 0,
+          averageReadingMinutes: agg.average_minutes_per_student || 0,
+        },
+        participationMetrics: {
+          totalStudents: agg.total_students || 0,
+          activeStudents: agg.total_students || 0,
+          participationRate: agg.total_students > 0 ? 100 : 0,
+        },
+        readingGoals: {
+          goalMinutes: 0,
+          achievedMinutes: agg.total_minutes_read || 0,
+          goalAchievementPercentage: 0,
+        },
+        badgeEarnings: {
+          totalBadgesEarned: 0,
+          uniqueBadgesEarned: 0,
+          badgesByType: [],
+        },
+        programMetrics: {
+          activePrograms: (raw.programs || []).length,
+          totalPrograms: (raw.programs || []).length,
+          averageProgramParticipation: 0,
+        },
       }
+      setImpactData(mapped)
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('errors.failedToLoadReport') || 'Failed to load report')
@@ -171,14 +161,9 @@ export default function SchoolImpactReportingPage() {
   const fetchComparisonReport = async () => {
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/reports/school-comparison`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
-      if (response.ok) {
-        const data = await response.json()
-        setComparisonData(data)
-        setView('comparison')
-      }
+      const data = await fetchApi('/school-partnerships/reports/school-comparison')
+      setComparisonData(data)
+      setView('comparison')
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('errors.failedToLoadComparison') || 'Failed to load comparison')
@@ -190,6 +175,8 @@ export default function SchoolImpactReportingPage() {
   const handleExport = async () => {
     if (!selectedSchoolId) return
     try {
+      // Edge case: binary/file download — keep raw fetch with manual Authorization header.
+      const token = getAccessToken()
       const endpoint = `${API_BASE}/school-partnerships/reports/school-program-impact/${selectedSchoolId}/export?format=${exportFormat}`
       const response = await fetch(endpoint, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},

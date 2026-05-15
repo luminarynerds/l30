@@ -8,7 +8,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import { lookupISBN } from '@/api/acquisition-api'
 import { validatePOBudget } from '@/api/domains/admin/acquisition-po-api'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation} from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
@@ -73,7 +73,7 @@ export default function EditPurchaseOrderModal({
   purchaseOrder,
   funds,
   vendors,
-  token,
+  token: _token,
   onUpdate
 }: EditPurchaseOrderModalProps) {
   const { t } = useTranslation()
@@ -180,19 +180,10 @@ export default function EditPurchaseOrderModal({
   const handleSavePOMetadata = async () => {
     setLoading(true)
     try {
-      const res = await fetch(`${API_BASE}/acquisition/purchase-orders/${purchaseOrder.id}`, {
+      await fetchApi(`/acquisition/purchase-orders/${purchaseOrder.id}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify(poData)
       })
-
-      if (!res.ok) {
-        const err = await res.json()
-        throw new Error(err.detail || 'Failed to update')
-      }
 
       toast.success(t('components.acquisition.editPurchaseOrder.purchaseOrderUpdatedSuccessfully'))
       onUpdate()
@@ -214,19 +205,10 @@ export default function EditPurchaseOrderModal({
 
     setLoading(true)
     try {
-      const res = await fetch(`${API_BASE}/acquisition/purchase-orders/${purchaseOrder.id}/items`, {
+      await fetchApi(`/acquisition/purchase-orders/${purchaseOrder.id}/items`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify(itemFormData)
       })
-
-      if (!res.ok) {
-        const err = await res.json()
-        throw new Error(err.detail || 'Unable to add item. Please try again.')
-      }
 
       toast.success(t('components.acquisition.editPurchaseOrder.lineItemAddedSuccessfully'))
       setShowAddItem(false)
@@ -243,19 +225,10 @@ export default function EditPurchaseOrderModal({
   const handleUpdateLineItem = async (itemId: number) => {
     setLoading(true)
     try {
-      const res = await fetch(`${API_BASE}/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
+      await fetchApi(`/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify(itemFormData)
       })
-
-      if (!res.ok) {
-        const err = await res.json()
-        throw new Error(err.detail || 'Unable to update item. Please try again.')
-      }
 
       toast.success(t('components.acquisition.editPurchaseOrder.lineItemUpdatedSuccessfully'))
       setEditingItemId(null)
@@ -272,17 +245,9 @@ export default function EditPurchaseOrderModal({
   const handleDeleteLineItem = async (itemId: number) => {
     setLoading(true)
     try {
-      const res = await fetch(`${API_BASE}/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
+      await fetchApi(`/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
       })
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: 'Unable to delete item. Please try again.' }))
-        throw new Error(err.detail || 'Unable to delete item. Please try again.')
-      }
 
       toast.success(t('components.acquisition.editPurchaseOrder.lineItemDeletedSuccessfully'))
       setDeleteLineItemConfirm(null)

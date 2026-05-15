@@ -18,7 +18,7 @@ import {
   FileText,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { API_BASE } from "@/api/types"
+import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
 interface FundSummary {
@@ -102,14 +102,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
   const fetchDashboard = async () => {
     setLoading(true)
     try {
-      const res = await fetch(`${API_BASE}/acquisition/dashboard`, {
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: "Failed to fetch dashboard" }))
-        throw new Error(err.detail || "Failed to fetch dashboard")
-      }
-      const json: DashboardData = await res.json()
+      const json: DashboardData = await fetchApi('/acquisition/dashboard')
       setData(json)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadDashboard'))

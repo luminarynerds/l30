@@ -358,7 +358,7 @@ class Policy(Base):
     )
 
     __table_args__ = (
-        Index("ix_policy_category", "category"),
+        Index("ix_policies_category", "category"),
         Index("ix_policy_version", "title", "version"),
     )
 

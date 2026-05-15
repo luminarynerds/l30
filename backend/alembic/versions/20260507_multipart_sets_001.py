@@ -18,6 +18,7 @@ from typing import Sequence, Union
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 
 revision: str = "multipart_sets_001"
@@ -26,11 +27,12 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
-MULTIPART_SET_TYPE = sa.Enum(
+MULTIPART_SET_TYPE = postgresql.ENUM(
     "multivolume",
     "monographic_series",
     "numbered_set",
     name="multipartsettype",
+    create_type=False,
 )
 
 
@@ -43,13 +45,7 @@ def upgrade() -> None:
         sa.Column("title", sa.String(length=500), nullable=False),
         sa.Column(
             "set_type",
-            sa.Enum(
-                "multivolume",
-                "monographic_series",
-                "numbered_set",
-                name="multipartsettype",
-                create_type=False,
-            ),
+            MULTIPART_SET_TYPE,
             nullable=False,
             server_default="multivolume",
         ),

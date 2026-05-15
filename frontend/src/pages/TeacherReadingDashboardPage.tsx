@@ -19,6 +19,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
+import { fetchApi } from '@/api/fetchApi'
 
 interface SchoolBadge {
   id: number
@@ -97,23 +98,11 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   } = useQuery<DashboardData, Error>({
     queryKey: ['teacher-dashboard', defaultSchoolId],
     queryFn: async () => {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || '/api/v1'}/school-partnerships/teacher-dashboard/${defaultSchoolId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      )
-      if (response.status === 403) {
-        // Teacher's school_id doesn't match the requested dashboard; surfaced
-        // as a friendly notice below instead of an opaque error.
-        const err = new Error('FORBIDDEN_SCHOOL') as Error & { status?: number }
-        err.status = 403
-        throw err
-      }
-      if (!response.ok) throw new Error('Failed to load dashboard data')
-      return (await response.json()) as DashboardData
+      // fetchApi throws { status, message } on non-ok; 403 surfaces below as
+      // a friendly notice rather than an opaque error.
+      return (await fetchApi(
+        `/school-partnerships/teacher-dashboard/${defaultSchoolId}`,
+      )) as DashboardData
     },
     enabled: !!token,
     retry: (failureCount, err) => {
@@ -132,16 +121,9 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   } = useQuery({
     queryKey: ['school-programs', defaultSchoolId],
     queryFn: async () => {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || '/api/v1'}/school-partnerships/schools/${defaultSchoolId}/programs`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      )
-      if (!response.ok) throw new Error('Failed to load programs')
-      return (await response.json()) as ReadingProgram[]
+      return (await fetchApi(
+        `/school-partnerships/schools/${defaultSchoolId}/programs`,
+      )) as ReadingProgram[]
     },
     enabled: !!token,
   })
@@ -154,16 +136,9 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   } = useQuery({
     queryKey: ['school-badges', defaultSchoolId],
     queryFn: async () => {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || '/api/v1'}/school-partnerships/schools/${defaultSchoolId}/badges`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      )
-      if (!response.ok) throw new Error('Failed to load badges')
-      return (await response.json()) as SchoolBadge[]
+      return (await fetchApi(
+        `/school-partnerships/schools/${defaultSchoolId}/badges`,
+      )) as SchoolBadge[]
     },
     enabled: !!token,
   })

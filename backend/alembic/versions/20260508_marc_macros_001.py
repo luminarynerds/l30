@@ -38,7 +38,7 @@ def upgrade() -> None:
         sa.Column("description", sa.Text(), nullable=True),
         sa.Column(
             "visibility",
-            sa.Enum(*VISIBILITY_VALUES, name="marcmacrovisibility", create_type=False),
+            visibility_enum,
             nullable=False,
         ),
         sa.Column(
