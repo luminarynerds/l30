@@ -430,3 +430,106 @@ async def test_pls_attendance_falls_back_to_attendance_sessions(test_db):
         f"expected 7 from AttendanceSession.total_checked_in, "
         f"got {stats.total_program_attendance}"
     )
+
+
+# ============================================================================
+# Phase 2: age range, partner organization, recurrence_rule, photo release
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_event_create_with_age_range_validates_min_le_max(
+    test_db, authed_client_factory, test_admin
+):
+    """Valid age range (min <= max) is accepted and persisted."""
+    c = authed_client_factory(test_admin)
+    start = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
+    end = (datetime.now(timezone.utc) + timedelta(days=14, hours=1)).isoformat()
+    resp = await c.post(
+        "/api/v1/events",
+        json={
+            "title": "Tween Book Club",
+            "start_time": start,
+            "end_time": end,
+            "min_age": 8,
+            "max_age": 12,
+            "caregiver_required": False,
+        },
+    )
+    assert resp.status_code in (200, 201), resp.text
+    body = resp.json()
+    assert body["min_age"] == 8
+    assert body["max_age"] == 12
+
+
+@pytest.mark.asyncio
+async def test_event_create_rejects_invalid_age_range_with_422(
+    test_db, authed_client_factory, test_admin
+):
+    """min_age > max_age must produce a 422, not a DB-level 500."""
+    c = authed_client_factory(test_admin)
+    start = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
+    end = (datetime.now(timezone.utc) + timedelta(days=14, hours=1)).isoformat()
+    resp = await c.post(
+        "/api/v1/events",
+        json={
+            "title": "Bad Age Range",
+            "start_time": start,
+            "end_time": end,
+            "min_age": 12,
+            "max_age": 8,
+        },
+    )
+    assert resp.status_code == 422, resp.text
+
+
+@pytest.mark.asyncio
+async def test_event_create_with_partner_organization_id(
+    test_db, authed_client_factory, test_admin
+):
+    """Event accepts partner_organization_id FK and round-trips it."""
+    from app.models.partner_organization import EventPartnerOrganization
+
+    org = EventPartnerOrganization(
+        name="Test Partner", slug="test_partner", is_active=True
+    )
+    test_db.add(org)
+    await test_db.commit()
+    await test_db.refresh(org)
+
+    c = authed_client_factory(test_admin)
+    start = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
+    end = (datetime.now(timezone.utc) + timedelta(days=14, hours=1)).isoformat()
+    resp = await c.post(
+        "/api/v1/events",
+        json={
+            "title": "Co-Hosted Event",
+            "start_time": start,
+            "end_time": end,
+            "partner_organization_id": org.id,
+        },
+    )
+    assert resp.status_code in (200, 201), resp.text
+    assert resp.json()["partner_organization_id"] == org.id
+
+
+@pytest.mark.asyncio
+async def test_event_create_with_recurrence_rule_persists(
+    test_db, authed_client_factory, test_admin
+):
+    """recurrence_rule round-trips on create; not expanded at this layer."""
+    c = authed_client_factory(test_admin)
+    start = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
+    end = (datetime.now(timezone.utc) + timedelta(days=14, hours=1)).isoformat()
+    rrule = "FREQ=WEEKLY;BYDAY=TU;UNTIL=20260815T120000Z"
+    resp = await c.post(
+        "/api/v1/events",
+        json={
+            "title": "Weekly Storytime",
+            "start_time": start,
+            "end_time": end,
+            "recurrence_rule": rrule,
+        },
+    )
+    assert resp.status_code in (200, 201), resp.text
+    assert resp.json()["recurrence_rule"] == rrule
