@@ -6,7 +6,7 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   ChevronDown, ChevronUp, ChevronRight, ChevronsLeft, ChevronsRight, X,
-  Search, Star, Shield,
+  Search, Star, Shield, Clock,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
@@ -134,6 +134,33 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       .filter(Boolean) as MenuItem[]
   }, [favoritePaths, filteredCategories])
 
+  // Recents — last 5 visited staff paths, persisted
+  const [recentPaths, setRecentPaths] = usePersistedState<string[]>('staff-recents', [])
+  useEffect(() => {
+    const path = location.pathname
+    // Only track staff routes; skip non-leaf hub paths if not in menu
+    if (!path.startsWith('/staff') && !path.startsWith('/board')) return
+    setRecentPaths((prev) => {
+      const filtered = prev.filter((p) => p !== path)
+      const next = [path, ...filtered].slice(0, 5)
+      // Avoid trivial state change re-render
+      if (next.length === prev.length && next.every((p, i) => p === prev[i])) return prev
+      return next
+    })
+  }, [location.pathname, setRecentPaths])
+
+  const recentItems = useMemo(() => {
+    if (recentPaths.length === 0) return []
+    const allItems = filteredCategories.flatMap((cat) => {
+      if (cat.items) return cat.items
+      if (cat.subGroups) return cat.subGroups.flatMap((sg) => sg.items)
+      return []
+    })
+    return recentPaths
+      .map((path) => allItems.find((item) => item.path === path))
+      .filter(Boolean) as MenuItem[]
+  }, [recentPaths, filteredCategories])
+
   // Prune stale favorites that no longer exist in the menu
   useEffect(() => {
     if (favoritePaths.length === 0) return
@@ -176,19 +203,31 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     )
   }
 
-  // Only one category expanded at a time — start collapsed, let user choose
-  const [expandedId, setExpandedId] = useState<string>('')
+  // Multi-expand: any number of categories can be open at once, persisted
+  const [expandedIdsList, setExpandedIdsList] = usePersistedState<string[]>(
+    'staff-sidebar-expanded-categories',
+    [],
+  )
+  const expandedIds = useMemo(() => new Set(expandedIdsList), [expandedIdsList])
 
   const toggleCategory = (catId: string) => {
-    setExpandedId((prev) => (prev === catId ? '' : catId))
+    setExpandedIdsList((prev) => {
+      const s = new Set(prev)
+      if (s.has(catId)) s.delete(catId)
+      else s.add(catId)
+      return [...s]
+    })
   }
 
-  // Auto-expand the category containing the active route
+  // Auto-expand the category containing the active route (without collapsing others)
   useEffect(() => {
     for (const cat of filteredCategories) {
       const catItems = cat.items || cat.subGroups?.flatMap(sg => sg.items) || []
       if (catItems.some(item => isActive(item.path))) {
-        setExpandedId(cat.id)
+        setExpandedIdsList((prev) => {
+          if (prev.includes(cat.id)) return prev
+          return [...prev, cat.id]
+        })
         return
       }
     }
@@ -197,7 +236,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   // Auto-expand sub-group containing active route, collapse others in same category
   useEffect(() => {
     for (const cat of filteredCategories) {
-      if (!cat.subGroups || cat.id !== expandedId) continue
+      if (!cat.subGroups || !expandedIds.has(cat.id)) continue
       for (const sg of cat.subGroups) {
         const key = `${cat.id}:${sg.label}`
         const hasActive = sg.items.some(item => isActive(item.path))
@@ -215,7 +254,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         }
       }
     }
-  }, [location.pathname, expandedId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [location.pathname, expandedIdsList]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Sub-group collapse state — persisted via usePersistedState
   const defaultCollapsedKeys = useMemo(() => {
@@ -266,12 +305,10 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     return user?.is_board_member ? label + ' / Board' : label
   }, [user])
 
+  // Cmd/Ctrl+K is reserved for the global command palette (see Layout.tsx).
+  // Local Escape still clears the filter when one is active.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault()
-        searchInputRef.current?.focus()
-      }
       if (e.key === 'Escape' && searchQuery) {
         setSearchQuery('')
         searchInputRef.current?.blur()
@@ -372,9 +409,22 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Find a page... (⌘K)"
+                placeholder="Find a page..."
                 className="w-full pl-9 pr-3 py-2 text-sm bg-lsc-white dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
+            </div>
+          </div>
+        )}
+        {!collapsed && searchResults === null && recentItems.length > 0 && (
+          <div className="px-1 pb-2 mb-1 border-b border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-2 px-3 py-1.5">
+              <Clock className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/60">
+                Recent
+              </span>
+            </div>
+            <div className="space-y-0.5">
+              {recentItems.map((item) => renderItem(item))}
             </div>
           </div>
         )}
@@ -472,7 +522,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         )}>
         {filteredCategories.map((category) => {
           const CatIcon = category.icon
-          const isExpanded = expandedId === category.id
+          const isExpanded = expandedIds.has(category.id)
           const allCatItems = category.items || category.subGroups?.flatMap(sg => sg.items) || []
           const hasActiveItem = allCatItems.some((item) => isActive(item.path))
 
