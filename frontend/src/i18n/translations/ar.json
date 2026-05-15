@@ -1596,6 +1596,11 @@
       "settingsSaved": "Settings are تم الحفظ automatically and will be remembered on your next visit.",
       "title": "Accessibility"
     },
+    "actions": {
+      "clearFilters": "Clear filters",
+      "clearShort": "Clear",
+      "showFilters": "Show filters"
+    },
     "agenda": {
       "addToCal": "Add to Cal",
       "calendarOptions": "Calendar options",
@@ -1798,6 +1803,9 @@
     "spotsOfTotal": "{remaining} of {total} spots left",
     "spotsRemaining": "{count, plural, =0 {No spots remaining} =1 {1 spot remaining} other {# spots remaining}}",
     "startsIn": "Starts in {time}!",
+    "status": {
+      "loading": "Loading events..."
+    },
     "thisWeek": "This Week",
     "ticketsRequired": "Tickets Required",
     "title": "Events",
