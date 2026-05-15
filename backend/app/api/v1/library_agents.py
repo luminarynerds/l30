@@ -32,6 +32,7 @@ from ...models.user import User
 from ...services.ollama_service import get_ollama_service
 from ...services.faq_chatbot_service import FAQChatbotService
 from ...services.knowledge_pipeline_service import KnowledgePipelineService
+from ...services.notifications.reference_chat import send_staff_reply_notification
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +71,7 @@ class MessageRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
     session_id: Optional[str] = None
     context: Optional[dict] = None
+    followup_email: Optional[str] = Field(default=None, max_length=254)
 
 
 class MessageResponse(BaseModel):
@@ -274,6 +276,7 @@ async def chat_with_agent(
         conversation_context=conversation_context,
         detected_intent=detected_intent,
         response_time_ms=response_time_ms,
+        patron_followup_email=message_req.followup_email,
     )
     db.add(conversation)
     await db.commit()
@@ -546,6 +549,13 @@ async def staff_reply_to_session(
     await db.commit()
     await db.refresh(conversation)
     await db.refresh(ref_question)
+
+    try:
+        await send_staff_reply_notification(db, conversation)
+    except Exception:
+        logger.exception(
+            "staff_reply notification dispatch failed for conv %s", conversation.id
+        )
 
     return StaffReplyResponse(
         conversation_id=conversation.id,
