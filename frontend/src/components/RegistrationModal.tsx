@@ -39,6 +39,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
     patron_name: user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : '',
     patron_email: user?.email || '',
     patron_phone: user?.phone || '',
+    reminder_requested: true,
   })
   const [success, setSuccess] = useState(false)
   const [registrationStatus, setRegistrationStatus] = useState<string>('')
@@ -220,6 +221,40 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                     placeholder={t('placeholder.guestPassForm.5551234567')}
                   />
+                </div>
+
+                <div className="flex items-start gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="reminder_requested"
+                    name="reminder_requested"
+                    checked={formData.reminder_requested ?? false}
+                    onChange={(e) =>
+                      setFormData((prev: RegistrationCreate) => ({
+                        ...prev,
+                        reminder_requested: e.target.checked,
+                      }))
+                    }
+                    className="mt-1 h-4 w-4 rounded border-lsc-border dark:border-earth-700 text-lsc-rose focus:ring-lsc-rose"
+                    aria-describedby="reminder_requested_help"
+                  />
+                  <div className="flex flex-col">
+                    <label
+                      htmlFor="reminder_requested"
+                      className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80"
+                    >
+                      {t('registration.field.reminderRequested', 'Send me a reminder 24 hours before this event')}
+                    </label>
+                    <p
+                      id="reminder_requested_help"
+                      className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5"
+                    >
+                      {t(
+                        'registration.help.reminderRequested',
+                        "We'll send one email the day before. You can opt out anytime.",
+                      )}
+                    </p>
+                  </div>
                 </div>
 
                 {mutation.isError && (
