@@ -112,11 +112,10 @@ export default function AdminCuratedShelvesPage() {
     if (!searchQuery.trim()) return
     setSearching(true)
     try {
-      const res = await fetch(`/api/v1/catalog?q=${encodeURIComponent(searchQuery)}&limit=10`)
-      if (res.ok) {
-        const data = await res.json()
-        setSearchResults(data.items || [])
-      }
+      const data = await fetchApi(`/catalog?q=${encodeURIComponent(searchQuery)}&limit=10`)
+      setSearchResults(data.items || [])
+    } catch {
+      // Search failure: leave existing results in place
     } finally {
       setSearching(false)
     }

@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { BarChart3 } from "lucide-react";
+import { fetchApi } from "@/api/fetchApi";
 
 interface SettingCount {
   setting: string;
@@ -26,11 +27,7 @@ export default function AnalyticsSection() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetch("/api/v1/accessibility-analytics/summary")
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
+    fetchApi("/accessibility-analytics/summary")
       .then(setData)
       .catch(() => setError(true));
   }, []);

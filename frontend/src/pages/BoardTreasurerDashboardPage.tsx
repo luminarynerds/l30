@@ -395,6 +395,7 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
     async (reportType: string) => {
       try {
         const token = getAccessToken()
+        // eslint-disable-next-line no-restricted-syntax -- CSV report export, blob response
         const response = await fetch(
           `/api/v1/financial/reports/export/${reportType}?format=csv&start_date=${format(
             startDate,

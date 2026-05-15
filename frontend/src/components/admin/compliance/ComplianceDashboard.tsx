@@ -6,8 +6,8 @@ import { useEffect, useState } from 'react'
 import {
   Shield, Monitor, MapPin, Scale, ShieldAlert, FileText, ClipboardCheck,
 } from 'lucide-react'
-import { API_BASE } from '@/api/types'
 import { useAuth } from '@/contexts/AuthContext'
+import { fetchApi } from '@/api/fetchApi'
 import { getDashboard } from '@/api/unified-compliance-api'
 import { ComplianceStatusCard } from './ComplianceStatusCard'
 import type { ComplianceStatus } from './ComplianceStatusBadge'
@@ -44,10 +44,8 @@ interface ComplianceDashboardProps {
   onSelectSection: (id: SectionId) => void
 }
 
-async function fetchJson(url: string, token: string) {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) throw new Error(`${res.status}`)
-  return res.json()
+async function fetchJson(path: string) {
+  return fetchApi(path)
 }
 
 export function ComplianceDashboard({ onSelectSection }: ComplianceDashboardProps) {
@@ -61,11 +59,11 @@ export function ComplianceDashboard({ onSelectSection }: ComplianceDashboardProp
       const d = { ...EMPTY }
       const results = await Promise.allSettled([
         getDashboard(),
-        fetchJson(`${API_BASE}/cipa/dashboard`, token),
-        fetchJson(`${API_BASE}/state-compliance/deadlines?days_ahead=90`, token),
-        fetchJson(`${API_BASE}/law-enforcement/stats`, token),
-        fetchJson(`${API_BASE}/ban-tracker/reports/stats`, token),
-        fetchJson(`${API_BASE}/public-records/stats`, token),
+        fetchJson('/cipa/dashboard'),
+        fetchJson('/state-compliance/deadlines?days_ahead=90'),
+        fetchJson('/law-enforcement/stats'),
+        fetchJson('/ban-tracker/reports/stats'),
+        fetchJson('/public-records/stats'),
       ])
 
       if (results[0].status === 'fulfilled') {
