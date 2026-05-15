@@ -13,6 +13,7 @@ import { isApiError } from '@/lib/api-client';
 import toast from 'react-hot-toast';
 import { ModuleSessions } from '../components/learning/ModuleSessions';
 import { API_BASE } from '@/api/types'
+import { getAccessToken } from '@/utils/tokenStore'
 import { useTranslation} from '@/i18n'
 
 interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
@@ -48,7 +49,7 @@ interface CourseRatingSummary {
 export default function CourseDetailPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>();
-  const { isAuthenticated, token } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -200,13 +201,16 @@ export default function CourseDetailPage() {
   };
 
   const handleDownloadCertificate = async () => {
+    // Binary download (PDF certificate). fetchApi() assumes JSON, so we keep
+    // raw fetch here and attach the Bearer token manually via getAccessToken().
+    const token = getAccessToken();
     if (!token) {
       return;
     }
     try {
       const response = await fetch(`${API_BASE}/learning/certificates/${id}/download`, {
         headers: {
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
       });
       if (!response.ok) {
