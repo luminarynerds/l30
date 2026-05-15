@@ -6,7 +6,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/api/fetchApi'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
@@ -62,11 +62,8 @@ export default function PartnershipTierManagementPage() {
 
   const fetchTiers = async () => {
     try {
-      const response = await fetch(`${API_BASE}/partnership-tiers`)
-      if (response.ok) {
-        const data = await response.json()
-        setTiers(data.tiers || [])
-      }
+      const data = await fetchApi('/partnership-tiers')
+      setTiers(data.tiers || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToLoadPartnershipTiers'))
@@ -75,12 +72,9 @@ export default function PartnershipTierManagementPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
-      if (response.ok) {
-        const data = await response.json()
-        const list = Array.isArray(data) ? data : (data?.schools ?? [])
-        setSchools(list)
-      }
+      const data = await fetchApi('/school-partnerships/schools')
+      const list = Array.isArray(data) ? data : (data?.schools ?? [])
+      setSchools(list)
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToLoadSchools'))
@@ -91,11 +85,8 @@ export default function PartnershipTierManagementPage() {
 
   const fetchUpgradeRequests = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools/upgrade-requests`)
-      if (response.ok) {
-        const data = await response.json()
-        setUpgradeRequests(data.requests || [])
-      }
+      const data = await fetchApi('/school-partnerships/schools/upgrade-requests')
+      setUpgradeRequests(data.requests || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
@@ -105,23 +96,15 @@ export default function PartnershipTierManagementPage() {
     if (!selectedSchool || !selectedNewTier) return
 
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/schools/${selectedSchool.schoolId}/upgrade-tier/${selectedNewTier}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-        }
+      await fetchApi(
+        `/school-partnerships/schools/${selectedSchool.schoolId}/upgrade-tier/${selectedNewTier}`,
+        { method: 'POST' }
       )
-
-      if (response.ok) {
-        toast.success(t('toast.partnershipTierManagement.successfullyUpgradedSchoolnameToSelectednewtier', { schoolName: selectedSchool.schoolName, selectedNewTier: selectedNewTier }))
-        setShowUpgradeModal(false)
-        setSelectedSchool(null)
-        setSelectedNewTier('')
-        fetchSchools()
-      } else {
-        toast.error(t('partnershipTierManagement.failedToUpgradePartnershipTier'))
-      }
+      toast.success(t('toast.partnershipTierManagement.successfullyUpgradedSchoolnameToSelectednewtier', { schoolName: selectedSchool.schoolName, selectedNewTier: selectedNewTier }))
+      setShowUpgradeModal(false)
+      setSelectedSchool(null)
+      setSelectedNewTier('')
+      fetchSchools()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.errorUpdatingPartnershipTier'))
@@ -130,20 +113,16 @@ export default function PartnershipTierManagementPage() {
 
   const handleApproveRequest = async (request: UpgradeRequest) => {
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
+      await fetchApi(
+        `/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: 'approved' }),
         }
       )
-
-      if (response.ok) {
-        toast.success(t('toast.partnershipTierManagement.approvedUpgradeRequestForSchoolname', { schoolName: request.schoolName }))
-        fetchUpgradeRequests()
-        fetchSchools()
-      }
+      toast.success(t('toast.partnershipTierManagement.approvedUpgradeRequestForSchoolname', { schoolName: request.schoolName }))
+      fetchUpgradeRequests()
+      fetchSchools()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToApproveRequest'))
@@ -152,19 +131,15 @@ export default function PartnershipTierManagementPage() {
 
   const handleRejectRequest = async (request: UpgradeRequest) => {
     try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
+      await fetchApi(
+        `/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: 'rejected' }),
         }
       )
-
-      if (response.ok) {
-        toast.success(t('toast.partnershipTierManagement.rejectedUpgradeRequestForSchoolname', { schoolName: request.schoolName }))
-        fetchUpgradeRequests()
-      }
+      toast.success(t('toast.partnershipTierManagement.rejectedUpgradeRequestForSchoolname', { schoolName: request.schoolName }))
+      fetchUpgradeRequests()
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToRejectRequest'))
