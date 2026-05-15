@@ -1715,7 +1715,15 @@
       "partOfSeries": "Часть серии",
       "loadingEvent": "Загрузка информации о мероприятии",
       "youAreRegistered": "Вы зарегистрированы",
-      "youAreOnWaitlist": "Вы в списке ожидания"
+      "youAreOnWaitlist": "Вы в списке ожидания",
+      "relatedTitles": {
+        "heading": "Bring the book to this event",
+        "subtext": "These titles pair well with this program. Place a hold and pick up before you come.",
+        "placeHold": "Place Hold",
+        "placeHoldFor": "Place hold on {{title}}",
+        "placingHold": "Placing hold...",
+        "holdPlaced": "Hold placed"
+      }
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",

@@ -14,6 +14,7 @@ import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
 import { downloadICalEvent, generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import RelatedTitlesRail from './events/RelatedTitlesRail'
 
 // Helper to check if event is new (created within last 7 days)
 function isNewThisWeek(createdAt: string): boolean {
@@ -648,6 +649,9 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 </p>
               </div>
             )}
+
+            {/* Bring the book — catalog cross-pollination rail */}
+            <RelatedTitlesRail event={event} />
 
             {/* Related Events Section */}
             {!isPastEvent && (
