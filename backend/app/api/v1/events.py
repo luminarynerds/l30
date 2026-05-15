@@ -684,6 +684,57 @@ async def get_moderation_stats(
     }
 
 
+@router.post(
+    "/{event_id}/registrations/{registration_id}/mark-no-show",
+    status_code=status.HTTP_200_OK,
+)
+async def mark_registration_no_show(
+    event_id: int,
+    registration_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Mark a registration as a no-show.
+
+    Idempotent: re-calling on an already-no_show registration returns success
+    without erroring, which lets the staff Registrant Roster bulk action be
+    safely retried.
+
+    Returns 404 if the registration does not exist, 422 if the registration
+    exists but belongs to a different event than the one in the URL (which
+    indicates a client wiring bug, not a missing resource). Requires staff
+    or admin role.
+
+    Placed BEFORE GET /{event_id} so the literal `/mark-no-show` suffix is
+    matched before the catch-all event-detail handler (see PR #555 for the
+    history of route-shadowing in this file).
+    """
+    result = await db.execute(
+        select(EventRegistration).where(EventRegistration.id == registration_id)
+    )
+    registration = result.scalar_one_or_none()
+    if not registration:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found"
+        )
+    if registration.event_id != event_id:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Registration does not belong to this event",
+        )
+
+    if registration.status != EventRegistrationStatus.NO_SHOW.value:
+        registration.status = EventRegistrationStatus.NO_SHOW.value
+        await db.commit()
+        await db.refresh(registration)
+        logger.info(
+            f"Registration {registration_id} marked no_show by user_id={current_user.id} "
+            f"(event_id={event_id})"
+        )
+
+    return {"id": registration.id, "status": registration.status}
+
+
 @router.get("/{event_id}", response_model=EventWithStats)
 @limiter.limit("120/minute")
 async def get_event(

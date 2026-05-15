@@ -542,6 +542,11 @@ async def test_event_create_with_recurrence_rule_persists(
 # ============================================================================
 
 
+# ============================================================================
+# Mark no-show endpoint
+# ============================================================================
+
+
 @pytest.mark.asyncio
 async def test_acknowledge_accommodation_persists_at_and_by(
     test_db, authed_client_factory, test_staff
@@ -607,3 +612,107 @@ async def test_registration_response_exposes_accommodation_ack_fields(
     assert "accommodation_acknowledged_by" in row
     assert row["accommodation_acknowledged_at"] is not None
     assert row["accommodation_acknowledged_by"] == test_staff.id
+
+
+# ============================================================================
+# Mark no-show endpoint
+# ============================================================================
+
+
+async def test_mark_no_show_sets_status(
+    test_db, authed_client_factory, test_staff
+):
+    """POST mark-no-show flips status from confirmed → no_show and 200s."""
+    event = await _create_published_event(test_db)
+    reg = await _create_registration(test_db, event.id, "patron@l.org")
+
+    c = authed_client_factory(test_staff)
+    resp = await c.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/mark-no-show",
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["id"] == reg.id
+    assert body["status"] == EventRegistrationStatus.NO_SHOW.value
+
+    await test_db.refresh(reg)
+    assert reg.status == EventRegistrationStatus.NO_SHOW.value
+
+
+@pytest.mark.asyncio
+async def test_mark_no_show_is_idempotent(
+    test_db, authed_client_factory, test_staff
+):
+    """Re-calling on an already-no_show registration returns 200, not an error."""
+    event = await _create_published_event(test_db)
+    reg = await _create_registration(
+        test_db,
+        event.id,
+        "patron@l.org",
+        status=EventRegistrationStatus.NO_SHOW.value,
+    )
+
+    c = authed_client_factory(test_staff)
+    resp = await c.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/mark-no-show",
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["status"] == EventRegistrationStatus.NO_SHOW.value
+
+
+@pytest.mark.asyncio
+async def test_mark_no_show_requires_staff(
+    test_db, authed_client_factory, test_patron, client
+):
+    """Anonymous → 401 (no current_user); patron-role → 403."""
+    event = await _create_published_event(test_db)
+    reg = await _create_registration(test_db, event.id, "patron@l.org")
+
+    # Anonymous: no auth override applied → get_current_user raises 401.
+    resp = await client.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/mark-no-show",
+    )
+    assert resp.status_code == 401, resp.text
+
+    # Patron role: passes get_current_user, fails require_staff → 403.
+    c = authed_client_factory(test_patron)
+    resp = await c.post(
+        f"/api/v1/events/{event.id}/registrations/{reg.id}/mark-no-show",
+    )
+    assert resp.status_code == 403, resp.text
+
+    await test_db.refresh(reg)
+    assert reg.status == EventRegistrationStatus.CONFIRMED.value
+
+
+@pytest.mark.asyncio
+async def test_mark_no_show_validates_event_id_match(
+    test_db, authed_client_factory, test_staff
+):
+    """Registration exists but belongs to a different event → 422."""
+    event_a = await _create_published_event(test_db, title="Event A")
+    event_b = await _create_published_event(test_db, title="Event B")
+    reg = await _create_registration(test_db, event_a.id, "patron@l.org")
+
+    c = authed_client_factory(test_staff)
+    resp = await c.post(
+        f"/api/v1/events/{event_b.id}/registrations/{reg.id}/mark-no-show",
+    )
+    assert resp.status_code == 422, resp.text
+
+    await test_db.refresh(reg)
+    assert reg.status == EventRegistrationStatus.CONFIRMED.value
+
+
+@pytest.mark.asyncio
+async def test_mark_no_show_returns_404_for_missing_registration(
+    test_db, authed_client_factory, test_staff
+):
+    """Bonus: missing registration → 404 (not 422)."""
+    event = await _create_published_event(test_db)
+
+    c = authed_client_factory(test_staff)
+    resp = await c.post(
+        f"/api/v1/events/{event.id}/registrations/999999/mark-no-show",
+    )
+    assert resp.status_code == 404, resp.text
