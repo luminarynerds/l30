@@ -27,14 +27,6 @@ interface SchoolTier {
   benefits: string[]
 }
 
-interface UpgradeRequest {
-  schoolId: string
-  schoolName: string
-  requestedTier: string
-  status: 'pending' | 'approved' | 'rejected'
-  requestDate: string
-}
-
 const TIER_COLORS: { [key: string]: string } = {
   BRONZE: 'bg-status-warning-100 dark:bg-status-warning-900/30 border-status-warning-300 dark:border-status-warning-700 text-status-warning-900 dark:text-status-warning-200',
   SILVER: 'bg-earth-100 dark:bg-earth-700 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream',
@@ -47,16 +39,14 @@ export default function PartnershipTierManagementPage() {
   const [loading, setLoading] = useState(true)
   const [tiers, setTiers] = useState<PartnershipTier[]>([])
   const [schools, setSchools] = useState<SchoolTier[]>([])
-  const [upgradeRequests, setUpgradeRequests] = useState<UpgradeRequest[]>([])
   const [selectedSchool, setSelectedSchool] = useState<SchoolTier | null>(null)
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [selectedNewTier, setSelectedNewTier] = useState('')
-  const [view, setView] = useState<'tiers' | 'schools' | 'requests'>('tiers')
+  const [view, setView] = useState<'tiers' | 'schools'>('tiers')
 
   useEffect(() => {
     fetchTiers()
     fetchSchools()
-    fetchUpgradeRequests()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -83,15 +73,6 @@ export default function PartnershipTierManagementPage() {
     }
   }
 
-  const fetchUpgradeRequests = async () => {
-    try {
-      const data = await fetchApi('/school-partnerships/schools/upgrade-requests')
-      setUpgradeRequests(data.requests || [])
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-    }
-  }
-
   const handleUpgradeTier = async () => {
     if (!selectedSchool || !selectedNewTier) return
 
@@ -108,41 +89,6 @@ export default function PartnershipTierManagementPage() {
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.errorUpdatingPartnershipTier'))
-    }
-  }
-
-  const handleApproveRequest = async (request: UpgradeRequest) => {
-    try {
-      await fetchApi(
-        `/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ status: 'approved' }),
-        }
-      )
-      toast.success(t('toast.partnershipTierManagement.approvedUpgradeRequestForSchoolname', { schoolName: request.schoolName }))
-      fetchUpgradeRequests()
-      fetchSchools()
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('partnershipTierManagement.failedToApproveRequest'))
-    }
-  }
-
-  const handleRejectRequest = async (request: UpgradeRequest) => {
-    try {
-      await fetchApi(
-        `/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ status: 'rejected' }),
-        }
-      )
-      toast.success(t('toast.partnershipTierManagement.rejectedUpgradeRequestForSchoolname', { schoolName: request.schoolName }))
-      fetchUpgradeRequests()
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('partnershipTierManagement.failedToRejectRequest'))
     }
   }
 
@@ -181,21 +127,6 @@ export default function PartnershipTierManagementPage() {
             }`}
           >
             Schools & Tiers
-          </button>
-          <button
-            onClick={() => setView('requests')}
-            className={`px-6 py-3 rounded-lg font-medium transition relative ${
-              view === 'requests'
-                ? 'bg-earth-600 text-white'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700'
-            }`}
-          >
-            Upgrade Requests
-            {upgradeRequests.filter((r) => r.status === 'pending').length > 0 && (
-              <span className="absolute top-0 right-0 bg-status-danger-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                {upgradeRequests.filter((r) => r.status === 'pending').length}
-              </span>
-            )}
           </button>
         </div>
 
@@ -285,90 +216,6 @@ export default function PartnershipTierManagementPage() {
                           >
                             Manage Tier
                           </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Upgrade Requests View */}
-        {view === 'requests' && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
-            {upgradeRequests.length === 0 ? (
-              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                No upgrade requests at this time
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                        School
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                        Requested Tier
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                        Date
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                        Status
-                      </th>
-                      <th className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
-                    {upgradeRequests.map((request) => (
-                      <tr
-                        key={request.schoolId}
-                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
-                      >
-                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">{request.schoolName}</td>
-                        <td className="px-6 py-4">
-                          <span className={`px-3 py-1 rounded-full text-sm font-semibold ${TIER_COLORS[request.requestedTier]}`}>
-                            {request.requestedTier}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
-                          {new Date(request.requestDate).toLocaleDateString()}
-                        </td>
-                        <td className="px-6 py-4">
-                          <span
-                            className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                              request.status === 'pending'
-                                ? 'bg-status-warning-200 dark:bg-status-warning-900/30 text-status-warning-900 dark:text-status-warning-200'
-                                : request.status === 'approved'
-                                  ? 'bg-status-success-200 dark:bg-status-success-900/40 text-status-success-900 dark:text-status-success-200'
-                                  : 'bg-status-danger-200 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
-                            }`}
-                          >
-                            {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-right space-x-2">
-                          {request.status === 'pending' && (
-                            <>
-                              <button
-                                onClick={() => handleApproveRequest(request)}
-                                className="px-3 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition text-sm"
-                              >
-                                Approve
-                              </button>
-                              <button
-                                onClick={() => handleRejectRequest(request)}
-                                className="px-3 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition text-sm"
-                              >
-                                Reject
-                              </button>
-                            </>
-                          )}
                         </td>
                       </tr>
                     ))}
