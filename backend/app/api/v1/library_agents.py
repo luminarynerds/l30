@@ -10,7 +10,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select, func
+from sqlalchemy import select, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -28,12 +28,23 @@ from ...models.ai_agents import (
     AgentAnalytics,
 )
 from ...models.ai_config import AIConfiguration
-from ...models.user import User
+from ...models.user import User, UserRole
 from ...services.ollama_service import get_ollama_service
 from ...services.faq_chatbot_service import FAQChatbotService
 from ...services.knowledge_pipeline_service import KnowledgePipelineService
+from ...services.notifications.reference_chat import send_staff_reply_notification
 
 logger = logging.getLogger(__name__)
+
+
+def _is_staff_role(user: "User") -> bool:
+    return user.role in (
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    )
+
 
 router = APIRouter(prefix="/library-agents", tags=["Library Agents"])
 
@@ -70,6 +81,7 @@ class MessageRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
     session_id: Optional[str] = None
     context: Optional[dict] = None
+    followup_email: Optional[str] = Field(default=None, max_length=254)
 
 
 class MessageResponse(BaseModel):
@@ -135,6 +147,7 @@ class ChatSessionSummary(BaseModel):
     last_message_at: str
     message_count: int
     has_staff_reply: bool
+    unread_staff_reply_count: int = 0
 
     class Config:
         from_attributes = True
@@ -274,6 +287,7 @@ async def chat_with_agent(
         conversation_context=conversation_context,
         detected_intent=detected_intent,
         response_time_ms=response_time_ms,
+        patron_followup_email=message_req.followup_email,
     )
     db.add(conversation)
     await db.commit()
@@ -368,19 +382,27 @@ async def search_knowledge_base(
 async def get_active_chat_sessions(
     limit: int = Query(50, le=200),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(get_current_user),
 ):
-    """Get active chat sessions for staff to review and respond to."""
+    """Get chat sessions for the current user.
+
+    Staff/admin see ALL sessions (review queue). Patrons see only sessions
+    they own (drives the unread-reply badge on the patron client).
+    """
     # Get distinct sessions with their latest message
     from sqlalchemy import distinct, case
 
+    is_staff = _is_staff_role(current_user)
+
+    base = select(
+        AgentConversation.session_id,
+        func.max(AgentConversation.id).label("latest_id"),
+        func.count(AgentConversation.id).label("msg_count"),
+    )
+    if not is_staff:
+        base = base.where(AgentConversation.user_id == current_user.id)
     subquery = (
-        select(
-            AgentConversation.session_id,
-            func.max(AgentConversation.id).label("latest_id"),
-            func.count(AgentConversation.id).label("msg_count"),
-        )
-        .group_by(AgentConversation.session_id)
+        base.group_by(AgentConversation.session_id)
         .order_by(func.max(AgentConversation.created_at).desc())
         .limit(limit)
         .subquery()
@@ -408,6 +430,25 @@ async def get_active_chat_sessions(
     )
     sessions_with_staff_reply = {row[0] for row in staff_reply_result}
 
+    # Count UNREAD staff replies per session for the current user. This is
+    # informational for staff dashboards; the same field surfaces a patron
+    # badge once we let patrons read their own session list.
+    unread_counts_result = await db.execute(
+        select(
+            AgentConversation.session_id,
+            func.count(AgentConversation.id),
+        )
+        .where(
+            AgentConversation.user_id == current_user.id,
+            AgentConversation.conversation_context.op("->>")(
+                "staff_reply"
+            ).isnot(None),
+            AgentConversation.seen_by_patron_at.is_(None),
+        )
+        .group_by(AgentConversation.session_id)
+    )
+    unread_by_session = {row[0]: row[1] for row in unread_counts_result}
+
     summaries = []
     for conv in conversations:
         summaries.append(
@@ -420,6 +461,7 @@ async def get_active_chat_sessions(
                 last_message_at=conv.created_at.isoformat(),
                 message_count=count_map.get(conv.session_id, 1),
                 has_staff_reply=conv.session_id in sessions_with_staff_reply,
+                unread_staff_reply_count=unread_by_session.get(conv.session_id, 0),
             )
         )
 
@@ -430,9 +472,15 @@ async def get_active_chat_sessions(
 async def get_session_messages(
     session_id: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(get_current_user),
 ):
-    """Get all messages in a chat session for staff review."""
+    """Get all messages in a chat session.
+
+    Both staff (reviewing/responding) and the session-owning patron may call
+    this endpoint. Only the session-owning patron triggers the mark-seen
+    side effect on staff replies — staff fetches stay non-mutating so the
+    patrons unread badge isnt cleared by staff activity.
+    """
     result = await db.execute(
         select(AgentConversation)
         .where(AgentConversation.session_id == session_id)
@@ -443,6 +491,27 @@ async def get_session_messages(
 
     if not conversations:
         raise HTTPException(status_code=404, detail="Session not found")
+
+    is_staff = _is_staff_role(current_user)
+    if not is_staff and conversations[0].user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to view this session")
+
+    # Mark unread staff replies as seen ONLY when the requester owns the
+    # session. Staff hitting this endpoint via the reference-chat dashboard
+    # must NOT clear the patron's unread badge.
+    if conversations[0].user_id == current_user.id:
+        await db.execute(
+            update(AgentConversation)
+            .where(
+                AgentConversation.session_id == session_id,
+                AgentConversation.conversation_context.op("->>")(
+                    "staff_reply"
+                ).isnot(None),
+                AgentConversation.seen_by_patron_at.is_(None),
+            )
+            .values(seen_by_patron_at=datetime.now(timezone.utc))
+        )
+        await db.commit()
 
     messages = []
     for conv in conversations:
@@ -459,6 +528,11 @@ async def get_session_messages(
             ),
             "staff_id": (
                 conv.conversation_context.get("staff_id")
+                if conv.conversation_context
+                else None
+            ),
+            "staff_name": (
+                conv.conversation_context.get("staff_name")
                 if conv.conversation_context
                 else None
             ),
@@ -546,6 +620,13 @@ async def staff_reply_to_session(
     await db.commit()
     await db.refresh(conversation)
     await db.refresh(ref_question)
+
+    try:
+        await send_staff_reply_notification(db, conversation)
+    except Exception:
+        logger.exception(
+            "staff_reply notification dispatch failed for conv %s", conversation.id
+        )
 
     return StaffReplyResponse(
         conversation_id=conversation.id,
