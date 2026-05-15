@@ -143,13 +143,13 @@ describe('circulation-policy-api', () => {
         hold_pickup_days: 7,
         fine_free: false,
         provenance: {
-          loan_period_days: { policy_id: 1, scope_label: 'child' },
-          max_renewals: { policy_id: null, scope_label: 'system default' },
-          overdue_fine_per_day: { policy_id: 1, scope_label: 'child' },
-          max_fine: { policy_id: null, scope_label: 'system default' },
-          grace_period_days: { policy_id: null, scope_label: 'system default' },
-          hold_pickup_days: { policy_id: null, scope_label: 'system default' },
-          fine_free: { policy_id: 1, scope_label: 'child' },
+          loan_period_days: { policy_id: 1, scope: 'child' },
+          max_renewals: { policy_id: null, scope: 'system default' },
+          overdue_fine_per_day: { policy_id: 1, scope: 'child' },
+          max_fine: { policy_id: null, scope: 'system default' },
+          grace_period_days: { policy_id: null, scope: 'system default' },
+          hold_pickup_days: { policy_id: null, scope: 'system default' },
+          fine_free: { policy_id: 1, scope: 'child' },
         },
       }
       get.mockResolvedValue(resolved)
