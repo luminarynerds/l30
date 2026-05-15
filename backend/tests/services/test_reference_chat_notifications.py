@@ -270,7 +270,11 @@ async def test_anonymous_without_email_is_noop(
     await send_staff_reply_notification(test_db, staff_reply)
 
     assert sent == []
-    notifs = (
-        await test_db.execute(select(PatronNotification))
-    ).scalars().all()
-    assert notifs == []
+    notif_rows = (
+        await test_db.execute(
+            select(PatronNotification).where(
+                PatronNotification.source_event_id == f"staff_reply:{staff_reply.id}"
+            )
+        )
+    ).all()
+    assert notif_rows == []

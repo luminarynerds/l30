@@ -11,20 +11,22 @@ import logging
 from typing import Optional
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import get_settings
-from app.core.email import send_email
-from app.models.ai_agents import AgentConversation
-from app.models.notification import (
+from ...core.config import get_settings
+from ...core.email import send_email
+from ...models.ai_agents import AgentConversation
+from ...models.notification import (
     PatronNotification,
     PatronNotificationCategory,
 )
-from app.models.user import User
+from ...models.user import User
 
 from .templates import render_staff_reply_email
 
 logger = logging.getLogger(__name__)
+settings = get_settings()
 
 
 async def send_staff_reply_notification(
@@ -40,8 +42,6 @@ async def send_staff_reply_notification(
     The function is idempotent on ``source_event_id = "staff_reply:<conv_id>"``
     so a retry after a transient email failure will not double-notify.
     """
-    settings = get_settings()
-
     context = staff_reply.conversation_context or {}
     if not context.get("staff_reply"):
         logger.warning(
@@ -86,7 +86,7 @@ async def send_staff_reply_notification(
     patron_question = prior.user_message if prior else "(no question recorded)"
 
     staff_name = context.get("staff_name") or "A librarian"
-    patron_display = patron.first_name if patron and patron.first_name else "there"
+    patron_display = (patron.first_name if patron and patron.first_name else "Patron")
 
     library_name = getattr(settings, "library_name", None) or "your library"
     public_base = (getattr(settings, "frontend_url", None) or "https://l30.org").rstrip("/")
@@ -105,6 +105,7 @@ async def send_staff_reply_notification(
                 patron_id=patron.id,
                 category=PatronNotificationCategory.REFERENCE_CHAT_REPLY,
                 title=f"{staff_name} answered your question",
+                # Truncate to 500 chars for in-app notification preview; full reply lives in the chat.
                 message=(staff_reply.agent_response or "")[:500],
                 source_event_type="staff_reply",
                 source_event_id=source_event_id,
@@ -112,7 +113,13 @@ async def send_staff_reply_notification(
                 action_label="View reply",
             )
             db.add(notif)
-            await db.commit()
+            try:
+                await db.commit()
+            except IntegrityError:
+                # Another concurrent dispatcher won the race; the unique
+                # constraint on source_event_id confirms the notification
+                # already exists, so this is a safe no-op.
+                await db.rollback()
 
     # 4. Email — only when we have a recipient address.
     if recipient_email:
