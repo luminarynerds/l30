@@ -22,9 +22,8 @@ import {
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
+import { fetchApi } from '@/api/fetchApi'
 import { SectionShell } from '../ai-settings/SectionShell'
-
-const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
 interface SystemHealth {
   status: string
@@ -103,11 +102,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/admin/monitoring/system-health`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch system health')
-      const data = await response.json()
+      const data = await fetchApi('/admin/monitoring/system-health')
       setSystemHealth(data.current)
     } catch (_error: unknown) {
       toast.error(t('admin.adminMonitoring.failedToLoadSystemHealth'))
@@ -120,11 +115,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
   const fetchPrivacyAlerts = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/admin/monitoring/privacy-alerts?hours=24`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch privacy alerts')
-      const data = await response.json()
+      const data = await fetchApi('/admin/monitoring/privacy-alerts?hours=24')
       setPrivacyAlerts(data.alerts || [])
     } catch (_error: unknown) {
       toast.error(t('admin.adminMonitoring.failedToLoadPrivacyAlerts'))
@@ -135,11 +126,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
   const fetchModerationStatus = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/admin/monitoring/moderation-queue-status`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch moderation status')
-      const data = await response.json()
+      const data = await fetchApi('/admin/monitoring/moderation-queue-status')
       setModerationAlerts(data.alerts || [])
     } catch (_error: unknown) {
       toast.error(t('admin.adminMonitoring.failedToLoadModerationStatus'))
@@ -150,11 +137,7 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
   const fetchThresholds = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/admin/monitoring/thresholds`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch thresholds')
-      const data = await response.json()
+      const data = await fetchApi('/admin/monitoring/thresholds')
       setThresholds(data.thresholds || [])
     } catch (_error: unknown) {
       toast.error(t('admin.adminMonitoring.failedToLoadThresholds'))
@@ -174,12 +157,10 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
   const handleAcknowledgePrivacyAlert = async (alertId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/admin/monitoring/privacy-alerts/${alertId}/acknowledge`, {
+      await fetchApi(`/admin/monitoring/privacy-alerts/${alertId}/acknowledge`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ notes: 'Acknowledged by admin' }),
       })
-      if (!response.ok) throw new Error('Failed to acknowledge alert')
       toast.success(t('toast.adminLinkHealth.alertAcknowledged'))
       fetchPrivacyAlerts()
     } catch (_error: unknown) {
