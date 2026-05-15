@@ -4,11 +4,11 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react"
 import toast from "react-hot-toast"
-import { API_BASE } from "@/api/types"
+import { fetchApi } from "@/api/fetchApi"
 import { useTranslation } from "@/i18n"
 import type { DateRange, LibrarianRelease, LibrarianReleasesResponse, SortDir, SortField } from "./types"
 
-const RELEASES_API = `${API_BASE}/releases`
+const RELEASES_PATH = '/releases'
 const PER_PAGE = 25
 
 interface UseReleasesResult {
@@ -63,11 +63,7 @@ export function useReleases(token: string): UseReleasesResult {
       if (ageFilter) params.set("age_rating", ageFilter)
       params.set("page", page.toString())
       params.set("per_page", PER_PAGE.toString())
-      const res = await fetch(`${RELEASES_API}/librarian/releases?${params}`, {
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      })
-      if (!res.ok) throw new Error("Failed to load releases")
-      const data: LibrarianReleasesResponse = await res.json()
+      const data: LibrarianReleasesResponse = await fetchApi(`${RELEASES_PATH}/librarian/releases?${params}`)
       setReleases(data.items)
       setTotal(data.total)
     } catch (err) {
@@ -182,13 +178,10 @@ export function useReleases(token: string): UseReleasesResult {
   const refreshAll = useCallback(async () => {
     setIsRefreshing(true)
     try {
-      const res = await fetch(`${RELEASES_API}/librarian/refresh-all`, {
+      const data = await fetchApi(`${RELEASES_PATH}/librarian/refresh-all`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ force: false }),
       })
-      if (!res.ok) throw new Error("Failed to refresh")
-      const data = await res.json()
       toast.success(t('toast.acquisition.refreshedBooksadded0AddedBooksupdated0Updated', { booksadded0: data.books_added ?? 0, booksupdated0: data.books_updated ?? 0 }))
       loadReleases()
     } catch (err) {
@@ -196,7 +189,7 @@ export function useReleases(token: string): UseReleasesResult {
     } finally {
       setIsRefreshing(false)
     }
-  }, [token, t, loadReleases])
+  }, [t, loadReleases])
 
   const totalPages = Math.ceil(total / PER_PAGE)
 

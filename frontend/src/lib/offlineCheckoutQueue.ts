@@ -312,6 +312,7 @@ async function syncOperation(
         break
     }
 
+    // eslint-disable-next-line no-restricted-syntax -- offline queue: uses caller-supplied token (not global tokenStore), inspects response.status for 409 conflict vs retry, and tolerates non-JSON error bodies
     const response = await fetch(url, {
       method: 'POST',
       headers: {

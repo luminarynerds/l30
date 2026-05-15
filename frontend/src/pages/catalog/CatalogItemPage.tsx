@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { borrowEbookByCatalogItem } from '@/api/indie-catalog-api'
+import { fetchApi } from '@/api/fetchApi'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 
 import { useReadingStatus } from '@/hooks/useReadingStatus'
@@ -68,10 +69,9 @@ function HoldQueueInfo({ itemId, status }: { itemId: number; status: string }) {
 
   useEffect(() => {
     if (status !== 'checked_out' && status !== 'on_hold') return
-    fetch(`/api/v1/catalog/items/${itemId}/hold-queue`)
-      .then(r => r.ok ? r.json() : null)
+    fetchApi(`/catalog/items/${itemId}/hold-queue`)
       .then(setInfo)
-      .catch(() => {})
+      .catch(() => setInfo(null))
   }, [itemId, status])
 
   if (!info) return null
@@ -160,10 +160,7 @@ export default function CatalogItemPage(): React.ReactElement {
       return
     }
     let cancelled = false
-    fetch(`/api/v1/catalog/items/${item.id}/state-history`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
-      .then(r => r.ok ? r.json() : [])
+    fetchApi(`/catalog/items/${item.id}/state-history`)
       .then(data => { if (!cancelled) setStateHistory(data) })
       .catch(() => { if (!cancelled) setStateHistory([]) })
     return () => { cancelled = true }
