@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { type CatalogItem } from '@/api/catalog-api'
 import { getPublicStaffPicksLists, getPublicStaffPicksList } from '@/api/staff-picks-api'
+import { fetchApi } from '@/api/fetchApi'
 
 const ITEM_TYPE_FILTERS = [
   { value: '', label: 'All Genres' },
@@ -174,23 +175,17 @@ export default function DiscoverPage(): React.ReactElement {
   // New arrivals for featured carousel
   const { data: featured, isLoading: featuredLoading } = useQuery({
     queryKey: ['discover-featured'],
-    queryFn: async () => {
-      const res = await fetch('/api/v1/catalog?is_new=true&per_page=5')
-      if (!res.ok) throw new Error('Failed to load featured')
-      return res.json()
-    },
+    queryFn: () => fetchApi('/catalog?is_new=true&per_page=5'),
     staleTime: 5 * 60 * 1000,
   })
 
   // Browseable grid
   const { data: browse, isLoading: browseLoading } = useQuery({
     queryKey: ['discover-browse', activeFilter],
-    queryFn: async () => {
+    queryFn: () => {
       const params = new URLSearchParams({ per_page: '12' })
       if (activeFilter) params.append('item_type', activeFilter)
-      const res = await fetch(`/api/v1/catalog?${params}`)
-      if (!res.ok) throw new Error('Failed to load catalog')
-      return res.json()
+      return fetchApi(`/catalog?${params}`)
     },
     staleTime: 5 * 60 * 1000,
   })

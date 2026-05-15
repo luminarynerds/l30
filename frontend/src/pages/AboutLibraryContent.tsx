@@ -30,7 +30,6 @@ import { StaffAvatar } from '@/components/about/StaffAvatar'
 import { listBranches, type Branch } from '@/api/branch-api'
 import { getPublicStats } from '@/api/book-challenges-api'
 import { fetchApi } from '@/lib/api-client'
-import { API_BASE } from '@/api/types'
 import { useMemo, useState, useEffect } from 'react'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
@@ -187,8 +186,7 @@ export default function AboutLibraryContent(): React.ReactElement {
 
   const [overview, setOverview] = useState<PublicOverview | null>(null);
   useEffect(() => {
-    fetch(`${API_BASE}/public/stats/overview`)
-      .then((res) => res.ok ? res.json() : null)
+    fetchApi<PublicOverview>('/public/stats/overview')
       .then((data) => { if (data) setOverview(data); })
       .catch(() => {});
   }, []);

@@ -14,6 +14,7 @@ import { Users, AlertCircle, Loader, Plus } from 'lucide-react';
 import { LinkFamilyAccountForm } from './LinkFamilyAccountForm';
 import { PendingLinksList } from './PendingLinksList';
 import { useTranslation } from '@/i18n'
+import { fetchApi } from '@/api/fetchApi'
 
 interface LinkedAccountInfo {
   id: number;
@@ -60,13 +61,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
     setError(null);
 
     try {
-      const response = await fetch('/api/v1/households/me');
-
-      if (!response.ok) {
-        throw new Error('Failed to load household data');
-      }
-
-      const data = await response.json();
+      const data = await fetchApi('/households/me');
       setHouseholdData(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load household data');
