@@ -55,7 +55,7 @@ def upgrade() -> None:
         "collection",
         sa.Column(
             "level",
-            sa.Enum(*ARCHIVAL_LEVEL_VALUES, name="archivallevel", create_type=False),
+            archival_level,
             nullable=True,
         ),
     )

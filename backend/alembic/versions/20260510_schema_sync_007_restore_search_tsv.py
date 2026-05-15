@@ -40,14 +40,15 @@ def upgrade() -> None:
         $$ LANGUAGE plpgsql;
     """)
 
-    # Create trigger
+    # Create trigger -- split into per-statement calls because asyncpg
+    # rejects multi-statement strings in prepared-statement mode.
+    op.execute("DROP TRIGGER IF EXISTS catalog_items_search_tsv_trigger ON catalog_items")
     op.execute("""
-        DROP TRIGGER IF EXISTS catalog_items_search_tsv_trigger ON catalog_items;
         CREATE TRIGGER catalog_items_search_tsv_trigger
           BEFORE INSERT OR UPDATE OF title, author, subjects, description
           ON catalog_items
           FOR EACH ROW
-          EXECUTE FUNCTION catalog_items_search_tsv_update();
+          EXECUTE FUNCTION catalog_items_search_tsv_update()
     """)
 
     # Backfill existing rows

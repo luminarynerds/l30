@@ -66,12 +66,12 @@ def upgrade() -> None:
         ),
         sa.Column(
             "authority_type",
-            sa.Enum(*LOCAL_AUTHORITY_TYPE_VALUES, name="localauthoritytype", create_type=False),
+            authority_type,
             nullable=False,
         ),
         sa.Column(
             "status",
-            sa.Enum(*LOCAL_AUTHORITY_STATUS_VALUES, name="localauthoritystatus", create_type=False),
+            authority_status,
             nullable=False,
         ),
         sa.Column("label", sa.String(length=500), nullable=False),
