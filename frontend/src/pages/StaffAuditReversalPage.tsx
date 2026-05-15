@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
-import { API_BASE } from '@/api/types';
+import { fetchApi } from '@/api/fetchApi';
 import {
   RotateCcw,
   RefreshCw,
@@ -92,11 +92,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       })
       if (entityTypeFilter) params.set("entity_type", entityTypeFilter)
 
-      const response = await fetch(`${API_BASE}/audit-reversal/entries?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error("Failed to fetch audit entries")
-      const data = await response.json()
+      const data = await fetchApi(`/audit-reversal/entries?${params}`)
       setAuditEntries(data.entries || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
     } catch (_error: unknown) {
@@ -110,11 +106,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   const fetchReversalRequests = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/audit-reversal/requests?status=pending`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error("Failed to fetch requests")
-      const data = await response.json()
+      const data = await fetchApi(`/audit-reversal/requests?status=pending`)
       setReversalRequests(data.requests || [])
     } catch (_error: unknown) {
       toast.error(t('staffAuditReversal.failedToLoadReversalRequests'))
@@ -138,18 +130,13 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       return
     }
     try {
-      const response = await fetch(`${API_BASE}/audit-reversal/request`, {
+      await fetchApi(`/audit-reversal/request`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({
           audit_entry_id: selectedEntry.id,
           reason: reversalReason,
         }),
       })
-      if (!response.ok) throw new Error("Failed to request reversal")
       toast.success(t('toast.staffAuditReversal.reversalRequestSubmitted'))
       setShowReversalModal(false)
       setSelectedEntry(null)
@@ -163,15 +150,10 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   const handleApproveReversal = async (requestId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/audit-reversal/requests/${requestId}/approve`, {
+      await fetchApi(`/audit-reversal/requests/${requestId}/approve`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({ notes: "Approved" }),
       })
-      if (!response.ok) throw new Error("Failed to approve")
       toast.success(t('staffAuditReversal.reversalApprovedAndExecuted'))
       fetchReversalRequests()
     } catch (_error: unknown) {
@@ -182,15 +164,10 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   const handleRejectReversal = async (requestId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`${API_BASE}/audit-reversal/requests/${requestId}/reject`, {
+      await fetchApi(`/audit-reversal/requests/${requestId}/reject`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({ notes: "Rejected" }),
       })
-      if (!response.ok) throw new Error("Failed to reject")
       toast.success(t('toast.staffAuditReversal.reversalRejected'))
       fetchReversalRequests()
     } catch (_error: unknown) {

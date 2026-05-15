@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
 import { API_BASE as API_ROOT } from '@/api/types';
+import { fetchApi } from '@/api/fetchApi';
 import {
   Loader2, Radio, Tag, ShoppingCart, RotateCcw, Shield,
   AlertTriangle, RefreshCcw
@@ -48,16 +49,13 @@ function getWebSocketUrl(): string {
   return `${protocol}//${host}${API_BASE}/rfid/ws`
 }
 
-async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(API_BASE + endpoint, {
-    ...options,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: "Request failed" }))
-    throw new Error(err.detail || "Request failed")
+async function apiFetch<T>(_token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
+  try {
+    return (await fetchApi(`/rfid${endpoint}`, options)) as T
+  } catch (err: unknown) {
+    const e = err as { message?: string }
+    throw new Error(e?.message || "Request failed")
   }
-  return res.json()
 }
 
 export default function StaffRFIDPage(): React.ReactElement {
