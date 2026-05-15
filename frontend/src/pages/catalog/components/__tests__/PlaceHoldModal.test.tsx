@@ -1,0 +1,133 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Covers the friendly 422 (ITEM_NOT_HOLDABLE) error surfacing added when
+ * /holds POST started enforcing NON_HOLDABLE_STATUSES server-side. The
+ * server's user-facing detail message must reach the inline alert in the
+ * modal instead of being collapsed into the generic friendly fallback.
+ */
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiError } from '@/lib/api-client'
+import { PlaceHoldModal } from '../PlaceHoldModal'
+
+// ---- Hoisted mocks ------------------------------------------------------
+
+const mocks = vi.hoisted(() => ({
+  placeHold: vi.fn(),
+  listBranches: vi.fn(),
+}))
+
+vi.mock('@/api/api', async () => ({
+  placeHold: mocks.placeHold,
+}))
+
+vi.mock('@/api/branch-api', () => ({
+  listBranches: mocks.listBranches,
+}))
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ token: 'test-token', user: { id: 1 } }),
+}))
+
+vi.mock('@/features/accessibility/hooks/useUnifiedAccessibility', () => ({
+  useUnifiedAccessibility: () => ({
+    explicitConfirmations: false,
+    announceToScreenReader: vi.fn(),
+  }),
+}))
+
+vi.mock('@/hooks/useJourneyTracker', () => ({
+  useJourneyTracker: () => ({ trackStage: vi.fn() }),
+}))
+
+vi.mock('../../hooks/useRelatedFormats', () => ({
+  useRelatedFormats: () => ({ formats: [] }),
+}))
+
+vi.mock('@/i18n', () => ({
+  t: (key: string) => key,
+}))
+
+vi.mock('@/i18n/I18nContext', () => ({
+  useTranslation: () => ({
+    language: 'en-US',
+    t: (key: string, fallback?: string) => fallback ?? key,
+  }),
+  useLanguage: () => 'en-US',
+  I18nProvider: ({ children }: { children: React.ReactNode }) => children,
+}))
+
+vi.mock('react-hot-toast', () => ({
+  default: { success: vi.fn(), error: vi.fn() },
+}))
+
+// ---- Fixtures -----------------------------------------------------------
+
+const ITEM = {
+  id: 99,
+  title: 'A Lost Book',
+  author: 'Anon',
+  item_type: 'book',
+  status: 'available',
+  isbn: null,
+  publisher: null,
+  publication_year: null,
+  description: null,
+  subjects: null,
+  cover_url: null,
+  page_count: null,
+  location: null,
+  barcode: null,
+  created_at: '2026-01-01T00:00:00Z',
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+} as any
+
+function renderModal() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  mocks.listBranches.mockResolvedValue([])
+  return render(
+    <QueryClientProvider client={qc}>
+      <PlaceHoldModal item={ITEM} onClose={vi.fn()} onSuccess={vi.fn()} />
+    </QueryClientProvider>,
+  )
+}
+
+// ---- Tests --------------------------------------------------------------
+
+describe('PlaceHoldModal — server-side NON_HOLDABLE_STATUSES (422) surfacing', () => {
+  it('renders the server-provided 422 detail message inline (ITEM_NOT_HOLDABLE)', async () => {
+    const user = userEvent.setup()
+    const serverMsg =
+      'This item is not currently available for hold (status: lost). Please ask staff if you need help finding another copy.'
+    mocks.placeHold.mockRejectedValueOnce(new ApiError(serverMsg, 422, serverMsg))
+
+    renderModal()
+
+    await user.click(screen.getByRole('button', { name: /confirm hold/i }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/status: lost/)
+    expect(alert).toHaveTextContent(/not currently available for hold/i)
+    // The generic friendly fallback (An unexpected error occurred) must NOT show.
+    expect(alert.textContent).not.toMatch(/unexpected error occurred/i)
+  })
+
+  it('falls back to the generic friendly message for non-422 errors', async () => {
+    const user = userEvent.setup()
+    mocks.placeHold.mockRejectedValueOnce(new ApiError('Boom', 500, 'Boom'))
+
+    renderModal()
+
+    await user.click(screen.getByRole('button', { name: /confirm hold/i }))
+
+    const alert = await screen.findByRole('alert')
+    // friendlyErrorMessage maps 500 to a server-error blurb; the raw Boom detail must not leak.
+    await waitFor(() => {
+      expect(alert).toHaveTextContent(/something went wrong on our end/i)
+    })
+  })
+})
