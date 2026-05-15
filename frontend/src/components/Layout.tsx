@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
+import { useState, useMemo, useCallback, useEffect, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
@@ -99,6 +99,21 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const isStaffUser = Boolean(user && (['staff', 'admin', 'super_admin', 'director', 'legal', 'bookmobile', 'homebond'].includes(user.role) || user.is_board_member))
+
+  // Track whether we're at lg+ width — skip-link targets differ between
+  // desktop (`#main-navigation`) and mobile (`#mobile-bottom-nav`), and the
+  // desktop nav is `hidden lg:flex` so the link otherwise lands on a hidden
+  // element below the breakpoint.
+  const [isLargeScreen, setIsLargeScreen] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
+  )
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const handler = (e: MediaQueryListEvent) => setIsLargeScreen(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
 
   const isActive = useCallback((path: string, exact = false): boolean => {
     if (exact) return location.pathname === path
@@ -258,27 +273,45 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       "bg-lsc-cream dark:bg-lsc-dark flex flex-col",
       isAdminRoute ? "h-screen overflow-y-auto" : "min-h-screen"
     )}>
-      {/* Skip links for accessibility — must be first focusable elements in the DOM */}
-      <div className="contents">
+      {/* Skip links — must be first focusable elements in the DOM. Wrapped as a
+          navigation landmark so screen-reader users can land here via landmark
+          navigation. Targets are conditional: the desktop nav (#main-navigation)
+          is `hidden lg:flex`, so below lg we point at the mobile bottom nav
+          instead. The footer link is suppressed in the staff shell, which does
+          not render <Footer />. */}
+      <nav aria-label={t('a11y.skipLinks', 'Skip links')}>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
         >
           {t('a11y.skipToContent', 'Skip to main content')}
         </a>
-        <a
-          href="#main-navigation"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-48 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
-        >
-          {t('navigation.skipToNavigation', 'Skip to navigation')}
-        </a>
-        <a
-          href="#footer"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-80 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
-        >
-          {t('footer.skipToFooter', 'Skip to footer')}
-        </a>
-      </div>
+        {isLargeScreen ? (
+          <a
+            href="#main-navigation"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-48 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
+          >
+            {t('navigation.skipToNavigation', 'Skip to navigation')}
+          </a>
+        ) : (
+          !staffShell && (
+            <a
+              href="#mobile-bottom-nav"
+              className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-48 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
+            >
+              {t('navigation.skipToMobileMenu', 'Skip to mobile menu')}
+            </a>
+          )
+        )}
+        {!staffShell && (
+          <a
+            href="#footer"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-80 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
+          >
+            {t('footer.skipToFooter', 'Skip to footer')}
+          </a>
+        )}
+      </nav>
 
       {/* Panic Alert System - keyboard shortcut only */}
       {isStaffUser && (
@@ -540,6 +573,8 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       {/* Mobile Bottom Navigation */}
       {!isAdminRoute && (
         <nav
+          id="mobile-bottom-nav"
+          tabIndex={-1}
           className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream/95 dark:bg-lsc-brown/95 backdrop-blur-[12px] border-t border-lsc-border/60 dark:border-lsc-dark/20 z-40 shadow-soft-lg"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           aria-label={t('navigation.mobileNavigation')}
