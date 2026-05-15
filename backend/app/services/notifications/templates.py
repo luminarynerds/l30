@@ -10,6 +10,7 @@ Supports internationalization (i18n) for patron-facing email templates.
 Use the `lang` parameter on render functions to generate localized emails.
 """
 
+import html
 from typing import Dict
 
 from ...core.config import get_settings
@@ -997,3 +998,38 @@ class DomainTemplateProvider:
                 ),
             ),
         }
+
+# =============================================================================
+# Reference Chat Email Renderers
+# =============================================================================
+
+
+def render_staff_reply_email(
+    *,
+    patron_name: str,
+    staff_name: str,
+    patron_question: str,
+    staff_response: str,
+    chat_url: str,
+    library_name: str,
+) -> tuple:
+    pn = html.escape(patron_name)
+    sn = html.escape(staff_name)
+    pq = html.escape(patron_question)
+    sr = html.escape(staff_response)
+    ln = html.escape(library_name)
+
+    subject = f"A librarian answered your question at {ln}"
+
+    html_body = (
+        f"<p>Hi {pn},</p>"
+        f"<p><strong>{sn}</strong> replied to your question:</p>"
+        f'<blockquote style="border-left:3px solid #ccc;padding-left:12px;color:#555">'
+        f"<p><em>Your question</em></p><p>{pq}</p></blockquote>"
+        f'<blockquote style="border-left:3px solid #4a7c59;padding-left:12px">'
+        f"<p><em>Librarian\'s reply</em></p><p>{sr}</p></blockquote>"
+        f'<p><a href="{chat_url}">Continue the conversation</a></p>'
+        f'<p style="color:#888;font-size:12px">-- {ln}</p>'
+    )
+
+    return subject, html_body
