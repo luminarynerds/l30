@@ -200,12 +200,15 @@ describe('OrganizationFeaturesContext', () => {
       expect(result.current.isFeatureEnabled('max_holds_per_patron' as unknown as keyof typeof mockOrganizationFeatures)).toBe(false)
     })
 
-    it('should return false when features not loaded', () => {
+    it('should return true (optimistic) when features not loaded yet', () => {
+      // OFContext intentionally returns true while loading to avoid a
+      // blocking spinner waterfall; gating components render and let
+      // their own loading state show.
       mockedGetFeatures.mockImplementation(() => new Promise(() => {}))
 
       const { result } = renderHook(() => useOrganizationFeatures(), { wrapper })
 
-      expect(result.current.isFeatureEnabled('gamification_enabled')).toBe(false)
+      expect(result.current.isFeatureEnabled('gamification_enabled')).toBe(true)
     })
   })
 
