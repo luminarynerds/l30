@@ -716,3 +716,146 @@ async def test_mark_no_show_returns_404_for_missing_registration(
         f"/api/v1/events/{event.id}/registrations/999999/mark-no-show",
     )
     assert resp.status_code == 404, resp.text
+
+
+# ============================================================================
+# GET /events?expand_recurrence: virtual-instance expansion via RRULE
+# ============================================================================
+
+
+async def _create_recurring_published_event(db, **overrides) -> Event:
+    """Like `_create_published_event` but force tz-aware times.
+
+    The list endpoint compares stored `start_time` to `datetime.now(utc)`
+    in Python (for the past-events review average), which TypeErrors on
+    SQLite when start_time is naive. The handler's tz-awareness here is
+    a pre-existing limitation; we sidestep it in tests by inserting
+    tz-aware start_times directly.
+    """
+    start = overrides.pop("start_time", None) or (
+        datetime.now(timezone.utc) + timedelta(days=2)
+    )
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=timezone.utc)
+    end = overrides.pop("end_time", None) or (start + timedelta(hours=1))
+    if end is not None and end.tzinfo is None:
+        end = end.replace(tzinfo=timezone.utc)
+    defaults = dict(
+        title="Test Event",
+        description="Test event for events.py recurrence-expansion tests",
+        location="Main Library",
+        is_published=True,
+        registration_required=False,
+    )
+    defaults.update(overrides)
+    event = Event(start_time=start, end_time=end, **defaults)
+    db.add(event)
+    await db.commit()
+    await db.refresh(event)
+    return event
+
+
+@pytest.mark.asyncio
+async def test_get_events_expand_recurrence_returns_virtual_instances(
+    test_db, client
+):
+    """FREQ=WEEKLY;COUNT=4 should return 4 virtual instances when expanded."""
+    await _create_recurring_published_event(
+        test_db,
+        title="Weekly Storytime",
+        recurrence_rule="FREQ=WEEKLY;COUNT=4",
+    )
+
+    resp = await client.get("/api/v1/events?expand_recurrence=true")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    rows = body["data"]
+    assert len(rows) == 4, [r["start_time"] for r in rows]
+    # All four rows should be virtual instances with id=None.
+    assert all(r["id"] is None for r in rows)
+    assert all(r["is_virtual_instance"] is True for r in rows)
+    # All four share the same parent_event_id (the recurring source row).
+    parent_ids = {r["parent_event_id"] for r in rows}
+    assert len(parent_ids) == 1
+    assert next(iter(parent_ids)) is not None
+
+
+@pytest.mark.asyncio
+async def test_get_events_default_no_expansion(test_db, client):
+    """Without expand_recurrence the recurring parent appears as a single row."""
+    await _create_recurring_published_event(
+        test_db,
+        title="Weekly Storytime",
+        recurrence_rule="FREQ=WEEKLY;COUNT=4",
+    )
+
+    resp = await client.get("/api/v1/events")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    # One persisted parent row, NOT four expanded rows.
+    rows = body["data"]
+    assert len(rows) == 1
+    assert rows[0]["id"] is not None
+    assert rows[0].get("is_virtual_instance") is False
+    assert rows[0]["recurrence_rule"] == "FREQ=WEEKLY;COUNT=4"
+
+
+@pytest.mark.asyncio
+async def test_get_events_mixed_recurring_and_one_time_sorted_by_start_time(
+    test_db, client
+):
+    """A mix of one-time and recurring events comes back sorted by start_time."""
+    rec_start = datetime.now(timezone.utc) + timedelta(days=2)
+    await _create_recurring_published_event(
+        test_db,
+        title="Weekly Storytime",
+        start_time=rec_start,
+        recurrence_rule="FREQ=WEEKLY;COUNT=3",
+    )
+
+    # One-time event sandwiched between the 2nd and 3rd recurrence.
+    one_off_start = datetime.now(timezone.utc) + timedelta(days=12)
+    await _create_recurring_published_event(
+        test_db,
+        title="Author Talk",
+        start_time=one_off_start,
+    )
+
+    resp = await client.get(
+        "/api/v1/events?expand_recurrence=true&per_page=50"
+    )
+    assert resp.status_code == 200, resp.text
+    rows = resp.json()["data"]
+    # 3 virtual instances + 1 one-time = 4 rows total.
+    assert len(rows) == 4
+    starts = [r["start_time"] for r in rows]
+    assert starts == sorted(starts), starts
+    # And the one-time event lands between the 2nd and 3rd recurrence.
+    titles_in_order = [r["title"] for r in rows]
+    assert titles_in_order.index("Author Talk") == 2
+
+
+@pytest.mark.asyncio
+async def test_get_events_expand_horizon_caps_at_183_days(test_db, client):
+    """UNTIL beyond the 183-day horizon must be clipped to the window."""
+    # UNTIL is far in 2030 → 183-day window will cap the expansion.
+    await _create_recurring_published_event(
+        test_db,
+        title="Weekly Storytime",
+        recurrence_rule="FREQ=WEEKLY;UNTIL=20300101T120000Z",
+    )
+
+    resp = await client.get(
+        "/api/v1/events?expand_recurrence=true&per_page=100"
+    )
+    assert resp.status_code == 200, resp.text
+    rows = resp.json()["data"]
+    # Weekly within ~183 days = ~26 occurrences (starting 2 days out). Hard
+    # upper bound is ceil(183/7)+1 = 27. Lower bound is floor(181/7) = 25.
+    assert 25 <= len(rows) <= 27, len(rows)
+    # All within horizon: parse the last instance and assert <= horizon.
+    last_start = datetime.fromisoformat(rows[-1]["start_time"].replace("Z", "+00:00"))
+    if last_start.tzinfo is None:
+        last_start = last_start.replace(tzinfo=timezone.utc)
+    horizon = datetime.now(timezone.utc) + timedelta(days=183)
+    assert last_start <= horizon
