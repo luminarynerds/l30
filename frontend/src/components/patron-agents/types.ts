@@ -11,6 +11,8 @@ export interface ChatMessage {
   conversationId?: number
   suggestedFollowups?: string[]
   feedbackGiven?: 'helpful' | 'not-helpful'
+  isStaffReply?: boolean
+  staffName?: string
 }
 
 export interface LibraryZone {

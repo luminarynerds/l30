@@ -5,7 +5,12 @@
 import { useState, useRef, useEffect } from 'react'
 import { Send, Loader, ThumbsUp, ThumbsDown, X } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import { chatWithAgent, submitAgentFeedback } from '../../api/library-agents-api'
+import {
+  chatWithAgent,
+  submitAgentFeedback,
+  getMyChatSessions,
+  getChatSessionMessages,
+} from '../../api/library-agents-api'
 import type { LibraryAgent } from '../../api/library-agents-api'
 import { useTranslation } from '@/i18n'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
@@ -19,17 +24,136 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
   const [isLoading, setIsLoading] = useState(false)
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
+  const [followupEmail, setFollowupEmail] = useState<string>('')
+  const [followupEmailSubmitted, setFollowupEmailSubmitted] = useState(false)
+  const showFollowupPrompt =
+    !token && !followupEmailSubmitted && messages.some((m) => m.role === 'user')
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const { settings: a11y } = useAccessibility()
   const isInitialMount = useRef(true)
 
   useEffect(() => {
-    const greeting = agent.greeting_message ||
-      `Hi! I'm ${agent.name}, ${agent.role}. ${agent.bio} How can I help you today?`
-    setMessages([{ role: 'agent', content: greeting, timestamp: new Date() }])
-    setSessionId(undefined)
-    isInitialMount.current = true
-  }, [agent.id]) // eslint-disable-line react-hooks/exhaustive-deps
+    let cancelled = false
+    const greetingMsg: ChatMessage = {
+      role: 'agent',
+      content: agent.greeting_message ||
+        `Hi! I'm ${agent.name}, ${agent.role}. ${agent.bio} How can I help you today?`,
+      timestamp: new Date(),
+    }
+
+    if (!token) {
+      setMessages([greetingMsg])
+      setSessionId(undefined)
+      isInitialMount.current = true
+      return
+    }
+
+    void (async () => {
+      try {
+        const sessions = await getMyChatSessions(token)
+        const mine = sessions
+          .filter((s) => s.agent_id === agent.id)
+          .sort((a, b) => b.last_message_at.localeCompare(a.last_message_at))
+        const latest = mine[0]
+        if (cancelled) return
+        if (!latest) {
+          setMessages([greetingMsg])
+          setSessionId(undefined)
+          isInitialMount.current = true
+          return
+        }
+        const detail = await getChatSessionMessages(latest.session_id, token)
+        if (cancelled) return
+        const restored: ChatMessage[] = [
+          greetingMsg,
+          ...detail.messages.flatMap((m) => {
+            const items: ChatMessage[] = []
+            if (m.user_message && m.user_message !== '[Staff reply]') {
+              items.push({
+                role: 'user',
+                content: m.user_message,
+                timestamp: new Date(m.created_at),
+              })
+            }
+            if (m.agent_response) {
+              items.push({
+                role: 'agent',
+                content: m.agent_response,
+                timestamp: new Date(m.created_at),
+                conversationId: m.conversation_id,
+                isStaffReply: m.is_staff_reply,
+                ...(m.staff_name ? { staffName: m.staff_name } : {}),
+              })
+            }
+            return items
+          }),
+        ]
+        setMessages(restored)
+        setSessionId(latest.session_id)
+        isInitialMount.current = true
+      } catch {
+        setMessages([greetingMsg])
+        setSessionId(undefined)
+        isInitialMount.current = true
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [agent.id, token]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!token || !sessionId) return
+    let cancelled = false
+    let lastSeenConvId = messages
+      .filter((m) => m.conversationId !== undefined)
+      .reduce((max, m) => Math.max(max, m.conversationId as number), 0)
+
+    const tick = async () => {
+      try {
+        const detail = await getChatSessionMessages(sessionId, token)
+        if (cancelled) return
+        const newStaffReplies = detail.messages.filter(
+          (m) => m.is_staff_reply && m.conversation_id > lastSeenConvId,
+        )
+        if (newStaffReplies.length > 0) {
+          lastSeenConvId = Math.max(
+            ...newStaffReplies.map((m) => m.conversation_id),
+          )
+          setMessages((prev) => [
+            ...prev,
+            ...newStaffReplies.map((m) => {
+              const item: ChatMessage = {
+                role: 'agent' as const,
+                content: m.agent_response,
+                timestamp: new Date(m.created_at),
+                conversationId: m.conversation_id,
+                isStaffReply: true,
+              }
+              if (m.staff_name) item.staffName = m.staff_name
+              return item
+            }),
+          ])
+          const region = document.getElementById('chat-toast-region')
+          if (region) {
+            region.textContent = t('patron_agents.chat.toast_new_reply')
+          }
+        }
+      } catch {
+        // Silent - poll resumes on the next tick.
+      }
+    }
+
+    const id = window.setInterval(() => {
+      void tick()
+    }, 15000)
+    return () => {
+      cancelled = true
+      window.clearInterval(id)
+    }
+  }, [sessionId, token])  // eslint-disable-line react-hooks/exhaustive-deps
+
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -48,7 +172,15 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
     setError(null)
 
     try {
-      const response = await chatWithAgent(agent.id, text, sessionId, undefined, token || undefined)
+      const response = await chatWithAgent(
+        agent.id,
+        text,
+        sessionId,
+        undefined,
+        token || undefined,
+        // Only forward the email once the patron has explicitly saved it
+        followupEmailSubmitted ? followupEmail : undefined,
+      )
       setSessionId(response.session_id)
       setMessages(prev => [...prev, {
         role: 'agent',
@@ -96,6 +228,14 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
         </div>
       </div>
 
+
+      <div
+        id="chat-toast-region"
+        role="status"
+        aria-live="polite"
+        className="sr-only"
+      />
+
       <div
         className="flex-1 overflow-y-auto p-4 space-y-4 bg-earth-50/50 dark:bg-earth-900/30"
         role="log"
@@ -106,7 +246,16 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
           <div key={idx} className={clsx('flex gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
             {msg.role === 'agent' && (
               <div className="mt-0.5">
-                <AgentAvatar agent={agent} size="sm" />
+                {msg.isStaffReply ? (
+                  <div
+                    className="w-8 h-8 rounded-full bg-status-success-100 dark:bg-status-success-900 flex items-center justify-center text-status-success-700 dark:text-status-success-200 text-sm font-semibold"
+                    aria-hidden="true"
+                  >
+                    {(msg.staffName?.[0] ?? 'S').toUpperCase()}
+                  </div>
+                ) : (
+                  <AgentAvatar agent={agent} size="sm" />
+                )}
               </div>
             )}
             <div className={clsx('max-w-[80%] flex flex-col gap-1', msg.role === 'user' ? 'items-end' : 'items-start')}>
@@ -116,6 +265,11 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                   ? 'bg-lsc-rose text-white rounded-br-sm'
                   : 'bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-lsc-cream rounded-bl-sm shadow-soft-sm'
               )}>
+                {msg.isStaffReply && (
+                  <p className="text-xs font-medium text-status-success-700 dark:text-status-success-400 mb-1">
+                    {msg.staffName ?? t('patron_agents.chat.staff_reply_label')}
+                  </p>
+                )}
                 {msg.content}
               </div>
               <div className="flex items-center gap-2 px-1">
@@ -190,6 +344,35 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
 
         <div ref={messagesEndRef} />
       </div>
+
+      {showFollowupPrompt && (
+        <div className="px-4 py-2 bg-earth-100 dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700 text-sm">
+          <p className="text-earth-700 dark:text-lsc-cream mb-2">
+            {t('patron_agents.chat.optional_email_prompt')}
+          </p>
+          <div className="flex gap-2">
+            <input
+              type="email"
+              value={followupEmail}
+              onChange={(e) => setFollowupEmail(e.target.value)}
+              placeholder={t('patron_agents.chat.optional_email_placeholder')}
+              aria-label={t('patron_agents.chat.optional_email_prompt')}
+              className="flex-1 px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-900 text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (followupEmail.includes('@')) {
+                  setFollowupEmailSubmitted(true)
+                }
+              }}
+              className="px-3 py-1 rounded bg-lsc-rose text-white text-sm"
+            >
+              {t('patron_agents.chat.optional_email_save')}
+            </button>
+          </div>
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit}

@@ -6,7 +6,8 @@ import enum
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import Column, DateTime, Enum, ForeignKey, Integer, String, Text, Boolean
+from sqlalchemy import Column, DateTime, Enum, ForeignKey, Index, Integer, String, Text, Boolean
+from sqlalchemy.sql import text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -104,8 +105,18 @@ class AgentConversation(Base):
     feedback_note = Column(Text)
 
     # Metadata
+    seen_by_patron_at = Column(DateTime(timezone=True), nullable=True)
+    patron_followup_email = Column(String(255), nullable=True)
     response_time_ms = Column(Integer)  # How long did it take to respond
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        Index(
+            "ix_agent_conversations_session_unread",
+            "session_id",
+            postgresql_where=text("seen_by_patron_at IS NULL"),
+        ),
+    )
 
     # Relationships
     agent = relationship("LibraryAgent", back_populates="conversations")

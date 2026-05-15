@@ -249,7 +249,8 @@ export async function chatWithAgent(
   message: string,
   sessionId?: string,
   context?: Record<string, unknown>,
-  token?: string
+  token?: string,
+  followupEmail?: string,
 ): Promise<AgentMessageResponse> {
   try {
     return await fetchApi<AgentMessageResponse>(`/library-agents/${agentId}/chat`, {
@@ -260,6 +261,7 @@ export async function chatWithAgent(
         message,
         ...(sessionId ? { session_id: sessionId } : {}),
         ...(context ? { context } : {}),
+        ...(followupEmail ? { followup_email: followupEmail } : {}),
       },
     })
   } catch (error: unknown) {
@@ -473,6 +475,7 @@ export interface ChatSessionSummary {
   last_message_at: string
   message_count: number
   has_staff_reply: boolean
+  unread_staff_reply_count: number
 }
 
 export interface SessionMessage {
@@ -555,6 +558,59 @@ export async function staffReplyToSession(
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send staff reply')
+    }
+    throw error
+  }
+}
+
+
+// ==================== Patron Chat Session Types ====================
+
+export interface ChatSessionMessage {
+  conversation_id: number
+  user_message: string
+  agent_response: string
+  is_staff_reply: boolean
+  staff_id?: number | null
+  staff_name?: string | null
+  created_at: string
+}
+
+export interface ChatSessionDetail {
+  session_id: string
+  agent_id: number
+  agent_name: string
+  messages: ChatSessionMessage[]
+}
+
+// Patron-facing session list entry — same shape as staff ChatSessionSummary; patron_user_id absent/null for non-staff callers
+export type MyChatSession = ChatSessionSummary
+
+// ==================== Patron Chat Session Functions ====================
+
+export async function getMyChatSessions(token: string): Promise<MyChatSession[]> {
+  try {
+    return await fetchApi<MyChatSession[]>('/library-agents/chat-sessions', { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch chat sessions')
+    }
+    throw error
+  }
+}
+
+export async function getChatSessionMessages(
+  sessionId: string,
+  token: string,
+): Promise<ChatSessionDetail> {
+  try {
+    return await fetchApi<ChatSessionDetail>(
+      `/library-agents/chat-sessions/${encodeURIComponent(sessionId)}/messages`,
+      { token },
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch session messages')
     }
     throw error
   }
