@@ -14,7 +14,7 @@ focused on schema + persistence.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any
 
 from dateutil.rrule import rrulestr
@@ -74,9 +74,13 @@ def expand_event_instances(
     rule = rrulestr(event.recurrence_rule, dtstart=dtstart)
 
     # rrule.between(after, before, inc=True) returns instances within [after, before].
-    # Use a tiny lookback so we include dtstart itself.
+    # dateutil's rrule generator truncates microseconds, so when dtstart has
+    # microsecond precision (as DB-stored datetimes typically do) the first
+    # generated occurrence is < dtstart and would be dropped by `between`.
+    # Use a 1-second lookback as the actual "tiny lookback" promised by the
+    # original comment so dtstart's occurrence is reliably captured.
     occurrences = rule.between(
-        dtstart, window_end_aware, inc=True
+        dtstart - timedelta(seconds=1), window_end_aware, inc=True
     )
 
     # Compute end_time offset once if both present.
