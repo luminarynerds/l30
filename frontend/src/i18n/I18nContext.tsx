@@ -9,7 +9,16 @@
  */
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
-import { Language, getTranslation, isRTL, loadLanguage, isLanguageLoaded, setCurrentLanguage } from './translations'
+import {
+  Language,
+  getTranslation,
+  isRTL,
+  loadLanguage,
+  isLanguageLoaded,
+  setCurrentLanguage,
+  getInitialLanguage,
+  isValidLanguage,
+} from './translations'
 import { fetchApi } from '@/lib/api-client'
 import { useBrandingContext } from '@/contexts/BrandingContext'
 import { getAccessToken } from '@/utils/tokenStore'
@@ -24,31 +33,6 @@ interface I18nContextType {
 const I18nContext = createContext<I18nContextType | undefined>(undefined)
 
 const STORAGE_KEY = 'lsc-language-preference'
-
-/**
- * Get the initial language from localStorage or browser settings
- */
-function getInitialLanguage(): Language {
-  // Check localStorage first
-  if (typeof window !== 'undefined') {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored && isValidLanguage(stored)) {
-      return stored as Language
-    }
-
-    // Check browser language
-    const browserLang = navigator.language.split('-')[0] ?? ''
-    if (isValidLanguage(browserLang)) {
-      return browserLang as Language
-    }
-  }
-
-  return 'en'
-}
-
-function isValidLanguage(lang: string): boolean {
-  return ['en', 'es', 'fr', 'de', 'zh', 'ar', 'ru'].includes(lang)
-}
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(getInitialLanguage)
