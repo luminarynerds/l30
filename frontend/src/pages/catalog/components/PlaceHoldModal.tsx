@@ -15,6 +15,7 @@ import { formatItemType } from './ItemOverview'
 import { useRelatedFormats } from '../hooks/useRelatedFormats'
 import { Button } from '@/components/ui/Button'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
+import { ApiError } from '@/lib/api-client'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
@@ -72,7 +73,13 @@ export function PlaceHoldModal({
     },
     onError: (error: Error) => {
       trackStage('hold_initiated', { item_id: selectedItemId }, 'HOLD_FAILED')
-      const msg = friendlyErrorMessage(error)
+      // 422 from /holds is a business-rule rejection (e.g. ITEM_NOT_HOLDABLE for
+      // lost/withdrawn items). Surface the server's user-facing detail directly
+      // instead of collapsing to a generic friendly fallback.
+      const msg =
+        error instanceof ApiError && error.status === 422 && error.detail
+          ? error.detail
+          : friendlyErrorMessage(error)
       setMutationError(msg)
       toast.error(msg)
       announceToScreenReader('Failed to place hold')

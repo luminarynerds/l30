@@ -13,12 +13,15 @@ from app.core.datetime_utils import utc_now
 from ....core.authorization import check_fine_block, get_max_renewals, get_user_role_settings
 from ....core.cache import invalidate_catalog_cache
 from ....core.database import get_db
+from ....core.error_codes import ErrorCode
+from ....core.exceptions import BusinessLogicError
 from ....core.pagination import PaginationParams, calculate_total_pages
 from ....core.service_error_handler import handle_service_errors
 from ....core.shortcuts import get_or_404
 from ....models.catalog import CatalogItem, ItemStatus
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.user import PatronStatus, User, UserRole
+from ....schemas.catalog import NON_HOLDABLE_STATUSES
 from ....schemas.circulation import (
     CheckoutCreate,
     CheckoutResponse,
@@ -154,6 +157,18 @@ async def place_hold(
 
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="We couldn't find that item in the catalog. It may have been removed.")
+
+    # Reject holds on items whose status makes a patron-placed hold meaningless
+    # (lost/withdrawn/missing/reference/restricted variants). The same frozenset
+    # powers the available_for_hold UX hint and the catalog rail filter (PR #573).
+    if item.status in NON_HOLDABLE_STATUSES:
+        raise BusinessLogicError(
+            code=ErrorCode.ITEM_NOT_HOLDABLE,
+            message=(
+                f"This item is not currently available for hold (status: {item.status.value}). "
+                "Please ask staff if you need help finding another copy."
+            ),
+        )
 
     # Process any expired holds on this item first
     await process_expired_holds(db, item_id=item.id)
