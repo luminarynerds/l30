@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useState } from 'react'
-import { Settings, ToggleLeft, Globe } from 'lucide-react'
+import { Settings, ToggleLeft, Globe, BookOpen } from 'lucide-react'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { DashboardCard } from '../shared/DashboardCard'
 import { DashboardGrid } from '../shared/DashboardGrid'
 
-export type SectionId = 'site-settings' | 'features' | 'community-resources'
+export type SectionId = 'site-settings' | 'features' | 'community-resources' | 'circulation-policies'
 
 interface DashboardData {
   librarySystemName: string
@@ -95,6 +95,13 @@ export function LibraryConfigDashboard({ onSelectSection }: LibraryConfigDashboa
       icon: <Globe className="w-5 h-5 text-lsc-rose" />,
       title: 'Community Resources',
       description: 'Links to local organizations, services, and agencies shown on public pages. Curated by staff or discovered by AI.',
+      statusItems: [],
+    },
+    {
+      id: 'circulation-policies',
+      icon: <BookOpen className="w-5 h-5 text-lsc-rose" />,
+      title: 'Circulation Policy Matrix',
+      description: 'Per-format, per-audience, per-binding, and per-collection overrides on top of Site Settings defaults. Defines who can keep what, for how long, with what fines.',
       statusItems: [],
     },
   ]
