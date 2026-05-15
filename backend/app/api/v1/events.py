@@ -26,6 +26,10 @@ from ...models.event_review import EventReview, ReviewModerationStatus
 from ...models.user import User
 from ...schemas.common import PaginatedResponse, PaginationInfo
 from ...schemas.event import (
+    EventBulkCreateDryRunResponse,
+    EventBulkCreateRequest,
+    EventBulkCreateResponse,
+    EventBulkInstancePreview,
     EventCreate,
     EventResponse,
     EventUpdate,
@@ -40,6 +44,7 @@ from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
                                      EventReviewSummary, EventReviewDetailResponse,
                                      ReviewModerationAction, ReviewModerationQueue,
                                      EventReviewEditRequest)
+from dateutil.rrule import rrulestr
 from ...services.event_recurrence import expand_event_instances
 from .auth import get_current_user
 from .dependencies import require_staff
@@ -911,6 +916,143 @@ async def check_in_registered_patron(
         "check_in_method": method_value,
         "checked_in_at": check_in.checked_in_at.isoformat() if check_in.checked_in_at else None,
     }
+
+
+@router.post(
+    "/bulk-from-recurrence",
+    status_code=status.HTTP_201_CREATED,
+)
+async def bulk_create_recurring_events(
+    payload: EventBulkCreateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Bulk-create a recurring series as a parent event + N real child rows.
+
+    Each occurrence becomes its own ``events`` row with ``parent_event_id``
+    set so it has independent registrations, capacity, accommodations, and
+    can be edited or cancelled in isolation. The parent stores the RRULE;
+    the children store ``recurrence_rule=NULL``.
+
+    Caps:
+      - Hard ceiling of 52 child rows per call.
+      - Horizon ceiling of +366 days from "now" even if the rule's UNTIL is
+        further out. Callers wanting more must split into multiple calls.
+
+    ``dry_run=true`` returns the expansion preview (count + dates) without
+    persisting.
+
+    NOTE on route placement: this route is registered BEFORE
+    ``GET /{event_id}`` so the literal ``/bulk-from-recurrence`` path is
+    not shadowed by the ``/{event_id}`` int-parser.
+    """
+    # 1. Validate the RRULE parses cleanly. dateutil raises ValueError for
+    #    malformed rules; surface as 422 instead of leaking a 500.
+    try:
+        rrulestr(payload.recurrence_rule, dtstart=payload.start_time)
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid recurrence_rule: {exc}",
+        )
+
+    # 2. Build a TRANSIENT (non-persisted) Event purely to feed
+    #    expand_event_instances. We do NOT add this to the session.
+    transient_parent = Event(
+        title=payload.title,
+        start_time=payload.start_time,
+        end_time=payload.end_time,
+        recurrence_rule=payload.recurrence_rule,
+        location=payload.location,
+        description=payload.description,
+        is_virtual=payload.is_virtual or False,
+        virtual_link=payload.virtual_link,
+        category=payload.category,
+        audience=payload.audience,
+    )
+
+    horizon = datetime.now(timezone.utc) + timedelta(days=366)
+    instances = expand_event_instances(transient_parent, window_end=horizon)
+
+    # 3. Enforce the 52-child cap.
+    if len(instances) > 52:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"Recurrence expands to {len(instances)} occurrences within the "
+                "366-day horizon; the bulk-create cap is 52. Use a shorter range "
+                "or split into multiple calls."
+            ),
+        )
+
+    if not instances:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Recurrence produced zero occurrences within the 366-day horizon.",
+        )
+
+    # 4. Dry-run short-circuit: preview only, no writes.
+    if payload.dry_run:
+        previews = [
+            EventBulkInstancePreview(start_time=i["start_time"], end_time=i["end_time"])
+            for i in instances
+        ]
+        return EventBulkCreateDryRunResponse(
+            count=len(previews),
+            first_start=previews[0].start_time if previews else None,
+            last_start=previews[-1].start_time if previews else None,
+            instances=previews,
+        )
+
+    # 5. Real create — atomic. AsyncSession.commit() rolls back the pending
+    #    parent + children if any insert fails.
+    inherited = payload.model_dump(
+        exclude={"recurrence_rule", "dry_run", "start_time", "end_time", "parent_event_id"}
+    )
+
+    parent = Event(
+        **inherited,
+        start_time=payload.start_time,
+        end_time=payload.end_time,
+        recurrence_rule=payload.recurrence_rule,
+    )
+    db.add(parent)
+
+    try:
+        await db.flush()  # assigns parent.id without committing.
+
+        children: list[Event] = []
+        for inst in instances:
+            child = Event(
+                **inherited,
+                start_time=inst["start_time"],
+                end_time=inst["end_time"],
+                recurrence_rule=None,
+                parent_event_id=parent.id,
+            )
+            db.add(child)
+            children.append(child)
+
+        await db.flush()
+        await db.commit()
+    except HTTPException:
+        await db.rollback()
+        raise
+    except Exception:
+        await db.rollback()
+        logger.exception("Failed to bulk-create recurring events")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+
+    # Refresh to surface the assigned PKs.
+    await db.refresh(parent)
+    for c in children:
+        await db.refresh(c)
+
+    return EventBulkCreateResponse(
+        parent_id=parent.id,
+        child_ids=[c.id for c in children],
+        count=len(children),
+    )
 
 
 @router.get("/{event_id}", response_model=EventWithStats)
