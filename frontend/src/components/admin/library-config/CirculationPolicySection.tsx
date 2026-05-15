@@ -437,7 +437,7 @@ export function CirculationPolicySection({ onBack }: CirculationPolicySectionPro
 interface ProvenanceRowProps {
   label: string
   value: string
-  prov: { scope_label: string; policy_id: number | null }
+  prov: { scope: string; policy_id: number | null }
 }
 
 function ProvenanceRow({ label, value, prov }: ProvenanceRowProps) {
@@ -446,7 +446,7 @@ function ProvenanceRow({ label, value, prov }: ProvenanceRowProps) {
       <dt className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{label}</dt>
       <dd className="text-lsc-dark dark:text-lsc-cream">
         <span className="font-medium">{value}</span>{' '}
-        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(from {prov.scope_label})</span>
+        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(from {prov.scope})</span>
       </dd>
     </div>
   )
