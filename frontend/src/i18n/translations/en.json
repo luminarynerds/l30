@@ -2012,7 +2012,8 @@
     "exploreAsPatron": "Explore as a patron",
     "imADirector": "I'm a library director",
     "rss": "RSS Feed",
-    "viewHours": "View library hours"
+    "viewHours": "View library hours",
+    "carbonBadgeTitle": "This page's estimated carbon footprint. Click to learn more."
   },
   "forms": {
     "changesSaved": "Changes saved successfully",
@@ -2047,7 +2048,9 @@
     "switchToDarkMode": "Switch to dark mode",
     "switchToEssentialsMode": "Switch to calm mode",
     "switchToFullMode": "Switch to enhanced mode",
-    "switchToLightMode": "Switch to light mode"
+    "switchToLightMode": "Switch to light mode",
+    "quietMode": "Quiet Mode",
+    "quietModeOn": "Quiet Mode: On"
   },
   "home": {
     "about": {
@@ -2133,7 +2136,7 @@
         "opening": "Come in. Stay as long as you want."
       },
       "tagline": "Serving the Creek since 1952",
-      "title": "The Best Things in <br/>The Creek are <em>Free</em>",
+      "title": "Every mind. Every body. <em>Every</em> chapter.",
       "tryLabel": "Quick Links:",
       "readingProgram": {
         "title": "Summer Reading Challenge",
@@ -2357,7 +2360,18 @@
     "blog": {
       "title": "Latest from the Blog",
       "viewAll": "View all posts",
-      "noPosts": "No blog posts yet."
+      "noPosts": "No blog posts yet.",
+      "subtitle": "Voices from the stacks — stories, updates, and community highlights."
+    },
+    "aria": {
+      "servicesSection": "Library services",
+      "computerLabSection": "Computer lab availability",
+      "statusSection": "Library status and announcements"
+    },
+    "libraryPulse": {
+      "addressLabel": "Address",
+      "phoneLabel": "Phone",
+      "hoursToday": "Hours today: {range}"
     }
   },
   "getStarted": {
@@ -2572,7 +2586,15 @@
     "libraryVisitScheduling": "Library Visits",
     "libraryVisitSchedulingDesc": "Schedule a class visit to the library",
     "reserveAComputer": "Reserve a Computer",
-    "reserveAComputerDesc": "Book a session on a public-use computer"
+    "reserveAComputerDesc": "Book a session on a public-use computer",
+    "blog": "Blog",
+    "blogDesc": "Insights on library technology and digital literacy",
+    "discover": "Discover",
+    "discoverDesc": "Staff picks, new arrivals, and what your neighbors are reading",
+    "lifeSituationsCommunityHelp": "Life Situations & Community Help",
+    "dmcaReview": "DMCA Review",
+    "verificationQueue": "Verification Queue",
+    "downloadMonitor": "Download Monitor"
   },
   "notFound": {
     "backToHome": "Back to Home",
@@ -8237,7 +8259,54 @@
     "headerSearch": {
       "searchingPatronsItemsOrdersAnd": "Searching patrons, items, orders, and events…",
       "noResultsYetTryBarcode": "No results yet. Try barcode, ISBN, patron ID, phone, email, or name.",
-      "tipTapTheMicrophoneTo": "Tip: Tap the microphone to search by voice"
+      "tipTapTheMicrophoneTo": "Tip: Tap the microphone to search by voice",
+      "sitePlaceholder": "Search catalog, events, announcements...",
+      "staffPlaceholder": "Search barcode, ISBN, patron ID, phone, email, name...",
+      "stopListening": "Stop listening",
+      "voiceSearch": "Voice search",
+      "catalogSearchTab": "Catalog Search",
+      "siteSearchTab": "Site Search",
+      "staffEverythingSearch": "Staff Everything Search",
+      "recentSearches": "Recent searches",
+      "clearAll": "Clear all",
+      "didYouMean": "Did you mean",
+      "pagesAndTools": "Pages & Tools",
+      "resultTypePage": "Page",
+      "filter": {
+        "all": "All",
+        "page": "Pages & Tools",
+        "patron": "Patrons",
+        "staff": "Staff",
+        "item": "Items",
+        "order": "Orders",
+        "event": "Events"
+      },
+      "typeLabel": {
+        "patron": "Patron",
+        "staff": "Staff Member",
+        "item": "Item",
+        "order": "Order",
+        "event": "Event",
+        "page": "Page"
+      },
+      "facet": {
+        "all": "All",
+        "books": "Books",
+        "ebooks": "eBooks",
+        "audiobooks": "Audiobooks",
+        "dvds": "DVDs",
+        "cds": "CDs",
+        "magazines": "Magazines",
+        "games": "Games",
+        "kits": "Kits",
+        "equipment": "Equipment"
+      },
+      "itemsLabel": "items",
+      "availableTitle": "Available",
+      "searchCatalogFor": "Search catalog for",
+      "in": "in",
+      "loadingSuggestions": "Loading suggestions...",
+      "staffEmptyState": "Find anything in under 5 seconds."
     },
     "holdOnCheckin": {
       "holdsReadyForPickup": "Holds Ready for Pickup"
@@ -11905,7 +11974,11 @@
     "next": "Next",
     "pageOf": "Page {page} of {totalPages}",
     "postNotFound": "Post not found.",
-    "backToBlog": "Back to blog"
+    "backToBlog": "Back to blog",
+    "card": {
+      "coverAlt": "Cover of {title}",
+      "minReadSuffix": "{minutes} min read"
+    }
   },
   "indie": {
     "preorder": "Preorder",

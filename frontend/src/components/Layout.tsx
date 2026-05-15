@@ -152,10 +152,10 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       {
         heading: t('navigation.exploreReadAndDiscover'),
         items: [
-          ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: 'Blog', icon: FileText, description: 'Insights on library technology and digital literacy' }] : []),
+          ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: t('navigation.blog', 'Blog'), icon: FileText, description: t('navigation.blogDesc', 'Insights on library technology and digital literacy') }] : []),
           ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: t('navigation.bookClubs'), icon: BookOpen, description: t('navigation.bookClubsDesc') }] : []),
           ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') }] : []),
-          ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: 'Discover', icon: Compass, description: 'Staff picks, new arrivals, and what your neighbors are reading' }] : []),
+          ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: t('navigation.discover', 'Discover'), icon: Compass, description: t('navigation.discoverDesc', 'Staff picks, new arrivals, and what your neighbors are reading') }] : []),
           ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
         ],
       },
@@ -481,7 +481,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-lsc-dark dark:text-lsc-cream whitespace-normal"
               >
                 <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
-                <span className="hidden sm:inline">{t('components.layout.l30Library')}</span>
+                <span className="hidden sm:inline">{t('components.layout.l30Library', 'L30 Library')}</span>
                 <span className="sm:hidden">{branding.library_short_name}</span>
               </Link>
               <div className="flex lg:hidden items-center gap-1">
