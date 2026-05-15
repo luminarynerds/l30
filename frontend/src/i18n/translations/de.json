@@ -1344,6 +1344,7 @@
     "copy": "Kopieren",
     "cut": "Cut",
     "delete": "Löschen",
+    "done": "Done",
     "deselectAll": "Deselect All",
     "download": "Herunterladen",
     "edit": "Bearbeiten",
@@ -6478,6 +6479,34 @@
   "register": {
     "printPhysicalCardReadyToday": "Print physical card (ready today)",
     "textDigitalCardInstant": "Text digital card (instant)"
+  },
+  "registration": {
+    "button": {
+      "joinWaitlist": "Join Waitlist",
+      "register": "Register",
+      "registering": "Registering..."
+    },
+    "eventFull": "Event is full - join waitlist",
+    "field": {
+      "email": "Email Address *",
+      "fullName": "Full Name *",
+      "phone": "Phone Number (optional)"
+    },
+    "spotsRemaining": "{{count}} spots remaining",
+    "success": {
+      "body": {
+        "registered": "You've successfully registered for \"{{title}}\". A confirmation has been sent to your email.",
+        "waitlisted": "This event is at capacity. We've added you to the waitlist for \"{{title}}\". We'll contact you if a spot opens up."
+      },
+      "heading": {
+        "registered": "You're Registered!",
+        "waitlisted": "Added to Waitlist"
+      }
+    },
+    "title": {
+      "confirmed": "Registration Confirmed",
+      "register": "Register for Event"
+    }
   },
   "releaseRadar": {
     "sureThisCanTBe": "Sure? This can't be undone.",
