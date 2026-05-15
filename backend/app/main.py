@@ -22,6 +22,11 @@ from .middleware.query_counter import QueryCounterMiddleware, install_query_coun
 from .middleware.caching_headers import CachingHeadersMiddleware
 from .api.v1.registry import register_all_routers
 from fastapi.staticfiles import StaticFiles
+import mimetypes
+
+# Register modern image mime types missing from Python defaults (text/plain otherwise)
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/avif", ".avif")
 
 # Initialize logging and monitoring
 setup_logging()
