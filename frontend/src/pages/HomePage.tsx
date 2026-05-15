@@ -33,23 +33,42 @@ const BlogCard = lazy(() => import('@/components/BlogCard'))
 const HomeBookShelves = lazy(() => import('@/components/HomeBookShelves'))
 const UpcomingProgramsStrip = lazy(() => import('@/components/UpcomingProgramsStrip'))
 
-const LIBRARY_QUOTES = [
-  { text: "Nah, who gave yall a whole building full of free books?\nThat is wild.", author: "Druski" },
-  { text: "The library is the worst group of people ever assembled in history. They're mean, conniving, rude, and extremely well-read, which makes them dangerous.", author: "Leslie Knope" },
-  { text: "I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.", author: "Andy Dwyer" },
-  { text: "I am not a bookworm. I am a book dragon.", author: "Matilda Wormwood" },
-  { text: "A room without books is like a body without a soul.", author: "The Doctor" },
-  { text: "When you read a book as a child, it becomes a part of your identity in a way that no other reading in your whole life does.", author: "Meg Ryan, You've Got Mail" },
-  { text: "I declare after all there is no enjoyment like reading! How much sooner one tires of any thing than of a book!", author: "Caroline Bingley, Pride and Prejudice" },
-  { text: "So many books, so little time.", author: "Frank Zappa" },
-  { text: "I love libraries. They're very accepting places.", author: "J.K. Rowling" },
-]
+type Quote = { text: string; author: string }
+
+const LIBRARY_QUOTES_BY_LANG: Record<string, Quote[]> = {
+  en: [
+    { text: "Nah, who gave yall a whole building full of free books?\nThat is wild.", author: "Druski" },
+    { text: "The library is the worst group of people ever assembled in history. They're mean, conniving, rude, and extremely well-read, which makes them dangerous.", author: "Leslie Knope" },
+    { text: "I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.", author: "Andy Dwyer" },
+    { text: "I am not a bookworm. I am a book dragon.", author: "Matilda Wormwood" },
+    { text: "A room without books is like a body without a soul.", author: "The Doctor" },
+    { text: "When you read a book as a child, it becomes a part of your identity in a way that no other reading in your whole life does.", author: "Meg Ryan, You've Got Mail" },
+    { text: "I declare after all there is no enjoyment like reading! How much sooner one tires of any thing than of a book!", author: "Caroline Bingley, Pride and Prejudice" },
+    { text: "So many books, so little time.", author: "Frank Zappa" },
+    { text: "I love libraries. They're very accepting places.", author: "J.K. Rowling" },
+  ],
+  es: [
+    { text: "Siempre imaginé que el Paraíso sería algún tipo de biblioteca.", author: "Jorge Luis Borges" },
+    { text: "El libro es la fuerza, es el valor, es el poder, es el alimento; antorcha del pensamiento y manantial del amor.", author: "Federico García Lorca" },
+    { text: "El que lee mucho y anda mucho, ve mucho y sabe mucho.", author: "Miguel de Cervantes, Don Quijote" },
+    { text: "Los libros son espejos: sólo se ve en ellos lo que uno ya lleva dentro.", author: "Carlos Ruiz Zafón, La Sombra del Viento" },
+    { text: "Yo no estudio para escribir, ni menos para enseñar, sino sólo por ver si con estudiar ignoro menos.", author: "Sor Juana Inés de la Cruz" },
+  ],
+  fr: [
+    { text: "Lire, c'est boire et manger. L'esprit qui ne lit pas maigrit comme le corps qui ne mange pas.", author: "Victor Hugo" },
+    { text: "La lecture est au seuil de la vie spirituelle ; elle peut nous y introduire : elle ne la constitue pas.", author: "Marcel Proust, Sur la lecture" },
+    { text: "L'étude a été pour moi le souverain remède contre les dégoûts de la vie, n'ayant jamais eu de chagrin qu'une heure de lecture n'ait dissipé.", author: "Montesquieu, Mes Pensées" },
+    { text: "J'ai commencé ma vie comme je la finirai sans doute : au milieu des livres.", author: "Jean-Paul Sartre, Les Mots" },
+    { text: "Fonder des bibliothèques, c'est encore construire des greniers publics, amasser des réserves contre un hiver de l'esprit.", author: "Marguerite Yourcenar, Mémoires d'Hadrien" },
+  ],
+}
 
 export default function HomePage(): React.ReactElement {
   usePageTitle('')
-  const [quoteIndex] = useState(() => Math.floor(Math.random() * LIBRARY_QUOTES.length))
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const libraryQuotes: Quote[] = LIBRARY_QUOTES_BY_LANG[language] ?? LIBRARY_QUOTES_BY_LANG.en!
+  const [quoteIndex] = useState(() => Math.floor(Math.random() * libraryQuotes.length))
   const { shouldShowPatronOnboarding } = useOnboarding()
   const { isEssentialsMode } = useEssentialsMode()
   const { isFeatureEnabled } = useOrganizationFeatures()
@@ -164,19 +183,19 @@ export default function HomePage(): React.ReactElement {
         <UpcomingProgramsStrip events={eventsData?.data ?? null} />
       </Suspense>
 
-      <section aria-label="Library services" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
+      <section aria-label={t('home.aria.servicesSection', 'Library services')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
         <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
           <ActionGrid />
         </Suspense>
       </section>
 
-      <section aria-label="Computer lab availability" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
+      <section aria-label={t('home.aria.computerLabSection', 'Computer lab availability')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={null}>
           <ComputerLabStatus />
         </Suspense>
       </section>
 
-      <section aria-label="Library status and announcements" className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
+      <section aria-label={t('home.aria.statusSection', 'Library status and announcements')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <LibraryPulse 
           openStatus={openStatus ?? null}
           mainBranch={mainBranch ?? null}
@@ -194,7 +213,7 @@ export default function HomePage(): React.ReactElement {
                 {t('home.blog.title')}
               </h2>
               <p className="text-lg text-earth-600 dark:text-earth-400">
-                Voices from the stacks-stories, updates, and community highlights.
+                {t('home.blog.subtitle', 'Voices from the stacks — stories, updates, and community highlights.')}
               </p>
             </div>
             <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors">
@@ -229,10 +248,10 @@ export default function HomePage(): React.ReactElement {
       <section className="py-24 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-16 motion-safe:animate-hero-fade-up-3">
         <blockquote className="space-y-10">
           <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-snug italic tracking-tight pb-3">
-            "{LIBRARY_QUOTES[quoteIndex]?.text}"
+            "{libraryQuotes[quoteIndex]?.text}"
           </p>
           <cite className="block text-sm text-earth-500 font-mono uppercase tracking-[0.2em] not-italic">
-            - {LIBRARY_QUOTES[quoteIndex]?.author}
+            - {libraryQuotes[quoteIndex]?.author}
           </cite>
         </blockquote>
         

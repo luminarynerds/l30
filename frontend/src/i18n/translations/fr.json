@@ -1988,7 +1988,8 @@
     "rss": "Flux RSS",
     "demoNotice": "Ceci est une bibliothèque de démonstration. Le logiciel est réel et prêt pour la production ; la communauté est fictive.",
     "exploreAsPatron": "Explorer en tant qu'usager",
-    "imADirector": "Je suis directeur de bibliothèque"
+    "imADirector": "Je suis directeur de bibliothèque",
+    "carbonBadgeTitle": "L'empreinte carbone estimée de cette page. Cliquez pour en savoir plus."
   },
   "forms": {
     "changesSaved": "Modifications enregistrées avec succès",
@@ -2023,7 +2024,9 @@
     "switchToDarkMode": "Passer en mode sombre",
     "switchToEssentialsMode": "Passer en mode apaisé",
     "switchToFullMode": "Passer en mode amélioré",
-    "switchToLightMode": "Passer en mode clair"
+    "switchToLightMode": "Passer en mode clair",
+    "quietMode": "Mode silencieux",
+    "quietModeOn": "Mode silencieux : activé"
   },
   "home": {
     "about": {
@@ -2107,7 +2110,7 @@
         "opening": "Vous avez votre place ici."
       },
       "tagline": "Gratuit pour tous. Ouvert à tous.",
-      "title": "Les meilleures choses à <br/>The Creek sont <em>Gratuites</em>",
+      "title": "Chaque esprit. Chaque corps. <em>Chaque</em> chapitre.",
       "tryLabel": "Liens rapides :",
       "readingProgram": {
         "title": "Défi lecture d'été",
@@ -2325,7 +2328,18 @@
     "blog": {
       "title": "Dernières publications du blog",
       "viewAll": "Voir toutes les publications",
-      "noPosts": "No blog posts yet."
+      "noPosts": "No blog posts yet.",
+      "subtitle": "Des voix venues des rayons : histoires, nouvelles et moments forts de la communauté."
+    },
+    "aria": {
+      "servicesSection": "Services de la bibliothèque",
+      "computerLabSection": "Disponibilité du laboratoire informatique",
+      "statusSection": "État et annonces de la bibliothèque"
+    },
+    "libraryPulse": {
+      "addressLabel": "Adresse",
+      "phoneLabel": "Téléphone",
+      "hoursToday": "Horaires d'aujourd'hui : {range}"
     }
   },
   "getStarted": {
@@ -2424,7 +2438,7 @@
     "bookClubsDesc": "Rejoignez une communauté de lecture",
     "browse": "Parcourir",
     "catalog": "Catalogue",
-    "circulation": "Circulation",
+    "circulation": "Prêt",
     "community": "Communauté",
     "communityArchives": "Archives communautaires",
     "communityArchivesDesc": "Documents historiques et histoire locale",
@@ -2455,7 +2469,7 @@
     "getHelp": "Obtenir de l'aide",
     "legalHelp": "Ressources juridiques",
     "legalHelpDesc": "Ressources juridiques gratuites, formulaires et aide",
-    "parentMentors": "Mentors pour parents",
+    "parentMentors": "Mentors parentaux",
     "parentMentorsDesc": "Connectez-vous avec un parent qui comprend",
     "happeningNow": "En ce moment",
     "help": "Aide",
@@ -2540,7 +2554,15 @@
     "libraryVisitScheduling": "Visites de la bibliothèque",
     "libraryVisitSchedulingDesc": "Planifiez une visite de classe à la bibliothèque",
     "reserveAComputer": "Réserver un ordinateur",
-    "reserveAComputerDesc": "Réservez une séance sur un ordinateur d'usage public"
+    "reserveAComputerDesc": "Réservez une séance sur un ordinateur d'usage public",
+    "blog": "Blog",
+    "blogDesc": "Réflexions sur la technologie en bibliothèque et la littératie numérique",
+    "discover": "Découvrir",
+    "discoverDesc": "Sélection du personnel, nouveautés et ce que lisent vos voisins",
+    "lifeSituationsCommunityHelp": "Situations de vie et aide communautaire",
+    "dmcaReview": "Examen DMCA",
+    "verificationQueue": "File de vérification",
+    "downloadMonitor": "Moniteur de téléchargements"
   },
   "notFound": {
     "backToHome": "Retour à l'accueil",
@@ -8069,7 +8091,54 @@
     "headerSearch": {
       "searchingPatronsItemsOrdersAnd": "Recherche d'usagers, articles, commandes et événements…",
       "noResultsYetTryBarcode": "Aucun résultat. Essayez un code-barres, ISBN, ID d'usager, téléphone, courriel ou nom.",
-      "tipTapTheMicrophoneTo": "Astuce: touchez le microphone pour rechercher par la voix"
+      "tipTapTheMicrophoneTo": "Astuce: touchez le microphone pour rechercher par la voix",
+      "sitePlaceholder": "Rechercher dans le catalogue, événements, annonces...",
+      "staffPlaceholder": "Rechercher code-barres, ISBN, ID usager, téléphone, courriel, nom...",
+      "stopListening": "Arrêter l'écoute",
+      "voiceSearch": "Recherche vocale",
+      "catalogSearchTab": "Recherche catalogue",
+      "siteSearchTab": "Recherche du site",
+      "staffEverythingSearch": "Recherche totale (personnel)",
+      "recentSearches": "Recherches récentes",
+      "clearAll": "Tout effacer",
+      "didYouMean": "Vouliez-vous dire",
+      "pagesAndTools": "Pages et outils",
+      "resultTypePage": "Page",
+      "filter": {
+        "all": "Tout",
+        "page": "Pages et outils",
+        "patron": "Usagers",
+        "staff": "Personnel",
+        "item": "Articles",
+        "order": "Commandes",
+        "event": "Événements"
+      },
+      "typeLabel": {
+        "patron": "Usager",
+        "staff": "Membre du personnel",
+        "item": "Article",
+        "order": "Commande",
+        "event": "Événement",
+        "page": "Page"
+      },
+      "facet": {
+        "all": "Tout",
+        "books": "Livres",
+        "ebooks": "Livres numériques",
+        "audiobooks": "Livres audio",
+        "dvds": "DVD",
+        "cds": "CD",
+        "magazines": "Magazines",
+        "games": "Jeux",
+        "kits": "Trousses",
+        "equipment": "Équipement"
+      },
+      "itemsLabel": "articles",
+      "availableTitle": "Disponible",
+      "searchCatalogFor": "Rechercher dans le catalogue",
+      "in": "dans",
+      "loadingSuggestions": "Chargement des suggestions...",
+      "staffEmptyState": "Trouvez n'importe quoi en moins de 5 secondes."
     },
     "holdOnCheckin": {
       "holdsReadyForPickup": "Réservations prêtes à récupérer"
@@ -11682,7 +11751,11 @@
     "next": "Next",
     "pageOf": "Page {page} of {totalPages}",
     "postNotFound": "Post not found.",
-    "backToBlog": "Back to blog"
+    "backToBlog": "Back to blog",
+    "card": {
+      "coverAlt": "Couverture de {title}",
+      "minReadSuffix": "{minutes} min de lecture"
+    }
   },
   "indie": {
     "preorder": "Preorder",

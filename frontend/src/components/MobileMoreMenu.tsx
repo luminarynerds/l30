@@ -174,10 +174,10 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
           {
             heading: t('navigation.exploreReadAndDiscover'),
             items: [
-              ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: 'Blog', icon: FileText }] : []),
+              ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: t('navigation.blog', 'Blog'), icon: FileText }] : []),
               ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: t('navigation.bookClubs'), icon: BookOpen }] : []),
               ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor }] : []),
-              ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: 'Discover', icon: Compass }] : []),
+              ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: t('navigation.discover', 'Discover'), icon: Compass }] : []),
               ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
             ],
           },
@@ -226,8 +226,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   // Mobile-only community shortcuts — not in desktop nav but kept for discoverability
   const communityItems = useMemo(
     () => [
-      { to: '/help-guide', label: 'Life Situations & Community Help', icon: Heart },
-      ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/parent-mentors', label: 'Parent Mentors', icon: Heart }] : []),
+      { to: '/help-guide', label: t('navigation.lifeSituationsCommunityHelp', 'Life Situations & Community Help'), icon: Heart },
+      ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/parent-mentors', label: t('navigation.parentMentors', 'Parent Mentors'), icon: Heart }] : []),
     ],
     [isFeatureEnabled]
   )
@@ -513,12 +513,12 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     </h3>
                     {[
                       { to: '/staff', label: t('navigation.staff'), icon: Briefcase },
-                      { to: '/staff/circulation', label: 'Circulation', icon: ArrowRightLeft },
-                      ...(isFeatureEnabled('acquisition_enabled') ? [{ to: '/staff/acquisition', label: 'Acquisitions', icon: ShoppingCart }] : []),
+                      { to: '/staff/circulation', label: t('navigation.circulation', 'Circulation'), icon: ArrowRightLeft },
+                      ...(isFeatureEnabled('acquisition_enabled') ? [{ to: '/staff/acquisition', label: t('navigation.acquisitions', 'Acquisitions'), icon: ShoppingCart }] : []),
                       ...(isFeatureEnabled('indie_platform_enabled') ? [
-                        { to: '/staff/indie-dmca', label: 'DMCA Review', icon: Scale },
-                        { to: '/staff/indie-verification', label: 'Verification Queue', icon: Feather },
-                        { to: '/staff/indie-downloads', label: 'Download Monitor', icon: Monitor },
+                        { to: '/staff/indie-dmca', label: t('navigation.dmcaReview', 'DMCA Review'), icon: Scale },
+                        { to: '/staff/indie-verification', label: t('navigation.verificationQueue', 'Verification Queue'), icon: Feather },
+                        { to: '/staff/indie-downloads', label: t('navigation.downloadMonitor', 'Download Monitor'), icon: Monitor },
                       ] : []),
                     ].map(({ to, label, icon: Icon }) => (
                       <Link
@@ -589,7 +589,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       <Volume2 aria-hidden="true" className="w-5 h-5" />
                     )}
                     <span className="text-base">
-                      Quiet Mode{quietMode ? ' On' : ''}
+                      {quietMode ? t('header.quietModeOn', 'Quiet Mode: On') : t('header.quietMode', 'Quiet Mode')}
                     </span>
                   </button>
 

@@ -5,6 +5,7 @@
 import { Link } from "react-router-dom"
 import { Calendar, Clock, Newspaper, User } from "lucide-react"
 import type { BlogPostListItem } from "@/services/blog-api"
+import { useTranslation } from "@/i18n/I18nContext"
 
 interface BlogCardProps {
   post: BlogPostListItem
@@ -12,6 +13,7 @@ interface BlogCardProps {
 }
 
 export default function BlogCard({ post, variant = "default" }: BlogCardProps): React.ReactElement {
+  const { t } = useTranslation()
   const publishedDate = post.published_at
     ? new Date(post.published_at).toLocaleDateString("en-US", {
         year: "numeric",
@@ -55,7 +57,7 @@ export default function BlogCard({ post, variant = "default" }: BlogCardProps): 
           {post.featured_image ? (
             <img
               src={post.featured_image}
-              alt={`Cover of ${post.title}`}
+              alt={t('blog.card.coverAlt', { title: post.title })}
               loading="lazy"
               className="w-full h-full object-cover"
             />
@@ -94,7 +96,7 @@ export default function BlogCard({ post, variant = "default" }: BlogCardProps): 
             )}
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-              {post.read_time_minutes} min read
+              {t('blog.card.minReadSuffix', { minutes: post.read_time_minutes })}
             </span>
           </div>
 

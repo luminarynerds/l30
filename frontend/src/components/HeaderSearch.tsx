@@ -501,9 +501,9 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={searchScope === 'staff'
-                        ? 'Search barcode, ISBN, patron ID, phone, email, name...'
+                        ? t('components.headerSearch.staffPlaceholder', 'Search barcode, ISBN, patron ID, phone, email, name...')
                         : searchScope === 'site'
-                          ? 'Search catalog, events, announcements...'
+                          ? t('components.headerSearch.sitePlaceholder', 'Search catalog, events, announcements...')
                           : t('catalog.searchPlaceholder')}
                       className={clsx(
                         'w-full pl-10 py-3 bg-[#2A2A28] text-[#F5F5F0] placeholder:text-[#888] text-base rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A86060] min-h-[44px]',
@@ -529,7 +529,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                           'absolute right-3 top-1/2 -translate-y-1/2 p-1 transition-colors',
                           isListening ? 'text-status-danger-400 motion-safe:animate-pulse' : 'text-[#999] hover:text-[#F5F5F0]'
                         )}
-                        aria-label={isListening ? 'Stop listening' : 'Voice search'}
+                        aria-label={isListening ? t('components.headerSearch.stopListening', 'Stop listening') : t('components.headerSearch.voiceSearch', 'Voice search')}
                       >
                         {isListening ? <MicOff aria-hidden="true" className="w-5 h-5" /> : <Mic aria-hidden="true" className="w-5 h-5" />}
                       </button>
@@ -544,14 +544,14 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                   onClick={() => setSearchScope('catalog')}
                   className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'catalog' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
                 >
-                  Catalog Search
+                  {t('components.headerSearch.catalogSearchTab', 'Catalog Search')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSearchScope('site')}
                   className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'site' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
                 >
-                  Site Search
+                  {t('components.headerSearch.siteSearchTab', 'Site Search')}
                 </button>
                 {isStaffUser && (
                   <button
@@ -559,7 +559,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                     onClick={() => setSearchScope('staff')}
                     className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'staff' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
                   >
-                    Staff Everything Search
+                    {t('components.headerSearch.staffEverythingSearch', 'Staff Everything Search')}
                   </button>
                 )}
               </div>
@@ -573,7 +573,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                       onClick={() => setStaffFilter(filter.value)}
                       className={clsx('px-2.5 py-1 rounded-lg text-xs', staffFilter === filter.value ? 'bg-[#444] text-white' : 'bg-[#2A2A28] text-[#AAA]')}
                     >
-                      {filter.label}
+                      {t(`components.headerSearch.filter.${filter.value}`, filter.label)}
                     </button>
                   ))}
                 </div>
@@ -585,11 +585,11 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="text-sm font-medium text-[#999] flex items-center gap-2">
                         <Clock aria-hidden="true" className="w-4 h-4" />
-                        Recent searches
+                        {t('components.headerSearch.recentSearches', 'Recent searches')}
                       </h3>
                       <button onClick={handleClearAllRecent} className="text-xs text-[#888] hover:text-[#CCC] transition-colors flex items-center gap-1">
                         <Trash2 aria-hidden="true" className="w-3 h-3" />
-                        Clear all
+                        {t('components.headerSearch.clearAll', 'Clear all')}
                       </button>
                     </div>
                     <ul className="space-y-1">
@@ -618,14 +618,14 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                     {didYouMean && (
                       <button type="button" onClick={() => setQuery(didYouMean)} className="flex items-center gap-2 text-sm text-[#CCC] hover:text-white">
                         <Sparkles className="w-4 h-4 text-[#A86060]" aria-hidden="true" />
-                        Did you mean <span className="font-semibold">{didYouMean}</span>?
+                        {t('components.headerSearch.didYouMean', 'Did you mean')} <span className="font-semibold">{didYouMean}</span>?
                       </button>
                     )}
 
                     {/* Navigation / Pages results */}
                     {filteredNavResults.length > 0 && (
                       <div className="mb-4">
-                        <h4 className="text-xs font-medium text-[#888] uppercase tracking-wider mb-2">Pages & Tools</h4>
+                        <h4 className="text-xs font-medium text-[#888] uppercase tracking-wider mb-2">{t('components.headerSearch.pagesAndTools', 'Pages & Tools')}</h4>
                         <ul className="space-y-1">
                           {filteredNavResults.slice(0, 5).map((nav) => (
                             <li key={nav.route}>
@@ -639,7 +639,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                                 className="w-full text-left px-3 py-2 bg-[#2A2A28] hover:bg-[#333] rounded-lg"
                               >
                                 <p className="text-[#F5F5F0] font-medium">{nav.title}</p>
-                                <p className="text-xs text-[#999]">Page &bull; {nav.description}</p>
+                                <p className="text-xs text-[#999]">{t('components.headerSearch.resultTypePage', 'Page')} &bull; {nav.description}</p>
                               </button>
                             </li>
                           ))}
@@ -664,7 +664,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                               className="w-full text-left px-3 py-2 bg-[#2A2A28] hover:bg-[#333] rounded-lg"
                             >
                               <p className="text-[#F5F5F0] font-medium">{result.title}</p>
-                              <p className="text-xs text-[#999]">{typeLabels[result.type]} • {result.subtitle}</p>
+                              <p className="text-xs text-[#999]">{t(`components.headerSearch.typeLabel.${result.type}`, typeLabels[result.type])} • {result.subtitle}</p>
                             </button>
                           </li>
                         ))}
@@ -703,7 +703,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                           )}
                         >
                           <Filter aria-hidden="true" className="w-3 h-3" />
-                          {facet.label}
+                          {t(`components.headerSearch.facet.${facet.label.toLowerCase()}`, facet.label)}
                         </button>
                       ))}
                     </div>
@@ -729,7 +729,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                                   <p className="text-xs text-[#888] truncate" title={suggestion.author ?? ''}>{suggestion.author}</p>
                                 )}
                                 {suggestion.suggestion_type === 'author' && suggestion.book_count && (
-                                  <p className="text-xs text-[#888]">{suggestion.book_count} items</p>
+                                  <p className="text-xs text-[#888]">{suggestion.book_count} {t('components.headerSearch.itemsLabel', 'items')}</p>
                                 )}
                               </div>
                               {suggestion.item_type && (
@@ -738,7 +738,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                                 </span>
                               )}
                               {suggestion.is_available && (
-                                <span className="w-2 h-2 rounded-full bg-status-success-400 shrink-0" title="Available" />
+                                <span className="w-2 h-2 rounded-full bg-status-success-400 shrink-0" title={t('components.headerSearch.availableTitle', 'Available')} />
                               )}
                             </button>
                           </li>
@@ -753,13 +753,13 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                     >
                       <Search aria-hidden="true" className="w-5 h-5" />
                       <span>
-                        Search catalog for &ldquo;{query}&rdquo;
-                        {catalogFacetFilter && <span className="text-[#A86060] ml-1">in {catalogFacetFilter}s</span>}
+                        {t('components.headerSearch.searchCatalogFor', 'Search catalog for')} &ldquo;{query}&rdquo;
+                        {catalogFacetFilter && <span className="text-[#A86060] ml-1">{t('components.headerSearch.in', 'in')} {catalogFacetFilter}s</span>}
                       </span>
                     </button>
 
                     {isFetchingSuggestions && (
-                      <p className="text-xs text-[#888]">Loading suggestions...</p>
+                      <p className="text-xs text-[#888]">{t('components.headerSearch.loadingSuggestions', 'Loading suggestions...')}</p>
                     )}
                   </div>
                 )}
@@ -767,7 +767,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                 {!query && recentSearches.length === 0 && (
                   <div className="text-center text-[#888] mt-8">
                     <Search aria-hidden="true" className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                    <p className="text-sm">{searchScope === 'staff' ? 'Find anything in under 5 seconds.' : t('catalog.searchPlaceholder')}</p>
+                    <p className="text-sm">{searchScope === 'staff' ? t('components.headerSearch.staffEmptyState', 'Find anything in under 5 seconds.') : t('catalog.searchPlaceholder')}</p>
                     {speechSupported && <p className="text-xs mt-2 text-[#888]">{t('components.headerSearch.tipTapTheMicrophoneTo')}</p>}
                   </div>
                 )}

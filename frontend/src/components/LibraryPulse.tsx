@@ -114,7 +114,7 @@ export default function LibraryPulse({
                   <MapPin className="w-5 h-5 text-earth-700 dark:text-earth-400" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-earth-700 dark:text-earth-400 mb-1">Address</p>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-earth-700 dark:text-earth-400 mb-1">{t('home.libraryPulse.addressLabel', 'Address')}</p>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mainBranch.address_line1)}`}
                     target="_blank"
@@ -134,7 +134,7 @@ export default function LibraryPulse({
                   <Phone className="w-5 h-5 text-earth-700 dark:text-earth-400" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-earth-700 dark:text-earth-400 mb-1">Phone</p>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-earth-700 dark:text-earth-400 mb-1">{t('home.libraryPulse.phoneLabel', 'Phone')}</p>
                   <a href={`tel:${mainBranch.phone}`} className="text-sm text-lsc-dark dark:text-lsc-cream hover:text-sage-600 transition-colors">
                     {mainBranch.phone}
                   </a>
@@ -196,7 +196,7 @@ export default function LibraryPulse({
                 </p>
                 {todayRange && (
                   <p className="text-xs text-earth-700 dark:text-earth-400 mt-1">
-                    Hours today: {todayRange}
+                    {t('home.libraryPulse.hoursToday', { range: todayRange })}
                   </p>
                 )}
               </div>
