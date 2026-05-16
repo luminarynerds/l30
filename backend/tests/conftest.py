@@ -548,6 +548,112 @@ async def get_patron_token(client, test_patron_data):
     return response.json()["access_token"]
 
 
+# ==================== Lexile Test Fixtures ====================
+
+
+@pytest.fixture
+async def staff_client(test_db, test_staff):
+    """Async HTTP client authenticated as a staff user."""
+    from httpx import AsyncClient, ASGITransport
+    from app.core.database import get_db
+    from app.api.v1.auth.helpers import get_current_user
+    from app.main import app
+
+    async def override_get_db():
+        yield test_db
+
+    async def override_get_current_user():
+        return test_staff
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    app.state.setup_complete = True
+
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+            yield ac
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.fixture
+async def public_client(test_db):
+    """Async HTTP client with no authentication (public access)."""
+    from httpx import AsyncClient, ASGITransport
+    from app.core.database import get_db
+    from app.api.v1.auth.helpers import get_optional_user
+    from app.main import app
+
+    async def override_get_db():
+        yield test_db
+
+    async def override_get_optional_user():
+        return None
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_optional_user] = override_get_optional_user
+    app.state.setup_complete = True
+
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+            yield ac
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_optional_user, None)
+
+
+@pytest.fixture
+async def sample_book_with_lexile(test_db):
+    """A catalog item pre-loaded with lexile data (AD650L, numeric 650)."""
+    from app.models.catalog import CatalogItem, ItemStatus, CatalogingStatus
+
+    item = CatalogItem(
+        title="Frog and Toad Are Friends",
+        author="Arnold Lobel",
+        status=ItemStatus.available,
+        lexile_measure="AD650L",
+        lexile_number=650,
+        cataloging_status=CatalogingStatus.CATALOGED,
+    )
+    test_db.add(item)
+    await test_db.commit()
+    await test_db.refresh(item)
+    return item
+
+
+@pytest.fixture
+async def books_across_lexile_range(test_db):
+    """Five books with lexile_number 200, 500, 600, 800, 1100."""
+    from app.models.catalog import CatalogItem, ItemStatus, CatalogingStatus
+
+    books_data = [
+        ("Low Lexile Book", "200L", 200),
+        ("Mid-Low Lexile Book", "500L", 500),
+        ("Mid Lexile Book", "600L", 600),
+        ("High Lexile Book", "800L", 800),
+        ("Very High Lexile Book", "1100L", 1100),
+    ]
+    items = []
+    for title, measure, number in books_data:
+        item = CatalogItem(
+            title=title,
+            author="Test Author",
+            status=ItemStatus.available,
+            lexile_measure=measure,
+            lexile_number=number,
+            cataloging_status=CatalogingStatus.CATALOGED,
+        )
+        test_db.add(item)
+        items.append(item)
+    await test_db.commit()
+    for item in items:
+        await test_db.refresh(item)
+    return items
+
+
 # ==================== Import Advanced Fixtures ====================
 # Import composite fixtures from fixtures.py to make them available
 # to all tests without explicit imports

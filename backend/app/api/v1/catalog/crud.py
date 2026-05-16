@@ -31,8 +31,24 @@ from .helpers import (
     check_for_duplicates,
 )
 from ....services.catalog_bibframe_sync import CatalogBibframeSync
+from ....services.lexile import parse_lexile
 
 logger = logging.getLogger(__name__)
+
+
+def _apply_lexile(payload: dict) -> dict:
+    if "lexile_measure" in payload:
+        raw = payload.get("lexile_measure")
+        try:
+            canonical, numeric = parse_lexile(raw)
+        except ValueError as e:
+            raise HTTPException(
+                status_code=422,
+                detail=[{"loc": ["body", "lexile_measure"], "msg": str(e), "type": "value_error"}],
+            )
+        payload["lexile_measure"] = canonical
+        payload["lexile_number"] = numeric
+    return payload
 
 
 async def _fetch_cover_background(item_id: int, isbn: str | None, title: str, author: str | None, item_type: str):
@@ -228,7 +244,9 @@ async def create_catalog_item(
     current_user: User = Depends(require_staff),
 ):
     """Create a new catalog item. Requires staff or admin role."""
-    item = CatalogItem(**item_in.model_dump())
+    data = item_in.model_dump()
+    _apply_lexile(data)
+    item = CatalogItem(**data)
     db.add(item)
     try:
         await db.commit()
@@ -270,6 +288,7 @@ async def update_catalog_item(
     item = await _get_catalog_item_with_images(db, item_id)
 
     update_data = item_in.model_dump(exclude_unset=True)
+    _apply_lexile(update_data)
     for field, value in update_data.items():
         setattr(item, field, value)
 
