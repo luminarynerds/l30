@@ -33,7 +33,7 @@ RUN pip install --user --no-cache-dir --upgrade pip setuptools wheel hatchling &
 # image workflow per the team's compose patterns.
 ENV HF_HOME=/tmp/hf-cache
 RUN PYTHONPATH=/root/.local/lib/python3.12/site-packages \
-    /root/.local/bin/python -c "from sentence_transformers import CrossEncoder; \
+    python -c "from sentence_transformers import CrossEncoder; \
 CrossEncoder('BAAI/bge-reranker-v2-m3').save('/app/models/bge-reranker-v2-m3')" \
     && rm -rf /tmp/hf-cache
 
