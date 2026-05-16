@@ -96,6 +96,7 @@ class OrganizationFeaturesBase(BaseModel):
     reading_shelf_enabled: bool = True
     shelf_data_export_enabled: bool = True
     shelf_recommendations_enabled: bool = True
+    saved_searches_enabled: bool = False
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -191,6 +192,7 @@ class OrganizationFeaturesUpdate(BaseModel):
     reading_shelf_enabled: Optional[bool] = None
     shelf_data_export_enabled: Optional[bool] = None
     shelf_recommendations_enabled: Optional[bool] = None
+    saved_searches_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None
