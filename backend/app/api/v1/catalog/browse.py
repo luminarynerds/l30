@@ -432,6 +432,14 @@ async def search_catalog(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
+    rerank: bool = Query(
+        False,
+        description=(
+            "When true and the server-side rerank flag is enabled, rerank "
+            "the top FTS candidates with a cross-encoder model. Only takes "
+            "effect with sort_by=relevance and a non-empty FTS query."
+        ),
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ):
@@ -458,6 +466,7 @@ async def search_catalog(
         sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
         include_facets=include_facets,
+        rerank=rerank,
     )
 
 
