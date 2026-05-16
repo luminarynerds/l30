@@ -25,7 +25,7 @@ import pytest
 if not HAS_PSUTIL:
     pytest.skip("psutil not installed", allow_module_level=True)
 
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -190,7 +190,7 @@ class TestConcurrentUserSimulation:
         """Simulate 50 concurrent users performing various operations."""
         metrics = PerformanceMetrics()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Get auth token
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -245,7 +245,7 @@ class TestConcurrentUserSimulation:
         """Simulate 100 concurrent users - stress test."""
         metrics = PerformanceMetrics()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             login_response = await client.post(
                 "/api/v1/auth/login",
                 json={"email": "patron@test.com", "password": "password123"}
@@ -488,7 +488,7 @@ class TestMemoryUsage:
             # Perform operation
             start = time.time()
             try:
-                async with AsyncClient(app=app, base_url="http://test") as client:
+                async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
                     resp = await client.get("/api/v1/health")
                     duration = (time.time() - start) * 1000
                     metrics.add_response_time(duration, resp.status_code < 400)
@@ -519,7 +519,7 @@ class TestAPIResponseTimes:
         """Health endpoint should be very fast."""
         metrics = PerformanceMetrics()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             for _ in range(100):
                 start = time.time()
                 resp = await client.get("/api/v1/health")
@@ -536,7 +536,7 @@ class TestAPIResponseTimes:
         """Catalog search endpoint performance."""
         metrics = PerformanceMetrics()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             for i in range(50):
                 start = time.time()
                 resp = await client.get("/api/v1/catalog?q=test&limit=20")

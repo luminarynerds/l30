@@ -10,7 +10,7 @@ These tests follow TDD principles - write tests first, implement pagination seco
 import pytest
 from datetime import datetime, timedelta
 from decimal import Decimal
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, UserRole
@@ -53,7 +53,7 @@ class TestCheckoutsPagination:
             checkouts.append(checkout)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -103,7 +103,7 @@ class TestCheckoutsPagination:
             test_db.add(checkout)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -130,7 +130,7 @@ class TestCheckoutsPagination:
         """Test that checkouts max per_page is 100"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -173,7 +173,7 @@ class TestCheckoutsPagination:
             test_db.add(checkout)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -229,7 +229,7 @@ class TestHoldsPagination:
             holds.append(hold)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -285,7 +285,7 @@ class TestHoldsPagination:
             test_db.add(hold)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -330,7 +330,7 @@ class TestFinesPagination:
             fines.append(fine)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -372,7 +372,7 @@ class TestFinesPagination:
             test_db.add(fine)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -418,7 +418,7 @@ class TestPaginationMetadata:
             test_db.add(checkout)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -465,7 +465,7 @@ class TestPaginationMetadata:
             test_db.add(hold)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -500,7 +500,7 @@ class TestPaginationValidation:
         """Test that invalid page numbers are rejected"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -533,7 +533,7 @@ class TestPaginationValidation:
         """Test that invalid per_page values are rejected"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",

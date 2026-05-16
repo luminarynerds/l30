@@ -9,7 +9,7 @@ These tests follow TDD principles - write tests first, implement search second.
 """
 
 import pytest
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, UserRole
@@ -375,7 +375,7 @@ class TestAdvancedSearchAPI:
         test_db.add_all([item1, item2])
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Advanced search
             response = await client.post(
                 "/api/v1/catalog/search/advanced",
@@ -406,7 +406,7 @@ class TestAdvancedSearchAPI:
             test_db.add(item)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Advanced search with pagination
             response = await client.post(
                 "/api/v1/catalog/search/advanced",
