@@ -123,13 +123,13 @@ def test_dashboard_staff_can_view_any_school(role: UserRole):
 # PATCH /staff/patrons/{patron_id}/teacher-card
 # ---------------------------------------------------------------------------
 #
-# The endpoint is registered on staff/main.py. We test its core logic by
+# The endpoint is registered on staff/patron_operations.py. We test its core logic by
 # importing it directly and providing mocked dependencies.
 
 
 @pytest.mark.asyncio
 async def test_teacher_card_grant_sets_role_and_school():
-    from app.api.v1.staff.main import update_teacher_card, TeacherCardUpdate
+    from app.api.v1.staff.patron_operations import update_teacher_card, TeacherCardUpdate
     from app.models.outreach import OutreachPartner
 
     patron = MagicMock(spec=User)
@@ -150,7 +150,7 @@ async def test_teacher_card_grant_sets_role_and_school():
     db.add = MagicMock()
 
     # get_or_404 is imported into the module's namespace; patch there.
-    import app.api.v1.staff.main as staff_main
+    import app.api.v1.staff.patron_operations as staff_main
 
     original_get_or_404 = staff_main.get_or_404
     staff_main.get_or_404 = AsyncMock(return_value=patron)
@@ -176,7 +176,7 @@ async def test_teacher_card_grant_sets_role_and_school():
 
 @pytest.mark.asyncio
 async def test_teacher_card_revoke_returns_user_to_patron():
-    from app.api.v1.staff.main import update_teacher_card, TeacherCardUpdate
+    from app.api.v1.staff.patron_operations import update_teacher_card, TeacherCardUpdate
 
     patron = MagicMock(spec=User)
     patron.id = 42
@@ -192,7 +192,7 @@ async def test_teacher_card_revoke_returns_user_to_patron():
     db.refresh = AsyncMock()
     db.add = MagicMock()
 
-    import app.api.v1.staff.main as staff_main
+    import app.api.v1.staff.patron_operations as staff_main
 
     original_get_or_404 = staff_main.get_or_404
     staff_main.get_or_404 = AsyncMock(return_value=patron)
@@ -215,7 +215,7 @@ async def test_teacher_card_revoke_returns_user_to_patron():
 
 @pytest.mark.asyncio
 async def test_teacher_card_grant_unknown_school_404():
-    from app.api.v1.staff.main import update_teacher_card, TeacherCardUpdate
+    from app.api.v1.staff.patron_operations import update_teacher_card, TeacherCardUpdate
 
     patron = MagicMock(spec=User)
     patron.id = 42
@@ -231,7 +231,7 @@ async def test_teacher_card_grant_unknown_school_404():
     db.refresh = AsyncMock()
     db.add = MagicMock()
 
-    import app.api.v1.staff.main as staff_main
+    import app.api.v1.staff.patron_operations as staff_main
 
     original_get_or_404 = staff_main.get_or_404
     staff_main.get_or_404 = AsyncMock(return_value=patron)
