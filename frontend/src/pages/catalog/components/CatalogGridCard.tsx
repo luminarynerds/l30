@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, memo } from 'react'
+import { useState, useId, memo } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin, Award } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -82,6 +82,17 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
     : ''
   const shelfLabel = shelfStatus ? SHELF_STATUS_LABELS[shelfStatus as ShelfStatus] : undefined
 
+  // ids for aria-labelledby. See spec 2026-05-16-l30-catalog-card-improvements-design.md
+  // for the WCAG rationale (2.5.3 / 4.1.2 / 1.3.1).
+  const titleId = useId()
+  const authorId = useId()
+  const statusId = useId()
+
+  // Mark `t` as referenced so the lint rule doesn't fire when the older
+  // aria-label branches are gone — `t` is still used below for the
+  // challenged badge.
+  void t
+
   return (
     <Link
       to={catalogItemLink(item.id, item.title, source)}
@@ -105,6 +116,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
       }
     >
+      {/* Visually-hidden status text used for the link's accessible name. */}
+      <span id={statusId} className="sr-only">
+        {statusLabel(item.status)}
+        {shelfLabel ? `, ${shelfLabel}` : ''}
+      </span>
       {/* Cover image with frosted-glass status badge */}
       <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
         {hasCover ? (
@@ -127,9 +143,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           className={clsx(
             'absolute bottom-2 left-2 flex items-center gap-1 px-2 py-[3px]',
             'rounded-lg text-xs font-bold text-white backdrop-blur-sm',
-            color === 'green' && 'bg-status-success-900/95',
-            color === 'amber' && 'bg-status-warning-900/95',
-            color === 'blue' && 'bg-status-info-900/95',
+            // Solid backgrounds (no /95) so contrast vs. arbitrary cover art
+            // is deterministic — WCAG 1.4.3 Contrast (Minimum, AA).
+            color === 'green' && 'bg-status-success-900',
+            color === 'amber' && 'bg-status-warning-900',
+            color === 'blue' && 'bg-status-info-900',
           )}
         >
           <StatusIndicator status={item.status} className="w-3.5 h-3.5 !text-white" />
@@ -164,11 +182,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
       </div>
 
       {/* Title & author */}
-      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2" title={item.title}>
+      <h3 id={titleId} className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2" title={item.title}>
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate" title={item.author}>
+        <p id={authorId} className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate" title={item.author}>
           {item.author}
         </p>
       )}

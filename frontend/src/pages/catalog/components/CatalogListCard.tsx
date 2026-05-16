@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /* eslint-disable react-refresh/only-export-components */
-import { useState, memo } from 'react'
+import { useState, useId, memo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BookOpen,
@@ -121,6 +121,13 @@ export default memo(function CatalogListCard({
   const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
   const moods = getMoodTags(item.id, item.subjects ?? null)
+  // ids for aria-labelledby — keeps the accessible link name narrow
+  // (title + status, plus author when present) so SR users still discover
+  // moods/location/content-notes via normal child traversal. See spec
+  // 2026-05-16-l30-catalog-card-improvements-design.md.
+  const titleId = useId()
+  const authorId = useId()
+  const statusId = useId()
 
   const formatLabel = FORMAT_LABELS[item.item_type] || item.item_type
   // Backend cover-proxy: see CatalogGridCard for the privacy rationale. The
@@ -155,8 +162,14 @@ export default memo(function CatalogListCard({
         'border-l-[3px]',
         shelfBorderClass,
       )}
-      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${statusText}${shelfLabel ? `, ${shelfLabel}` : ''}`}
+      aria-labelledby={[titleId, item.author ? authorId : '', statusId].filter(Boolean).join(' ')}
     >
+      {/* Visually-hidden status text used for the link's accessible name.
+          The visible status text in the body remains for sighted users. */}
+      <span id={statusId} className="sr-only">
+        {statusText}
+        {shelfLabel ? `, ${shelfLabel}` : ''}
+      </span>
       <div className="flex gap-[18px] items-start">
         {/* Cover image - 80x120, hidden in simplified view or when images disabled */}
         {!simplifiedView && showImages && (
@@ -183,10 +196,10 @@ export default memo(function CatalogListCard({
 
         {/* Body */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif text-[17px] font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+          <h3 id={titleId} className="font-serif text-[17px] font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
             {item.title}
           </h3>
-          <p className="text-[13px] font-bold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+          <p id={authorId} className="text-[13px] font-bold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             {item.author || '\u2014'}
           </p>
 
@@ -206,11 +219,18 @@ export default memo(function CatalogListCard({
                 {item.is_large_print ? ' (LP)' : ''}
               </span>
               <StatusIndicator status={item.status} />
-              {!quietMode && (
-                <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 font-medium">
-                  {statusText}
-                </span>
-              )}
+              {/* Status text is always rendered so status is not color-only.
+                  WCAG 1.4.1 Use of Color. */}
+              <span
+                className={clsx(
+                  'font-medium',
+                  quietMode
+                    ? 'text-xs text-lsc-dark/70 dark:text-lsc-cream/70'
+                    : 'text-sm text-lsc-dark/80 dark:text-lsc-cream/80',
+                )}
+              >
+                {statusText}
+              </span>
             </div>
             {source && source !== 'local' && (
               <span
@@ -244,7 +264,7 @@ export default memo(function CatalogListCard({
           {!quietMode && moods.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {moods.map(mood => (
-                <span key={mood} className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400 border border-category-200 dark:border-category-800/30">
+                <span key={mood} className="text-xs font-medium px-2 py-0.5 rounded-full bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400 border border-category-200 dark:border-category-800/30">
                   {mood}
                 </span>
               ))}
@@ -259,7 +279,7 @@ export default memo(function CatalogListCard({
 
           {/* Content notes indicator */}
           {!quietMode && item.content_notes && (
-            <div className="flex items-center gap-1 mt-1.5 text-[11px] text-status-warning-600 dark:text-status-warning-400">
+            <div className="flex items-center gap-1 mt-1.5 text-xs text-status-warning-600 dark:text-status-warning-400">
               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
               <span>Content notes available</span>
             </div>
@@ -267,7 +287,7 @@ export default memo(function CatalogListCard({
 
           {/* Shelf location */}
           {!quietMode && (item.call_number || item.location) && (
-            <div className="flex items-center gap-1 mt-1.5 text-[11px] text-earth-500 dark:text-earth-400">
+            <div className="flex items-center gap-1 mt-1.5 text-xs text-earth-500 dark:text-earth-400">
               <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
               <span>{[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}</span>
             </div>
