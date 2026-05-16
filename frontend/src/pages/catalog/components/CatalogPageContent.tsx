@@ -6,6 +6,7 @@ import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 import { useCatalogSearch, SORT_OPTIONS, formatResultsCount } from '@/pages/catalog/hooks/useCatalogSearch'
 import CatalogFilterSidebar, { MobileFilterButton } from '@/pages/catalog/components/CatalogFilterSidebar'
+import { SEARCH_PREFS_KEY } from '@/pages/catalog/utils/catalogPageConstants'
 import CatalogViewToggle from '@/pages/catalog/components/CatalogViewToggle'
 import CatalogSearchBar from '@/pages/catalog/components/CatalogSearchBar'
 import CatalogResultsList from '@/pages/catalog/components/CatalogResultsList'
@@ -126,6 +127,7 @@ export default function CatalogPage(): React.ReactElement {
     handleFacetSelect,
     handleRemoveChip,
     handleLexileChange,
+    onSubjectFacetsChange,
     handleEnableQuietFromBanner,
     handleDismissQuietBanner,
     handleDidYouMeanClick,
@@ -343,6 +345,15 @@ export default function CatalogPage(): React.ReactElement {
           minLexile={filters.min_lexile}
           maxLexile={filters.max_lexile}
           onLexileChange={handleLexileChange}
+          facets={data?.facets}
+          subjectFacetSelections={filters.subject_facets ?? []}
+          onSubjectFacetsChange={onSubjectFacetsChange}
+          announceToScreenReader={setFilterAnnouncement}
+          onClearSearchHistory={() => {
+            try { localStorage.removeItem(SEARCH_PREFS_KEY) } catch { /* localStorage unavailable */ }
+            handleClearFilters()
+            setFilterAnnouncement(t('catalog.facets.privacyNote', 'Your selections stay on this device only.'))
+          }}
         />
 
         {/* Results area */}

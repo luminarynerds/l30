@@ -1218,6 +1218,14 @@
       "language": "Language",
       "publicationYear": "Publication Year"
     },
+    "facets": {
+      "subjects": "Subjects",
+      "showMore": "Show {{count}} more",
+      "selected": "{{label}} {{display}} selected",
+      "clearGroup": "Clear {{label}}",
+      "clearHistory": "Clear search history",
+      "privacyNote": "Your selections stay on this device only."
+    },
     "filterOptions": {
       "allItems": "All items",
       "availableNow": "Available now",
