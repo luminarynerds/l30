@@ -2387,7 +2387,8 @@
       "bookClubs": "Book Clubs",
       "getHelp": "Get Help",
       "legalAid": "Legal Resources",
-      "libraryOfThings": "Library of Things"
+      "libraryOfThings": "Library of Things",
+      "teen": "Teen"
     },
     "quickAnswers": {
       "searchPlaceholder": "Search for help...",
@@ -12470,5 +12471,24 @@
   "staff_form_lexile_label": "Lexile measure (optional)",
   "staff_form_lexile_placeholder": "e.g. 750L, AD650L, HL400L, BR200L, NP",
   "staff_form_lexile_hint": "Parsed: {{numeric}}",
-  "staff_form_lexile_invalid": "Not a valid Lexile (try 750L, AD650L, HL400L, BR200L, NP)"
+  "staff_form_lexile_invalid": "Not a valid Lexile (try 750L, AD650L, HL400L, BR200L, NP)",
+  "lexile_badge_label": "Lexile reading level",
+  "lexile_badge_tooltip": "Lexile measures match books to readers. Higher is more advanced.",
+  "lexile_badge_prefix": "Lexile: {{measure}}",
+  "lexile_filter_title": "Reading level (Lexile)",
+  "lexile_filter_min": "Minimum",
+  "lexile_filter_max": "Maximum",
+  "lexile_filter_clear": "Clear",
+  "lexile_filter_aria_min": "Minimum Lexile, between -400 and 2000",
+  "lexile_filter_aria_max": "Maximum Lexile, between -400 and 2000",
+  "lexile_preset_title": "Find a book at your reading level",
+  "lexile_preset_just_starting": "Just starting",
+  "lexile_preset_early_reader": "Early reader",
+  "lexile_preset_confident_reader": "Confident reader",
+  "lexile_preset_strong_reader": "Strong reader",
+  "lexile_preset_advanced": "Advanced",
+  "lexile_preset_aria": "Find {{label}} books, Lexile {{min}} to {{max}}",
+  "teen_page_title": "Teen",
+  "teen_page_intro": "Books, comics, and resources for teens — find titles at your reading level or explore the full catalog.",
+  "nav_teen": "Teen"
 }

@@ -28,6 +28,7 @@ export {
 import { CatalogCover } from './CatalogItemThumbnail'
 
 import { buildCoverAlt } from '@/pages/catalog/utils/catalogHelpers'
+import { LexileBadge } from '@/components/LexileBadge'
 import {
   FORMAT_ICONS,
   SENSORY_WARNINGS,
@@ -201,6 +202,12 @@ export function ItemOverview({
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
               {item.description}
             </p>
+          </div>
+        )}
+
+        {item.lexile_measure && (
+          <div className="mb-4">
+            <LexileBadge measure={item.lexile_measure} />
           </div>
         )}
 

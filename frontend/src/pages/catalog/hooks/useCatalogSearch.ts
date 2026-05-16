@@ -209,6 +209,8 @@ export function useCatalogSearch() {
     if (debouncedFilters.year_min) params.set('year_min', debouncedFilters.year_min)
     if (debouncedFilters.year_max) params.set('year_max', debouncedFilters.year_max)
     if (showNewArrivals) params.set('is_new', 'true')
+    if (debouncedFilters.min_lexile != null) params.set('min_lexile', String(debouncedFilters.min_lexile))
+    if (debouncedFilters.max_lexile != null) params.set('max_lexile', String(debouncedFilters.max_lexile))
     if (sortBy !== 'relevance') params.set('sort', sortBy)
     if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
 
@@ -269,6 +271,8 @@ export function useCatalogSearch() {
         offset,
         sort_by: sortBy,
         sort_direction: sortDirection,
+        min_lexile: debouncedFilters.min_lexile ?? undefined,
+        max_lexile: debouncedFilters.max_lexile ?? undefined,
       }))
 
       const items: CatalogDisplayItem[] = response.results.map(toDisplayItem)
@@ -464,11 +468,18 @@ export function useCatalogSearch() {
       setShowNewArrivals(false)
     } else if (key === 'large_print') {
       setShowLargePrintOnly(false)
+    } else if (key === 'min_lexile' || key === 'max_lexile') {
+      setFilters(prev => ({ ...prev, [key]: null }))
     } else {
       setFilters(prev => ({ ...prev, [key]: '' }))
     }
     setCurrentPage(1)
     announceToScreenReader(`${label} filter removed`)
+  }
+
+  const handleLexileChange = ({ min, max }: { min: number | null; max: number | null }) => {
+    setFilters(prev => ({ ...prev, min_lexile: min, max_lexile: max }))
+    setCurrentPage(1)
   }
 
   const handleEnableQuietFromBanner = () => {
@@ -584,6 +595,7 @@ export function useCatalogSearch() {
     handleSortChange,
     handleFacetSelect,
     handleRemoveChip,
+    handleLexileChange,
     handleEnableQuietFromBanner,
     handleDismissQuietBanner,
     handleDidYouMeanClick,

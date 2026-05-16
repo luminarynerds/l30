@@ -40,6 +40,7 @@ import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 import { SHELF_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import { AddToListDropdown } from '@/components/reading-lists/AddToListDropdown'
+import { LexileBadge } from '@/components/LexileBadge'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 // Re-export for backwards compat (other files may import from here)
@@ -228,6 +229,12 @@ export default memo(function CatalogListCard({
                   {mood}
                 </span>
               ))}
+            </div>
+          )}
+
+          {item.lexile_measure && (
+            <div className="mt-1.5">
+              <LexileBadge measure={item.lexile_measure} compact />
             </div>
           )}
 

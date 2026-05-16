@@ -118,6 +118,7 @@ export default function CatalogPage(): React.ReactElement {
     handleSortChange,
     handleFacetSelect,
     handleRemoveChip,
+    handleLexileChange,
     handleEnableQuietFromBanner,
     handleDismissQuietBanner,
     handleDidYouMeanClick,
@@ -262,6 +263,9 @@ export default function CatalogPage(): React.ReactElement {
           onClearFilters={handleClearFilters}
           isDrawerOpen={isDrawerOpen}
           onDrawerClose={() => setIsDrawerOpen(false)}
+          minLexile={filters.min_lexile}
+          maxLexile={filters.max_lexile}
+          onLexileChange={handleLexileChange}
         />
 
         {/* Results area */}

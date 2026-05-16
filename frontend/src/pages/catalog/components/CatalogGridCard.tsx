@@ -21,6 +21,7 @@ import { getMoodTags } from '../utils/catalogItemUtils'
 import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import { AddToListDropdown } from '@/components/reading-lists/AddToListDropdown'
+import { LexileBadge } from '@/components/LexileBadge'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 // ---------------------------------------------------------------------------
@@ -162,6 +163,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         <p className="text-[10px] text-category-500 dark:text-category-400 truncate mt-0.5" title={moods.join(' · ')}>
           {moods.join(' · ')}
         </p>
+      )}
+      {item.lexile_measure && (
+        <div className="mt-0.5">
+          <LexileBadge measure={item.lexile_measure} compact />
+        </div>
       )}
       {(item.call_number || item.location) && (
         <p className="flex items-center gap-1 text-[10px] text-earth-500 dark:text-earth-400 truncate mt-0.5" title={[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}>

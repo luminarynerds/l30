@@ -151,6 +151,8 @@ export interface UnifiedSearchParams {
   offset?: number
   sort_by?: string
   sort_direction?: string
+  min_lexile?: number | null
+  max_lexile?: number | null
 }
 
 /**
