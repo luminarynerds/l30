@@ -15,6 +15,7 @@ from ....core.cache import (
     make_cache_key,
     set_cached,
 )
+from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.pagination_config import PaginationDefaults
 from ....models.bibframe import BibframeWork
@@ -100,6 +101,7 @@ async def _execute_catalog_search(
     per_page: int = 20,
     current_user: User | None = None,
     include_facets: bool = False,
+    rerank: bool = False,
 ) -> dict:
     """Shared catalog search logic used by all list/search endpoints.
 
@@ -160,6 +162,7 @@ async def _execute_catalog_search(
         per_page=per_page,
         user_role=str(current_user.role) if current_user else None,
         include_facets=include_facets,
+        rerank=bool(rerank and get_settings().catalog_rerank_enabled),
     )
 
     cached_result = await get_cached(cache_key)
@@ -427,7 +430,48 @@ async def _execute_catalog_search(
         # there's no FTS predicate (e.g. pure ISBN or pure scoped query).
         sort_column = CatalogItem.id
 
-    if sort_by == "relevance" and rank_expr is not None:
+    # Cross-encoder reranker hook. When enabled, we pull a wider top-N
+    # candidate window from FTS (sorted by ts_rank_cd) and rerank it with
+    # the bge-reranker model so semantically-better matches surface above
+    # ones that merely share lexemes. Only fires for genuine FTS queries
+    # (we need parsed.residue to feed the model) on the relevance sort.
+    # Falls through to plain FTS rank when the candidate pool is too small
+    # to be worth a ~600MB model load.
+    rerank_settings = get_settings()
+    rerank_active = (
+        rerank
+        and rerank_settings.catalog_rerank_enabled
+        and sort_by == "relevance"
+        and rank_expr is not None
+        and parsed is not None
+        and parsed.residue.strip()
+    )
+
+    if rerank_active:
+        top_n = max(
+            rerank_settings.catalog_rerank_top_n_candidates,
+            offset + per_page,
+        )
+        candidate_query = query.order_by(
+            rank_expr.desc(), CatalogItem.id
+        ).limit(top_n)
+        candidate_result = await db.execute(candidate_query)
+        candidates = list(candidate_result.scalars().all())
+
+        if len(candidates) > 5:
+            # Local import keeps PyTorch out of the cold path for workers
+            # that never rerank (and out of test discovery when mocked).
+            from ....services.catalog_reranker import rerank as do_rerank
+
+            ranked = await do_rerank(parsed.residue, candidates)
+            ranked_ids = [iid for iid, _ in ranked]
+            by_id = {c.id: c for c in candidates}
+            ordered = [by_id[iid] for iid in ranked_ids if iid in by_id]
+            items = ordered[offset:offset + per_page]
+        else:
+            # Tiny candidate pool -- skip the model load, use FTS order.
+            items = candidates[offset:offset + per_page]
+    elif sort_by == "relevance" and rank_expr is not None:
         # ts_rank_cd is always desc -- higher rank is better. The id tie-
         # breaker keeps pagination stable across pages.
         query = (
@@ -435,13 +479,15 @@ async def _execute_catalog_search(
             .limit(per_page)
             .order_by(rank_expr.desc(), CatalogItem.id)
         )
-    elif sort_direction == "asc":
-        query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
+        result = await db.execute(query)
+        items = result.scalars().all()
     else:
-        query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
-
-    result = await db.execute(query)
-    items = result.scalars().all()
+        if sort_direction == "asc":
+            query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
+        else:
+            query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
+        result = await db.execute(query)
+        items = result.scalars().all()
 
     response_data = {
         "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],

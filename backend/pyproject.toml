@@ -77,6 +77,18 @@ tracing = [
 linkeddata = [
     "rdflib>=7.0.0",  # Full RDF processing (optional, built-in JSON-LD/Turtle provided)
 ]
+rerank = [
+    # Catalog cross-encoder reranker. Heavy (~250MB wheels + ~600MB model
+    # weights baked into the image) so it lives in an opt-in extra rather
+    # than the base install. The prod image installs ``.[rerank]`` so the
+    # backend gets the encoder; dev environments can skip it unless they
+    # are actively exercising relevance work.
+    # NOTE: install via the CPU PyTorch index to avoid pulling 2GB of CUDA:
+    #   pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+    #       ".[rerank]"
+    "torch>=2.2.0",
+    "sentence-transformers>=2.7.0",
+]
 
 [build-system]
 requires = [
