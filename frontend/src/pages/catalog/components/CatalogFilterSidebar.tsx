@@ -7,7 +7,7 @@ import { X, Filter, ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useTranslation } from '@/i18n/I18nContext'
-import type { FacetValue } from '@/api/domains/catalog/catalog-api'
+import type { FacetValue, SearchFacets } from '@/api/domains/catalog/catalog-api'
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
 import {
   FORMAT_FACETS,
@@ -16,6 +16,7 @@ import {
   TOPIC_FILTERS,
 } from '@/pages/catalog/utils/catalogFilterData'
 import { LexileRangeFilter } from '@/components/LexileRangeFilter'
+import { MultiSelectFilterGroup } from './MultiSelectFilterGroup'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -48,11 +49,16 @@ interface CatalogFilterSidebarProps {
   minLexile?: number | null
   maxLexile?: number | null
   onLexileChange?: (next: { min: number | null; max: number | null }) => void
+  facets?: SearchFacets | undefined
+  subjectFacetSelections?: string[]
+  onSubjectFacetsChange?: (next: string[]) => void
+  announceToScreenReader?: (message: string) => void
+  onClearSearchHistory?: () => void
 }
 
 type FilterContentProps = Pick<
   CatalogFilterSidebarProps,
-  'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow' | 'minLexile' | 'maxLexile' | 'onLexileChange'
+  'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow' | 'minLexile' | 'maxLexile' | 'onLexileChange' | 'facets' | 'subjectFacetSelections' | 'onSubjectFacetsChange' | 'announceToScreenReader'
 >
 
 // ---------------------------------------------------------------------------
@@ -384,6 +390,10 @@ function FilterContent({
   minLexile,
   maxLexile,
   onLexileChange,
+  facets,
+  subjectFacetSelections,
+  onSubjectFacetsChange,
+  announceToScreenReader,
 }: FilterContentProps) {
   const { t } = useTranslation()
 
@@ -489,6 +499,18 @@ function FilterContent({
         onFilterChange={onFilterChange}
       />
 
+      {/* Subjects (multi-select) -- only render when backend returned subject facets */}
+      {onSubjectFacetsChange && (facets?.subject?.length ?? 0) > 0 && (
+        <MultiSelectFilterGroup
+          label={t('catalog.facets.subjects', 'Subjects')}
+          facets={facets!.subject!}
+          selectedValues={subjectFacetSelections ?? []}
+          onChange={onSubjectFacetsChange}
+          defaultOpen
+          {...(announceToScreenReader ? { announceToScreenReader } : {})}
+        />
+      )}
+
       {/* Publication Year -- collapsed by default */}
       <CollapsibleSection
         title={t('catalog.filterGroups.publicationYear', 'Publication Year')}
@@ -552,17 +574,36 @@ export function MobileFilterButton({
 
 export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
   const { t } = useTranslation()
-  const { isDrawerOpen, onDrawerClose, ...rest } = props
+  const { isDrawerOpen, onDrawerClose, onClearSearchHistory, ...rest } = props
 
+  // Build filterContentProps via conditional spreads so optional undefined
+  // values don't trip exactOptionalPropertyTypes (these properties are typed
+  // `?:` without an explicit `| undefined`, so a literal `undefined` assignment
+  // is rejected even though it is semantically equivalent).
   const filterContentProps: FilterContentProps = {
     filters: rest.filters,
     availableNowOnly: rest.availableNowOnly,
     onFilterChange: rest.onFilterChange,
     onToggleAvailableNow: rest.onToggleAvailableNow,
-    minLexile: rest.minLexile,
-    maxLexile: rest.maxLexile,
-    onLexileChange: rest.onLexileChange,
+    ...(rest.minLexile !== undefined ? { minLexile: rest.minLexile } : {}),
+    ...(rest.maxLexile !== undefined ? { maxLexile: rest.maxLexile } : {}),
+    ...(rest.onLexileChange ? { onLexileChange: rest.onLexileChange } : {}),
+    ...(rest.facets !== undefined ? { facets: rest.facets } : {}),
+    ...(rest.subjectFacetSelections ? { subjectFacetSelections: rest.subjectFacetSelections } : {}),
+    ...(rest.onSubjectFacetsChange ? { onSubjectFacetsChange: rest.onSubjectFacetsChange } : {}),
+    ...(rest.announceToScreenReader ? { announceToScreenReader: rest.announceToScreenReader } : {}),
   }
+
+  const clearHistoryButton = onClearSearchHistory && (
+    <button
+      type="button"
+      onClick={onClearSearchHistory}
+      className="mt-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 underline underline-offset-2 hover:text-lsc-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+      title={t('catalog.facets.privacyNote', 'Your selections stay on this device only.')}
+    >
+      {t('catalog.facets.clearHistory', 'Clear search history')}
+    </button>
+  )
 
   // Trap focus inside the mobile drawer while open; restore focus + close on Escape.
   const drawerRef = useFocusTrap<HTMLDivElement>({
@@ -589,6 +630,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
         aria-label={t('catalog.filters')}
       >
         <FilterContent {...filterContentProps} />
+        {clearHistoryButton}
       </aside>
 
       {/* Mobile drawer overlay */}
@@ -626,6 +668,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
           </button>
         </div>
         <FilterContent {...filterContentProps} />
+        {clearHistoryButton}
         <div className="sticky bottom-0 pt-3 pb-1 bg-lsc-cream dark:bg-lsc-dark border-t border-lsc-border dark:border-earth-700 mt-4 -mx-5 px-5">
           <button
             onClick={onDrawerClose}
