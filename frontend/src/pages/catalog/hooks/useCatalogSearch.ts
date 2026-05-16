@@ -133,7 +133,7 @@ export function useCatalogSearch() {
   // Load saved search preferences (skip if URL has explicit filters)
   useEffect(() => {
     const p = initialParams.current
-    const hasUrlFilters = p.get('type') || p.get('item_type') || p.get('q') || p.get('is_new') || p.get('status') || p.get('year_min') || p.get('year_max') || p.get('sort') || p.get('sort_dir')
+    const hasUrlFilters = p.get('type') || p.get('item_type') || p.get('q') || p.get('is_new') || p.get('status') || p.get('year_min') || p.get('year_max') || p.get('sort') || p.get('sort_dir') || p.get('min_lexile') || p.get('max_lexile')
     if (hasUrlFilters) return
 
     try {
@@ -158,6 +158,8 @@ export function useCatalogSearch() {
           reading_time: typeof prefs.filters.reading_time === 'string' ? prefs.filters.reading_time : '',
           access: typeof prefs.filters.access === 'string' ? prefs.filters.access : '',
           topic: typeof prefs.filters.topic === 'string' ? prefs.filters.topic : '',
+          min_lexile: typeof prefs.filters.min_lexile === 'number' ? prefs.filters.min_lexile : null,
+          max_lexile: typeof prefs.filters.max_lexile === 'number' ? prefs.filters.max_lexile : null,
         }
         setFilters(validatedFilters)
       }
