@@ -12470,5 +12470,8 @@
   "staff_form_lexile_label": "Lexile measure (optional)",
   "staff_form_lexile_placeholder": "e.g. 750L, AD650L, HL400L, BR200L, NP",
   "staff_form_lexile_hint": "Parsed: {{numeric}}",
-  "staff_form_lexile_invalid": "Not a valid Lexile (try 750L, AD650L, HL400L, BR200L, NP)"
+  "staff_form_lexile_invalid": "Not a valid Lexile (try 750L, AD650L, HL400L, BR200L, NP)",
+  "lexile_badge_label": "Lexile reading level",
+  "lexile_badge_tooltip": "Lexile measures match books to readers. Higher is more advanced.",
+  "lexile_badge_prefix": "Lexile: {{measure}}"
 }

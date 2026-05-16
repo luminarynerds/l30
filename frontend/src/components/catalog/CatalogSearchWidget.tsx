@@ -30,6 +30,8 @@ export interface CatalogItem {
   highlight_description?: string | null
   matched_by?: string
   relevance_score?: number
+  lexile_measure?: string | null
+  lexile_number?: number | null
 }
 
 interface AvailabilityInfo {
