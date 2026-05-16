@@ -85,8 +85,14 @@ export function useCatalogSearch() {
   const [filters, setFilters] = useState<CatalogFilters>(() => {
     const urlType = initialParams.current.get('type') || initialParams.current.get('item_type')
     const urlStatus = initialParams.current.get('status')
+    const urlMinLex = initialParams.current.get("min_lexile")
+    const urlMaxLex = initialParams.current.get("max_lexile")
+    const parsedMin = urlMinLex ? parseInt(urlMinLex, 10) : null
+    const parsedMax = urlMaxLex ? parseInt(urlMaxLex, 10) : null
     return {
       ...EMPTY_FILTERS,
+      min_lexile: parsedMin !== null && !isNaN(parsedMin) ? parsedMin : null,
+      max_lexile: parsedMax !== null && !isNaN(parsedMax) ? parsedMax : null,
       item_type: urlType || '',
       status: urlStatus && (urlStatus === 'available' || urlStatus === 'all') ? urlStatus : '',
     }
@@ -118,16 +124,6 @@ export function useCatalogSearch() {
     if (urlYearMax) {
       const parsed = parseInt(urlYearMax, 10)
       if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_max: String(parsed) }))
-    }
-    const urlMinLexile = initialParams.current.get("min_lexile")
-    if (urlMinLexile) {
-      const parsed = parseInt(urlMinLexile, 10)
-      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, min_lexile: parsed }))
-    }
-    const urlMaxLexile = initialParams.current.get("max_lexile")
-    if (urlMaxLexile) {
-      const parsed = parseInt(urlMaxLexile, 10)
-      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, max_lexile: parsed }))
     }
   }, [])
 
