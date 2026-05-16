@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { X, Filter, ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
@@ -31,6 +31,7 @@ interface CatalogFilterSidebarProps {
     reading_time: string
     access: string
     topic: string
+    language: string
     year_min: string
     year_max: string
   }
@@ -53,6 +54,27 @@ type FilterContentProps = Pick<
   CatalogFilterSidebarProps,
   'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow' | 'minLexile' | 'maxLexile' | 'onLexileChange'
 >
+
+// ---------------------------------------------------------------------------
+// LANGUAGE_OPTIONS -- ISO 639-2/B codes used by the BIBFRAME loader.
+// We surface a fixed starter list (matches the normalization migration) and
+// let Intl.DisplayNames translate each into the patron's UI locale at render
+// time so we never ship per-locale strings for language names. Add a code
+// here if data shows up that warrants it; missing codes fall back to the
+// raw code in the UI.
+// ---------------------------------------------------------------------------
+
+const LANGUAGE_OPTIONS: ReadonlyArray<string> = [
+  'eng', 'spa', 'fre', 'ger', 'chi', 'ara', 'rus', 'jpn', 'kor', 'por', 'ita', 'vie',
+]
+
+// Convert ISO 639-2/B (3-letter) to BCP-47 (2-letter) for Intl.DisplayNames.
+// Codes outside this map are passed through; DisplayNames either resolves
+// them or returns the raw code, which is the right fallback.
+const ISO_639_2B_TO_BCP47: Record<string, string> = {
+  eng: 'en', spa: 'es', fre: 'fr', ger: 'de', chi: 'zh', ara: 'ar',
+  rus: 'ru', jpn: 'ja', kor: 'ko', por: 'pt', ita: 'it', vie: 'vi',
+}
 
 // ---------------------------------------------------------------------------
 // CollapsibleSection -- native <details> wrapper for progressive disclosure.
@@ -193,6 +215,77 @@ function CheckboxGroup({
     </CollapsibleSection>
   )
 }
+
+// ---------------------------------------------------------------------------
+// LanguageFacet -- single-select language filter. Labels are self-translated
+// via Intl.DisplayNames against the patron's current UI locale, so we never
+// ship a per-locale string table for language names. Bad/unknown codes fall
+// back to the raw 3-letter code (still clickable, just unlocalized).
+// ---------------------------------------------------------------------------
+
+function LanguageFacet({
+  activeValue,
+  onFilterChange,
+}: {
+  activeValue: string
+  onFilterChange: (key: string, value: string) => void
+}) {
+  const { t, language: uiLanguage } = useTranslation()
+
+  const labels = useMemo(() => {
+    let dn: Intl.DisplayNames | null = null
+    try {
+      // ``Intl.DisplayNames`` is available in every browser we ship to,
+      // but feature-detect anyway so a missing implementation degrades
+      // gracefully instead of blowing up the sidebar.
+      dn = new Intl.DisplayNames([uiLanguage], { type: 'language' })
+    } catch {
+      dn = null
+    }
+    return LANGUAGE_OPTIONS.map((code) => {
+      const bcp47 = ISO_639_2B_TO_BCP47[code] ?? code
+      let name: string | undefined
+      try {
+        name = dn?.of(bcp47)
+      } catch {
+        name = undefined
+      }
+      return { value: code, label: name && name !== bcp47 ? name : code }
+    })
+  }, [uiLanguage])
+
+  return (
+    <CollapsibleSection
+      title={t('catalog.filterGroups.language', 'Language')}
+      defaultOpen={!!activeValue}
+      hasActive={!!activeValue}
+    >
+      {labels.map((opt) => {
+        const isActive = activeValue === opt.value
+        return (
+          <label
+            key={opt.value}
+            className={clsx(
+              'flex items-center gap-[10px] py-[7px] px-2 -mx-2 rounded-lg text-sm cursor-pointer transition-colors',
+              isActive
+                ? 'text-lsc-rose font-semibold bg-lsc-rose/8 dark:bg-lsc-rose/10'
+                : 'text-lsc-dark dark:text-lsc-cream hover:text-lsc-dark dark:hover:text-lsc-cream',
+            )}
+          >
+            <input
+              type="checkbox"
+              checked={isActive}
+              onChange={() => onFilterChange('language', isActive ? '' : opt.value)}
+              className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
+            />
+            <span>{opt.label}</span>
+          </label>
+        )
+      })}
+    </CollapsibleSection>
+  )
+}
+
 
 // ---------------------------------------------------------------------------
 // YearRangeInputs -- holds local string state, only commits on blur or Enter
@@ -385,6 +478,14 @@ function FilterContent({
         options={translatedTopics}
         activeValue={filters.topic}
         filterKey="topic"
+        onFilterChange={onFilterChange}
+      />
+
+      {/* Language -- collapsed by default unless a code is selected.
+          Labels are self-translated by Intl.DisplayNames so we don't ship
+          per-locale name tables. */}
+      <LanguageFacet
+        activeValue={filters.language}
         onFilterChange={onFilterChange}
       />
 

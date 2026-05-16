@@ -54,6 +54,7 @@ async def list_catalog_root(
     sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     is_large_print: bool | None = Query(None, description="Filter by large print editions"),
+    language: list[str] = Query(default=[], description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select, OR within group. Max 20."),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
@@ -63,12 +64,15 @@ async def list_catalog_root(
     current_user: User | None = Depends(get_optional_user),
 ):
     """List all catalog items with optional filtering. Root endpoint - delegates to shared search logic."""
+    if len(language) > 20:
+        raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
     return await _execute_catalog_search(
         db=db, q=q, title=title, author=author, subject=subject,
         publication_year=publication_year, item_type=item_type, status=status,
         year_min=year_min, year_max=year_max, location=location,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
         is_new=is_new, is_large_print=is_large_print,
+        language=language or None,
         sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
         include_facets=include_facets,
@@ -119,6 +123,7 @@ async def list_catalog_items(
     sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level (public, sensitive, confidential)"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     is_large_print: bool | None = Query(None, description="Filter by large print editions"),
+    language: list[str] = Query(default=[], description="Filter by BIBFRAME work language (ISO 639-2/B code). Multi-select. Max 20."),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
@@ -128,12 +133,15 @@ async def list_catalog_items(
     current_user: User | None = Depends(get_optional_user),
 ):
     """List all catalog items with optional filtering."""
+    if len(language) > 20:
+        raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
     return await _execute_catalog_search(
         db=db, q=q, title=title, author=author, subject=subject,
         publication_year=publication_year, item_type=item_type, status=status,
         year_min=year_min, year_max=year_max, location=location,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
         is_new=is_new, is_large_print=is_large_print,
+        language=language or None,
         sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
         include_facets=include_facets,
@@ -418,6 +426,7 @@ async def search_catalog(
             "only items in those non-holdable statuses. Omit to return all."
         ),
     ),
+    language: list[str] = Query(default=[], description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select. Max 20."),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
@@ -435,6 +444,8 @@ async def search_catalog(
     """
     if min_lexile is not None and max_lexile is not None and min_lexile > max_lexile:
         raise HTTPException(status_code=400, detail="min_lexile cannot exceed max_lexile")
+    if len(language) > 20:
+        raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
     return await _execute_catalog_search(
         db=db, q=q, title=title, author=author, subject=subject,
         publication_year=publication_year, item_type=item_type, status=status,
@@ -443,6 +454,7 @@ async def search_catalog(
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
         is_new=is_new, is_large_print=is_large_print,
         available_for_hold=available_for_hold,
+        language=language or None,
         sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
         include_facets=include_facets,

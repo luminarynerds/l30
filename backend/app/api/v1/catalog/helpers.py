@@ -17,6 +17,7 @@ from ....core.cache import (
 )
 from ....core.database import get_db
 from ....core.pagination_config import PaginationDefaults
+from ....models.bibframe import BibframeWork
 from ....models.catalog import CatalogImage, CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
 from ....models.subject import CatalogItemSubject, Subject
 from ....models.user import User, UserRole
@@ -92,6 +93,7 @@ async def _execute_catalog_search(
     is_new: bool = False,
     is_large_print: bool | None = None,
     available_for_hold: bool | None = None,
+    language: list[str] | None = None,
     sort_by: str | None = None,
     sort_direction: str | None = None,
     page: int = 1,
@@ -103,6 +105,10 @@ async def _execute_catalog_search(
 
     Handles query building, security filtering, pagination, caching,
     and response formatting in one place.
+
+    The ``language`` filter narrows results to items whose joined
+    BibframeWork carries one of the supplied ISO 639-2/B codes. Codes are
+    matched as a closed set; an empty list means "no language filter".
     """
     # Sanitize text inputs: strip null bytes and control characters
     def _sanitize(v: str | None) -> str | None:
@@ -115,6 +121,17 @@ async def _execute_catalog_search(
     author = _sanitize(author)
     subject = _sanitize(subject)
     location = _sanitize(location)
+
+    # Normalize language: drop empties + sanitize, cap list size to avoid
+    # unbounded IN clauses.
+    if language:
+        language = [
+            v.replace("\x00", "").strip().lower()
+            for v in language
+            if v and v.strip()
+        ][:50]
+        if not language:
+            language = None
 
     # Build cache key from all parameters
     cache_key = make_cache_key(
@@ -136,6 +153,7 @@ async def _execute_catalog_search(
         is_new=is_new,
         is_large_print=is_large_print,
         available_for_hold=available_for_hold,
+        language=tuple(sorted(language)) if language else None,
         sort_by=sort_by,
         sort_direction=sort_direction,
         page=page,
@@ -357,13 +375,40 @@ async def _execute_catalog_search(
         query = query.where(CatalogItem.created_at >= thirty_days_ago)
         count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
 
+    # Snapshot the query BEFORE applying the language filter so the
+    # language facet can be computed against the "what if I removed
+    # language?" set. This mirrors the standard faceting rule: a facet
+    # should still let you discover the other values in its own dimension
+    # once you have picked one.
+    query_without_language = query
+
+    # Language filter -- joins through bibframe_works. Use EXISTS so the
+    # main result row set is not multiplied if an item somehow had multiple
+    # bibframe_works rows (defensive: the FK is nullable + non-unique).
+    if language:
+        language_exists = (
+            select(literal(1))
+            .select_from(BibframeWork)
+            .where(
+                BibframeWork.catalog_item_id == CatalogItem.id,
+                BibframeWork.language.in_(language),
+            )
+            .exists()
+        )
+        query = query.where(language_exists)
+        count_query = count_query.where(language_exists)
+
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    # Compute facets from the base query (before pagination) if requested
+    # Compute facets from the base query (before pagination) if requested.
+    # Pass query_without_language so the language facet shows all
+    # languages even when the patron has narrowed to one.
     facets_data = None
     if include_facets:
-        facets = await catalog_search_service._compute_facets(db, query)
+        facets = await catalog_search_service._compute_facets(
+            db, query, language_base_query=query_without_language if language else None,
+        )
         facets_data = facets.model_dump()
 
     offset = (page - 1) * per_page
