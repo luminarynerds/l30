@@ -119,6 +119,16 @@ export function useCatalogSearch() {
       const parsed = parseInt(urlYearMax, 10)
       if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_max: String(parsed) }))
     }
+    const urlMinLexile = initialParams.current.get("min_lexile")
+    const urlMaxLexile = initialParams.current.get("max_lexile")
+    if (urlMinLexile) {
+      const parsed = parseInt(urlMinLexile, 10)
+      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, min_lexile: parsed }))
+    }
+    if (urlMaxLexile) {
+      const parsed = parseInt(urlMaxLexile, 10)
+      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, max_lexile: parsed }))
+    }
   }, [])
 
   // Sync type filter from URL when searchParams change (back/forward navigation)

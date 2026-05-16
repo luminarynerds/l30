@@ -458,6 +458,9 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
     availableNowOnly: rest.availableNowOnly,
     onFilterChange: rest.onFilterChange,
     onToggleAvailableNow: rest.onToggleAvailableNow,
+    minLexile: rest.minLexile,
+    maxLexile: rest.maxLexile,
+    onLexileChange: rest.onLexileChange,
   }
 
   // Trap focus inside the mobile drawer while open; restore focus + close on Escape.
