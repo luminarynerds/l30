@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Search, Loader2, X, HelpCircle, Shuffle } from 'lucide-react'
+import { Search, Loader2, X, HelpCircle, Shuffle, Info } from 'lucide-react'
 import { getRandomItem } from '@/api/domains/catalog/catalog-api'
 import { type SearchSuggestion } from '@/api/pg-search-api'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -25,6 +25,64 @@ interface CatalogSearchBarProps {
   suggestionsRef: React.RefObject<HTMLDivElement>
   isLoading: boolean
   reduceMotion: boolean
+}
+
+/**
+ * Inline help popover that lists the catalog search syntax patrons can use:
+ * quoted phrases, field:value tokens, OR, and -negation. The grammar lives
+ * in app.services.catalog_query_parser on the backend; keep this UI in
+ * sync with the SUPPORTED_FIELDS set there.
+ */
+function SearchSyntaxHelp() {
+  const [open, setOpen] = useState(false)
+  const { t } = useTranslation()
+
+  // Pair each example with its plain-language description so the popover
+  // reads top-to-bottom as "you type X, you get Y".
+  const examples: Array<{ example: string; desc: string }> = [
+    { example: t('catalog.searchSyntaxPhraseExample'), desc: t('catalog.searchSyntaxPhraseDesc') },
+    { example: t('catalog.searchSyntaxAuthorExample'), desc: t('catalog.searchSyntaxAuthorDesc') },
+    { example: t('catalog.searchSyntaxCombineExample'), desc: t('catalog.searchSyntaxCombineDesc') },
+    { example: t('catalog.searchSyntaxExcludeExample'), desc: t('catalog.searchSyntaxExcludeDesc') },
+    { example: t('catalog.searchSyntaxOrExample'), desc: t('catalog.searchSyntaxOrDesc') },
+  ]
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(prev => !prev)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        className="flex items-center justify-center w-7 h-7 rounded-full text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-rose hover:bg-lsc-rose/10 transition-colors"
+        aria-label={t('catalog.searchSyntaxHelpLabel')}
+        aria-expanded={open}
+      >
+        <Info className="w-4 h-4" aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          className="absolute right-0 top-full mt-2 w-80 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-50 p-3"
+          role="tooltip"
+        >
+          <p className="text-xs font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-wide mb-2">
+            {t('catalog.searchSyntaxTitle')}
+          </p>
+          <ul className="space-y-1.5 text-sm text-lsc-dark dark:text-lsc-cream">
+            {examples.map(({ example, desc }) => (
+              <li key={example} className="flex flex-col">
+                <code className="font-mono text-xs px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded self-start">
+                  {example}
+                </code>
+                <span className="text-xs text-lsc-dark/80 dark:text-lsc-cream/70 mt-0.5">
+                  {desc}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
 }
 
 function KeyboardShortcutHelp() {
@@ -263,6 +321,7 @@ export default function CatalogSearchBar({
           <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">?</kbd>{' '}
           {t('catalog.keyboardShortcutHelp', 'help')}
         </span>
+        <SearchSyntaxHelp />
         <KeyboardShortcutHelp />
       </div>
     </div>
