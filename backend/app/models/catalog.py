@@ -327,6 +327,16 @@ class CatalogItem(Base, TimestampMixin):
         "CatalogImage", back_populates="catalog_item", cascade="all, delete-orphan",
         order_by="CatalogImage.display_order",
     )
+    # Normalized subject links. The legacy denormalized ``subjects`` text
+    # column above is kept for one release cycle for rollback safety; all
+    # read paths now query catalog_item_subjects via Subject.
+    subject_links = relationship(
+        "CatalogItemSubject",
+        back_populates="catalog_item",
+        cascade="all, delete-orphan",
+        order_by="CatalogItemSubject.position",
+        passive_deletes=True,
+    )
 
 
 class CatalogImage(Base):

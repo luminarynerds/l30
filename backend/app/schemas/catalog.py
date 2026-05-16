@@ -274,6 +274,7 @@ class SearchFacets(BaseModel):
     status: list[FacetValue] = Field(default_factory=list, description="Counts by status")
     publication_year: list[FacetValue] = Field(default_factory=list, description="Counts by publication year")
     location: list[FacetValue] = Field(default_factory=list, description="Counts by location")
+    subject: list[FacetValue] = Field(default_factory=list, description="Counts by subject label (via catalog_item_subjects join)")
 
 
 # ============================================================================

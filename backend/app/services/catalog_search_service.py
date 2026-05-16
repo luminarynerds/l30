@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..models.catalog import CatalogingStatus, CatalogItem, ItemStatus, ItemType
+from ..models.subject import CatalogItemSubject, Subject
 from ..schemas.catalog import FacetValue, SearchFacets
 
 logger = logging.getLogger(__name__)
@@ -324,7 +325,11 @@ class CatalogSearchService:
         Compute facet counts for the given base query.
 
         Uses a single UNION ALL query to compute all facet dimensions
-        (item_type, status, publication_year, location) in one DB roundtrip.
+        (item_type, status, publication_year, location, subject) in one DB roundtrip.
+
+        Subject counts are computed via the catalog_item_subjects join
+        table (PR for migration subjects_join_001) so values are exact
+        labels rather than substrings of the legacy denormalized column.
 
         Args:
             db: Database session
@@ -381,20 +386,40 @@ class CatalogSearchService:
         ).subquery()
         year_q = select(year_sub.c.facet, year_sub.c.val, year_sub.c.cnt)
 
+        # Subject facet -- join through catalog_item_subjects to get exact
+        # label counts (replaces the old denormalized-substring approach).
+        # Capped at the top 30 subjects within the current result set to
+        # keep facet payload bounded for high-cardinality vocabularies.
+        subject_sub = (
+            select(
+                literal_column("'subject'").label("facet"),
+                Subject.label.label("val"),
+                func.count(CatalogItemSubject.catalog_item_id).label("cnt"),
+            )
+            .select_from(CatalogItemSubject)
+            .join(Subject, Subject.id == CatalogItemSubject.subject_id)
+            .where(CatalogItemSubject.catalog_item_id.in_(select(base_subquery.c.id)))
+            .group_by(Subject.label)
+            .order_by(desc(func.count(CatalogItemSubject.catalog_item_id)))
+            .limit(30)
+        ).subquery()
+        subject_q = select(subject_sub.c.facet, subject_sub.c.val, subject_sub.c.cnt)
+
         # Single roundtrip for all facets
-        combined = union_all(item_type_q, status_q, location_q, year_q)
+        combined = union_all(item_type_q, status_q, location_q, year_q, subject_q)
         result = await db.execute(combined)
 
         # Parse results into facet buckets
         buckets: dict[str, list[FacetValue]] = {
-            "item_type": [], "status": [], "location": [], "year": [],
+            "item_type": [], "status": [], "location": [], "year": [], "subject": [],
         }
         for row in result.all():
             facet_name = row[0]
-            if facet_name in buckets:
+            if facet_name in buckets and row[1] is not None:
                 buckets[facet_name].append(FacetValue(value=str(row[1]), count=row[2]))
 
-        # Sort item_type, status, location by count desc (year already ordered by year desc)
+        # Sort by count desc; year already ordered by year desc, subject
+        # already ordered by count desc inside the limited subquery.
         for key in ("item_type", "status", "location"):
             buckets[key].sort(key=lambda f: f.count, reverse=True)
 
@@ -403,6 +428,7 @@ class CatalogSearchService:
             status=buckets["status"],
             publication_year=buckets["year"],
             location=buckets["location"],
+            subject=buckets["subject"],
         )
 
     async def get_suggestions(

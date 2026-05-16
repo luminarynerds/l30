@@ -9,6 +9,7 @@ from app.core.database import Base
 from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .catalog_authority import AuthorityTerm, AuthorityTermRelation
+from .subject import Subject, CatalogItemSubject
 from .multipart import MultiPartSet, MultiPartSetType
 from .archival import (
     ArchivalCollection, ArchivalComponent,
