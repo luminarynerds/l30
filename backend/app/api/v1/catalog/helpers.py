@@ -5,7 +5,7 @@ import re
 from typing import List
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, literal_column, or_, select
+from sqlalchemy import func, literal, literal_column, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -18,6 +18,7 @@ from ....core.cache import (
 from ....core.database import get_db
 from ....core.pagination_config import PaginationDefaults
 from ....models.catalog import CatalogImage, CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
+from ....models.subject import CatalogItemSubject, Subject
 from ....models.user import User, UserRole
 from ....schemas.catalog import (
     CatalogItemResponse,
@@ -152,9 +153,24 @@ async def _execute_catalog_search(
         count_query = count_query.where(CatalogItem.author.ilike(pattern))
 
     if subject:
+        # Subject filter now goes through the normalized catalog_item_subjects
+        # join (see migration subjects_join_001). Keep ILIKE on Subject.label
+        # for parity with the current partial-browse UX; flip to exact
+        # match once a dedicated subject browse UI lands and can pass a
+        # canonical label or subject_id.
         pattern = f"%{_escape_ilike(subject)}%"
-        query = query.where(CatalogItem.subjects.ilike(pattern))
-        count_query = count_query.where(CatalogItem.subjects.ilike(pattern))
+        subject_exists = (
+            select(literal(1))
+            .select_from(CatalogItemSubject)
+            .join(Subject, Subject.id == CatalogItemSubject.subject_id)
+            .where(
+                CatalogItemSubject.catalog_item_id == CatalogItem.id,
+                Subject.label.ilike(pattern),
+            )
+            .exists()
+        )
+        query = query.where(subject_exists)
+        count_query = count_query.where(subject_exists)
 
     if publication_year is not None:
         query = query.where(CatalogItem.publication_year == publication_year)
