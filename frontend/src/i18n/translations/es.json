@@ -2654,7 +2654,8 @@
     "downloadMonitor": "Monitor de descargas",
     "myCheckouts": "Mis préstamos",
     "skipToMobileMenu": "Ir al menú móvil",
-    "search": "Buscar"
+    "search": "Buscar",
+    "more": "Más"
   },
   "notFound": {
     "backToHome": "Volver al inicio",
