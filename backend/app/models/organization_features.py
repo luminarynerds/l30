@@ -89,6 +89,10 @@ class OrganizationFeatures(Base, TimestampMixin):
     front_desk_enabled = Column(Boolean, nullable=False, default=True)
     serials_enabled = Column(Boolean, nullable=False, default=True)
 
+    # Patron saved catalog searches + new-arrival alerts.
+    # Default off — rolls out per-library once notifier delivery is verified.
+    saved_searches_enabled = Column(Boolean, nullable=False, default=False)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)

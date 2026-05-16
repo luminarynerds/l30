@@ -52,6 +52,7 @@ from .feature_guards import (
     require_reading_goals_enabled,
     require_reading_programs_enabled,
     require_reading_shelf_enabled,
+    require_saved_searches_enabled,
     require_self_checkout_enabled,
     require_serials_enabled,
     require_shelf_data_export_enabled,
@@ -592,6 +593,17 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(patron_account.router, prefix="/api/v1")
     app.include_router(patron_preferences.router, prefix="/api/v1")
     app.include_router(patron_profile.router, prefix="/api/v1")
+    # Saved catalog searches — gated by both patron portal and the
+    # saved_searches_enabled toggle so it can be rolled out per library.
+    saved_searches = _lazy_import("app.api.v1.saved_searches")
+    app.include_router(
+        saved_searches.router,
+        prefix="/api/v1",
+        dependencies=[
+            Depends(require_patron_portal_enabled),
+            Depends(require_saved_searches_enabled),
+        ],
+    )
     app.include_router(privacy.router, prefix="/api/v1")
     app.include_router(public_records.router, prefix="/api/v1")
     app.include_router(report_exports.router, prefix="/api/v1")

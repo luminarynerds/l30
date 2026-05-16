@@ -1254,6 +1254,34 @@
       "title": "该词过于常见，无法单独检索",
       "body": "您搜索的“{{query}}”是一个非常常见的英文单词，目录无法单独使用它进行检索。现已改为显示全部结果——请尝试添加更具体的词，如作者、书名或主题。",
       "clear": "清除搜索"
+    },
+    "savedSearches": {
+      "saveButton": "Save this search",
+      "dialog": {
+        "title": "Save this search",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. New sci-fi 2024+",
+        "notifyInApp": "Notify me in the app when new items match",
+        "notifyEmail": "Email me when new items match",
+        "noEmailOnFile": "Add an email address to your account to enable email alerts.",
+        "save": "Save",
+        "cancel": "Cancel",
+        "saved": "Saved.",
+        "saveError": "Could not save this search. Please try again."
+      },
+      "panel": {
+        "title": "Saved searches",
+        "empty": "No saved searches yet.",
+        "run": "Run",
+        "rename": "Rename",
+        "delete": "Delete",
+        "confirmDelete": "Delete \"{{name}}\"?",
+        "loadError": "Could not load your saved searches."
+      },
+      "notification": {
+        "subject": "{{count}} new items match your saved search \"{{name}}\"",
+        "body": "We added {{count}} new items that match your saved search. View them in your catalog."
+      }
     }
   },
   "catalogItem": {

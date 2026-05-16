@@ -142,6 +142,7 @@ class OrganizationFeaturesService:
             signage_enabled=True,
             printing_enabled=True,
             ama_enabled=False,
+            saved_searches_enabled=False,
             enabled_focus_modes=["pomodoro", "zen", "timed"],
             enabled_themes=["light", "dark", "high-contrast"],
             enabled_fonts=["default", "dyslexia-friendly", "large"],
