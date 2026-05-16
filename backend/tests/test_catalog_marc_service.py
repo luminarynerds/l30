@@ -9,7 +9,7 @@ These tests follow TDD principles - write tests first, implement service second.
 
 import pytest
 from datetime import datetime
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.catalog import CatalogItem, ItemType, ItemStatus
@@ -156,10 +156,10 @@ class TestMARCExportAPI:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem, test_staff: User
     ):
         """Test exporting single record in MARC21 binary format via API"""
-        from httpx import AsyncClient
+        from httpx import ASGITransport, AsyncClient
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -184,10 +184,10 @@ class TestMARCExportAPI:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem, test_staff: User
     ):
         """Test exporting single record in MARCXML format via API"""
-        from httpx import AsyncClient
+        from httpx import ASGITransport, AsyncClient
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -211,10 +211,10 @@ class TestMARCExportAPI:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem, test_staff: User
     ):
         """Test exporting single record in Dublin Core format via API"""
-        from httpx import AsyncClient
+        from httpx import ASGITransport, AsyncClient
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -238,7 +238,7 @@ class TestMARCExportAPI:
         self, test_db: AsyncSession, test_staff: User
     ):
         """Test exporting batch records via API"""
-        from httpx import AsyncClient
+        from httpx import ASGITransport, AsyncClient
         from app.main import app
 
         # Create multiple catalog items
@@ -254,7 +254,7 @@ class TestMARCExportAPI:
             items.append(item)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -281,13 +281,13 @@ class TestMARCExportAPI:
         self, test_db: AsyncSession, test_staff: User
     ):
         """Test that batch export respects maximum limit of 1000 records"""
-        from httpx import AsyncClient
+        from httpx import ASGITransport, AsyncClient
         from app.main import app
 
         # Create item IDs (don't need to create actual items for limit test)
         item_ids = list(range(1, 1502))  # 1501 items
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -310,10 +310,10 @@ class TestMARCExportAPI:
         self, test_db: AsyncSession, test_staff: User
     ):
         """Test that exporting non-existent item returns 404"""
-        from httpx import AsyncClient
+        from httpx import ASGITransport, AsyncClient
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -339,10 +339,10 @@ class TestMARCExportAuthentication:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that MARC export requires staff authentication"""
-        from httpx import AsyncClient
+        from httpx import ASGITransport, AsyncClient
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Try without authentication
             response = await client.get(
                 f"/api/v1/catalog/{test_catalog_item.id}/marc",
@@ -356,10 +356,10 @@ class TestMARCExportAuthentication:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem, test_patron: User
     ):
         """Test that patrons cannot export MARC records"""
-        from httpx import AsyncClient
+        from httpx import ASGITransport, AsyncClient
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as patron
             login_response = await client.post(
                 "/api/v1/auth/login",
