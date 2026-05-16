@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /* eslint-disable react-refresh/only-export-components */
-import { useState, useId, memo } from 'react'
+import { useState, useId, useCallback, memo } from 'react'
 import { Link } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
   Headphones,
@@ -132,6 +133,18 @@ export default memo(function CatalogListCard({
   const { t } = useTranslation()
   const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
   const moods = getMoodTags(item.id, item.subjects ?? null)
+
+  // Prefetch item detail on hover/focus so the navigation feels instant.
+  // queryKey matches useItemDetail; staleTime=5min avoids re-fetch on rapid
+  // re-hover. react-query dedupes concurrent in-flight requests.
+  const queryClient = useQueryClient()
+  const prefetchItem = useCallback(() => {
+    queryClient.prefetchQuery({
+      queryKey: ['catalog-item', item.id],
+      queryFn: () => getCatalogItem(item.id),
+      staleTime: 5 * 60 * 1000,
+    })
+  }, [queryClient, item.id])
   // ids for aria-labelledby — keeps the accessible link name narrow
   // (title + status, plus author when present) so SR users still discover
   // moods/location/content-notes via normal child traversal. See spec
@@ -174,6 +187,8 @@ export default memo(function CatalogListCard({
         shelfBorderClass,
       )}
       aria-labelledby={[titleId, item.author ? authorId : '', statusId].filter(Boolean).join(' ')}
+      onMouseEnter={prefetchItem}
+      onFocus={prefetchItem}
     >
       {/* Visually-hidden status text used for the link's accessible name.
           The visible status text in the body remains for sighted users. */}

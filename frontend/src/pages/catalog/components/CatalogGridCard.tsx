@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useId, memo } from 'react'
+import { useState, useId, useCallback, memo } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin, Award } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
-import { type CatalogItem } from '@/api/api'
+import { type CatalogItem, getCatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
@@ -72,6 +72,16 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
   const { user } = useAuth()
   const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
   const moods = getMoodTags(item.id, item.subjects ?? null)
+
+  // Prefetch item detail on hover/focus. See CatalogListCard for rationale.
+  const queryClient = useQueryClient()
+  const prefetchItem = useCallback(() => {
+    queryClient.prefetchQuery({
+      queryKey: ['catalog-item', item.id],
+      queryFn: () => getCatalogItem(item.id),
+      staleTime: 5 * 60 * 1000,
+    })
+  }, [queryClient, item.id])
   // The backend cover-proxy resolves the actual source (uploaded image or
   // remote ``cover_url``) server-side and serves it from our origin, so we
   // do not leak ``Referer`` to third-party CDNs. The proxy 404s cleanly when
