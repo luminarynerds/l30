@@ -13,6 +13,7 @@ const StaffDashboardPage = lazy(() => import('../pages/StaffDashboardPage'))
 const StaffCirculationPage = lazy(() => import('../pages/staff/circulation/StaffCirculationPage'))
 const StreamlinedCheckoutPage = lazy(() => import('../pages/StreamlinedCheckoutPage'))
 const StaffHoldShelfPage = lazy(() => import('../pages/staff/hold-shelf/StaffHoldShelfPage'))
+const StaffLexileBulkImportPage = lazy(() => import('../pages/staff/StaffLexileBulkImportPage'))
 const StaffCatalogingPage = lazy(() => import('../pages/StaffCatalogingPage'))
 const StaffMangaCatalogingPage = lazy(() => import('../pages/StaffMangaCatalogingPage'))
 const StaffComicCatalogingPage = lazy(() => import('../pages/StaffComicCatalogingPage'))
@@ -226,6 +227,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="checkout/streamlined" element={<Auth><StreamlinedCheckoutPage /></Auth>} />
       <Route path="holds/shelf" element={<Auth><StaffHoldShelfPage /></Auth>} />
       <Route path="cataloging" element={<Auth><StaffCatalogingPage /></Auth>} />
+      <Route path="cataloging/lexile-import" element={<Auth><StaffLexileBulkImportPage /></Auth>} />
       <Route path="marc-macros" element={<Auth><StaffMarcMacrosPage /></Auth>} />
       <Route path="export-marc" element={<Auth><ExportMarcPage /></Auth>} />
       <Route path="manga-cataloging" element={<Auth><StaffMangaCatalogingPage /></Auth>} />

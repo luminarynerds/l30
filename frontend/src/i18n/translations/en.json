@@ -12470,5 +12470,12 @@
   "staff_form_lexile_label": "Lexile measure (optional)",
   "staff_form_lexile_placeholder": "e.g. 750L, AD650L, HL400L, BR200L, NP",
   "staff_form_lexile_hint": "Parsed: {{numeric}}",
-  "staff_form_lexile_invalid": "Not a valid Lexile (try 750L, AD650L, HL400L, BR200L, NP)"
+  "staff_form_lexile_invalid": "Not a valid Lexile (try 750L, AD650L, HL400L, BR200L, NP)",
+  "staff_lexile_bulk_title": "Bulk import Lexile measures",
+  "staff_lexile_bulk_intro": "Upload a CSV with two columns: isbn, lexile. Existing values will be overwritten.",
+  "staff_lexile_bulk_upload": "Choose CSV",
+  "staff_lexile_bulk_submit": "Import",
+  "staff_lexile_bulk_result": "{{updated}} updated, {{skipped_invalid}} invalid, {{skipped_no_match}} unmatched",
+  "staff_lexile_bulk_error": "Import failed.",
+  "staff_lexile_bulk_link": "Bulk import Lexile"
 }
