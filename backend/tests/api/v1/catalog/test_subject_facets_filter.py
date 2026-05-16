@@ -93,11 +93,11 @@ async def test_subject_facets_and_across_groups(
     """`subject_facets=Fiction` AND `item_type=book` intersects correctly."""
     (fic,) = await _seed_subjects(db_session, "Fiction")
     book = await _seed_item(db_session, title="Book", item_type=ItemType.book)
-    movie = await _seed_item(
-        db_session, title="Movie", item_type=ItemType.movie
+    dvd = await _seed_item(
+        db_session, title="Dvd", item_type=ItemType.dvd
     )
     await _link(db_session, book, fic)
-    await _link(db_session, movie, fic)
+    await _link(db_session, dvd, fic)
     await db_session.commit()
 
     resp = await client.get(
