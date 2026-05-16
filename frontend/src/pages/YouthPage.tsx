@@ -10,6 +10,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/i18n'
 import { getActiveReadingPrograms, getUpcomingYouthEvents, getMyReadingProgress, type ActiveReadingProgram, type UpcomingYouthEvent } from '@/api/domains/reading/youth-reading-api'
+import { LexilePresetStrip } from '../components/LexilePresetStrip'
 
 interface YouthProgram {
   title: string
@@ -467,6 +468,7 @@ export default function YouthPage(): React.ReactElement {
 
       <MyReadingProgress />
 
+      <LexilePresetStrip basePath="/catalog" />
       <section className="mb-12">
         <div className="flex items-center gap-3 mb-2">
           <Baby aria-hidden="true" className="h-6 w-6 text-lsc-rose" />
