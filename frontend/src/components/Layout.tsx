@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useMemo, useCallback, useEffect, useRef, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users, Leaf } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users, MoreHorizontal } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -282,6 +282,26 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   )
   const showTeacherNav = isAuthenticated && isFeatureEnabled('for_teachers_enabled')
 
+  // "More" mega-menu used at lg (1024-1279px) where right-side CTAs leave too
+  // little room for Services / Explore / Teachers / Visit / Ask a Librarian to
+  // render inline. At xl (>=1280px) these render inline as before and the
+  // More dropdown is hidden. Fixes the silent truncation where "Visit" and
+  // "Ask a Librarian" were clipped by the parent nav's `overflow-hidden`.
+  const moreSections = useMemo(() => {
+    const sections: Array<{ heading: string; items: Array<{ to: string; label: string; icon: React.ElementType; description?: string }> }> = []
+    if (filteredServicesSections.length > 0) sections.push(...filteredServicesSections)
+    if (filteredExploreSections.length > 0) sections.push(...filteredExploreSections)
+    if (showTeacherNav && teacherSections.length > 0) sections.push(...teacherSections)
+    if (filteredVisitSections.length > 0) sections.push(...filteredVisitSections)
+    if (isFeatureEnabled('front_desk_enabled')) {
+      sections.push({
+        heading: t('navigation.askALibrarian'),
+        items: [{ to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle }],
+      })
+    }
+    return sections
+  }, [filteredServicesSections, filteredExploreSections, teacherSections, filteredVisitSections, showTeacherNav, isFeatureEnabled, t])
+
   // Track viewport width to drop the lowest-priority mobile tile on tiny phones (<360px).
   const [isTinyPhone, setIsTinyPhone] = useState<boolean>(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -453,7 +473,8 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               </Link>
 
               {/* ─── Desktop Navigation ─── */}
-              {/* 5 items: 2 direct links + 3 dropdowns (max 5 items each) */}
+              {/* lg (1024-1279px): Catalog + Events + "More" mega-menu (Services/Explore/Teachers/Visit/Ask).
+                  xl+ (>=1280px):    Catalog + Events + Services + Explore + Teachers + Visit + Ask inline. */}
               <nav
                 id="main-navigation"
                 className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 pl-4 overflow-hidden"
@@ -509,60 +530,79 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                       </NavLink>
                     )}
 
-                    {/* Services - What can the library do for me? */}
-                    {filteredServicesSections.length > 0 && (
-                    <NavDropdown
-                      label={t('navigation.services')}
-                      icon={Compass}
-                      sections={filteredServicesSections}
-                      isActive={isActive}
-                      align="left"
-                    />
+                    {/* lg-only: collapsed "More" mega-menu containing Services / Explore /
+                        Teachers (auth-gated) / Visit / Ask a Librarian. Hidden at xl+ where
+                        these render inline below. */}
+                    {moreSections.length > 0 && (
+                      <div className="flex xl:hidden">
+                        <NavDropdown
+                          label={t('navigation.more', 'More')}
+                          icon={MoreHorizontal}
+                          sections={moreSections}
+                          isActive={isActive}
+                          align="left"
+                        />
+                      </div>
                     )}
 
-                    {/* Explore - Browse, discover, learn */}
-                    {filteredExploreSections.length > 0 && (
-                    <NavDropdown
-                      label={t('navigation.explore')}
-                      icon={BookMarked}
-                      sections={filteredExploreSections}
-                      isActive={isActive}
-                      align="center"
-                    />
-                    )}
+                    {/* xl+ inline nav: Services / Explore / Teachers / Visit / Ask a Librarian.
+                        At lg these are folded into the "More" dropdown above. */}
+                    <div className="hidden xl:flex items-center gap-1 xl:gap-1.5">
+                      {/* Services - What can the library do for me? */}
+                      {filteredServicesSections.length > 0 && (
+                      <NavDropdown
+                        label={t('navigation.services')}
+                        icon={Compass}
+                        sections={filteredServicesSections}
+                        isActive={isActive}
+                        align="left"
+                      />
+                      )}
 
-                    {/* For Teachers - patron-side teacher portal, auth + feature gated */}
-                    {showTeacherNav && (
-                    <NavDropdown
-                      label={t('navigation.forTeachers')}
-                      icon={GraduationCap}
-                      sections={teacherSections}
-                      isActive={isActive}
-                      align="center"
-                    />
-                    )}
+                      {/* Explore - Browse, discover, learn */}
+                      {filteredExploreSections.length > 0 && (
+                      <NavDropdown
+                        label={t('navigation.explore')}
+                        icon={BookMarked}
+                        sections={filteredExploreSections}
+                        isActive={isActive}
+                        align="center"
+                      />
+                      )}
 
-                    {/* Visit - Physical library information */}
-                    {filteredVisitSections.length > 0 && (
-                    <NavDropdown
-                      label={t('navigation.visit')}
-                      icon={MapPin}
-                      sections={filteredVisitSections}
-                      isActive={isActive}
-                      align="center"
-                    />
-                    )}
+                      {/* For Teachers - patron-side teacher portal, auth + feature gated */}
+                      {showTeacherNav && (
+                      <NavDropdown
+                        label={t('navigation.forTeachers')}
+                        icon={GraduationCap}
+                        sections={teacherSections}
+                        isActive={isActive}
+                        align="center"
+                      />
+                      )}
 
-                    {/* Ask a Librarian - gated by front desk */}
-                    {isFeatureEnabled('front_desk_enabled') && (
-                    <NavLink
-                      to="/ask-librarian"
-                      isActive={isActive('/ask-librarian')}
-                      icon={MessageCircle}
-                    >
-                      {t('navigation.askALibrarian')}
-                    </NavLink>
-                    )}
+                      {/* Visit - Physical library information */}
+                      {filteredVisitSections.length > 0 && (
+                      <NavDropdown
+                        label={t('navigation.visit')}
+                        icon={MapPin}
+                        sections={filteredVisitSections}
+                        isActive={isActive}
+                        align="center"
+                      />
+                      )}
+
+                      {/* Ask a Librarian - gated by front desk */}
+                      {isFeatureEnabled('front_desk_enabled') && (
+                      <NavLink
+                        to="/ask-librarian"
+                        isActive={isActive('/ask-librarian')}
+                        icon={MessageCircle}
+                      >
+                        {t('navigation.askALibrarian')}
+                      </NavLink>
+                      )}
+                    </div>
 
                     {/* Staff - conditional, visible at 2xl+ */}
                     {isStaffUser && (
@@ -577,39 +617,15 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               </nav>
 
               {/* Right side actions */}
+              {/* Calm-mode toggle removed from header CTAs (was here, ~140px wide).
+                  It is still discoverable via AccountDropdown's settings group
+                  (desktop) and MobileMoreMenu (mobile). Removing it gives the
+                  main nav the breathing room it needed at lg (1024-1279px). */}
               <div className="hidden lg:flex items-center gap-1.5 shrink-0">
                 {isStaffUser && <HeaderSOSButton variant="desktop" />}
                 <HeaderSearch variant="desktop" />
 
                 <QuietModeToggle showLabel={false} className="!px-2 !py-2 !rounded-lg !border-0" />
-
-                {/* Calm mode pill — surfaces what was buried in AccountDropdown settings.
-                    Toggles the same EssentialsMode context. Visible to guests; persists
-                    on the server only for authenticated users. */}
-                <button
-                  type="button"
-                  onClick={() => toggleEssentialsMode()}
-                  disabled={isEssentialsLoading}
-                  className={clsx(
-                    'inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-colors',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose disabled:opacity-50',
-                    isEssentialsMode
-                      ? 'bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-b-2 border-lsc-rose'
-                      : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]',
-                  )}
-                  aria-pressed={isEssentialsMode}
-                  aria-label={isEssentialsMode
-                    ? (t('header.switchToFullMode') || 'Switch to full mode')
-                    : (t('header.switchToEssentialsMode') || 'Switch to calm mode')}
-                  title={isEssentialsMode ? 'Calm mode is on' : 'Calm mode — simplify the page'}
-                >
-                  <Leaf aria-hidden="true" className="w-4 h-4" />
-                  <span className="hidden xl:inline">
-                    {isEssentialsMode
-                      ? (t('header.switchToFullMode') || 'Full mode')
-                      : (t('header.switchToEssentialsMode') || 'Calm mode')}
-                  </span>
-                </button>
 
                 <LanguageSwitcher />
 

@@ -2576,7 +2576,8 @@
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "Meine Ausleihen",
     "skipToMobileMenu": "Zum mobilen Menü springen",
-    "search": "Suchen"
+    "search": "Suchen",
+    "more": "Mehr"
   },
   "notFound": {
     "backToHome": "Back to Home",
