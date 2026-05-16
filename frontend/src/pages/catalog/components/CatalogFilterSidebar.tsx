@@ -15,6 +15,7 @@ import {
   ACCESS_FILTERS,
   TOPIC_FILTERS,
 } from '@/pages/catalog/utils/catalogFilterData'
+import { LexileRangeFilter } from '@/components/LexileRangeFilter'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -43,11 +44,14 @@ interface CatalogFilterSidebarProps {
   onClearFilters: () => void
   isDrawerOpen: boolean
   onDrawerClose: () => void
+  minLexile?: number | null
+  maxLexile?: number | null
+  onLexileChange?: (next: { min: number | null; max: number | null }) => void
 }
 
 type FilterContentProps = Pick<
   CatalogFilterSidebarProps,
-  'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow'
+  'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow' | 'minLexile' | 'maxLexile' | 'onLexileChange'
 >
 
 // ---------------------------------------------------------------------------
@@ -284,6 +288,9 @@ function FilterContent({
   availableNowOnly,
   onFilterChange,
   onToggleAvailableNow,
+  minLexile,
+  maxLexile,
+  onLexileChange,
 }: FilterContentProps) {
   const { t } = useTranslation()
 
@@ -393,6 +400,17 @@ function FilterContent({
           onFilterChange={onFilterChange}
         />
       </CollapsibleSection>
+
+      {/* Reading Level (Lexile) -- collapsed by default */}
+      {onLexileChange && (
+        <div className="mb-5">
+          <LexileRangeFilter
+            min={minLexile ?? null}
+            max={maxLexile ?? null}
+            onChange={onLexileChange}
+          />
+        </div>
+      )}
     </>
   )
 }
