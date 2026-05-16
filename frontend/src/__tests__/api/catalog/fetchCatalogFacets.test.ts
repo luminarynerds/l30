@@ -60,6 +60,8 @@ describe('fetchCatalogFacets', () => {
       min_lexile: 400,
       max_lexile: 800,
       subject_facets: ['Fiction', 'History'],
+      author_facets: ['Spiegelman', 'Satrapi'],
+      series_facets: ['Maus', 'Persepolis'],
     })
 
     const url = vi.mocked(fetchApi).mock.calls[0]![0] as string
@@ -72,6 +74,11 @@ describe('fetchCatalogFacets', () => {
     // Repeated params for multi-select subjects
     expect(url).toContain('subject_facets=Fiction')
     expect(url).toContain('subject_facets=History')
+    // Repeated params for author + series multi-select
+    expect(url).toContain('author_facets=Spiegelman')
+    expect(url).toContain('author_facets=Satrapi')
+    expect(url).toContain('series_facets=Maus')
+    expect(url).toContain('series_facets=Persepolis')
   })
 
   it('returns EMPTY_FACETS when backend omits facets field', async () => {

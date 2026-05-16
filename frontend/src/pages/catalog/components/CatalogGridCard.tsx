@@ -171,6 +171,19 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           {item.author}
         </p>
       )}
+      {item.series_name && (
+        <p className="text-[11px] text-lsc-dark/65 dark:text-lsc-cream/65 italic truncate mt-0.5" title={item.series_name}>
+          <Link
+            to={`/catalog?series_facets=${encodeURIComponent(item.series_name)}`}
+            onClick={(e) => e.stopPropagation()}
+            data-stops-propagation="true"
+            aria-label={`View all in series: ${item.series_name}`}
+            className="underline underline-offset-2 hover:text-lsc-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+          >
+            {item.series_name}{item.series_number ? `, #${item.series_number}` : ''}
+          </Link>
+        </p>
+      )}
       <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
         {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
         <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>

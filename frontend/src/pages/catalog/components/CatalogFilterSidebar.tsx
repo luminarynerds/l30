@@ -52,13 +52,17 @@ interface CatalogFilterSidebarProps {
   facets?: SearchFacets | undefined
   subjectFacetSelections?: string[]
   onSubjectFacetsChange?: (next: string[]) => void
+  authorFacetSelections?: string[]
+  onAuthorFacetsChange?: (next: string[]) => void
+  seriesFacetSelections?: string[]
+  onSeriesFacetsChange?: (next: string[]) => void
   announceToScreenReader?: (message: string) => void
   onClearSearchHistory?: () => void
 }
 
 type FilterContentProps = Pick<
   CatalogFilterSidebarProps,
-  'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow' | 'minLexile' | 'maxLexile' | 'onLexileChange' | 'facets' | 'subjectFacetSelections' | 'onSubjectFacetsChange' | 'announceToScreenReader'
+  'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow' | 'minLexile' | 'maxLexile' | 'onLexileChange' | 'facets' | 'subjectFacetSelections' | 'onSubjectFacetsChange' | 'authorFacetSelections' | 'onAuthorFacetsChange' | 'seriesFacetSelections' | 'onSeriesFacetsChange' | 'announceToScreenReader'
 >
 
 // ---------------------------------------------------------------------------
@@ -393,6 +397,10 @@ function FilterContent({
   facets,
   subjectFacetSelections,
   onSubjectFacetsChange,
+  authorFacetSelections,
+  onAuthorFacetsChange,
+  seriesFacetSelections,
+  onSeriesFacetsChange,
   announceToScreenReader,
 }: FilterContentProps) {
   const { t } = useTranslation()
@@ -511,6 +519,34 @@ function FilterContent({
         />
       )}
 
+      {/* Authors (multi-select) -- render when backend returned author facets */}
+      {onAuthorFacetsChange && (facets?.author?.length ?? 0) > 0 && (
+        <MultiSelectFilterGroup
+          label={t('catalog.facets.authors', 'Authors')}
+          facets={facets!.author!}
+          selectedValues={authorFacetSelections ?? []}
+          onChange={onAuthorFacetsChange}
+          defaultOpen={false}
+          {...(announceToScreenReader ? { announceToScreenReader } : {})}
+        />
+      )}
+
+      {/* Series (multi-select) -- only render when >= 2 distinct values exist.
+          With <2 values the group has no discovery utility (prod currently has
+          5 series across 13 items); it surfaces organically as the catalog
+          grows. The series-name link on each result card already covers the
+          single-series case. */}
+      {onSeriesFacetsChange && (facets?.series?.length ?? 0) >= 2 && (
+        <MultiSelectFilterGroup
+          label={t('catalog.facets.series', 'Series')}
+          facets={facets!.series!}
+          selectedValues={seriesFacetSelections ?? []}
+          onChange={onSeriesFacetsChange}
+          defaultOpen={false}
+          {...(announceToScreenReader ? { announceToScreenReader } : {})}
+        />
+      )}
+
       {/* Publication Year -- collapsed by default */}
       <CollapsibleSection
         title={t('catalog.filterGroups.publicationYear', 'Publication Year')}
@@ -591,6 +627,10 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
     ...(rest.facets !== undefined ? { facets: rest.facets } : {}),
     ...(rest.subjectFacetSelections ? { subjectFacetSelections: rest.subjectFacetSelections } : {}),
     ...(rest.onSubjectFacetsChange ? { onSubjectFacetsChange: rest.onSubjectFacetsChange } : {}),
+    ...(rest.authorFacetSelections ? { authorFacetSelections: rest.authorFacetSelections } : {}),
+    ...(rest.onAuthorFacetsChange ? { onAuthorFacetsChange: rest.onAuthorFacetsChange } : {}),
+    ...(rest.seriesFacetSelections ? { seriesFacetSelections: rest.seriesFacetSelections } : {}),
+    ...(rest.onSeriesFacetsChange ? { onSeriesFacetsChange: rest.onSeriesFacetsChange } : {}),
     ...(rest.announceToScreenReader ? { announceToScreenReader: rest.announceToScreenReader } : {}),
   }
 

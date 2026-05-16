@@ -15,6 +15,8 @@ export const EMPTY_FACETS: SearchFacets = {
   publication_year: [],
   location: [],
   subject: [],
+  author: [],
+  series: [],
 }
 
 // ==================== Unified Search Types ====================
@@ -182,6 +184,8 @@ export interface UnifiedSearchParams {
   // through the /catalog fallback path which does.
   language?: string[]
   subject_facets?: string[]
+  author_facets?: string[]
+  series_facets?: string[]
 }
 
 /**
@@ -259,6 +263,18 @@ export async function unifiedSearch(
     }
   }
 
+  if (params.author_facets && params.author_facets.length > 0) {
+    for (const v of params.author_facets) {
+      urlParams.append('author_facets', v)
+    }
+  }
+
+  if (params.series_facets && params.series_facets.length > 0) {
+    for (const v of params.series_facets) {
+      urlParams.append('series_facets', v)
+    }
+  }
+
   const lexileRequested = params.min_lexile != null || params.max_lexile != null
   const languageRequested = params.language != null && params.language.length > 0
 
@@ -296,6 +312,18 @@ export async function unifiedSearch(
     if (params.subject_facets && params.subject_facets.length > 0) {
       for (const v of params.subject_facets) {
         fallbackParams.append('subject_facets', v)
+      }
+    }
+
+    if (params.author_facets && params.author_facets.length > 0) {
+      for (const v of params.author_facets) {
+        fallbackParams.append('author_facets', v)
+      }
+    }
+
+    if (params.series_facets && params.series_facets.length > 0) {
+      for (const v of params.series_facets) {
+        fallbackParams.append('series_facets', v)
       }
     }
 
@@ -400,6 +428,18 @@ export async function fetchCatalogFacets(
   if (params.subject_facets && params.subject_facets.length > 0) {
     for (const v of params.subject_facets) {
       qp.append('subject_facets', v)
+    }
+  }
+
+  if (params.author_facets && params.author_facets.length > 0) {
+    for (const v of params.author_facets) {
+      qp.append('author_facets', v)
+    }
+  }
+
+  if (params.series_facets && params.series_facets.length > 0) {
+    for (const v of params.series_facets) {
+      qp.append('series_facets', v)
     }
   }
 

@@ -21,6 +21,8 @@ interface CatalogFilters {
   min_lexile: number | null
   max_lexile: number | null
   subject_facets: string[]
+  author_facets: string[]
+  series_facets: string[]
 }
 
 export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: string, filters: CatalogFilters) {
@@ -48,7 +50,9 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
     min_lexile: filters.min_lexile,
     max_lexile: filters.max_lexile,
     subject_facets: filters.subject_facets ?? [],
-  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedCharacter, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile, filters.subject_facets])
+    author_facets: filters.author_facets ?? [],
+    series_facets: filters.series_facets ?? [],
+  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedCharacter, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile, filters.subject_facets, filters.author_facets, filters.series_facets])
 
   return { activeQuery, debouncedFilters, debouncedSearchQuery }
 }
