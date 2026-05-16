@@ -193,6 +193,9 @@ export function useCatalogSearch() {
     serializeSiblingBoolsToUrl({ showNewArrivals, showLargePrintOnly }, params)
     if (sortBy !== 'relevance') params.set('sort', sortBy)
     if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
+    for (const v of debouncedFilters.subject_facets ?? []) {
+      params.append('subject_facets', v)
+    }
 
     setSearchParams(params, { replace: true })
   }, [searchQuery, subjectFilter, debouncedFilters, showNewArrivals, sortBy, sortDirection])
@@ -293,7 +296,7 @@ export function useCatalogSearch() {
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
+    queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection, [...(debouncedFilters.subject_facets ?? [])].sort()],
     queryFn: async () => {
       const isIndieFilter = debouncedFilters.item_type === 'indie_ebook'
       const isNonBookFilter = debouncedFilters.item_type === 'non-book'
@@ -527,6 +530,16 @@ export function useCatalogSearch() {
   }, [announceToScreenReader, submittedQuery, sortBy, t])
 
   const handleRemoveChip = (key: string, label: string) => {
+    if (key.startsWith('subject_facets:')) {
+      const target = key.slice('subject_facets:'.length)
+      setFilters(prev => ({
+        ...prev,
+        subject_facets: (prev.subject_facets ?? []).filter(v => v !== target),
+      }))
+      setCurrentPage(1)
+      announceToScreenReader(t('catalog.filterAnnouncements.removed', { label }))
+      return
+    }
     if (key === 'new') {
       setShowNewArrivals(false)
     } else if (key === 'large_print') {
@@ -544,6 +557,12 @@ export function useCatalogSearch() {
     setFilters(prev => ({ ...prev, min_lexile: min, max_lexile: max }))
     setCurrentPage(1)
   }
+
+  const onSubjectFacetsChange = useCallback(
+    (next: string[]) =>
+      setFilters(prev => ({ ...prev, subject_facets: next.slice(0, 20) })),
+    [],
+  )
 
   const handleEnableQuietFromBanner = () => {
     updateA11ySetting('quietMode', true)
@@ -659,6 +678,7 @@ export function useCatalogSearch() {
     handleFacetSelect,
     handleRemoveChip,
     handleLexileChange,
+    onSubjectFacetsChange,
     handleEnableQuietFromBanner,
     handleDismissQuietBanner,
     handleDidYouMeanClick,

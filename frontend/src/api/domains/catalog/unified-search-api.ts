@@ -297,6 +297,11 @@ export async function unifiedSearch(
     }
     if (params.sort_by !== undefined) fallbackParams.set('sort_by', params.sort_by)
     if (params.sort_direction !== undefined) fallbackParams.set('sort_direction', params.sort_direction)
+    if (params.subject_facets && params.subject_facets.length > 0) {
+      for (const v of params.subject_facets) {
+        fallbackParams.append('subject_facets', v)
+      }
+    }
 
     const qs = fallbackParams.toString()
     const catalogResponse = await fetchApi<{
