@@ -65,10 +65,11 @@ class TestFindViolations:
         )
         violations = find_violations(f)
         assert len(violations) == 1
-        path, lineno, revision = violations[0]
+        path, lineno, revision, op_name = violations[0]
         assert path == f
         assert revision == "new_unallowlisted_001"
         assert lineno > 0
+        assert op_name == "op.create_table"
 
     def test_ignores_op_execute_create_table_if_not_exists(self, tmp_path):
         f = _write_migration(
@@ -126,6 +127,46 @@ class TestFindViolations:
         f.write_text(src, encoding="utf-8")
         assert find_violations(f) == []
 
+    def test_rename_table_call_is_flagged_in_new_migration(self, tmp_path):
+        f = _write_migration(
+            tmp_path,
+            name="20990101_rename_new.py",
+            revision="new_unallowlisted_rename_001",
+            body='    op.rename_table("old_widgets", "widgets")',
+        )
+        violations = find_violations(f)
+        assert len(violations) == 1
+        path, lineno, revision, op_name = violations[0]
+        assert path == f
+        assert revision == "new_unallowlisted_rename_001"
+        assert lineno > 0
+        assert op_name == "op.rename_table"
+
+    def test_rename_table_call_is_ignored_in_allowlisted_migration(self, tmp_path):
+        # rename_event_program_partners_001 is in the historical allowlist
+        # because it already ran on prod via the manual workaround.
+        assert "rename_event_program_partners_001" in ALLOWLISTED_REVISIONS
+        f = _write_migration(
+            tmp_path,
+            name="20260515_legacy_rename.py",
+            revision="rename_event_program_partners_001",
+            body='    op.rename_table("old_widgets", "widgets")',
+        )
+        assert find_violations(f) == []
+
+    def test_idempotent_rename_pattern_passes(self, tmp_path):
+        """The raw-SQL DROP-IF-EXISTS + ALTER RENAME pattern is not flagged."""
+        f = _write_migration(
+            tmp_path,
+            name="20990101_idempotent_rename.py",
+            revision="new_unallowlisted_rename_002",
+            body=(
+                "    op.execute('DROP TABLE IF EXISTS \"widgets\"')\n"
+                "    op.execute('ALTER TABLE \"old_widgets\" RENAME TO \"widgets\"')"
+            ),
+        )
+        assert find_violations(f) == []
+
 
 class TestScanDirectory:
     def test_repo_versions_dir_has_no_violations(self):
@@ -138,9 +179,10 @@ class TestScanDirectory:
         versions_dir = BACKEND_DIR / "alembic" / "versions"
         violations = scan_directory(versions_dir)
         assert violations == [], (
-            "Unexpected op.create_table calls in non-allowlisted migrations:\n"
+            "Unexpected op.create_table / op.rename_table calls in non-allowlisted migrations:\n"
             + "\n".join(
-                f"  {p}:{lineno} (revision={rev!r})" for p, lineno, rev in violations
+                f"  {p}:{lineno} {op_name} (revision={rev!r})"
+                for p, lineno, rev, op_name in violations
             )
         )
 
