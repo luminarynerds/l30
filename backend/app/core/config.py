@@ -178,6 +178,26 @@ class Settings(BaseSettings):
     # Below this length, queries skip FTS and go straight to trigram.
     search_fts_min_query_length: int = Field(default=3, alias="SEARCH_FTS_MIN_QUERY_LENGTH")
 
+    # Catalog cross-encoder reranker. Disabled by default until the model is
+    # baked into the image and a per-library latency budget is verified.
+    # When disabled, the ?rerank=true query param silently no-ops so we can
+    # ship the UI affordance ahead of the model rollout.
+    catalog_rerank_enabled: bool = Field(default=False, alias="CATALOG_RERANK_ENABLED")
+    # How many FTS hits to feed the cross-encoder. ~50 is the sweet spot on
+    # CPU: enough to catch a mis-ranked title 3 pages deep, few enough to
+    # finish under the 1.5s latency budget per query.
+    catalog_rerank_top_n_candidates: int = Field(default=50, alias="CATALOG_RERANK_TOP_N_CANDIDATES")
+    # Baked-image path. Overridable for dev so a host-side checkout can be
+    # mounted in without rebuilding the image.
+    catalog_rerank_model_path: str = Field(
+        default="/app/models/bge-reranker-v2-m3",
+        alias="CATALOG_RERANK_MODEL_PATH",
+    )
+    # Soft latency budget for the reranker. Currently only consumed by
+    # alerting and ops dashboards -- the reranker itself does not enforce
+    # a per-request timeout (open question in the plan).
+    catalog_rerank_latency_budget_ms: int = Field(default=1500, alias="CATALOG_RERANK_LATENCY_BUDGET_MS")
+
     # AI / Embedding Services
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
 
