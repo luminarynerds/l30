@@ -155,4 +155,32 @@ describe('MultiSelectFilterGroup', () => {
     // After populated, the group renders
     expect(screen.getByRole('group', { name: 'Subjects' })).toBeInTheDocument()
   })
+
+  it('shows "Show more" button when facets transitions empty -> long list', () => {
+    const long = Array.from({ length: 30 }, (_, i) => ({ value: `S${i}`, count: 30 - i }))
+    const { rerender } = render(
+      <MultiSelectFilterGroup
+        label="Subjects"
+        facets={[]}
+        selectedValues={[]}
+        onChange={() => {}}
+        showMoreThreshold={10}
+      />,
+    )
+    // initial: nothing renders
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
+    // rerender with 30 facets, threshold 10 -> "Show more" appears
+    rerender(
+      <MultiSelectFilterGroup
+        label="Subjects"
+        facets={long}
+        selectedValues={[]}
+        onChange={() => {}}
+        showMoreThreshold={10}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /Show .* more/i })).toBeInTheDocument()
+    // S20 still hidden until clicked
+    expect(screen.queryByRole('checkbox', { name: /S20/ })).not.toBeInTheDocument()
+  })
 })

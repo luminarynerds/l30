@@ -48,7 +48,8 @@ export function MultiSelectFilterGroup({
   announceToScreenReader,
 }: MultiSelectFilterGroupProps) {
   const headingId = `msfg-${slugify(label)}-label`
-  const [expanded, setExpanded] = useState(facets.length <= showMoreThreshold)
+  const [userExpanded, setUserExpanded] = useState(false)
+  const expanded = userExpanded || facets.length <= showMoreThreshold
   const lastAnnounceRef = useRef(0)
 
   const visibleFacets = useMemo(
@@ -125,7 +126,7 @@ export function MultiSelectFilterGroup({
         {hiddenCount > 0 && !expanded && (
           <button
             type="button"
-            onClick={() => setExpanded(true)}
+            onClick={() => setUserExpanded(true)}
             className="mt-1 text-sm text-lsc-rose underline underline-offset-2 hover:no-underline"
           >
             Show {hiddenCount} more
